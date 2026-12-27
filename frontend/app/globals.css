@@ -2856,6 +2856,7 @@ span.reaction { min-height: 32px; }
 .sorteos > li[data-tipo="topic"] { border-left-color: var(--rosa); }
 .sorteos > li[data-tipo="crown"] { border-left-color: var(--cempasuchil); }
 .sorteos h3 { margin: 0 0 4px; font-size: 1.15rem; overflow-wrap: anywhere; }
+.sorteos > li > div { min-width: 0; }
 .sorteos p { margin: 0; }
 .sorteos .note + .note { margin-top: 4px; }
 .sorteo-accion { display: grid; justify-items: end; gap: 4px; text-align: right; }
@@ -2891,7 +2892,7 @@ span.reaction { min-height: 32px; }
 }
 .sorteo-lista { max-height: 320px; }
 .sorteo-nota { width: fit-content; }
-.sorteo-acta { margin: 8px 0 0; }
+.sorteo-acta { margin: 8px 0 0; min-width: 0; }
 .sorteo-acta figcaption { margin: 0; }
 .sorteo-datos { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 6px 14px; margin: 10px 0 0; }
 .sorteo-datos dt { color: var(--muted); }
@@ -2901,7 +2902,9 @@ span.reaction { min-height: 32px; }
   .sorteo-datos dd { margin-bottom: 6px; }
 }
 .sorteo-entrantes th[scope="row"] { color: var(--text); white-space: nowrap; }
-.sorteo-actas { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 18px; }
+/* La columna puede encogerse: sin esto, los renglones largos de la nota (una huella mide 64 letras)
+   ensanchaban la página entera en el celular. La nota se desliza de lado dentro de su caja. */
+.sorteo-actas { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .sorteo-actas h3 { margin: 0 0 4px; font-size: 1.1rem; }
 .sorteo-actas p { margin: 0; }
 .sorteo-cuenta { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }

@@ -103,45 +103,50 @@ before(async () => {
 
 after(async () => { await navegador?.close(); servidor?.kill(); lector?.close(); });
 
-test("con la cuenta abierta: sus boletos, a qué sorteos ya entró y el botón para entrar", async () => {
-  const { contexto, pagina, errores } = await visita("/en/lucky-draw", ESCRITORIO);
-  const t = EN.sorteo;
-  try {
-    await pagina.locator(".sorteo-boletos").waitFor();
-    assert.equal(await pagina.locator(".sorteo-boletos strong").innerText(), "3");
-    // Tiene sus votos ocultos: antes de firmar se le dice qué queda a la vista.
-    assert.equal((await pagina.locator(".sorteo-aviso").innerText()).trim(), t.mio.oculto);
-    const abiertos = pagina.locator('section[aria-labelledby="sorteo-abiertos-titulo"] .sorteos > li');
-    assert.equal(await abiertos.count(), 3);
-    // El semanal: puede entrar, con sus 3 boletos.
-    const semanal = abiertos.nth(0);
-    assert.equal(await semanal.getByRole("heading", { level: 3 }).innerText(), t.nombres.weekly);
-    const entrar = semanal.getByRole("button", { name: t.abiertos.entrar });
-    assert.ok(await entrar.isEnabled());
-    assert.ok((await semanal.innerText()).includes(t.abiertos.conBoletos(3)));
-    // El de su tema: ya entró, y no se le ofrece firmar otra vez.
-    const delTema = abiertos.nth(1);
-    assert.ok((await delTema.locator(".sorteo-dentro").innerText()).includes(t.abiertos.dentro));
-    assert.equal(await delTema.getByRole("button").count(), 0);
-    // El de la temporada: todavía no puede, y se le dice por qué.
-    const corona = abiertos.nth(2);
-    assert.ok((await corona.innerText()).includes(t.abiertos.porQue.too_new(7)));
-    assert.equal(await corona.getByRole("button").count(), 0);
-    // El resultado trae su pieza dibujada, con nombre para quien no la ve.
-    const pieza = pagina.locator('section[aria-labelledby="sorteo-resultados-titulo"] .treasure').first();
-    assert.equal(await pieza.locator(".treasure-nombre").innerText(), datos.hecho.treasure!.name);
-    assert.equal(await pieza.locator("svg").getAttribute("aria-label"), t.pieza.titulo(datos.hecho.treasure!.name));
-    assert.ok((await pieza.locator("svg").boundingBox())!.width >= 100);
-    // El acta: los datos y, debajo, la corona hecha con letras.
-    const nota = await pagina.locator(".sorteo-nota").innerText();
-    assert.ok(nota.startsWith("voteRanking  *  SEASON 1 RECORD") && nota.includes("~ * ~  SEASON 1 IS CLOSED  ~ * ~"));
-    await captura(pagina, "1-lucky-draw-computadora");
-    await cumple(pagina, "el Lucky Draw en la computadora");
-    assert.deepEqual(errores, []);
-  } finally {
-    await contexto.close();
-  }
-});
+for (const [donde, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
+  test(`con la cuenta abierta (${donde}): sus boletos, a qué sorteos ya entró y el botón para entrar`, async () => {
+    const { contexto, pagina, errores } = await visita("/en/lucky-draw", opciones);
+    const t = EN.sorteo;
+    try {
+      await pagina.locator(".sorteo-boletos").waitFor();
+      assert.equal(await pagina.locator(".sorteo-boletos strong").innerText(), "3");
+      // Tiene sus votos ocultos: antes de firmar se le dice qué queda a la vista.
+      assert.equal((await pagina.locator(".sorteo-aviso").innerText()).trim(), t.mio.oculto);
+      const abiertos = pagina.locator('section[aria-labelledby="sorteo-abiertos-titulo"] .sorteos > li');
+      assert.equal(await abiertos.count(), 3);
+      // El semanal: puede entrar, con sus 3 boletos.
+      const semanal = abiertos.nth(0);
+      assert.equal(await semanal.getByRole("heading", { level: 3 }).innerText(), t.nombres.weekly);
+      const entrar = semanal.getByRole("button", { name: t.abiertos.entrar });
+      assert.ok(await entrar.isEnabled());
+      assert.ok((await semanal.innerText()).includes(t.abiertos.conBoletos(3)));
+      // El de su tema: ya entró, y no se le ofrece firmar otra vez.
+      const delTema = abiertos.nth(1);
+      assert.ok((await delTema.locator(".sorteo-dentro").innerText()).includes(t.abiertos.dentro));
+      assert.equal(await delTema.getByRole("button").count(), 0);
+      // El de la temporada: todavía no puede, y se le dice por qué.
+      const corona = abiertos.nth(2);
+      assert.ok((await corona.innerText()).includes(t.abiertos.porQue.too_new(7)));
+      assert.equal(await corona.getByRole("button").count(), 0);
+      // El resultado trae su pieza dibujada, con nombre para quien no la ve.
+      const pieza = pagina.locator('section[aria-labelledby="sorteo-resultados-titulo"] .treasure').first();
+      assert.equal(await pieza.locator(".treasure-nombre").innerText(), datos.hecho.treasure!.name);
+      assert.equal(await pieza.locator("svg").getAttribute("aria-label"), t.pieza.titulo(datos.hecho.treasure!.name));
+      assert.ok((await pieza.locator("svg").boundingBox())!.width >= 100);
+      // El acta: los datos y, debajo, la corona hecha con letras.
+      const nota = await pagina.locator(".sorteo-nota").innerText();
+      assert.ok(nota.startsWith("voteRanking  *  SEASON 1 RECORD") && nota.includes("~ * ~  SEASON 1 IS CLOSED  ~ * ~"));
+      // La nota trae renglones de 95 letras: se desliza dentro de su caja y no ensancha la página.
+      const caja = await pagina.locator(".sorteo-nota").evaluate((e) => ({ ancho: e.clientWidth, texto: e.scrollWidth, pagina: document.documentElement.clientWidth }));
+      assert.ok(caja.ancho <= caja.pagina && caja.texto >= caja.ancho, JSON.stringify(caja));
+      await captura(pagina, `1-lucky-draw-${donde}`);
+      await cumple(pagina, `el Lucky Draw en ${donde}`);
+      assert.deepEqual(errores, []);
+    } finally {
+      await contexto.close();
+    }
+  });
+}
 
 test("sin entrar: se ven los sorteos y los resultados, y se invita a conectar la wallet", async () => {
   const { contexto, pagina, errores } = await visita("/es/lucky-draw", CELULAR, { dentro: false, idioma: "es-MX" });
