@@ -177,13 +177,14 @@ for (const [donde, opciones] of [["computadora", ESCRITORIO], ["celular", CELULA
       // "Check it yourself": el navegador rehace la huella de la lista, revisa los sellos y señala al mismo ganador.
       await pagina.getByRole("button", { name: t.comprobar.boton }).click();
       const pasos = pagina.locator(".sorteo-cuenta li");
-      await pasos.nth(3).waitFor();
-      assert.equal(await pagina.locator('.sorteo-cuenta li[data-bien="true"]').count(), 4);
+      await pasos.nth(4).waitFor();
+      assert.equal(await pagina.locator('.sorteo-cuenta li[data-bien="true"]').count(), 5);
       assert.equal(await pagina.locator('.sorteo-cuenta li[data-bien="false"]').count(), 0);
       assert.ok((await pasos.nth(0).innerText()).includes(t.comprobar.lista.bien));
       assert.ok((await pasos.nth(1).innerText()).includes(t.comprobar.sellos.bien));
-      assert.ok((await pasos.nth(2).innerText()).includes(t.comprobar.ganador.bien(datos.hecho.winner!.position + 1)));
-      assert.ok((await pasos.nth(3).innerText()).includes(t.comprobar.pieza.bien));
+      assert.ok((await pasos.nth(2).innerText()).includes(t.comprobar.boletos.bien(3)));
+      assert.ok((await pasos.nth(3).innerText()).includes(t.comprobar.ganador.bien(datos.hecho.winner!.position + 1)));
+      assert.ok((await pasos.nth(4).innerText()).includes(t.comprobar.pieza.bien));
       await captura(pagina, `3-sorteo-hecho-${donde}`);
       await cumple(pagina, `un sorteo hecho en ${donde}`);
       assert.deepEqual(errores, []);

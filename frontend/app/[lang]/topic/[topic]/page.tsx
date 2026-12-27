@@ -298,7 +298,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
         </p>
       ) : votable ? (
         <>
-        {!demo && open && <SeguirTema topic={topic} />}
+        {open && <SeguirTema topic={topic} />}
         <VoteArena
           galaxy={galaxy} topic={topic} title={info.title} rows={rows.data}
           season={open && current ? current.number : null} seasonEndsAt={current?.ends_at}

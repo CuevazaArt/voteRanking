@@ -343,7 +343,7 @@ export const ES: TextosLegales = {
           puntos: [
             "Al entrar, {b:tu wallet, cuántas semanas llevas siguiendo temas y tus boletos} quedan en la lista pública del sorteo, y tu entrada queda escrita en el ledger, "
             + "que es público y permanente. Si ganas, tu wallet aparece como ganadora.",
-            "{b:Por quién votaste y qué temas sigues no se publica.} Si ocultas tus votos, el sitio te lo avisa antes de firmar.",
+            "{b:Por quién votaste no se publica}, y qué temas sigues tampoco. Si ocultas tus votos, el sitio te lo avisa antes de firmar.",
             "Al cierre de cada temporada, el sitio escribe en el ledger un acta con la huella de las listas y de los resultados.",
           ],
         },
