@@ -789,6 +789,8 @@ export const JA: Textos = {
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `今シーズンのひと押し${tope}回のうち${numero}回目で、${nombre}に固定されます。`
           + "1回ごとに前より高くなります。Testnetでは、価値のないテスト用XRPで支払います。",
+        /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
+        pagadoSinContar: "価格が先に上がったなどの理由でひと押しが数えられなかった場合、支払ったXRPはプロジェクトに残ります。",
         pagadoTope: (tope: number) => `今シーズンのひと押し${tope}回は使い切りました。`,
       },
       acciones: {
@@ -810,6 +812,7 @@ export const JA: Textos = {
       same_candidate: "あなたの1票は、すでにその候補に入っていました。",
       cooldown: "あなたの1票を動かすための待ち時間が、まだ過ぎていません。",
       paid_cap: "今シーズンのひと押しはすべて使い切りました。",
+      boost_unavailable: "このアカウントではひと押しは使えないため、今回の分は数えられませんでした。アカウントの1票は同じように数えられます。",
       archived_topic: "そのテーマはアーカイブ済みのため、投票を受け付けていません。",
       grouping_topic: "そのテーマは各地域の票を合計するものです。投票は各地域のテーマで行います。",
       payment_failed: "支払いがネットワーク上で失敗したため、票として数えられませんでした。",
@@ -2372,6 +2375,15 @@ export const JA: Textos = {
     },
     misVotos: {
       sancionada: "このウォレットは大勢のふりをしたため追放されたので、票は数えられません。",
+      /** Los votos pagados que no cuentan por la edad de la cuenta (components/EmpujonesFuera.tsx). */
+      fuera: {
+        titulo: "数えられなかったひと押し",
+        renglon: (precio: string, nombre: string, tema: string) => `${tema}の${nombre}に${precio}`,
+        edad: "教えていただいた年齢では、ひと押しは数えられません。あなたの1票は同じように数えられます。",
+        sinEdad: "年齢の回答を待っています。アカウントで答えると、その時点でもう一度確認します。",
+        dinero: "支払ったXRPはプロジェクトに残ります。",
+        soloTu: "これはあなただけに表示されます。",
+      },
       titulo: "自分の票",
       descripcion: "今シーズンの自分の票がどこにあるか、お気に入りの順位、前回の訪問からの変化が分かります。",
       entrada: "今シーズンの自分の票をひとつの場所で。お気に入りの順位と、順位が上がるまであと何票かが分かります。",

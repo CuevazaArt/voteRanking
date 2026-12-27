@@ -51,11 +51,15 @@ def forum(store):
     return out
 
 
-def sign_in(forum, address, when="2026-06-01 00:00"):
-    """Abre la cuenta con una firma, como lo hace la entrada de Xaman."""
+def sign_in(forum, address, when="2026-06-01 00:00", years=30):
+    """Abre la cuenta con una firma, como lo hace la entrada de Xaman, y contesta su edad."""
     nonce = forum.new_sign_in_nonce(at(when))["nonce"]
     token = forum.open_signed(nonce, address, f"huella-{nonce}", at(when))["token"]
-    return forum.session(token, at(when))
+    member = forum.session(token, at(when))
+    if years is not None and member["age_range"] is None:
+        forum.set_age(member, years, at(when))
+        member = forum.session(token, at(when))
+    return member
 
 
 def read(store, *votes, until: str):

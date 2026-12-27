@@ -112,7 +112,9 @@ Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el insta
 
 > **Ejemplo.** El lunes, Beto paga un voto por Merlín directo desde su wallet, sin haber entrado al sitio: espera. El miércoles conecta esa wallet. Su voto cuenta desde el miércoles, y en un empate queda detrás de los que ya contaban el martes.
 
-**Lo que se hace con el dinero de un Empujón que nunca llegue a contar** no está decidido. Hoy se queda en la cuenta del proyecto, igual que el de cualquier pago que no cuenta.
+**El voto pagado de una cuenta de 13 a 17 no cuenta** (decidido por Juan el 26 de diciembre de 2026, migración 0061). El sitio no la deja pagar; esto es para los pagos que llegan directo por XRPL. Su voto gratis cuenta igual. El de una cuenta que no ha contestado su edad espera a que la conteste. En público los dos casos se dicen con el mismo motivo, `boost_unavailable`, que no habla de la edad: [CUENTA.md](CUENTA.md), sección 6.
+
+**El dinero de un voto pagado que no cuenta se queda en la cuenta del proyecto** (decidido por Juan el 26 de diciembre de 2026: "Se queda, con aviso"), sea cual sea el motivo. El sitio lo avisa en la hoja del voto, antes de firmar. Quien paga directo en XRPL no ve ese aviso. **Se vuelve a decidir antes de usar dinero real:** hoy es XRP de prueba. Devolverlo pediría que alguien firme cada devolución, o que el servidor guarde una llave con acceso al dinero.
 
 #### Cómo rehacer el conteo desde fuera
 

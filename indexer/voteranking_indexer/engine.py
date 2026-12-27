@@ -32,6 +32,11 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
    momento: su orden, su precio y su tope se juzgan como si acabara de llegar,
    así que no cambia nada de lo ya contado. `vote_admissions` guarda desde
    cuándo cuenta cada pago; borrar la cuenta después no lo quita.
+10. No cuenta el voto pagado de una cuenta que dijo tener de 13 a 17 años
+   (migración 0061); su voto gratis sí. El de una cuenta que no ha contestado
+   su edad espera a que la conteste. Se decide una vez por pago. En público
+   los dos casos se dicen igual, con un motivo que no habla de la edad
+   (`public_reason`).
 
 Cuando un miembro se retira, las posiciones y la historia de su temporada se
 recalculan en ese instante (`settle_retirements`), no con el siguiente voto.
@@ -70,6 +75,14 @@ PAYMENT_FAILED = "payment_failed"          # la red registró el pago pero fall�
 GROUP_TOPIC = "grouping_topic"           # el ranking agrupa a sus hermanos por región: se vota en ellos
 SANCTIONED = "sanctioned_wallet"           # la wallet fue expulsada por fingir ser muchos (sanciones.py)
 NO_ACCOUNT = "no_account"                  # la wallet no había abierto su cuenta: el voto espera
+BOOST_AGE = "boost_age"                    # voto pagado de una cuenta de 13 a 17. Solo lo ve su dueño
+BOOST_NO_AGE = "boost_no_age"              # voto pagado de una cuenta sin edad contestada: espera. Solo su dueño
+BOOST_UNAVAILABLE = "boost_unavailable"    # como se dicen en público los dos de arriba
+
+
+def public_reason(reason: str | None) -> str | None:
+    """El motivo que puede ver cualquiera: nunca dice nada de la edad de la cuenta."""
+    return BOOST_UNAVAILABLE if reason in (BOOST_AGE, BOOST_NO_AGE) else reason
 
 # Lo que puede tardar en abrirse la cuenta de quien vota y entra con la misma firma
 # (xaman.py): el pago llega a la cadena unos segundos antes. Hasta aquí, su voto cuenta
@@ -249,6 +262,10 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
             if v["amount"] < floor:
                 return reject(UNDERPAID)
             verdict["cost"] = int(v["amount"])
+        # Al final, para que el motivo solo salga cuando no había otro.
+        held = hold_boost(conn, v)
+        if held is not None:
+            return reject(held)
 
     _catch_up(conn, season, at)
     if replaced_tx is not None:
@@ -274,6 +291,33 @@ def account_opened_at(conn: Connection, wallet_id: int) -> datetime | None:
         (wallet_id,),
     ).fetchone()
     return row and row["account_opened_at"]
+
+
+def declared_age(conn: Connection, wallet_id: int) -> str | None:
+    """El rango de edad que contestó la cuenta de la wallet ('teen' o 'adult'), o None."""
+    row = conn.execute(
+        "SELECT m.age_range FROM wallets w "
+        "JOIN forum_members m ON m.chain = w.chain AND m.address = w.address WHERE w.id = %s",
+        (wallet_id,),
+    ).fetchone()
+    return row and row["age_range"]
+
+
+def hold_boost(conn: Connection, v: dict) -> str | None:
+    """Por qué este voto pagado no puede contar según su cuenta, o None si puede.
+
+    La respuesta se guarda con el pago y ya no cambia: corregir la edad vale para los
+    pagos que vengan, y `rebuild` da lo mismo aunque la cuenta se haya borrado."""
+    decided = conn.execute("SELECT boost FROM vote_admissions WHERE chain = %s AND tx_hash = %s",
+                           (v["chain"], v["tx_hash"])).fetchone()["boost"]
+    if decided is None:
+        age = declared_age(conn, v["wallet_id"])
+        if age is None:
+            return BOOST_NO_AGE
+        decided = age == "adult"
+        conn.execute("UPDATE vote_admissions SET boost = %s WHERE chain = %s AND tx_hash = %s",
+                     (decided, v["chain"], v["tx_hash"]))
+    return None if decided else BOOST_AGE
 
 
 def horizon(conn: Connection, chain: str, read_until: datetime | None) -> datetime | None:
@@ -316,13 +360,14 @@ def _admit(conn: Connection, v: dict, at: datetime, late: bool) -> None:
     )
 
 
-# Los votos que esperaban y ya pueden contar: su wallet abrió la cuenta y su temporada sigue.
+# Los votos que esperaban y ya se pueden juzgar: su wallet abrió la cuenta (y, si es un voto
+# pagado que esperaba la edad, ya la contestó) y su temporada sigue.
 _READY = (
     "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
     "JOIN forum_members m ON m.chain = w.chain AND m.address = w.address AND m.account_opened_at IS NOT NULL "
     "JOIN seasons s ON s.id = v.season_id "
     "JOIN chain_votes cv ON cv.chain = v.chain AND cv.tx_hash = v.tx_hash "
-    "WHERE v.reason = 'no_account' AND (%(address)s::text IS NULL OR w.address = %(address)s) "
+    "WHERE (v.reason = 'no_account' OR (v.reason = 'boost_no_age' AND m.age_range IS NOT NULL)) AND (%(address)s::text IS NULL OR w.address = %(address)s) "
     "AND (%(chain)s::text IS NULL OR v.chain = %(chain)s) "
     "AND (s.ends_at IS NULL OR s.ends_at > COALESCE(%(at)s::timestamptz, now()))"
 )
@@ -656,6 +701,11 @@ def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
     conn.execute(
         "INSERT INTO vote_admissions (chain, tx_hash, counts_from) "
         "SELECT chain, tx_hash, cast_at FROM votes WHERE accepted ON CONFLICT DO NOTHING"
+    )
+    # Lo mismo con un voto pagado que ya contaba (migración 0061).
+    conn.execute(
+        "UPDATE vote_admissions a SET boost = true FROM votes v WHERE v.chain = a.chain AND v.tx_hash = a.tx_hash "
+        "AND v.accepted AND v.kind = 'paid' AND a.boost IS NULL"
     )
     conn.execute(
         "TRUNCATE votes, standings, position_history, season_snapshot_rows, season_snapshots "
