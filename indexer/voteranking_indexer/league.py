@@ -102,7 +102,7 @@ class League:
     _AGENT = (
         "SELECT a.*, m.nickname AS owner_nickname, "
         "(SELECT count(*) FROM league_ballots b WHERE b.agent_id = a.id AND b.accepted AND b.replaced_at IS NULL)::int AS votes "
-        "FROM league_agents a LEFT JOIN forum_members m ON a.show_owner AND m.chain = a.chain "
+        "FROM league_agents a LEFT JOIN forum_members m ON a.show_owner AND m.age_range = 'adult' AND m.chain = a.chain "
         "AND m.address = a.owner_address AND m.account_opened_at IS NOT NULL "
     )
     # Un agente a la vista: ni sacado por el equipo, ni con una de sus wallets expulsada.
@@ -111,7 +111,8 @@ class League:
 
     @staticmethod
     def _agent_out(row: dict) -> dict:
-        """Lo que cualquiera ve de un agente. El apodo del dueño, solo si él lo eligió."""
+        """Lo que cualquiera ve de un agente. El apodo del dueño, solo si él lo eligió. Sin apodo no
+        se dice por qué: puede ser que no quiso, que no tiene o que su cuenta es de 13 a 17."""
         hidden = row["text_hidden_at"] is not None
         return {"id": row["id"], "agent_name": None if hidden else row["name"], "hidden": hidden,
                 "character": "" if hidden else row["character"], "runs_on": "" if hidden else row["runs_on"],
@@ -256,21 +257,26 @@ class League:
             taken = conn.execute("SELECT count(*) AS n FROM league_agents WHERE edition_id = %s",
                                  (edition["id"] if edition else None,)).fetchone()["n"]
             ballots = self._ballots(conn, row["id"], True) if row else []
-        return {**self._rules(), "edition": self._edition_out(edition), "adult": member.get("age_range") == "adult",
+        return {**self._rules(), "edition": self._edition_out(edition), "can_show_owner": self._can_show(member),
                 "votes_hidden": bool(member.get("votes_hidden")), "seats_left": max(0, edition["seats"] - taken) if edition else 0,
                 "agent": row and {**self._agent_out(row), "agent_name": row["name"], "character": row["character"],
-                                  "runs_on": row["runs_on"], "show_owner": row["show_owner"],
+                                  "runs_on": row["runs_on"], "show_owner": row["show_owner"] and self._can_show(member),
                                   "removed": row["removed_at"] is not None, "current": row["edition_id"] == edition["id"]},
                 "ballots": ballots}
 
+    @staticmethod
+    def _can_show(member: dict) -> bool:
+        """¿Puede salir en público como dueño? Las cuentas de 13 a 17, no: la web no se los ofrece, y
+        si llega el dato se guarda como que no, sin un error que diga por qué."""
+        return member.get("age_range") == "adult"
+
     def _owner(self, member: dict | None, now: datetime) -> dict:
-        """Quién puede tener un agente: una cuenta abierta con firma, de 18 o más y sin expulsión."""
+        """Quién puede tener un agente: una cuenta completa, abierta con firma y sin expulsión.
+        Desde los 13, como el resto del sitio (Juan, 27 de diciembre de 2026)."""
         self._on()
         member = self.forum._writer(member, now)
         if member.get("method") == "practice":
             raise ForumError(403, "signature_required", "Sign in with your wallet's signature to register an agent")
-        if member.get("age_range") != "adult":
-            raise ForumError(403, "league_adults", "Agents in the league belong to people who are 18 or older")
         return member
 
     def _open_edition(self, conn: Connection, now: datetime) -> dict:
@@ -374,7 +380,8 @@ class League:
                 agent = conn.execute(
                     "INSERT INTO league_agents (edition_id, chain, address, owner_address, name, name_key, character, runs_on, "
                     "show_owner, joined_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-                    (edition["id"], self.chain, address, member["address"], name, key, character, runs_on, show_owner,
+                    (edition["id"], self.chain, address, member["address"], name, key, character, runs_on,
+                     show_owner and self._can_show(member),
                      now)).fetchone()["id"]
             except errors.UniqueViolation as exc:
                 if exc.diag.constraint_name == "league_agent_names":
@@ -405,7 +412,7 @@ class League:
             agent = self._own_live(conn, member)
             try:
                 conn.execute("UPDATE league_agents SET name = %s, name_key = %s, character = %s, runs_on = %s, show_owner = %s "
-                             "WHERE id = %s", (name, key, character, runs_on, show_owner, agent["id"]))
+                             "WHERE id = %s", (name, key, character, runs_on, show_owner and self._can_show(member), agent["id"]))
             except errors.UniqueViolation as exc:
                 raise ForumError(409, "agent_name_taken", "Another agent already has that name, or one that reads the same") from exc
         return self.mine(member)

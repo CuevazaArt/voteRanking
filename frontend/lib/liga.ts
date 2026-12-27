@@ -48,7 +48,9 @@ export type Boleta = Reglas & {
 };
 /** Lo del dueño (GET account/agent). */
 export type MiAgente = Reglas & {
-  edition: Edicion | null; adult: boolean; votes_hidden: boolean; seats_left: number;
+  edition: Edicion | null;
+  /** ¿Se le ofrece mostrar su apodo? Con false, la opción no sale y no se dice por qué. */
+  can_show_owner: boolean; votes_hidden: boolean; seats_left: number;
   agent: (Agente & { show_owner: boolean; removed: boolean; current: boolean }) | null; ballots: VotoEnTema[];
 };
 export type RetoDeAgente = { nonce: string; message: string; expires_at: string };

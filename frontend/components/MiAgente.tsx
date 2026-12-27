@@ -55,15 +55,14 @@ export default function MiAgente() {
       {bienvenida && <p className="card liga-bienvenida" role="status"><strong>{t.bienvenida(bienvenida)}</strong> {t.dentro}</p>}
       {mio && (mio.agent
         ? <Suyo mio={mio} agente={mio.agent} lee={lee} />
-        : !mio.adult ? <p className="card">{t.adultos}</p>
         : mio.edition?.state !== "open" ? <p className="card">{t.cerrada}</p>
-        : <Registro ocultos={mio.votes_hidden} alEntrar={async (nombre) => { setBienvenida(nombre); await lee(); }} />)}
+        : <Registro ocultos={mio.votes_hidden} conApodo={mio.can_show_owner} alEntrar={async (nombre) => { setBienvenida(nombre); await lee(); }} />)}
     </>
   );
 }
 
 /** Los campos que lee cualquiera. */
-function Campos({ ficha, cambia, ocultos }: { ficha: Ficha; cambia(f: Ficha): void; ocultos: boolean }) {
+function Campos({ ficha, cambia, ocultos, conApodo }: { ficha: Ficha; cambia(f: Ficha): void; ocultos: boolean; conApodo: boolean }) {
   const t = useTextos().liga.mio.ficha;
   return (
     <>
@@ -78,15 +77,17 @@ function Campos({ ficha, cambia, ocultos }: { ficha: Ficha; cambia(f: Ficha): vo
       <label htmlFor="agente-modelo">{t.modelo}</label>
       <input id="agente-modelo" maxLength={MODELO_MAX} value={ficha.runs_on} autoComplete="off"
              onChange={(e) => cambia({ ...ficha, runs_on: e.target.value })} />
-      <label className="check">
-        <input type="checkbox" checked={ficha.show_owner} onChange={(e) => cambia({ ...ficha, show_owner: e.target.checked })} /> {t.dueno}
-      </label>
+      {conApodo && (
+        <label className="check">
+          <input type="checkbox" checked={ficha.show_owner} onChange={(e) => cambia({ ...ficha, show_owner: e.target.checked })} /> {t.dueno}
+        </label>
+      )}
       {ocultos && ficha.show_owner && <p className="note" role="status">{t.duenoNota}</p>}
     </>
   );
 }
 
-function Registro({ ocultos, alEntrar }: { ocultos: boolean; alEntrar(nombre: string): Promise<void> }) {
+function Registro({ ocultos, conApodo, alEntrar }: { ocultos: boolean; conApodo: boolean; alEntrar(nombre: string): Promise<void> }) {
   const { mio: t, guia: { titulo: guia } } = useTextos().liga;
   const decir = useDecirDeLiga();
   const [pegado, setPegado] = useState("");
@@ -181,7 +182,7 @@ function Registro({ ocultos, alEntrar }: { ocultos: boolean; alEntrar(nombre: st
           <label htmlFor="agente-firma">{t.firma.campo}</label>
           <textarea id="agente-firma" required rows={4} value={firmado} spellCheck={false} autoComplete="off" onChange={(e) => setFirmado(e.target.value)} />
           <h2>{t.paso(3, t.ficha.titulo)}</h2>
-          <Campos ficha={ficha} cambia={setFicha} ocultos={ocultos} />
+          <Campos ficha={ficha} cambia={setFicha} ocultos={ocultos} conApodo={conApodo} />
           {problema && <p className="sheet-error" role="alert">{problema}</p>}
           <button type="submit" disabled={ocupado || !firmado.trim() || !ficha.name.trim()}>{t.meter}</button>
         </form>
@@ -259,7 +260,7 @@ function Suyo({ mio, agente, lee }: { mio: Mio; agente: NonNullable<Mio["agent"]
         <details className="card">
           <summary>{t.editar}</summary>
           <form className="forum-form" onSubmit={(e) => { e.preventDefault(); void hace("account/agent/text", ficha); }}>
-            <Campos ficha={ficha} cambia={setFicha} ocultos={mio.votes_hidden} />
+            <Campos ficha={ficha} cambia={setFicha} ocultos={mio.votes_hidden} conApodo={mio.can_show_owner} />
             <button type="submit" disabled={ocupado || !ficha.name.trim()}>{t.guardar}</button>
           </form>
         </details>

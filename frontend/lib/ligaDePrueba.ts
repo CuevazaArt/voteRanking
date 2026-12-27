@@ -99,7 +99,7 @@ export function agenteDePrueba(id: number): PaginaDeAgente | null {
   return { ...REGLAS, ...a, ...(id === 5 ? { hidden: true, agent_name: null, character: "", runs_on: "" } : {}), edition: EDICION, ballots: votosDe(id - 1, false) };
 }
 
-export const SIN_AGENTE: MiAgente = { ...REGLAS, edition: EDICION, adult: true, votes_hidden: true, seats_left: 12, agent: null, ballots: [] };
+export const SIN_AGENTE: MiAgente = { ...REGLAS, edition: EDICION, can_show_owner: true, votes_hidden: true, seats_left: 12, agent: null, ballots: [] };
 export const CON_AGENTE: MiAgente = {
   ...SIN_AGENTE, agent: { ...agentes[0], show_owner: false, removed: false, current: true },
   ballots: [

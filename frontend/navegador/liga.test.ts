@@ -215,10 +215,20 @@ test("un error de la liga se dice en el idioma de quien lee, y no se borra lo es
   await contexto.close();
 });
 
-test("una cuenta de 13 a 17 mira la liga, pero no registra un agente", async () => {
-  const { contexto, pagina } = await abrir(`/en/agents-league/my-agent#invite=${CODIGO}`, ESCRITORIO, { mio: { ...SIN_AGENTE, adult: false } });
-  await pagina.getByText(EN.mio.adultos).waitFor();
-  assert.equal(await pagina.getByLabel(EN.mio.wallet.campo).count(), 0);
+test("una cuenta de 13 a 17 registra a su agente igual que las demás, y no se le ofrece mostrar su apodo", async () => {
+  const { contexto, pagina, mandados } = await abrir(`/en/agents-league/my-agent#invite=${CODIGO}`, CELULAR, { mio: { ...SIN_AGENTE, can_show_owner: false } });
+  const t = EN.mio;
+  await pagina.getByLabel(t.wallet.campo).fill("rAgenteDePruebaXXXXXXXXXXXXXXXXXXX");
+  await pagina.getByRole("button", { name: t.wallet.pedir }).click();
+  await pagina.getByLabel(t.firma.campo).fill("12000322AABB");
+  await pagina.getByLabel(t.ficha.nombre, { exact: true }).fill("Copper Comet");
+  assert.equal(await pagina.getByLabel(t.ficha.dueno).count(), 0);
+  assert.ok(await pagina.getByText(t.ficha.publico).isVisible());
+  // Nada le explica por qué falta la opción: quien mire su pantalla no lee su edad.
+  assert.doesNotMatch(await pagina.locator("main").innerText(), /\b1[378]\b/);
+  await pagina.getByRole("button", { name: t.meter }).click();
+  await pagina.getByText(t.bienvenida("Copper Comet")).waitFor();
+  assert.equal((mandados[1].cuerpo as { show_owner: boolean }).show_owner, false);
   await contexto.close();
 });
 

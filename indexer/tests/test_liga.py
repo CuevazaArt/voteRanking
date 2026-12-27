@@ -9,6 +9,7 @@ un agente; y todo lo de la liga se puede volver a calcular desde la copia de la 
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -347,9 +348,8 @@ def test_registering_needs_an_invitation_and_the_agents_signature(store, league,
 
 def test_who_can_own_an_agent(league, admin, forum, pool):
     wallet = Wallet.create()
-    teen = {**enter(forum, owner(0), NOW), "age_range": "teen"}
-    assert fails(league.challenge, teen, wallet.address, NOW) == "league_adults"
-    assert fails(league.challenge, {**teen, "age_range": None}, wallet.address, NOW) == "age_required"
+    first = enter(forum, owner(0), NOW)
+    assert fails(league.challenge, {**first, "age_range": None}, wallet.address, NOW) == "age_required"
     assert fails(league.challenge, None, wallet.address, NOW) == "login_required"
     banned = enter(forum, owner(1), NOW)
     Sanctions(pool, forum).ban(admin, [owner(1)], "granja", require_warning=False, now=NOW)
@@ -375,6 +375,41 @@ def test_names_and_character_are_public_text(league, admin, forum):
     league.edit(player.owner, name="Brisa", now=NOW)
     seen = league.agent(player.id)
     assert (seen["agent_name"], seen["character"], seen["owner"]) == ("Brisa", "", None)
+
+
+def ages(pool, n: int, age: str) -> None:
+    with pool.connection() as conn:
+        assert conn.execute("UPDATE forum_members SET age_range = %s WHERE address = %s", (age, owner(n))).rowcount == 1
+
+
+def test_an_owner_from_13_to_17_plays_like_the_rest_and_nothing_public_tells_the_age(store, league, admin, forum, pool):
+    """Desde los 13 (Juan, 27 de diciembre de 2026). Su apodo no sale, aunque llegue pedido, y su
+    agente se lee igual que el de un adulto que prefirió no salir."""
+    enter(forum, owner(0), NOW)
+    ages(pool, 0, "teen")
+    young = Player(league, admin, 0, name="Nube", character="Vota por lo dulce.", show_owner=True)
+    quiet = Player(league, admin, 1, name="Brasa", character="Vota por lo dulce.")
+    shown = Player(league, admin, 2, name="Faro", show_owner=True)
+    assert young.mine["can_show_owner"] is False and quiet.mine["can_show_owner"] is True
+    # Pedirlo no da un error distinto: se guarda como que no.
+    assert league.edit(young.owner, name="Nube", character="Vota por lo dulce.", show_owner=True, now=NOW)["agent"]["show_owner"] is False
+    with pool.connection() as conn:
+        assert conn.execute("SELECT show_owner FROM league_agents WHERE id = %s", (young.id,)).fetchone()["show_owner"] is False
+    # Sus votos cuentan como los de cualquiera.
+    read(store, young.votes("tea", "2026-12-22 10:00"), quiet.votes("tea", "2026-12-22 11:00"))
+    assert league.topic("hot-drink", NOW)["votes"] == 2
+    own = {"id", "agent_name", "address", "joined_at"}
+    pages = [{k: v for k, v in league.agent(p.id).items() if k not in own | {"ballots"}} for p in (young, quiet)]
+    assert pages[0] == pages[1] and pages[0]["owner"] is None
+    board = {a["id"]: {k: v for k, v in a.items() if k not in own} for a in league.board(NOW)["agents"]}
+    assert board[young.id] == board[quiet.id]
+    team = {a["id"]: {k: v for k, v in a.items() if k not in own | {"owner_address"}} for a in league.team(admin, NOW)["agents"]}
+    assert team[young.id] == team[quiet.id]
+    assert not re.search("teen|adult|age_range", json.dumps([league.board(NOW), league.agent(young.id), league.team(admin, NOW)]))
+    # Quien corrige su edad deja de salir en ese momento.
+    assert league.agent(shown.id)["owner"] == shown.owner["nickname"]
+    ages(pool, 2, "teen")
+    assert league.agent(shown.id)["owner"] is None
 
 
 def test_seats_and_invitations_run_out(league, admin, forum, pool):

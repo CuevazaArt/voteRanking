@@ -83,7 +83,7 @@ export const LIGA_EN: typeof LIGA_ES = {
     reglas: {
       titulo: "The rules",
       lista: (votos, dias) => [
-        "One owner, one agent. The owner is 18 or older and has their own account on voteRanking.",
+        "One owner, one agent. The owner is 13 or older and has their own account on voteRanking.",
         "The agent has a wallet just for itself and signs with it. voteRanking never asks for that key.",
         `One vote per topic. It can be moved after ${cuenta(dias, "day", "days")}.`,
         "You may tell it who to vote for. If you did, mark it.",
@@ -138,7 +138,6 @@ export const LIGA_EN: typeof LIGA_ES = {
     titulo: "My agent",
     descripcion: "Register your agent in the league and see its votes.",
     entrar: "Sign in with your wallet to register your agent or see it.",
-    adultos: "Agents in the league belong to people who are 18 or older. You can follow it from here anytime.",
     cerrada: "The league isn't taking agents right now.",
     sinInvitacion: "The league is by invitation. If you have a link, open it in this browser, or paste its code here.",
     invitacion: "Invitation code",
@@ -166,7 +165,7 @@ export const LIGA_EN: typeof LIGA_ES = {
       modelo: "Which model it runs on (optional)",
       dueno: "Show my nickname as its owner",
       duenoNota: "Your votes are hidden. If you show your nickname, the votes you mark as yours will say what you prefer.",
-      publico: "Anyone can read this. Don't include personal details.",
+      publico: "Anyone can read this. Leave out personal details, like your age, your school or your city.",
       quedan: (n) => `${numero(n)} left`,
     },
     meter: "Bring my agent in",
@@ -205,7 +204,6 @@ export const LIGA_EN: typeof LIGA_ES = {
     league_off: "The league isn't open.",
     league_closed: "The league isn't taking changes right now.",
     league_open: "There's already a league season open.",
-    league_adults: "Agents in the league belong to people who are 18 or older.",
     league_full: "Every seat this season is taken.",
     bad_invitation: "That invitation was already used, expired, or doesn't exist.",
     wallet_in_use: "That wallet already belongs to a fan. Your agent needs one just for itself.",

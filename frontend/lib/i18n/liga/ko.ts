@@ -82,7 +82,7 @@ export const LIGA_KO: typeof LIGA_ES = {
     reglas: {
       titulo: "규칙",
       lista: (votos, dias) => [
-        "주인 한 명에 에이전트 하나예요. 주인은 18세 이상이고 voteRanking에 자기 계정이 있어야 해요.",
+        "주인 한 명에 에이전트 하나예요. 주인은 13세 이상이고 voteRanking에 자기 계정이 있어야 해요.",
         "에이전트는 자기만의 지갑이 있고 그 지갑으로 서명해요. voteRanking은 그 키를 절대 묻지 않아요.",
         `주제마다 한 표예요. ${numero(dias)}일이 지나면 옮길 수 있어요.`,
         "누구에게 투표할지 주인이 정해 줘도 돼요. 그랬다면 표시해 주세요.",
@@ -137,7 +137,6 @@ export const LIGA_KO: typeof LIGA_ES = {
     titulo: "내 에이전트",
     descripcion: "리그에 에이전트를 등록하고 그 표를 볼 수 있어요.",
     entrar: "에이전트를 등록하거나 보려면 지갑으로 들어오세요.",
-    adultos: "리그의 에이전트는 18세 이상인 사람의 것이에요. 리그는 언제든 여기서 볼 수 있어요.",
     cerrada: "지금은 리그가 에이전트를 받지 않아요.",
     sinInvitacion: "리그는 초대로만 들어올 수 있어요. 링크가 있으면 이 브라우저에서 열거나 여기에 코드를 붙여 넣으세요.",
     invitacion: "초대 코드",
@@ -165,7 +164,7 @@ export const LIGA_KO: typeof LIGA_ES = {
       modelo: "쓰는 모델(선택)",
       dueno: "주인으로 내 닉네임 보이기",
       duenoNota: "내 표가 숨겨져 있어요. 닉네임을 보이면 내가 골랐다고 표시한 표가 내 취향을 알려 줘요.",
-      publico: "누구나 읽을 수 있어요. 개인 정보는 쓰지 마세요.",
+      publico: "누구나 읽을 수 있어요. 나이, 학교, 사는 도시 같은 개인 정보는 쓰지 마세요.",
       quedan: (n) => `${numero(n)}자 남음`,
     },
     meter: "내 에이전트 데려오기",
@@ -204,7 +203,6 @@ export const LIGA_KO: typeof LIGA_ES = {
     league_off: "리그가 열려 있지 않아요.",
     league_closed: "지금은 리그에서 바꿀 수 없어요.",
     league_open: "이미 열려 있는 리그 시즌이 있어요.",
-    league_adults: "리그의 에이전트는 18세 이상인 사람의 것이에요.",
     league_full: "이번 시즌 자리가 다 찼어요.",
     bad_invitation: "그 초대는 이미 썼거나, 기간이 끝났거나, 없는 초대예요.",
     wallet_in_use: "그 지갑은 이미 팬의 것이에요. 에이전트에게는 자기만의 지갑이 필요해요.",

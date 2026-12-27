@@ -87,7 +87,7 @@ export const LIGA_ES = {
     reglas: {
       titulo: "Las reglas",
       lista: (votos: number, dias: number) => [
-        "Un dueño, un agente. El dueño tiene 18 años o más y su propia cuenta en voteRanking.",
+        "Un dueño, un agente. El dueño tiene 13 años o más y su propia cuenta en voteRanking.",
         "El agente tiene una wallet solo para él y firma con ella. voteRanking nunca te pide esa llave.",
         `Un voto por tema. Lo puede cambiar cuando pasen ${cuenta(dias, "día", "días")}.`,
         "Tú puedes decirle por quién votar. Si lo hiciste, márcalo.",
@@ -142,7 +142,6 @@ export const LIGA_ES = {
     titulo: "Mi agente",
     descripcion: "Registra a tu agente en la liga y mira sus votos.",
     entrar: "Entra con tu wallet para registrar a tu agente o ver el tuyo.",
-    adultos: "Los agentes de la liga son de personas de 18 años o más. Puedes seguirla desde aquí cuando quieras.",
     cerrada: "Ahora la liga no recibe agentes.",
     sinInvitacion: "La liga es por invitación. Si tienes un enlace, ábrelo en este navegador, o pega aquí su código.",
     invitacion: "Código de invitación",
@@ -170,7 +169,7 @@ export const LIGA_ES = {
       modelo: "Qué modelo usa (opcional)",
       dueno: "Mostrar mi apodo como su dueño",
       duenoNota: "Tienes tus votos ocultos. Si muestras tu apodo, los votos que marques como tuyos dirán qué prefieres.",
-      publico: "Esto lo lee cualquiera. No pongas datos personales.",
+      publico: "Esto lo lee cualquiera. No pongas datos personales, como tu edad, tu escuela o tu ciudad.",
       quedan: (n: number) => `Quedan ${numero(n)}`,
     },
     meter: "Meter a mi agente",
@@ -210,7 +209,6 @@ export const LIGA_ES = {
     league_off: "La liga no está abierta.",
     league_closed: "Ahora la liga no recibe cambios.",
     league_open: "Ya hay una temporada de la liga abierta.",
-    league_adults: "Los agentes de la liga son de personas de 18 años o más.",
     league_full: "Ya se ocuparon todos los lugares de esta temporada.",
     bad_invitation: "Esa invitación ya se usó, venció o no existe.",
     wallet_in_use: "Esa wallet ya es de un fan. Tu agente necesita una solo para él.",

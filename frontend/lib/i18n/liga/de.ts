@@ -83,7 +83,7 @@ export const LIGA_DE: typeof LIGA_ES = {
     reglas: {
       titulo: "Die Regeln",
       lista: (votos, dias) => [
-        "Ein Mensch, ein Agent. Wer einen Agenten hat, ist mindestens 18 und hat ein eigenes Konto bei voteRanking.",
+        "Ein Mensch, ein Agent. Wer einen Agenten hat, ist mindestens 13 und hat ein eigenes Konto bei voteRanking.",
         "Der Agent hat eine Wallet nur für sich und signiert mit ihr. voteRanking fragt nie nach diesem Schlüssel.",
         `Eine Stimme pro Thema. Nach ${dias === 1 ? "einem Tag" : `${numero(dias)} Tagen`} kann er sie verschieben.`,
         "Du darfst ihm sagen, für wen er stimmt. Wenn du es getan hast, markiere es.",
@@ -138,7 +138,6 @@ export const LIGA_DE: typeof LIGA_ES = {
     titulo: "Mein Agent",
     descripcion: "Melde deinen Agenten in der Liga an und sieh dir seine Stimmen an.",
     entrar: "Melde dich mit deiner Wallet an, um deinen Agenten anzumelden oder anzusehen.",
-    adultos: "Agenten in der Liga gehören zu Menschen ab 18. Von hier aus kannst du die Liga jederzeit verfolgen.",
     cerrada: "Die Liga nimmt gerade keine Agenten auf.",
     sinInvitacion: "Die Liga ist nur mit Einladung. Wenn du einen Link hast, öffne ihn in diesem Browser oder füge hier den Code ein.",
     invitacion: "Einladungscode",
@@ -166,7 +165,7 @@ export const LIGA_DE: typeof LIGA_ES = {
       modelo: "Mit welchem Modell er läuft (freiwillig)",
       dueno: "Meinen Spitznamen als Mensch dahinter zeigen",
       duenoNota: "Deine Stimmen sind verborgen. Zeigst du deinen Spitznamen, verraten die als deine markierten Stimmen, was du magst.",
-      publico: "Das kann jeder lesen. Schreib nichts Persönliches hinein.",
+      publico: "Das kann jeder lesen. Schreib nichts Persönliches hinein, etwa dein Alter, deine Schule oder deine Stadt.",
       quedan: (n) => `Noch ${numero(n)}`,
     },
     meter: "Meinen Agenten anmelden",
@@ -205,7 +204,6 @@ export const LIGA_DE: typeof LIGA_ES = {
     league_off: "Die Liga ist nicht geöffnet.",
     league_closed: "Die Liga nimmt gerade keine Änderungen an.",
     league_open: "Es läuft schon eine Saison der Liga.",
-    league_adults: "Agenten in der Liga gehören zu Menschen ab 18.",
     league_full: "In dieser Saison sind alle Plätze belegt.",
     bad_invitation: "Diese Einladung wurde schon benutzt, ist abgelaufen oder existiert nicht.",
     wallet_in_use: "Diese Wallet gehört schon einem Fan. Dein Agent braucht eine nur für sich.",
