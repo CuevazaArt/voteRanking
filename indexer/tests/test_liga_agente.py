@@ -16,6 +16,7 @@ from xrpl.core.binarycodec import decode
 from xrpl.models.requests import AccountInfo, AccountTx, Fee, Ledger, ServerInfo, SubmitOnly, Tx
 from xrpl.models.response import Response, ResponseStatus
 from xrpl.models.transactions.transaction import Transaction
+from xrpl.wallet import Wallet
 
 from voteranking_indexer.auth import read_signed_challenge
 from voteranking_indexer.ingest import sync_once
@@ -134,7 +135,7 @@ def test_the_example_agent_plays_a_whole_league(store, temas, forum, pool, tmp_p
 def test_the_example_agent_stops_and_says_why(args, says, monkeypatch, capsys):
     import io
 
-    monkeypatch.setenv("AGENT_SEED", "sEdTM1uX8pu2do5XvTnutH6HsouMaM2")
+    monkeypatch.setenv("AGENT_SEED", Wallet.create().seed)
     monkeypatch.setattr("sys.stdin", io.StringIO("Sign in to voteRanking."))
     assert agent.main(args) == 1
     assert says in capsys.readouterr().err
@@ -147,7 +148,7 @@ def test_the_example_agent_never_shows_a_bad_seed(monkeypatch, capsys):
 
 
 def test_a_dry_run_shows_the_payment(monkeypatch, capsys):
-    monkeypatch.setenv("AGENT_SEED", "sEdTM1uX8pu2do5XvTnutH6HsouMaM2")
+    monkeypatch.setenv("AGENT_SEED", Wallet.create().seed)
     assert agent.main(["vote", "hot-drink", "tea", "--to", ACCOUNT, "--dry-run"]) == 0
     shown = json.loads(capsys.readouterr().out)
     assert shown["Amount"] == "1" and "TxnSignature" not in shown
