@@ -802,6 +802,8 @@ export const PT: Textos = {
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `Seria seu ${lugar(numero)} Empurrão de ${tope} nesta temporada, e ele fica fixo em ${nombre}. `
           + "Cada um custa mais que o anterior. Na Testnet, o pagamento é com XRP de teste, sem valor.",
+        /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
+        pagadoSinContar: "Se um Empurrão não contar, por exemplo porque o preço subiu antes, o XRP que você pagou fica com o projeto.",
         pagadoTope: (tope: number) => `Você já usou seus ${tope} Empurrões desta temporada.`,
       },
       acciones: {
@@ -823,6 +825,7 @@ export const PT: Textos = {
       same_candidate: "Seu voto já estava com esse candidato.",
       cooldown: "Ainda não passou o tempo de espera para mover seu voto.",
       paid_cap: "Você já usou todos os seus Empurrões desta temporada.",
+      boost_unavailable: "Os Empurrões não estão disponíveis nesta conta, então este não contou. O voto da conta vale do mesmo jeito.",
       archived_topic: "Esse tema já foi arquivado: não recebe mais votos.",
       grouping_topic: "Esse tema soma os votos das suas regiões: vota-se no tema de cada região.",
       payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
@@ -2492,6 +2495,15 @@ export const PT: Textos = {
     },
     misVotos: {
       sancionada: "Esta carteira foi expulsa por fingir ser muitas pessoas: os votos dela não contam.",
+      /** Los votos pagados que no cuentan por la edad de la cuenta (components/EmpujonesFuera.tsx). */
+      fuera: {
+        titulo: "Empurrões que não contaram",
+        renglon: (precio: string, nombre: string, tema: string) => `${precio} para ${nombre} em ${tema}`,
+        edad: "Os Empurrões não contam com a idade que você nos deu. Seu voto vale do mesmo jeito.",
+        sinEdad: "Eles esperam a sua idade. Responda na sua conta e nós os revisamos de novo na hora.",
+        dinero: "O XRP que você pagou fica com o projeto.",
+        soloTu: "Só você vê isto.",
+      },
       titulo: "Seus votos",
       descripcion: "Onde estão seus votos desta temporada, como vão seus favoritos e o que mudou desde sua última visita.",
       entrada: "Seus votos desta temporada em um só lugar: como vão seus favoritos e quantos votos faltam para eles subirem.",

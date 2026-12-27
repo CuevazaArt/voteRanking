@@ -842,6 +842,8 @@ export const ES = {
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `Sería tu Empujón ${numero} de ${tope} en esta temporada y queda fijo en ${nombre}. `
           + "Cada uno cuesta más que el anterior. En la Testnet se paga con XRP de prueba, sin valor.",
+        /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
+        pagadoSinContar: "Si un Empujón no cuenta, por ejemplo porque su precio subió antes, el XRP que pagaste se queda en el proyecto.",
         pagadoTope: (tope: number) => `Ya usaste tus ${tope} Empujones de esta temporada.`,
       },
       acciones: {
@@ -863,6 +865,7 @@ export const ES = {
       same_candidate: "Tu voto ya estaba con ese candidato.",
       cooldown: "Todavía no pasa el tiempo de espera para mover tu voto.",
       paid_cap: "Ya usaste todos tus Empujones de esta temporada.",
+      boost_unavailable: "Los Empujones no están disponibles en esta cuenta, así que este no contó. El voto de la cuenta cuenta igual.",
       archived_topic: "Ese tema ya fue archivado: no recibe votos.",
       grouping_topic: "Ese tema suma los votos de sus regiones: se vota en el tema de cada región.",
       payment_failed: "El pago falló en la red, así que no se contó como voto.",
@@ -2550,6 +2553,15 @@ export const ES = {
     },
     misVotos: {
       sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: sus votos no cuentan.",
+      /** Los votos pagados que no cuentan por la edad de la cuenta (components/EmpujonesFuera.tsx). */
+      fuera: {
+        titulo: "Empujones que no contaron",
+        renglon: (precio: string, nombre: string, tema: string) => `${precio} para ${nombre} en ${tema}`,
+        edad: "Los Empujones no cuentan con la edad que nos diste. Tu voto cuenta igual.",
+        sinEdad: "Esperan tu edad. Contéstala en tu cuenta y en ese momento los volvemos a revisar.",
+        dinero: "El XRP que pagaste se queda en el proyecto.",
+        soloTu: "Esto solo lo ves tú.",
+      },
       titulo: "Tus votos",
       descripcion: "Dónde están tus votos de esta temporada, cómo van tus favoritos y qué cambió desde tu última visita.",
       entrada: "Tus votos de esta temporada en un solo lugar: cómo van tus favoritos y a cuántos votos están de subir.",

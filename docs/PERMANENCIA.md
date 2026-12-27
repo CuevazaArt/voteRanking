@@ -31,7 +31,7 @@ Los textos están en la sección `permanencia` de cada diccionario (`frontend/li
 
 ## La ruta nueva del lector
 
-`GET /jury-room/account/votes?limit=100` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. `limit` corta solo ese detalle, con 100 como máximo (`MY_VOTES_MAX`); `voted` dice siempre todos los rankings donde ya votó. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
+`GET /jury-room/account/votes?limit=100` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. `limit` corta solo ese detalle, con 100 como máximo (`MY_VOTES_MAX`); `voted` dice siempre todos los rankings donde ya votó. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas. `left_out_boosts` trae los votos pagados que no cuentan por la edad de la cuenta, con el motivo exacto ([CUENTA.md](CUENTA.md), sección 6).
 
 La web la llama solo desde el navegador, por el puente, cuando alguien abre Trove con su sesión, y no la guarda en caché. Al principio era una ruta pública por wallet; desde el 21 de diciembre de 2026 es solo de su dueño ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
 

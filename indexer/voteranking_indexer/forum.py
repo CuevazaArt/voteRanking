@@ -608,6 +608,8 @@ class Forum:
             with self.pool.connection() as conn:
                 conn.execute("UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE id = %s",
                              (chosen, now, member["id"]))
+            if current is None:  # sus votos pagados directos esperaban esta respuesta (engine.py, regla 10)
+                self._account_opened(member["address"])
         return self.me({**member, "age_range": chosen, "age_set_at": now})
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:

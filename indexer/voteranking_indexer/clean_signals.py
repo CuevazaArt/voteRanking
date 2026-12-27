@@ -17,6 +17,7 @@ Es privado y se borra con la cuenta. Los números son provisionales.
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -24,6 +25,7 @@ from psycopg import Connection, errors
 from psycopg_pool import ConnectionPool
 
 from .clean_cases import CleanCases
+from .engine import public_reason
 from .forum import Forum, ForumError, _iso, _now
 
 KINDS = ("burst", "new_wallets", "asked", "other")
@@ -111,6 +113,12 @@ class CleanSignals:
                 "LEFT JOIN seasons s ON s.id = v.season_id WHERE w.chain = %s AND w.address = %s AND v.replaced_at IS NULL "
                 "AND (s.id IS NULL OR (s.starts_at <= %s AND (s.ends_at IS NULL OR s.ends_at > %s))) "
                 "GROUP BY 1, 2 ORDER BY n DESC, v.reason", (self.forum.chain, member["address"], now, now)).fetchall()
+            # Los dos motivos de un Empujón que no cuenta por la edad se dicen igual que en público;
+            # el exacto está en sus votos (store.left_out_boosts).
+            left_out: Counter = Counter()
+            for v in votes:
+                if not v["accepted"]:
+                    left_out[public_reason(v["reason"])] += v["n"]
             signals = conn.execute(
                 "SELECT t.slug::text AS topic, t.title, g.kind, g.created_at, g.status, g.answered_at, "
                 # Si el caso ya es público, el fan puede ir a verlo.
@@ -120,7 +128,7 @@ class CleanSignals:
             return {
                 "enabled": True, "sanction": sanction,
                 "votes": {"counted": sum(v["n"] for v in votes if v["accepted"]),
-                          "not_counted": [{"reason": v["reason"], "votes": v["n"]} for v in votes if not v["accepted"]]},
+                          "not_counted": [{"reason": r, "votes": n} for r, n in left_out.most_common()]},
                 "allowance": self._allowance(conn, member, now),
                 "signals": [{**s, "created_at": _iso(s["created_at"]), "answered_at": _iso(s["answered_at"])} for s in signals],
                 "seals": [{"season": s["season"], "earned_at": _iso(s["earned_at"])} for s in conn.execute(

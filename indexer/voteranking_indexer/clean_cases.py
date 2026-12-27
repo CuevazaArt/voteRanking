@@ -5,7 +5,7 @@ Decidido por el fundador el 27 de diciembre de 2026 (docs/CLEAN_COUNT.md):
 1. **Una sola invitación, privada.** Vale hasta el cierre de la temporada; la
    siguiente empieza limpia. Mientras tanto los votos siguen contando.
 2. **Si el grupo se detiene**, el admin deja un voto por tema para todos juntos
-   (engine.py, regla 10). No se publica nada.
+   (engine.py, regla 11). No se publica nada.
 3. **Si reincide**, el admin lo expulsa (sanciones.py) y publica el caso. Son dos
    actos suyos, a mano: nada se publica solo.
 4. **Si fue un error**, los votos vuelven y, si el caso ya era público, la

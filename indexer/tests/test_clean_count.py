@@ -417,6 +417,17 @@ def test_standing_tells_which_votes_count_and_has_no_score(store, farm, sanction
     assert fails(signals.standing, None, None) == "login_required"
 
 
+def test_standing_never_talks_about_the_age(store, temas, sanctions, signals, team, forum, pool):
+    """Los Empujones que no cuentan por la edad (regla 10) se dicen con el motivo público, juntos."""
+    make_teen(pool, REAL[0])
+    store.ingest("xrpl-testnet", [cup("T0", REAL[0], "tea", "2026-12-10 10:00"),
+                                  cup("T1", REAL[0], "tea", "2026-12-10 11:00", 1000),
+                                  cup("T2", REAL[0], "tea", "2026-12-10 12:00", 1000)], None, read_at=NOW)
+    assert verdicts(pool)["T1"] == verdicts(pool)["T2"] == (False, engine.BOOST_AGE, "paid")
+    mine = signals.standing(enter(forum, REAL[0], NOW), None, NOW)
+    assert mine["votes"] == {"counted": 1, "not_counted": [{"reason": engine.BOOST_UNAVAILABLE, "votes": 2}]}
+
+
 def test_deleting_the_account_takes_the_signals_and_seals(fan, forum, signals, pool):
     signals.send(fan, "hot-drink", "burst", NOW)
     with pool.connection() as conn:

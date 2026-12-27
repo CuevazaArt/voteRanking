@@ -236,7 +236,7 @@ export function celebrationPower(verdict: Pick<VoteVerdict, "kind" | "vote_numbe
 export const REJECTIONS = [
   "unknown_topic", "no_season", "unknown_candidate", "not_yet_member", "retired_candidate",
   "underpaid", "same_candidate", "cooldown", "paid_cap", "archived_topic",
-  "payment_failed", "grouping_topic", "sanctioned_wallet", "no_account", "group_one_vote",
+  "payment_failed", "grouping_topic", "sanctioned_wallet", "no_account", "boost_unavailable", "group_one_vote",
 ] as const;
 
 /** Por qué un pago no contó, en palabras para el fan (`voto.rechazos` del diccionario). */

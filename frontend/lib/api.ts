@@ -304,6 +304,7 @@ export async function fetchWalletVotes(
     return {
       wallet, chain,
       ...(Array.isArray(data.voted) && { voted: data.voted }),
+      ...(Array.isArray(data.left_out_boosts) && { left_out_boosts: data.left_out_boosts }),
       topics: data.topics.map((r) => ({ ...r, status: { ...emptyStatus(), ...r.status }, rows: r.rows ?? [] })),
       // La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md).
       sanction: data.sanction ?? null,

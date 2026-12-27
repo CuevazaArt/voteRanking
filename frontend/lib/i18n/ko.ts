@@ -800,6 +800,8 @@ export const KO: Textos = {
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `이번 시즌 밀어주기 ${tope}회 중 ${numero}번째이고, ${nombre}에 고정돼요. `
           + "할 때마다 이전보다 비싸져요. Testnet에서는 가치가 없는 테스트용 XRP로 내요.",
+        /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
+        pagadoSinContar: "가격이 먼저 오르는 등의 이유로 밀어주기가 세지지 않으면, 낸 XRP는 프로젝트에 남아요.",
         pagadoTope: (tope: number) => `이번 시즌 밀어주기 ${tope}회를 모두 썼어요.`,
       },
       acciones: {
@@ -821,6 +823,7 @@ export const KO: Textos = {
       same_candidate: "내 한 표가 이미 그 후보에게 있었어요.",
       cooldown: "내 한 표를 옮기기 위한 대기 시간이 아직 지나지 않았어요.",
       paid_cap: "이번 시즌 밀어주기를 이미 모두 썼어요.",
+      boost_unavailable: "이 계정에서는 밀어주기를 쓸 수 없어서 이번 것은 세지지 않았어요. 계정의 한 표는 똑같이 반영돼요.",
       archived_topic: "그 주제는 보관되어 더 이상 표를 받지 않아요.",
       grouping_topic: "그 주제는 각 지역의 표를 더해요. 투표는 지역별 주제에서 해요.",
       payment_failed: "결제가 네트워크에서 실패해서 표로 세지 않았어요.",
@@ -2483,6 +2486,15 @@ export const KO: Textos = {
     },
     misVotos: {
       sancionada: "이 지갑은 여러 사람인 척해서 퇴출되었기 때문에 표가 세지지 않아요.",
+      /** Los votos pagados que no cuentan por la edad de la cuenta (components/EmpujonesFuera.tsx). */
+      fuera: {
+        titulo: "세지지 않은 밀어주기",
+        renglon: (precio: string, nombre: string, tema: string) => `${tema}의 ${nombre}에 ${precio}`,
+        edad: "알려 준 나이로는 밀어주기가 세지지 않아요. 내 한 표는 똑같이 반영돼요.",
+        sinEdad: "나이 답변을 기다리고 있어요. 계정에서 답하면 그때 다시 확인할게요.",
+        dinero: "낸 XRP는 프로젝트에 남아요.",
+        soloTu: "나만 볼 수 있어요.",
+      },
       titulo: "내 표",
       descripcion: "이번 시즌 내 표가 어디에 있는지, 내 후보들의 순위가 어떤지, 지난 방문 이후 무엇이 바뀌었는지 보여 드려요.",
       entrada: "이번 시즌 내 표를 한곳에서 확인하세요. 내 후보들의 순위와 올라가기까지 남은 표 수를 볼 수 있어요.",
