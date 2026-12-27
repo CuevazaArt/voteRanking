@@ -18,7 +18,7 @@ El lector tiene una dirección pública. Sin este freno, cualquiera podía llama
 3. **Límite por visitante** (`indexer/voteranking_indexer/limits.py`), provisional:
    - 20 retos de entrada cada 10 minutos;
    - 60 escrituras del foro o del contacto cada 10 minutos.
-   Al pasarlo, el lector responde `429 rate_limited` con `Retry-After`. Vive en memoria: si el lector se reinicia, las cuentas empiezan de cero.
+   Al pasarlo, el lector responde `429 slow_down` con `Retry-After` (`rate_limited` queda para los topes del día). Vive en memoria: si el lector se reinicia, las cuentas empiezan de cero.
 4. **Documentación de la API oculta.** `/docs`, `/redoc` y `/openapi.json` solo existen si `VR_API_DOCS=1`. En producción van apagadas.
 5. **Cuerpo grande.** El puente rechaza antes de leerla una escritura que anuncia más de 64 KB.
 
@@ -36,7 +36,7 @@ En ese orden, porque si el lector exige la llave antes de que la web la mande, e
 
 Endurecimiento acordado con Juan ("endureceremos durante la alpha activa y beta"); los números son provisionales.
 
-- **Límite de lecturas por visitante** (hallazgo A3): 300 lecturas por minuto y 40 búsquedas por minuto (`VR_LECTURAS_POR_MINUTO`, `VR_BUSQUEDAS_POR_MINUTO`; 0 lo apaga). El visitante es la primera dirección de `X-Forwarded-For`, que pone Render; vive solo en memoria, nunca en la base. El servidor de la web lee con la llave del puente (`VR_BRIDGE_KEY`) y no tiene límite, porque lee por todos.
+- **Límite de lecturas por visitante** (hallazgo A3): 300 lecturas por minuto y 40 búsquedas por minuto (`VR_LECTURAS_POR_MINUTO`, `VR_BUSQUEDAS_POR_MINUTO`; 0 lo apaga). El visitante es la primera dirección de `X-Forwarded-For`, que pone Render; vive solo en memoria, nunca en la base. El servidor de la web lee con la llave del puente (`VR_BRIDGE_KEY`). Cuando arma una página no tiene límite, porque lee por todos. Cuando pasa la lectura de una persona (`/api/forum/…`) manda también su huella de visitante, y el límite es el de esa persona.
 - **Caché corto** (A3): las lecturas públicas (rankings, portada, tendencias, línea de tiempo, red, búsqueda, configuración) se contestan de memoria hasta 60 segundos (`VR_CACHE_SEGUNDOS`; 0 lo apaga). Se vacía solo con un voto nuevo, un recálculo o una escritura aceptada que cambie algo público, así que nadie ve la tabla vieja después de votar. La medición, el contacto y los reportes de un toque no lo vacían: si lo hicieran, bastaría con mandarlos sin parar para anular el caché. Nunca guarda la wallet de nadie, el veredicto de un voto ni el foro. La cabecera `X-VR-Cache` dice `hit` o `miss`.
 - **Aviso de cuota de Neon** (A3): el flujo `.github/workflows/neon-cuota.yml` lee cada día las horas de cómputo del mes y abre un issue si pasan la mitad de la cuota gratis o si al ritmo actual se acabarían. Necesita los secretos de GitHub `NEON_API_KEY` y `NEON_PROJECT_ID` (primero en Bitwarden).
 - **Respaldo diario cifrado** (M1): `.github/workflows/respaldo.yml` guarda cada día un `pg_dump` cifrado con AES-256 como artefacto por 14 días. Necesita `RESPALDO_DATABASE_URL` (mejor un rol de solo lectura) y `RESPALDO_FRASE`. El repositorio es público, por eso la copia nunca sale sin cifrar.

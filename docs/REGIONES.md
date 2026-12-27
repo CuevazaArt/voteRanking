@@ -26,7 +26,7 @@ La idea es de Juan (15 de diciembre de 2026): "ranking hermanos y uno que los ag
 
 **En el lector.**
 
-- Un pago de voto dirigido al que agrupa no cuenta. Queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_ranking`, y la web le dice al fan que se vota en el tema de cada región.
+- Un pago de voto dirigido al que agrupa no cuenta. Queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_topic`, y la web le dice al fan que se vota en el tema de cada región.
 - La tabla de hoy del que agrupa suma la temporada que corre de cada hermano que no está archivado. La tabla histórica suma el histórico de todos, también el de los archivados.
 - Un candidato que está en varias regiones sale una sola vez, con la suma y con el desglose por región.
 - Los fans se cuentan una sola vez: una wallet que votó por el mismo candidato en dos regiones es un fan, no dos.
