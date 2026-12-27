@@ -9,7 +9,7 @@ import { alLeerUnVoto } from "@/lib/lecturas";
 import {
   aDefender, cambios, conMiVoto, dondeVoto, foto, leerFoto, miTema, porUltimoVoto, temaDePractica, temporadaAbierta, votadosYPorVotar,
   votosVigentes,
-  type Cambio, type Foto, type MiTema, type WalletTopic,
+  type Cambio, type EmpujonFuera, type Foto, type MiTema, type WalletTopic,
 } from "@/lib/misVotos";
 import { colorFor } from "@/lib/palette";
 import { allPractice, onPracticeChange } from "@/lib/practice";
@@ -20,6 +20,7 @@ import { formatXrp, waitText } from "@/lib/vote";
 import ArteDelVoto from "./ArteDelVoto";
 import CierreDeTemporada from "./CierreDeTemporada";
 import BotonCompartir from "./Compartir";
+import EmpujonesFuera from "./EmpujonesFuera";
 import EnlacesDeXaman from "./EnlacesDeXaman";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
@@ -77,7 +78,7 @@ type Estado =
   | { fase: "cargando" }
   | { fase: "falla" }
   | { fase: "entrar" }
-  | { fase: "listo"; de: string; topics: MiTema[]; antes: Foto | null; ahora: number; sancionada?: boolean;
+  | { fase: "listo"; de: string; topics: MiTema[]; antes: Foto | null; ahora: number; sancionada?: boolean; fuera?: EmpujonFuera[];
       /** En qué temas abiertos ya votó y en cuáles no; null si no se sabe. */
       cuenta: { votados: number; porVotar: TopicSummary[] } | null };
 
@@ -124,7 +125,7 @@ export default function MyVotes() {
       // Los temas de ejemplo solo van con votos de práctica: junto a votos de verdad inventarían lo que falta.
       const lista = abiertos && (practice || !abiertos.demo) ? abiertos.data : null;
       setEstado({ fase: "listo", de, topics, antes: fotoAnterior(account, foto(topics, ahora)), ahora,
-                  sancionada: remoto?.sanction?.status === "banned",
+                  sancionada: remoto?.sanction?.status === "banned", fuera: remoto?.left_out_boosts,
                   cuenta: lista && votados ? votadosYPorVotar(lista, votados) : null });
     })().catch(() => { if (alive) setEstado({ fase: "falla" }); });
     return () => { alive = false; };
@@ -163,10 +164,15 @@ export default function MyVotes() {
   if (estado.fase === "cargando") return <p className="note" aria-live="polite">{t.cargando}</p>;
   if (estado.fase === "falla") return <p className="sheet-error" role="alert">{t.sinLector}</p>;
 
-  const { topics, antes, ahora, sancionada } = estado;
+  const { topics, antes, ahora, sancionada, fuera } = estado;
   // A una wallet expulsada no se le ofrece votar: sus votos no cuentan.
   const cuenta = sancionada ? null : estado.cuenta;
-  const aviso = sancionada ? <p className="sanction-notice" role="status">{t.sancionada}</p> : null;
+  const aviso = (
+    <>
+      {sancionada && <p className="sanction-notice" role="status">{t.sancionada}</p>}
+      {fuera && fuera.length > 0 && <EmpujonesFuera pagos={fuera} />}
+    </>
+  );
   if (!topics.length) {
     return (
       <>

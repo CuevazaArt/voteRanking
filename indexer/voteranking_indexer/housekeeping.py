@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 
 from psycopg_pool import ConnectionPool
 
-from . import proposal_assistant, quick_reports
+from . import clean_signals, proposal_assistant, quick_reports
 from .forum import Forum
 from .measure import MeasureRules
 
@@ -28,6 +28,7 @@ def sweep(pool: ConnectionPool, now: datetime | None = None) -> None:
         with pool.connection() as conn:
             quick_reports.purge(conn, now)  # reportes de un toque y sales de la huella diaria
             proposal_assistant.purge(conn, now)
+            clean_signals.purge(conn, now)
             Forum.forget_expired(conn, now)  # comprobantes usados y cuentas borradas
             conn.execute("DELETE FROM measure_events WHERE created_at < %s",
                          (now - timedelta(days=MeasureRules.keep_days),))

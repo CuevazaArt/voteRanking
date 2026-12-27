@@ -62,6 +62,13 @@ services:
       # antes de abrir al público lo revisa un abogado.
       - key: VR_REPORTE_RAPIDO
         sync: false
+      # Clean Count (docs/CLEAN_COUNT.md). APAGADO: con 1 se enciende. Lo decide el fundador.
+      - key: VR_CLEAN_COUNT
+        sync: false
+      # Desde cuántas wallets con el mismo origen se muestra un grupo al equipo. El
+      # número se pone solo en Render: no se escribe en el repositorio.
+      - key: VR_GRUPO_MINIMO
+        sync: false
       # Las imágenes de los fans (docs/IMAGENES.md) están APAGADAS: sus variables
       # no van aquí a propósito. Se agregan a mano con docs/GUIA_IMAGENES.md.
       # El asistente de propuestas con IA (docs/ASISTENTE.md) está APAGADO: sus

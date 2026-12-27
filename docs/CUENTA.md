@@ -134,7 +134,18 @@ avatarSvg(wallet)                        // para imágenes de compartir
 - Con menos de 13 no hay cuenta. No se guarda la respuesta: se cierra la sesión y se borra la cuenta recién creada. Ese navegador no ofrece abrir otra durante un día.
 - Con 13 a 17 se vota gratis y se escribe, pero no se paga: ni votos pagados ni apoyos.
 
-**Qué alcanza a frenar el sitio y qué no.** Antes de cada pago, la web le pide permiso al servidor, que lo niega si la cuenta no dijo tener 18 o más. Eso frena los pagos hechos **desde nuestra web**. No frena un pago enviado directo a la cuenta del proyecto desde cualquier wallet, porque ese va por XRPL y no pasa por nosotros. Tampoco comprueba que la edad sea cierta. El lector cuenta esos pagos directos si la wallet abrió su cuenta; si no, esperan. De qué rango de edad es no lo mira: dejar de contar los pagos de una cuenta de 13 a 17 sería otra regla nueva, y decide Juan.
+**Qué alcanza a frenar el sitio y qué no.** Antes de cada pago, la web le pide permiso al servidor, que lo niega si la cuenta no dijo tener 18 o más. Eso frena los pagos hechos **desde nuestra web**. No frena un pago enviado directo a la cuenta del proyecto desde cualquier wallet, porque ese va por XRPL y no pasa por nosotros. Tampoco comprueba que la edad sea cierta. Esos pagos directos llegan, pero el lector no los cuenta como votos si la cuenta dijo tener de 13 a 17 (decidido por Juan el 26 de diciembre de 2026):
+
+| Lo que dijo la cuenta | Su voto gratis | Un voto pagado directo en XRPL |
+| --- | --- | --- |
+| 18 o más | Cuenta | Cuenta |
+| 13 a 17 | Cuenta | No cuenta |
+| Todavía no contesta | Cuenta | Espera: al contestar 18 o más, cuenta desde ese momento; con 13 a 17, no cuenta |
+
+- Se decide una vez por pago y se guarda con él (`vote_admissions.boost`). Corregir la edad a los 30 días vale para los pagos que vengan; borrar la cuenta tampoco cambia lo decidido.
+- **En público el motivo no habla de la edad.** `/votes/{cadena}/{tx}` contesta `boost_unavailable` igual para una cuenta de 13 a 17 que para una que no ha contestado, y tampoco dice que una de las dos espera. El motivo exacto sale solo en la sesión de su dueño, en Trove (`left_out_boosts` de `/jury-room/account/votes`).
+- **Lo que no se puede evitar.** Las reglas y los pagos son públicos, así que quien haga la cuenta de un pago puede descartar los demás motivos y quedarse con dos: tiene de 13 a 17, o no ha contestado. Si esa cuenta además escribe en el Jury Room, que pide la edad, queda uno. El sitio no lo dice, pero no puede impedir esa deducción. Solo pasa con quien paga por fuera del sitio.
+- En nuestra base queda la marca de que ese pago no cuenta, también después de borrar la cuenta: sin ella el conteo cambiaría.
 
 Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md](VOTO_OCULTO.md). La cuenta guarda también la cinta que cada fan acomoda, que solo ve él: [CINTA.md](CINTA.md).
 
@@ -151,12 +162,12 @@ Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKIN
 - El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
 - La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). Cuando haya un perfil que la muestre, llevará su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
 
-**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, qué votos leyó en el ledger y cuándo falló por última vez, lugar en el ranking de fans, voto oculto y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
+**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, qué votos leyó en el ledger y cuándo falló por última vez, lugar en el ranking de fans, voto oculto, las señales y los sellos Keen Eye de Clean Count ([CLEAN_COUNT.md](CLEAN_COUNT.md)) y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
 
 - Los **votos**, porque están en XRPL, y los que ya contaban siguen contando. Lo que esa wallet firme después espera hasta que vuelva a abrir la cuenta.
 - Los **mensajes**, sin apodo y con la dirección abreviada. Quien no tiene cuenta sale con una silueta igual para todos, no con su criatura.
 - El **rango de edad**, hasta 30 días después de contestarlo. Si no, borrar la cuenta serviría para contestar otra edad y pagar.
-- Las pausas y faltas de moderación: borrar la cuenta no las quita.
+- Las pausas y faltas de moderación: borrar la cuenta no las quita. Tampoco una sanción por fingir ser muchos.
 
 Lo que otra función guarde por miembro debe borrarse aquí también: `ON DELETE CASCADE` hacia `forum_members` y una línea en `Forum._close_account`.
 

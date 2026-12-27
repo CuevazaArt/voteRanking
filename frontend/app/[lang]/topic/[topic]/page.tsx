@@ -16,6 +16,7 @@ import RankingBars from "@/components/RankingBars";
 import TopicComments from "@/components/TopicComments";
 import TopicCycle from "@/components/TopicCycle";
 import TopicTalk from "@/components/TopicTalk";
+import SenalDelTema from "@/components/SenalDelTema";
 import RegionBars from "@/components/RegionBars";
 import Rico from "@/components/Rico";
 import ViewTabs from "@/components/ViewTabs";
@@ -354,6 +355,8 @@ export default async function TopicPage({ params, searchParams }: { params: Para
           <span>{todos.cadena.contarNota}</span>
         </p>
       )}
+
+      {!demo && !agrupa && !archivado && <SenalDelTema topic={topic} titulo={info.title} />}
 
       {view === "today" && history.data.changes.length > 0 && (
         <ChartFigure

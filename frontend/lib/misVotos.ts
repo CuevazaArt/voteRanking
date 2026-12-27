@@ -22,10 +22,18 @@ export type WalletTopic = {
   rows: RankingRow[];
 };
 
+/** Un voto pagado que no cuenta: `boost_age`, por la edad que dijo; `boost_no_age`, espera a que la diga. */
+export type EmpujonFuera = {
+  tx_hash: string; cast_at: number; paid_drops: number; reason: "boost_age" | "boost_no_age";
+  galaxy: string; topic: string; title: string; candidate: string; name: string;
+};
+
 export type WalletVotes = {
   wallet: string; chain: string; topics: WalletTopic[];
   /** Todos los temas donde ya votó, aunque el detalle venga cortado. Falta con un lector anterior. */
   voted?: Lugar[];
+  /** Sus votos pagados que no cuentan por la edad de su cuenta. Solo los ve su dueño; falta con un lector anterior. */
+  left_out_boosts?: EmpujonFuera[];
   /** La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md). */
   sanction?: { status: "warned" | "banned"; since: string | null } | null;
 };

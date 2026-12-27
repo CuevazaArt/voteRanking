@@ -75,6 +75,9 @@ def everyone_has_an_account(request, monkeypatch):
 
     long_ago = datetime(2020, 1, 1, tzinfo=timezone.utc)
     monkeypatch.setattr(engine, "account_opened_at", lambda conn, wallet_id: long_ago)
+    # Y contestaron que tienen 18 o más, salvo que su cuenta diga otra cosa.
+    age = engine.declared_age
+    monkeypatch.setattr(engine, "declared_age", lambda conn, wallet_id: age(conn, wallet_id) or "adult")
 
 
 # ---- Un catálogo pequeño y fechas fijas para probar las reglas ----
