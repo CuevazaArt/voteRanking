@@ -1640,7 +1640,8 @@ export const KO: Textos = {
     titulo: "모더레이션",
     entrada:
       "메시지는 바로 올라가고 검토는 나중에 해요. 숨긴 글은 지워지지 않고, 모든 결정은 사유와 함께 여기에 남아요. "
-      + "누가 신고했는지는 절대 공개하지 않아요.",
+      + "누가 신고했는지는 절대 공개하지 않아요. "
+      + "여러 사람인 척한 데 대한 경고는 받은 지갑의 수만 공개하고, 어느 지갑인지와 사유는 공개하지 않아요.",
     pausas: "일시 정지",
     equipo: { titulo: "운영팀", vacio: "아직 지정된 사람이 없어요." },
     registro: {
@@ -1699,6 +1700,8 @@ export const KO: Textos = {
       ronda: (n: number) => `${n}라운드`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
       oculta: "(모더레이터가 숨김)",
+      /** Una advertencia dice a cuántas wallets, nunca a cuáles. */
+      wallets: (n: number) => `지갑 ${numero(n)}개`,
     },
     cola: {
       titulo: "검토 대기",

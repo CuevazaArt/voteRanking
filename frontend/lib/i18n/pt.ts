@@ -1645,7 +1645,8 @@ export const PT: Textos = {
     titulo: "Moderação",
     entrada:
       "As mensagens saem na hora e são revisadas depois. O que é ocultado não é apagado, e cada decisão fica aqui "
-      + "com seu motivo. Nunca publicamos quem denunciou.",
+      + "com seu motivo. Nunca publicamos quem denunciou. "
+      + "De um aviso por fingir ser muitos dizemos quantas carteiras o receberam, não quais nem por quê.",
     pausas: "Pausas",
     equipo: { titulo: "A equipe", vacio: "Ainda não há ninguém nomeado." },
     registro: {
@@ -1703,6 +1704,8 @@ export const PT: Textos = {
       ronda: (n: number) => `rodada ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
       oculta: "(oculta pela moderação)",
+      /** Una advertencia dice a cuántas wallets, nunca a cuáles. */
+      wallets: (n: number) => cuenta(n, "carteira", "carteiras"),
     },
     cola: {
       titulo: "Para revisar",

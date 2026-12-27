@@ -108,6 +108,14 @@ test("el registro de moderación se lee en una frase", () => {
     "Rechazó el postulado (oculto por moderación)");
   assert.equal(describeLog({ ...base, action: "round_closed", target_kind: "topic", details: { round: 1 } }, REGISTRO),
     "Cerró la lista de ronda 1");
+  // Una advertencia llega con el número de wallets y sin sus direcciones.
+  assert.equal(describeLog({ ...base, action: "warn_wallets", target_kind: "wallet", details: { wallets: 14 } }, REGISTRO),
+    "Advirtió a 14 wallets");
+  assert.equal(describeLog({ ...base, action: "lift_sanction", target_kind: "wallet", details: { wallets: 1 } }, REGISTRO),
+    "Quitó una sanción a 1 wallet");
+  // La expulsión se lee como antes.
+  assert.equal(describeLog({ ...base, action: "ban_wallets", target_kind: "wallet", details: { addresses: ["r1", "r2"] } }, REGISTRO),
+    "Expulsó a un grupo de wallets");
 });
 
 test("entrar y publicar la huella usan un AccountSet sin cambios", () => {
