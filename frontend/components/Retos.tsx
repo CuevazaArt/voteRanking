@@ -226,7 +226,7 @@ function UnReto({ reto, visto }: { reto: MiReto; visto: number }) {
         <PostuladoImagen slug={reto.candidate} size={56} />
         <div>
           <h3><Enlace href={rutaDelReto(reto.code)}><span lang={reto.lang_of?.name}>{reto.name}</span></Enlace></h3>
-          <p className="note"><span lang={reto.lang_of?.title}>{reto.title}</span>{todos.comun.punto}{t.quedan(diasQueQuedan(reto.expires_at, ahora))}</p>
+          <p className="note"><span lang={reto.lang_of?.title}>{reto.title}</span><span className="mi-reto-queda">{t.quedan(diasQueQuedan(reto.expires_at, ahora))}</span></p>
         </div>
       </div>
       {reto.answers.length === 0 ? <p>{t.nadie}</p> : (

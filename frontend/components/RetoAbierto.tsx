@@ -68,10 +68,10 @@ export default function RetoAbierto({ inicial }: { inicial: Reto }) {
     <article className="reto-pagina">
       <p className="reto-nombre"><SignoDeReto size={30} />{t.nombres.reto}</p>
       <div className="reto-quien">
-        <AvatarConFoto address={reto.avatar} foto={reto.photo} size={64} />
+        <AvatarConFoto address={reto.avatar} foto={reto.photo} size={44} />
         <p>{t.enlace.voto(reto.nickname)}</p>
       </div>
-      <PostuladoImagen slug={reto.candidate} size={168} />
+      <PostuladoImagen slug={reto.candidate} size={132} />
       <h1 lang={reto.lang_of?.name}>{reto.name}</h1>
       <p className="lead" lang={reto.lang_of?.title}>{reto.title}</p>
 

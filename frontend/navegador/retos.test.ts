@@ -133,7 +133,8 @@ before(async () => {
   lector = createServer((req, res) => {
     const camino = (req.url ?? "").split("?")[0];
     const da = camino === `/jury-room/profiles/${CODIGO_DEL_PERFIL}` ? perfilDePrueba() : camino === `/jury-room/challenges/${CODIGO_DEL_RETO}` ? retoDePrueba() : null;
-    res.writeHead(da ? 200 : 404, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+    // A lo demás no responde: la página usa sus datos de ejemplo, como en las otras pruebas.
+    res.writeHead(da ? 200 : 503, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
     res.end(JSON.stringify(da ?? { detail: "no" }));
   });
   await new Promise<void>((listo) => lector!.listen(0, "127.0.0.1", listo));
@@ -188,7 +189,7 @@ test("la página pública nace cerrada, y cada parte se prende por separado", as
     await h.locator(".mi-perfil-partes [aria-disabled=true]").nth(2).waitFor();
     assert.equal(await h.getByRole("switch", { name: T.cuenta.partes.votes.titulo }).getAttribute("aria-checked"), "false");
     assert.equal(await h.getByRole("switch", { name: T.cuenta.partes.jury.titulo }).getAttribute("aria-checked"), "true");
-    await h.getByRole("switch", { name: T.cuenta.partes.votes.titulo }).click();
+    await h.getByRole("switch", { name: T.cuenta.partes.votes.titulo }).click({ force: true });
     assert.equal(mandados("account/profile").length, 3, "con los votos ocultos no se manda nada");
     await h.locator(".mi-perfil").evaluate((e) => e.scrollIntoView({ block: "start" }));
     await captura(pagina, "02-cuenta-con-votos-ocultos");

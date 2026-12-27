@@ -26,7 +26,8 @@
 .reto-pagina > * { margin: 0; max-width: 100%; }
 .reto-pagina h1 { font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1.05; overflow-wrap: anywhere; }
 .reto-pagina h2 { margin: 0; }
-.reto-quien { display: grid; justify-items: center; gap: 6px; font-size: 1.1rem; }
+.reto-quien { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.1rem; }
+.reto-quien p { min-width: 0; }
 .reto-quien p { margin: 0; overflow-wrap: anywhere; }
 .reto-elige { display: grid; gap: 12px; width: 100%; max-width: 420px; margin-top: 8px; }
 .reto-elige .button-link { min-height: 52px; font-size: 1.05rem; text-align: center; }
@@ -50,8 +51,10 @@
 .mi-reto p, .mi-reto h3 { margin: 0; overflow-wrap: anywhere; }
 .mi-reto-cabeza { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; }
 .mi-reto-cabeza h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+.mi-reto-queda { display: block; }
 .mi-reto-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .mi-reto-acciones > a, .mi-reto-acciones > .link-button { display: inline-flex; align-items: center; min-height: 44px; }
+.mi-reto-acciones > .link-button { padding-inline: 0; }
 .respuestas, .guide .respuestas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .respuestas li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; }
 .respuestas li > span { overflow-wrap: anywhere; }
