@@ -15,6 +15,7 @@ import { FotoDeCuenta } from "./Fotos";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { precargarIdioma } from "./idiomas/precargar";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
+import { useToqueGuardado } from "./useToqueGuardado";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 // La cuenta del fan en la cabecera (docs/CUENTA.md): conectar, ver quién está
@@ -22,7 +23,7 @@ import { useAlAcercarse, useWallet } from "./WalletProvider";
 // dirección completa y la salida.
 
 export function AccountChip() {
-  const { account, address, member, state, busy, error, connector, connect } = useWallet();
+  const { account, address, member, state, busy, error, connector, connect, ready } = useWallet();
   const todos = useTextos();
   const t = todos.cuenta;
   const acercarse = useAlAcercarse();
@@ -31,6 +32,9 @@ export function AccountChip() {
   const used = useRef(false); // la persona acaba de usar el botón: el foco se queda en él
   const [abierta, setAbierta] = useState(false);
   const [desdeAqui, setDesdeAqui] = useState(false); // la conexión empezó en la cabecera
+
+  // Quien tocó "Connect wallet" antes de que cargara la página conecta ahora, si no resulta que ya había entrado.
+  useToqueGuardado(root, ready && (Boolean(account) || !member), { vale: !address });
 
   // Al conectar o salir, el botón que tenía el foco desaparece: se pasa al que lo reemplaza.
   useEffect(() => {
@@ -45,9 +49,9 @@ export function AccountChip() {
   const estado = state === "vencida" ? t.estado.vencida : connector.practice ? t.estado.practica : t.estado.dentro;
 
   return (
-    <span ref={root} className="wallet-slot">
+    <span ref={root} className="wallet-slot" data-toques>
       {!address ? (
-        <button type="button" className="wallet-chip" disabled={busy} {...acercarse}
+        <button type="button" className="wallet-chip" data-toque disabled={busy} {...acercarse}
                 onClick={() => { used.current = true; setDesdeAqui(true); void connect().finally(() => setDesdeAqui(false)); }}>
           {busy ? todos.wallet.conectando : connector.practice ? todos.wallet.practica : todos.wallet.conectar}
         </button>

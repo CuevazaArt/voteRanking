@@ -10,8 +10,9 @@ export async function generateMetadata({ params }: { params: Params }) {
   return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(RUTAS_LEGALES.soporte) } };
 }
 
-// La página de soporte (docs/LEGALES.md): ayuda para conectar Xaman y votar
-// en la Testnet, y a dónde escribir. Es la "Support URL" de la app de Xaman.
+// La página de ayuda (docs/LEGALES.md): cómo conectar Xaman y votar en la Testnet,
+// y a dónde escribir. La "Support URL" de la app de Xaman lleva aquí. Los apartados
+// conservan su ancla de antes (#support-2): los enlaces viejos siguen cayendo en su lugar.
 export default async function Soporte({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textosLegales(lang).soporte;

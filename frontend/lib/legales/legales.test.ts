@@ -23,7 +23,7 @@ test("hay textos legales para cada idioma del botón", () => {
 });
 
 test("las tres direcciones son las que van en la consola de Xaman", () => {
-  assert.deepEqual(RUTAS_LEGALES, { soporte: "/support", terminos: "/terms", privacidad: "/privacy" });
+  assert.deepEqual(RUTAS_LEGALES, { soporte: "/help", terminos: "/terms", privacidad: "/privacy" });
 });
 
 for (const { codigo } of IDIOMAS) {
@@ -189,7 +189,7 @@ test("las direcciones viejas en español redirigen a las nuevas", async () => {
   const { rutasMudadas } = await import("../../next.config.mjs");
   const idiomas = new RegExp(`^/:lang\\((.+)\\)/`).exec(rutasMudadas[1].source)?.[1].split("|") ?? [];
   assert.deepEqual([...idiomas].sort(), [...CODIGOS].sort());
-  for (const [vieja, nueva] of [["soporte", "/support"], ["terminos", "/terms"], ["privacidad", "/privacy"]]) {
+  for (const [vieja, nueva] of [["soporte", "/help"], ["support", "/help"], ["terminos", "/terms"], ["privacidad", "/privacy"]]) {
     assert.ok(Object.values(RUTAS_LEGALES).includes(nueva as never), nueva);
     const sinIdioma = rutasMudadas.find((r: { source: string }) => r.source === `/${vieja}`);
     const conIdioma = rutasMudadas.find((r: { source: string }) => r.source.endsWith(`/${vieja}`) && r.source.startsWith("/:lang"));
