@@ -203,9 +203,19 @@ class WalletRequests:
         """Si los avisos de Xaman están llegando; None si este servidor no pide firmas."""
         return self.api.notices if self.enabled else None
 
-    def _look(self, uuid: str, moved: bool = False) -> dict:
-        if not UUID.fullmatch(uuid):
+    def _look(self, uuid: str, moved: bool, ours: Callable[[dict], bool]) -> dict:
+        """La solicitud, solo si es de quien pregunta (`ours`). A los demás no se les dice ni
+        que existe. Si ya se recuerda se comprueba antes de mirar: quien solo vio el enlace no
+        le gasta miradas a su dueño."""
+        known = self._on().peek(uuid) if UUID.fullmatch(uuid) else {}
+        if known is not None and not ours(known):
             raise ForumError(404, "no_request", "That request doesn't exist")
+        seen = self._fetch(uuid, moved)
+        if not ours(seen):
+            raise ForumError(404, "no_request", "That request doesn't exist")
+        return seen
+
+    def _fetch(self, uuid: str, moved: bool) -> dict:
         try:
             return self._on().get(uuid, moved=moved)
         except XamanDown as exc:
@@ -273,16 +283,19 @@ class WalletRequests:
     def _sign_in_request(self, nonce: str, uuid: str, moved: bool = False) -> tuple[dict, str | None]:
         """La solicitud de entrar que pidió quien tiene el número, y el rango de edad si
         además vota. Cada sello vale para lo suyo: un voto no pasa por una entrada."""
-        seen = self._look(uuid, moved)
-        given = str((seen.get("custom_meta") or {}).get("identifier") or "").encode()
-        kind = (seen.get("payload") or {}).get("tx_type")
-        if kind == "SignIn" and hmac.compare_digest(given, self._entry(nonce).encode()):
-            return seen, None
-        if kind == "Payment":
-            for age in account.AGE_RANGES:
-                if hmac.compare_digest(given, self._vote_entry(nonce, age).encode()):
-                    return seen, age
-        raise ForumError(404, "no_request", "That request doesn't exist")
+        def which(seen: dict) -> tuple[str | None] | None:
+            given = str((seen.get("custom_meta") or {}).get("identifier") or "").encode()
+            kind = (seen.get("payload") or {}).get("tx_type")
+            if kind == "SignIn" and hmac.compare_digest(given, self._entry(nonce).encode()):
+                return (None,)
+            if kind == "Payment":
+                for age in account.AGE_RANGES:
+                    if hmac.compare_digest(given, self._vote_entry(nonce, age).encode()):
+                        return (age,)
+            return None
+
+        seen = self._look(uuid, moved, lambda seen: which(seen) is not None)
+        return seen, which(seen)[0]
 
     def check_sign_in(self, nonce: str, uuid: str, now: datetime | None = None, *, look_only: bool = False, moved: bool = False) -> dict:
         """Cómo va la entrada. Si ya se firmó, abre la sesión, una sola vez. Con `look_only`
@@ -502,10 +515,7 @@ class WalletRequests:
     def _own_request(self, member: dict | None, uuid: str, moved: bool = False) -> dict:
         """La solicitud, si la pidió esta wallet. A los demás no se les dice ni que existe."""
         address = self.forum._require(member)["address"]
-        seen = self._look(uuid, moved)
-        if not self._is_own((seen.get("custom_meta") or {}).get("identifier"), address):
-            raise ForumError(404, "no_request", "That request doesn't exist")
-        return seen
+        return self._look(uuid, moved, lambda seen: self._is_own((seen.get("custom_meta") or {}).get("identifier"), address))
 
     def check(self, member: dict | None, uuid: str, *, moved: bool = False) -> dict:
         return self._state(self._own_request(member, uuid, moved))

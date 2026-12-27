@@ -197,6 +197,11 @@ class XamanWatch:
 
     # ---- Pedir, mirar y cancelar ----
 
+    def peek(self, uuid: str) -> dict | None:
+        """Lo que se recuerda de una solicitud, sin mirar nada."""
+        known = self._known.get(uuid)
+        return known.seen if known else None
+
     def create(self, body: dict) -> dict:
         made = self._call("create", body)
         uuid = made.get("uuid")

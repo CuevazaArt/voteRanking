@@ -430,7 +430,11 @@ def test_nobody_sees_the_signature_of_someone_else(requests, xaman, clock):
     tell(requests.api, uuid)
     clock.now += 3
     looks = len(xaman.looks)
-    assert fails(requests.check, leo, uuid, moved=True) == "no_request"
+    for _ in range(30):  # ni le gasta las miradas a su dueña, aunque haya visto el enlace
+        clock.now += 3
+        assert fails(requests.check, leo, uuid, moved=True) == "no_request"
+        assert fails(requests.check_sign_in, "otro-numero", uuid, NOW, moved=True) == "no_request"
+    assert len(xaman.looks) == looks
     assert fails(requests.check, None, uuid) == "login_required"
     assert requests.check(ana, uuid)["response"]["txid"] == "F" * 64
     assert len(xaman.looks) == looks + 1
