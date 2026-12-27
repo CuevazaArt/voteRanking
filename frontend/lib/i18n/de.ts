@@ -8,6 +8,7 @@
 // ya escrita la ponen tras dos puntos o tras "noch", nunca tras una
 // preposición que pida dativo ("in 3 Tagen"), para no depender del caso.
 import type { Textos } from "./es.ts";
+import { SOCIAL_DE } from "./social/de.ts";
 
 const LOCALIDAD = "de-DE";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -864,6 +865,7 @@ export const DE: Textos = {
       payment_failed: "Die Zahlung ist im Netzwerk fehlgeschlagen und wurde deshalb nicht als Stimme gezählt.",
       sanctioned_wallet: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat, deshalb zählen ihre Stimmen nicht.",
       group_one_vote: "Die Wallets deiner Gruppe zählen als ein Mensch mit einer Stimme pro Thema, und diese Stimme ist schon abgegeben.",
+      not_counted: "Diese Stimme zählt im Moment nicht. Der Grund ist privat: Verbinde diese Wallet, dann findest du ihn in Trove. Hat die Wallet hier noch kein Konto, wird es beim Verbinden eröffnet. Mach das, bevor die Saison endet, dann kann die Stimme ab diesem Moment zählen.",
       no_account: "Diese Wallet hat noch kein Konto eröffnet, deshalb wartet ihre Stimme. Verbinde die Wallet hier, bevor die Saison endet, dann zählt die Stimme ab diesem Moment.",
       otro: "Die Zahlung hat nicht gezählt, weil sie die Regeln der Abstimmung nicht erfüllt hat.",
     },
@@ -1217,6 +1219,10 @@ export const DE: Textos = {
       bad_reply: "Auf diesen Beitrag kann man nicht mehr antworten.",
       ribbon_changed: "Die Kandidaten dieses Themas haben sich geändert. Lade die Seite neu und versuch es noch einmal.",
       votes_hidden: "Deine Stimmen sind auf voteRanking verborgen. Zeig sie in deinem Konto wieder, um ins Fan-Ranking zu kommen.",
+      social_age: "Das ist für dieses Konto nicht verfügbar. Deine Stimme zählt trotzdem.",
+      profile_closed: "Öffne zuerst deine Seite.",
+      no_vote: "Stimm zuerst in diesem Thema ab. Hast du gerade abgestimmt, warte, bis deine Stimme zählt.",
+      own_challenge: "Das ist deine eigene Herausforderung.",
       image_missing: "Wähle ein Bild aus.",
       image_too_big: "Die Bilddatei ist zu groß. Versuch es mit einer kleineren.",
       image_too_large: "Das Bild hat zu viele Pixel. Verkleinere es und versuch es noch einmal.",
@@ -3286,16 +3292,15 @@ export const DE: Textos = {
       /** `{invitado}` y `{cerrado}` llegan como piezas: dos fechas. */
       historia: "Am {invitado} haben wir vertraulich darum gebeten, damit aufzuhören. Es passierte wieder, und am {cerrado} war Schluss.",
       donde: "Die gestrichenen Stimmen",
-      wallets: "Die Wallets",
-      algunas: "Einige Wallets werden nicht gezeigt.",
+      sinDirecciones: "Wir zeigen den Trick, nicht die Wallets. Adressen gibt es hier keine.",
       sinEco: "Hier gibt es keine Kommentare, keine Reaktionen und keine Teilen-Knöpfe.",
       volver: "Alle Fälle",
     },
     error: {
       titulo: "Unser Fehler",
       antes: (wallets: number, dias: number) =>
-        `${numero(dias)} ${dias === 1 ? "Tag" : "Tage"} lang zeigte diese Seite ${numero(wallets)} ${wallets === 1 ? "Wallet, die" : "Wallets, die"} hier nichts zu suchen ${wallets === 1 ? "hatte" : "hatten"}.`,
-      copias: "Wir haben sie entfernt und bitten um Entschuldigung. Kopien, die jemand gespeichert hat, können wir nicht löschen.",
+        `${numero(dias)} ${dias === 1 ? "Tag" : "Tage"} lang zählte diese Seite ${numero(wallets)} ${wallets === 1 ? "Wallet, die" : "Wallets, die"} hier nichts zu suchen ${wallets === 1 ? "hatte" : "hatten"}.`,
+      copias: "Wir haben das korrigiert und bitten um Entschuldigung. Kopien, die jemand gespeichert hat, können wir nicht löschen.",
     },
     senal: {
       boton: "Kommt dir etwas komisch vor? Sag es dem Team",
@@ -3365,7 +3370,7 @@ export const DE: Textos = {
       unVoto: "Deine Gruppe zählt jetzt als ein Mensch: eine Stimme pro Thema für alle zusammen. Wir sagen es niemandem.",
       motivo: "Was wir gesehen haben: {motivo}",
       bien: "So geht es gut weiter: Stimm nur mit deiner Wallet ab und nimm Schübe daraus, wenn du mehr geben willst. Zu Hause oder in der Schule hat jede Person ihr eigenes Konto.",
-      siSigue: "Passiert es vor diesem Datum wieder, ist die Gruppe raus, und ihre Wallets kommen auf eine öffentliche Seite.",
+      siSigue: "Passiert es vor diesem Datum wieder, ist die Gruppe raus, und der Fall kommt auf eine öffentliche Seite. Dort stehen der Trick und die Zahl der Wallets, aber keine Adressen.",
       explicar: "Das ist ein Irrtum: Erklär es uns",
       cuenta: "Zeig mir, wie mein Konto steht",
     },
@@ -3388,7 +3393,6 @@ export const DE: Textos = {
       nuevas: (n: number) => `Seitdem ${numero(n)} neue ${n === 1 ? "Wallet" : "Wallets"} mit derselben Herkunft.`,
       cuentan: (n: number) => `Heute ${n === 1 ? "zählt" : "zählen"} ${numero(n)} ihrer Stimmen.`,
       empujones: (n: number, monto: string) => `${numero(n)} ${n === 1 ? "Schub" : "Schübe"} für ${monto}. Zählen sie nicht mehr, bleibt das Geld auf dem Projektkonto.`,
-      noSalen: (n: number) => `Wenn du es veröffentlichst, ${n === 1 ? "zählt 1 Wallet in der Summe und wird nicht gezeigt" : `zählen ${numero(n)} Wallets in der Summe und werden nicht gezeigt`}.`,
       motivo: "Grund",
       unVoto: "Haben aufgehört: eine Stimme pro Thema",
       unVotoConfirma: "Die ganze Gruppe zählt dann als ein Mensch mit einer Stimme pro Thema, und alle Stimmen werden neu gezählt. Weiter?",
@@ -3396,7 +3400,7 @@ export const DE: Textos = {
       expulsarConfirma: "Die ganze Gruppe wird ohne zweite Chance ausgeschlossen, und alle Stimmen werden neu gezählt. Ausschließen?",
       mana: "Welcher Trick war es?",
       publicar: "Fall veröffentlichen",
-      publicarConfirma: "Alle sehen die Wallets bis zum Ende der Saison. Veröffentlichen?",
+      publicarConfirma: "Bis zum Ende der Saison sehen alle den Trick, die Themen und Kandidaten und die Zahl der Wallets, aber keine Adressen. Veröffentlichen?",
       error: "Es war ein Irrtum",
       errorConfirma: "Die Sanktion der ganzen Gruppe wird aufgehoben, und ihre Stimmen kommen zurück. War der Fall schon öffentlich, bleibt die Korrektur sichtbar. Weiter?",
       hecho: "Erledigt.",
@@ -3558,6 +3562,8 @@ export const DE: Textos = {
       alOcultar: "Beim Einschalten verschwindest du auch aus dem Fan-Ranking.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/de.ts. */
+  social: SOCIAL_DE,
   cinta: {
     titulo: "Dein Band",
     entrada:

@@ -73,6 +73,8 @@ services:
       # no van aquí a propósito. Se agregan a mano con docs/GUIA_IMAGENES.md.
       # El asistente de propuestas con IA (docs/ASISTENTE.md) está APAGADO: sus
       # variables tampoco van aquí. Encenderlo es agregar VR_ASISTENTE=1 a mano.
+      # El perfil público y los retos (docs/RETOS_Y_PERFIL.md) están APAGADOS: su variable
+      # tampoco va aquí. Se prueban con VR_SOCIAL=<tu wallet> y se abren a todos con 1.
       # El panel de IA de cada tema (docs/PANEL_DE_IA.md) está APAGADO: sus variables
       # tampoco van aquí. Encenderlo es agregar VR_PANEL=1 y VR_PANEL_MES_USD a mano.
       # El Lucky Draw, el sorteo de piezas únicas (docs/SORTEO.md), está APAGADO: sus

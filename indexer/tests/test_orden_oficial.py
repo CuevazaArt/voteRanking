@@ -162,6 +162,21 @@ def test_a_boost_still_feeds_its_missions(store, magos, pool):
     assert mine["free"]["climbed_at"] is None
 
 
+def test_the_seals_of_trove_count_votes_not_boosts(store, magos, pool):
+    """El sello de una temporada dice cuántos votos dio, y el del tema, quién es su favorito."""
+    store.ingest("xrpl-testnet", [
+        vote("A", "me", "merlin", "2026-06-01 10:00"), vote("B", "me", "dumbledore", "2026-06-01 11:00", amount=1000),
+        vote("C", "me", "dumbledore", "2026-06-01 12:00", amount=4000)], None)
+    missions, now = Missions(pool, "xrpl-testnet"), datetime(2026, 7, 10, tzinfo=timezone.utc)
+    with pool.connection() as conn:
+        found = missions._read_votes(conn, "me", now)
+    assert len(found.votes) == 3
+    [seal] = missions._seasons(found, {}, {}, now).values()
+    [stamp] = missions._stamps(found).values()
+    assert (seal["votes"], seal["topics"]) == (1, 1)
+    assert (stamp["votes"], stamp["candidate"]) == (1, "merlin")
+
+
 def _saved(pool) -> dict:
     with pool.connection() as conn:
         return {

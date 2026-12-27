@@ -10,6 +10,8 @@
 // Las frases con {marcas} llevan piezas dentro (lib/i18n/rico.ts): cada idioma
 // conserva las mismas marcas y las pone donde le suene natural.
 
+import { SOCIAL_ES } from "./social/es.ts";
+
 const LOCALIDAD = "es-MX";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
 const cuenta = (n: number, uno: string, varios: string) => `${numero(n)} ${n === 1 ? uno : varios}`;
@@ -872,6 +874,7 @@ export const ES = {
       payment_failed: "El pago falló en la red, así que no se contó como voto.",
       sanctioned_wallet: "Esta wallet fue expulsada por fingir ser muchas personas, así que sus votos no cuentan.",
       group_one_vote: "Las wallets de tu grupo cuentan como una sola persona, con un voto por tema, y ese voto ya está.",
+      not_counted: "Este voto no está contando por ahora. El motivo es privado: conecta esta wallet y lo encuentras en Trove. Si la wallet todavía no tiene cuenta aquí, al conectarla se abre. Hazlo antes de que termine la temporada y el voto podrá contar desde ese momento.",
       no_account: "Esta wallet todavía no abre su cuenta, así que su voto está en espera. Conéctala aquí antes de que termine la temporada y el voto contará desde ese momento.",
       otro: "El pago no contó porque no cumplió las reglas del voto.",
     },
@@ -1226,6 +1229,10 @@ export const ES = {
       bad_reply: "Ese mensaje ya no se puede contestar.",
       ribbon_changed: "Cambiaron los candidatos de este tema. Recarga la página e inténtalo de nuevo.",
       votes_hidden: "Tus votos están ocultos en voteRanking. Deja de ocultarlos en tu cuenta para entrar al ranking de fans.",
+      social_age: "Esto no está disponible para esta cuenta. Tu voto cuenta igual.",
+      profile_closed: "Primero abre tu página.",
+      no_vote: "Primero vota en este tema. Si acabas de votar, espera a que tu voto cuente.",
+      own_challenge: "Este es tu propio reto.",
       image_missing: "Elige una imagen.",
       image_too_big: "Esa imagen pesa demasiado. Prueba con una más ligera.",
       image_too_large: "Esa imagen es demasiado grande. Achícala y prueba otra vez.",
@@ -3313,16 +3320,15 @@ export const ES = {
       /** `{invitado}` y `{cerrado}` llegan como piezas: dos fechas. */
       historia: "El {invitado} se les invitó en privado a dejarlo. Lo volvieron a hacer y quedaron fuera el {cerrado}.",
       donde: "Los votos que salieron",
-      wallets: "Las wallets",
-      algunas: "Algunas wallets no se muestran.",
+      sinDirecciones: "Enseñamos la maña, no las wallets. Aquí no hay direcciones.",
       sinEco: "Aquí no hay comentarios, reacciones ni botones para compartir.",
       volver: "Todos los casos",
     },
     error: {
       titulo: "Nos equivocamos",
       antes: (wallets: number, dias: number) =>
-        `Esta página mostró ${numero(wallets)} ${wallets === 1 ? "wallet que no debía" : "wallets que no debía"} durante ${numero(dias)} ${dias === 1 ? "día" : "días"}.`,
-      copias: "Las quitamos y pedimos perdón. No podemos borrar las copias que alguien haya guardado.",
+        `Esta página contó ${numero(wallets)} ${wallets === 1 ? "wallet que no debía" : "wallets que no debía"} durante ${numero(dias)} ${dias === 1 ? "día" : "días"}.`,
+      copias: "Lo corregimos y pedimos perdón. No podemos borrar las copias que alguien haya guardado.",
     },
     senal: {
       boton: "¿Viste algo raro? Avísale al equipo",
@@ -3392,7 +3398,7 @@ export const ES = {
       unVoto: "Tu grupo ahora cuenta como una sola persona: un voto por tema entre todos. No se lo decimos a nadie.",
       motivo: "Lo que vimos: {motivo}",
       bien: "Para seguir bien: vota solo con tu wallet y, si quieres apoyar más, usa Empujones desde ella. En casa o en la escuela, cada quien con su cuenta.",
-      siSigue: "Si vuelve a pasar antes de esa fecha, el grupo queda fuera y sus wallets salen en una página pública.",
+      siSigue: "Si vuelve a pasar antes de esa fecha, el grupo queda fuera y el caso sale en una página pública. Dice la maña y cuántas wallets fueron, sin direcciones.",
       explicar: "Es un error: explícanos",
       cuenta: "Ver cómo va mi cuenta",
     },
@@ -3415,7 +3421,6 @@ export const ES = {
       nuevas: (n: number) => `${numero(n)} ${n === 1 ? "wallet nueva" : "wallets nuevas"} del mismo origen desde entonces.`,
       cuentan: (n: number) => `Hoy ${n === 1 ? "cuenta" : "cuentan"} ${numero(n)} ${n === 1 ? "voto suyo" : "votos suyos"}.`,
       empujones: (n: number, monto: string) => `${numero(n)} ${n === 1 ? "Empujón" : "Empujones"} por ${monto}. Si dejan de contar, el dinero sigue en la cuenta del proyecto.`,
-      noSalen: (n: number) => `Si lo publicas, ${n === 1 ? "1 wallet cuenta en el total y no se muestra" : `${numero(n)} wallets cuentan en el total y no se muestran`}.`,
       motivo: "Motivo",
       unVoto: "Se detuvo: un voto por tema",
       unVotoConfirma: "Todo el grupo contará como una persona, con un voto por tema, y se vuelven a contar los votos. ¿Seguir?",
@@ -3423,7 +3428,7 @@ export const ES = {
       expulsarConfirma: "Se expulsa a todo el grupo, sin segunda oportunidad, y se vuelven a contar los votos. ¿Expulsarlo?",
       mana: "¿Qué maña fue?",
       publicar: "Publicar el caso",
-      publicarConfirma: "Sus wallets quedan a la vista de todos hasta el cierre de la temporada. ¿Publicarlo?",
+      publicarConfirma: "Hasta el cierre de la temporada, todos verán la maña, los temas y candidatos y cuántas wallets fueron, sin direcciones. ¿Publicarlo?",
       error: "Fue un error",
       errorConfirma: "Se quita la sanción a todo el grupo y sus votos vuelven. Si el caso ya era público, la corrección queda a la vista. ¿Seguir?",
       hecho: "Listo.",
@@ -3601,6 +3606,8 @@ export const ES = {
     },
   },
   /** La cinta de cada fan, "Your Ribbon" (docs/CINTA.md). PROVISIONAL. */
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/es.ts. */
+  social: SOCIAL_ES,
   cinta: {
     titulo: "Tu cinta",
     entrada:

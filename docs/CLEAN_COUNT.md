@@ -24,15 +24,25 @@ La temporada siguiente empieza limpia: la invitación de la anterior ya no cuent
 `/clean-count` tiene los totales, la galería de mañas, los casos y las correcciones. `/clean-count/<número>` es un caso.
 
 - **La galería se burla de la maña, no de una persona.** Dice "ya las conocemos y así acaban". No dice cuánta gente hace trampa ni cómo se hace.
-- **Un caso enseña las wallets expulsadas.** Nunca una que solo recibió la invitación.
-- **Las wallets de cuentas que dijeron tener de 13 a 17 años cuentan en el total y no se enseñan.** La página dice "Some wallets aren't shown", sin decir por qué. La sanción es la misma para todos. Si la edad se declara después, también deja de enseñarse.
+- **Un caso no enseña ninguna dirección.** Dice la maña, los temas, los candidatos y cuántas wallets expulsadas fueron. El número se dice siempre, también en un caso chico. Las que solo recibieron la invitación no se cuentan. Decidido por el fundador el 27 de diciembre de 2026: se señala la maña, y la regla es la misma para todas las wallets del caso.
 - **Nombra el tema y el candidato**, con la línea "The candidate and its fans had nothing to do with it". Los votos van sumados por candidato: nunca se dice qué votó cada wallet ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
 - **No hay apodos, comentarios, reacciones ni botón para compartir**, y los buscadores no la guardan.
 - **Se retira al cerrar la temporada.** Una corrección dura por lo menos lo que duró el error.
 
-Con Clean Count encendido, el registro público de moderación deja de dar las direcciones de una expulsión. Si las diera, bastaría compararlo con la página del caso para saber cuáles no se enseñan.
+**Las demás rutas públicas tampoco dicen de quién se trata**, porque bastaría compararlas:
 
-**Lo que no se puede evitar:** todo esto está en el ledger. Quien conozca una wallet del caso puede buscar por su cuenta de dónde vino y encontrar a las demás. Y si todo el grupo votó por un mismo candidato, se sabe qué votó cada una.
+| Dónde | Con Clean Count encendido |
+| --- | --- |
+| El veredicto de un pago (`/votes/{cadena}/{tx}`) | Todo lo que depende de la cuenta sale con un solo motivo, `not_counted`, y con los mismos datos: una expulsión, un grupo que cuenta como una persona, una cuenta sin abrir y un Boost que la cuenta no puede dar. Lo que depende del pago (monto, espera, tema archivado…) se sigue diciendo |
+| La wallet en `/wallets/{wallet}/votes` | No dice si está expulsada |
+| La marca junto a sus mensajes | Solo la ve el equipo |
+| El registro de moderación | Dice cuántas wallets, sin direcciones ni motivo. De una invitación o de un voto por tema no dice nada |
+
+**Quien es dueño de la wallet lee su motivo exacto**, con su sesión, en Trove ("Your standing"). Una wallet expulsada ya no puede entrar: lo lee al intentarlo.
+
+**Lo que no se puede evitar:** los pagos están en el ledger. Quien rehaga todo el conteo puede ver qué votos dejó fuera el sitio y, con trabajo, descartar algún motivo. También puede buscar de dónde nació una wallet. El sitio no se lo dice, pero no puede borrarlo.
+
+**Por decidir antes de encenderlo:** si el veredicto de cada voto lo puede leer cualquiera, como hoy, o solo su dueño. Lo segundo cierra esa fuga y le quita a los de afuera la forma de rehacer el conteo ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
 
 ## 3. La señal de un fan
 
@@ -80,7 +90,8 @@ Apagarlo otra vez esconde las páginas, la señal y el panel. Los casos quedan g
 | Casos, publicación y correcciones | `indexer/voteranking_indexer/clean_cases.py` |
 | Señales, estado de la cuenta y sellos | `clean_signals.py` |
 | Las decisiones del admin | `sanciones.py`, `decide` |
-| Tablas | `migrations/0070_clean_count.sql` |
+| Tablas | `migrations/0070_clean_count.sql` y `0071_casos_sin_direcciones.sql` |
+| El motivo público | `engine.py`, `public_reason` |
 | Páginas | `frontend/app/[lang]/clean-count/` |
 | Dibujos, originales | `frontend/components/DibujosDeCleanCount.tsx` |
 | Textos en seis idiomas | `limpio`, en `frontend/lib/i18n/` |

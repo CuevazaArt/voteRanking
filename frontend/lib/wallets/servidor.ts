@@ -98,7 +98,8 @@ const escuchar: Payloads["subscribe"] = async (uuid, aviso) => {
     try {
       const dicho = JSON.parse(String(data)) as Record<string, unknown>;
       // Firmada o no, se pregunta: lo que llega por aquí no decide nada.
-      if ("signed" in dicho || dicho.opened || dicho.expired) aviso({ data: { opened: true } });
+      if ("signed" in dicho || dicho.expired) aviso({ data: { moved: true } });
+      else if (dicho.opened) aviso({ data: { opened: true } });
     } catch {
       // No era un aviso.
     }
@@ -111,19 +112,24 @@ const escuchar: Payloads["subscribe"] = async (uuid, aviso) => {
 const numeroDe = (uuid: string, suelto: EnCamino | null = null) =>
   [enCamino("voto"), suelto].find((e) => e?.uuid === uuid && e.entrada)?.entrada;
 
+/** Con `moved`, el servidor no contesta de memoria: mira en Xaman (docs/AVISOS_DE_XAMAN.md). */
+const seMovio = (ya: boolean) => (ya ? { moved: true } : {});
+
 /** Las solicitudes de pago de quien tiene la sesión. Por el voto con el que entró se
  * pregunta con su número, sin volver a abrir nada. */
 const pagos = (que?: Record<string, unknown>, suelto: EnCamino | null = null): Payloads => {
+  const preguntar = async (uuid: string, ya: boolean) => {
+    const nonce = numeroDe(uuid, suelto);
+    if (!nonce) return mandar("wallet-requests/check", { uuid, ...seMovio(ya) });
+    const r = await mandar<{ address?: string }>("sign-in/wallet/check", { nonce, uuid, look_only: true, ...seMovio(ya) });
+    // La firmó otra wallet que la que está dentro: ese voto no es de esta persona, y no se
+    // le puede dar por suyo. Para ella es como si no estuviera.
+    return r.address && r.address !== recordada()?.address ? { meta: { cancelled: true } } : r;
+  };
   return {
     create: async () => comoXaman(await mandar<Creada>("wallet-requests", { ...que, push: recordada()?.push ?? null, lang: idioma() })),
-    get: async (uuid) => {
-      const nonce = numeroDe(uuid, suelto);
-      if (!nonce) return mandar("wallet-requests/check", { uuid });
-      const r = await mandar<{ address?: string }>("sign-in/wallet/check", { nonce, uuid, look_only: true });
-      // La firmó otra wallet que la que está dentro: ese voto no es de esta persona, y no se
-      // le puede dar por suyo. Para ella es como si no estuviera.
-      return r.address && r.address !== recordada()?.address ? { meta: { cancelled: true } } : r;
-    },
+    get: (uuid) => preguntar(uuid, false),
+    getNow: (uuid) => preguntar(uuid, true),
     cancel: (uuid) => {
       const nonce = numeroDe(uuid, suelto);
       return nonce ? mandar("sign-in/wallet/cancel", { nonce, uuid }) : mandar("wallet-requests/cancel", { uuid });
@@ -142,8 +148,8 @@ const SE_ACABO = new Set(["wrong_network", "bad_receipt", "no_request", "single_
 const seAcabo = (err: unknown) => err instanceof ForumProblem && SE_ACABO.has(err.code);
 
 /** ¿Ya se firmó la entrada? Si sí, el servidor abre la sesión en esa misma respuesta. */
-async function preguntarEntrada({ nonce, uuid }: Pick<Entrada, "nonce" | "uuid">): Promise<Sesion> {
-  const r = await mandar<Sesion>("sign-in/wallet/check", { nonce, uuid });
+async function preguntarEntrada({ nonce, uuid }: Pick<Entrada, "nonce" | "uuid">, ya: boolean): Promise<Sesion> {
+  const r = await mandar<Sesion>("sign-in/wallet/check", { nonce, uuid, ...seMovio(ya) });
   const firmo = r.member?.address ?? r.address;
   if (firmo) ponerDueno(uuid, firmo); // si con ella también votó, ese voto ya es suyo
   // El idioma sale del que ya usa el sitio, sin preguntar (docs/CUENTA.md, sección 7).
@@ -166,6 +172,17 @@ async function entrar(red: string, alAbrir?: (aviso?: SignPrompt) => void): Prom
   let entrada: Entrada | null = null;
   let miembro: Member | undefined;
   let falla: unknown;
+  const preguntar = async (ya: boolean) => {
+    try {
+      const r = await preguntarEntrada(entrada!, ya);
+      miembro ??= r.member;
+      return r;
+    } catch (err) {
+      if (miembro || (err instanceof ForumProblem && SE_ESPERA.has(err.code))) throw err;
+      falla = err;
+      return { meta: { cancelled: true } }; // no hay nada más que esperar
+    }
+  };
   const solicitud: Payloads = {
     create: async () => {
       const c = await mandar<Creada & { nonce: string }>("sign-in/wallet", { back: vuelta() ?? null, lang: idioma() });
@@ -173,17 +190,8 @@ async function entrar(red: string, alAbrir?: (aviso?: SignPrompt) => void): Prom
       if (!mia.signal.aborted) apuntarEntrada(entrada);
       return comoXaman(c);
     },
-    get: async () => {
-      try {
-        const r = await preguntarEntrada(entrada!);
-        miembro ??= r.member;
-        return r;
-      } catch (err) {
-        if (miembro || (err instanceof ForumProblem && SE_ESPERA.has(err.code))) throw err;
-        falla = err;
-        return { meta: { cancelled: true } }; // no hay nada más que esperar
-      }
-    },
+    get: () => preguntar(false),
+    getNow: () => preguntar(true),
     cancel: () => mandar("sign-in/wallet/cancel", { nonce: entrada!.nonce, uuid: entrada!.uuid }),
     subscribe: escuchar,
   };
@@ -225,6 +233,19 @@ async function entrarVotando(pedido: VoteRequest, anos: number | null, alPedir: 
     if (n) numeros.set(uuid, n);
     return numeros.get(uuid);
   };
+  const preguntar = async (uuid: string, ya: boolean) => {
+    const nonce = numero(uuid);
+    if (!nonce) return ya ? deSiempre.getNow!(uuid) : deSiempre.get(uuid);
+    try {
+      const r = await preguntarEntrada({ nonce, uuid }, ya);
+      if (!sesion.member && (r.member || r.refused)) sesion = r;
+      return r;
+    } catch (err) {
+      if (!seAcabo(err)) throw err;
+      falla = err;
+      return { meta: { cancelled: true } }; // no hay nada más que esperar
+    }
+  };
   const solicitud: Payloads = {
     create: async () => {
       const c = await mandar<Partial<Creada> & { nonce?: string }>("sign-in/vote", { topic, candidate, years: anos, back: cuerpo.back, lang: idioma() });
@@ -232,19 +253,8 @@ async function entrarVotando(pedido: VoteRequest, anos: number | null, alPedir: 
       numeros.set(c.uuid, c.nonce);
       return { ...comoXaman(c as Creada), entrada: c.nonce };
     },
-    get: async (uuid) => {
-      const nonce = numero(uuid);
-      if (!nonce) return deSiempre.get(uuid);
-      try {
-        const r = await preguntarEntrada({ nonce, uuid });
-        if (!sesion.member && (r.member || r.refused)) sesion = r;
-        return r;
-      } catch (err) {
-        if (!seAcabo(err)) throw err;
-        falla = err;
-        return { meta: { cancelled: true } }; // no hay nada más que esperar
-      }
-    },
+    get: (uuid) => preguntar(uuid, false),
+    getNow: (uuid) => preguntar(uuid, true),
     cancel: (uuid) => {
       const nonce = numero(uuid);
       return nonce ? mandar("sign-in/wallet/cancel", { nonce, uuid }) : deSiempre.cancel(uuid);
@@ -284,6 +294,9 @@ async function firmar(red: string | undefined, nombre: string, cuerpo: Record<st
 
 /** Al volver de Xaman, la firma puede tardar un momento en saberse. */
 export const VUELTA = { veces: 8, cada: 1_500, luego: 5_000 };
+/** De esas primeras preguntas, una de cada tantas pide mirar en Xaman; las demás las
+ * contesta nuestro servidor con lo que ya sabe. */
+const MIRA_CADA = 3;
 
 export const xamanDelServidor: WalletConnector = {
   id: "xaman",
@@ -319,7 +332,7 @@ export const xamanDelServidor: WalletConnector = {
       if (i < VUELTA.veces || document.visibilityState !== "hidden") {
         let r: (Sesion & { meta?: { cancelled?: boolean; expired?: boolean } }) | undefined;
         try {
-          r = await conTope(preguntarEntrada(e), 8_000, () => new ForumProblem("offline"));
+          r = await conTope(preguntarEntrada(e, i < VUELTA.veces && i % MIRA_CADA === 0), 8_000, () => new ForumProblem("offline"));
         } catch (err) {
           const code = err instanceof ForumProblem ? err.code : "";
           if (code === "bad_challenge") return null; // la terminó otra pestaña

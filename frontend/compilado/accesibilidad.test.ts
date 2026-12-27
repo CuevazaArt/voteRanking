@@ -54,7 +54,7 @@ export const PAGINAS: readonly string[] = [
   "/es/identity",
   "/es/animations",
   "/es/parties",
-  "/en/support",
+  "/en/help",
   "/en/terms",
   "/en/privacy",
   "/es/terms",

@@ -24,7 +24,8 @@ test("al volver a la página se mira otra vez; escondida, no", async () => {
   Object.defineProperty(window.document, "visibilityState", { get: () => vista });
   Object.assign(globalThis, { window, document: window.document });
   let veces = 0;
-  const dejar = alVolver(() => { veces += 1; }, 20);
+  const motivos = new Set<boolean>();
+  const dejar = alVolver((volvio) => { veces += 1; motivos.add(volvio); }, 20);
   vista = "hidden";
   window.document.dispatchEvent(new window.Event("visibilitychange"));
   await new Promise((r) => setTimeout(r, 70));
@@ -34,8 +35,10 @@ test("al volver a la página se mira otra vez; escondida, no", async () => {
   assert.equal(veces, 1);
   window.dispatchEvent(new window.Event("focus"));
   assert.equal(veces, 2);
+  assert.deepEqual([...motivos], [true], "dice que la persona volvió");
   await new Promise((r) => setTimeout(r, 70));
   assert.ok(veces > 2, "y despierta pregunta cada tanto");
+  assert.deepEqual([...motivos], [true, false]);
   dejar();
   const quedo = veces;
   window.dispatchEvent(new window.Event("focus"));

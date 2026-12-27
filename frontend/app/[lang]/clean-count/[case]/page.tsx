@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Params }) {
   return { title: t.caso.titulo, description: t.descripcion, robots: { index: false, follow: false, noarchive: true } };
 }
 
-// Unmasked (docs/CLEAN_COUNT.md): un caso comprobado, con las wallets expulsadas.
+// Unmasked (docs/CLEAN_COUNT.md): un caso comprobado: la maña y cuántas wallets, sin direcciones.
 // Sin comentarios, reacciones ni compartir, a propósito. Si fue un error, la misma
 // dirección enseña la corrección. Al cerrar la temporada, deja de existir.
 export default async function CasoPage({ params }: { params: Params }) {
@@ -36,6 +36,7 @@ export default async function CasoPage({ params }: { params: Params }) {
   return (
     <article className="unmasked">
       <h1>{t.caso.titulo}</h1>
+      {caso.trick && <p className="my-meta">{t.manas[caso.trick].nombre}</p>}
       <MascarasCaidas wallets={caso.wallets} nombre={t.caso.dibujo} />
       <p className="unmasked-gran"><strong>{t.caso.gran(caso.wallets)}</strong> {t.casos.fuera(caso.votes)}</p>
       <p className="unmasked-inocente"><strong>{t.inocente}</strong></p>
@@ -50,15 +51,10 @@ export default async function CasoPage({ params }: { params: Params }) {
           ))}
         </ul>
       </section>
-      <section className="card" aria-labelledby="wallets-titulo">
-        <h2 id="wallets-titulo">{t.caso.wallets}</h2>
-        {caso.shown.length > 0 && <ul className="unmasked-wallets">{caso.shown.map((w) => <li key={w}><code>{w}</code></li>)}</ul>}
-        {caso.some_not_shown && <p className="note">{t.caso.algunas}</p>}
-      </section>
       {errores}
       {caso.invited_at && caso.closed_at && <p><ConFechas frase={t.caso.historia} invitado={caso.invited_at} cerrado={caso.closed_at} /></p>}
       <p className="note">
-        {t.caso.sinEco} {caso.comes_down_at && <ConFechas frase={t.casos.hasta} fecha={caso.comes_down_at} />}
+        {t.caso.sinDirecciones} {t.caso.sinEco} {caso.comes_down_at && <ConFechas frase={t.casos.hasta} fecha={caso.comes_down_at} />}
       </p>
       {volver}
     </article>

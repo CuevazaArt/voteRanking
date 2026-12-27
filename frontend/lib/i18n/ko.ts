@@ -9,6 +9,7 @@
 // para no necesitarlas, o usa una partícula que no cambia (에, 의, 도, 까지).
 // "표" es voto aquí; para una tabla se dice "테이블", para que no se confundan.
 import type { Textos } from "./es.ts";
+import { SOCIAL_KO } from "./social/ko.ts";
 
 const LOCALIDAD = "ko-KR";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -830,6 +831,7 @@ export const KO: Textos = {
       payment_failed: "결제가 네트워크에서 실패해서 표로 세지 않았어요.",
       sanctioned_wallet: "이 지갑은 여러 사람인 척해서 퇴출되었기 때문에 표가 세지지 않아요.",
       group_one_vote: "이 그룹의 지갑들은 한 사람으로 집계돼 주제마다 한 표이고, 그 표는 이미 들어왔어요.",
+      not_counted: "이 표는 지금 세지지 않고 있어요. 이유는 비공개예요. 이 지갑을 연결하면 Trove에서 볼 수 있어요. 지갑에 아직 계정이 없다면 연결할 때 열려요. 시즌이 끝나기 전에 연결하면 그때부터 표가 세질 수 있어요.",
       no_account: "이 지갑은 아직 계정을 열지 않아서 표가 대기 중이에요. 시즌이 끝나기 전에 여기에서 지갑을 연결하면 그때부터 표가 세져요.",
       otro: "투표 규칙에 맞지 않아서 이 결제는 표로 세지 않았어요.",
     },
@@ -1177,6 +1179,10 @@ export const KO: Textos = {
       bad_reply: "이 글에는 더 이상 답글을 달 수 없어요.",
       ribbon_changed: "이 주제의 후보가 바뀌었어요. 페이지를 새로고침하고 다시 시도하세요.",
       votes_hidden: "voteRanking에서 내 표를 숨기고 있어요. 팬 랭킹에 나오려면 계정에서 숨기기를 꺼 주세요.",
+      social_age: "이 계정에서는 쓸 수 없어요. 내 표는 그대로 반영돼요.",
+      profile_closed: "먼저 내 페이지를 공개하세요.",
+      no_vote: "먼저 이 주제에 투표하세요. 방금 투표했다면 표가 반영될 때까지 기다려 주세요.",
+      own_challenge: "내가 만든 챌린지예요.",
       image_missing: "이미지를 골라 주세요.",
       image_too_big: "이미지 파일이 너무 커요. 더 가벼운 이미지를 써 보세요.",
       image_too_large: "이미지의 픽셀 수가 너무 많아요. 크기를 줄여서 다시 해 보세요.",
@@ -3209,15 +3215,14 @@ export const KO: Textos = {
       /** `{invitado}` y `{cerrado}` llegan como piezas: dos fechas. */
       historia: "{invitado}에 비공개로 그만둬 달라고 부탁했어요. 다시 같은 일을 해서 {cerrado}에 퇴출됐어요.",
       donde: "집계에서 뺀 표",
-      wallets: "지갑",
-      algunas: "일부 지갑은 보여주지 않아요.",
+      sinDirecciones: "지갑이 아니라 수법을 보여줘요. 여기에는 주소가 없어요.",
       sinEco: "여기에는 댓글도, 반응도, 공유 버튼도 없어요.",
       volver: "모든 사례",
     },
     error: {
       titulo: "우리 실수예요",
-      antes: (wallets: number, dias: number) => `이 페이지가 보여주면 안 되는 지갑 ${numero(wallets)}개를 ${numero(dias)}일 동안 보여줬어요.`,
-      copias: "이미 내렸고, 죄송해요. 누군가 저장한 사본까지 지울 수는 없어요.",
+      antes: (wallets: number, dias: number) => `이 페이지가 세면 안 되는 지갑 ${numero(wallets)}개를 ${numero(dias)}일 동안 셌어요.`,
+      copias: "이미 바로잡았고, 죄송해요. 누군가 저장한 사본까지 지울 수는 없어요.",
     },
     senal: {
       boton: "뭔가 이상한가요? 팀에 알려주세요",
@@ -3287,7 +3292,7 @@ export const KO: Textos = {
       unVoto: "이제 이 그룹은 한 사람으로 집계돼요. 모두 합쳐 주제마다 한 표예요. 아무에게도 말하지 않아요.",
       motivo: "우리가 본 것: {motivo}",
       bien: "앞으로는 내 지갑으로만 투표하고, 더 응원하고 싶으면 그 지갑에서 밀어주기를 쓰세요. 집에서든 학교에서든 각자 자기 계정으로요.",
-      siSigue: "그 날짜 전에 다시 일어나면 그룹은 퇴출되고, 지갑들이 공개 페이지에 올라가요.",
+      siSigue: "그 날짜 전에 다시 일어나면 그룹은 퇴출되고, 사례가 공개 페이지에 올라가요. 수법과 지갑 수만 나오고 주소는 나오지 않아요.",
       explicar: "실수예요: 설명하기",
       cuenta: "내 계정 상태 보기",
     },
@@ -3310,7 +3315,6 @@ export const KO: Textos = {
       nuevas: (n: number) => `그 뒤로 자금 출처가 같은 새 지갑이 ${numero(n)}개 있어요.`,
       cuentan: (n: number) => `지금 집계되는 표: ${numero(n)}표.`,
       empujones: (n: number, monto: string) => `밀어주기 ${numero(n)}회, 합계 ${monto}. 집계에서 빠져도 돈은 프로젝트 계정에 남아요.`,
-      noSalen: (n: number) => `공개하면 지갑 ${numero(n)}개는 합계에 들어가지만 보이지 않아요.`,
       motivo: "이유",
       unVoto: "그만뒀어요: 주제마다 한 표",
       unVotoConfirma: "그룹 전체를 한 사람으로 보고 주제마다 한 표로 집계하며, 모든 표를 다시 세요. 계속할까요?",
@@ -3318,7 +3322,7 @@ export const KO: Textos = {
       expulsarConfirma: "그룹 전체를 두 번째 기회 없이 퇴출하고 모든 표를 다시 세요. 퇴출할까요?",
       mana: "어떤 수법이었나요?",
       publicar: "사례 공개",
-      publicarConfirma: "시즌이 끝날 때까지 누구나 이 지갑들을 볼 수 있어요. 공개할까요?",
+      publicarConfirma: "시즌이 끝날 때까지 누구나 수법, 주제와 후보, 지갑 수를 볼 수 있어요. 주소는 나오지 않아요. 공개할까요?",
       error: "실수였어요",
       errorConfirma: "그룹 전체의 제재를 풀고 표를 되돌려요. 이미 공개된 사례라면 정정 내용이 보이는 곳에 남아요. 계속할까요?",
       hecho: "완료했어요.",
@@ -3480,6 +3484,8 @@ export const KO: Textos = {
       alOcultar: "켜면 팬 랭킹에서도 빠져요.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ko.ts. */
+  social: SOCIAL_KO,
   cinta: {
     titulo: "나의 리본",
     entrada: "이 주제의 후보를 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",

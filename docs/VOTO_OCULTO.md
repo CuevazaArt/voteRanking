@@ -12,6 +12,8 @@ Cubre los votos de antes y los que vengan. Apagarlo los vuelve a mostrar.
 
 También saca a la persona del ranking de fans ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)), porque sus puntos salen de sus votos. Apagarlo no la regresa: volver a entrar es otra decisión suya.
 
+Con la página pública y los retos ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md), apagados), apaga las partes que salen de los votos y borra los retos y las respuestas de la persona. Puede volver a retar, pero solo después de leer que ese voto se verá.
+
 | Dónde | Qué pasa con el voto oculto |
 | --- | --- |
 | Tablas, historia, tendencias, portada, "The Galaxy" | Nada: cuenta igual |
@@ -20,7 +22,7 @@ También saca a la persona del ranking de fans ([RANKING_DE_FANS.md](RANKING_DE_
 | `GET /topics/…/history` | `tx_hash` va vacío, porque con él XRPL dice la wallet |
 | `GET /topics/…/wallet/{wallet}` | Solo `hidden: true`: ni votos ni precio, que diría cuántos pagó |
 
-Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue siendo pública ([SANCIONES.md](SANCIONES.md)), y el equipo sigue viendo los grupos de wallets con el mismo origen y cuántos votos suman, sin el detalle de por quién votaron. Un caso publicado de Clean Count dice qué candidato recibió los votos del grupo, sumados, y no qué votó cada wallet ([CLEAN_COUNT.md](CLEAN_COUNT.md)).
+Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue siendo pública ([SANCIONES.md](SANCIONES.md)), salvo con Clean Count encendido, y el equipo sigue viendo los grupos de wallets con el mismo origen y cuántos votos suman, sin el detalle de por quién votaron. Un caso publicado de Clean Count dice qué candidato recibió los votos del grupo, sumados, y no qué wallets fueron ni qué votó cada una ([CLEAN_COUNT.md](CLEAN_COUNT.md)).
 
 Las imágenes para compartir nunca llevaron la wallet de quien votó: la de "Voté por X" dice el candidato, y compartirla es decisión de cada quien.
 

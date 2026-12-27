@@ -148,7 +148,7 @@ Nada, salvo lo que el fan comparta. La estantería la lee solo su dueño, con su
 - **El enlace** lleva al ranking que hizo crecer la pieza, con `?piece=…&via=…`. No abre la estantería de nadie.
 - **Con los votos ocultos** ([VOTO_OCULTO.md](VOTO_OCULTO.md)), la tarjeta no nombra el ranking y el enlace lleva a `/trove/missions`. La tarjeta sí dice la pieza y su etapa: compartirla es decisión del fan.
 
-El 21 de diciembre Juan eligió además que las misiones se vean en el perfil "si el fan quiere". Ese perfil todavía no existe: cuando se haga, necesita su propio interruptor, apagado de origen.
+El 21 de diciembre Juan eligió además que las misiones se vean en el perfil "si el fan quiere". Está hecho y apagado ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)): la estantería tiene su propio interruptor, y quien mira ve solo las formas a las que ya llegó.
 
 ## El arte
 

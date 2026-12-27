@@ -25,6 +25,7 @@ import Rico from "./Rico";
 import { FraseDeCarrera, rivalidadCorta } from "./Rivalidad";
 import Avatar from "./Avatar";
 import { MejorDefensa, useDefensas, useVoces, VocesDe } from "./Voces";
+import { useToqueGuardado } from "./useToqueGuardado";
 import { useVotar } from "./useVotar";
 import VoteSheet from "./VoteSheet";
 import { rutaDelTema, TROVE } from "@/lib/rutas";
@@ -165,6 +166,9 @@ export default function VoteArena({
     }, asentada ? 0 : ESPERA_DEL_ENLACE_MS);
     return () => clearTimeout(reloj);
   }, [preparado, season, rows, asentada]);
+  // Quien tocó Votar antes de que cargara la página ve la hoja ahora. Un voto a medio firmar (arriba) va antes.
+  const mesa = useRef<HTMLElement>(null);
+  useToqueGuardado(mesa, asentada, { tope: ESPERA_DEL_ENLACE_MS });
   const titulo = useRef<HTMLHeadingElement>(null);
   const cerrarHoja = () => {
     setTarget(null);
@@ -211,7 +215,7 @@ export default function VoteArena({
 
   return (
     <>
-    <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
+    <section ref={mesa} data-toques className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
       <h2 id="votar-titulo" ref={titulo} tabIndex={-1}>{heading ?? t.titulo}</h2>
       {preparado && <p role="status" className={noCompite ? "note enlace-sin-candidato" : "sr-only"}>{noCompite ? t.enlaceSinCandidato : ""}</p>}
       <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!account || ((practice || sabido) && !free && !status.hidden)} principal conFecha />
@@ -303,7 +307,7 @@ export default function VoteArena({
                 <span className="arena-bar" aria-hidden="true">
                   <motion.span animate={{ scaleX: r.votes / top }} initial={false} />
                 </span>
-                <motion.button type="button" whileTap={{ scale: 0.92 }} onClick={() => setTarget(r.candidate)}
+                <motion.button type="button" data-toque whileTap={{ scale: 0.92 }} onClick={() => setTarget(r.candidate)}
                                aria-label={t.votarPor(name)} aria-haspopup="dialog">
                   {t.votar}
                 </motion.button>

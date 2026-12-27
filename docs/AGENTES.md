@@ -32,6 +32,8 @@ Los dos salen de `lib/mapaDelSitio.ts`. Las direcciones llevan `NEXT_PUBLIC_SITE
 
 ## 3. El voto preparado
 
+Los retos entre fans usan este mismo enlace: "Estoy con X" abre la hoja del voto preparado ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
+
 Una dirección normal del sitio que abre la hoja de votar con el candidato ya elegido:
 
 ```

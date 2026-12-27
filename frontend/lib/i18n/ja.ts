@@ -16,6 +16,7 @@
 // los votos extra pagados son ひと押し y se cuentan con 回. Los votos de fans en
 // las gráficas son ファンの票. Sin costo se dice 値段はありません, no 無料.
 import type { Textos } from "./es.ts";
+import { SOCIAL_JA } from "./social/ja.ts";
 
 const LOCALIDAD = "ja-JP";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -822,6 +823,7 @@ export const JA: Textos = {
       payment_failed: "支払いがネットワーク上で失敗したため、票として数えられませんでした。",
       sanctioned_wallet: "このウォレットは大勢のふりをしたため追放されたので、票は数えられません。",
       group_one_vote: "あなたのグループのウォレットはひとりとして数えられ、1テーマに1票です。その票はもう入っています。",
+      not_counted: "この票はいま数えられていません。理由は非公開です。このウォレットを接続すると、Troveで確認できます。まだここにアカウントがない場合は、接続すると開かれます。シーズンが終わる前に接続すれば、その時点から票が数えられる可能性があります。",
       no_account: "このウォレットはまだアカウントを開いていないため、票は待機中です。シーズンが終わる前にここでウォレットを接続すると、その時点から票が数えられます。",
       otro: "投票のルールに合わなかったため、この支払いは票として数えられませんでした。",
     },
@@ -1170,6 +1172,10 @@ export const JA: Textos = {
       bad_reply: "この投稿にはもう返信できません。",
       ribbon_changed: "このテーマの候補が変わりました。ページを再読み込みして、もう一度お試しください。",
       votes_hidden: "voteRankingであなたの票が非表示になっています。ファンランキングに載るには、アカウントで非表示をやめてください。",
+      social_age: "このアカウントでは利用できません。あなたの票はこれまでどおり数えられます。",
+      profile_closed: "先に自分のページを公開してください。",
+      no_vote: "先にこのテーマで投票してください。投票したばかりなら、票が数えられるまでお待ちください。",
+      own_challenge: "これはあなた自身のチャレンジです。",
       image_missing: "画像を選んでください。",
       image_too_big: "画像のファイルサイズが大きすぎます。もっと軽い画像をお試しください。",
       image_too_large: "画像のピクセル数が多すぎます。小さくしてもう一度お試しください。",
@@ -3196,15 +3202,14 @@ export const JA: Textos = {
       /** `{invitado}` y `{cerrado}` llegan como piezas: dos fechas. */
       historia: "{invitado}に、非公開でやめるようお願いしました。それでも繰り返したため、{cerrado}に追放となりました。",
       donde: "外した票",
-      wallets: "ウォレット",
-      algunas: "一部のウォレットは表示していません。",
+      sinDirecciones: "お見せするのは手口だけで、ウォレットではありません。ここにアドレスは載せていません。",
       sinEco: "このページには、コメントもリアクションもシェアボタンもありません。",
       volver: "すべての事例",
     },
     error: {
       titulo: "私たちの間違いです",
-      antes: (wallets: number, dias: number) => `このページは、載せるべきではないウォレット${numero(wallets)}件を${numero(dias)}日間表示していました。`,
-      copias: "すでに削除しました。申し訳ありません。誰かが保存したコピーを消すことはできません。",
+      antes: (wallets: number, dias: number) => `このページは、数えるべきではないウォレット${numero(wallets)}件を${numero(dias)}日間数えていました。`,
+      copias: "すでに訂正しました。申し訳ありません。誰かが保存したコピーを消すことはできません。",
     },
     senal: {
       boton: "何か変？チームに知らせる",
@@ -3274,7 +3279,7 @@ export const JA: Textos = {
       unVoto: "あなたのグループは、いまひとりとして数えられています。全員合わせて1テーマに1票です。誰にも知らせません。",
       motivo: "私たちが見たこと：{motivo}",
       bien: "これからは自分のウォレットだけで投票し、もっと応援したいときはそこからひと押しを使ってください。家でも学校でも、それぞれが自分のアカウントで。",
-      siSigue: "この日までに繰り返された場合、グループは追放され、ウォレットが公開ページに載ります。",
+      siSigue: "この日までに繰り返された場合、グループは追放され、事例が公開ページに載ります。載るのは手口とウォレットの数だけで、アドレスは載りません。",
       explicar: "間違いです：説明する",
       cuenta: "アカウントの状態を見る",
     },
@@ -3297,7 +3302,6 @@ export const JA: Textos = {
       nuevas: (n: number) => `それ以降、同じ資金元の新しいウォレットが${numero(n)}件あります。`,
       cuentan: (n: number) => `いま数えられている票：${numero(n)}票。`,
       empujones: (n: number, monto: string) => `ひと押し${numero(n)}回、合計${monto}。数えられなくなっても、お金はプロジェクトの口座に残ります。`,
-      noSalen: (n: number) => `公開すると、ウォレット${numero(n)}件は合計に入りますが表示されません。`,
       motivo: "理由",
       unVoto: "やめた：1テーマに1票にする",
       unVotoConfirma: "グループ全体をひとりとして1テーマに1票で数え、すべての票を数え直します。続けますか？",
@@ -3305,7 +3309,7 @@ export const JA: Textos = {
       expulsarConfirma: "グループ全体を追放し、すべての票を数え直します。二度目のチャンスはありません。追放しますか？",
       mana: "どの手口でしたか？",
       publicar: "事例を公開する",
-      publicarConfirma: "シーズンが終わるまで、ウォレットが誰にでも見えるようになります。公開しますか？",
+      publicarConfirma: "シーズンが終わるまで、手口、テーマと候補、ウォレットの数が誰にでも見えるようになります。アドレスは載りません。公開しますか？",
       error: "間違いだった",
       errorConfirma: "グループ全体の制裁を解除し、票を戻します。すでに公開していた場合、訂正は見える形で残ります。続けますか？",
       hecho: "完了しました。",
@@ -3467,6 +3471,8 @@ export const JA: Textos = {
       alOcultar: "オンにすると、ファンランキングからも外れます。",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ja.ts. */
+  social: SOCIAL_JA,
   cinta: {
     titulo: "あなたのリボン",
     entrada: "このテーマの候補を自分の順番に並べよう。左がいちばん。リボンはあなただけに見え、費用はかからず、投票には数えません。",

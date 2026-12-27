@@ -291,9 +291,10 @@ def test_only_the_browser_that_asked_can_collect_a_vote_sign_in(requests, x, som
         assert fails(requests.check_sign_in, nonce, asked["uuid"], NOW) == "no_request"
         assert fails(requests.cancel_sign_in, nonce, asked["uuid"]) == "no_request"
     # Los sellos no se cambian entre sí: el de entrar no sirve en un pago, ni el de un voto en una entrada.
-    made = x.made[asked["uuid"]]["body"]
-    made["txjson"] = {"TransactionType": "SignIn"}
-    assert fails(requests.check_sign_in, asked["nonce"], asked["uuid"], NOW) == "no_request"
+    changed = ask_vote(requests, somewhere)
+    x.made[changed["uuid"]]["body"]["txjson"] = {"TransactionType": "SignIn"}
+    x.sign(changed["uuid"])
+    assert fails(requests.check_sign_in, changed["nonce"], changed["uuid"], NOW) == "no_request"
     # Y quien ya entró no la mira como si fuera un pago suyo.
     ana = enter(requests, x)
     assert fails(requests.check, ana, asked["uuid"]) == "no_request"
@@ -482,7 +483,9 @@ def test_when_xaman_is_down_it_is_said(requests, x, caplog):
     assert "401" in caplog.text  # quien opera sabe que es la clave
     x.down = 0
     assert fails(requests.start_sign_in, now=NOW) == "xaman_unavailable"
-    assert fails(requests.check, ana, asked) == "xaman_unavailable"
+    # Si nadie dijo nada, sigue como se supo. Si algo se movió, se dice que no se sabe.
+    assert requests.check(ana, asked)["meta"]["signed"] is False
+    assert fails(requests.check, ana, asked, moved=True) == "xaman_unavailable"
     assert fails(requests.cancel, ana, asked) == "xaman_unavailable"
 
 

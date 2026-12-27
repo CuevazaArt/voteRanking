@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Enlace, useIdioma, useTextos } from "@/components/Idioma";
 import {
   aceptar as aceptarEn, CADA, cuerpo, evento, leerEstado, lotes, marcarAlpha, rechazar as rechazarEn,
@@ -150,8 +150,10 @@ export function MedicionProvider({ children }: { children: ReactNode }) {
   const conEleccionPropia = /\/(privacy|alpha)$/.test(ruta ?? "");
   return (
     <MedicionCtx.Provider value={valor}>
-      {listo && estado.permiso === "nada" && !conEleccionPropia && <AvisoDeMedicion />}
       {children}
+      {/* Al final de la página: lo primero que se ve es el tema (decidido por Juan el 27 de diciembre de 2026).
+          No tapa nada ni roba el foco. Con cada página empieza de nuevo: la respuesta de antes ya no se repite. */}
+      {listo && !conEleccionPropia && <PreguntaDeMedicion key={ruta} nivel="h2" />}
     </MedicionCtx.Provider>
   );
 }
@@ -174,22 +176,53 @@ export function useBienvenidaAlpha() {
   }, [estado.permiso]);
 }
 
-/** La franja que pide permiso, debajo de la cabecera. No tapa nada ni roba el foco. */
-function AvisoDeMedicion() {
-  const t = useTextos().medicion.aviso;
-  const { aceptar, rechazar } = useMedicion();
+/**
+ * La pregunta con sus dos botones y, al contestar, lo que quedó elegido. El foco
+ * pasa a esa respuesta, porque el botón que lo tenía ya no está. Si ya se había
+ * contestado en otro lado, no se ve nada.
+ */
+function PreguntaDeMedicion({ nivel: Titulo }: { nivel: "h2" | "h3" }) {
+  const todos = useTextos().medicion;
+  const t = todos.aviso;
+  const { estado, aceptar, rechazar } = useMedicion();
+  const id = useId();
+  const [contesto, setContesto] = useState(false); // aquí mismo
+  const respuesta = useRef<HTMLParagraphElement>(null);
+  const falta = estado.permiso === "nada";
+  const contestada = contesto && !falta;
+  useEffect(() => { if (contestada) respuesta.current?.focus(); }, [contestada]);
+  if (contestada) {
+    return (
+      <p ref={respuesta} tabIndex={-1} className="medicion-contestada">
+        {estado.permiso === "si" ? todos.eleccion.si : todos.eleccion.no}{" "}
+        <Enlace href="/privacy#privacy-5">{t.mas}</Enlace>
+      </p>
+    );
+  }
+  if (!falta) return null;
   return (
-    <section className="aviso-medicion" aria-labelledby="aviso-medicion-titulo">
-      <h2 id="aviso-medicion-titulo">{t.titulo}</h2>
+    <section className="aviso-medicion" aria-labelledby={id}>
+      <Titulo id={id}>{t.titulo}</Titulo>
       <p>
         {t.texto} <Enlace href="/privacy#privacy-5">{t.mas}</Enlace>
       </p>
       <div className="aviso-medicion-botones">
-        <button type="button" onClick={() => aceptar()}>{t.si}</button>
-        <button type="button" className="secondary" onClick={() => void rechazar()}>{t.no}</button>
+        <button type="button" onClick={() => { setContesto(true); aceptar(); }}>{t.si}</button>
+        <button type="button" className="secondary" onClick={() => { setContesto(true); void rechazar(); }}>{t.no}</button>
       </div>
     </section>
   );
+}
+
+/** Ya se le preguntó tras un voto en esta visita: no se insiste en cada uno. */
+let yaSePregunto = false;
+
+/** La misma pregunta en la hoja del voto, después del primero que cuenta. Al final: no interrumpe la fiesta. */
+export function MedicionTrasElVoto() {
+  const { estado } = useMedicion();
+  const [toca] = useState(() => estado.permiso === "nada" && !yaSePregunto);
+  useEffect(() => { yaSePregunto = true; }, []);
+  return toca ? <PreguntaDeMedicion nivel="h3" /> : null;
 }
 
 /** La elección de cada quien, para el aviso de privacidad y la bienvenida de la alpha. */

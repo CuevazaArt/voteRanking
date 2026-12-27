@@ -55,7 +55,7 @@ const CORRECCION = { id: 5, at: "2027-01-20T00:00:00Z", wallets: 3, votes: 9, da
 const TABLERO: Tablero = {
   enabled: true, season: { number: 1, ends_at: FIN }, counted: 1204, removed: 42, given_back: 9, cases: [CASO], corrections: [CORRECCION],
 };
-const PAGINA: PaginaDelCaso = { ...CASO, shown: Array.from({ length: 12 }, (_, i) => wallet(i)), some_not_shown: true, corrections: [] };
+const PAGINA: PaginaDelCaso = { ...CASO, corrections: [] };
 
 let modo: "casos" | "vacio" | "apagado" = "casos";
 function responder(camino: string): unknown {
@@ -65,7 +65,7 @@ function responder(camino: string): unknown {
   if (modo === "apagado") return camino === "/clean-count" ? { enabled: false } : undefined;
   if (camino === "/clean-count") return modo === "vacio" ? { ...TABLERO, counted: 6, removed: 0, given_back: 0, cases: [], corrections: [] } : TABLERO;
   if (camino === "/clean-count/7") return PAGINA;
-  if (camino === "/clean-count/5") return { id: 5, wallets: 0, votes: 0, topics: [], shown: [], some_not_shown: false, corrections: [CORRECCION] };
+  if (camino === "/clean-count/5") return { id: 5, wallets: 0, votes: 0, topics: [], corrections: [CORRECCION] };
   return undefined;
 }
 
@@ -81,7 +81,7 @@ const ESTADO: MiEstado = {
 const INVITADA = { status: "warned", since: "2027-01-04T00:00:00Z", reason: "All these wallets voted for the same candidates.", until: FIN, wallets: 14, one_vote: false };
 const DEL_EQUIPO: CasoDelEquipo = {
   id: 9, funder: "rFondeaTodasXXXXXXXXXXXXXXXXXXXXXX", opened_at: "2027-01-04T00:00:00Z", ends_at: FIN, one_vote_at: null, banned_at: null,
-  published_at: null, trick: null, wallets: 14, addresses: Array.from({ length: 14 }, (_, i) => wallet(i)), not_shown: 2, newcomers: ["rNuevaXXXXXXXXXXXXXXXXXXXXXXXXXXXX"],
+  published_at: null, trick: null, wallets: 14, addresses: Array.from({ length: 14 }, (_, i) => wallet(i)), newcomers: ["rNuevaXXXXXXXXXXXXXXXXXXXXXXXXXXXX"],
   again: 6, counted: 42, boosts: 3, boost_drops: 14000, topics: [],
 };
 
@@ -183,7 +183,7 @@ test("la galería se burla de la maña, y cada caso dice el tema, el candidato y
     assert.match(texto, /14 wallets acting as one group/);
     assert.match(texto, /What is the best dessert\?\s*Baklava \(33\)/);
     assert.match(texto, /The candidate and its fans had nothing to do with it\./);
-    // En el tablero no hay ninguna wallet: solo en la página del caso.
+    // Ninguna dirección, ni en el tablero ni en la página del caso.
     assert.doesNotMatch(await pagina.locator("main").innerText(), /rInventada/);
     await revisar(pagina, `galería, ${nombre}`);
     await captura(pagina, `galeria-${nombre}`);
@@ -191,14 +191,14 @@ test("la galería se burla de la maña, y cada caso dice el tema, el candidato y
   }
 });
 
-test("Unmasked enseña las wallets expulsadas, dice que faltan algunas y no se puede comentar ni compartir", async () => {
+test("Unmasked dice la maña y cuántas wallets, sin direcciones, y no se puede comentar ni compartir", async () => {
   for (const [nombre, vista] of [["celular", CELULAR], ["escritorio", ESCRITORIO]] as const) {
     const { contexto, pagina } = await abrir("/en/clean-count/7", vista, { dentro: false });
     const texto = await pagina.locator("main").innerText();
-    assert.equal(await pagina.locator(".unmasked-wallets li").count(), 12);
+    assert.match(texto, /The Crowd of One/);
     assert.match(texto, /14 masks on the floor/);
-    assert.match(texto, /Some wallets aren't shown\./);
-    assert.doesNotMatch(texto, /\bage|minor|teen|13|17/i, "no dice por qué faltan");
+    assert.match(texto, /There are no addresses here\./);
+    assert.doesNotMatch(texto, /\br[1-9A-HJ-NP-Za-km-z]{24,}|rInventada|aren't shown|\bage|minor|teen|13|17/i, "ni una dirección, ni una pista de que falte algo");
     assert.match(texto, /comes down on March 1, 2027/);
     // Los botones para compartir y responder de la página no están.
     assert.equal(await pagina.locator("main button, main textarea, main .compartir").count(), 0);
@@ -214,7 +214,7 @@ test("un error corregido queda a la vista en la misma dirección, sin las wallet
   const texto = await pagina.locator("main").innerText();
   assert.match(texto, /Our mistake/);
   assert.match(texto, /3 wallets did nothing wrong\. Their 9 votes count again\./);
-  assert.match(texto, /For 6 days, this page showed 3 wallets/);
+  assert.match(texto, /For 6 days, this page counted 3 wallets/);
   assert.doesNotMatch(texto, /rInventada/);
   await revisar(pagina, "corrección");
   await captura(pagina, "correccion");
@@ -303,7 +303,7 @@ test("la invitación dice hasta cuándo vale, qué hacer y cómo explicar un err
   const texto = await aviso.innerText();
   assert.match(texto, /14 wallets, this one included/);
   assert.match(texto, /good until March 1, 2027/);
-  assert.match(texto, /its wallets go on a public page/);
+  assert.match(texto, /the trick and how many wallets there were, with no addresses/);
   assert.equal(await aviso.getByRole("link", { name: "It's a mistake: tell us why" }).getAttribute("href"), "/en/contact");
   await revisar(pagina, "invitación");
   await captura(pagina, "invitacion", "#standing");
@@ -326,7 +326,6 @@ test("el equipo ve cada caso con lo que ayuda a decidir, y nada pasa sin su conf
   const texto = await casos.innerText();
   assert.match(texto, /6 votes came in after the invitation/);
   assert.match(texto, /3 Boosts for 0\.014 XRP\. If they stop counting, the money stays in the project account\./);
-  assert.match(texto, /2 wallets count in the total and aren't shown/);
   assert.match(texto, /server still needs the number of wallets/);
   assert.equal(await casos.getByRole("button", { name: "Publish the case" }).count(), 0, "sin expulsar no se publica");
   await casos.getByLabel("Reason").fill("They stopped after the invitation");

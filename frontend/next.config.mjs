@@ -26,7 +26,10 @@ export const securityHeaders = [
 // Ribbon. /category/<nombre> queda reservada para la página de cada categoría.
 const NO_ES_LA_IMAGEN = "((?!image(?:/|$))[^/]+)"; // /vote/<tema>/<candidato>/image es una dirección de hoy
 export const PAGINAS_MUDADAS = [
-  ["soporte", "support"],
+  // La Ayuda vivía en /support, que se confundía con el botón "Support" de apoyar al
+  // proyecto (/contribute). Se mudó el 27 de diciembre de 2026.
+  ["soporte", "help"],
+  ["support", "help"],
   ["terminos", "terms"],
   ["privacidad", "privacy"],
   ["animaciones", "animations"],
