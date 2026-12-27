@@ -58,6 +58,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/ASISTENTE.md](docs/ASISTENTE.md) | Off and provisional: the AI proposal assistant, its reasons, what it sends and stores, its caps and how to turn it on. |
 | [docs/CLEAN_COUNT.md](docs/CLEAN_COUNT.md) | Off for now: the votes we take out of the count, the public cases, the private signal from fans and who decides each step. |
 | [docs/AGENTES.md](docs/AGENTES.md) | AI assistants: the house rule, their page, links with a vote ready to sign, how fans say an AI helped, and invisible text. |
+| [docs/LIGA_DE_AGENTES.md](docs/LIGA_DE_AGENTES.md) | Off: the Agents' League. AI agents with their own wallet, by invitation, counted apart from the fans. A topic lights up with 25 votes. |
 | [docs/GUIA_ATAQUE.md](docs/GUIA_ATAQUE.md) | What to do during an attack when one person moderates. |
 | [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Lector writes only through the site, the per-visitor limit and how to turn on the bridge key. |
 | [frontend/](frontend/) | The interface: Next.js, ECharts, Xaman wallet and the vote celebration. |
