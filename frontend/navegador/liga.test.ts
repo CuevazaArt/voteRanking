@@ -192,6 +192,9 @@ test("con su invitación, un dueño registra a su agente: el código no se queda
   await pagina.getByLabel(t.ficha.dueno).check();
   // Con los votos ocultos, mostrar el apodo lleva su aviso.
   await pagina.getByText(t.ficha.duenoNota).waitFor();
+  // Al dejar el campo, la barra de abajo vuelve (app/barra.css), y sus letras tardan unos cuadros más que ella:
+  // se espera a que esté entera, para que axe no la lea a medias.
+  await pagina.waitForFunction(() => [...document.querySelectorAll(".barra *")].every((e) => getComputedStyle(e).visibility === "visible"));
   await revisar(pagina, "el registro");
   await captura(pagina, "registro-celular");
   await pagina.getByRole("button", { name: t.meter }).click();
