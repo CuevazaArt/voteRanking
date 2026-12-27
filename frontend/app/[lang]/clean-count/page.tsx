@@ -7,6 +7,9 @@ import { CLEAN_COUNT, MANAS, rutaDelCaso } from "@/lib/cleanCount";
 import { alternativas, textos } from "@/lib/i18n";
 import { rutaDelTema } from "@/lib/rutas";
 
+// Se pregunta en cada visita: un "no existe" guardado taparía la página al encenderla.
+export const dynamic = "force-dynamic";
+
 type Params = Promise<{ lang: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
@@ -24,22 +27,21 @@ export default async function CleanCountPage({ params }: { params: Params }) {
   const t = todos.limpio;
   const n = todos.comun.numero;
   const tablero = await fetchCleanCount(lang);
-  if (tablero === "apagado") notFound();
+  // Sin respuesta tampoco se enseña: nadie sabe si está encendido.
+  if (!tablero || tablero === "apagado") notFound();
   return (
     <>
       <h1>{t.nombre}</h1>
       <p className="lead">{t.entrada}</p>
 
-      {tablero ? (
-        <section className="card clean-cifras" aria-label={t.temporada(tablero.season.number)}>
-          <p className="my-meta">{t.temporada(tablero.season.number)}</p>
-          <dl>
-            {([["cuentan", tablero.counted], ["fuera", tablero.removed], ["devueltos", tablero.given_back]] as const).map(([k, v]) => (
-              <div key={k}><dt>{t.cifras[k]}</dt><dd>{n(v)}</dd></div>
-            ))}
-          </dl>
-        </section>
-      ) : <p className="card" role="status">{t.sinLector}</p>}
+      <section className="card clean-cifras" aria-label={t.temporada(tablero.season.number)}>
+        <p className="my-meta">{t.temporada(tablero.season.number)}</p>
+        <dl>
+          {([["cuentan", tablero.counted], ["fuera", tablero.removed], ["devueltos", tablero.given_back]] as const).map(([k, v]) => (
+            <div key={k}><dt>{t.cifras[k]}</dt><dd>{n(v)}</dd></div>
+          ))}
+        </dl>
+      </section>
 
       <section aria-labelledby="manas-titulo">
         <h2 id="manas-titulo">{t.manas.titulo}</h2>
@@ -56,42 +58,40 @@ export default async function CleanCountPage({ params }: { params: Params }) {
         </ul>
       </section>
 
-      {tablero && (
-        <section aria-labelledby="casos-titulo">
-          <h2 id="casos-titulo">{t.casos.titulo}</h2>
-          <p>{t.casos.entrada}</p>
-          {tablero.cases.length === 0 ? (
-            <p className="card"><strong>{t.casos.vacio}</strong> {t.casos.vacioNota}</p>
-          ) : (
-            <ul className="clean-casos">
-              {tablero.cases.map((c) => (
-                <li key={c.id} className="card">
-                  <p className="my-meta">{t.manas[c.trick].nombre}</p>
-                  <h3>{t.casos.grupo(c.wallets)}</h3>
-                  <p><strong>{t.casos.fuera(c.votes)}</strong></p>
-                  <ul className="clean-temas">
-                    {c.topics.map((r) => (
-                      <li key={r.topic}>
-                        <Enlace href={rutaDelTema(r.topic)}>{r.title}</Enlace>
-                        <span>{r.candidates.map((x) => `${x.name} (${n(x.votes)})`).join(", ")}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="note">{t.inocente}</p>
-                  <p className="my-actions">
-                    <Enlace href={rutaDelCaso(c.id)} className="button-link secondary">
-                      {t.casos.ver}<span className="sr-only"> ({t.casos.grupo(c.wallets)})</span>
-                    </Enlace>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="note">{t.promesa}</p>
-        </section>
-      )}
+      <section aria-labelledby="casos-titulo">
+        <h2 id="casos-titulo">{t.casos.titulo}</h2>
+        <p>{t.casos.entrada}</p>
+        {tablero.cases.length === 0 ? (
+          <p className="card"><strong>{t.casos.vacio}</strong> {t.casos.vacioNota}</p>
+        ) : (
+          <ul className="clean-casos">
+            {tablero.cases.map((c) => (
+              <li key={c.id} className="card">
+                <p className="my-meta">{t.manas[c.trick].nombre}</p>
+                <h3>{t.casos.grupo(c.wallets)}</h3>
+                <p><strong>{t.casos.fuera(c.votes)}</strong></p>
+                <ul className="clean-temas">
+                  {c.topics.map((r) => (
+                    <li key={r.topic}>
+                      <Enlace href={rutaDelTema(r.topic)}>{r.title}</Enlace>
+                      <span>{r.candidates.map((x) => `${x.name} (${n(x.votes)})`).join(", ")}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="note">{t.inocente}</p>
+                <p className="my-actions">
+                  <Enlace href={rutaDelCaso(c.id)} className="button-link secondary">
+                    {t.casos.ver}<span className="sr-only"> ({t.casos.grupo(c.wallets)})</span>
+                  </Enlace>
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="note">{t.promesa}</p>
+      </section>
 
-      {tablero && tablero.corrections.length > 0 && (
+      {tablero.corrections.length > 0 && (
         <section aria-labelledby="correcciones-titulo">
           <h2 id="correcciones-titulo">{t.correcciones.titulo}</h2>
           <ul className="clean-casos">

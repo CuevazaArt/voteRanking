@@ -38,7 +38,7 @@ const p = ponerPagina(async (url, init) => {
     return { uuid, link: `https://xumm.app/sign/${uuid}`, qr: "https://xumm.app/qr.png", pushed: false, nonce: v.nonce };
   };
   switch (ruta) {
-    case "me": return { member: miembro(), account: { single_signature: true, pay_permit: true, owner_votes: true, server_requests: true, vote_sign_in: s.votaAlEntrar } };
+    case "me": return { member: miembro(), account: { single_signature: true, pay_permit: true, owner_votes: true, server_requests: true, vote_sign_in: s.votaAlEntrar, max_tastes: 3 } };
     case "sign-in/vote":
       if (body.years < 13) return { member: null };
       return nueva({ que: body, nonce: `n${s.solicitudes.length + 1}`, voto: true });
@@ -70,6 +70,7 @@ const p = ponerPagina(async (url, init) => {
       };
     }
     case "sign-out": s.sesion = null; return { ok: true };
+    case "account": s.sesion = null; return { ok: true };
     default: return null;
   }
 });
@@ -85,7 +86,7 @@ const { createRoot } = await import("react-dom/client");
 const { TOPES } = await import("./solicitud.ts");
 const { VUELTA } = await import("./servidor.ts");
 const { RITMO } = await import("../veredicto.ts");
-const { WalletProvider, useWallet } = await import("../../components/WalletProvider.tsx");
+const { SIN_SABER, WalletProvider, useWallet } = await import("../../components/WalletProvider.tsx");
 const { default: VoteArena } = await import("../../components/VoteArena.tsx");
 const { AccountChip } = await import("../../components/Cuenta.tsx");
 const { ProveedorDeTextos } = await import("../../components/Idioma.tsx");
@@ -518,4 +519,61 @@ test("quien ya entró no lo ve: vota como siempre", async () => {
   assert.equal(w.votesIn, false);
   assert.equal(boton(T.unaFirma.votar), undefined);
   assert.ok(boton(T.opciones.gratis("mango")));
+});
+
+test("si al volver la página está en otro idioma, el voto firmado es el mismo y se celebra", async () => {
+  // Quien ya tenía cuenta en español y vota en /en: al abrirse su sesión el sitio pasa a /es.
+  await pedir();
+  await otraPagina(250, () => { p.window.history.replaceState(null, "", "/es"); s.solicitudes[0].firmada = true; s.lector = "contado"; });
+  p.window.history.replaceState(null, "", "/en");
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+  assert.equal(s.solicitudes.length, 1);
+});
+
+test("si el servidor no contestó al llegar, se le pregunta otra vez: vuelve la firma única", async () => {
+  w.connector.viaServidor?.(false);
+  s.falla.me = [503, "no_server"];
+  await cargar();
+  assert.equal(w.votesIn, false);
+  s.falla = {};
+  p.window.dispatchEvent(new p.window.Event("focus"));
+  await espera();
+  assert.equal(w.votesIn, true, "sigue pidiendo dos firmas");
+  await abrir();
+  assert.ok(boton(T.unaFirma.votar));
+});
+
+test("y quien ya había entrado vuelve a verse dentro, sin tocar nada ni firmar otra vez", async () => {
+  Object.assign(SIN_SABER, { cada: 40 });
+  w.connector.viaServidor?.(false);
+  s.sesion = ANA;
+  s.falla.me = [429, "slow_down"];
+  await cargar();
+  assert.equal(w.account, null);
+  s.falla = {};
+  await espera(200);
+  assert.equal(w.account, ANA);
+  assert.equal(w.member?.address, ANA);
+  assert.equal(s.solicitudes.length, 0);
+  // En cuanto contesta, ya no se le pregunta más.
+  s.orden = [];
+  await espera(150);
+  assert.equal(s.orden.filter((r) => r === "me").length, 0);
+});
+
+test("borrar la cuenta quita de Xaman el voto que seguía sin firmar", async () => {
+  s.sesion = ANA;
+  await cargar(150);
+  await abrir();
+  await tocar(T.opciones.gratis("mango"));
+  assert.equal(s.solicitudes.length, 1);
+  s.orden = [];
+  const borrar = EN.cuenta.borrar;
+  await act(async () => { caja.querySelector<HTMLButtonElement>(".account-chip")!.click(); await respiro(60); });
+  await tocar(borrar.boton, 40, caja);
+  await tocar(borrar.confirmar, 100, caja.querySelector(".account-delete")!);
+  const cancela = s.orden.indexOf("wallet-requests/cancel");
+  assert.ok(cancela >= 0, "la solicitud se quedó viva en Xaman");
+  assert.ok(cancela < s.orden.indexOf("account"), "se cancela con la sesión todavía abierta");
+  if (boton(T.firma.cancelar)) await tocar(T.firma.cancelar, 100); // que nadie siga esperando
 });

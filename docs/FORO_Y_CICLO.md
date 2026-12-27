@@ -9,7 +9,7 @@ El foro propio de voteRanking y el ciclo de vida de cada tema, de la propuesta a
 ## 1. Lo que decidió Juan (13 de diciembre de 2026, "Construye con las cuatro")
 
 1. **Dónde vive.** El foro está en el mismo servicio de Python (Render) y la misma base PostgreSQL. La web habla con él a través de un puente en `/api/forum/...`, así la sesión es una cookie del propio sitio (HttpOnly) y nunca queda en JavaScript.
-2. **Inicio de sesión con wallet.** El servidor da un reto de un solo uso; la wallet lo firma sin enviarlo ni pagar; el servidor revisa la firma y abre una sesión de 30 días. No hay secretos de Xaman en el servidor. **Desde el 21 de diciembre de 2026, con Xaman basta la firma que conecta la wallet:** ver [CUENTA.md](CUENTA.md).
+2. **Inicio de sesión con wallet.** El servidor da un reto de un solo uso; la wallet lo firma sin enviarlo ni pagar; el servidor revisa la firma y abre una sesión de 30 días. **Desde el 21 de diciembre de 2026, con Xaman basta la firma que conecta la wallet:** ver [CUENTA.md](CUENTA.md).
 3. **Moderación.** Roles fan, moderación y admin. El admin se define por wallet (`VR_ADMIN_WALLETS`) y nombra a moderación. Se publica primero y se modera después: con 3 reportes (de wallets con algo de antigüedad, ver la sección 3) un mensaje se oculta hasta que alguien lo revise; nada se borra, solo se oculta, y todo queda en un registro público. Hay límite diario por wallet.
 4. **Qué va a la cadena.** Solo la huella SHA-256 de la lista final de cada ronda, firmada por Juan desde Xaman con la cuenta del proyecto. El contenido del foro nunca va a la cadena. Es también la regla 2 de las [reglas de uso del ledger](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger).
 

@@ -180,7 +180,7 @@ test("después de votar entra el avatar del fan, y luego lo que ganó", async ()
   assert.ok(await pagina.getByText("The kitten changed!").isVisible());
   assert.doesNotMatch(await pagina.locator(".premio").innerText(), /steps? to|\bof \d/i);
   assert.equal(await pagina.locator(".premio .mision-dibujo[data-velada]").count(), 0);
-  assert.ok(await pagina.getByText("New stamp on your shelf: Which animal is the most amazing?").isVisible());
+  assert.ok(await pagina.getByText("New stamp in your Trophies: Which animal is the most amazing?").isVisible());
   await pagina.locator("canvas.fiesta-encima").waitFor({ state: "detached", timeout: 12_000 });
   await pagina.locator(".momento-muestra").scrollIntoViewIfNeeded();
   await captura(pagina, "momento-una-pieza-crece");

@@ -54,7 +54,7 @@ Los botones cambian seguido: si algo no coincide, busca la opción con un nombre
 8. **Llena `destinos.json`** con el id del proyecto de Bitwarden y el id del servicio de Render.
 9. **Programa `bws`.** Descárgalo de las versiones oficiales en GitHub (`bitwarden/sdk-sm`, archivo de Windows) y revisa con `bws --version`.
 
-Vercel no necesita token por ahora: la web no usa ningún secreto de servidor. Cuando lo use, crea un token en **Account Settings → Tokens**, agrega el destino `vercel` en `destinos.json` y ponlo en la sesión como `VERCEL_TOKEN`.
+Vercel no necesita token por ahora: el único secreto de servidor de la web es `VR_BRIDGE_KEY`, y se pone a mano en Vercel. Para rotarlo desde aquí, crea un token en **Account Settings → Tokens**, agrega el destino `vercel` en `destinos.json` y ponlo en la sesión como `VERCEL_TOKEN`.
 
 ## Uso (PowerShell)
 

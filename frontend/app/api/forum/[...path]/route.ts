@@ -65,10 +65,11 @@ async function relay(req: NextRequest, { params }: Ctx) {
     if (body.length > tope) return grande();
     headers["Content-Type"] = "application/json";
   }
-  // En cada escritura el puente se identifica ante el lector y le dice desde
-  // dónde se escribe, para el límite por visitante (lib/puente.ts). El
+  // El puente se identifica ante el lector y le dice desde dónde llega la persona,
+  // para el límite por visitante (lib/puente.ts). También al leer: sin eso, todas las
+  // lecturas del foro salían de la dirección de Vercel y gastaban un mismo cupo. El
   // contacto solo guarda de eso una huella que cambia cada día (docs/CONTACTO.md).
-  if (write) Object.assign(headers, cabecerasDelPuente(process.env.VR_BRIDGE_KEY, req.headers));
+  Object.assign(headers, cabecerasDelPuente(process.env.VR_BRIDGE_KEY, req.headers));
 
   let upstream: Response;
   try {

@@ -325,7 +325,9 @@ class Translations:
             if kind == "post":
                 row = conn.execute(
                     "SELECT p.body AS text, p.lang FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
-                    "WHERE p.id = %s AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND t.hidden_at IS NULL",
+                    # Tampoco uno que espera al equipo: hasta que lo aprueben no lo lee nadie más (docs/SANCIONES.md).
+                    "WHERE p.id = %s AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL "
+                    "AND t.hidden_at IS NULL",
                     (target_id,),
                 ).fetchone()
             else:

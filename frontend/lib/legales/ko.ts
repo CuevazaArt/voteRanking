@@ -27,7 +27,7 @@ export const KO: TextosLegales = {
         titulo: "시작하기 전에",
         parrafos: [
           "voteRanking은 실험용 프로토타입이에요. {b:XRPL Testnet에서만} 운영되고, 돈의 가치가 없는 테스트용 XRP를 써요. "
-          + "랭킹, 차트, 포럼은 지갑 없이도 볼 수 있어요. 지갑은 투표할 때만 필요해요.",
+          + "주제, 차트, 심사위원실은 지갑 없이도 볼 수 있어요. 지갑은 투표할 때만 필요해요.",
         ],
         puntos: [],
       },
@@ -39,7 +39,7 @@ export const KO: TextosLegales = {
         puntos: [
           "휴대폰에 Xaman을 설치하고 연습용으로만 쓸 새 계정을 만드세요. {b:Developer mode}를 켜고 {b:XRPL Testnet}으로 바꾸세요.",
           "Xaman에서, 또는 {grifo:공식 포셋}에서 테스트용 XRP를 받으세요. 무료이고 돈의 가치는 없어요.",
-          "voteRanking에서 랭킹을 열고, 좋아하는 후보 옆의 투표 버튼을 누른 뒤 Xaman을 연결하세요. "
+          "voteRanking에서 주제를 열고, 좋아하는 후보 옆의 투표 버튼을 누른 뒤 Xaman을 연결하세요. "
           + "컴퓨터에서는 QR 코드를 스캔하고, 휴대폰에서는 페이지에서 Xaman이 열려요.",
           "Xaman에 {b:XRPL Testnet}이라고 적혀 있는지 확인하고 밀어서 서명하세요. 몇 초 뒤 투표가 확정돼요.",
         ],

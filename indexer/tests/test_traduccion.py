@@ -302,6 +302,15 @@ def test_hidden_or_withdrawn_posts_are_not_translated(pool, tr, fake, forum):
         tr.forum("post", post["id"], "es")
     assert code(err) == "not_found"
 
+    # Un mensaje que espera al equipo tampoco se lee por aquí, ni en su propio idioma.
+    waiting = forum.reply(author, thread["id"], "Esto espera al equipo")
+    with pool.connection() as conn:
+        conn.execute("UPDATE forum_posts SET pending_at = now() WHERE id = %s", (waiting["id"],))
+    for lang in ("en", "es"):
+        with pytest.raises(ForumError) as err:
+            tr.forum("post", waiting["id"], lang)
+        assert code(err) == "not_found"
+
     forum.moderate(staff(forum), "thread", thread["id"], "hide", "Fuera de tema")
     with pytest.raises(ForumError) as err:
         tr.forum("thread", thread["id"], "es")

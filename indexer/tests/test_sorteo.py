@@ -1014,7 +1014,8 @@ def test_switched_off_the_server_says_so_and_asks_nothing(pool, forum, store, ci
     asks = WalletRequests(forum, x, secret="el-secreto")
     client = TestClient(create_app(store, forum=forum, wallet_requests=asks))
     seen = client.get("/draws").json()
-    assert seen["enabled"] is False and seen["open"] == [] and seen["recent"] == []
+    # Ni las reglas: apagado no se enseña nada del sorteo.
+    assert seen == {"enabled": False, "open": [], "waiting": [], "recent": [], "records": []}
     assert client.get(f"/draws/{WEEK}").status_code == 404
     ana = bearer(forum, 1)
     assert client.get("/jury-room/me", headers=ana).json()["draws"] is False
