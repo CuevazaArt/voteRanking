@@ -15,6 +15,10 @@ con otra nota, `voteRanking/apoyo/v0`. Aquí no se lee: un apoyo no es un voto.
 Una entrada al sorteo (docs/SORTEO.md) también llega a la misma cuenta, con la
 nota `voteRanking/draw/v1`: `{"d": sorteo, "s": sello}`. Tampoco es un voto:
 `parse_memos` la ignora y `parse_draw_memo` la lee aparte.
+
+El voto de un agente en su liga (docs/LIGA_DE_AGENTES.md) llega igual, con la nota
+`voteRanking/league/v1`: `{"t": tema, "c": candidato, "by": "o" | "a"}`. Tampoco es
+un voto de fan: `parse_memos` la ignora y `parse_league_memo` la lee aparte.
 """
 
 from __future__ import annotations
@@ -33,6 +37,10 @@ MEMO_TYPE_SUPPORT = "voteRanking/apoyo/v0"
 # nota del mismo pago (`voteRanking/ticket/v1`), que el lector no lee.
 MEMO_TYPE_DRAW = "voteRanking/draw/v1"
 MEMO_TYPE_TICKET = "voteRanking/ticket/v1"
+# La nota del voto de un agente en la liga. `by` es opcional y la declara su dueño:
+# "o", lo eligió el dueño; "a", lo eligió el agente.
+MEMO_TYPE_LEAGUE = "voteRanking/league/v1"
+PICKED_BY = {"o": "owner", "a": "agent"}
 # Con esto empiezan todas las notas del proyecto, las de hoy y las que vengan.
 OWN_NOTES = "voteRanking/"
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
@@ -117,6 +125,34 @@ def build_draw_memo(draw: str, seal: str = "") -> dict:
     """La nota que dice a qué sorteo entra un pago, con el sello del sitio si lo lleva."""
     data = json.dumps({"d": draw, **({"s": seal} if seal else {})}, separators=(",", ":"))
     return {"Memo": {"MemoType": to_hex(MEMO_TYPE_DRAW), "MemoData": to_hex(data)}}
+
+
+def parse_league_memo(memos: list[dict] | None) -> tuple[str, str, str | None] | None:
+    """Tema, candidato y quién lo eligió ("owner", "agent" o None si no lo dice) del voto
+    de un agente, o None si el pago no lleva la nota de la liga."""
+    for wrapper in memos or []:
+        memo = wrapper.get("Memo", wrapper)
+        try:
+            if _from_hex(memo.get("MemoType", "")) != MEMO_TYPE_LEAGUE:
+                continue
+            data = json.loads(_from_hex(memo.get("MemoData", "")))
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        topic, candidate, by = data.get("t"), data.get("c"), data.get("by")
+        if not all(isinstance(f, str) and _SLUG.fullmatch(f) for f in (topic, candidate)):
+            continue
+        if by is not None and not (isinstance(by, str) and by in PICKED_BY):
+            continue  # una marca desconocida: no se adivina qué quiso decir
+        return topic, candidate, PICKED_BY[by] if by else None
+    return None
+
+
+def build_league_memo(topic: str, candidate: str, by: str | None = None) -> dict:
+    """La nota del voto de un agente. `by`: "o", "a" o nada."""
+    data = json.dumps({"t": topic, "c": candidate, **({"by": by} if by else {})}, separators=(",", ":"))
+    return {"Memo": {"MemoType": to_hex(MEMO_TYPE_LEAGUE), "MemoData": to_hex(data)}}
 
 
 def own_note(memos: list[dict] | None) -> str | None:

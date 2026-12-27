@@ -185,6 +185,16 @@ class ForumRules:
     defense_people: int = 3
 
 
+def league_owner_left(conn: Connection, chain: str, address: str, now: datetime) -> None:
+    """El dueño de un agente (league.py) borró su cuenta: se va lo que escribió y su relación
+    con el agente. Los votos que el agente ya había dado se quedan, como los de cualquier fan
+    que borra la suya, y desde entonces ya no puede votar."""
+    conn.execute(
+        "UPDATE league_agents SET owner_address = NULL, owner_funder = NULL, name = NULL, name_key = NULL, character = '', "
+        "runs_on = '', show_owner = false, withdrawn_at = COALESCE(withdrawn_at, %s) WHERE chain = %s AND owner_address = %s",
+        (now, chain, address))
+
+
 class ForumError(Exception):
     """Algo que la persona pidió no se puede hacer. `status` es el código HTTP."""
 
@@ -471,6 +481,11 @@ class Forum:
                 {"c": self.chain, "a": address}).fetchone()["banned"]:
             raise ForumError(403, "banned", "This wallet was banned for pretending to be many people. "
                                             "If you think it's a mistake, write to us through the contact form.")
+        if conn.execute("SELECT 1 FROM league_agents WHERE chain = %s AND address = %s LIMIT 1",
+                        (self.chain, address)).fetchone():
+            # La wallet de un agente vota en su liga y nunca en el ranking de los fans (league.py).
+            raise ForumError(403, "agent_wallet", "This wallet belongs to an agent in the Agents' League. "
+                                                  "To vote as a fan, use your own.")
         member = conn.execute(
             "INSERT INTO forum_members (chain, address, role, created_at, last_seen_at, account_opened_at) "
             "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (chain, address) DO UPDATE SET "
@@ -614,7 +629,7 @@ class Forum:
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
         """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, cintas,
-        etapas, sellos y votos leídos de las misiones, revisiones del asistente, ranking de fans y voto oculto. Los
+        etapas, sellos y votos leídos de las misiones, revisiones del asistente, ranking de fans, voto oculto y lo que escribió de su agente en la liga. Los
         votos que ya contaban siguen contando; los que firme sin volver a abrirla esperan (engine.py). Si la wallet ya había
         escrito algo, o el equipo la frenó, su fila se queda (los
         mensajes y la moderación la necesitan) pero sin nada de eso.
@@ -634,6 +649,8 @@ class Forum:
             conn.execute("DELETE FROM proposal_checks WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM clean_signals WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM clean_seals WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM league_reports WHERE member_id = %s", (member["id"],))
+            league_owner_left(conn, self.chain, member["address"], now)
             conn.execute("UPDATE assistant_usage SET member_id = NULL WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
                          "nickname_set_at = NULL, votes_hidden = false, language = NULL, "
