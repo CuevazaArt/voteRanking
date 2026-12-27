@@ -133,6 +133,27 @@ test("al volver, si Xaman tarda en contestar se le pregunta otra vez, y si sigue
   assert.equal(y.todas.size, 1, "nunca se crea otra");
 });
 
+test("si algo se mueve a media pregunta, se vuelve a preguntar: esa respuesta pudo salir antes", async () => {
+  const x = xaman();
+  let ya = 0;
+  let avisar: (e: { data: Record<string, unknown> }) => unknown = () => {};
+  let firmada = false;
+  const abierta = { meta: { signed: false } };
+  const api: Payloads = {
+    ...x.api,
+    // De memoria, y despacio: contesta lo que sabía cuando se le preguntó.
+    get: async () => { await respiro(25); return abierta; },
+    getNow: async () => { ya += 1; return firmada ? { meta: { signed: true }, response: { txid: "TX" } } : abierta; },
+    subscribe: async (_uuid, aviso) => { avisar = aviso; return { resolve() {} }; },
+  };
+  const firma = pedirFirma(api, voto());
+  await respiro(20); // la primera vuelta ya salió y no ha llegado
+  firmada = true;
+  avisar({ data: { moved: true } });
+  assert.deepEqual(await firma, { signed: true, txid: "TX", hex: undefined });
+  assert.equal(ya, 1);
+});
+
 test("la pestaña dormía y el aviso se perdió: al preguntar, el voto aparece", async () => {
   const x = xaman();
   const firma = pedir(x);

@@ -24,7 +24,7 @@ Al conectar se abría un momento una página en blanco de Xaman. Juan pidió que
 
 1. La persona toca "Connect wallet". El lector crea la solicitud con el "API Secret" de Xaman (`xaman.py`) y la web enseña el botón "Open Xaman", o el código QR en la computadora. No se abre ninguna ventana.
 2. La persona firma en su Xaman. Es gratis y no toca la cadena.
-3. La web pregunta cómo va. Cuando está firmada, el lector abre la sesión en esa misma respuesta.
+3. La web pregunta cómo va. Cuando está firmada, el lector abre la sesión en esa misma respuesta. Que se firmó se lo avisa Xaman al lector ([AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md)); el aviso no abre nada por sí solo.
 4. Los votos y los apoyos van igual. La web dice qué quiere ("un voto por mango en este tema") y **el servidor arma la transacción**: destino, nota, red y plazo.
 
 **Qué puede pedir el servidor, y nada más:** entrar; entrar y votar con la misma firma; un pago a la cuenta del proyecto con la nota de un voto o de un apoyo; y la huella de una lista, si la pide el admin. Nunca puede firmar por nadie: eso solo pasa en la wallet.
