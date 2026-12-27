@@ -93,6 +93,18 @@ for (const width of [1440, 1280, 500, 390]) {
   }));
 }
 
+for (const width of [360, 412, 430, 600, 719]) {
+  test(`el menú de la cabecera conserva su sitio en un celular de ${width} px, en dos renglones`, () => en("/de", { viewport: { width, height: 800 }, isMobile: true, hasTouch: true }, async (pagina) => {
+    const mide = await pagina.evaluate(() => {
+      const de = (s: string) => document.querySelector(`.site-header ${s}`)!.getBoundingClientRect();
+      return { menu: de("nav").width, alto: document.querySelector<HTMLElement>(".site-header")!.offsetHeight, bajo: de("nav").top >= de(".brand").bottom - 1 };
+    });
+    assert.ok(mide.menu >= 80, `el menú mide ${mide.menu} px`);
+    assert.ok(mide.bajo, "va debajo del nombre");
+    assert.ok(mide.alto <= 112, `la cabecera mide ${mide.alto} px`);
+  }));
+}
+
 test("M3: «Ver la despedida» baja la guirnalda y el papel", () => en("/es/identity", { reducedMotion: "no-preference" }, async (pagina) => {
   await pagina.getByRole("button", { name: "Ver la despedida" }).click();
   await pagina.locator("canvas.fiesta-encima").waitFor({ state: "attached" });
