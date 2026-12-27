@@ -308,6 +308,16 @@ async function preguntarPorLaRed(
 
 const tarda = () => new WalletProblem("tarda");
 
+/** Lo que se firma, sin la página desde la que se pidió: el mismo voto pedido desde otra
+ * página, o en otro idioma, es el mismo voto y no uno anterior. */
+function loQueFirma(tx: string): string {
+  try {
+    return JSON.stringify({ ...(JSON.parse(tx) as object), back: undefined });
+  } catch {
+    return tx;
+  }
+}
+
 /** Pide una firma y espera a que la persona firme, rechace o cancele. */
 export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, alEnviar, corte, visto, resuelto, soloRetomar, alNoSaber }: Opciones = {}): Promise<Firmada> {
   const tx = JSON.stringify(que.tx);
@@ -322,7 +332,7 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
       && (esAnonima(previa) || previa.cuenta === POR_ENTRAR || (que.cuenta === POR_ENTRAR && previa.entrada) ? sigueViva(previa)
         : previa.cuenta === que.cuenta && Date.now() - previa.desde < VIGENCIA);
     if (ranura && cuentaTodavia) {
-      const igual = previa.tx === tx && (que.cuenta !== POR_ENTRAR || previa.cuenta === POR_ENTRAR);
+      const igual = loQueFirma(previa.tx) === loQueFirma(tx) && (que.cuenta !== POR_ENTRAR || previa.cuenta === POR_ENTRAR);
       const preguntar = async () => {
         const e = await conTope(mirar(p, previa.uuid), TOPES.preparar, tarda, corte);
         if (e.estado === "no_se_sabe") alNoSaber?.(e.porque ?? "no answer");
