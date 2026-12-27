@@ -935,6 +935,10 @@ dialog.sheet {
   border-radius: 22px 22px 0 0; overflow: auto;
 }
 dialog.sheet[open] { animation: sheet-up 0.32s var(--ease); }
+/* Sin movimiento, la hoja aparece ya en su lugar. Acortar la animación no basta: el primer cuadro sale
+   28 px más abajo y salta, y quien toca un botón en ese instante lo suelta fuera de él. */
+@media (prefers-reduced-motion: reduce) { html:not([data-animaciones="activas"]) dialog.sheet[open] { animation: none; } }
+html[data-animaciones="pausadas"] dialog.sheet[open] { animation: none; }
 dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .sheet-body { position: relative; padding: 18px 18px 24px; display: grid; gap: 12px; }
 .sheet-body h2 { margin: 0; font-size: 1.5rem; padding-right: 48px; }
