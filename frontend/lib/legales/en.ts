@@ -269,6 +269,77 @@ export const EN: TextosLegales = {
         },
       ],
     },
+    // El sorteo de piezas únicas (docs/SORTEO.md): solo se muestra con el sorteo encendido.
+    sorteo: {
+      titulo: "Lucky Draw: draws of one-of-a-kind pieces",
+      entrada: "How the site's draws of one-of-a-kind pieces work. The prize has no economic value, and entering costs nothing beyond what the network itself asks.",
+      secciones: [
+        {
+          titulo: "S1. What the Lucky Draw is",
+          parrafos: [
+            "The Lucky Draw is a draw of the site's one-of-a-kind pieces, called Treasures, among the fans who vote and ask to enter. "
+            + "It celebrates taking part: {b:nobody pays to enter, and nobody wins or loses money}.",
+            "Unlike a ranking, luck decides here. Nothing is staked, and what's won has no economic value.",
+          ],
+          puntos: [],
+        },
+        {
+          titulo: "S2. The prize has no economic value",
+          parrafos: [],
+          puntos: [
+            "The prize is a {b:Treasure}: a one-of-a-kind drawing and tune, born from the hash that picked the winner and shown in their Trove.",
+            "{b:It has no economic value.} It isn't money, XRP, a token, or an NFT, and it gives no right to any share, return, or ownership.",
+            "{b:It can't be transferred, sold, or redeemed}, on or off the site. It belongs to the wallet that won it.",
+            "voteRanking may withdraw a Treasure if the wallet that won it is banned for pretending to be many people.",
+          ],
+        },
+        {
+          titulo: "S3. Entering costs nothing beyond the network",
+          parrafos: [],
+          puntos: [
+            "{b:voteRanking charges nothing} to enter, and there's nothing to buy to get tickets.",
+            "To enter, you sign in your wallet a payment of {b:0.000001 XRP} (1 drop) to the project account. It's the minimum the network allows for "
+            + "writing your entry on the ledger, plus the network's own fee. It isn't a price, and it's the same for everyone.",
+            "While the project runs on the {b:Testnet}, that payment and that fee are test XRP with no value.",
+            "Tickets come only from your free votes: today, every 10 votes of your own in force during the season earn one ticket. "
+            + "{b:Boosts don't earn tickets}: paying doesn't improve your luck.",
+          ],
+        },
+        {
+          titulo: "S4. Who enters and which entries count",
+          parrafos: [],
+          puntos: [
+            "Only those who ask are entered. Each draw needs its own signature.",
+            "{b:Only an entry made from a request on the site counts.} A payment sent straight to the network with the draw's note doesn't take part. "
+            + "It isn't deleted or penalized: it stays on the ledger and shows flagged on the list.",
+            "Today, your first counted vote has to be 7 days old when the list closes, and with fewer than 5 people there's no draw; in that case nothing carries over to the next one.",
+            "Wallets with the same origin count as one person, and banned wallets can't enter.",
+            "On the site, only accounts that said they are 18 or older can enter.",
+          ],
+        },
+        {
+          titulo: "S5. How the winner is picked",
+          parrafos: [],
+          puntos: [
+            "There's a draw every week and, at each season close, one for every topic and a general one. Each person can win one weekly draw per season.",
+            "When the list of entries closes, the site publishes it with its hash. The winner comes from the hash of an XRPL ledger that doesn't exist yet "
+            + "at that moment, so {b:nobody, voteRanking included, can choose it}.",
+            "Anyone can redo the math with what's published.",
+            "If the network no longer keeps the ledger it needs, or the test network is reset, that draw is voided.",
+          ],
+        },
+        {
+          titulo: "S6. What stays public",
+          parrafos: [],
+          puntos: [
+            "When you enter, {b:your wallet, how many votes of your own you have, and your tickets} go on the draw's public list, and your entry is written on the ledger, "
+            + "which is public and permanent. If you win, your wallet shows as the winner.",
+            "{b:Who you voted for isn't published.} If you hide your votes, the site tells you this before you sign.",
+            "At each season close, the site writes a record on the ledger with the hash of the lists and the results.",
+          ],
+        },
+      ],
+    },
   },
 
   privacidad: {

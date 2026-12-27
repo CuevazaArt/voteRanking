@@ -36,6 +36,7 @@ import type { ComentarioCompartido } from "./comentarios";
 import type { HiloCompartido } from "./forum";
 import type { Medida, Periodo, TablaDeFans } from "./fans";
 import type { WalletVotes } from "./misVotos";
+import type { DetalleDelSorteo, Sorteos } from "./sorteo";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
 import type { Respuesta } from "./veredicto";
 import { conIdioma } from "./traduccion";
@@ -164,6 +165,47 @@ export async function fetchFans(por: Medida, periodo: Periodo): Promise<TablaDeF
     if (!res.ok) return null;
     const data = (await res.json()) as TablaDeFans;
     return Array.isArray(data.rows) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Los sorteos de piezas únicas (docs/SORTEO.md). null si el lector no responde o es uno
+ * anterior al sorteo. Con el sorteo apagado contesta `enabled: false`, y la página no existe.
+ */
+export async function fetchSorteos(lang?: string): Promise<Sorteos | null> {
+  try {
+    const res = await traerAlDia(enElLector(conIdioma("/draws", lang)), delServidor({}), REVALIDATE_SECONDS);
+    if (!res.ok) return null;
+    const data = (await res.json()) as Sorteos;
+    return typeof data.enabled === "boolean" && Array.isArray(data.open) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Si el sorteo está encendido, para las páginas que solo cambian con eso (los términos).
+ * Se pregunta cada 5 minutos, no cada 15 segundos; si el lector no contesta, cuenta como apagado.
+ */
+export async function sorteoEncendido(): Promise<boolean> {
+  try {
+    const res = await traerAlDia(enElLector("/draws"), delServidor({}), 300);
+    if (!res.ok) return false;
+    return ((await res.json()) as { enabled?: unknown }).enabled === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Un sorteo con su lista, para repetir su cuenta. null si no existe o el lector no responde. */
+export async function fetchSorteo(id: string, lang?: string): Promise<DetalleDelSorteo | null> {
+  try {
+    const res = await traerAlDia(enElLector(conIdioma(`/draws/${part(id)}`, lang)), delServidor({}), REVALIDATE_SECONDS);
+    if (!res.ok) return null;
+    const data = (await res.json()) as DetalleDelSorteo;
+    return typeof data.id === "string" && Array.isArray(data.entrants) ? data : null;
   } catch {
     return null;
   }

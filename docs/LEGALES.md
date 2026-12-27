@@ -16,6 +16,8 @@ Las direcciones van en inglés, como todo lo que el sitio muestra al mundo, y no
 
 Términos y privacidad publican los **borradores** de `docs/legal/` (`terminos-de-uso.md`, `contenido-y-retiro.md` y `privacidad.md`) sin añadir nada: solo quitan las rutas del repositorio y ponen enlaces del sitio. Siguen sin revisión de un abogado, y por eso las dos páginas abren con un aviso de **versión provisional** que repite lo que dicen los propios borradores (no es un documento vigente ni consejo legal) y la fecha del borrador. En los idiomas traducidos el aviso añade que la traducción también es borrador.
 
+Los términos tienen una **tercera parte, la del Lucky Draw** (`docs/legal/sorteo.md`, `/terms#lucky-draw`): cómo funciona el sorteo, que el premio no tiene valor económico y que entrar no cuesta nada más que lo que pide la red. La página solo la enseña cuando el lector dice que el sorteo está encendido, y lo pregunta cada 5 minutos; si el lector no contesta, cuenta como apagado.
+
 Si cambia un borrador de `docs/legal/`, se cambia también `frontend/lib/legales/es.ts` y los otros cinco idiomas. La prueba `lib/legales/legales.test.ts` avisa si un borrador gana un apartado que la página no tiene.
 
 Soporte no es un texto legal: ayuda a conectar Xaman y votar en la Testnet, dice qué hacer cuando algo falla y lleva a la guía de wallet, a la ayuda oficial de Xaman y al formulario de contacto. No lleva el aviso.
@@ -37,6 +39,7 @@ Líneas que faltan, para cuando se encienda o se publique cada cosa:
 | Asistente de propuestas ([ASISTENTE.md](ASISTENTE.md)) | 3 y 7 | La línea propuesta en ese documento. |
 | Borrador de mensaje guardado en el navegador (en construcción) | 6 | Que el texto sin enviar se queda en ese navegador, y hasta cuándo. |
 | Aviso de que alguien respondió (en construcción) | 3 o 6 | Qué se guarda para saber qué ya se vio, y dónde. |
+| Lucky Draw ([SORTEO.md](SORTEO.md)), apagado | 1, 2 y 9 | Que la entrada queda escrita en XRP Ledger con el boleto; que la wallet, los votos propios y los boletos de quien entra salen en la lista pública del sorteo, y la wallet de quien gana; que por quién votó no se publica; que nada de eso se puede borrar de la red. Los términos ya lo dicen en su parte del sorteo. |
 
 ## Dónde viven
 

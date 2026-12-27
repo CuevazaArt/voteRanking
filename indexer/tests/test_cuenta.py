@@ -326,7 +326,8 @@ def test_the_whole_trip_through_the_api(store):
 
     assert client.get("/jury-room/me").json() == {"member": None, "account": {
         "single_signature": True, "pay_permit": True, "owner_votes": True, "ribbons": True, "fan_ranking": True, "max_tastes": 3,
-        "images": None, "server_requests": False, "vote_sign_in": False, "vote_art": False}, "quick_report": False, "assistant": False, "clean_count": False}
+        "images": None, "server_requests": False, "vote_sign_in": False, "vote_art": False}, "quick_report": False, "assistant": False,
+        "draws": False, "clean_count": False}
     assert client.post("/jury-room/sign-in/receipt/challenge").json()["error"] == "bridge_only"
     nonce = client.post("/jury-room/sign-in/receipt/challenge", headers=bridge).json()["nonce"]
     session = client.post("/jury-room/sign-in/receipt", headers=bridge, json={"nonce": nonce, "receipt": f"ok:{ANA}:1"}).json()

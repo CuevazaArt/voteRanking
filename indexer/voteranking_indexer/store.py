@@ -30,8 +30,8 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from . import engine, housekeeping, paradigma
-from .chains import ChainCopy, ChainVote
+from . import draws, engine, housekeeping, paradigma
+from .chains import ChainCopy, ChainDrawEntry, ChainVote
 from .cost import paid_vote_cost_drops
 from .engine import Rules
 from .memo import VERSION as MEMO_VERSION
@@ -157,7 +157,8 @@ class Store:
             return self._record(conn, vote)
 
     def ingest(self, chain: str, votes: Iterable[ChainVote], cursor: int | None,
-               read_at: datetime | None = None, copies: Iterable[ChainCopy] = (), from_start: bool = False) -> int:
+               read_at: datetime | None = None, copies: Iterable[ChainCopy] = (), from_start: bool = False,
+               draw_entries: Iterable[ChainDrawEntry] = ()) -> int:
         """Guarda los votos nuevos de una cadena, la copia entera de cada
         transacción nuestra (`copies`) y su avance de lectura.
 
@@ -167,9 +168,14 @@ class Store:
 
         Devuelve cuántos votos eran nuevos. Si no llegó ninguno, casi nunca
         toca la base (ver la nota sobre Neon arriba).
+
+        `draw_entries` son las entradas al sorteo que llegaron en la misma lectura
+        (draws.py). Se guardan en la misma transacción que el avance: así no se
+        pierde ninguna si el lector se cae a medias. No son votos y no cuentan aquí.
         """
         votes = sorted(votes, key=lambda v: (v.close_time, v.block, v.index, v.tx_hash))
         copies = list(copies)
+        draw_entries = list(draw_entries)
         now = time.monotonic()
         with self._lock:
             self._read_at[chain] = read_at or datetime.now(timezone.utc)
@@ -178,7 +184,7 @@ class Store:
             # Una despedida que ya terminó se anota enseguida, aunque no lleguen votos.
             leaving = self._exits.due(self._read_until())
             new = 0
-            if votes or copies or (moved and due) or leaving:
+            if votes or copies or draw_entries or (moved and due) or leaving:
                 with self.pool.connection() as conn:
                     engine.lock(conn)
                     self._exits.reload(conn)
@@ -186,6 +192,8 @@ class Store:
                         new += self._record(conn, vote) is not None
                     for copy in copies:
                         self._keep_copy(conn, copy)
+                    for entry in draw_entries:
+                        draws.record_entry(conn, entry)
                     if cursor is not None:
                         conn.execute(
                             "INSERT INTO cursors (chain, block, whole_copy) VALUES (%s, %s, %s) "
@@ -281,6 +289,8 @@ class Store:
             engine.lock(conn)
             engine.keep_results(conn)
             archived = engine.archive_votes(conn, chain, read_to, network_block)
+            # Las entradas al sorteo también quedan archivadas, sin borrarse (draws.py).
+            draws.archive_entries(conn)
             conn.execute(
                 "TRUNCATE votes, standings, position_history, season_snapshot_rows, "
                 "season_snapshots, chain_votes, cursors RESTART IDENTITY"

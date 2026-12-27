@@ -48,6 +48,11 @@ export type TextosLegales = {
   terminos: Pagina & {
     /** La segunda parte de la página: la política de contenido y retiro. */
     contenido: { titulo: string; entrada: string; secciones: Bloque[] };
+    /**
+     * La tercera parte: el sorteo de piezas únicas (docs/SORTEO.md). La página solo la
+     * muestra con el sorteo encendido: lo apagado no se presenta como activo.
+     */
+    sorteo: { titulo: string; entrada: string; secciones: Bloque[] };
   };
   privacidad: Pagina & {
     /** La fecha de esta versión del aviso de privacidad, que cambia aparte de los términos. */
