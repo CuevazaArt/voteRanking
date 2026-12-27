@@ -21,7 +21,7 @@
 export const EVENTOS = [
   "page_view", "alpha_welcome", "wallet_connected",
   "vote_open", "vote_signed", "vote_failed", "vote_free", "vote_paid",
-  "share", "comment_post", "forum_post", "contact_sent",
+  "share", "comment_post", "forum_post", "contact_sent", "ai_panel_open",
 ] as const;
 export type Evento = (typeof EVENTOS)[number];
 
@@ -104,11 +104,14 @@ export function marcarAlpha(almacen: Almacen): Estado {
   return { ...estado, grupo: "alpha" };
 }
 
-/** La ruta de la página, sin "?…" ni "#…" y sin wallets ni huellas de transacciones. */
+/** El código de un perfil o de un reto: diría a quién visitó cada quien (docs/RETOS_Y_PERFIL.md). */
+const SOCIAL = /\/(fan|challenge)\/[^/]+/g;
+
+/** La ruta de la página, sin "?…" ni "#…" y sin wallets, huellas de transacciones ni códigos de perfiles y retos. */
 export function rutaLimpia(ruta: string): string {
   const sola = (ruta ?? "").split("?")[0].split("#")[0].trim();
   if (!sola.startsWith("/")) return "";
-  return sola.replace(WALLET, ":wallet").replace(TX, ":tx").slice(0, 200);
+  return sola.replace(WALLET, ":wallet").replace(TX, ":tx").replace(SOCIAL, "/$1/:code").slice(0, 200);
 }
 
 /** Un evento listo para la cola, o null si no es de la lista. */

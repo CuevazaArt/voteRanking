@@ -18,8 +18,8 @@ import { CON_AGENTE, EQUIPO, lectorDeLiga, SIN_ABRIR, SIN_AGENTE } from "../lib/
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const PUERTO = 3352;
-const LECTOR = 3353;
+const PUERTO = 3354;
+const LECTOR = 3355;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const CAPTURAS = process.env.CAPTURAS;

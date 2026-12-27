@@ -18,7 +18,8 @@ type SearchParams = Promise<{ q?: string | string[]; in?: string | string[] }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { lang } = await params;
-  return { title: textos(lang).buscar.titulo, alternates: { languages: alternativas("/search") } };
+  const t = textos(lang).buscar;
+  return { title: t.titulo, description: t.entrada, alternates: { languages: alternativas("/search") } };
 }
 
 export default async function SearchPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {

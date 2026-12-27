@@ -60,21 +60,22 @@ test("las letras que llegan se entregan con su nombre y su peso", async () => {
     "fonts.gstatic.com": new Response(new Uint8Array([0, 1, 0, 0])),
   });
   const letras = await cargarLetras([{ texto: "Hola", peso: 800 }], traer);
-  assert.equal(letras.length, 1);
-  assert.equal(letras[0].name, FAMILIA_DE_TITULOS);
-  assert.equal(letras[0].weight, 800);
-  assert.equal(letras[0].data.byteLength, 4);
+  assert.equal(letras?.length, 1);
+  assert.equal(letras![0].name, FAMILIA_DE_TITULOS);
+  assert.equal(letras![0].weight, 800);
+  assert.equal(letras![0].data.byteLength, 4);
 });
 
+// `undefined` y no []: con una lista vacía next/og no dibuja nada (compilado/imagenes.test.ts lo prueba de verdad).
 test("si Google falla o no responde, la imagen sale igual, sin esas letras", async () => {
-  assert.deepEqual(await cargarLetras([{ texto: "Hola", peso: 800 }], falsoFetch({}).traer), []);
+  assert.deepEqual(await cargarLetras([{ texto: "Hola", peso: 800 }], falsoFetch({}).traer), undefined);
   assert.deepEqual(
     await cargarLetras([{ texto: "Hola", peso: 800 }], falsoFetch({ "fonts.googleapis.com": new Error("sin red") }).traer),
-    [],
+    undefined,
   );
   assert.deepEqual(
     await cargarLetras([{ texto: "Hola", peso: 800 }], falsoFetch({ "fonts.googleapis.com": new Response("sin letra") }).traer),
-    [],
+    undefined,
   );
 });
 
@@ -93,7 +94,7 @@ test("si Google acepta y se queda callado, la imagen no lo espera más de dos se
   });
   const inicio = Date.now();
   const despierto = setInterval(() => {}, 100); // el tope no mantiene viva la prueba
-  assert.deepEqual(await cargarLetras([{ texto: "Hola", peso: 800 }, { texto: "voto", peso: 500 }], callado), []);
+  assert.deepEqual(await cargarLetras([{ texto: "Hola", peso: 800 }, { texto: "voto", peso: 500 }], callado), undefined);
   clearInterval(despierto);
   assert.ok(Date.now() - inicio < 2_000);
 });

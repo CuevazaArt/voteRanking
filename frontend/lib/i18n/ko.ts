@@ -10,6 +10,7 @@
 // "표" es voto aquí; para una tabla se dice "테이블", para que no se confundan.
 import type { Textos } from "./es.ts";
 import { LIGA_KO } from "./liga/ko.ts";
+import { SOCIAL_KO } from "./social/ko.ts";
 
 const LOCALIDAD = "ko-KR";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -318,7 +319,7 @@ export const KO: Textos = {
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `시즌은 ${meses}개월, 내 표를 다시 옮기려면 ${espera} 대기, 시즌이 시작될 때마다 새 후보 라운드가 열리고 `
       + `후보 제안 기간은 ${diasParaPostular}일이에요.`,
-    tope: (n: number) => `밀어주기는 시즌마다 지갑 하나에 최대 ${n}회예요.`,
+    tope: (n: number) => `밀어주기는 주제마다, 시즌마다 지갑 하나에 최대 ${n}회예요.`,
     freno: "후보가 시즌 동안 밀어주기를 많이 받을수록 밀어주기 가격도 올라가요.",
     cierre: "운영해 보면서 조정할 거예요.",
   },
@@ -338,8 +339,8 @@ export const KO: Textos = {
       fans: "팬",
       leyenda: "단색: 팬 투표, 팬 한 명에 한 표이고 옮길 수 있어요. 줄무늬: 밀어주기, 유료이고 고정돼요. 돈을 내는 건 자유지만, 다 보여요.",
       /** `{nombre}` llega como pieza. */
-      otro: "팬 투표만 보면 {nombre}가 1위예요. 돈으로 막대는 밀 수 있어도 애정은 살 수 없어요.",
-      igual: "{nombre}는 팬 투표만으로도 1위예요.",
+      otro: "팬 투표만 보면 1위는 {nombre}예요. 돈으로 막대는 밀 수 있어도 애정은 살 수 없어요.",
+      igual: "팬 투표만으로도 1위는 {nombre}예요.",
     },
     podio: "시상대",
     subio: (n: number) => `${n}계단 상승`,
@@ -434,7 +435,7 @@ export const KO: Textos = {
     temporadas: {
       titulo: "시즌",
       resumen:
-        "시즌이 끝나면 그 순간의 스냅샷을 해시와 함께 저장해요. 누구나 블록체인을 읽어서 다시 계산해 볼 수 있어요.",
+        "시즌이 끝나면 그 순간의 스냅샷을 해시와 함께 저장해요. 누구나 블록체인의 결제와 사이트가 공개하는 결제별 판정으로 다시 계산해 볼 수 있어요.",
       tabla: "이 주제의 시즌",
       columnas: { temporada: "시즌", fechas: "기간", estado: "상태", huella: "스냅샷 해시" },
     },
@@ -497,7 +498,7 @@ export const KO: Textos = {
     verVoto: "원장에서 내 표 보기",
     aviso: "탐색기는 누구나 볼 수 있어요. 내 주소와 그 주소로 서명한 모든 표가 보여요.",
     contar: "집계를 직접 확인하기",
-    contarNota: "표 하나하나가 누구에게 주는 표인지 적힌 메모와 함께 이 계정으로 보내는 결제예요.",
+    contarNota: "표 하나하나가 누구에게 주는 표인지 적힌 메모와 함께 이 계정으로 보내는 결제예요. 그 지갑이 여기에 계정을 열었으면 표로 세요.",
     /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
     verArte: "이 표의 아트 보기",
     ocultarArte: "아트 숨기기",
@@ -643,7 +644,7 @@ export const KO: Textos = {
         : `내 한 표를 준 후보: {nombre}. 옮길 수 있을 때까지 ${espera} 남았어요.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
         ? `밀어주기가 ${tope}회 중 ${quedan}회 남았어요. 다음 밀어주기 비용: ${costo}부터.`
-        : `이번 시즌 밀어주기 ${tope}회를 모두 썼어요.`),
+        : `이 주제의 이번 시즌 밀어주기 ${tope}회를 모두 썼어요.`),
       practicaFuerte: "연습 모드.",
       practica:
         "아직 Xaman과 연결되지 않았어요. 이 표들은 이 브라우저에만 저장되고 블록체인에는 올라가지 않아요. "
@@ -660,8 +661,8 @@ export const KO: Textos = {
       votarPor: (nombre: string) => `${nombre}에 투표하기`,
       votar: "투표하기",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `내 한 표: 시즌마다 지갑 하나에 1표이고, 가격이 없으며 ${espera}마다 옮길 수 있어요. `
-        + `밀어주기: 시즌마다 최대 ${tope}회이고, 할 때마다 이전보다 비싸지며(${precios.join(", ")}…) `
+        `내 한 표: 이 주제에서 시즌마다 지갑 하나에 1표이고, 가격이 없으며 ${espera}마다 옮길 수 있어요. `
+        + `밀어주기: 이 주제에서 시즌마다 최대 ${tope}회이고, 할 때마다 이전보다 비싸지며(${precios.join(", ")}…) `
         + "한번 주면 옮길 수 없어요. 모두 임시 설정값이에요.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
@@ -803,7 +804,7 @@ export const KO: Textos = {
           + "할 때마다 이전보다 비싸져요. Testnet에서는 가치가 없는 테스트용 XRP로 내요.",
         /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
         pagadoSinContar: "가격이 먼저 오르는 등의 이유로 밀어주기가 세지지 않으면, 낸 XRP는 프로젝트에 남아요.",
-        pagadoTope: (tope: number) => `이번 시즌 밀어주기 ${tope}회를 모두 썼어요.`,
+        pagadoTope: (tope: number) => `이 주제의 이번 시즌 밀어주기 ${tope}회를 모두 썼어요.`,
       },
       acciones: {
         compartir: "공유하기",
@@ -823,13 +824,14 @@ export const KO: Textos = {
       underpaid: "결제 금액이 그 표의 비용에 못 미쳤어요.",
       same_candidate: "내 한 표가 이미 그 후보에게 있었어요.",
       cooldown: "내 한 표를 옮기기 위한 대기 시간이 아직 지나지 않았어요.",
-      paid_cap: "이번 시즌 밀어주기를 이미 모두 썼어요.",
+      paid_cap: "이 주제의 이번 시즌 밀어주기를 이미 모두 썼어요.",
       boost_unavailable: "이 계정에서는 밀어주기를 쓸 수 없어서 이번 것은 세지지 않았어요. 계정의 한 표는 똑같이 반영돼요.",
       archived_topic: "그 주제는 보관되어 더 이상 표를 받지 않아요.",
       grouping_topic: "그 주제는 각 지역의 표를 더해요. 투표는 지역별 주제에서 해요.",
       payment_failed: "결제가 네트워크에서 실패해서 표로 세지 않았어요.",
       sanctioned_wallet: "이 지갑은 여러 사람인 척해서 퇴출되었기 때문에 표가 세지지 않아요.",
       group_one_vote: "이 그룹의 지갑들은 한 사람으로 집계돼 주제마다 한 표이고, 그 표는 이미 들어왔어요.",
+      not_counted: "이 표는 지금 세지지 않고 있어요. 이유는 비공개예요. 이 지갑을 연결하면 Trove에서 볼 수 있어요. 지갑에 아직 계정이 없다면 연결할 때 열려요. 시즌이 끝나기 전에 연결하면 그때부터 표가 세질 수 있어요.",
       no_account: "이 지갑은 아직 계정을 열지 않아서 표가 대기 중이에요. 시즌이 끝나기 전에 여기에서 지갑을 연결하면 그때부터 표가 세져요.",
       otro: "투표 규칙에 맞지 않아서 이 결제는 표로 세지 않았어요.",
     },
@@ -1095,7 +1097,7 @@ export const KO: Textos = {
       publicar: "스레드 올리기",
     },
     puerta: {
-      cerrado: "심사위원실은 서버가 켜지면 열려요. 그동안 주제를 둘러보세요.",
+      cerrado: "지금 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.",
       /** `{direccion}` es la wallet, abreviada. Siempre termina en "지갑으로", que no cambia. */
       dentro: (rol: string, practica: boolean) =>
         `{direccion}${rol === "admin" ? " (관리자)" : rol === "moderator" ? " (모더레이터)" : ""}`
@@ -1142,7 +1144,7 @@ export const KO: Textos = {
       offline: "연결이 끊겼어요. 인터넷을 확인하고 다시 시도해 주세요.",
       bad_data: "입력 내용을 확인해 주세요. 형식이 맞지 않는 항목이 있어요.",
       no_sign: "이 지갑은 아직 심사위원실 로그인용 서명을 할 수 없어요.",
-      practice_disabled: "심사위원실은 연습용 지갑을 받지 않아요. 글을 쓰려면 Xaman이 필요한데, 사이트에서는 아직 준비 중이에요. 읽기는 누구나 할 수 있어요.",
+      practice_disabled: "심사위원실은 연습용 지갑을 받지 않아요. 글을 쓰려면 Xaman을 연결하세요. 읽기는 누구나 할 수 있어요.",
       grouping_topic: "이 주제는 각 지역의 표를 더해요. 라운드는 지역별 주제에서 열어요.",
       translation_off: "지금은 번역을 쓸 수 없어요.",
       translation_limit: "오늘은 번역을 많이 요청했어요. 내일 다시 시도해 주세요.",
@@ -1177,6 +1179,10 @@ export const KO: Textos = {
       bad_reply: "이 글에는 더 이상 답글을 달 수 없어요.",
       ribbon_changed: "이 주제의 후보가 바뀌었어요. 페이지를 새로고침하고 다시 시도하세요.",
       votes_hidden: "voteRanking에서 내 표를 숨기고 있어요. 팬 랭킹에 나오려면 계정에서 숨기기를 꺼 주세요.",
+      social_age: "이 계정에서는 쓸 수 없어요. 내 표는 그대로 반영돼요.",
+      profile_closed: "먼저 내 페이지를 공개하세요.",
+      no_vote: "먼저 이 주제에 투표하세요. 방금 투표했다면 표가 반영될 때까지 기다려 주세요.",
+      own_challenge: "내가 만든 챌린지예요.",
       image_missing: "이미지를 골라 주세요.",
       image_too_big: "이미지 파일이 너무 커요. 더 가벼운 이미지를 써 보세요.",
       image_too_large: "이미지의 픽셀 수가 너무 많아요. 크기를 줄여서 다시 해 보세요.",
@@ -1233,8 +1239,8 @@ export const KO: Textos = {
       signature_required: "관리자는 항상 지갑으로 서명해서 로그인해요.",
       not_found: "더 이상 없거나 찾을 수 없어요.",
       already_member: "그 후보는 이미 이 주제에서 겨루고 있어요.",
-      bad_category: "그 짧은 이름은 네트워크에서 이미 카테고리가 아닌 다른 것으로 쓰이고 있어요.",
-      bad_galaxy: "그 짧은 이름은 네트워크에서 이미 은하가 아닌 다른 것으로 쓰이고 있어요.",
+      bad_category: "그 짧은 이름은 지도에서 이미 카테고리가 아닌 다른 것으로 쓰이고 있어요.",
+      bad_galaxy: "그 짧은 이름은 지도에서 이미 은하가 아닌 다른 것으로 쓰이고 있어요.",
       other_galaxy: "그 카테고리는 이미 다른 은하에 있어요.",
       galaxy_needed: "새 카테고리에는 은하가 필요해요.",
       bad_slug: "짧은 이름은 영문 소문자, 숫자, 하이픈으로 정해 주세요.",
@@ -1267,9 +1273,10 @@ export const KO: Textos = {
       bad_tx: "XRPL 트랜잭션 ID가 아닌 것 같아요.",
       busy: "지금 로그인 시도가 너무 많아요. 몇 분 뒤에 다시 시도해 주세요.",
       rate_limited: "오늘 한도를 다 썼어요. 내일 다시 와 주세요.",
+      slow_down: "짧은 시간에 너무 여러 번 시도했어요. 몇 분 뒤에 다시 시도해 주세요.",
       chain_unavailable: "XRPL에서 내 계정을 조회하지 못했어요. 잠시 후 다시 시도해 주세요.",
       no_chain: "지금은 이 서버가 블록체인을 읽을 수 없어요.",
-      no_server: "심사위원실은 서버가 켜지면 열려요. 그동안 주제를 둘러보세요.",
+      no_server: "지금 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.",
       bad_origin: "이 작업은 voteRanking에서만 할 수 있어요.",
       bridge_only: "심사위원실 서버가 요청을 받지 않았어요. 몇 분 뒤에 다시 시도해 주세요.",
       too_big: "보내기에는 너무 커요.",
@@ -1649,7 +1656,7 @@ export const KO: Textos = {
     traducciones: {
       tituloDePagina: "카탈로그 번역",
       titulo: "카탈로그 번역",
-      entrada: "주제 질문과 네트워크 이름은 스페인어로 쓰여 있어요. 여기서 스태프가 언어별 번역을 검토해요. 검토하지 않은 번역은 사이트에 자동 번역으로 표시돼요.",
+      entrada: "주제 질문과 지도 속 이름은 영어로 쓰여 있어요. 여기서 스태프가 언어별 번역을 검토해요. 검토하지 않은 번역은 사이트에 자동 번역으로 표시돼요.",
       soloStaff: "번역 검토는 스태프만 할 수 있어요.",
       idioma: "언어",
       filtro: "보기",
@@ -1891,7 +1898,7 @@ export const KO: Textos = {
       titulo: "비서가 할 수 있는 일",
       lista: [
         "어떤 주제든 읽고, 표가 어떻게 되고 있는지 보고, 심사위원실 이야기 따라가기. 계정은 필요 없어요.",
-        "후보를 비교하고 표를 세는 방법 설명하기.",
+        "후보를 비교하고 표를 세는 방법 설명하기. 여기에 계정이 있는 지갑의 표만 세요.",
         "쓸 말을 제안하기. 고치고 올리는 건 내가 해요.",
         "투표가 준비된 링크 건네기.",
       ],
@@ -2056,7 +2063,7 @@ export const KO: Textos = {
       ],
       pagado:
         "좋아하는 후보에게 힘을 더 실어 주고 싶나요? 테스트용 XRP로 밀어주기를 더해 보세요. "
-        + "할 때마다 조금씩 비싸지고, 서명하기 전에 페이지가 가격을 알려 줘요.",
+        + "할 때마다 이전보다 비싸지고, 서명하기 전에 페이지가 가격을 알려 줘요.",
     },
     cuidado: {
       titulo: "나를 지키는 세 가지 규칙",
@@ -2074,7 +2081,7 @@ export const KO: Textos = {
           respuesta:
             "주제마다 시즌에 한 표가 있어요. 가격이 없고 옮길 수 있어요. 더 주는 표는 밀어주기라고 하고, 돈으로서 가치가 없는 "
             + "테스트용 XRP로 내요. 한 표는 누구에게 투표하는지 적힌 메모가 붙은 Testnet의 아주 작은 결제예요. "
-            + "그래서 누구나 표를 셀 수 있어요.",
+            + "그래서 누구나 표를 셀 수 있어요. 여기에 계정이 있는 지갑의 표만 세요.",
         },
         {
           pregunta: "내 한 표에는 가격이 없다는데, 왜 Xaman에 XRP를 보낸다고 나오나요?",
@@ -2677,7 +2684,7 @@ export const KO: Textos = {
     probarTitulo: "써 볼 것",
     probar: [
       "관심 있는 주제를 골라 내 한 표를 던져 보세요. 나중에 옮길 수 있어요.",
-      "지갑에 테스트용 XRP를 받아 밀어주기를 더해 보세요. 할 때마다 조금씩 비싸져요.",
+      "지갑에 테스트용 XRP를 받아 밀어주기를 더해 보세요. 할 때마다 이전보다 비싸져요.",
       "주제에 댓글을 남기거나 심사위원실에 대화를 열어 보세요.",
       "마음에 드는 주제를 누군가에게 공유해 보세요.",
     ],
@@ -2769,6 +2776,7 @@ export const KO: Textos = {
       not_confirmed: "메시지가 사실임을 확인하는 칸에 체크해 주세요.",
       duplicate: "그 메시지는 이미 받았어요. 다시 보낼 필요가 없어요.",
       rate_limited: "하루에 보낼 수 있는 메시지 한도에 도달했어요. 내일 다시 와 주세요.",
+      slow_down: "짧은 시간에 너무 여러 번 시도했어요. 몇 분 뒤에 다시 시도해 주세요.",
       contact_full: "오늘은 메시지가 너무 많이 왔어요. 내일 시도해 주세요.",
       busy: "접수 번호를 드리지 못했어요. 잠시 후 다시 시도해 주세요.",
     },
@@ -2925,7 +2933,7 @@ export const KO: Textos = {
     },
     reglas: {
       titulo: "이렇게 진행돼요",
-      pagar: (voto: number, empujon: number) => `내 한 표는 ${pasos(voto)}, 밀어주기는 ${pasos(empujon)}이에요. 밀어주기는 속도만 높여요. 없어도 모든 작품을 완성할 수 있어요.`,
+      pagar: (voto: number, empujon: number) => `내 한 표는 ${pasos(voto)}, 밀어주기는 ${pasos(empujon)}이에요. 밀어주기는 속도만 높여요. 없어도 모든 작품을 완성할 수 있어요. 밀어주기로 자라는 건 아기 고양이, 기차, 명판 세 작품뿐이에요.`,
       tope: (n: number) => `작품마다 하루에 ${pasos(n)}까지 더해져요. 넘친 걸음은 다음 날부터 이어서 더해져요.`,
       nunca: "얻은 것은 사라지지 않고, 쉬어도 손해가 없고, 운에 맡기는 것도 없어요.",
       jurado: (horas: number, fans: number) => `심사위원실의 글은 ${horas}시간 뒤에도 남아 있고 서로 다른 팬 ${fans}명이 지지하면 세요. 참여한다고 표가 생기지는 않아요.`,
@@ -2955,6 +2963,32 @@ export const KO: Textos = {
     fiesta: { ya: "축제 주간이에요. 오늘 투표하거나 이야기하면 가스레인지가 자라요.", proxima: "다음 축제 주간은 {fecha}에 시작해요." },
   },
 
+  panel: {
+    titulo: "AI 패널",
+    cerrado: (n: number) => `AI 모델 ${n}개에게 이 주제에서 가장 좋아하는 후보를 물었습니다. 먼저 투표하고, 같은 답인지 확인해 보세요.`,
+    yaVoto: "이미 투표했나요? 투표할 때 쓴 지갑으로 로그인하세요.",
+    listo: (n: number) => `AI 모델 ${n}개에게 이 주제에서 가장 좋아하는 후보를 물었습니다.`,
+    boton: "AI의 선택 보기",
+    noVotan: "이것은 표가 아니며 집계에 들어가지 않습니다.",
+    falla: "선택을 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+    noQuiso: "답하지 않기로 함",
+    sinRespuesta: "답 없음",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `${tuyo}: 고른 모델이 없습니다. 당신뿐이에요.`
+      : n === de ? `${tuyo}: 모든 모델이 당신과 같은 선택을 했습니다.` : `${tuyo}: ${de}개 중 ${n}개가 당신과 같은 선택을 했습니다.`),
+    igualQueTu: "당신과 같음",
+    fans: "오늘 팬들의 1위: {nombre}",
+    unaVez: "모델마다 딱 한 번만 물었습니다. 다시 물으면 답이 바뀔 수 있습니다.",
+    otraVez: (n: number) => `운영팀이 이번 시즌에 ${n}번 물었습니다. 이것이 가장 최근 답이며, 다시 물으면 바뀔 수 있습니다.`,
+    nuevos: (n: number) => `나중에 들어온 후보 ${n}개는 모델이 보지 못했습니다.`,
+    como: "어떻게 물었나",
+    pregunta: "질문 원문",
+    instrucciones: "먼저 알려 준 내용(영어)",
+    orden: "모델마다 후보를 섞어서 보여 주었습니다. 그때의 순서:",
+    fecha: "답한 날: {fecha}",
+    simulacion: "자체 시뮬레이션에서는 다시 물었을 때 10개 주제 중 약 3개에서 패널의 1위가 바뀌었습니다.",
+    porQue: "투표에 영향을 주지 않도록 투표한 뒤에 보여 줍니다.",
+  },
+
   sorteo: {
     titulo: "Lucky Draw",
     descripcion: "투표하는 팬들 가운데서 하나뿐인 작품을 추첨해요. 사이트는 요금을 받지 않고, 상품에는 금전적 가치가 없어요.",
@@ -2971,7 +3005,7 @@ export const KO: Textos = {
       sinWallet: "지갑을 연결하면 내 티켓을 보고 참가할 수 있어요.",
       resumen: (votos: number, boletos: number) => `내 표가 ${votos}표, 티켓이 ${boletos}장 있어요.`,
       falta: (n: number) => `다음 티켓까지 내 표가 ${n}표 더 필요해요.`,
-      comoGanar: "내 표는 주제마다 주어지는 무료 투표예요. 더 많은 주제에서 투표하면 티켓이 모여요. 밀어주기로는 티켓을 받을 수 없어요.",
+      comoGanar: "내 표는 주제마다 하나씩 있는, 가격이 없는 표예요. 더 많은 주제에서 투표하면 티켓이 모여요. 밀어주기로는 티켓을 받을 수 없어요.",
       expulsada: "이 지갑은 추방되어 추첨에 참가할 수 없어요.",
       oculto: "투표를 숨기고 있어요. 참가하면 내 지갑, 내 표의 수, 티켓 수가 추첨의 공개 목록에 표시돼요. 누구에게 투표했는지는 절대 표시되지 않아요.",
     },
@@ -3116,7 +3150,7 @@ export const KO: Textos = {
     crecio: (objeto: string) => `${objeto}: 모습이 변했어요!`,
     completa: (objeto: string) => `${objeto} 완성!`,
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
-    sello: (topic: string) => `선반에 새 스탬프: ${topic}`,
+    sello: (topic: string) => `트로피에 새 도장: ${topic}`,
     estanteria: "내 선반 보기",
     invita: "14개의 조각이 투표와 함께 자랍니다. 내 선반에서 확인하세요.",
     practica: "연습 투표로는 조각이 자라지 않아요. 실제 투표로 자랍니다.",
@@ -3190,15 +3224,14 @@ export const KO: Textos = {
       /** `{invitado}` y `{cerrado}` llegan como piezas: dos fechas. */
       historia: "{invitado}에 비공개로 그만둬 달라고 부탁했어요. 다시 같은 일을 해서 {cerrado}에 퇴출됐어요.",
       donde: "집계에서 뺀 표",
-      wallets: "지갑",
-      algunas: "일부 지갑은 보여주지 않아요.",
+      sinDirecciones: "지갑이 아니라 수법을 보여줘요. 여기에는 주소가 없어요.",
       sinEco: "여기에는 댓글도, 반응도, 공유 버튼도 없어요.",
       volver: "모든 사례",
     },
     error: {
       titulo: "우리 실수예요",
-      antes: (wallets: number, dias: number) => `이 페이지가 보여주면 안 되는 지갑 ${numero(wallets)}개를 ${numero(dias)}일 동안 보여줬어요.`,
-      copias: "이미 내렸고, 죄송해요. 누군가 저장한 사본까지 지울 수는 없어요.",
+      antes: (wallets: number, dias: number) => `이 페이지가 세면 안 되는 지갑 ${numero(wallets)}개를 ${numero(dias)}일 동안 셌어요.`,
+      copias: "이미 바로잡았고, 죄송해요. 누군가 저장한 사본까지 지울 수는 없어요.",
     },
     senal: {
       boton: "뭔가 이상한가요? 팀에 알려주세요",
@@ -3268,7 +3301,7 @@ export const KO: Textos = {
       unVoto: "이제 이 그룹은 한 사람으로 집계돼요. 모두 합쳐 주제마다 한 표예요. 아무에게도 말하지 않아요.",
       motivo: "우리가 본 것: {motivo}",
       bien: "앞으로는 내 지갑으로만 투표하고, 더 응원하고 싶으면 그 지갑에서 밀어주기를 쓰세요. 집에서든 학교에서든 각자 자기 계정으로요.",
-      siSigue: "그 날짜 전에 다시 일어나면 그룹은 퇴출되고, 지갑들이 공개 페이지에 올라가요.",
+      siSigue: "그 날짜 전에 다시 일어나면 그룹은 퇴출되고, 사례가 공개 페이지에 올라가요. 수법과 지갑 수만 나오고 주소는 나오지 않아요.",
       explicar: "실수예요: 설명하기",
       cuenta: "내 계정 상태 보기",
     },
@@ -3291,7 +3324,6 @@ export const KO: Textos = {
       nuevas: (n: number) => `그 뒤로 자금 출처가 같은 새 지갑이 ${numero(n)}개 있어요.`,
       cuentan: (n: number) => `지금 집계되는 표: ${numero(n)}표.`,
       empujones: (n: number, monto: string) => `밀어주기 ${numero(n)}회, 합계 ${monto}. 집계에서 빠져도 돈은 프로젝트 계정에 남아요.`,
-      noSalen: (n: number) => `공개하면 지갑 ${numero(n)}개는 합계에 들어가지만 보이지 않아요.`,
       motivo: "이유",
       unVoto: "그만뒀어요: 주제마다 한 표",
       unVotoConfirma: "그룹 전체를 한 사람으로 보고 주제마다 한 표로 집계하며, 모든 표를 다시 세요. 계속할까요?",
@@ -3299,7 +3331,7 @@ export const KO: Textos = {
       expulsarConfirma: "그룹 전체를 두 번째 기회 없이 퇴출하고 모든 표를 다시 세요. 퇴출할까요?",
       mana: "어떤 수법이었나요?",
       publicar: "사례 공개",
-      publicarConfirma: "시즌이 끝날 때까지 누구나 이 지갑들을 볼 수 있어요. 공개할까요?",
+      publicarConfirma: "시즌이 끝날 때까지 누구나 수법, 주제와 후보, 지갑 수를 볼 수 있어요. 주소는 나오지 않아요. 공개할까요?",
       error: "실수였어요",
       errorConfirma: "그룹 전체의 제재를 풀고 표를 되돌려요. 이미 공개된 사례라면 정정 내용이 보이는 곳에 남아요. 계속할까요?",
       hecho: "완료했어요.",
@@ -3461,6 +3493,8 @@ export const KO: Textos = {
       alOcultar: "켜면 팬 랭킹에서도 빠져요.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ko.ts. */
+  social: SOCIAL_KO,
   cinta: {
     titulo: "나의 리본",
     entrada: "이 주제의 후보를 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",
@@ -3522,7 +3556,7 @@ export const KO: Textos = {
       mueve: (de: string) => `${de}에게 준 내 한 표를 옮겨요. 비용이 없어요.`,
       costo: (precio: string) => `밀어주기는 ${precio}예요.`,
       espera: (de: string, tiempo: string) => `내 한 표는 ${de}에게 있어요. ${tiempo} 뒤에 옮길 수 있어요.`,
-      tope: "이번 시즌의 밀어주기를 모두 썼어요.",
+      tope: "이 주제의 이번 시즌 밀어주기를 모두 썼어요.",
       luego: "서명하기 전에 가격을 볼 수 있어요.",
     },
     camara: {
@@ -3565,7 +3599,7 @@ export const KO: Textos = {
     verComoTermino: "순위 변화 보기",
     susTemporadas: "모든 시즌 보기",
     huella: "해시",
-    notaHuella: "시즌이 끝나면 결과를 해시와 함께 저장해요. 체인을 읽으면 누구나 같은 해시를 계산할 수 있어요.",
+    notaHuella: "시즌이 끝나면 결과를 해시와 함께 저장해요. 체인의 결제와 사이트가 공개하는 결제별 판정으로 누구나 같은 해시를 계산할 수 있어요.",
     guardado: "테스트 네트워크가 초기화되기 전에 저장한 결과예요. 투표가 더 이상 체인에 없어서 해시를 체인에서 확인할 수 없어요.",
     paginas: "결과 페이지",
     siguientes: "다음",

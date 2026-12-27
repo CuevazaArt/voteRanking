@@ -18,6 +18,8 @@ ANA = "rFanAnaXXXXXXXXXXXXXXXXXXXXXXX"
 LEO = "rFanLeoXXXXXXXXXXXXXXXXXXXXXXX"
 # Los pagos de Ana: con cualquiera de ellos, XRPL dice cuál es su wallet.
 DE_ANA = ("AAA1", "AAA2", "AAA3")
+# Un código de perfil o de reto que no es de nadie (test_perfil_y_retos.py prueba los de verdad).
+SIN_NADA = "2" * 12
 
 
 @pytest.fixture
@@ -51,7 +53,7 @@ def public_reads(site) -> dict[str, str]:
     Sale de la lista de rutas: una nueva entra sola en la prueba."""
     values = {"galaxy": "wizards", "topic": "most-powerful", "chain": "xrpl-testnet", "wallet": LEO,
               "tx_hash": "AAA1", "thread_id": "1", "post_id": "1", "number": "1", "message_id": "1", "image_id": "1",
-              "draw": "weekly-2026-08-03", "case_id": "1", "agent_id": "1"}
+              "draw": "weekly-2026-08-03", "case_id": "1", "code": SIN_NADA, "agent_id": "1"}
     queries = {"/search": "?q=gandalf", "/identities": f"?wallets={LEO}", "/timeline": "?limit=1000"}
     out = {}
     for route in site.app.routes:

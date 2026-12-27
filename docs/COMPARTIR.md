@@ -15,7 +15,7 @@ Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logrem
 | Trove, en sus votos, botón "Compartir" en cada favorito (un toque) | La página "Yo voté" de ese favorito; si subió de lugar desde la última visita, el texto lo cuenta |
 | The Galaxy, el mapa, botón "Compartir" (un toque) | El enlace de la vista que se está mirando (centro y filtros), con la tarjeta de la portada |
 | Cada candidato: botón con el icono y la palabra "Compartir" en su fila (en el celular, junto a Votar, bajo el nombre) y botón a la vista dentro de la hoja de voto, junto al de la Sala del jurado (`CompartirYForo.tsx`, 23 de diciembre de 2026) | El enlace del ranking, con un texto que nombra al candidato |
-| Hoja de voto, después de votar | La página "Yo voté" de ese voto (`/voto/…`) |
+| Hoja de voto, después de votar | La página "Yo voté" de ese voto (`/vote/…`) |
 | Cada comentario, botón "Compartir", y su página propia | La página del comentario (`/topic/…/comment/{id}`), con su captura como vista previa (docs/COMENTARIOS.md) |
 | Cada pieza y cada sello de temporada, en las pestañas de `/trove` | El ranking que hizo crecer la pieza, o `/trove/missions` si sus votos están ocultos. La tarjeta se dibuja con la sesión del fan (docs/MISIONES.md) |
 
@@ -136,7 +136,7 @@ La portada tiene su propia tarjeta (`frontend/app/[lang]/image/route.tsx`): la m
 
 ### Las letras
 
-La imagen se dibuja en el servidor, que no tiene las letras de la página. `frontend/lib/letrasDeImagen.ts` pide a Google Fonts, en el momento de dibujarla, solo las letras que lleva cada tarjeta (parámetro `text`): Bricolage Grotesque (la de los títulos del sitio) en negritas y en peso medio, y Noto Sans JP o Noto Sans KR cuando hay japonés o coreano. Las tres tienen licencia libre (OFL). Quien ve la tarjeta no hace ninguna petición a Google: le llega ya dibujada. Si Google no responde en segundo y medio, la tarjeta sale igual con la letra genérica de next/og.
+La imagen se dibuja en el servidor, que no tiene las letras de la página. `frontend/lib/letrasDeImagen.ts` pide a Google Fonts, en el momento de dibujarla, solo las letras que lleva cada tarjeta (parámetro `text`): Bricolage Grotesque (la de los títulos del sitio) en negritas y en peso medio, y Noto Sans JP o Noto Sans KR cuando hay japonés o coreano. Las tres tienen licencia libre (OFL). Quien ve la tarjeta no hace ninguna petición a Google: le llega ya dibujada. Si Google no responde en segundo y medio, la tarjeta sale igual con la letra genérica de next/og; esa no tiene japonés ni coreano, que salen en cuadritos, y por eso la de la portada se guarda entonces un minuto y no un día.
 
 ### La prueba que las dibuja
 

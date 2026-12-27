@@ -9,10 +9,15 @@ hasta que la persona dice que sí.
 
 ## Qué ve la persona
 
-- Un aviso arriba del contenido, dentro de `<main>` (no flota, no tapa el foco):
+- Un aviso **al final de la página**, dentro de `<main>` y antes del pie (no flota, no tapa el foco):
   "Help us improve the alpha?" con **Yes, count my visits** y **No thanks**
   (en español: "¿Nos ayudas a mejorar la alpha?", "Sí, cuenta mis visitas",
   "No, gracias"), y un enlace al apartado 5 del aviso de privacidad.
+- **La misma pregunta sale en la hoja del voto, después del primero que cuenta**, al final y sin
+  interrumpir la fiesta. Una vez por visita: si no contesta, no se insiste en el siguiente voto.
+  Los votos de práctica no la sacan.
+- Al contestar, la pregunta se cambia por lo que quedó elegido, con un enlace para cambiarlo, y el
+  foco pasa ahí. Contestar en un lado vale para el otro.
 - El aviso no sale en `/privacy` ni en `/alpha`: esas páginas tienen la
   elección dentro (tarjeta "Your measurement choice"), con el estado actual y un botón
   para activar o para dejar de contar y borrar lo guardado.
@@ -22,9 +27,14 @@ hasta que la persona dice que sí.
   `vr_medicion`: `si:<código>` o `no`). Decir que no después de un sí borra el
   código y pide al lector que borre todo lo de ese código.
 
+Estaba arriba de todo. Lo bajó Juan el 27 de diciembre de 2026: con el menú llenaba más de la mitad
+de la primera pantalla de un celular. **Lo que cuesta:** quien llega y se va sin votar casi nunca lo ve,
+así que las visitas contadas son sobre todo de quienes ya votaron. El voto que saca la pregunta tampoco
+se cuenta: se cuenta desde que dice que sí.
+
 ## Qué se cuenta
 
-Solo estos eventos (lista cerrada en `measure.py` y en la migración 0015):
+Solo estos eventos (lista cerrada en `measure.py` y en la última migración que la toca, hoy la 0080):
 
 | Evento | Cuándo |
 |---|---|
@@ -39,6 +49,7 @@ Solo estos eventos (lista cerrada en `measure.py` y en la migración 0015):
 | `comment_post` | Al publicar un comentario en un ranking |
 | `forum_post` | Al abrir un tema o responder en el foro |
 | `contact_sent` | Al enviar el formulario de contacto |
+| `ai_panel_open` | Al abrir el panel de IA de un tema (detalle: `voted`, o `closed` si el tema ya no recibe votos; [PANEL_DE_IA.md](PANEL_DE_IA.md)) |
 
 En la prueba del QR dentro del voto ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) no hay eventos nuevos: los eventos de voto llevan la forma del QR al final de su detalle (`free-letters`, `cancelled-bits`), `vote_open` con detalle `qr-letters` o `qr-bits` dice que la solicitud de firma quedó lista, y quien llega por el QR de un voto cuenta como una `page_view` de `/A` o `/B`.
 
@@ -75,7 +86,8 @@ Desde el sitio se llega por el puente: `/api/forum/measure`,
 ## Leerlo
 
 El resumen da visitantes, visitantes de la alpha, cuántos volvieron otro día,
-visitantes y eventos por día, eventos por nombre y las 20 páginas más vistas.
+visitantes y eventos por día, eventos por nombre, las 20 páginas más vistas y, de quienes votaron, cuántos
+abrieron el panel de IA (`ai_panel`).
 Todavía no hay pantalla: se pide con la sesión admin o se lee en Neon, por
 ejemplo:
 

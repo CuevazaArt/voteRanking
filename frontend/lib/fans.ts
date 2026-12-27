@@ -11,6 +11,8 @@ export type Periodo = "season" | "all";
 
 export type FilaDeFan = {
   address: string; nickname: string; photo?: string | null;
+  /** El código de su página pública, si la tiene abierta (docs/RETOS_Y_PERFIL.md). */
+  profile?: string | null;
   /** Los puntos de la medida que ordena la tabla. */
   points: number;
   place: number; tied: boolean;

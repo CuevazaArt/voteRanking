@@ -13,8 +13,12 @@ import AvatarConFoto from "./AvatarConFoto";
 import Cofre from "./Cofre";
 import { FotoDeCuenta } from "./Fotos";
 import EsperaDeXaman from "./EsperaDeXaman";
+import Interruptor from "./Interruptor";
+import MiPerfil from "./MiPerfil";
 import { precargarIdioma } from "./idiomas/precargar";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
+import { olvidarRetos } from "./useMisRetos";
+import { useToqueGuardado } from "./useToqueGuardado";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 // La cuenta del fan en la cabecera (docs/CUENTA.md): conectar, ver quién está
@@ -22,7 +26,7 @@ import { useAlAcercarse, useWallet } from "./WalletProvider";
 // dirección completa y la salida.
 
 export function AccountChip() {
-  const { account, address, member, state, busy, error, connector, connect } = useWallet();
+  const { account, address, member, state, busy, error, connector, connect, ready } = useWallet();
   const todos = useTextos();
   const t = todos.cuenta;
   const acercarse = useAlAcercarse();
@@ -32,8 +36,13 @@ export function AccountChip() {
   const [abierta, setAbierta] = useState(false);
   const [desdeAqui, setDesdeAqui] = useState(false); // la conexión empezó en la cabecera
 
+  // Quien tocó "Connect wallet" antes de que cargara la página conecta ahora, si no resulta que ya había entrado.
+  useToqueGuardado(root, ready && (Boolean(account) || !member), { vale: !address });
+
   // Al conectar o salir, el botón que tenía el foco desaparece: se pasa al que lo reemplaza.
   useEffect(() => {
+    // Salir desde la hoja de la cuenta la quita sin cerrarla: si no se apunta, se abriría sola al volver a conectar.
+    if (!address && abierta) { setAbierta(false); used.current = true; }
     if (!used.current) return;
     used.current = false;
     if (!document.querySelector("dialog[open]")) root.current?.querySelector("button")?.focus();
@@ -43,9 +52,9 @@ export function AccountChip() {
   const estado = state === "vencida" ? t.estado.vencida : connector.practice ? t.estado.practica : t.estado.dentro;
 
   return (
-    <span ref={root} className="wallet-slot">
+    <span ref={root} className="wallet-slot" data-toques>
       {!address ? (
-        <button type="button" className="wallet-chip" disabled={busy} {...acercarse}
+        <button type="button" className="wallet-chip" data-toque disabled={busy} {...acercarse}
                 onClick={() => { used.current = true; setDesdeAqui(true); void connect().finally(() => setDesdeAqui(false)); }}>
           {busy ? todos.wallet.conectando : connector.practice ? todos.wallet.practica : todos.wallet.conectar}
         </button>
@@ -106,7 +115,7 @@ function useHoja(abierta: boolean): RefObject<HTMLDialogElement | null> {
 function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }: {
   abierta: boolean; address: string; nombre: string; estado: string; puedeVotar: boolean; onClose(): void;
 }) {
-  const { member, rules, connector, state, busy, error, connect, disconnect } = useWallet();
+  const { member, social, rules, connector, state, busy, error, connect, disconnect } = useWallet();
   const todos = useTextos();
   const t = todos.cuenta;
   const acercarse = useAlAcercarse();
@@ -161,6 +170,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
           {member && !member.practice && rules?.max_tastes && <IdiomaGuardado member={member} />}
           {member && !member.practice && typeof member.votes_hidden === "boolean" && <VotosOcultos member={member} />}
           {member && !member.practice && rules?.fan_ranking && <EnElRankingDeFans member={member} />}
+          {member && social && <MiPerfil member={member} />}
 
           <section aria-labelledby={`${id}-wallet`}>
             <h3 id={`${id}-wallet`}>{t.direccion.titulo}</h3>
@@ -236,66 +246,29 @@ function Apodo({ member }: { member: Member }) {
   );
 }
 
-/** Un interruptor de la cuenta: guarda al tocarlo y dice qué pasó. */
-function Interruptor({ titulo, que, prendido, impedido, guardar, dicho, fallo }: {
-  titulo: string; que: ReactNode; prendido: boolean;
-  /** Por qué no se puede tocar ahora. */
-  impedido?: string;
-  guardar(on: boolean): Promise<Member>; dicho(m: Member): string; fallo: string;
-}) {
-  const { member, setMember } = useWallet();
-  const decir = useDecir();
-  const id = useId();
-  const [ocupado, setOcupado] = useState(false);
-  const [nota, setNota] = useState("");
-  const [problema, setProblema] = useState("");
-
-  async function cambiar() {
-    if (ocupado) return;
-    setNota(""); setProblema("");
-    if (impedido) return setNota(impedido);
-    setOcupado(true);
-    try {
-      const nuevo = await guardar(!prendido);
-      setMember({ ...member, ...nuevo });
-      setNota(dicho(nuevo));
-    } catch (err) {
-      setProblema(decir(err, fallo));
-    } finally {
-      setOcupado(false);
-    }
-  }
-
-  return (
-    <div className="account-switch">
-      <button type="button" role="switch" className="switch" aria-checked={prendido} aria-describedby={`${id}-que`}
-              aria-disabled={ocupado || Boolean(impedido) || undefined} onClick={() => void cambiar()}>
-        <span>{titulo}</span>
-        <span className="switch-track" aria-hidden="true"><span /></span>
-      </button>
-      <p id={`${id}-que`} className="note">{que}</p>
-      <p role="status" className="account-note">{nota}</p>
-      {problema && <p className="sheet-error" role="alert">{problema}</p>}
-    </div>
-  );
-}
-
 /** "Hidden on voteRanking": un interruptor para toda la cuenta (docs/VOTO_OCULTO.md). */
 function VotosOcultos({ member }: { member: Member }) {
+  const { setMember, social } = useWallet();
   const todos = useTextos();
   const t = todos.cuenta.oculto;
   return (
     <Interruptor
       titulo={t.titulo} prendido={Boolean(member.votes_hidden)} fallo={t.fallo}
-      que={<>{t.que} {t.enXrpl}{member.fan_ranking && <> {todos.fans.cuenta.alOcultar}</>}</>}
-      guardar={async (hidden) => (await forumApi<{ member: Member }>("account/votes-hidden", { method: "POST", body: { hidden } })).member}
-      dicho={(m) => (m.votes_hidden ? t.prendido : t.apagado)}
+      que={<>{t.que} {t.enXrpl}{member.fan_ranking && <> {todos.fans.cuenta.alOcultar}</>}
+        {social && !member.votes_hidden && <> {todos.social.cuenta.alOcultar}</>}</>}
+      guardar={async (hidden) => {
+        const { member: nuevo } = await forumApi<{ member: Member }>("account/votes-hidden", { method: "POST", body: { hidden } });
+        setMember({ ...member, ...nuevo });
+        olvidarRetos(); // ocultarlos los borra
+        return nuevo.votes_hidden ? t.prendido : t.apagado;
+      }}
     />
   );
 }
 
 /** Salir o no en el ranking de fans (docs/RANKING_DE_FANS.md). Apagado de origen. */
 function EnElRankingDeFans({ member }: { member: Member }) {
+  const { setMember } = useWallet();
   const todos = useTextos();
   const t = todos.fans.cuenta;
   return (
@@ -303,7 +276,11 @@ function EnElRankingDeFans({ member }: { member: Member }) {
       titulo={t.titulo} prendido={Boolean(member.fan_ranking)} fallo={todos.fans.mio.fallo}
       impedido={member.votes_hidden ? t.conOculto : undefined}
       que={<>{t.que}{member.votes_hidden && <> {t.conOculto}</>}</>}
-      guardar={salirEnElRanking} dicho={(m) => (m.fan_ranking ? t.prendido : t.apagado)}
+      guardar={async (on) => {
+        const nuevo = await salirEnElRanking(on);
+        setMember({ ...member, ...nuevo });
+        return nuevo.fan_ranking ? t.prendido : t.apagado;
+      }}
     />
   );
 }
@@ -419,8 +396,8 @@ function IdiomaGuardado({ member }: { member: Member }) {
 
 /** Borrar la cuenta: dice qué se va y qué se queda antes de hacerlo. */
 function BorrarCuenta() {
-  const { accountDeleted, rules } = useWallet();
-  const t = useTextos().cuenta.borrar;
+  const { accountDeleted, connector, rules, social } = useWallet();
+  const { cuenta: { borrar: t }, social: { cuenta: delPerfil } } = useTextos();
   const decir = useDecir();
   const id = useId();
   const [abierto, setAbierto] = useState(false);
@@ -437,6 +414,8 @@ function BorrarCuenta() {
   async function borrar() {
     setOcupado(true); setProblema("");
     try {
+      // Un voto sin firmar no se queda vivo en Xaman: se cancela con la sesión todavía abierta.
+      await connector.release?.();
       await forumApi("account", { method: "DELETE" });
       await accountDeleted();
     } catch (err) {
@@ -458,6 +437,7 @@ function BorrarCuenta() {
       <ul>
         <li>{t.seVa}</li>
         {rules?.images && <li>{t.imagenes}</li>}
+        {social && <li>{delPerfil.alBorrar}</li>}
         <li>{t.votos}</li>
         <li>{t.mensajes}</li>
         <li>{t.edad}</li>

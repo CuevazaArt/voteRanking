@@ -15,6 +15,8 @@ const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
 const PUERTO = 3189;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
+const PUERTO_SIN_GOOGLE = 3351;
+const SIN_GOOGLE = `http://127.0.0.1:${PUERTO_SIN_GOOGLE}`;
 
 /** Las tarjetas: la de la portada, la de un tema y la de un voto, en cada idioma. */
 const IMAGENES: readonly string[] = CODIGOS.flatMap((idioma) => [
@@ -25,35 +27,43 @@ const IMAGENES: readonly string[] = CODIGOS.flatMap((idioma) => [
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-let servidor: ChildProcess | null = null;
+const servidores: ChildProcess[] = [];
 let salida = "";
 
-before(async () => {
-  assert.ok(existsSync(NEXT), "falta next: corre antes npm ci y npm run build");
-  servidor = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+async function arrancar(puerto: number, extra: Record<string, string> = {}) {
+  const servidor = spawn(process.execPath, [NEXT, "start", "-p", String(puerto), "-H", "127.0.0.1"], {
     cwd: RAIZ,
-    env: { ...process.env, NEXT_PUBLIC_INDEXER_URL: "http://127.0.0.1:9", NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...process.env, NEXT_PUBLIC_INDEXER_URL: "http://127.0.0.1:9", NEXT_TELEMETRY_DISABLED: "1", ...extra },
     stdio: ["ignore", "pipe", "pipe"],
   });
+  servidores.push(servidor);
   servidor.stdout?.on("data", (d) => { salida += String(d); });
   servidor.stderr?.on("data", (d) => { salida += String(d); });
   const limite = Date.now() + 60_000;
   for (;;) {
     try {
-      if ((await fetch(`${SITIO}/es`, { redirect: "manual" })).status < 500) return;
+      if ((await fetch(`http://127.0.0.1:${puerto}/es`, { redirect: "manual" })).status < 500) return;
     } catch { /* todavía no escucha */ }
     if (servidor.exitCode !== null || Date.now() > limite) {
       throw new Error(`el sitio compilado no arrancó:\n${salida}`);
     }
     await new Promise((listo) => setTimeout(listo, 300));
   }
+}
+
+before(async () => {
+  assert.ok(existsSync(NEXT), "falta next: corre antes npm ci y npm run build");
+  await arrancar(PUERTO);
 });
 
-after(() => { servidor?.kill(); });
+after(() => { for (const servidor of servidores) servidor.kill(); });
+
+/** Pide una tarjeta. Si el sitio corta la conexión, dice lo que escribió: ahí está el porqué. */
+const pedir = (url: string) => fetch(url).catch((err) => { throw new Error(`el sitio cortó la conexión:\n${salida}`, { cause: err }); });
 
 for (const ruta of IMAGENES) {
   test(`${ruta}: se dibuja como PNG de 1200 × 630`, async () => {
-    const res = await fetch(`${SITIO}${ruta}`);
+    const res = await pedir(`${SITIO}${ruta}`);
     const cuerpo = new Uint8Array(await res.arrayBuffer());
     assert.equal(res.status, 200, salida);
     assert.match(res.headers.get("content-type") ?? "", /^image\/png/);
@@ -71,4 +81,17 @@ test("una tarjeta de un tema que no existe responde 404", async () => {
   const res = await fetch(`${SITIO}/es/topic/no-existe/imagen`);
   await res.text();
   assert.equal(res.status, 404);
+});
+
+test("si Google no entrega las letras, las tarjetas se dibujan con la letra genérica", async () => {
+  // Otro sitio, recién arrancado: el de arriba ya tiene las letras en memoria (pruebas.env no deja guardarlas en disco).
+  await arrancar(PUERTO_SIN_GOOGLE, { NODE_OPTIONS: `--require ${fileURLToPath(new URL("./sinGoogle.cjs", import.meta.url))}` });
+  for (const ruta of ["/en/image", "/es/topic/most-powerful/image", "/ja/vote/most-powerful/merlin/image"]) {
+    const res = await pedir(`${SIN_GOOGLE}${ruta}`);
+    const cuerpo = new Uint8Array(await res.arrayBuffer());
+    assert.equal(res.status, 200, `${ruta}\n${salida}`);
+    assert.deepEqual([...cuerpo.slice(0, 8)], PNG, `${ruta} no es un PNG:\n${salida}`);
+    if (ruta === "/en/image") assert.equal(res.headers.get("cache-control"), "public, max-age=60", "no se guarda un día así");
+    assert.ok(cuerpo.length > 20_000, `${ruta} pesa solo ${cuerpo.length} bytes:\n${salida}`);
+  }
 });

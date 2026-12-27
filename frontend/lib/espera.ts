@@ -26,19 +26,19 @@ export function conTope<T>(promesa: Promise<T>, ms: number, alVencer: () => Erro
   });
 }
 
-/** Llama a `mira` cuando la persona vuelve a la página y, con `cada`, también
+/** Llama a `mira` cuando la persona vuelve a la página (`volvio`) y, con `cada`, también
  * cada tantos milisegundos mientras la página se ve. En el celular la pestaña se
  * duerme al pasar a Xaman y los mensajes de ese rato se pierden: hay que volver
  * a preguntar. Devuelve cómo dejar de mirar. */
-export function alVolver(mira: () => void, cada = 0): () => void {
+export function alVolver(mira: (volvio: boolean) => void, cada = 0): () => void {
   const visible = () => document.visibilityState !== "hidden";
-  const siSeVe = () => { if (visible()) mira(); };
+  const siSeVe = () => { if (visible()) mira(true); };
   window.addEventListener("focus", siSeVe);
   window.addEventListener("pageshow", siSeVe);
   window.addEventListener("online", siSeVe);
   document.addEventListener("visibilitychange", siSeVe);
   document.addEventListener("resume", siSeVe); // el celular la descongeló
-  const reloj = cada ? setInterval(siSeVe, cada) : undefined;
+  const reloj = cada ? setInterval(() => { if (visible()) mira(false); }, cada) : undefined;
   return () => {
     window.removeEventListener("focus", siSeVe);
     window.removeEventListener("pageshow", siSeVe);

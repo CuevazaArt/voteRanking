@@ -9,8 +9,12 @@ import "../arte.css";
 import "../bienvenida.css";
 // El dibujo de en qué va el voto lleva su propia hoja (docs/FASES_DEL_VOTO.md).
 import "../estados.css";
+// El perfil público y los retos (docs/RETOS_Y_PERFIL.md).
+import "../social.css";
 // La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md).
 import "../barra.css";
+// El panel de IA de cada tema (docs/PANEL_DE_IA.md).
+import "../panel.css";
 // Clean Count: la galería, los casos y la señal (docs/CLEAN_COUNT.md).
 import "../cleanCount.css";
 // La liga de agentes (docs/LIGA_DE_AGENTES.md).
@@ -40,6 +44,7 @@ import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
+import { GUION_DEL_PRIMER_TOQUE } from "@/lib/toqueGuardado";
 import { AGENTES, MISIONES, TROVE } from "@/lib/rutas";
 import { VERBENA } from "@/lib/verbena";
 
@@ -98,11 +103,13 @@ export default async function RootLayout({ children, params }: Props) {
     // El guion de abajo le pone a <html> la pausa de animaciones que la persona
     // guardó (lib/animaciones.ts), antes de pintar: por eso React no debe
     // extrañarse de ese atributo. El otro guion le pone el disfraz de la
-    // temporada (lib/disfraces.ts), también antes de pintar.
+    // temporada (lib/disfraces.ts), también antes de pintar. El tercero guarda el
+    // toque de quien no esperó a que cargara la página (lib/toqueGuardado.ts).
     <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTexto.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_ANIMACIONES }} />
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_DISFRAZ }} />
+        <script dangerouslySetInnerHTML={{ __html: GUION_DEL_PRIMER_TOQUE }} />
       </head>
       <body>
         <IdiomaProvider idioma={lang}>

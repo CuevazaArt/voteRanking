@@ -6,7 +6,7 @@
 
 Al terminar tendrás:
 
-- **La web** en Vercel, con una dirección pública que se actualiza sola cada vez que fusionas un cambio en `main`, y una vista previa por cada PR.
+- **La web** en Vercel, con una dirección pública que se actualiza sola cada vez que fusionas un cambio en `main`, y una vista previa cuando la pidas.
 - **El lector de la cadena y su API** en Render, siempre encendido, leyendo los votos de la Testnet.
 - **La base PostgreSQL** en Neon, creada y conectada: ahí guarda el lector todos los votos.
 
@@ -114,6 +114,7 @@ Para que el botón de votar abra Xaman desde la web publicada:
 1. Entra a la consola de desarrolladores de Xaman, https://apps.xaman.dev (antes apps.xumm.dev: Xaman se llamaba Xumm). Desde 2026 se entra con **Sign in with Xaman** (escaneas el código QR con la app de Xaman en el teléfono) o con una passkey; ya no hay entrada con GitHub. Crea tu app o abre la que ya tienes.
 2. En el campo **Origin/Redirect URIs (one per line)** agrega la dirección de Vercel del paso 3, por ejemplo `https://voteranking-xxxx.vercel.app`, en una línea nueva.
 3. Guarda.
+4. Para que Xaman avise cuando alguien firma, pega ahí mismo la dirección del aviso (webhook): los pasos y cómo comprobarlo están en [AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md), sección 6. Sin eso el sitio funciona igual, pero aguanta menos gente firmando a la vez.
 
 > Para pasar el sitio a un dominio propio, sigue [DOMINIO.md](DOMINIO.md).
 
@@ -129,9 +130,12 @@ Para que el botón de votar abra Xaman desde la web publicada:
 
 ## Cómo se trabaja de aquí en adelante
 
-- **Cada PR** corre las pruebas en GitHub (pestaña **Actions**, flujo **Pruebas**) y Vercel deja un comentario con la dirección de su vista previa.
+- **Cada PR** corre las pruebas en GitHub (pestaña **Actions**, flujo **Pruebas**). Vercel no publica nada por él.
+- **Vista previa, solo si se pide:** sube la rama con un nombre que empiece por `ver-`, por ejemplo `ver-portada`. Vercel publica entonces su copia de prueba y deja la dirección en el PR.
 - **Al fusionar en `main`**, Vercel publica la web y Render publica el lector en cuanto las pruebas pasan.
 - Si una prueba falla, el PR se marca en rojo y Render no publica ese cambio.
+
+**Por qué Vercel publica solo `main`** (decidido el 27 de diciembre de 2026). El plan Hobby deja publicar 100 veces al día y las copias de prueba de cada subida cuentan: ese día se agotaron y la web dejó de actualizarse. La regla está en `frontend/vercel.json`, porque `frontend` es la carpeta raíz del proyecto en Vercel. Si una rama cumple varias reglas, basta una en `true` para que se publique; por eso `main` y `ver-*` salen aunque `**` diga que no. Es `**` y no `*` porque `*` no alcanza a las ramas con barra, como `dependabot/...`. Una rama creada antes de la regla la respeta cuando trae `main`.
 
 ## Si algo falla
 
@@ -141,6 +145,7 @@ Para que el botón de votar abra Xaman desde la web publicada:
 | Render falla al arrancar con "Falta VR_PROJECT_ACCOUNT" | Agrega la variable en **Environment** y vuelve a publicar. |
 | Render dice "Nodo no permitido" | `VR_XRPL_URL` debe ser un nodo de Testnet o Devnet; el código no acepta la red principal. |
 | `/health` responde pero no aparecen votos | Revisa que `VR_PROJECT_ACCOUNT` sea la cuenta que recibe los votos y mira los **Logs** del servicio en Render. |
+| Vercel dice "Deployment rate limited" | Se agotaron las 100 publicaciones del día. El sitio sigue con la última versión. Cuando se renueve el cupo, publica con la siguiente fusión en `main` o con **Redeploy**. |
 | Xaman no abre al votar | Revisa la API Key en Vercel y la dirección en **Origin/Redirect URIs** de Xaman. |
 
 ## Fuentes (consultadas el 13 de diciembre de 2026)
@@ -148,6 +153,7 @@ Para que el botón de votar abra Xaman desde la web publicada:
 - Render, Blueprints: https://render.com/docs/infrastructure-as-code y https://render.com/docs/blueprint-spec
 - Render, precios y plan gratis: https://render.com/pricing y https://render.com/docs/free
 - Render, versión de Python: https://render.com/docs/python-version
+- Vercel, qué ramas se publican: https://vercel.com/docs/project-configuration/git-configuration y límites: https://vercel.com/docs/limits (27 de diciembre de 2026)
 - Vercel, monorepos y Root Directory: https://vercel.com/docs/monorepos
 - Vercel, versiones de Node.js: https://vercel.com/docs/functions/runtimes/node-js/node-js-versions
 - Neon, precios: https://neon.com/pricing

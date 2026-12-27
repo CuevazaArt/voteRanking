@@ -17,6 +17,7 @@
 // las gráficas son ファンの票. Sin costo se dice 値段はありません, no 無料.
 import type { Textos } from "./es.ts";
 import { LIGA_JA } from "./liga/ja.ts";
+import { SOCIAL_JA } from "./social/ja.ts";
 
 const LOCALIDAD = "ja-JP";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -316,7 +317,7 @@ export const JA: Textos = {
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `1シーズンは${meses}か月、あなたの票を動かせるのは${espera}ごと、各シーズンの初めに新しい候補のラウンドがあり、`
       + `提案の受付期間は${diasParaPostular}日です。`,
-    tope: (n: number) => `ひと押しは各シーズン、ウォレット1つにつき${n}回までです。`,
+    tope: (n: number) => `ひと押しは各テーマで、シーズンごとにウォレット1つにつき${n}回までです。`,
     freno: "候補がシーズン中にひと押しを集めるほど、ひと押しの値段も上がります。",
     cierre: "運用しながら調整していきます。",
   },
@@ -430,7 +431,7 @@ export const JA: Textos = {
     temporadas: {
       titulo: "シーズン",
       resumen:
-        "シーズンが終わるたびに、ハッシュ付きのスナップショットが保存されます。チェーンを読めば、誰でも計算し直せます。",
+        "シーズンが終わるたびに、ハッシュ付きのスナップショットが保存されます。チェーン上の支払いと、サイトが公開するそれぞれの判定結果から、誰でも計算し直せます。",
       tabla: "このテーマのシーズン",
       columnas: { temporada: "シーズン", fechas: "期間", estado: "状態", huella: "スナップショットのハッシュ" },
     },
@@ -492,7 +493,7 @@ export const JA: Textos = {
     verVoto: "台帳で自分の票を見る",
     aviso: "エクスプローラーは公開されています。あなたのアドレスと、そのアドレスで署名したすべての票が表示されます。",
     contar: "票数を自分で確かめる",
-    contarNota: "1票ごとに、だれへの票かを書いたメモつきで、このアカウントに支払いが送られます。",
+    contarNota: "1票ごとに、だれへの票かを書いたメモつきで、このアカウントに支払いが送られます。そのウォレットがここでアカウントを開いていれば、票として数えられます。",
     /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
     verArte: "この票のアートを見る",
     ocultarArte: "アートを隠す",
@@ -634,7 +635,7 @@ export const JA: Textos = {
         : `あなたの1票は{nombre}に入っています。あと${espera}で動かせます。`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
         ? `ひと押しは${tope}回のうち、あと${quedan}回使えます。次の1回は${costo}からです。`
-        : `今シーズンのひと押し${tope}回は使い切りました。`),
+        : `このテーマの今シーズンのひと押し${tope}回は使い切りました。`),
       practicaFuerte: "練習モード。",
       practica:
         "Xamanにまだ接続できないため、この票はこのブラウザにだけ保存され、チェーンには送られません。"
@@ -651,8 +652,8 @@ export const JA: Textos = {
       votarPor: (nombre: string) => `${nombre}に投票する`,
       votar: "投票する",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `あなたの1票：シーズンごとにウォレット1つにつき1票。値段はなく、${espera}ごとに動かせます。`
-        + `ひと押し：シーズンごとに${tope}回まで。1回ごとに前より高くなり（${precios.join("、")}…）、`
+        `あなたの1票：このテーマで、シーズンごとにウォレット1つにつき1票。値段はなく、${espera}ごとに動かせます。`
+        + `ひと押し：このテーマで、シーズンごとに${tope}回まで。1回ごとに前より高くなり（${precios.join("、")}…）、`
         + "入れたあとは固定されます。いずれも暫定の値です。",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
@@ -795,7 +796,7 @@ export const JA: Textos = {
           + "1回ごとに前より高くなります。Testnetでは、価値のないテスト用XRPで支払います。",
         /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
         pagadoSinContar: "価格が先に上がったなどの理由でひと押しが数えられなかった場合、支払ったXRPはプロジェクトに残ります。",
-        pagadoTope: (tope: number) => `今シーズンのひと押し${tope}回は使い切りました。`,
+        pagadoTope: (tope: number) => `このテーマの今シーズンのひと押し${tope}回は使い切りました。`,
       },
       acciones: {
         compartir: "シェアする",
@@ -815,13 +816,14 @@ export const JA: Textos = {
       underpaid: "支払いがその票の料金に足りませんでした。",
       same_candidate: "あなたの1票は、すでにその候補に入っていました。",
       cooldown: "あなたの1票を動かすための待ち時間が、まだ過ぎていません。",
-      paid_cap: "今シーズンのひと押しはすべて使い切りました。",
+      paid_cap: "このテーマの今シーズンのひと押しはすべて使い切りました。",
       boost_unavailable: "このアカウントではひと押しは使えないため、今回の分は数えられませんでした。アカウントの1票は同じように数えられます。",
       archived_topic: "そのテーマはアーカイブ済みのため、投票を受け付けていません。",
       grouping_topic: "そのテーマは各地域の票を合計するものです。投票は各地域のテーマで行います。",
       payment_failed: "支払いがネットワーク上で失敗したため、票として数えられませんでした。",
       sanctioned_wallet: "このウォレットは大勢のふりをしたため追放されたので、票は数えられません。",
       group_one_vote: "あなたのグループのウォレットはひとりとして数えられ、1テーマに1票です。その票はもう入っています。",
+      not_counted: "この票はいま数えられていません。理由は非公開です。このウォレットを接続すると、Troveで確認できます。まだここにアカウントがない場合は、接続すると開かれます。シーズンが終わる前に接続すれば、その時点から票が数えられる可能性があります。",
       no_account: "このウォレットはまだアカウントを開いていないため、票は待機中です。シーズンが終わる前にここでウォレットを接続すると、その時点から票が数えられます。",
       otro: "投票のルールに合わなかったため、この支払いは票として数えられませんでした。",
     },
@@ -1088,7 +1090,7 @@ export const JA: Textos = {
       publicar: "スレッドを投稿する",
     },
     puerta: {
-      cerrado: "審査員ルームは、サーバーが動き出したら開きます。それまではテーマを見てまわれます。",
+      cerrado: "いまサーバーが応答していません。少ししてからお試しください。",
       /** `{direccion}` es la wallet, abreviada. */
       dentro: (rol: string, practica: boolean) =>
         `{direccion}${rol === "admin" ? "（管理者）" : rol === "moderator" ? "（モデレーター）" : ""}として`
@@ -1135,7 +1137,7 @@ export const JA: Textos = {
       offline: "接続がありません。インターネットを確認して、もう一度お試しください。",
       bad_data: "入力内容を確認してください。形式が合っていないものがあります。",
       no_sign: "このウォレットは、まだ審査員ルームへのログインに署名できません。",
-      practice_disabled: "審査員ルームでは練習用ウォレットを使えません。書き込みにはXamanが必要ですが、サイトではまだ準備中です。読むのはどなたでもできます。",
+      practice_disabled: "審査員ルームでは練習用ウォレットを使えません。書き込むにはXamanを接続してください。読むのはどなたでもできます。",
       grouping_topic: "このテーマは各地域の票を合計するものです。ラウンドは各地域のテーマで開きます。",
       translation_off: "現在、翻訳は利用できません。",
       translation_limit: "今日は翻訳をたくさん使いました。明日また試してください。",
@@ -1170,6 +1172,10 @@ export const JA: Textos = {
       bad_reply: "この投稿にはもう返信できません。",
       ribbon_changed: "このテーマの候補が変わりました。ページを再読み込みして、もう一度お試しください。",
       votes_hidden: "voteRankingであなたの票が非表示になっています。ファンランキングに載るには、アカウントで非表示をやめてください。",
+      social_age: "このアカウントでは利用できません。あなたの票はこれまでどおり数えられます。",
+      profile_closed: "先に自分のページを公開してください。",
+      no_vote: "先にこのテーマで投票してください。投票したばかりなら、票が数えられるまでお待ちください。",
+      own_challenge: "これはあなた自身のチャレンジです。",
       image_missing: "画像を選んでください。",
       image_too_big: "画像のファイルサイズが大きすぎます。もっと軽い画像をお試しください。",
       image_too_large: "画像のピクセル数が多すぎます。小さくしてもう一度お試しください。",
@@ -1226,8 +1232,8 @@ export const JA: Textos = {
       signature_required: "管理者は、必ずウォレットで署名してログインします。",
       not_found: "もう存在しないか、見つかりませんでした。",
       already_member: "その候補は、すでにこのテーマで競っています。",
-      bad_category: "その短い名前は、ネットワーク上でカテゴリではない別のものに使われています。",
-      bad_galaxy: "その短い名前は、ネットワーク上で銀河ではない別のものに使われています。",
+      bad_category: "その短い名前は、マップ上でカテゴリではない別のものに使われています。",
+      bad_galaxy: "その短い名前は、マップ上で銀河ではない別のものに使われています。",
       other_galaxy: "そのカテゴリはすでに別の銀河にあります。",
       galaxy_needed: "新しいカテゴリには銀河が必要です。",
       bad_slug: "小文字の英字・数字・ハイフンで短い名前を決めてください。",
@@ -1260,9 +1266,10 @@ export const JA: Textos = {
       bad_tx: "XRPLのトランザクションIDではないようです。",
       busy: "ログインが混み合っています。数分後にもう一度お試しください。",
       rate_limited: "今日の上限に達しました。また明日お試しください。",
+      slow_down: "続けて試した回数が多すぎます。数分待ってから、もう一度お試しください。",
       chain_unavailable: "XRPLであなたのアカウントを確認できませんでした。少ししてからもう一度お試しください。",
       no_chain: "このサーバーは、いまチェーンを読み取れません。",
-      no_server: "審査員ルームは、サーバーが動き出したら開きます。それまではテーマを見てまわれます。",
+      no_server: "いまサーバーが応答していません。少ししてからお試しください。",
       bad_origin: "この操作はvoteRankingからしか行えません。",
       bridge_only: "審査員ルームのサーバーがリクエストを受け付けませんでした。数分後にもう一度お試しください。",
       too_big: "送るにはサイズが大きすぎます。",
@@ -1639,7 +1646,7 @@ export const JA: Textos = {
     traducciones: {
       tituloDePagina: "カタログの翻訳",
       titulo: "カタログの翻訳",
-      entrada: "テーマの質問とネットワークの名前はスペイン語で書かれています。ここでスタッフが各言語への翻訳を確認します。未確認のものはサイトに自動翻訳として表示されます。",
+      entrada: "テーマの質問とマップ上の名前は英語で書かれています。ここでスタッフが各言語への翻訳を確認します。未確認のものはサイトに自動翻訳として表示されます。",
       soloStaff: "翻訳の確認はスタッフだけができます。",
       idioma: "言語",
       filtro: "表示",
@@ -1878,7 +1885,7 @@ export const JA: Textos = {
       titulo: "アシスタントにできること",
       lista: [
         "どのテーマも読んで、票の状況を見て、審査員ルームの会話を追うこと。アカウントはいりません。",
-        "候補を比べたり、票の数え方を説明したりすること。",
+        "候補を比べたり、票の数え方を説明したりすること。数えられるのは、ここにアカウントのあるウォレットの票だけです。",
         "文章の案を出すこと。直して投稿するのはあなたです。",
         "投票の準備ができたリンクを渡すこと。",
       ],
@@ -2044,7 +2051,7 @@ export const JA: Textos = {
       ],
       pagado:
         "お気に入りをもっと応援したいときは、テスト用XRPでひと押しできます。"
-        + "1回ごとに少しずつ高くなり、署名する前にページが値段を教えてくれます。",
+        + "1回ごとに前より高くなり、署名する前にページが値段を教えてくれます。",
     },
     cuidado: {
       titulo: "身を守る3つのルール",
@@ -2062,7 +2069,7 @@ export const JA: Textos = {
           respuesta:
             "どのテーマでも、シーズンごとに1票あります。値段はなく、あとから動かせます。追加の票は「ひと押し」と呼び、テスト用XRPで支払いますが、"
             + "お金としての価値はありません。1票は、誰に投票するかを書いたメモ付きの、Testnet上のごく小さな支払いです。"
-            + "だから誰でも票を数えられます。",
+            + "だから誰でも票を数えられます。数えられるのは、ここにアカウントのあるウォレットの票だけです。",
         },
         {
           pregunta: "私の1票に値段はないのに、なぜXamanにXRPを送ると表示されるのですか？",
@@ -2664,7 +2671,7 @@ export const JA: Textos = {
     probarTitulo: "試してほしいこと",
     probar: [
       "気になるテーマを選んで、あなたの1票を入れてみてください。あとで動かせます。",
-      "ウォレットにテスト用のXRPを入れて、ひと押ししてみてください。1回ごとに少しずつ高くなります。",
+      "ウォレットにテスト用のXRPを入れて、ひと押ししてみてください。1回ごとに前より高くなります。",
       "テーマにコメントを残すか、審査員ルームでトークを立ててみてください。",
       "気に入ったテーマを誰かにシェアしてみてください。",
     ],
@@ -2756,6 +2763,7 @@ export const JA: Textos = {
       not_confirmed: "内容が事実であることを確認するチェックを入れてください。",
       duplicate: "そのメッセージはすでに受け取っています。もう一度送る必要はありません。",
       rate_limited: "1日に送れるメッセージの上限に達しました。明日またお越しください。",
+      slow_down: "続けて試した回数が多すぎます。数分待ってから、もう一度お試しください。",
       contact_full: "今日はメッセージが多すぎます。明日お試しください。",
       busy: "受付番号を発行できませんでした。少ししてからお試しください。",
     },
@@ -2912,7 +2920,7 @@ export const JA: Textos = {
     },
     reglas: {
       titulo: "しくみ",
-      pagar: (voto: number, empujon: number) => `あなたの1票は${pasos(voto)}、ひと押しは${pasos(empujon)}です。ひと押しは早めるだけで、なくてもすべての作品を完成できます。`,
+      pagar: (voto: number, empujon: number) => `あなたの1票は${pasos(voto)}、ひと押しは${pasos(empujon)}です。ひと押しは早めるだけで、なくてもすべての作品を完成できます。ひと押しで進むのは、子猫、列車、プレートの3つだけです。`,
       tope: (n: number) => `1つの作品に加わるのは1日${pasos(n)}までです。超えた分は翌日以降に加わります。`,
       nunca: "手に入れたものはなくなりません。休んでも損はなく、運に左右されることもありません。",
       jurado: (horas: number, fans: number) => `審査員ルームの投稿は、${horas}時間後も表示されていて、${fans}人の別々のファンに支持されると数えられます。参加しても票は増えません。`,
@@ -2942,6 +2950,32 @@ export const JA: Textos = {
     fiesta: { ya: "お祭り週間です。今日投票や会話をすると、コンロが育ちます。", proxima: "次のお祭り週間は{fecha}に始まります。" },
   },
 
+  panel: {
+    titulo: "AIパネル",
+    cerrado: (n: number) => `${n}つのAIモデルに、このテーマのお気に入りを聞きました。先に投票してから、同じ答えかどうか見てみましょう。`,
+    yaVoto: "もう投票しましたか？投票に使ったウォレットでログインしてください。",
+    listo: (n: number) => `${n}つのAIモデルに、このテーマのお気に入りを聞きました。`,
+    boton: "AIの答えを見る",
+    noVotan: "これは票ではなく、集計には入りません。",
+    falla: "答えを読み込めませんでした。少し待ってからもう一度お試しください。",
+    noQuiso: "回答を控えました",
+    sinRespuesta: "回答なし",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `「${tuyo}」を選んだモデルはなく、あなただけです。`
+      : n === de ? `全モデルがあなたと同じ「${tuyo}」を選びました。` : `${de}つのうち${n}つが、あなたと同じ「${tuyo}」を選びました。`),
+    igualQueTu: "あなたと同じ",
+    fans: "今日のファンの1位：{nombre}",
+    unaVez: "各モデルに聞いたのは一度だけです。もう一度聞くと、答えが変わることがあります。",
+    otraVez: (n: number) => `運営は今シーズン${n}回質問しました。これは最新の答えで、もう一度聞くと変わることがあります。`,
+    nuevos: (n: number) => `あとから加わった候補が${n}つあり、モデルは見ていません。`,
+    como: "質問のしかた",
+    pregunta: "質問の原文",
+    instrucciones: "先に伝えたこと（英語）",
+    orden: "候補はモデルごとに順番を混ぜて見せました。そのときの順番：",
+    fecha: "回答日：{fecha}",
+    simulacion: "私たちのシミュレーションでは、もう一度聞くと約10テーマ中3テーマでパネルの1位が変わりました。",
+    porQue: "あなたの票に影響しないよう、投票のあとに表示しています。",
+  },
+
   sorteo: {
     titulo: "Lucky Draw",
     descripcion: "投票するファンの中から、一点ものの作品が当たる抽選です。サイトは料金を取らず、賞品に金銭的な価値はありません。",
@@ -2958,7 +2992,7 @@ export const JA: Textos = {
       sinWallet: "ウォレットを接続すると、チケットを確認して参加できます。",
       resumen: (votos: number, boletos: number) => `自分の票が${votos}票、チケットが${boletos}枚あります。`,
       falta: (n: number) => `次のチケットまで、自分の票があと${n}票です。`,
-      comoGanar: "自分の票とは、テーマごとの無料の1票のことです。より多くのテーマで投票すると、チケットが貯まります。ひと押しではチケットはもらえません。",
+      comoGanar: "自分の票とは、テーマごとに1つある、値段のない票のことです。より多くのテーマで投票すると、チケットが貯まります。ひと押しではチケットはもらえません。",
       expulsada: "このウォレットは追放されたため、抽選には参加できません。",
       oculto: "あなたは票を非公開にしています。参加すると、ウォレット、自分の票の数、チケットの枚数が抽選の公開リストに載ります。誰に投票したかが表示されることはありません。",
     },
@@ -3103,7 +3137,7 @@ export const JA: Textos = {
     crecio: (objeto: string) => `${objeto}が姿を変えました！`,
     completa: (objeto: string) => `${objeto}が完成しました！`,
     cerca: (objeto: string, falta: string) => `${objeto}：${falta}`,
-    sello: (topic: string) => `棚に新しいスタンプ：${topic}`,
+    sello: (topic: string) => `トロフィーに新しいスタンプ：${topic}`,
     estanteria: "自分の棚を見る",
     invita: "14個のピースが投票で育ちます。自分の棚で見てみましょう。",
     practica: "練習の投票ではピースは育ちません。本番の投票で育ちます。",
@@ -3177,15 +3211,14 @@ export const JA: Textos = {
       /** `{invitado}` y `{cerrado}` llegan como piezas: dos fechas. */
       historia: "{invitado}に、非公開でやめるようお願いしました。それでも繰り返したため、{cerrado}に追放となりました。",
       donde: "外した票",
-      wallets: "ウォレット",
-      algunas: "一部のウォレットは表示していません。",
+      sinDirecciones: "お見せするのは手口だけで、ウォレットではありません。ここにアドレスは載せていません。",
       sinEco: "このページには、コメントもリアクションもシェアボタンもありません。",
       volver: "すべての事例",
     },
     error: {
       titulo: "私たちの間違いです",
-      antes: (wallets: number, dias: number) => `このページは、載せるべきではないウォレット${numero(wallets)}件を${numero(dias)}日間表示していました。`,
-      copias: "すでに削除しました。申し訳ありません。誰かが保存したコピーを消すことはできません。",
+      antes: (wallets: number, dias: number) => `このページは、数えるべきではないウォレット${numero(wallets)}件を${numero(dias)}日間数えていました。`,
+      copias: "すでに訂正しました。申し訳ありません。誰かが保存したコピーを消すことはできません。",
     },
     senal: {
       boton: "何か変？チームに知らせる",
@@ -3255,7 +3288,7 @@ export const JA: Textos = {
       unVoto: "あなたのグループは、いまひとりとして数えられています。全員合わせて1テーマに1票です。誰にも知らせません。",
       motivo: "私たちが見たこと：{motivo}",
       bien: "これからは自分のウォレットだけで投票し、もっと応援したいときはそこからひと押しを使ってください。家でも学校でも、それぞれが自分のアカウントで。",
-      siSigue: "この日までに繰り返された場合、グループは追放され、ウォレットが公開ページに載ります。",
+      siSigue: "この日までに繰り返された場合、グループは追放され、事例が公開ページに載ります。載るのは手口とウォレットの数だけで、アドレスは載りません。",
       explicar: "間違いです：説明する",
       cuenta: "アカウントの状態を見る",
     },
@@ -3278,7 +3311,6 @@ export const JA: Textos = {
       nuevas: (n: number) => `それ以降、同じ資金元の新しいウォレットが${numero(n)}件あります。`,
       cuentan: (n: number) => `いま数えられている票：${numero(n)}票。`,
       empujones: (n: number, monto: string) => `ひと押し${numero(n)}回、合計${monto}。数えられなくなっても、お金はプロジェクトの口座に残ります。`,
-      noSalen: (n: number) => `公開すると、ウォレット${numero(n)}件は合計に入りますが表示されません。`,
       motivo: "理由",
       unVoto: "やめた：1テーマに1票にする",
       unVotoConfirma: "グループ全体をひとりとして1テーマに1票で数え、すべての票を数え直します。続けますか？",
@@ -3286,7 +3318,7 @@ export const JA: Textos = {
       expulsarConfirma: "グループ全体を追放し、すべての票を数え直します。二度目のチャンスはありません。追放しますか？",
       mana: "どの手口でしたか？",
       publicar: "事例を公開する",
-      publicarConfirma: "シーズンが終わるまで、ウォレットが誰にでも見えるようになります。公開しますか？",
+      publicarConfirma: "シーズンが終わるまで、手口、テーマと候補、ウォレットの数が誰にでも見えるようになります。アドレスは載りません。公開しますか？",
       error: "間違いだった",
       errorConfirma: "グループ全体の制裁を解除し、票を戻します。すでに公開していた場合、訂正は見える形で残ります。続けますか？",
       hecho: "完了しました。",
@@ -3448,6 +3480,8 @@ export const JA: Textos = {
       alOcultar: "オンにすると、ファンランキングからも外れます。",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ja.ts. */
+  social: SOCIAL_JA,
   cinta: {
     titulo: "あなたのリボン",
     entrada: "このテーマの候補を自分の順番に並べよう。左がいちばん。リボンはあなただけに見え、費用はかからず、投票には数えません。",
@@ -3509,7 +3543,7 @@ export const JA: Textos = {
       mueve: (de: string) => `${de}に入れた1票を移します。費用はかかりません。`,
       costo: (precio: string) => `ひと押しは${precio}です。`,
       espera: (de: string, tiempo: string) => `あなたの1票は${de}に入っています。あと${tiempo}で移せます。`,
-      tope: "今シーズンのひと押しはすべて使いました。",
+      tope: "このテーマの今シーズンのひと押しはすべて使いました。",
       luego: "署名の前に金額を確認できます。",
     },
     camara: {
@@ -3552,7 +3586,7 @@ export const JA: Textos = {
     verComoTermino: "順位の動きを見る",
     susTemporadas: "全シーズンを見る",
     huella: "ハッシュ",
-    notaHuella: "シーズンが終わると、結果がハッシュとともに保存されます。チェーンを読めば誰でも同じハッシュを計算できます。",
+    notaHuella: "シーズンが終わると、結果がハッシュとともに保存されます。チェーン上の支払いと、サイトが公開するそれぞれの判定結果から、誰でも同じハッシュを計算できます。",
     guardado: "テストネットがリセットされる前に保存された結果です。投票はもうチェーン上にないため、ハッシュをそこで確認することはできません。",
     paginas: "結果のページ",
     siguientes: "次へ",

@@ -100,7 +100,7 @@ Las adoptó Juan. Salen en el panel del equipo.
 | --- | --- | --- | --- |
 | Interés en el panel de IA | 1 de cada 4 o más | Menos de 1 de cada 10 | De quienes vieron un tema y aceptaron la medición, cuántos abrieron el panel ([MEDICION.md](MEDICION.md)) |
 | Dueños con agente | 50 o más | Menos de 25 | Agentes registrados y activos |
-| Dice algo distinto del panel | Mismo primer lugar en 8 de cada 10 temas o menos | Más de 8 de cada 10 | Temas encendidos contra el panel, y también contra los fans |
+| Dice algo distinto del panel | Mismo primer lugar en 8 de cada 10 temas o menos | Más de 8 de cada 10 | Temas encendidos contra el panel, y también contra los votos gratis de los fans. Los Empujones no entran en la comparación |
 | Sin trampas por origen | El número que adoptó Juan no se escribe aquí | | Wallets del agente o del dueño fondeadas por la misma cuenta |
 | Horas de moderación | 2 por semana o menos | Más de 2 | **No se pueden medir desde el sitio.** El panel cuenta decisiones y avisos |
 

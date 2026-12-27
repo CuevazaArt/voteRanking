@@ -102,13 +102,18 @@ class Sanctions:
         self.min_cluster = min_cluster or ANY_GROUP
         self.min_cluster_set = min_cluster is not None
         self.cases = cases or CleanCases(pool, forum.chain)
-        # Con Clean Count, el registro público cuenta las wallets y no las enseña (forum.log).
+        # Con Clean Count, el público no lee ninguna dirección: ni en el registro ni con la marca.
         forum.veil_banned = self.cases.enabled
 
     # ================= Lo que ve cada quien =================
 
+    def public_status(self, address: str) -> dict | None:
+        """La sanción de una wallet para cualquiera que pregunte. Con Clean Count no se dice:
+        una wallet con votos fuera y sin sanción sería una a la que solo se avisó."""
+        return None if self.cases.enabled else self.status_of(address)
+
     def status_of(self, address: str) -> dict | None:
-        """La sanción pública de una wallet, o None. La razón de una advertencia
+        """La expulsión de una wallet, o None. La razón de una advertencia
         la ve solo la propia wallet (ver `mine`)."""
         with self.pool.connection() as conn:
             row = conn.execute(

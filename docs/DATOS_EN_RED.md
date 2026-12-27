@@ -44,7 +44,7 @@ El archivado está en la sección 7. Archivar no cambia el conteo: tras un reini
 |---|---|---|
 | Voto, `voteRanking/v2` | El fan | Tema y candidato; si están encendidos, también su dibujo ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) y el QR hacia la web ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
 | Voto de un agente, `voteRanking/league/v1` ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)). **Apagada** | El agente, con su propia wallet | Tema, candidato y quién lo eligió. Se cuenta aparte de los fans, en las tablas `league_*` |
-| Apoyo, `voteRanking/apoyo/v0` ([APOYO.md](APOYO.md)) | El fan | Una nota vacía |
+| Apoyo, `voteRanking/apoyo/v1` ([APOYO.md](APOYO.md)) | El fan | Un dibujo de gracias, igual para todos y sin nada de quien apoya. Si no se puede poner, una nota vacía (`voteRanking/apoyo/v0`) |
 | Huella de la lista final de una ronda, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Juan | La huella |
 | Entrada al sorteo, `voteRanking/ticket/v1` y `voteRanking/draw/v1` ([SORTEO.md](SORTEO.md)). **Apagada** | El fan | El boleto, con las reglas con las que entra, y a qué sorteo entra con el sello del sitio |
 | Acta del cierre de temporada, `voteRanking/record/v1` ([SORTEO.md](SORTEO.md)). **Apagada** | El servidor, con la wallet de actas | Las huellas de las listas y de los resultados, y una imagen que celebra el cierre |
@@ -99,7 +99,7 @@ Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el insta
 
 **Pagos que fallaron en la red.** Un pago puede quedar registrado en el ledger con un resultado distinto de éxito (en XRPL, los códigos `tec*`, por ejemplo por falta de fondos): la red cobra la comisión, pero el pago no entrega nada. Si lleva un memo de voto válido, el lector lo guarda en la bitácora con su resultado (`tx_result`) y monto 0, y le da el veredicto *rechazado* con el motivo `payment_failed` ("el pago falló en la red"). No cuenta, no gasta el voto gratis y no se devuelve nada. Así la web siempre recibe una respuesta. Decidido por el dueño el 15 de diciembre de 2026.
 
-**Votos al tema que agrupa por región.** Un tema que agrupa a sus hermanos por región ([REGIONES.md](REGIONES.md)) no recibe votos: suma los de sus hermanos. Un pago de voto dirigido a él queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_ranking`. No cuenta ni gasta el voto gratis, y la web le dice al fan que se vota en el tema de cada región. Aceptado por el dueño el 16 de diciembre de 2026.
+**Votos al tema que agrupa por región.** Un tema que agrupa a sus hermanos por región ([REGIONES.md](REGIONES.md)) no recibe votos: suma los de sus hermanos. Un pago de voto dirigido a él queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_topic`. No cuenta ni gasta el voto gratis, y la web le dice al fan que se vota en el tema de cada región. Aceptado por el dueño el 16 de diciembre de 2026.
 
 **Un grupo que cuenta como una persona.** Si el equipo decidió que un grupo de wallets actuó como una sola persona y el grupo se detuvo ([CLEAN_COUNT.md](CLEAN_COUNT.md)), le queda un voto por tema para todos: el primero de cualquiera de ellas que empezó a contar. Los demás, también los pagados, quedan con el motivo `group_one_vote`. Al reconstruir sale lo mismo. Si fue un error, vuelven. Decidido por el fundador el 27 de diciembre de 2026.
 
@@ -117,6 +117,8 @@ Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el insta
 
 **El voto pagado de una cuenta de 13 a 17 no cuenta** (decidido por Juan el 26 de diciembre de 2026, migración 0061). El sitio no la deja pagar; esto es para los pagos que llegan directo por XRPL. Su voto gratis cuenta igual. El de una cuenta que no ha contestado su edad espera a que la conteste. En público los dos casos se dicen con el mismo motivo, `boost_unavailable`, que no habla de la edad: [CUENTA.md](CUENTA.md), sección 6.
 
+**Con Clean Count encendido, los motivos que dependen de la cuenta se dicen todos igual** en `/votes/{cadena}/{tx}`: `not_counted`, con `waiting` verdadero mientras la temporada siga abierta, porque todavía puede contar. Adentro se guarda el exacto, y lo lee su dueño ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 2).
+
 **El dinero de un voto pagado que no cuenta se queda en la cuenta del proyecto** (decidido por Juan el 26 de diciembre de 2026: "Se queda, con aviso"), sea cual sea el motivo. El sitio lo avisa en la hoja del voto, antes de firmar. Quien paga directo en XRPL no ve ese aviso. **Se vuelve a decidir antes de usar dinero real:** hoy es XRP de prueba. Devolverlo pediría que alguien firme cada devolución, o que el servidor guarde una llave con acceso al dinero.
 
 #### Cómo rehacer el conteo desde fuera
@@ -130,7 +132,7 @@ La red no dice qué wallets tienen cuenta, así que **ya no basta con leer la ca
 Qué garantiza y qué no:
 
 - **El sitio no puede inventar un voto:** cada uno que cuenta es un pago firmado que cualquiera encuentra en la red.
-- **Sí podría dejar fuera uno** diciendo que su wallet no tiene cuenta, y desde la red no se puede desmentir. Queda a la vista: el motivo es público y el dueño de la wallet sabe si abrió la suya.
+- **Sí podría dejar fuera uno** diciendo que su wallet no tiene cuenta, y desde la red no se puede desmentir. Queda a la vista: que no cuenta es público, y el dueño de la wallet lee por qué. Con Clean Count encendido, los demás leen solo que no cuenta.
 
 `test_anyone_can_redo_the_count_from_the_chain_and_the_verdicts` hace ese recorrido.
 

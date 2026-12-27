@@ -119,6 +119,10 @@ button.destello:not(.secondary, .barra-voto, .barra-jurado) .chispa { fill: var(
 @media (pointer: coarse) {
   body:has(:is(textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"])):focus) .barra { visibility: hidden; }
 }
+/* Con las animaciones en pausa todo tiene una transición de 0.01 ms (globals.css), también la
+   visibilidad, que se hereda: al dejar de escribir, la barra volvía capa por capa y sus textos
+   llegaban unos cuadros después que ella. Aquí la visibilidad no se anima. */
+.barra, .barra * { transition-property: transform, box-shadow, filter, opacity, color, background-color, border-color; }
 /* El aviso de la wallet, que en el celular también va abajo, se pone encima. */
 @media (max-width: 700px) { .account-error { bottom: calc(var(--barra) + 8px); } }
 @media (max-width: 339px) { .barra-voto .barra-sello, .barra-jurado .barra-sello { display: none; } }

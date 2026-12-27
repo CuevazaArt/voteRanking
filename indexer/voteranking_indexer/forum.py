@@ -262,8 +262,8 @@ class Forum:
         # persona al contar apoyos. En los reportes sí siguen contando como una
         # (_REPORTER_KEY): ahí el cuidado es que nadie oculte mensajes en grupo.
         self.common_funders = frozenset(common_funders)
-        # Con Clean Count encendido, el público no lee las direcciones de las expulsiones en
-        # el registro (sanciones.py lo pone): están en la página del caso, donde se corrigen.
+        # Con Clean Count encendido (sanciones.py lo pone), el público no lee qué wallets se
+        # expulsaron: ni en el registro ni en la marca de sus mensajes (docs/CLEAN_COUNT.md).
         self.veil_banned = False
         strict, self._SAME_PERSON = Forum._SAME_PERSON, same_person_sql(self.common_funders)
         self._THREAD_GLANCE = Forum._THREAD_GLANCE.replace(strict, self._SAME_PERSON)
@@ -623,6 +623,8 @@ class Forum:
             with self.pool.connection() as conn:
                 conn.execute("UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE id = %s",
                              (chosen, now, member["id"]))
+                if chosen != "adult":  # el perfil y los retos son de 18 en adelante (profiles.py)
+                    self._forget_social(conn, member["id"], close=True)
             if current is None:  # sus votos pagados directos esperaban esta respuesta (engine.py, regla 10)
                 self._account_opened(member["address"])
         return self.me({**member, "age_range": chosen, "age_set_at": now})
@@ -656,10 +658,24 @@ class Forum:
                          "nickname_set_at = NULL, votes_hidden = false, language = NULL, "
                          "fan_ranking_at = NULL, account_opened_at = NULL, closed_at = %s "
                          "WHERE id = %s", (now, member["id"]))
+            self._forget_social(conn, member["id"], close=True)
             if not keep_age:
                 conn.execute("UPDATE forum_members SET age_range = NULL, age_set_at = NULL WHERE id = %s",
                              (member["id"],))
             self._forget_closed(conn, now)
+
+    @staticmethod
+    def _forget_social(conn: Connection, member_id: int, *, close: bool) -> None:
+        """Quita lo que otros fans veían de esta persona (docs/RETOS_Y_PERFIL.md): sus retos y las
+        respuestas que mandó. Con `close` se va también su perfil; sin él se apagan las partes que
+        salen de los votos. Va después de tocar su fila en forum_members: quien esté creando un
+        reto a la vez la tiene tomada, y así este borrado lo alcanza."""
+        conn.execute("DELETE FROM fan_challenges WHERE member_id = %s", (member_id,))
+        conn.execute("DELETE FROM fan_challenge_answers WHERE member_id = %s", (member_id,))
+        if close:
+            conn.execute("DELETE FROM fan_profiles WHERE member_id = %s", (member_id,))
+        else:
+            conn.execute("UPDATE fan_profiles SET seasons = false, shelf = false, votes = false WHERE member_id = %s", (member_id,))
 
     @staticmethod
     def _forget_closed(conn: Connection, now: datetime) -> None:
@@ -686,6 +702,8 @@ class Forum:
         con la huella de su comprobante, y lo que queda de las cuentas borradas.
         El aviso de privacidad promete esos plazos."""
         conn.execute("DELETE FROM auth_challenges WHERE expires_at < %s", (now - timedelta(days=1),))
+        # Los retos entre fans cumplieron sus 30 días: se van con sus respuestas (challenges.py).
+        conn.execute("DELETE FROM fan_challenges WHERE expires_at <= %s", (now,))
         Forum._forget_closed(conn, now)
 
     def delete_account(self, member: dict | None, now: datetime | None = None) -> None:
@@ -761,12 +779,15 @@ class Forum:
     def set_votes_hidden(self, member: dict | None, hidden: bool) -> dict:
         """Prende o apaga "Hidden on voteRanking" para toda la cuenta: los votos de
         antes y los que vengan (docs/VOTO_OCULTO.md). Prenderlo saca a la persona
-        del ranking de fans, y apagarlo no la regresa: volver es decisión suya."""
+        del ranking de fans, borra sus retos y apaga lo que su perfil saca de los votos.
+        Apagarlo no regresa nada de eso: volver es decisión suya."""
         member = self._require(member)
         with self.pool.connection() as conn:
             conn.execute("UPDATE forum_members SET votes_hidden = %(on)s, "
                          "fan_ranking_at = CASE WHEN %(on)s THEN NULL ELSE fan_ranking_at END WHERE id = %(id)s",
                          {"on": hidden, "id": member["id"]})
+            if hidden:
+                self._forget_social(conn, member["id"], close=False)
         return self.me({**member, "votes_hidden": hidden,
                         "fan_ranking_at": None if hidden else member.get("fan_ranking_at")})
 
@@ -1453,8 +1474,8 @@ class Forum:
             "hidden": hidden, "deleted": p["deleted_at"] is not None,
             "body": "" if (hidden and not mod) else p["body"],
             "mine": viewer is not None and viewer["address"] == p["author"],
-            # Marca pública: el autor fue expulsado por fingir ser muchos.
-            "author_sanctioned": bool(p.get("author_sanctioned")),
+            # Marca pública: el autor fue expulsado por fingir ser muchos. Con Clean Count, solo del equipo.
+            "author_sanctioned": bool(p.get("author_sanctioned")) and (mod or not self.veil_banned),
             # Escalera de alcance: plegado por una falta (se abre a pedido y no
             # se comparte), en espera de aprobación (solo lo ven su autor y el
             # equipo) o retirado por el equipo (amenaza, datos personales…).
@@ -1897,8 +1918,8 @@ class Forum:
 
         La advertencia la lee solo su wallet; la expulsión sí lleva marca pública.
         Al quitar una sanción, `was` dice cuál era: sin ese dato se calla. Con Clean
-        Count también se velan las expulsiones: la página del caso no enseña a todas,
-        y comparar las dos listas diría a cuáles no (docs/CLEAN_COUNT.md)."""
+        Count también se velan las expulsiones: un caso se publica sin direcciones
+        (docs/CLEAN_COUNT.md)."""
         if self.veil_banned and action in ("ban_wallets", "lift_sanction", "unlist_funder"):
             return True
         return action == "warn_wallets" or (action == "lift_sanction" and details.get("was") != "banned")
@@ -2116,7 +2137,7 @@ class Forum:
             r = self._topic_row(conn, topic)
             if conn.execute("SELECT 1 FROM topics WHERE main_topic_id = %s AND region_id IS NOT NULL LIMIT 1", (r["id"],)).fetchone():
                 # El que agrupa regiones no tiene miembros propios: suma los de sus hermanos.
-                raise ForumError(409, "grouping_ranking",
+                raise ForumError(409, "grouping_topic",
                                  "This topic groups its sibling topics by region: rounds open in them")
             if self._open_round_row(conn, r["id"]) is not None:
                 raise ForumError(409, "round_open", "This topic already has an open round")

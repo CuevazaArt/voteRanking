@@ -80,6 +80,20 @@ def everyone_has_an_account(request, monkeypatch):
     monkeypatch.setattr(engine, "declared_age", lambda conn, wallet_id: age(conn, wallet_id) or "adult")
 
 
+@pytest.fixture(autouse=True)
+def every_question_reaches_xaman(request, monkeypatch):
+    """Cada pregunta por una firma mira la solicitud, sin esperar un aviso ni el respaldo: en
+    las pruebas de lo que pasa con una firma no hace falta su ritmo. Las del ritmo mismo
+    (test_avisos_de_xaman.py) llevan la marca `real_pace`."""
+    if request.node.get_closest_marker("real_pace"):
+        return
+    from voteranking_indexer import xaman_watch
+
+    for name in ("GAP_SECONDS", "BACKUP_SECONDS", "BACKUP_WITHOUT_NOTICES"):
+        monkeypatch.setattr(xaman_watch, name, 0.0)
+    monkeypatch.setattr(xaman_watch.XamanWatch, "room", lambda self, calls=0: True)
+
+
 # ---- Un catálogo pequeño y fechas fijas para probar las reglas ----
 
 from datetime import datetime, timezone  # noqa: E402

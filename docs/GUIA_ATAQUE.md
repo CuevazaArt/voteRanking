@@ -64,7 +64,7 @@ Para apagar solo el reporte de un toque, quita `VR_REPORTE_RAPIDO` en Render.
 ## Lo que todavía no existe
 
 - **Avisos.** Nada te avisa de un pico: hay que entrar a mirar.
-- **Expulsar a una wallet suelta desde la página.** Solo se expulsan grupos de 3 o más; a una sola, se la pausa.
+- **Expulsar a una wallet suelta desde la página.** Solo se expulsan grupos; a una sola, se la pausa.
 - **Un botón para retirar un candidato ya aprobado o un ranking.** Hoy se hace cambiando el catálogo.
 - **Pausar solo los votos o solo el foro.** El freno de emergencia para todo lo escrito a la vez.
 - **Nadie más.** Si no estás, no modera nadie.

@@ -55,7 +55,7 @@ def read(conn: Connection, edition: dict, now: datetime, common_funders: Iterabl
         "picked_by": {k: sum(b["picked_by"] == (k if k != "unsaid" else None) for b in standing) for k in ("owner", "agent", "unsaid")},
         "opening": _opening(edition, by_topic),
         "following": _following(by_topic),
-        "same_first": _same_first(conn, by_topic),
+        "same_first": _same_first(conn, by_topic, now),
         "origins": _origins(agents, frozenset(common_funders)),
         "alike": _alike(by_topic),
         "team": _team_work(conn, edition, now),
@@ -93,26 +93,25 @@ def _at_opening(votes: list[dict]) -> dict[int, dict]:
     return {b["agent_id"]: b for b in votes if b["cast_at"] <= b["opened_at"]}
 
 
-def _same_first(conn: Connection, by_topic: dict[int, list[dict]]) -> dict:
-    """En cuántos temas abiertos la liga dice lo mismo que los fans y que el panel de IA. Con
+def _same_first(conn: Connection, by_topic: dict[int, list[dict]], now: datetime) -> dict:
+    """En cuántos temas abiertos la liga dice lo mismo que los fans y que el panel de IA. De los
+    fans se miran solo los votos gratis, uno por persona: los pagados no dicen qué opinan más. Con
     el panel se mira también por separado lo que eligió cada agente y lo que dictó su dueño."""
     topics = list(by_topic)
     fans: dict[int, Counter] = defaultdict(Counter)
     for r in conn.execute(
         "SELECT v.topic_id, v.candidate_id, sum(v.weight)::float AS n FROM votes v JOIN seasons s ON s.id = v.season_id "
-        "WHERE v.accepted AND v.replaced_at IS NULL AND v.topic_id = ANY(%s) AND s.starts_at <= now() "
-        "AND (s.ends_at IS NULL OR s.ends_at > now()) GROUP BY 1, 2", (topics,)):
+        "WHERE v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL AND v.topic_id = ANY(%s) AND s.starts_at <= %s "
+        "AND (s.ends_at IS NULL OR s.ends_at > %s) GROUP BY 1, 2", (topics, now, now)):
         fans[r["topic_id"]][r["candidate_id"]] = r["n"]
     panel: dict[int, Counter] = defaultdict(Counter)
-    # El panel llega en otro cambio: si su tabla todavía no existe, no se compara.
-    if conn.execute("SELECT to_regclass('ai_panel_asks') IS NOT NULL AS there").fetchone()["there"]:
-        for r in conn.execute(
-            "SELECT topic_id, candidate_id, count(*)::int AS n FROM ai_panel_asks a WHERE state = 'picked' AND topic_id = ANY(%s) "
-            "AND round = (SELECT max(round) FROM ai_panel_asks l WHERE l.topic_id = a.topic_id AND l.season_id = a.season_id "
-            "             AND l.state = 'picked') "
-            "AND season_id = (SELECT max(season_id) FROM ai_panel_asks l WHERE l.topic_id = a.topic_id AND l.state = 'picked') "
-            "GROUP BY 1, 2", (topics,)):
-            panel[r["topic_id"]][r["candidate_id"]] = r["n"]
+    for r in conn.execute(
+        "SELECT topic_id, candidate_id, count(*)::int AS n FROM ai_panel_asks a WHERE state = 'picked' AND topic_id = ANY(%s) "
+        "AND round = (SELECT max(round) FROM ai_panel_asks l WHERE l.topic_id = a.topic_id AND l.season_id = a.season_id "
+        "             AND l.state = 'picked') "
+        "AND season_id = (SELECT max(season_id) FROM ai_panel_asks l WHERE l.topic_id = a.topic_id AND l.state = 'picked') "
+        "GROUP BY 1, 2", (topics,)):
+        panel[r["topic_id"]][r["candidate_id"]] = r["n"]
     out = {}
     for name, other, picked in (("fans", fans, None), ("panel", panel, None), ("panel_agent", panel, "agent"), ("panel_owner", panel, "owner")):
         compared = same = 0
@@ -181,7 +180,7 @@ def _team_work(conn: Connection, edition: dict, now: datetime) -> dict:
 
 def _interest(conn: Connection, now: datetime) -> dict:
     """De los visitantes que dieron permiso, cuántos entraron a la liga y cuántos abrieron el
-    panel de IA (si ya existe), entre quienes vieron la página de un tema."""
+    panel de IA, entre quienes vieron la página de un tema."""
     row = conn.execute(
         "SELECT count(DISTINCT visitor_hash)::int AS visitors, "
         "count(DISTINCT visitor_hash) FILTER (WHERE name = 'page_view' AND path ~ '^/[a-z]{2}/agents-league(/|$)')::int AS league, "

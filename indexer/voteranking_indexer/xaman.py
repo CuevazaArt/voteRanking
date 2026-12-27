@@ -25,6 +25,8 @@ Por eso la solicitud vive poco y dice dentro de Xaman qué es y de qué sitio.
 De quién es cada solicitud no se guarda: va escrito en ella misma, sellado con el
 secreto (`custom_meta.identifier`). De las que votan y entran a la vez se guarda
 solo su número, hasta un día después de vencer (`settle_votes`). Ver docs/CUENTA.md.
+
+Cómo va cada firma lo avisa Xaman, y aquí se contesta de memoria (xaman_watch.py).
 """
 
 from __future__ import annotations
@@ -43,9 +45,11 @@ from . import account, auth, firma
 from .arte import VoteArt
 from .qr_del_voto import VoteQr
 from .forum import Forum, ForumError
-from .memo import MEMO_TYPE_SUPPORT, VoteMemo, build_memo, is_slug, to_hex
+from .gracias import support_memo
+from .memo import VoteMemo, build_memo, is_slug
 from .receipts import XAMAN_NETWORKS
 from .traduccion import Translations, clean_lang
+from .xaman_watch import UUID, XamanDown, XamanWatch
 
 log = logging.getLogger(__name__)
 
@@ -58,26 +62,19 @@ PAYMENT_MINUTES = 10
 # suma al ledger del momento los números menores que 32570.
 LEDGERS_TO_ENTER = 100
 # Cuántas solicitudes de votar y entrar se le preguntan a Xaman de una vez cuando llega
-# el voto de una wallet sin cuenta (settle_votes).
+# el voto de una wallet sin cuenta, y entre cuántas se busca primero la que nombró un aviso
+# (settle_votes).
 SETTLE_LOOKS = 10
+SETTLE_AMONG = 100
 # Cuántos segundos se recuerda la temporada que corre en un tema, para el sello del arte (arte.py).
 SEASON_KEPT = 600
 # El voto gratis paga el mínimo de la red; más que eso es un voto pagado.
 FREE_DROPS = 1
 MAX_DROPS = 1_000_000_000  # 1000 XRP, el tope del apoyo en la web
 
-_UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 _PATH = re.compile(r"/(?!/)[A-Za-z0-9/_.~%-]{0,300}")
 
 Kind = Literal["vote", "support", "fingerprint", "draw"]
-
-
-class XamanDown(Exception):
-    """Xaman no contestó, o no aceptó lo que se le pidió. `status` es 0 sin respuesta."""
-
-    def __init__(self, status: int = 0) -> None:
-        super().__init__(f"Xaman {status or 'no contesta'}")
-        self.status = status
 
 
 class XamanApi:
@@ -127,7 +124,8 @@ class WalletRequests:
         self._seasons: dict[str, tuple[float, int | None]] = {}
         # El sorteo de piezas únicas (draws.py). Lo pone api.py; sin él no se piden entradas.
         self.draws: Any | None = None
-        self.api = api
+        # Todo lo que se le pide a Xaman pasa por aquí: recuerda cómo va cada solicitud.
+        self.api = XamanWatch(api, secret=secret) if api is not None else None
         self._key = hashlib.sha256(f"voteranking-solicitudes:{secret}".encode()).digest()
         # Solo hay solicitudes en las redes de prueba (receipts.py).
         self.network = XAMAN_NETWORKS.get(forum.chain)
@@ -175,7 +173,7 @@ class WalletRequests:
         body: dict = {"txjson": txjson, "options": options, "custom_meta": {"identifier": identifier}}
         if instruction:
             body["custom_meta"]["instruction"] = instruction
-        if push and _UUID.fullmatch(push):
+        if push and UUID.fullmatch(push):
             body["user_token"] = push  # le avisa a su teléfono; si ya no vale, Xaman lo ignora
         try:
             made = self._on().create(body)
@@ -184,7 +182,7 @@ class WalletRequests:
             log.warning("Xaman no creó la solicitud: %s", exc.status)
             raise ForumError(503, "xaman_unavailable", "Xaman isn't answering right now. Try again in a moment.") from None
         uuid, link = made.get("uuid"), (made.get("next") or {}).get("always")
-        if not (isinstance(uuid, str) and _UUID.fullmatch(uuid) and isinstance(link, str) and link.startswith("https://")):
+        if not (isinstance(uuid, str) and UUID.fullmatch(uuid) and isinstance(link, str) and link.startswith("https://")):
             log.warning("Xaman contestó sin la solicitud")
             raise ForumError(503, "xaman_unavailable", "Xaman isn't answering right now. Try again in a moment.")
         qr = (made.get("refs") or {}).get("qr_png")
@@ -197,11 +195,30 @@ class WalletRequests:
             return None
         return f"https://{host}{path}"
 
-    def _look(self, uuid: str) -> dict:
-        if not _UUID.fullmatch(uuid):
+    def notice(self, timestamp: str, signature: str, body: bytes) -> bool:
+        """Un aviso de Xaman. False si no es suyo. No abre ni cuenta nada (xaman_watch.py)."""
+        return self._on().notice(timestamp, signature, body)
+
+    @property
+    def notices(self) -> str | None:
+        """Si los avisos de Xaman están llegando; None si este servidor no pide firmas."""
+        return self.api.notices if self.enabled else None
+
+    def _look(self, uuid: str, moved: bool, ours: Callable[[dict], bool]) -> dict:
+        """La solicitud, solo si es de quien pregunta (`ours`). A los demás no se les dice ni
+        que existe. Si ya se recuerda se comprueba antes de mirar: quien solo vio el enlace no
+        le gasta miradas a su dueño."""
+        known = self._on().peek(uuid) if UUID.fullmatch(uuid) else {}
+        if known is not None and not ours(known):
             raise ForumError(404, "no_request", "That request doesn't exist")
+        seen = self._fetch(uuid, moved)
+        if not ours(seen):
+            raise ForumError(404, "no_request", "That request doesn't exist")
+        return seen
+
+    def _fetch(self, uuid: str, moved: bool) -> dict:
         try:
-            return self._on().get(uuid)
+            return self._on().get(uuid, moved=moved)
         except XamanDown as exc:
             if exc.status == 404:
                 raise ForumError(404, "no_request", "That request doesn't exist") from None
@@ -264,24 +281,28 @@ class WalletRequests:
             conn.execute("UPDATE auth_challenges SET request_uuid = %s WHERE nonce = %s", (made["uuid"], ticket["nonce"]))
         return {**made, "nonce": ticket["nonce"], **({"vote_qr": form} if form else {})}
 
-    def _sign_in_request(self, nonce: str, uuid: str) -> tuple[dict, str | None]:
+    def _sign_in_request(self, nonce: str, uuid: str, moved: bool = False) -> tuple[dict, str | None]:
         """La solicitud de entrar que pidió quien tiene el número, y el rango de edad si
         además vota. Cada sello vale para lo suyo: un voto no pasa por una entrada."""
-        seen = self._look(uuid)
-        given = str((seen.get("custom_meta") or {}).get("identifier") or "").encode()
-        kind = (seen.get("payload") or {}).get("tx_type")
-        if kind == "SignIn" and hmac.compare_digest(given, self._entry(nonce).encode()):
-            return seen, None
-        if kind == "Payment":
-            for age in account.AGE_RANGES:
-                if hmac.compare_digest(given, self._vote_entry(nonce, age).encode()):
-                    return seen, age
-        raise ForumError(404, "no_request", "That request doesn't exist")
+        def which(seen: dict) -> tuple[str | None] | None:
+            given = str((seen.get("custom_meta") or {}).get("identifier") or "").encode()
+            kind = (seen.get("payload") or {}).get("tx_type")
+            if kind == "SignIn" and hmac.compare_digest(given, self._entry(nonce).encode()):
+                return (None,)
+            if kind == "Payment":
+                for age in account.AGE_RANGES:
+                    if hmac.compare_digest(given, self._vote_entry(nonce, age).encode()):
+                        return (age,)
+            return None
 
-    def check_sign_in(self, nonce: str, uuid: str, now: datetime | None = None, *, look_only: bool = False) -> dict:
+        seen = self._look(uuid, moved, lambda seen: which(seen) is not None)
+        return seen, which(seen)[0]
+
+    def check_sign_in(self, nonce: str, uuid: str, now: datetime | None = None, *, look_only: bool = False, moved: bool = False) -> dict:
         """Cómo va la entrada. Si ya se firmó, abre la sesión, una sola vez. Con `look_only`
-        solo dice cómo va, y qué wallet la firmó: en el mismo navegador pudo entrar otra."""
-        seen, age = self._sign_in_request(nonce, uuid)
+        solo dice cómo va, y qué wallet la firmó: en el mismo navegador pudo entrar otra.
+        `moved`: la página vio que algo pasó, y conviene mirar ya en Xaman."""
+        seen, age = self._sign_in_request(nonce, uuid, moved)
         state = self._state(seen)
         if not state["meta"]["signed"]:
             return state
@@ -305,7 +326,7 @@ class WalletRequests:
                 raise
             return {**state, "address": address, "refused": {"error": exc.code, "detail": exc.message}}
         push = (seen.get("application") or {}).get("issued_user_token")
-        return {**state, **session, "push": push if isinstance(push, str) and _UUID.fullmatch(push) else None}
+        return {**state, **session, "push": push if isinstance(push, str) and UUID.fullmatch(push) else None}
 
     def settle_votes(self, tx_hashes: list[str]) -> list[str]:
         """Votos que el lector acaba de leer de wallets sin cuenta: si alguno se firmó para
@@ -324,11 +345,18 @@ class WalletRequests:
                 "  AND cv.close_time BETWEEN c.created_at - interval '15 seconds' AND c.expires_at "
                 "WHERE c.chain = %s AND c.request_uuid IS NOT NULL AND c.used_at IS NULL "
                 "ORDER BY c.created_at DESC LIMIT %s",
-                (tx_hashes, self.forum.chain, SETTLE_LOOKS)).fetchall()
+                (tx_hashes, self.forum.chain, SETTLE_AMONG)).fetchall()
         wanted, done = {tx.upper(): tx for tx in tx_hashes}, []
-        for ask in asked:
+        # Primero las que Xaman ya avisó con uno de estos pagos. De las que no se sabe nada se
+        # miran pocas, y ninguna si ya se le está preguntando mucho.
+        told = {ask["request_uuid"]: self.api.told(ask["request_uuid"]) for ask in asked}
+        named = [ask for ask in asked if told[ask["request_uuid"]] in wanted]
+        silent = [ask for ask in asked if told[ask["request_uuid"]] is None][:SETTLE_LOOKS]
+        for ask in [*named, *silent]:
+            if len(done) == len(wanted) or (told[ask["request_uuid"]] is None and not self.api.room()):
+                break
             try:
-                seen, age = self._sign_in_request(ask["nonce"], ask["request_uuid"])
+                seen, age = self._sign_in_request(ask["nonce"], ask["request_uuid"], moved=True)
             except ForumError:
                 continue  # Xaman no contestó, o ya no la tiene
             response = seen.get("response") or {}
@@ -388,8 +416,7 @@ class WalletRequests:
                 tx, form = self._vote_payment_and_qr(topic, candidate, amount, move, address=address, now=now)
                 reading = self._reading(topic, candidate, "boost" if amount > FREE_DROPS else "move" if move else "vote", amount, lang)
             else:
-                memo = {"Memo": {"MemoType": to_hex(MEMO_TYPE_SUPPORT), "MemoData": to_hex("{}")}}
-                tx = {"TransactionType": "Payment", "Destination": project, "Amount": str(amount), "Memos": [memo]}
+                tx = {"TransactionType": "Payment", "Destination": project, "Amount": str(amount), "Memos": [support_memo()]}
                 reading = firma.reading("support", drops=amount, lang=lang)
         made = self._create(tx, self._own(address), minutes=PAYMENT_MINUTES, host=host, path=path, push=push,
                             instruction=reading)
@@ -485,16 +512,13 @@ class WalletRequests:
         self._seasons[topic] = (time.monotonic() + SEASON_KEPT, number)
         return number
 
-    def _own_request(self, member: dict | None, uuid: str) -> dict:
+    def _own_request(self, member: dict | None, uuid: str, moved: bool = False) -> dict:
         """La solicitud, si la pidió esta wallet. A los demás no se les dice ni que existe."""
         address = self.forum._require(member)["address"]
-        seen = self._look(uuid)
-        if not self._is_own((seen.get("custom_meta") or {}).get("identifier"), address):
-            raise ForumError(404, "no_request", "That request doesn't exist")
-        return seen
+        return self._look(uuid, moved, lambda seen: self._is_own((seen.get("custom_meta") or {}).get("identifier"), address))
 
-    def check(self, member: dict | None, uuid: str) -> dict:
-        return self._state(self._own_request(member, uuid))
+    def check(self, member: dict | None, uuid: str, *, moved: bool = False) -> dict:
+        return self._state(self._own_request(member, uuid, moved))
 
     def cancel(self, member: dict | None, uuid: str) -> dict:
         self._own_request(member, uuid)

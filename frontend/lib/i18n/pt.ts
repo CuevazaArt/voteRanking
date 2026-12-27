@@ -10,6 +10,7 @@
 // nombra al público: se dice "o site" o "a blockchain".
 import type { Textos } from "./es.ts";
 import { LIGA_PT } from "./liga/pt.ts";
+import { SOCIAL_PT } from "./social/pt.ts";
 
 const LOCALIDAD = "pt-BR";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -319,7 +320,7 @@ export const PT: Textos = {
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `temporadas de ${meses} meses, ${espera} de espera para mover seu voto e uma rodada de `
       + `novos candidatos no início de cada temporada, com ${diasParaPostular} dias para propor.`,
-    tope: (n: number) => `Até ${n} Empurrões por carteira em cada temporada.`,
+    tope: (n: number) => `Até ${n} Empurrões por carteira em cada tema, a cada temporada.`,
     freno: "Os Empurrões também ficam mais caros conforme um candidato junta Empurrões na temporada.",
     cierre: "Vão ser ajustados com a experiência.",
   },
@@ -434,7 +435,7 @@ export const PT: Textos = {
     temporadas: {
       titulo: "Temporadas",
       resumen:
-        "Ao fechar, cada temporada guarda uma foto com seu hash: qualquer pessoa pode refazer a conta lendo a blockchain.",
+        "Ao fechar, cada temporada guarda uma foto com seu hash: qualquer pessoa pode refazer a conta com os pagamentos da blockchain e o resultado que publicamos de cada um.",
       tabla: "Temporadas deste tema",
       columnas: { temporada: "Temporada", fechas: "Datas", estado: "Status", huella: "Hash da foto" },
     },
@@ -497,7 +498,7 @@ export const PT: Textos = {
     verVoto: "Veja seu voto na blockchain",
     aviso: "O explorador é público: mostra seu endereço e todos os votos que você assinou com ele.",
     contar: "Confira a contagem",
-    contarNota: "Cada voto é um pagamento para esta conta, com uma nota que diz para quem é.",
+    contarNota: "Cada voto é um pagamento para esta conta, com uma nota que diz para quem é. Ele conta quando essa carteira tem uma conta aqui.",
     /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
     verArte: "Veja a arte deste voto",
     ocultarArte: "Ocultar a arte",
@@ -641,7 +642,7 @@ export const PT: Textos = {
         : `Seu voto está com {nombre}; você vai poder movê-lo em ${espera}.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
         ? `Você ainda tem ${quedan} de ${tope} Empurrões; o próximo custa a partir de ${costo}.`
-        : `Você já usou seus ${tope} Empurrões desta temporada.`),
+        : `Você já usou seus ${tope} Empurrões desta temporada neste tema.`),
       practicaFuerte: "Modo de treino.",
       practica:
         "Ainda não há conexão com o Xaman: estes votos ficam guardados só neste navegador e não vão para a "
@@ -658,8 +659,8 @@ export const PT: Textos = {
       votarPor: (nombre: string) => `Votar em ${nombre}`,
       votar: "Votar",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `Seu voto: um por carteira em cada temporada, sem preço, e dá para movê-lo a cada ${espera}. `
-        + `Empurrões: até ${tope} por temporada, cada um mais caro que o anterior (${precios.join(", ")}…), `
+        `Seu voto: um por carteira neste tema, em cada temporada, sem preço, e dá para movê-lo a cada ${espera}. `
+        + `Empurrões: até ${tope} neste tema por temporada, cada um mais caro que o anterior (${precios.join(", ")}…), `
         + "e ficam fixos. São valores provisórios.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
@@ -805,7 +806,7 @@ export const PT: Textos = {
           + "Cada um custa mais que o anterior. Na Testnet, o pagamento é com XRP de teste, sem valor.",
         /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
         pagadoSinContar: "Se um Empurrão não contar, por exemplo porque o preço subiu antes, o XRP que você pagou fica com o projeto.",
-        pagadoTope: (tope: number) => `Você já usou seus ${tope} Empurrões desta temporada.`,
+        pagadoTope: (tope: number) => `Você já usou seus ${tope} Empurrões desta temporada neste tema.`,
       },
       acciones: {
         compartir: "Compartilhar",
@@ -825,13 +826,14 @@ export const PT: Textos = {
       underpaid: "O pagamento não foi suficiente para cobrir o custo desse voto.",
       same_candidate: "Seu voto já estava com esse candidato.",
       cooldown: "Ainda não passou o tempo de espera para mover seu voto.",
-      paid_cap: "Você já usou todos os seus Empurrões desta temporada.",
+      paid_cap: "Você já usou todos os seus Empurrões desta temporada neste tema.",
       boost_unavailable: "Os Empurrões não estão disponíveis nesta conta, então este não contou. O voto da conta vale do mesmo jeito.",
       archived_topic: "Esse tema já foi arquivado: não recebe mais votos.",
       grouping_topic: "Esse tema soma os votos das suas regiões: vota-se no tema de cada região.",
       payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
       sanctioned_wallet: "Esta carteira foi expulsa por fingir ser muitas pessoas, então os votos dela não contam.",
       group_one_vote: "As carteiras do seu grupo contam como uma só pessoa, com um voto por tema, e esse voto já foi dado.",
+      not_counted: "Este voto não está contando agora. O motivo é privado: conecte esta carteira e você o encontra no Trove. Se a carteira ainda não tem conta aqui, ela é aberta ao conectar. Faça isso antes do fim da temporada e o voto poderá contar a partir desse momento.",
       no_account: "Esta carteira ainda não abriu a conta, então o voto dela está em espera. Conecte a carteira aqui antes do fim da temporada e o voto contará a partir desse momento.",
       otro: "O pagamento não contou porque não cumpriu as regras do voto.",
     },
@@ -1100,7 +1102,7 @@ export const PT: Textos = {
       publicar: "Publicar tópico",
     },
     puerta: {
-      cerrado: "A Sala do júri abre quando o servidor dela estiver no ar. Enquanto isso, você pode explorar os temas.",
+      cerrado: "O servidor não está respondendo agora. Tente daqui a pouco.",
       /** `{direccion}` es la wallet, abreviada. */
       dentro: (rol: string, practica: boolean) =>
         `Você entrou como {direccion}${rol === "admin" ? " (admin)" : rol === "moderator" ? " (moderação)" : ""}`
@@ -1147,7 +1149,7 @@ export const PT: Textos = {
       offline: "Sem conexão. Confira sua internet e tente de novo.",
       bad_data: "Confira os dados: algo não está no formato esperado.",
       no_sign: "Esta carteira ainda não pode assinar para entrar na Sala do júri.",
-      practice_disabled: "A Sala do júri não aceita carteiras de treino. Para escrever será preciso o Xaman, que ainda não está pronto no site. Ler continua aberto para todos.",
+      practice_disabled: "A Sala do júri não aceita carteiras de treino. Para escrever, conecte o Xaman. Ler continua aberto para todos.",
       grouping_topic: "Este tema soma os votos das suas regiões: as rodadas são abertas no tema de cada região.",
       translation_off: "A tradução não está disponível agora.",
       translation_limit: "Você já pediu muitas traduções hoje. Tente de novo amanhã.",
@@ -1184,6 +1186,10 @@ export const PT: Textos = {
       bad_reply: "Não dá mais para responder a essa mensagem.",
       ribbon_changed: "Os candidatos deste tema mudaram. Recarregue a página e tente de novo.",
       votes_hidden: "Seus votos estão ocultos no voteRanking. Deixe de ocultá-los na sua conta para entrar no ranking de fãs.",
+      social_age: "Isto não está disponível para esta conta. Seu voto conta do mesmo jeito.",
+      profile_closed: "Abra sua página primeiro.",
+      no_vote: "Vote neste tema primeiro. Se você acabou de votar, espere seu voto contar.",
+      own_challenge: "Este é o seu próprio desafio.",
       image_missing: "Escolha uma imagem.",
       image_too_big: "O arquivo dessa imagem é grande demais. Tente uma mais leve.",
       image_too_large: "Essa imagem tem pixels demais. Diminua e tente de novo.",
@@ -1240,8 +1246,8 @@ export const PT: Textos = {
       signature_required: "O admin sempre entra assinando com a carteira dele.",
       not_found: "Isso não existe mais ou não foi encontrado.",
       already_member: "Esse candidato já compete neste tema.",
-      bad_category: "Esse nome curto já é outra coisa na rede, não uma categoria.",
-      bad_galaxy: "Esse nome curto já é outra coisa na rede, não uma galáxia.",
+      bad_category: "Esse nome curto já é outra coisa no mapa, não uma categoria.",
+      bad_galaxy: "Esse nome curto já é outra coisa no mapa, não uma galáxia.",
       other_galaxy: "Essa categoria já vive em outra galáxia.",
       galaxy_needed: "Uma categoria nova precisa da sua galáxia.",
       bad_slug: "Escolha um nome curto com minúsculas, números e hifens.",
@@ -1274,9 +1280,10 @@ export const PT: Textos = {
       bad_tx: "Isso não parece um identificador de transação da XRPL.",
       busy: "Há entradas demais em andamento. Tente de novo em alguns minutos.",
       rate_limited: "Você chegou ao limite de hoje. Volte amanhã.",
+      slow_down: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
       chain_unavailable: "Não deu para consultar sua conta na XRPL. Tente de novo daqui a pouco.",
       no_chain: "Este servidor não consegue ler a blockchain agora.",
-      no_server: "A Sala do júri abre quando o servidor dela estiver no ar. Enquanto isso, você pode explorar os temas.",
+      no_server: "O servidor não está respondendo agora. Tente daqui a pouco.",
       bad_origin: "Esta ação só pode ser feita a partir do voteRanking.",
       bridge_only: "O servidor da Sala do júri não aceitou o pedido. Tente de novo em alguns minutos.",
       too_big: "Isso é grande demais para enviar.",
@@ -1476,7 +1483,7 @@ export const PT: Textos = {
   /** O assistente de propostas (docs/ASISTENTE.md). PROVISÓRIO: rascunho sem revisão de pessoa nativa. */
   asistente: {
     nombre: "Assistente de propostas",
-    aviso: "Uma IA lê o texto antes de publicar e diz se ele entra. Ela só recebe o texto, nunca a sua wallet. Pode errar: a última palavra é de uma pessoa.",
+    aviso: "Uma IA lê o texto antes de publicar e diz se ele entra. Ela só recebe o texto, nunca a sua carteira. Pode errar: a última palavra é de uma pessoa.",
     revisando: "Verificando…",
     sinAsistente: "O assistente não está disponível agora. A sua proposta foi publicada e a equipe vai ver, como sempre.",
     luces: { green: "Sinal verde", yellow: "Sinal amarelo", red: "Sinal vermelho" },
@@ -1654,7 +1661,7 @@ export const PT: Textos = {
     traducciones: {
       tituloDePagina: "Traduções do catálogo",
       titulo: "Traduções do catálogo",
-      entrada: "As perguntas dos temas e os nomes da rede são escritos em espanhol. Aqui a equipe revisa a tradução para cada idioma: o que não foi revisado aparece no site marcado como tradução automática.",
+      entrada: "As perguntas dos temas e os nomes do mapa são escritos em inglês. Aqui a equipe revisa a tradução para cada idioma: o que não foi revisado aparece no site marcado como tradução automática.",
       soloStaff: "Só a equipe revisa traduções.",
       idioma: "Idioma",
       filtro: "Mostrar",
@@ -1898,7 +1905,7 @@ export const PT: Textos = {
       titulo: "O que seu assistente pode fazer",
       lista: [
         "Ler qualquer tema, ver como estão os votos e acompanhar a Sala do júri. Não precisa de conta.",
-        "Comparar os candidatos e explicar como os votos são contados.",
+        "Comparar os candidatos e explicar como os votos são contados: só contam os de carteiras com conta aqui.",
         "Sugerir o que escrever, para você mudar e publicar.",
         "Entregar um link com seu voto pronto.",
       ],
@@ -2064,7 +2071,7 @@ export const PT: Textos = {
       ],
       pagado:
         "Quer dar mais força ao seu favorito? Some um Empurrão com XRP de teste. "
-        + "Cada um custa um pouco mais que o anterior, e a página mostra o preço antes de você assinar.",
+        + "Cada um custa mais que o anterior, e a página mostra o preço antes de você assinar.",
     },
     cuidado: {
       titulo: "Três regras para se proteger",
@@ -2082,7 +2089,7 @@ export const PT: Textos = {
           respuesta:
             "Em cada tema você tem um voto por temporada, sem preço, e pode mudá-lo de lugar. Os votos extras são Empurrões, pagos com "
             + "XRP de teste, que não vale dinheiro. Cada voto é um pagamento mínimo na Testnet com uma nota que diz "
-            + "em quem você vota: por isso qualquer pessoa pode contar os votos.",
+            + "em quem você vota: por isso qualquer pessoa pode contar os votos. Só contam os de carteiras com conta aqui.",
         },
         {
           pregunta: "Se meu voto não tem preço, por que o Xaman diz que estou mandando XRP?",
@@ -2694,7 +2701,7 @@ export const PT: Textos = {
     probarTitulo: "O que testar",
     probar: [
       "Escolha um tema que importa para você e dê a ele o seu voto. Você pode mudá-lo depois.",
-      "Pegue XRP de teste para sua carteira e some um Empurrão. Cada um custa um pouco mais que o anterior.",
+      "Pegue XRP de teste para sua carteira e some um Empurrão. Cada um custa mais que o anterior.",
       "Deixe um comentário em um tema ou abra uma conversa na Sala do júri.",
       "Compartilhe com alguém um tema de que você gosta.",
     ],
@@ -2789,6 +2796,7 @@ export const PT: Textos = {
       not_confirmed: "Marque a caixa para confirmar que a sua mensagem é verdadeira.",
       duplicate: "Já recebemos essa mensagem. Não precisa enviar de novo.",
       rate_limited: "Você chegou ao limite de mensagens por dia. Volte amanhã.",
+      slow_down: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
       contact_full: "Hoje chegaram mensagens demais. Tente amanhã.",
       busy: "Não conseguimos dar um protocolo. Tente daqui a pouco.",
     },
@@ -2937,15 +2945,15 @@ export const PT: Textos = {
       sinLector: "Não conseguimos ler sua estante agora. Tente de novo daqui a pouco.",
       crecieron: (nombres: string) => `Desde sua última visita, cresceu: ${nombres}.`,
       soloTuya: "Só você vê sua estante. Os outros veem uma peça quando você a compartilha.",
-      sancionada: "Esta wallet foi expulsa por fingir ser muitas pessoas: suas missões não contam mais.",
+      sancionada: "Esta carteira foi expulsa por fingir ser muitas pessoas: suas missões não contam mais.",
     },
     muestra: {
       titulo: "Catorze esboços",
-      texto: "Todas as peças começam assim. Conecte sua wallet e descubra no que as suas se transformam.",
+      texto: "Todas as peças começam assim. Conecte sua carteira e descubra no que as suas se transformam.",
     },
     reglas: {
       titulo: "Como funciona",
-      pagar: (voto: number, empujon: number) => `Seu voto vale ${pasos(voto)} e um Empurrão vale ${numero(empujon)}. O Empurrão só acelera: nenhuma peça precisa dele para ficar completa.`,
+      pagar: (voto: number, empujon: number) => `Seu voto vale ${pasos(voto)} e um Empurrão vale ${numero(empujon)}. O Empurrão só acelera: nenhuma peça precisa dele para ficar completa. Ele só move três: o gatinho, o trem e a placa.`,
       tope: (n: number) => `Cada peça recebe até ${pasos(n)} por dia. O que passar disso entra nos dias seguintes.`,
       nunca: "O que você ganha não é tirado, faltar não custa nada e nada depende da sorte.",
       jurado: (horas: number, fans: number) => `Na Sala do júri, uma mensagem conta quando continua visível depois de ${horas} horas e ${fans} fãs diferentes a apoiaram. Participar nunca dá votos.`,
@@ -2973,6 +2981,32 @@ export const PT: Textos = {
       miEstanteria: "Minha estante",
     },
     fiesta: { ya: "É semana de festa: votar ou conversar hoje faz o fogão crescer.", proxima: "A próxima semana de festa começa em {fecha}." },
+  },
+
+  panel: {
+    titulo: "Painel de IA",
+    cerrado: (n: number) => `Perguntamos a ${n} modelos de IA qual é o favorito deles aqui. Vote primeiro e depois veja se eles concordam com você.`,
+    yaVoto: "Já votou? Entre com a wallet que você usou.",
+    listo: (n: number) => `Perguntamos a ${n} modelos de IA qual é o favorito deles aqui.`,
+    boton: "Ver o que escolheram",
+    noVotan: "Não são votos e nunca entram na conta.",
+    falla: "Não deu para carregar as escolhas. Tente de novo daqui a pouco.",
+    noQuiso: "Preferiu não responder",
+    sinRespuesta: "Sem resposta",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `Só você: nenhum modelo escolheu ${tuyo}.`
+      : n === de ? `Todos escolheram ${tuyo}, como você.` : `${n} de ${de} ${n === 1 ? "escolheu" : "escolheram"} ${tuyo}, como você.`),
+    igualQueTu: "Igual a você",
+    fans: "Os fãs, hoje: {nombre}",
+    unaVez: "Cada modelo respondeu uma única vez. Se perguntarmos de novo, o favorito pode mudar.",
+    otraVez: (n: number) => `A equipe já perguntou ${n} vezes nesta temporada. Esta é a última resposta, e ela pode mudar se perguntarmos de novo.`,
+    nuevos: (n: number) => (n === 1 ? "Um candidato entrou depois, e os modelos não o viram." : `${n} candidatos entraram depois, e os modelos não os viram.`),
+    como: "Como perguntamos",
+    pregunta: "A pergunta, palavra por palavra",
+    instrucciones: "O que dissemos antes, em inglês",
+    orden: "Cada modelo viu os candidatos embaralhados. Esta foi a ordem:",
+    fecha: "Respondeu em {fecha}",
+    simulacion: "Em uma simulação nossa, ao repetir a pergunta o favorito do painel mudou em cerca de 3 de cada 10 temas.",
+    porQue: "Aparece depois do voto para não influenciar a sua escolha.",
   },
 
   sorteo: {
@@ -3137,7 +3171,7 @@ export const PT: Textos = {
     crecio: (objeto: string) => `${objeto} mudou!`,
     completa: (objeto: string) => `Você terminou: ${minuscula(objeto)}!`,
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
-    sello: (topic: string) => `Selo novo na sua estante: ${topic}`,
+    sello: (topic: string) => `Selo novo nos seus Troféus: ${topic}`,
     estanteria: "Ver sua estante",
     invita: "Catorze peças crescem com os seus votos. Veja na sua estante.",
     practica: "Votos de treino não fazem as peças crescerem. Um voto de verdade, sim.",
@@ -3213,16 +3247,15 @@ export const PT: Textos = {
       /** `{invitado}` y `{cerrado}` llegan como piezas: dos fechas. */
       historia: "Em {invitado} pedimos em particular que parassem. Fizeram de novo e ficaram de fora em {cerrado}.",
       donde: "Os votos que saíram",
-      wallets: "As carteiras",
-      algunas: "Algumas carteiras não são mostradas.",
+      sinDirecciones: "Mostramos o truque, não as carteiras. Aqui não há endereços.",
       sinEco: "Aqui não há comentários, reações nem botões de compartilhar.",
       volver: "Todos os casos",
     },
     error: {
       titulo: "Nós erramos",
       antes: (wallets: number, dias: number) =>
-        `Por ${numero(dias)} ${dias === 1 ? "dia" : "dias"}, esta página mostrou ${numero(wallets)} ${wallets === 1 ? "carteira que não devia" : "carteiras que não devia"}.`,
-      copias: "Tiramos do ar e pedimos desculpas. Não podemos apagar cópias que alguém tenha salvado.",
+        `Por ${numero(dias)} ${dias === 1 ? "dia" : "dias"}, esta página contou ${numero(wallets)} ${wallets === 1 ? "carteira que não devia" : "carteiras que não devia"}.`,
+      copias: "Corrigimos e pedimos desculpas. Não podemos apagar cópias que alguém tenha salvado.",
     },
     senal: {
       boton: "Viu algo estranho? Avise a equipe",
@@ -3292,7 +3325,7 @@ export const PT: Textos = {
       unVoto: "Seu grupo agora conta como uma só pessoa: um voto por tema para todos juntos. Não contamos a ninguém.",
       motivo: "O que vimos: {motivo}",
       bien: "Para continuar bem, vote só com a sua carteira e, se quiser apoiar mais, use Empurrões dela. Em casa ou na escola, cada um com sua conta.",
-      siSigue: "Se acontecer de novo antes dessa data, o grupo fica de fora e suas carteiras aparecem em uma página pública.",
+      siSigue: "Se acontecer de novo antes dessa data, o grupo fica de fora e o caso vai para uma página pública. Ela diz o truque e quantas carteiras foram, sem endereços.",
       explicar: "É um engano: explique para nós",
       cuenta: "Ver como está minha conta",
     },
@@ -3315,7 +3348,6 @@ export const PT: Textos = {
       nuevas: (n: number) => `${numero(n)} ${n === 1 ? "carteira nova" : "carteiras novas"} da mesma origem desde então.`,
       cuentan: (n: number) => `Hoje ${n === 1 ? "conta" : "contam"} ${numero(n)} ${n === 1 ? "voto dele" : "votos dele"}.`,
       empujones: (n: number, monto: string) => `${numero(n)} ${n === 1 ? "Empurrão" : "Empurrões"} por ${monto}. Se deixarem de contar, o dinheiro fica na conta do projeto.`,
-      noSalen: (n: number) => `Se você publicar, ${n === 1 ? "1 carteira conta no total e não é mostrada" : `${numero(n)} carteiras contam no total e não são mostradas`}.`,
       motivo: "Motivo",
       unVoto: "Pararam: um voto por tema",
       unVotoConfirma: "O grupo inteiro vai contar como uma pessoa, com um voto por tema, e todos os votos são recontados. Continuar?",
@@ -3323,7 +3355,7 @@ export const PT: Textos = {
       expulsarConfirma: "O grupo inteiro é expulso, sem segunda chance, e todos os votos são recontados. Expulsar?",
       mana: "Qual foi o truque?",
       publicar: "Publicar o caso",
-      publicarConfirma: "Todos vão ver as carteiras até a temporada acabar. Publicar?",
+      publicarConfirma: "Até a temporada acabar, todos vão ver o truque, os temas e candidatos e quantas carteiras foram, sem endereços. Publicar?",
       error: "Foi um engano",
       errorConfirma: "A sanção do grupo inteiro é retirada e os votos voltam. Se o caso já era público, a correção fica à vista. Continuar?",
       hecho: "Pronto.",
@@ -3363,7 +3395,7 @@ export const PT: Textos = {
     elige: "Escolha um tema",
     votarAqui: "Vote aqui",
     aunNo: "Você ainda não votou aqui.",
-    conectaParaVer: "Conecte sua wallet para ver se você já votou aqui.",
+    conectaParaVer: "Conecte sua carteira para ver se você já votou aqui.",
     aqui: "Seu voto está aqui",
     con: (nombre: string) => `Seu voto está com ${nombre}`,
     camino: "Seu voto está a caminho",
@@ -3444,7 +3476,7 @@ export const PT: Textos = {
       titulo: "Seu lugar",
       cargando: "Somando seus pontos…",
       falla: "Não conseguimos ler seus pontos agora. Tente de novo daqui a pouco.",
-      conectar: "Conecte sua wallet para ver seus pontos. Depois você decide se quer aparecer aqui.",
+      conectar: "Conecte sua carteira para ver seus pontos. Depois você decide se quer aparecer aqui.",
       estas: (lugar: string) => `Você está em ${lugar} lugar`,
       estarias: (lugar: string) => `Você estaria em ${lugar} lugar`,
       empatado: "com empate",
@@ -3464,7 +3496,7 @@ export const PT: Textos = {
       compartir: "Compartilhar meu lugar",
       texto: (lugar: string) => `Estou em ${lugar} lugar no ranking de fãs do voteRanking. Qual favorito você descobriu antes de todo mundo?`,
       ver: "Ver o ranking de fãs",
-      sancionada: "Esta wallet foi expulsa por fingir ser muitas pessoas: não tem lugar neste ranking.",
+      sancionada: "Esta carteira foi expulsa por fingir ser muitas pessoas: não tem lugar neste ranking.",
     },
     reglas: {
       titulo: "Como funciona",
@@ -3485,6 +3517,8 @@ export const PT: Textos = {
       alOcultar: "Ao ligar, você também deixa de aparecer no ranking de fãs.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/pt.ts. */
+  social: SOCIAL_PT,
   cinta: {
     titulo: "Sua fita",
     entrada:
@@ -3527,7 +3561,7 @@ export const PT: Textos = {
       sola: "Ela é salva sozinha assim que você move uma peça.",
       navegador: "Salva neste navegador.",
       sinLugar: "Este navegador não permite salvar: sua fita dura até você fechar a página.",
-      conectar: "Conecte sua wallet para guardá-la na sua conta",
+      conectar: "Conecte sua carteira para guardá-la na sua conta",
       guardando: "Salvando…",
       cuenta: "Salva na sua conta.",
       falla: "Não foi possível salvar sua fita.",
@@ -3549,7 +3583,7 @@ export const PT: Textos = {
       mueve: (de: string) => `Isto move o seu voto, que está com ${de}. Não custa nada.`,
       costo: (precio: string) => `Um Empurrão custa ${precio}.`,
       espera: (de: string, tiempo: string) => `Seu voto está com ${de}. Você poderá movê-lo em ${tiempo}.`,
-      tope: "Você já usou todos os seus Empurrões desta temporada.",
+      tope: "Você já usou todos os seus Empurrões desta temporada neste tema.",
       luego: "Você verá o preço antes de assinar.",
     },
     camara: {
@@ -3592,7 +3626,7 @@ export const PT: Textos = {
     verComoTermino: "Ver como se moveu",
     susTemporadas: "Todas as suas temporadas",
     huella: "Hash",
-    notaHuella: "Quando uma temporada fecha, o resultado é salvo com um hash que qualquer pessoa pode recalcular lendo a blockchain.",
+    notaHuella: "Quando uma temporada fecha, o resultado é salvo com um hash que qualquer pessoa pode recalcular com os pagamentos da blockchain e o resultado que publicamos de cada um.",
     guardado: "Resultado salvo de antes de a rede de testes ser reiniciada. Os votos não estão mais na blockchain, então o hash não pode ser conferido lá.",
     paginas: "Páginas de resultados",
     siguientes: "Próximos",

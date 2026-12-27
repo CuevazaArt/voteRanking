@@ -24,7 +24,7 @@ Al conectar se abría un momento una página en blanco de Xaman. Juan pidió que
 
 1. La persona toca "Connect wallet". El lector crea la solicitud con el "API Secret" de Xaman (`xaman.py`) y la web enseña el botón "Open Xaman", o el código QR en la computadora. No se abre ninguna ventana.
 2. La persona firma en su Xaman. Es gratis y no toca la cadena.
-3. La web pregunta cómo va. Cuando está firmada, el lector abre la sesión en esa misma respuesta.
+3. La web pregunta cómo va. Cuando está firmada, el lector abre la sesión en esa misma respuesta. Que se firmó se lo avisa Xaman al lector ([AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md)); el aviso no abre nada por sí solo.
 4. Los votos y los apoyos van igual. La web dice qué quiere ("un voto por mango en este tema") y **el servidor arma la transacción**: destino, nota, red y plazo.
 
 **Qué puede pedir el servidor, y nada más:** entrar; entrar y votar con la misma firma; un pago a la cuenta del proyecto con la nota de un voto o de un apoyo; y la huella de una lista, si la pide el admin. Nunca puede firmar por nadie: eso solo pasa en la wallet.
@@ -143,13 +143,15 @@ avatarSvg(wallet)                        // para imágenes de compartir
 | Todavía no contesta | Cuenta | Espera: al contestar 18 o más, cuenta desde ese momento; con 13 a 17, no cuenta |
 
 - Se decide una vez por pago y se guarda con él (`vote_admissions.boost`). Corregir la edad a los 30 días vale para los pagos que vengan; borrar la cuenta tampoco cambia lo decidido.
-- **En público el motivo no habla de la edad.** `/votes/{cadena}/{tx}` contesta `boost_unavailable` igual para una cuenta de 13 a 17 que para una que no ha contestado, y tampoco dice que una de las dos espera. El motivo exacto sale solo en la sesión de su dueño, en Trove (`left_out_boosts` de `/jury-room/account/votes`).
+- **En público el motivo no habla de la edad.** `/votes/{cadena}/{tx}` contesta `boost_unavailable` igual para una cuenta de 13 a 17 que para una que no ha contestado, y tampoco dice que una de las dos espera. El motivo exacto sale solo en la sesión de su dueño, en Trove (`left_out_boosts` de `/jury-room/account/votes`). Con Clean Count encendido, en público sale con el motivo único `not_counted` ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 2).
 - **Lo que no se puede evitar.** Las reglas y los pagos son públicos, así que quien haga la cuenta de un pago puede descartar los demás motivos y quedarse con dos: tiene de 13 a 17, o no ha contestado. Si esa cuenta además escribe en el Jury Room, que pide la edad, queda uno. El sitio no lo dice, pero no puede impedir esa deducción. Solo pasa con quien paga por fuera del sitio.
 - En nuestra base queda la marca de que ese pago no cuenta, también después de borrar la cuenta: sin ella el conteo cambiaría.
 
 Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md](VOTO_OCULTO.md). La cuenta guarda también la cinta que cada fan acomoda, que solo ve él: [CINTA.md](CINTA.md).
 
 Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKING_DE_FANS.md](RANKING_DE_FANS.md).
+
+Abrir una página pública y elegir qué enseña es un cuarto, solo para quien contestó 18 o más y hoy apagado en todo el sitio: [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
 
 ## 7. Temas, idioma y borrar la cuenta
 
@@ -160,7 +162,7 @@ Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKIN
 
 - Los temas se ofrecen una vez, al abrir la cuenta, sin nada marcado y con "Skip". Son las comunidades del catálogo con algún ranking abierto.
 - El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
-- La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). Cuando haya un perfil que la muestre, llevará su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
+- La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). En su página pública sale solo si prende esa parte ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
 
 **Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, qué votos leyó en el ledger y cuándo falló por última vez, lugar en el ranking de fans, voto oculto, las señales y los sellos Keen Eye de Clean Count ([CLEAN_COUNT.md](CLEAN_COUNT.md)) y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
 

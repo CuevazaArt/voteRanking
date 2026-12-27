@@ -1,6 +1,7 @@
 from voteranking_indexer.chains.xrpl import parse_entry
+from voteranking_indexer.gracias import support_memo
 from voteranking_indexer.memo import (
-    MEMO_TYPE, MEMO_TYPE_SUPPORT, VoteMemo, build_memo, parse_memos, to_hex,
+    MEMO_TYPE, MEMO_TYPE_SUPPORT, MEMO_TYPE_THANKS, VoteMemo, build_memo, parse_memos, to_hex,
 )
 
 
@@ -60,17 +61,19 @@ def support_payment(memos: list[dict], drops: int = 5_000_000) -> dict:
 
 
 def test_a_support_memo_is_not_a_vote_memo():
-    # La web manda el apoyo con datos vacíos (frontend/lib/apoyo.ts).
-    assert MEMO_TYPE_SUPPORT != MEMO_TYPE
-    assert parse_memos(raw(MEMO_TYPE_SUPPORT, "{}")) is None
-    # Aunque alguien le ponga a mano los datos de un voto, sigue sin ser voto.
-    assert parse_memos(raw(MEMO_TYPE_SUPPORT, '{"t":"most-powerful","c":"merlin"}')) is None
-    assert parse_memos(raw(MEMO_TYPE_SUPPORT, '{"t":"most-powerful","c":"merlin","a":"m"}')) is None
+    # Con el dibujo de gracias o vacía (gracias.py).
+    assert parse_memos([support_memo()]) is None and parse_memos([support_memo(None)]) is None
+    for kind in (MEMO_TYPE_SUPPORT, MEMO_TYPE_THANKS):
+        assert kind != MEMO_TYPE
+        assert parse_memos(raw(kind, "{}")) is None
+        # Aunque alguien le ponga a mano los datos de un voto, sigue sin ser voto.
+        assert parse_memos(raw(kind, '{"t":"most-powerful","c":"merlin"}')) is None
+        assert parse_memos(raw(kind, '{"t":"most-powerful","c":"merlin","a":"m"}')) is None
 
 
 def test_a_support_payment_to_the_project_is_not_read_as_a_vote():
-    support = support_payment(raw(MEMO_TYPE_SUPPORT, "{}"))
-    assert parse_entry(support, PROJECT, "xrpl-testnet") is None
+    for memos in (raw(MEMO_TYPE_SUPPORT, "{}"), [support_memo()]):
+        assert parse_entry(support_payment(memos), PROJECT, "xrpl-testnet") is None
     # Tampoco un pago sin nota: llegar a la cuenta del proyecto no basta para votar.
     assert parse_entry(support_payment([]), PROJECT, "xrpl-testnet") is None
     # El mismo pago con una nota de voto sí se lee: lo que decide es la nota.

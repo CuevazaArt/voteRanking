@@ -3,15 +3,19 @@
 // `npm test` (apoyo.test.ts).
 //
 // Un apoyo NO es un voto. Es un pago a la cuenta del proyecto con una nota
-// propia (`voteRanking/apoyo/v0`), distinta de las notas de voto, así que el
-// lector no lo cuenta en ningún tema (indexer/voteranking_indexer/memo.py).
+// propia (`voteRanking/apoyo/v1`, con un dibujo de gracias), distinta de las
+// notas de voto, así que el lector no lo cuenta en ningún tema
+// (indexer/voteranking_indexer/memo.py).
 //
 // Hoy hay una sola forma de apoyar: XRP de prueba en la Testnet de XRPL,
 // firmado con la wallet de siempre. La lista FORMAS_DE_APOYO es el lugar
 // donde se suman otras cuando Juan lo decida (otras criptos, medios de pago).
+import { GRACIAS } from "./gracias.ts";
 
-/** La nota de un apoyo. Debe coincidir con MEMO_TYPE_SUPPORT del lector. */
+/** La nota vacía de un apoyo, y la que lleva el dibujo de gracias. Deben coincidir
+ * con MEMO_TYPE_SUPPORT y MEMO_TYPE_THANKS del lector. */
 export const MEMO_TYPE_APOYO = "voteRanking/apoyo/v0";
+export const MEMO_TYPE_GRACIAS = "voteRanking/apoyo/v1";
 
 /**
  * Una forma de apoyar al proyecto.
@@ -124,13 +128,21 @@ const aHex = (s: string) =>
     .join("")
     .toUpperCase();
 
+/** Los bytes de dibujo que caben: la red admite 1,024 de notas y esta gasta 27 en
+ * su envoltura, su tipo y sus largos. Pasarse es perder el pago. */
+export const CABE_EN_LA_NOTA = 997;
+
 /**
- * La nota que distingue un apoyo de un voto. Los datos van vacíos (`{}`): la
- * nota no dice nada de quien apoya. Si un día el apoyo lleva algo más, se
- * agrega aquí y sube la versión.
+ * La nota que distingue un apoyo de un voto: un dibujo de gracias, el mismo para
+ * todos (gracias.ts). No dice nada de quien apoya. Si el dibujo no se puede usar,
+ * la nota va vacía (`{}`), y el apoyo sale igual. Es la misma nota que arma el
+ * servidor (indexer/voteranking_indexer/gracias.py).
  */
-export function memoDeApoyo() {
-  return { Memo: { MemoType: aHex(MEMO_TYPE_APOYO), MemoData: aHex("{}") } };
+export function memoDeApoyo(dibujo: string = GRACIAS) {
+  const sirve = dibujo.trim() !== "" && /^[\n -~]*$/.test(dibujo) && dibujo.length <= CABE_EN_LA_NOTA;
+  return sirve
+    ? { Memo: { MemoType: aHex(MEMO_TYPE_GRACIAS), MemoData: aHex(dibujo) } }
+    : { Memo: { MemoType: aHex(MEMO_TYPE_APOYO), MemoData: aHex("{}") } };
 }
 
 /**

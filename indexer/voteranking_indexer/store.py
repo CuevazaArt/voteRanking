@@ -115,6 +115,8 @@ class Store:
         # Sube cada vez que cambia lo calculado (un voto nuevo, un recálculo):
         # el caché de lecturas (cache.py) descarta lo guardado antes.
         self.version = 0
+        # Con Clean Count, el veredicto público no dice qué le pasa a la cuenta (create_app lo pone).
+        self.neutral_reasons = False
         self._started = time.monotonic()
         self._saved_at: dict[str, float] = {}
         with pool.connection() as conn:
@@ -819,7 +821,7 @@ class Store:
             row = conn.execute(
                 "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, cv.close_time AS cast_at, "
                 "       CASE WHEN v.accepted THEN v.cast_at END AS counts_from, "
-                "       v.reason = 'no_account' AND (s.ends_at IS NULL OR s.ends_at > now()) AS waiting, "
+                "       v.reason = ANY(%s) AND (s.ends_at IS NULL OR s.ends_at > now()) AS waiting, "
                 "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, tc.slug AS galaxy, cv.topic AS topic, "
                 f"       cv.candidate, {VISIBLE_WALLET} AS wallet, s.number AS season, "
                 "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
@@ -837,17 +839,22 @@ class Store:
                 "LEFT JOIN topic_candidates prc ON prc.id = pv.candidate_id "
                 "LEFT JOIN nodes pn ON pn.id = prc.node_id "
                 "WHERE cv.chain = %s AND upper(cv.tx_hash) = upper(%s)",
-                (chain, tx_hash),
+                (list(engine.ACCOUNT_REASONS) if self.neutral_reasons else [engine.NO_ACCOUNT], chain, tx_hash),
             ).fetchone()
         if row is None:
             return None
+        reason = engine.public_reason(row["reason"], self.neutral_reasons)
+        if reason == engine.NOT_COUNTED:
+            # El tipo, el número y el costo solo los llevan algunos de estos motivos: los distinguirían.
+            row |= {"kind": None, "vote_number": None, "cost": None}
         return {
             "chain": chain,
             "tx_hash": tx_hash,
             "accepted": row["accepted"],
             # El motivo exacto de un voto pagado que no cuenta por la edad es solo de su dueño
             # (`left_out_boosts`), y que espere tampoco se dice: serviría para distinguirlos.
-            "reason": engine.public_reason(row["reason"]),
+            # Con Clean Count, un solo motivo para todo lo que depende de la cuenta.
+            "reason": reason,
             "kind": row["kind"],
             "moved": row["moved"],
             "moved_from": row["moved_from"],
@@ -858,7 +865,8 @@ class Store:
             # Desde cuándo cuenta: la hora del pago o, si su wallet abrió la cuenta después,
             # esa. Con los pagos de la cadena y estas respuestas cualquiera rehace el conteo.
             "counts_from": _unix(row["counts_from"]),
-            # No cuenta porque su wallet no tiene cuenta, y todavía puede contar si la abre.
+            # No cuenta porque su wallet no tiene cuenta, y todavía puede contar si la abre. Con el
+            # motivo único sale igual para todos los que lo llevan.
             "waiting": bool(row["waiting"]),
             "galaxy": row["galaxy"],
             "topic": row["topic"],

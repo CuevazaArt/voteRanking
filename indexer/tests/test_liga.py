@@ -490,7 +490,11 @@ def test_the_signals(store, league, admin, pool, forum):
     picks = ("tea", "tea", "mate", "tea", "tea", "coffee")
     read(store, *(p.votes(c, NOW + timedelta(days=1, hours=i), by="oa"[i % 2] if i < 5 else None) for i, (p, c) in enumerate(zip(players, picks))),
          players[2].votes("flan", NOW + timedelta(days=1), topic="dessert"),
-         fans=[vote("F", "fan", "tea", "2026-12-21 10:00", topic="hot-drink")])
+         # Un fan da su voto a tea y le paga dos más a mate: se compara con su voto, no con lo que pagó.
+         fans=[vote("F", "fan", "tea", "2026-12-21 10:00", topic="hot-drink"),
+               *(vote(f"B{n}", "fan", "mate", f"2026-12-21 10:0{n}", amount=1000 * n * n, topic="hot-drink") for n in (1, 2))])
+    with pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM votes WHERE accepted AND kind = 'paid'").fetchone()["n"] == 2
     signals = league.refresh_origins(admin, at("2026-12-24 12:00"))["signals"]
     assert signals["owners"] == 6 and signals["participation"] == {"voted": 6, "topics_per_agent": 1.0, "last_week": 6, "moves": 0}
     assert signals["picked_by"] == {"owner": 3, "agent": 3, "unsaid": 1}
@@ -503,14 +507,14 @@ def test_the_signals(store, league, admin, pool, forum):
     assert signals["interest"]["league"] == 0
 
 
-def test_the_panel_is_compared_only_when_it_exists(store, league, admin, pool):
+def test_the_league_is_compared_with_the_panel_and_who_picked(store, league, admin, pool):
     small(pool, 2)
     one, two = crowd(league, admin, 2)
     read(store, one.votes("tea", "2026-12-21 10:00", by="o"), two.votes("mate", "2026-12-21 11:00", by="a"))
     with pool.connection() as conn:
-        conn.execute("CREATE TABLE ai_panel_asks (topic_id bigint, season_id bigint, round int, state text, candidate_id bigint)")
-        conn.execute("INSERT INTO ai_panel_asks SELECT r.id, 1, 1, 'picked', rc.id FROM topics r JOIN topic_candidates rc ON rc.topic_id = r.id "
-                     "JOIN nodes n ON n.id = rc.node_id WHERE n.slug = 'mate'")
+        conn.execute("INSERT INTO ai_panel_asks (topic_id, season_id, model, asked_at, question, instructions, shown, state, candidate_id, cost_microusd) "
+                     "SELECT r.id, s.id, 'uno', %s, r.title, 1, '{tea,mate}', 'picked', rc.id, 0 FROM topics r JOIN seasons s ON s.topic_id = r.id AND s.number = 1 "
+                     "JOIN topic_candidates rc ON rc.topic_id = r.id JOIN nodes n ON n.id = rc.node_id WHERE n.slug = 'mate'", (NOW,))
     same = league.team(admin, NOW)["signals"]["same_first"]
     assert (same["panel"], same["panel_agent"], same["panel_owner"]) == (
         {"topics": 1, "same": 1}, {"topics": 1, "same": 1}, {"topics": 1, "same": 0})
