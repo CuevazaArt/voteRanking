@@ -45,9 +45,12 @@ export function escribirDia(iso: string, localidad: string, timeZone = HORA_OFIC
   return formato(localidad, timeZone, estilo, false).format(new Date(iso));
 }
 
+/** Unos navegadores separan "12:00 AM" con un espacio angosto y otros no: si no coincide con el servidor, React rehace la página entera. */
+const conEspacios = (fecha: string) => fecha.replace(/[\u00a0\u202f]/g, " ");
+
 /** El día y la hora: "1 de marzo de 2027, 0:00". En UTC si no se indica otra zona. */
 export function escribirDiaYHora(iso: string, localidad: string, timeZone = HORA_OFICIAL, estilo: Estilo = "largo"): string {
-  return formato(localidad, timeZone, estilo, true).format(new Date(iso));
+  return conEspacios(formato(localidad, timeZone, estilo, true).format(new Date(iso)));
 }
 
 /** Si el momento no cae justo a medianoche UTC (entonces vale la pena decir la hora). */

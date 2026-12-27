@@ -278,8 +278,21 @@ export const JA: Textos = {
         `${nombre}が${lugar(desde)}から${lugar(hasta)}に上昇`,
     },
 
+    /** Los temas que van al frente (lib/frente.ts). */
+    frente: {
+      titulo: "まずはここから",
+      resumen: (n: number) => `あなたの一票がすぐに見える${numero(n)}つのテーマ。`,
+      /** El enlace a los que siguen más abajo. */
+      resto: (n: number) => `ほかの${numero(n)}件を見る`,
+      nadie: "まだ投票なし：最初の一人になろう",
+      va: (a: string, n: number) => `${a}が${numero(n)}票でリード`,
+      empate: (cuantos: number, n: number) => `${numero(cuantos)}つが${numero(n)}票で同点`,
+    },
+
     topics: {
       titulo: "すべてのテーマ",
+      /** Los que no van al frente. */
+      mas: "ほかのテーマ",
       votos: (enTemporada: number, enTotal?: number) =>
         enTotal === undefined
           ? `今シーズン${votos(enTemporada)}`
@@ -3595,18 +3608,34 @@ export const JA: Textos = {
   teatro: {
     /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
     tuLado: (nombre: string) => `あなたは${nombre}の味方`,
-    ceja: "今週いちばんの接戦",
-    cejaCalma: "今週の勝負のようす",
-    cejaEjemplo: "舞台を見せるための見本の勝負",
-    notaEjemplo: "投票数は架空の見本です。投票が集まると、今週の本当の勝負がここに出ます。",
+    /** Encima del título: cuántos votos lleva el tema que abre. */
+    ceja: (n: number) => (n > 0 ? `これまでに${numero(n)}票` : "まだ投票はありません"),
     conSonido: "音ありで見る",
     titulo: (a: string, b: string) => `${a} 対 ${b}`,
-    donde: "「{r}」にて",
+    /** Debajo del título, cuando no hay duelo: quién gana todavía no se dice. */
+    candidatos: (n: number) => `候補は${numero(n)}、王冠はひとつ`,
     lidera: (a: string, n: number) => `${a}が${numero(n)}票差でリードしています。`,
     cambios: (n: number, d: number) => `${d === 7 ? "この1週間" : `この${numero(d)}日間`}で順位が${numero(n)}回入れ替わりました。`,
     sinCambios: (d: number) => `${d === 7 ? "この1週間" : `この${numero(d)}日間`}、首位は変わっていません。`,
-    llamado: "あなたの一票で決まるかもしれません。",
-    calma: "今週は穏やかです。お祭りはありませんが、あなたの一票で変えられます。",
+    /** Lo que se escribe debajo del escenario según quién va arriba. */
+    solo: (a: string, n: number) => `${a}が${numero(n)}票で王冠をかぶっています。ほかはまだ0票です。`,
+    empate: (a: string, b: string, n: number) => `${a}と${b}が${numero(n)}票ずつで首位に並んでいます。`,
+    empateDeMuchos: (cuantos: number, n: number) => `${numero(cuantos)}つの候補が${numero(n)}票ずつで首位に並んでいます。`,
+    nadie: "ここにはまだ誰も投票していません。最初の一票が王冠を手にします。",
+    desempata: "あなたの一票で決着がつくかもしれません。",
+    alcanza: "あと1票で同点です。",
+    cadaVoto: "一票ごとに順位が動きます。",
+    /** La tira de candidatos que abre la hoja de votar. */
+    elige: "推しをタップして投票",
+    eligeNota: "あなたの1票に値段はありません。スマホのXamanで署名します。",
+    /** Cuando el lector no contesta: no se enseña ningún voto. */
+    sinDatos: {
+      titulo: "いま投票数を読み込めません",
+      texto: "投票はすべてXRP Ledgerに記録されています。架空の数字を見せるより、何も見せないことを選びました。",
+      otraVez: "もう一度試す",
+    },
+    /** Encima del escenario de la página de prueba (/theater). */
+    muestra: "架空の投票数による見本",
     entreFrases: "",
     votarPor: (x: string) => `${x}に投票する`,
     verTema: "ランキング全体を見る",
@@ -3625,11 +3654,14 @@ export const JA: Textos = {
     },
     menosMovimiento: "お使いの端末は動きを減らす設定になっています。",
     enPausa: "サイトのアニメーションは一時停止中です。",
-    lienzo: { hoy: "今日", hace: (d: number) => (d === 7 ? "1週間前" : `${numero(d)}日前`) },
+    lienzo: {
+      hoy: "今日", hace: (d: number) => (d === 7 ? "1週間前" : `${numero(d)}日前`),
+      quien: "王冠は誰のもの？", libre: "王冠はまだ空いています", empate: "同点！",
+    },
     /** La cinta que toma el escenario después de la fiesta (docs/CINTA.md, components/CintaDelTeatro.tsx). */
     cinta: {
       ver: "リボンを見る",
-      duelo: "対決に戻る",
+      duelo: "舞台に戻る",
       titulo: "いまの全員の順位",
       como: "ピースを動かすと、あと何票必要かがわかります。投票ではなく、見えるのはあなただけです。",
       pieza: (nombre: string, lugar: string, total: number) => `${nombre}、このリボンの${total}件中${lugar}`,
@@ -3649,7 +3681,6 @@ export const JA: Textos = {
       yaVotaste: (a: string, fans: number) => `あなたの票はもう${a}にあります。あと${numero(fans)}人のファンを誘いましょう。`,
       espera: (de: string, fans: number) => `あなたの票は${de}にあり、まだ移せません。${numero(fans)}人のファンを誘いましょう。`,
       cadaQuien: (fans: number) => `1人1票で${numero(fans)}人のファンが必要です。`,
-      inventados: "この投票数は架空の見本です。",
       momento: "いまこの瞬間の計算です。ほかの人も投票を続けています。",
       probar: (a: string, lugar: string) => `${a}を${lugar}で試す`,
       volver: "今日の並びに戻す",

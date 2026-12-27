@@ -293,8 +293,21 @@ export const EN: Textos = {
         `${nombre} climbed from ${lugar(desde)} to ${lugar(hasta)}`,
     },
 
+    /** Los temas que van al frente (lib/frente.ts). */
+    frente: {
+      titulo: "Start here",
+      resumen: (n: number) => `${numero(n)} topics where your vote shows right away.`,
+      /** El enlace a los que siguen más abajo. */
+      resto: (n: number) => `See the other ${numero(n)}`,
+      nadie: "No votes yet: be the first",
+      va: (a: string, n: number) => `${a} leads with ${votos(n)}`,
+      empate: (cuantos: number, n: number) => `${numero(cuantos)} tied with ${votos(n)}`,
+    },
+
     topics: {
       titulo: "All topics",
+      /** Los que no van al frente. */
+      mas: "More topics",
       /** Los votos vigentes de la temporada en curso y, si se conocen, los de siempre. */
       votos: (enTemporada: number, enTotal?: number) =>
         enTotal === undefined
@@ -3648,18 +3661,34 @@ export const EN: Textos = {
   teatro: {
     /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
     tuLado: (nombre: string) => `You're with ${nombre}`,
-    ceja: "The closest contest of the week",
-    cejaCalma: "How this week's contest stands",
-    cejaEjemplo: "A sample contest to show the stage",
-    notaEjemplo: "Example with made-up votes: the real contests of the week show up here once fans vote.",
+    /** Encima del título: cuántos votos lleva el tema que abre. */
+    ceja: (n: number) => (n > 0 ? `${votos(n)} so far` : "No votes yet"),
     conSonido: "Play with sound",
     titulo: (a: string, b: string) => `${a} vs. ${b}`,
-    donde: "in {r}",
+    /** Debajo del título, cuando no hay duelo: quién gana todavía no se dice. */
+    candidatos: (n: number) => `${numero(n)} candidates, one crown`,
     lidera: (a: string, n: number) => `${a} leads by ${votos(n)}.`,
     cambios: (n: number, d: number) => `They traded places ${n === 1 ? "once" : n === 2 ? "twice" : `${numero(n)} times`} in ${d === 7 ? "a week" : dias(d)}.`,
     sinCambios: (d: number) => `First place didn't change hands in ${d === 7 ? "a week" : dias(d)}.`,
-    llamado: "Your vote can decide it.",
-    calma: "It's a calm week: no party this time, but your vote can change that.",
+    /** Lo que se escribe debajo del escenario según quién va arriba. */
+    solo: (a: string, n: number) => `${a} wears the crown with ${votos(n)}. Everyone else is at zero.`,
+    empate: (a: string, b: string, n: number) => `${a} and ${b} share first place, with ${votos(n)} each.`,
+    empateDeMuchos: (cuantos: number, n: number) => `${numero(cuantos)} candidates share first place, with ${votos(n)} each.`,
+    nadie: "Nobody has voted here yet. The first vote takes the crown.",
+    desempata: "Your vote can break the tie.",
+    alcanza: "One more vote and it's a tie.",
+    cadaVoto: "Every vote moves the list.",
+    /** La tira de candidatos que abre la hoja de votar. */
+    elige: "Tap your favorite to vote",
+    eligeNota: "Your vote has no price. You sign it on your phone, with Xaman.",
+    /** Cuando el lector no contesta: no se enseña ningún voto. */
+    sinDatos: {
+      titulo: "We can't read the votes right now",
+      texto: "Every vote is written on the XRP Ledger. We'd rather show you none than make them up.",
+      otraVez: "Try again",
+    },
+    /** Encima del escenario de la página de prueba (/theater). */
+    muestra: "Sample with made-up votes",
     entreFrases: " ",
     votarPor: (x: string) => `Vote for ${x}`,
     verTema: "See the full ranking",
@@ -3678,11 +3707,14 @@ export const EN: Textos = {
     },
     menosMovimiento: "Your device asks for reduced motion.",
     enPausa: "The site's animations are paused.",
-    lienzo: { hoy: "Today", hace: (d: number) => (d === 7 ? "A week ago" : `${dias(d)} ago`) },
+    lienzo: {
+      hoy: "Today", hace: (d: number) => (d === 7 ? "A week ago" : `${dias(d)} ago`),
+      quien: "Who wears the crown?", libre: "The crown is free", empate: "It's a tie!",
+    },
     /** La cinta que toma el escenario después de la fiesta (docs/CINTA.md, components/CintaDelTeatro.tsx). */
     cinta: {
       ver: "See the ribbon",
-      duelo: "Back to the duel",
+      duelo: "Back to the stage",
       titulo: "Where everyone stands today",
       como: "Move a piece and see how many votes it would take. It isn't a vote, and only you see it.",
       pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} of ${total} on this ribbon`,
@@ -3702,7 +3734,6 @@ export const EN: Textos = {
       yaVotaste: (a: string, fans: number) => `Your vote is already with ${a}. Invite ${cuenta(fans, "more fan", "more fans")}.`,
       espera: (de: string, fans: number) => `Your vote is with ${de} and can't move yet. Invite ${cuenta(fans, "fan", "fans")}.`,
       cadaQuien: (fans: number) => `That's ${cuenta(fans, "fan", "fans")} with one vote each.`,
-      inventados: "These votes are made up.",
       momento: "It's a count of this moment: everyone else keeps voting.",
       probar: (a: string, lugar: string) => `Try ${a} in ${lugar}`,
       volver: "Back to today's order",

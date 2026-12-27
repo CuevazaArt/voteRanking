@@ -279,8 +279,21 @@ export const KO: Textos = {
         `${nombre} ${lugar(desde)}에서 ${lugar(hasta)}로 상승`,
     },
 
+    /** Los temas que van al frente (lib/frente.ts). */
+    frente: {
+      titulo: "여기서 시작하세요",
+      resumen: (n: number) => `당신의 한 표가 바로 보이는 주제 ${numero(n)}개.`,
+      /** El enlace a los que siguen más abajo. */
+      resto: (n: number) => `나머지 ${numero(n)}개 보기`,
+      nadie: "아직 투표가 없어요: 첫 번째가 되어 보세요",
+      va: (a: string, n: number) => `${a}, ${numero(n)}표로 선두`,
+      empate: (cuantos: number, n: number) => `${numero(cuantos)}개가 ${numero(n)}표로 동점`,
+    },
+
     topics: {
       titulo: "모든 주제",
+      /** Los que no van al frente. */
+      mas: "다른 주제",
       /** Los votos vigentes de la temporada en curso y, si se conocen, los de siempre. */
       votos: (enTemporada: number, enTotal?: number) =>
         enTotal === undefined
@@ -3608,18 +3621,34 @@ export const KO: Textos = {
   teatro: {
     /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
     tuLado: (nombre: string) => `${nombre} 편이에요`,
-    ceja: "이번 주 가장 치열한 대결",
-    cejaCalma: "이번 주 대결 현황",
-    cejaEjemplo: "무대를 보여 주는 예시 대결",
-    notaEjemplo: "투표 수는 꾸며 낸 예시입니다. 투표가 모이면 이번 주 실제 대결이 여기에 나옵니다.",
+    /** Encima del título: cuántos votos lleva el tema que abre. */
+    ceja: (n: number) => (n > 0 ? `지금까지 ${numero(n)}표` : "아직 투표가 없어요"),
     conSonido: "소리와 함께 보기",
     titulo: (a: string, b: string) => `${a} 대 ${b}`,
-    donde: "{r}에서",
+    /** Debajo del título, cuando no hay duelo: quién gana todavía no se dice. */
+    candidatos: (n: number) => `후보는 ${numero(n)}, 왕관은 하나`,
     lidera: (a: string, n: number) => `${a}, ${numero(n)}표 차로 앞서고 있어요.`,
     cambios: (n: number, d: number) => `${d === 7 ? "일주일" : `${numero(d)}일`} 동안 순위가 ${numero(n)}번 바뀌었어요.`,
     sinCambios: (d: number) => `${d === 7 ? "일주일" : `${numero(d)}일`} 동안 1위가 바뀌지 않았어요.`,
-    llamado: "당신의 한 표가 승부를 가를 수 있어요.",
-    calma: "조용한 한 주예요. 이번엔 축제가 없지만 당신의 한 표로 바꿀 수 있어요.",
+    /** Lo que se escribe debajo del escenario según quién va arriba. */
+    solo: (a: string, n: number) => `${a}, ${numero(n)}표로 왕관을 쓰고 있어요. 다른 후보는 아직 0표예요.`,
+    empate: (a: string, b: string, n: number) => `${a}, ${b}: ${numero(n)}표씩으로 공동 1위예요.`,
+    empateDeMuchos: (cuantos: number, n: number) => `후보 ${numero(cuantos)}개가 ${numero(n)}표씩으로 공동 1위예요.`,
+    nadie: "아직 아무도 투표하지 않았어요. 첫 표가 왕관을 가져가요.",
+    desempata: "당신의 한 표로 승부가 갈릴 수 있어요.",
+    alcanza: "한 표만 더하면 동점이에요.",
+    cadaVoto: "한 표마다 순위가 움직여요.",
+    /** La tira de candidatos que abre la hoja de votar. */
+    elige: "최애를 눌러 투표하세요",
+    eligeNota: "내 한 표에는 가격이 없어요. 휴대폰의 Xaman으로 서명해요.",
+    /** Cuando el lector no contesta: no se enseña ningún voto. */
+    sinDatos: {
+      titulo: "지금은 투표 수를 읽을 수 없어요",
+      texto: "모든 투표는 XRP Ledger에 기록되어 있어요. 지어낸 숫자를 보여 드리느니 아무것도 보여 드리지 않을게요.",
+      otraVez: "다시 시도",
+    },
+    /** Encima del escenario de la página de prueba (/theater). */
+    muestra: "꾸며 낸 투표 수로 만든 예시",
     entreFrases: " ",
     votarPor: (x: string) => `${x}에 투표하기`,
     verTema: "전체 랭킹 보기",
@@ -3638,11 +3667,14 @@ export const KO: Textos = {
     },
     menosMovimiento: "기기에서 동작 줄이기를 요청하고 있어요.",
     enPausa: "사이트 애니메이션이 일시 정지되어 있어요.",
-    lienzo: { hoy: "오늘", hace: (d: number) => (d === 7 ? "일주일 전" : `${numero(d)}일 전`) },
+    lienzo: {
+      hoy: "오늘", hace: (d: number) => (d === 7 ? "일주일 전" : `${numero(d)}일 전`),
+      quien: "왕관의 주인은?", libre: "왕관이 비어 있어요", empate: "동점!",
+    },
     /** La cinta que toma el escenario después de la fiesta (docs/CINTA.md, components/CintaDelTeatro.tsx). */
     cinta: {
       ver: "리본 보기",
-      duelo: "대결로 돌아가기",
+      duelo: "무대로 돌아가기",
       titulo: "오늘 모두의 순위",
       como: "조각을 옮기면 몇 표가 더 필요한지 보여 줘요. 투표가 아니고, 나에게만 보여요.",
       pieza: (nombre: string, lugar: string, total: number) => `${nombre}, 이 리본에서 ${total}개 중 ${lugar}`,
@@ -3662,7 +3694,6 @@ export const KO: Textos = {
       yaVotaste: (a: string, fans: number) => `내 표는 이미 ${a}에 있어요. 팬 ${numero(fans)}명을 더 초대하세요.`,
       espera: (de: string, fans: number) => `내 표는 ${de}에 있고 아직 옮길 수 없어요. 팬 ${numero(fans)}명을 초대하세요.`,
       cadaQuien: (fans: number) => `한 명이 한 표씩, 팬 ${numero(fans)}명이면 돼요.`,
-      inventados: "이 투표 수는 꾸며 낸 예시예요.",
       momento: "지금 이 순간의 계산이에요. 다른 사람들도 계속 투표하고 있어요.",
       probar: (a: string, lugar: string) => `${a} ${lugar}로 옮겨 보기`,
       volver: "오늘 순서로 돌아가기",

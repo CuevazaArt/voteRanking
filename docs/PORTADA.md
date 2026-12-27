@@ -1,6 +1,30 @@
-# La portada: el Gran Ranking
+# La portada
 
 La página principal de voteRanking. Construida el 14 de diciembre de 2026. Todo lo que dice "provisional" se ajusta con la experiencia, como pidió Juan ("sí, iniciemos así").
+
+## 0. Con qué abre: un tema de verdad y ocho al frente
+
+Juan lo decidió el 26 de diciembre de 2026: "Un tema real", en vez del concurso de muestra que abría la portada cuando ningún tema tenía pelea; y "Sí, esos ocho", para que los primeros invitados, que son gente de XRPL, encuentren ocho temas y no 43. Los demás siguen abiertos, más abajo, en "More topics".
+
+**La lista se cambia en un solo lugar:** `TEMAS_AL_FRENTE`, en `frontend/lib/frente.ts`. Son los nombres cortos de los temas y el orden cuenta. De ahí salen la portada, su teatro, la bienvenida de la alpha y la hoja de elegir tema. No hace falta tocar datos.
+
+**Cuál abre** (`temaQueAbre`, provisional): de los ocho que se pueden votar, el que lleva más votos en la temporada; si empatan, el primero de la lista. Si ninguno de la lista está abierto, el más votado de los demás.
+
+**Qué cuenta el teatro**, siempre con los votos de hoy (`lib/teatro/disputa.ts`):
+
+| Cómo va el tema | Escena | Qué pasa |
+|---|---|---|
+| Dos arriba, muy cerca o empatados, con votos en la semana | El duelo | Los dos chocan y la corona se la lleva quien va arriba. Con empate, queda en medio |
+| Nadie ha votado | El desfile (`lib/teatro/desfile.ts`) | Pasan todos por orden de nombre, la corona baja a buscar dueño, y se queda libre |
+| Solo uno tiene votos, o el primero va lejos | El desfile | La corona cae en quien va arriba |
+| Tres o más empatados | El desfile | Sale una corona para cada quien |
+| El lector no contesta | No hay función | Lo dice y ofrece volver a intentar (`components/TeatroSinDatos.tsx`). En el teatro no se enseña ningún voto |
+
+- Ningún voto del teatro es inventado. La muestra vive solo en la página de prueba, `/theater`, con su letrero; `?view=calm`, `none`, `one` y `tie` enseñan los demás momentos.
+- "Se rebasaron dos veces" se cuenta voto por voto con la historia del tema, no por días.
+- Hasta que termina la función no se ve quién gana. El lector de pantalla y quien tiene las animaciones en pausa lo leen desde el principio.
+- **La tira de candidatos** (`components/EligeFavorito.tsx`) va arriba del escenario: cada uno abre la hoja de votar con él ya elegido. Van por nombre y no por votos, para no adelantar el resultado ni darle ventaja a quien ya va arriba.
+- En el celular, el tema y la tira caben en la primera pantalla: la cabecera ocupa dos renglones y el lema, uno.
 
 ## 1. Qué ordena el Gran Ranking
 
@@ -98,10 +122,11 @@ Falta la revisión con navegador, lector de pantalla y Axe, prevista para la alp
 | Reposo, fiesta, puntaje y tiempos del carrusel | `frontend/lib/portada.ts`, `portada.test.ts` |
 | Gran Ranking en la web | `frontend/components/GrandRanking.tsx` (usa `VoteArena`) |
 | Carrusel | `frontend/components/TrendCarousel.tsx` |
+| Los temas del frente y cuál abre | `frontend/lib/frente.ts`, `frente.test.ts`; se ven en `frontend/components/AlFrente.tsx` |
+| Teatro | `frontend/components/Teatro.tsx`, `EligeFavorito.tsx`, `TeatroSinDatos.tsx`; `frontend/lib/teatro/`, con `disputa.test.ts`; en un navegador, `frontend/navegador/teatro.test.ts` |
 
 ## 7. Pendiente
 
 - **Textos y títulos:** escritos para la alpha el 14 de diciembre de 2026, a revisión de Juan. Viven en `frontend/lib/i18n/es.ts` y, traducidos, en los demás diccionarios de esa carpeta ([IDIOMAS.md](IDIOMAS.md)), con pruebas en `diccionarios.test.ts`. El título de la portada ya no dice "Óscar": es marca registrada de la Academia de Hollywood, y los textos propios del sitio no usan marcas de otros.
 - Los catálogos (otra tarea): cuando existan, sus temas suman sus categorías con `seed`.
 - La gran fiesta de cierre de temporada (nivel 4): cuándo y cómo se muestra.
-- Probar con votos reales en la Testnet: hoy se ve con datos de ejemplo o en modo práctica.

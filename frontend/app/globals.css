@@ -136,8 +136,35 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .site-header nav a:hover { color: var(--text); }
 
+/* En el celular la cabecera ocupa dos renglones: el nombre con los ajustes y, debajo, los
+   enlaces en una tira que se desliza. Así la portada enseña su tema en la primera pantalla. */
+@media (max-width: 719px) {
+  .site-header { gap: 2px 8px; padding: 8px 16px 4px; }
+  .site-header .brand { font-size: 1.2rem; gap: 6px; }
+  .site-header .brand-mark { width: 26px; height: 26px; }
+  /* Los ajustes van junto al nombre y la cuenta, al final de la tira. */
+  .site-header .header-tools { display: contents; }
+  .site-header .brand { margin-right: auto; }
+  .site-header .wallet-slot { order: 2; }
+  .site-header nav { order: 1; flex: 1 1 0; min-width: 0; margin: 0 0 0 -16px; }
+  .site-header nav ul { flex-wrap: nowrap; gap: 0 16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+  .site-header nav a { padding: 10px 2px; white-space: nowrap; }
+  .site-header .support-link { padding: 6px 15px; }
+  .site-header .idioma summary { padding-inline: 11px; }
+  .corto-en-celular { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 720px) { .solo-en-celular { display: none; } }
+
 /* Portada */
 .hero { padding: 8px 0 8px; }
+@media (max-width: 719px) {
+  /* El lema en un renglón y la guirnalda más baja: lo grande es el tema que abre. */
+  .hero-portada { padding-top: 0; }
+  .hero-portada > h1 { font-size: clamp(1rem, 4.6vw, 1.5rem); margin-bottom: 8px; }
+  .hero-portada > .banderines { height: 34px; margin-bottom: 6px; }
+  .hero-portada > .banderines svg { width: 28px; height: 30px; }
+  .teatro.teatro-grande { margin-top: 0; padding-top: 14px; }
+}
 .frase { display: inline-block; }
 .entera { white-space: nowrap; }
 :lang(ko) .frase { word-break: keep-all; }
@@ -283,6 +310,39 @@ section { scroll-margin-top: 16px; }
 .mover { display: block; margin-top: 4px; color: var(--lima); font-weight: 700; font-size: 0.9rem; }
 .trend-foot { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
 
+/* Los temas que van al frente (components/AlFrente.tsx, lib/frente.ts). */
+.al-frente { margin: 34px 0; }
+.al-frente ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; margin: 14px 0 16px; padding: 0; list-style: none; }
+.al-frente li { display: grid; }
+.al-frente li > a {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--radius); color: var(--text); text-decoration: none;
+  background: var(--bg-2); border: 1px solid var(--line); transition: transform 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  .al-frente li > a {
+    background: linear-gradient(170deg, color-mix(in srgb, var(--accent) 22%, var(--bg-2)), var(--bg-2) 62%);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  }
+}
+.al-frente li > a:hover { transform: translateY(-3px); border-color: var(--accent); }
+.al-frente strong { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.25rem; line-height: 1.15; text-wrap: balance; }
+.frente-caras { display: flex; align-items: center; }
+.frente-caras .pimg { border-radius: 10px; box-shadow: 0 0 0 2px var(--bg-2); transition: transform 0.18s var(--ease); }
+.frente-caras .pimg + .pimg { margin-left: -8px; }
+.frente-caras > span { margin-left: 8px; color: var(--muted); font-weight: 700; font-size: 0.95rem; }
+.al-frente li > a:hover .pimg { transform: translateY(-3px) rotate(-3deg); }
+.al-frente li > a:hover .pimg:nth-child(even) { transform: translateY(-3px) rotate(3deg); }
+.frente-va { margin-top: auto; color: var(--muted); font-size: 0.95rem; }
+@media (max-width: 560px) {
+  /* En el celular, dos por renglón: los ocho caben en una pantalla y media. */
+  .al-frente ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .al-frente li > a { padding: 12px; }
+  .al-frente strong { font-size: 1.1rem; hyphens: auto; overflow-wrap: anywhere; }
+  .frente-caras .pimg { width: 34px; height: 34px; }
+  .frente-va { font-size: 0.88rem; }
+}
+@media (max-width: 350px) { .frente-caras .pimg { width: 28px; height: 28px; } }
+
 /* Rankings por comunidad */
 .galaxy { margin: 22px 0; }
 .tiles {
@@ -421,6 +481,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   transform-origin: top left; animation: idioma-abre 0.22s var(--ease);
 }
 .site-header .idioma-lista { display: block; padding: 6px; }
+/* En el celular el botón va en la esquina derecha: la lista se abre hacia adentro. */
+@media (max-width: 719px) { .site-header .idioma-lista { left: auto; right: 0; transform-origin: top right; } }
 /* Una tira de papel picado arriba de la lista. */
 .idioma-lista::before {
   content: ""; display: block; height: 4px; margin: 0 6px 6px; border-radius: 4px; background: var(--rainbow);
@@ -1789,22 +1851,40 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .translation-item textarea { width: 100%; display: block; margin-top: 4px; }
 
 /* ---- El teatro de la portada (components/Teatro.tsx) ----
-   La disputa más reñida de la semana, contada con dibujos. La fiesta completa
-   solo corre cuando la disputa lo amerita (lib/teatro/disputa.ts); si no, se
-   queda el cuadro quieto con el resultado escrito. */
+   Cómo va un tema de verdad, contado con dibujos y con los votos que tenga. */
 .teatro {
   position: relative; overflow: hidden; padding: 18px 16px 16px; margin: 14px 0 18px;
   background: var(--bg); border: 1px solid color-mix(in srgb, var(--cempasuchil) 45%, var(--line));
   border-radius: var(--radius);
 }
 .teatro::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--rainbow); }
-.teatro[data-disputa="calma"] { border-color: var(--line); }
 .teatro .eyebrow { margin-top: 4px; }
 .teatro h2 { font-size: clamp(1.6rem, 5vw, 2.6rem); margin: 0 0 2px; overflow-wrap: anywhere; }
-.teatro-donde { margin: 0 0 10px; color: var(--muted); }
+.teatro-quienes { margin: 0 0 10px; color: var(--muted); font-weight: 700; }
+/* La tira de candidatos: lo primero que se puede tocar (components/EligeFavorito.tsx). */
+.elige-favorito { margin-bottom: 12px; }
+.elige-dice { margin: 0 0 6px; }
+.elige-dice span { color: var(--muted); font-size: 0.9rem; }
+.elige-favorito ul {
+  display: flex; gap: 8px; margin: 0 -16px; padding: 3px 16px 6px; list-style: none;
+  overflow-x: auto; scroll-padding-inline: 16px; scrollbar-width: thin;
+}
+.elige-favorito li { flex: none; }
+.elige-favorito a {
+  display: flex; align-items: center; gap: 8px; min-height: 52px; max-width: 250px; padding: 5px 16px 5px 6px; border-radius: 16px;
+  color: var(--text); font-weight: 700; line-height: 1.15; text-decoration: none; background: var(--panel-2); border: 1px solid var(--line-campo);
+  transition: transform 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.elige-favorito a:hover { border-color: var(--gold); transform: translateY(-2px); }
+.elige-favorito .pimg { flex: none; border-radius: 8px; }
+@media (min-width: 760px) { .elige-favorito ul { flex-wrap: wrap; overflow: visible; } }
+/* Cuando el lector no contesta (components/TeatroSinDatos.tsx). */
+.teatro-sin-datos { display: grid; justify-items: center; gap: 4px; padding: 44px 20px 32px; text-align: center; }
+.teatro-sin-datos p { max-width: 52ch; margin: 4px 0; }
+.teatro-sin-datos svg { fill: var(--cempasuchil); opacity: 0.55; margin-bottom: 8px; }
+.teatro-sin-datos .gema { fill: var(--bg); }
 .teatro-escenario { position: relative; margin: 0 -16px; }
 .teatro-escenario canvas { display: block; width: 100%; height: clamp(240px, 30vw, 310px); }
-.teatro[data-disputa="calma"] .teatro-escenario canvas { height: clamp(200px, 24vw, 260px); }
 .teatro-saltar {
   position: absolute; right: 12px; bottom: 10px;
   min-height: 44px; padding: 6px 16px; font-size: 0.9rem; color: var(--text);
@@ -1914,8 +1994,8 @@ html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-datos { opacity:
 .juntos .juntos-foro:active { transform: none; box-shadow: none; }
 .juntos .juntos-foro svg { flex: none; }
 .teatro-nota-ejemplo { margin: 2px 0 8px; font-size: 0.9rem; color: var(--muted); max-width: 60ch; }
-.teatro-grande .teatro-escenario canvas { height: clamp(300px, 50vw, 540px); }
-.teatro-grande h2 { font-size: clamp(1.8rem, 6vw, 3.2rem); }
+.teatro-grande .teatro-escenario canvas { height: clamp(290px, 40vw, 440px); }
+.teatro-grande h2 { font-size: clamp(1.65rem, 5vw, 3rem); text-wrap: balance; }
 /* La bienvenida de la alpha: el texto sigue angosto, el escenario se abre al ancho. */
 .guide-con-teatro { max-width: 1100px; }
 .guide-con-teatro > :not(.teatro) { max-width: 68ch; }

@@ -145,8 +145,10 @@ const PIEZAS_SABORES = [
   },
 ];
 
-/** Los dos de la contienda también caen: una medalla con el emblema de cada uno. */
-function piezasDeContienda(contienda, emblemas = undefined) {
+/**
+ * Los dos de la contienda también caen: una medalla con el emblema de cada uno.
+ */
+function piezasDeContienda(contienda: any, emblemas: any = undefined) {
   const R = T.resumen(contienda);
   return [R.lider, R.retador].map((quien) => ({
     id: `medalla-${quien.id}`, nombre: `Medalla de ${quien.nombre}`, familia: "La contienda", valor: 2, peso: 5,
