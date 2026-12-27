@@ -372,6 +372,49 @@ test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
   }
 });
 
+test("sin movimiento, la hoja no salta al abrirse: un toque rápido no se pierde", async () => {
+  const { pagina, contexto } = await visita();
+  try {
+    await llegar(pagina);
+    // Dónde está el botón en cada cuadro, desde el primero en que se ve la hoja.
+    await pagina.evaluate(() => {
+      const vistos: number[] = ((window as unknown as { vistos: number[] }).vistos = []);
+      const mira = () => {
+        const boton = document.querySelector("dialog.age-sheet[open] button[type=submit]");
+        if (boton) vistos.push(Math.round(boton.getBoundingClientRect().y));
+        if (vistos.length < 20) requestAnimationFrame(mira);
+      };
+      new MutationObserver(mira).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+      mira();
+    });
+    await conectar(pagina).click();
+    await edad(pagina).getByRole("textbox").waitFor();
+    await pagina.waitForFunction(() => (window as unknown as { vistos: number[] }).vistos.length >= 20);
+    const vistos = await pagina.evaluate(() => (window as unknown as { vistos: number[] }).vistos);
+    assert.equal(new Set(vistos).size, 1, `el botón se movió: ${vistos.join(", ")}`);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("salir y volver a conectar no abre sola la hoja de la cuenta", async () => {
+  const { pagina, contexto } = await visita();
+  try {
+    await llegar(pagina);
+    await abrirCuenta(pagina);
+    await chip(pagina).click();
+    await hoja(pagina).getByRole("button", { name: "Sign out" }).click();
+    await conectar(pagina).waitFor();
+    // El foco no se pierde con la hoja: pasa al botón que quedó en su lugar.
+    await pagina.waitForFunction(() => document.activeElement?.textContent === "Connect wallet");
+    await abrirCuenta(pagina);
+    await chip(pagina).getByText("Connected").waitFor();
+    assert.equal(await pagina.locator("dialog[open]").count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("cancelar en Xaman no conecta nada y se puede volver a intentar con otro reto", async () => {
   const { pagina, mundo, contexto } = await visita({ enXaman: "cancela" });
   try {

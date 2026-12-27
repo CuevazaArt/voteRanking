@@ -31,6 +31,8 @@ Cómo leerlo:
 | P14 | Ranking, después de votar | Recién votado, el panel decía "lo podrás mover en 8 días" y la hoja "en 7 días": el reloj de la página iba hasta 30 segundos atrasado. | En main (PR 55) |
 | P15 | Portada | Con lector de pantalla había dos regiones llamadas "Tendencias": la sección y su carrusel. El carrusel pasa a ser un grupo dentro de la sección. Lo encontró la prueba de accesibilidad (docs/ACCESIBILIDAD.md). | En main (PR 64) |
 | P16 | Vista previa al compartir | Todas las tarjetas de vista previa (portada y rankings) respondían 500: Satori no acepta `transform: none` en el confeti. Además el tercer escalón cortaba sus votos, el confeti asomaba detrás de los dibujos y el coreano se partía a media palabra. Lo encontraron las capturas locales; ahora lo vigila `frontend/compilado/imagenes.test.ts`. | En main (PR 66) |
+| P17 | Cuenta | Al salir desde la hoja de la cuenta y volver a conectar sin recargar, esa hoja se abría sola, debajo de la pregunta de la edad. | Arreglado (27 de diciembre de 2026) |
+| P18 | Hojas, sin movimiento | Con "reducir movimiento" la hoja salía 28 px más abajo y saltaba a su lugar: un toque en ese instante caía fuera del botón. Era también la falla suelta de `navegador-cuenta/cuenta.test.ts`. | Arreglado (27 de diciembre de 2026) |
 
 ## Mediano
 
@@ -42,6 +44,7 @@ Cómo leerlo:
 | M4 | Rankings (modo práctica) | Al pulsar Salir y volver a conectar, la wallet de práctica es otra, pero los votos de práctica siguen ahí porque se guardan por navegador y no por wallet. Sigue igual. | Decisión tuya (¿por navegador o por wallet?) |
 | M5 | Contacto | La política de seguridad enlazada pide pulsar "Report a vulnerability", pero ese botón no aparecía porque el aviso privado de vulnerabilidades estaba apagado en GitHub. | Resuelto el 24 de diciembre: ya está encendido |
 | M6 | Página que no existe | Next 15 la manda como un cascarón vacío, sin idioma ni contenido, y la pinta el navegador al cargar. Con JavaScript se ve bien; sin él, o para un lector que llega antes de que cargue, la página está en blanco y sin idioma. Hay que probar a mano en un navegador antes de cambiar cómo se arma el 404. Probado el 23 de diciembre: con JavaScript se ve completa y en su idioma; sin él, en blanco. Es de Next, no del sitio: Next 16 hace lo mismo, así que G1 no lo cierra. Ver "M6, a detalle". | Decisión tuya |
+| M7 | Conectar, en un aparato lento | Con el procesador frenado 4 veces y varias páginas a la vez, 5 de 30 toques en "Connect wallet" no hicieron nada. Parece que el botón ya se ve antes de que la página conteste; falta confirmarlo. | Por confirmar |
 
 ### M6, a detalle
 

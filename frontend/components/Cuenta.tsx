@@ -38,6 +38,8 @@ export function AccountChip() {
 
   // Al conectar o salir, el botón que tenía el foco desaparece: se pasa al que lo reemplaza.
   useEffect(() => {
+    // Salir desde la hoja de la cuenta la quita sin cerrarla: si no se apunta, se abriría sola al volver a conectar.
+    if (!address && abierta) { setAbierta(false); used.current = true; }
     if (!used.current) return;
     used.current = false;
     if (!document.querySelector("dialog[open]")) root.current?.querySelector("button")?.focus();
