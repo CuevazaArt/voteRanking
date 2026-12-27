@@ -344,15 +344,11 @@ export const DE: Textos = {
   },
 
   topic: {
-    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
-    composicion: {
-      gratis: "Fan-Stimmen",
-      pagados: "Schübe",
-      fans: "Fans",
-      leyenda: "Voll: Fan-Stimmen, eine pro Fan und verschiebbar. Gestreift: Schübe, bezahlt und fest. Bezahlen ist erlaubt; man sieht es nur.",
-      /** `{nombre}` llega como pieza. */
-      otro: "Mit Herz allein würde {nombre} gewinnen: Geld schiebt einen Balken, aber Zuneigung kauft es nicht.",
-      igual: "{nombre} liegt auch allein mit den Fan-Stimmen vorn.",
+    /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
+    empujones: {
+      titulo: "Schübe",
+      nota: "Bezahlte Unterstützung, getrennt gezählt. Schübe ändern das Ranking nicht: Es entsteht nur aus den Fan-Stimmen, eine pro Fan.",
+      tabla: "Schübe pro Kandidat",
     },
     podio: "Podium",
     subio: (n: number) => `${n} ${n === 1 ? "Platz" : "Plätze"} hoch`,
@@ -417,7 +413,6 @@ export const DE: Textos = {
         votos: "Stimmen",
         fans: "Fans",
         temporadasConVotos: "Saisons mit Stimmen",
-        gratis: "Fan-Stimmen",
         pagados: "Schübe",
         fecha: "Datum",
       },
@@ -674,13 +669,14 @@ export const DE: Textos = {
       eleccionEnEspera: "Du hast {nombre} gewählt. Das zählt noch nicht: Verbinde eine Wallet, damit es zählt.",
       hacerContar: "Zählen lassen",
       quitarEleccion: "Meine Wahl entfernen",
-      votosTuyos: (n: number) => `${votos(n)} von dir`,
+      /** Los Empujones de la persona en un candidato, junto a "Tu voto": nunca se suman a los votos. */
+      empujonesTuyos: (n: number) => `${cuenta(n, "Schub", "Schübe")} von dir`,
       votarPor: (nombre: string) => `Abstimmen für ${nombre}`,
       votar: "Abstimmen",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `Deine Stimme: eine pro Wallet in diesem Thema, in jeder Saison, ohne Preis. Du kannst sie verschieben, Wartezeit dazwischen: ${espera}. `
+        `Deine Stimme: eine pro Wallet in diesem Thema, in jeder Saison, ohne Preis. Du kannst sie verschieben, Wartezeit dazwischen: ${espera}. Das Ranking entsteht nur aus diesen Stimmen. `
         + `Schübe: bis zu ${tope} in diesem Thema pro Saison, jeder teurer als der davor (${precios.join(", ")}…), `
-        + "und sie bleiben fest. Das sind vorläufige Werte.",
+        + "und sie bleiben fest. Sie stehen in einer eigenen Tabelle und ändern das Ranking nicht. Das sind vorläufige Werte.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
         "Je mehr Schübe ein Kandidat in der Saison schon hat, egal von wem, desto teurer wird der nächste: "
@@ -697,6 +693,7 @@ export const DE: Textos = {
       cerrar: "Schließen",
       titulo: {
         confirmado: "Stimme bestätigt!",
+        empujon: "Schub bestätigt!",
         rechazado: "Diese Zahlung zählte nicht als Stimme",
         votarPor: (nombre: string) => `Für ${nombre} stimmen`,
       },
@@ -749,9 +746,12 @@ export const DE: Textos = {
       },
       hecho: {
         sello: "Stimme bestätigt",
+        selloEmpujon: "Schub bestätigt",
         movido: (de: string, a: string) => `Du hast deine Stimme von ${de} zu ${a} verschoben.`,
         pagado: (nombre: string) =>
-          `Dein Schub zählt jetzt für ${nombre} und bleibt die ganze Saison fest.`,
+          `Dein Schub für ${nombre} ist da und bleibt die ganze Saison fest. Er steht in der Schübe-Tabelle und ändert das Ranking nicht.`,
+        /** Lo que se dice tras un Empujón, en vez del lugar. `{nombre}` y `{empujones}` (el número) llegan como piezas. */
+        empujones: (n: number) => `{nombre} hat {empujones} ${n === 1 ? "Schub" : "Schübe"} in dieser Saison.`,
         gratis: (nombre: string, espera: string) =>
           `Deine Stimme liegt bei ${nombre}. Noch ${espera}, dann kannst du sie verschieben.`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
@@ -811,14 +811,15 @@ export const DE: Textos = {
       estado: {
         titulo: "Deine Stimme in diesem Thema",
         sinUsar:
-          "Du hast deine Stimme hier noch nicht genutzt. Danach ist jede weitere Stimme in diesem Thema ein Schub, und Schübe kosten etwas.",
+          "Du hast deine Stimme hier noch nicht genutzt. Sie zählt für das Ranking. Alles Weitere ist ein Schub: Er kostet etwas und ändert das Ranking nicht.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "Du hast deine Stimme hier schon genutzt: Sie liegt bei {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
           ? "Du kannst sie jetzt verschieben, ohne Preis."
           : `Noch ${espera}, dann kannst du sie verschieben, ohne Preis.`),
         empujones: (n: number, tope: number) => `Außerdem hast du ${cuenta(n, "Schub", "Schübe")} von ${tope} dazugegeben.`,
-        extra: "Eine weitere Stimme hier ist ein Schub, und Schübe kosten etwas.",
+        /** Antes de comprar: qué hace un Empujón y qué no (orden oficial, 27 de diciembre de 2026). */
+        extra: "Ein Schub ist bezahlte Unterstützung. Er steht in einer eigenen Tabelle und ändert das Ranking nicht. Das entsteht nur aus den Stimmen, eine pro Fan.",
         defender: (nombre: string) =>
           `Willst du helfen, ohne zu zahlen? {enlace:Verteidige ${nombre} im Jury-Raum}.`,
         cargando: "Deine Stimme in diesem Thema wird geprüft",
@@ -1929,7 +1930,7 @@ export const DE: Textos = {
       titulo: "Was dein Assistent kann",
       lista: [
         "Jedes Thema lesen, den Stand der Stimmen sehen und dem Jury-Raum folgen. Ein Konto braucht er nicht.",
-        "Die Kandidaten vergleichen und erklären, wie Stimmen gezählt werden: Es zählen nur die von Wallets mit Konto hier.",
+        "Die Kandidaten vergleichen und erklären, wie Stimmen gezählt werden: Es zählen nur die von Wallets mit Konto hier, eine pro Person, und Schübe ändern das Ranking nicht.",
         "Dir Texte vorschlagen, die du änderst und selbst veröffentlichst.",
         "Dir einen Link geben, in dem deine Stimme vorbereitet ist.",
       ],
@@ -1977,7 +1978,7 @@ export const DE: Textos = {
         titulo: "Sag deinem Menschen vorher",
         lista: [
           "Ein Mensch, eine Stimme. In jedem Thema gibt es pro Saison eine Stimme, und sie lässt sich verschieben.",
-          "Wer mehr geben will, nutzt Schübe. Schübe kosten etwas, und jeder kostet mehr als der letzte.",
+          "Wer mehr geben will, nutzt Schübe. Schübe kosten etwas, jeder kostet mehr als der letzte, und sie ändern das Ranking nicht.",
           "Sich als viele auszugeben ist verboten: Bots, falsche Konten oder Stimmen, die auf mehrere Wallets verteilt sind. Es gibt höchstens eine Verwarnung. Danach werden diese Wallets ausgeschlossen: Ihre Stimmen zählen nicht mehr, und sie können nicht im Jury-Raum schreiben.",
           "Wenn du um so etwas gebeten wirst, tu es nicht und erklär, warum.",
         ],
@@ -2095,6 +2096,7 @@ export const DE: Textos = {
       ],
       pagado:
         "Willst du deinem Favoriten mehr Schwung geben? Gib mit Test-XRP einen Schub dazu. "
+        + "Er steht in einer eigenen Tabelle und ändert das Ranking nicht, das nur aus den Stimmen entsteht. "
         + "Jeder kostet mehr als der vorige, und die Seite zeigt dir den Preis, bevor du signierst.",
     },
     cuidado: {
@@ -2111,8 +2113,8 @@ export const DE: Textos = {
         {
           pregunta: "Kostet Abstimmen etwas?",
           respuesta:
-            "In jedem Thema hast du pro Saison eine Stimme, ohne Preis, und du kannst sie verschieben. Weitere Stimmen sind Schübe, und die zahlst du mit "
-            + "Test-XRP, das kein Geld wert ist. Jede Stimme ist eine winzige Zahlung im Testnet mit einer Notiz, für wen "
+            "In jedem Thema hast du pro Saison eine Stimme, ohne Preis, und du kannst sie verschieben. Zusätzliche Unterstützung heißt Schub. Du zahlst sie mit "
+            + "Test-XRP, das kein Geld wert ist, und sie ändert das Ranking nicht. Jede Stimme ist eine winzige Zahlung im Testnet mit einer Notiz, für wen "
             + "du stimmst: Deshalb kann jeder die Stimmen zählen. Es zählen nur die von Wallets mit Konto hier.",
         },
         {
@@ -3845,7 +3847,7 @@ export const DE: Textos = {
     escenas: {
       telon: { titulo: "Die Show beginnt", texto: "Der Auftakt: Scheinwerfer und Wimpel, das Logo wächst Säule für Säule, die Edelsteine erscheinen, der Name fällt herein und Raketen platzen." },
       voto: { titulo: "Stimme gezählt", texto: "Der Stimmzettel faltet sich zur Raute, fliegt zur Säule seines Kandidaten, die Säule wächst und der Stempel kommt." },
-      "voto-pagado": { titulo: "Schub", texto: "Dasselbe mit einem Schub: Münzen kommen und die Säule wächst stärker." },
+      "voto-pagado": { titulo: "Schub", texto: "Dasselbe mit einem Schub: Münzen kommen, und die Säule bleibt gleich hoch." },
       relevo: { titulo: "Neue Spitze", texto: "Platz zwei holt auf und überholt Platz eins, und der Diamant springt an die neue Spitze." },
       podio: { titulo: "Aufs Podium", texto: "Platz drei fällt vom Podium und ein neuer Kandidat steigt mit einem Papierregen auf." },
       nuevo: { titulo: "Neuer Kandidat", texto: "Ein Papierlampion schwebt herab, öffnet sich in Segmente und zeigt die Karte des Kandidaten mit null Stimmen." },

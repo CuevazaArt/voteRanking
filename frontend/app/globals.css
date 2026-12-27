@@ -466,6 +466,15 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
 th { font-weight: 700; color: var(--muted); }
 .data-table td:not(:first-child), .data-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Los Empujones junto al ranking: en ancho, a su lado; en el celular, debajo. */
+.empujones table img { flex: none; }
+.empujones th[scope="row"] { color: var(--text); }
+.empujones th[scope="row"] > span { display: flex; align-items: center; gap: 8px; }
+.empujones td, .empujones th:last-child:not([scope="row"]) { text-align: right; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) {
+  .ranking-y-empujones { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 16px; align-items: start; }
+}
+
 /* Página de ranking */
 .breadcrumb ol { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; margin: 8px 0; font-size: 0.9rem; }
 .breadcrumb li + li::before { content: "›"; margin-right: 4px; color: var(--muted); }

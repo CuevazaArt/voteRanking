@@ -15,7 +15,7 @@ function porClave(o: unknown, clave = "", salida: Record<string, string> = {}) {
 
 // "Ranking" es el orden que sale de contar, o un nombre propio (Fan Ranking,
 // The Grand Ranking). La pregunta que se vota es un tema.
-const RANKING = /^(sitio|pie\.marcas|portada\.(inicio|granRanking|bienvenida|despedida)|topic\.(vistas|grafica|resumen|historia)|compartido|compartir\.imagen|foro\.(errores\.votes_hidden|compartir)|cuenta\.borrar|asistente\.motivos\.living_person|fans|historico\.vacio\.guarda|teatro\.verTema|cintaMapa\.verTema|todos\.noEsVoto|guia\.dudas|apoyo\.saber|escenasPrueba|voto\.hoja\.(recorrido\.tira\.ver|tarde)|permanencia\.misVotos\.jurado\.premio)/;
+const RANKING = /^(sitio|pie\.marcas|portada\.(inicio|granRanking|bienvenida|despedida)|topic\.(vistas|grafica|resumen|historia)|compartido|compartir\.imagen|foro\.(errores\.votes_hidden|compartir)|cuenta\.borrar|asistente\.motivos\.living_person|fans|historico\.vacio\.guarda|teatro\.verTema|cintaMapa\.verTema|todos\.noEsVoto|guia\.dudas|apoyo\.saber|escenasPrueba|voto\.hoja\.(recorrido\.tira\.ver|tarde|hecho\.pagado|estado\.(sinUsar|extra))|topic\.empujones|voto\.mesa\.reglas|guia\.voto\.pagado|agentes\.(puede\.lista|asistente\.antes)|permanencia\.misVotos\.jurado\.premio)/;
 /** Aquí la galaxia es la gente. */
 const LA_GENTE = /^(permanencia\.conversacion\.entrada|misiones\.ramas\.community)$/;
 

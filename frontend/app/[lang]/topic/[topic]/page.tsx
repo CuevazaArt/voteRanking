@@ -12,6 +12,7 @@ import Podium from "@/components/Podium";
 import PositionsChart from "@/components/PositionsChart";
 import RadarChart from "@/components/RadarChart";
 import RankingBars from "@/components/RankingBars";
+import TablaDeEmpujones from "@/components/TablaDeEmpujones";
 import TopicComments from "@/components/TopicComments";
 import TopicCycle from "@/components/TopicCycle";
 import TopicTalk from "@/components/TopicTalk";
@@ -28,6 +29,7 @@ import {
   pretty, radarEnIdioma,
 } from "@/lib/explorer";
 import { enlaceDeCuenta } from "@/lib/explorador";
+import { hayEmpujones } from "@/lib/empujones";
 import { familiaDe, hermanosDe, hermanosDelTema, papel, porRegion } from "@/lib/familia";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
 import { getChain } from "@/lib/chains";
@@ -315,6 +317,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
         </p>
       )}
 
+      <div className={hayEmpujones(rows.data) ? "ranking-y-empujones" : undefined}>
       <ChartFigure
         id="posiciones-hoy"
         title={view === "alltime" ? t.grafica.tituloHistorico : t.grafica.tituloHoy}
@@ -327,14 +330,16 @@ export default async function TopicPage({ params, searchParams }: { params: Para
           caption: view === "alltime" ? t.grafica.posicionesHistorico : t.grafica.posicionesDeTemporada(season?.number ?? 0),
           headers: view === "alltime"
             ? [col.candidato, col.lugar, col.votos, col.fans, col.temporadasConVotos]
-            : [col.candidato, col.lugar, col.votos, col.gratis, col.pagados, col.fans],
+            : [col.candidato, col.lugar, col.votos],
           rows: rows.data.map((r) => view === "alltime"
             ? [displayName(r), placeShown(r), r.votes, r.fans, r.seasons ?? 0]
-            : [displayName(r), placeShown(r), r.votes, r.free_votes ?? "", r.paid_votes ?? "", r.fans]),
+            : [displayName(r), placeShown(r), r.votes]),
         }}
       >
         {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} colores={colores} />}
       </ChartFigure>
+      <TablaDeEmpujones rows={rows.data} todos={todos} />
+      </div>
 
       {cuenta && (
         <p className="note check-count">

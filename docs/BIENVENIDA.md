@@ -47,9 +47,10 @@ Decisión de Juan del 21 de diciembre de 2026 (punto 21): la palabra "gratis" de
 |---|---|---|---|---|---|---|
 | El voto de cada wallet | Your vote | Tu voto | あなたの1票 | 내 한 표 | Seu voto | Deine Stimme |
 | Los votos extra, pagados | Boost | Empujón | ひと押し | 밀어주기 | Empurrão | Schub |
-| En gráficas y tablas | Fan votes / Boosts | Votos de fans / Empujones | ファンの票 / ひと押し | 팬 투표 / 밀어주기 | Votos de fãs / Empurrões | Fan-Stimmen / Schübe |
+| En tablas | Fan votes / Boosts | Votos de fans / Empujones | ファンの票 / ひと押し | 팬 투표 / 밀어주기 | Votos de fãs / Empurrões | Fan-Stimmen / Schübe |
 
 - Donde importa el costo se dice entero: "Your vote has no price. Just the network's tiny fee."
+- Desde el 27 de diciembre de 2026 un Empujón ya no se presenta como "un voto extra": es apoyo pagado, no cambia el ranking y se dice donde se compra ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). La tabla de votos dice solo "Votos".
 - También cambió el apartado 4 de los términos, en los seis idiomas y en `docs/legal/terminos-de-uso.md`. Sigue siendo un borrador para el abogado.
 - Se quedan los "free" que hablan del precio de otra cosa: la app de Xaman, el XRP de prueba, firmar para entrar, postular y el sitio mismo.
 - Los nombres internos no cambian (`free_vote`, `kind: "free"`, `paid_votes`): son del lector y de la cadena.

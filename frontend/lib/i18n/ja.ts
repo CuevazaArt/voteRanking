@@ -327,15 +327,11 @@ export const JA: Textos = {
   },
 
   topic: {
-    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
-    composicion: {
-      gratis: "ファンの票",
-      pagados: "ひと押し",
-      fans: "ファン",
-      leyenda: "塗りつぶし：ファンの票。ファン1人につき1票で、動かせます。しま模様：ひと押し。有料で固定です。お金を払うのは自由ですが、ちゃんと見えます。",
-      /** `{nombre}` llega como pieza. */
-      otro: "愛だけで決めるなら{nombre}が1位です。お金でバーは押せても、愛は買えません。",
-      igual: "{nombre}はファンの票だけでも1位です。",
+    /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
+    empujones: {
+      titulo: "ひと押し",
+      nota: "有料の応援で、票とは別に数えます。ひと押しで順位は変わりません。順位を決めるのは、ファン1人につき1票のファンの票だけです。",
+      tabla: "候補ごとのひと押し",
     },
     podio: "表彰台",
     subio: (n: number) => `${n}ランクアップ`,
@@ -398,7 +394,6 @@ export const JA: Textos = {
         votos: "票数",
         fans: "ファン",
         temporadasConVotos: "票が入ったシーズン数",
-        gratis: "ファンの票",
         pagados: "ひと押し",
         fecha: "日付",
       },
@@ -646,13 +641,14 @@ export const JA: Textos = {
       eleccionEnEspera: "{nombre}を選びました。まだ票として数えられていません。ウォレットを接続すると、1票になります。",
       hacerContar: "1票にする",
       quitarEleccion: "選択を取り消す",
-      votosTuyos: (n: number) => `あなたの票：${votos(n)}`,
+      /** Los Empujones de la persona en un candidato, junto a "Tu voto": nunca se suman a los votos. */
+      empujonesTuyos: (n: number) => `あなたのひと押し：${numero(n)}回`,
       votarPor: (nombre: string) => `${nombre}に投票する`,
       votar: "投票する",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `あなたの1票：このテーマで、シーズンごとにウォレット1つにつき1票。値段はなく、${espera}ごとに動かせます。`
+        `あなたの1票：このテーマで、シーズンごとにウォレット1つにつき1票。値段はなく、${espera}ごとに動かせます。順位はこの票だけで決まります。`
         + `ひと押し：このテーマで、シーズンごとに${tope}回まで。1回ごとに前より高くなり（${precios.join("、")}…）、`
-        + "入れたあとは固定されます。いずれも暫定の値です。",
+        + "入れたあとは固定されます。専用の表に表示され、順位は変わりません。いずれも暫定の値です。",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
         "候補が今シーズン集めたひと押しが（誰からでも）多いほど、次の1回は高くなります。"
@@ -663,6 +659,7 @@ export const JA: Textos = {
       cerrar: "閉じる",
       titulo: {
         confirmado: "投票が確定しました！",
+        empujon: "ひと押しが確定しました！",
         rechazado: "この支払いは票になりませんでした",
         votarPor: (nombre: string) => `${nombre}に投票する`,
       },
@@ -715,8 +712,11 @@ export const JA: Textos = {
       },
       hecho: {
         sello: "投票確定",
+        selloEmpujon: "ひと押し確定",
         movido: (de: string, a: string) => `あなたの1票を${de}から${a}に動かしました。`,
-        pagado: (nombre: string) => `あなたのひと押しが${nombre}に加わりました。シーズン中ずっと固定されます。`,
+        pagado: (nombre: string) => `${nombre}へのひと押しが入りました。シーズン中ずっと固定されます。ひと押しの表に表示され、順位は変わりません。`,
+        /** Lo que se dice tras un Empujón, en vez del lugar. `{nombre}` y `{empujones}` (el número) llegan como piezas. */
+        empujones: (_n: number) => "{nombre}の今シーズンのひと押しは{empujones}回です。",
         gratis: (nombre: string, espera: string) =>
           `あなたの1票は${nombre}に入っています。あと${espera}で動かせます。`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
@@ -771,14 +771,15 @@ export const JA: Textos = {
       estado: {
         titulo: "このテーマでのあなたの1票",
         sinUsar:
-          "ここではまだ1票を使っていません。使ったあとにこのテーマで追加する票は「ひと押し」になり、支払いが必要です。",
+          "ここではまだ1票を使っていません。順位に数えられるのはこの1票です。それ以外の応援は「ひと押し」で、支払いが必要ですが、順位は変わりません。",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "ここでの1票はもう使っています。いまは{nombre}に入っています。",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
           ? "もう動かせます。値段はありません。"
           : `あと${espera}で動かせます。値段はありません。`),
         empujones: (n: number, tope: number) => `ひと押しも${tope}回のうち${numero(n)}回使っています。`,
-        extra: "ここでの追加の票は「ひと押し」で、支払いが必要です。",
+        /** Antes de comprar: qué hace un Empujón y qué no (orden oficial, 27 de diciembre de 2026). */
+        extra: "ひと押しは有料の応援です。専用の表に表示され、順位は変わりません。順位を決めるのは、ファン1人につき1票の票だけです。",
         defender: (nombre: string) =>
           `支払わずに応援するなら、{enlace:審査員ルームで${nombre}のよさを伝えましょう}。`,
         cargando: "このテーマでのあなたの1票を確認しています",
@@ -1870,7 +1871,7 @@ export const JA: Textos = {
       titulo: "アシスタントにできること",
       lista: [
         "どのテーマも読んで、票の状況を見て、審査員ルームの会話を追うこと。アカウントはいりません。",
-        "候補を比べたり、票の数え方を説明したりすること。数えられるのは、ここにアカウントのあるウォレットの票だけです。",
+        "候補を比べたり、票の数え方を説明したりすること。数えられるのは、ここにアカウントのあるウォレットの票だけで、1人につき1票です。ひと押しで順位は変わりません。",
         "文章の案を出すこと。直して投稿するのはあなたです。",
         "投票の準備ができたリンクを渡すこと。",
       ],
@@ -1918,7 +1919,7 @@ export const JA: Textos = {
         titulo: "何かを準備する前に、相手に伝えてください",
         lista: [
           "1人に1つの声。シーズンごとに、各テーマで1票あり、移すこともできます。",
-          "もっと応援したいときは、ひと押しがあります。有料で、回を重ねるごとに高くなります。",
+          "もっと応援したいときは、ひと押しがあります。有料で、回を重ねるごとに高くなり、順位は変わりません。",
           "大勢のふりは禁止です。ボット、偽のアカウント、複数のウォレットに分けた投票が当てはまります。警告は多くても1回です。そのあとウォレットは追放され、票は数えられなくなり、審査員ルームにも書き込めません。",
           "そのようなことを頼まれたら、行わずに理由を説明してください。",
         ],
@@ -2036,6 +2037,7 @@ export const JA: Textos = {
       ],
       pagado:
         "お気に入りをもっと応援したいときは、テスト用XRPでひと押しできます。"
+        + "専用の表に表示され、順位は変わりません。順位は票だけで決まります。"
         + "1回ごとに前より高くなり、署名する前にページが値段を教えてくれます。",
     },
     cuidado: {
@@ -2052,8 +2054,8 @@ export const JA: Textos = {
         {
           pregunta: "投票にお金はかかりますか？",
           respuesta:
-            "どのテーマでも、シーズンごとに1票あります。値段はなく、あとから動かせます。追加の票は「ひと押し」と呼び、テスト用XRPで支払いますが、"
-            + "お金としての価値はありません。1票は、誰に投票するかを書いたメモ付きの、Testnet上のごく小さな支払いです。"
+            "どのテーマでも、シーズンごとに1票あります。値段はなく、あとから動かせます。追加の応援は「ひと押し」と呼びます。お金としての価値がないテスト用XRPで支払い、"
+            + "順位は変わりません。1票は、誰に投票するかを書いたメモ付きの、Testnet上のごく小さな支払いです。"
             + "だから誰でも票を数えられます。数えられるのは、ここにアカウントのあるウォレットの票だけです。",
         },
         {
@@ -3749,7 +3751,7 @@ export const JA: Textos = {
     escenas: {
       telon: { titulo: "ショーの始まり", texto: "オープニング：スポットライトと旗飾り、ロゴが柱ごとに伸び、宝石が現れ、名前が落ちてきて花火が上がります。" },
       voto: { titulo: "投票完了", texto: "投票用紙がひし形に折られて候補の柱へ飛び、柱が伸びてスタンプが押されます。" },
-      "voto-pagado": { titulo: "ひと押し", texto: "ひと押しの場合：コインが届き、柱がさらに大きく伸びます。" },
+      "voto-pagado": { titulo: "ひと押し", texto: "ひと押しの場合：コインが届きますが、柱の高さはそのままです。" },
       relevo: { titulo: "首位交代", texto: "2位が1位に追いついて抜き去り、ダイヤが新しい首位へ跳び移ります。" },
       podio: { titulo: "表彰台へ", texto: "3位が表彰台から降り、新しい候補が紙吹雪とともに上がります。" },
       nuevo: { titulo: "新しい候補", texto: "紙のちょうちんが降りてきて花びらのように開き、0票の候補カードが現れます。" },

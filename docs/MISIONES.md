@@ -29,7 +29,7 @@ Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre d
 
 Cada pieza junta **pasos**. Con cierto número pasa de etapa. **Cada pieza tiene su propio número de etapas, de 4 a 9**, y ninguna va al mismo ritmo que otra: ver "El secreto".
 
-- Un voto propio da 1 paso y un Empujón pagado da 2, solo en las tres piezas que lo aceptan (Evolucionar, Escalar y Reparar). En las demás, pagar no cambia nada.
+- Un voto propio da 1 paso y un Empujón pagado da 2, solo en las tres piezas que lo aceptan (Evolucionar, Escalar y Reparar). Como un Empujón ya no cambia el ranking, solo da paso en Escalar si los votos de los fans suben después a ese candidato. En las demás, pagar no cambia nada.
 - Entran hasta 10 pasos por día y pieza (UTC). Los que sobran **no se pierden**: entran en los días siguientes, y la página dice cuántos esperan.
 - El primer voto abre las cinco ramas a la vez. En cada rama, la siguiente pieza se abre cuando la anterior llega a su tercera etapa. Lo hecho antes de abrirla ya cuenta.
 - La página **no dice cuántos pasos faltan ni cuántas etapas quedan**: da una pista sin números ("Something is stirring…", "It's getting restless…", "It's about to change!"). Sigue sin haber cajas al azar, plazos para perder algo ni premio por compartir: lo que cuenta un paso está escrito en cada pieza, y con los mismos pasos siempre pasa lo mismo.

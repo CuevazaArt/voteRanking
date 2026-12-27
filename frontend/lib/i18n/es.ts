@@ -351,15 +351,11 @@ export const ES = {
   },
 
   topic: {
-    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
-    composicion: {
-      gratis: "Votos de fans",
-      pagados: "Empujones",
-      fans: "Fans",
-      leyenda: "Liso: votos de fans, uno por fan y movibles. Rayado: Empujones, pagados y fijos. Pagar está permitido; solo se nota.",
-      /** `{nombre}` llega como pieza. */
-      otro: "Con puro cariño ganaría {nombre}: el dinero empuja una barra, pero no compra cariño.",
-      igual: "{nombre} también va primero solo con los votos de fans.",
+    /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
+    empujones: {
+      titulo: "Empujones",
+      nota: "Apoyo pagado, contado aparte. Los Empujones no cambian el ranking: sale solo de los votos de los fans, uno por fan.",
+      tabla: "Empujones de cada candidato",
     },
     podio: "Podio",
     subio: (n: number) => `subió ${n} ${n === 1 ? "lugar" : "lugares"}`,
@@ -426,7 +422,6 @@ export const ES = {
         votos: "Votos",
         fans: "Fans",
         temporadasConVotos: "Temporadas con votos",
-        gratis: "Votos de fans",
         pagados: "Empujones",
         fecha: "Fecha",
       },
@@ -694,13 +689,14 @@ export const ES = {
       eleccionEnEspera: "Elegiste a {nombre}. Todavía no cuenta: conecta una wallet para que cuente.",
       hacerContar: "Hacer que cuente",
       quitarEleccion: "Quitar mi elección",
-      votosTuyos: (n: number) => cuenta(n, "voto tuyo", "votos tuyos"),
+      /** Los Empujones de la persona en un candidato, junto a "Tu voto": nunca se suman a los votos. */
+      empujonesTuyos: (n: number) => cuenta(n, "Empujón tuyo", "Empujones tuyos"),
       votarPor: (nombre: string) => `Votar por ${nombre}`,
       votar: "Votar",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `Tu voto: uno por wallet en este tema, cada temporada, sin precio, y se puede mover cada ${espera}. `
+        `Tu voto: uno por wallet en este tema, cada temporada, sin precio, y se puede mover cada ${espera}. El ranking sale solo de estos votos. `
         + `Empujones: hasta ${tope} en este tema por temporada, cada uno más caro que el anterior (${precios.join(", ")}…), `
-        + "y quedan fijos. Son valores provisionales.",
+        + "y quedan fijos. Salen en su propia tabla y no cambian el ranking. Son valores provisionales.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
         "Mientras más Empujones junta un candidato en la temporada, de quien sea, más cuesta el siguiente: "
@@ -711,6 +707,7 @@ export const ES = {
       cerrar: "Cerrar",
       titulo: {
         confirmado: "¡Voto confirmado!",
+        empujon: "¡Empujón confirmado!",
         rechazado: "Este pago no contó como voto",
         votarPor: (nombre: string) => `Votar por ${nombre}`,
       },
@@ -763,8 +760,11 @@ export const ES = {
       },
       hecho: {
         sello: "Voto confirmado",
+        selloEmpujon: "Empujón confirmado",
         movido: (de: string, a: string) => `Moviste tu voto de ${de} a ${a}.`,
-        pagado: (nombre: string) => `Tu Empujón ya suma para ${nombre} y queda fijo toda la temporada.`,
+        pagado: (nombre: string) => `Tu Empujón para ${nombre} ya está y queda fijo toda la temporada. Sale en la tabla de Empujones y no cambia el ranking.`,
+        /** Lo que se dice tras un Empujón, en vez del lugar. `{nombre}` y `{empujones}` (el número) llegan como piezas. */
+        empujones: (n: number) => `{nombre} lleva {empujones} ${n === 1 ? "Empujón" : "Empujones"} esta temporada.`,
         gratis: (nombre: string, espera: string) =>
           `Tu voto está con ${nombre}. Lo podrás mover en ${espera}.`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
@@ -821,14 +821,15 @@ export const ES = {
       estado: {
         titulo: "Tu voto en este tema",
         sinUsar:
-          "Todavía no usas tu voto aquí. Después de usarlo, cualquier voto extra en este tema es un Empujón, y los Empujones se pagan.",
+          "Todavía no usas tu voto aquí. Es el que cuenta para el ranking. Todo lo extra es un Empujón: se paga y no cambia el ranking.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "Ya usaste tu voto aquí: está con {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
           ? "Ya lo puedes mover, sin precio."
           : `Lo podrás mover en ${espera}, sin precio.`),
         empujones: (n: number, tope: number) => `También sumaste ${cuenta(n, "Empujón", "Empujones")} de ${tope}.`,
-        extra: "Un voto extra aquí es un Empujón, y los Empujones se pagan.",
+        /** Antes de comprar: qué hace un Empujón y qué no (orden oficial, 27 de diciembre de 2026). */
+        extra: "Un Empujón es apoyo pagado. Sale en su propia tabla y no cambia el ranking, que sale solo de los votos, uno por fan.",
         defender: (nombre: string) =>
           `¿Quieres ayudar sin pagar? {enlace:Defiende a ${nombre} en la Sala del jurado}.`,
         cargando: "Revisando tu voto en este tema",
@@ -1936,7 +1937,7 @@ export const ES = {
       titulo: "Lo que puede hacer tu asistente",
       lista: [
         "Leer cualquier tema, ver cómo van sus votos y seguir la Sala del jurado. No necesita cuenta.",
-        "Comparar a los candidatos y explicar cómo se cuentan los votos: solo cuentan los de wallets con cuenta aquí.",
+        "Comparar a los candidatos y explicar cómo se cuentan los votos: solo cuentan los de wallets con cuenta aquí, uno por persona, y los Empujones no cambian el ranking.",
         "Sugerirte qué escribir, para que tú lo cambies y lo publiques.",
         "Darte un enlace con tu voto listo.",
       ],
@@ -1987,7 +1988,7 @@ export const ES = {
         titulo: "Antes de preparar algo, dile a tu persona",
         lista: [
           "Una persona, una voz. Tiene un voto en cada tema por temporada, y lo puede mover.",
-          "Si quiere dar más, para eso están los Empujones. Se pagan, y cada uno cuesta más que el anterior.",
+          "Si quiere dar más, para eso están los Empujones. Se pagan, cada uno cuesta más que el anterior y no cambian el ranking.",
           "Fingir ser muchos está prohibido: bots, cuentas falsas o votos repartidos entre varias wallets. Hay una advertencia como máximo. Después, esas wallets quedan expulsadas: sus votos dejan de contar y no pueden escribir en la Sala del jurado.",
           "Si te pide algo de eso, no lo hagas y dile por qué.",
         ],
@@ -2105,6 +2106,7 @@ export const ES = {
       ],
       pagado:
         "¿Quieres darle más fuerza a tu favorito? Suma un Empujón con XRP de prueba. "
+        + "Sale en su propia tabla y no cambia el ranking, que sale solo de los votos. "
         + "Cada uno cuesta más que el anterior, y la página te dice el precio antes de firmar.",
     },
     cuidado: {
@@ -2121,8 +2123,8 @@ export const ES = {
         {
           pregunta: "¿Cuesta algo votar?",
           respuesta:
-            "En cada tema tienes un voto por temporada, sin precio, y lo puedes mover. Los votos extra son Empujones y se pagan con "
-            + "XRP de prueba, que no vale dinero. Cada voto es un pago mínimo en la Testnet con una nota que dice "
+            "En cada tema tienes un voto por temporada, sin precio, y lo puedes mover. El apoyo extra se llama Empujón. Se paga con "
+            + "XRP de prueba, que no vale dinero, y no cambia el ranking. Cada voto es un pago mínimo en la Testnet con una nota que dice "
             + "por quién votas: por eso cualquiera puede contar los votos. Solo cuentan los de wallets con cuenta aquí.",
         },
         {
@@ -3903,7 +3905,7 @@ export const ES = {
     escenas: {
       telon: { titulo: "Se abre la función", texto: "La presentación: reflectores y banderines, el logo crece columna por columna, salen las gemas, cae el nombre y estallan cohetes." },
       voto: { titulo: "Voto contado", texto: "La papeleta se dobla en rombo, vuela a la columna de su candidato, la columna crece y llega el sello." },
-      "voto-pagado": { titulo: "Empujón", texto: "Lo mismo con un Empujón: llegan monedas y la columna crece más." },
+      "voto-pagado": { titulo: "Empujón", texto: "Lo mismo con un Empujón: llegan monedas y la columna se queda igual de alta." },
       relevo: { titulo: "Relevo en la cima", texto: "El segundo lugar alcanza y rebasa al primero, y el diamante salta a la nueva cima." },
       podio: { titulo: "Al podio", texto: "El tercer lugar baja del podio y sube un candidato nuevo con un chorro de papel." },
       nuevo: { titulo: "Candidato nuevo", texto: "Baja un farol de papel, se abre en gajos y aparece la tarjeta del candidato con cero votos." },

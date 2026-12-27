@@ -35,9 +35,9 @@ export type RankingRow = {
   position: number;
   candidate: string;
   name?: string;
-  votes: number;
-  free_votes?: number;
-  paid_votes?: number;
+  votes: number; // los que dan el orden: gratis, uno por fan
+  free_votes?: number; // lo mismo que votes
+  paid_votes?: number; // Empujones: aparte, no cambian el lugar
   fans: number;
   seasons?: number;
   first_vote: number | null; // null: todavía sin votos

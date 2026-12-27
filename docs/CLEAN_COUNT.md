@@ -58,7 +58,7 @@ La regla está en `engine.py` y se cuenta igual al reconstruir desde la cadena (
 - Con la marca de error, los votos vuelven.
 - Quien no está en ningún caso no cambia en nada.
 
-**El dinero de los Boosts que dejan de contar no se mueve:** se queda en la cuenta del proyecto, igual que hoy con una wallet expulsada. El panel del equipo dice cuántos son y cuánto suman. Qué hacer con él está por decidirse.
+**El dinero de los Boosts que dejan de contar no se mueve:** se queda en la cuenta del proyecto, igual que hoy con una wallet expulsada. Como el orden oficial ya no los suma, tampoco entran en los "votos retirados" de un caso. El panel del equipo dice cuántos son y cuánto suman. Qué hacer con él está por decidirse.
 
 ## 6. Qué se dice de la detección
 

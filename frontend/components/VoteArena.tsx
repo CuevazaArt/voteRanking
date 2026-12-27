@@ -10,7 +10,7 @@ import { carreraMasCerrada, rivalidad } from "@/lib/rivalidad";
 import { unir, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
-import { faltaParaMover, formatXrp, myVotes, waitText } from "@/lib/vote";
+import { faltaParaMover, formatXrp, misEmpujones, myVotes, waitText } from "@/lib/vote";
 import { anotarToque } from "@/lib/ultimo";
 import { verVoto } from "@/lib/votoEnCurso";
 import { candidatoPedido, sinVotoPedido } from "@/lib/votoPreparado";
@@ -288,7 +288,8 @@ export default function VoteArena({
                   {name}
                   {mine && (
                     <span className="arena-mine">
-                      {mine.free && mine.votes === 1 ? t.tuVotoGratis : t.votosTuyos(mine.votes)}
+                      {[mine.free && t.tuVotoGratis, misEmpujones(mine) > 0 && t.empujonesTuyos(misEmpujones(mine))]
+                        .filter(Boolean).join(todos.comun.punto)}
                     </span>
                   )}
                   {!mine && eleccion?.candidate === r.candidate && (

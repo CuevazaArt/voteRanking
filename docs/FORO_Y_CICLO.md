@@ -161,7 +161,7 @@ La segunda parte de lo que Juan pidió imitar de los mejores foros: una cita que
 
 **El duelo.** Dos candidatos de un mismo tema, siete días y una conversación fijada arriba del Jury Room, con los dos frente a frente, quién va arriba y cuánta gente conversa. Al cerrar dice qué pasó y se queda en chico una semana más. Uno a la vez.
 
-- **No es otra votación.** Cuenta los votos que cada uno recibe en su tema durante la semana y siguen ahí al cerrar. Escribir no da votos, y la tarjeta lo dice.
+- **No es otra votación.** Cuenta los votos gratis que cada uno recibe en su tema durante la semana y siguen ahí al cerrar. Escribir no da votos, y la tarjeta lo dice.
 - **Solo totales.** Nunca dice quién votó ni por quién: hay quien lo ocultó.
 - **Lo prepara el admin** en la página de moderación: tema, los dos candidatos, título, mensaje y día. Sin día, abre el lunes que viene a las 00:00 UTC. Preparar y cancelar quedan en el registro público.
 - **La conversación nace con la primera visita** de la semana, a nombre de quien preparó el duelo. Si el tema se archivó o uno de los dos se retiró antes, no abre, y la página de moderación lo avisa.
