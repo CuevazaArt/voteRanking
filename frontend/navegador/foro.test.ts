@@ -215,6 +215,15 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       assert.equal(await pagina.locator("#m3 .reaction-menu .reaction").count(), 4);
       await cumple(pagina, `el hilo (${nombre})`);
       await cabe(pagina, `el hilo (${nombre})`);
+      // Al dejar de escribir, la barra vuelve con sus textos en el mismo instante, no unos cuadros después.
+      const alVolver = await pagina.evaluate(() => {
+        const campo = document.querySelector<HTMLElement>(".reply-form textarea")!, dice = document.querySelector(".barra-voto .barra-dice")!;
+        campo.focus();
+        const escribiendo = getComputedStyle(dice).visibility;
+        campo.blur();
+        return { escribiendo, despues: getComputedStyle(dice).visibility };
+      });
+      assert.deepEqual(alVolver, { escribiendo: nombre === "celular" ? "hidden" : "visible", despues: "visible" });
     } finally {
       await pagina.context().close();
     }
