@@ -136,7 +136,7 @@ La portada tiene su propia tarjeta (`frontend/app/[lang]/image/route.tsx`): la m
 
 ### Las letras
 
-La imagen se dibuja en el servidor, que no tiene las letras de la página. `frontend/lib/letrasDeImagen.ts` pide a Google Fonts, en el momento de dibujarla, solo las letras que lleva cada tarjeta (parámetro `text`): Bricolage Grotesque (la de los títulos del sitio) en negritas y en peso medio, y Noto Sans JP o Noto Sans KR cuando hay japonés o coreano. Las tres tienen licencia libre (OFL). Quien ve la tarjeta no hace ninguna petición a Google: le llega ya dibujada. Si Google no responde en segundo y medio, la tarjeta sale igual con la letra genérica de next/og.
+La imagen se dibuja en el servidor, que no tiene las letras de la página. `frontend/lib/letrasDeImagen.ts` pide a Google Fonts, en el momento de dibujarla, solo las letras que lleva cada tarjeta (parámetro `text`): Bricolage Grotesque (la de los títulos del sitio) en negritas y en peso medio, y Noto Sans JP o Noto Sans KR cuando hay japonés o coreano. Las tres tienen licencia libre (OFL). Quien ve la tarjeta no hace ninguna petición a Google: le llega ya dibujada. Si Google no responde en segundo y medio, la tarjeta sale igual con la letra genérica de next/og; esa no tiene japonés ni coreano, que salen en cuadritos, y por eso la de la portada se guarda entonces un minuto y no un día.
 
 ### La prueba que las dibuja
 

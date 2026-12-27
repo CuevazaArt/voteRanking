@@ -30,6 +30,7 @@ export async function GET(request: Request, { params }: { params: Params }) {
 
   return new ImageResponse(
     <TarjetaDePortada nombre={nombre} lema={lema} tamano={tamanoDeTitulo(lema, true)} invitacion={invitacion} escalones={pisos} />,
-    { width: 1200, height: 630, fonts: letras, headers: { "Cache-Control": "public, max-age=86400" } },
+    // Con la letra genérica se guarda un minuto: el japonés y el coreano salen en cuadritos.
+    { width: 1200, height: 630, fonts: letras, headers: { "Cache-Control": `public, max-age=${letras ? 86_400 : 60}` } },
   );
 }
