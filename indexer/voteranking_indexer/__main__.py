@@ -155,10 +155,11 @@ def main() -> None:
         if command == "serve":
             # Quien espera su voto en la web adelanta la siguiente lectura.
             bell = Bell()
-            threading.Thread(
-                target=run_forever, args=(settings, store, bell), name="lector", daemon=True
-            ).start()
         app = create_app(store, settings, vote_awaited=bell.ring if bell else None)
+        if bell:
+            threading.Thread(
+                target=run_forever, args=(settings, store, bell, app.state.settle_votes), name="lector", daemon=True
+            ).start()
         if command == "serve":
             # La vuelta del sorteo va donde va el lector. Apagado, no arranca.
             start_draws(app.state.draws)

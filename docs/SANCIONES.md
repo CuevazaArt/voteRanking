@@ -11,6 +11,8 @@ Decidido por Juan el 19 de diciembre de 2026, en la revisión de ataques y debil
 
 Los términos de uso (sección 4) lo dicen en los seis idiomas del sitio.
 
+**Cada wallet abre su cuenta con una firma a mano** antes de que su voto cuente (26 de diciembre de 2026, [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). No prueba que detrás haya una persona distinta: hace más lenta y más cara una granja, y no reemplaza lo que sigue.
+
 ## 2. Pena por fingir ser muchos (`sanciones.py`, migración 0017)
 
 1. **Detección (señal, no prueba).** El equipo abre *Moderación → Granjas de wallets*. El botón "Leer de la cadena quién las fondeó" pregunta a XRPL qué cuenta activó cada wallet que votó (o que usó el reporte de un toque, `REPORTE_RAPIDO.md`) (es público: en XRPL toda cuenta nace de un pago de otra). Las wallets con la misma cuenta de origen forman un grupo desde 3.

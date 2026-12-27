@@ -856,6 +856,7 @@ export const DE: Textos = {
       grouping_topic: "Dieses Thema zählt die Stimmen seiner Regionen zusammen: Abgestimmt wird im Thema jeder Region.",
       payment_failed: "Die Zahlung ist im Netzwerk fehlgeschlagen und wurde deshalb nicht als Stimme gezählt.",
       sanctioned_wallet: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat, deshalb zählen ihre Stimmen nicht.",
+      no_account: "Diese Wallet hat noch kein Konto eröffnet, deshalb wartet ihre Stimme. Verbinde die Wallet hier, bevor die Saison endet, dann zählt die Stimme ab diesem Moment.",
       otro: "Die Zahlung hat nicht gezählt, weil sie die Regeln der Abstimmung nicht erfüllt hat.",
     },
     gratis: "ohne Preis",

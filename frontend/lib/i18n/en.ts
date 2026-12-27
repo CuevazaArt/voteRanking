@@ -840,6 +840,7 @@ export const EN: Textos = {
       grouping_topic: "That topic adds up the votes of its regions: you vote in each region's topic.",
       payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
       sanctioned_wallet: "This wallet was banned for pretending to be many people, so its votes don't count.",
+      no_account: "This wallet hasn't opened its account yet, so its vote is waiting. Connect the wallet here before the season ends and the vote will count from that moment.",
       otro: "The payment didn't count because it didn't meet the voting rules.",
     },
     gratis: "no price",
