@@ -3,8 +3,8 @@
 Dos candidatos de un mismo ranking, siete días y una conversación fijada arriba
 del Jury Room. Al terminar dice qué pasó.
 
-- **No es otra votación.** Cuenta los votos que cada uno recibe en su ranking
-  durante la semana y siguen ahí al cerrar. Votar es lo de siempre.
+- **No es otra votación.** Cuenta los votos gratis que cada uno recibe en su
+  ranking durante la semana y siguen ahí al cerrar. Los pagados no deciden nada.
 - **Solo totales.** Nunca dice quién votó, ni por quién: hay quien lo ocultó.
 - **Lo elige el admin** mientras dure la alfa.
 - **Abre tarde a propósito:** la conversación nace con la primera visita de la
@@ -172,7 +172,7 @@ class Duels:
         votes = conn.execute(
             "SELECT COALESCE(sum(weight) FILTER (WHERE candidate_id = %(l)s), 0)::float8 AS left, "
             "       COALESCE(sum(weight) FILTER (WHERE candidate_id = %(r)s), 0)::float8 AS right "
-            "FROM votes WHERE accepted AND candidate_id IN (%(l)s, %(r)s) "
+            "FROM votes WHERE accepted AND kind = 'free' AND candidate_id IN (%(l)s, %(r)s) "
             "AND cast_at >= %(from)s AND cast_at < %(at)s AND (replaced_at IS NULL OR replaced_at >= %(at)s)",
             {"l": row["left_id"], "r": row["right_id"], "from": row["opens_at"], "at": at}).fetchone()
         people = conn.execute(

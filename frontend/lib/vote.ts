@@ -60,6 +60,8 @@ export type VoteVerdict = {
   /** El lugar que se muestra: con los mismos votos, el mismo (1, 1, 3). */
   rank?: number | null;
   candidate_votes?: number | null;
+  /** Los Empujones que lleva el candidato en la temporada: van aparte y no cambian su lugar. */
+  candidate_boosts?: number | null;
 };
 
 /** El veredicto cuando no hay identificador del pago: se deduce de cómo
@@ -218,7 +220,10 @@ export function estadoDelVoto(status: WalletStatus, candidate: string, reloj: nu
   };
 }
 
-/** Los votos vigentes de la wallet en un candidato. */
+/** Los Empujones de la wallet en un candidato: lo que no es su voto. */
+export const misEmpujones = (v: Pick<WalletVote, "votes" | "free">) => v.votes - (v.free ? 1 : 0);
+
+/** Lo que la wallet tiene en un candidato: su voto y sus Empujones. */
 export function myVotes(status: WalletStatus, candidate: string): WalletVote | undefined {
   return status.by_candidate.find((v) => v.candidate === candidate);
 }
@@ -357,8 +362,9 @@ export function practiceStatus(
 }
 
 /**
- * La tabla con los votos de práctica sumados encima de los de verdad. En
- * empate se conserva el orden que traía la tabla.
+ * La tabla con los votos de práctica sumados encima de los de verdad. Como en
+ * el lector, el orden sale solo de los votos gratis, uno por wallet; los
+ * Empujones van aparte. En empate se conserva el orden que traía la tabla.
  */
 export function withPracticeVotes(rows: RankingRow[], ledger: PracticeVote[]): RankingRow[] {
   const live = ledger.filter((v) => !v.replaced);
@@ -369,11 +375,11 @@ export function withPracticeVotes(rows: RankingRow[], ledger: PracticeVote[]): R
     const free = mine.filter((v) => v.kind === "free").length;
     return {
       ...r,
-      votes: r.votes + mine.length,
-      free_votes: (r.free_votes ?? 0) + free,
+      votes: r.votes + free,
+      free_votes: (r.free_votes ?? r.votes) + free,
       paid_votes: (r.paid_votes ?? 0) + mine.length - free,
-      fans: r.fans + new Set(mine.map((v) => v.wallet)).size,
-      first_vote: r.first_vote ?? Math.min(...mine.map((v) => v.at)),
+      fans: r.fans + free,
+      first_vote: r.first_vote ?? (free ? Math.min(...mine.filter((v) => v.kind === "free").map((v) => v.at)) : null),
     };
   });
   return merged

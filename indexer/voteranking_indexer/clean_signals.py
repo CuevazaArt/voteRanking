@@ -109,10 +109,10 @@ class CleanSignals:
             return {"enabled": False}
         with self.pool.connection() as conn:
             votes = conn.execute(
-                "SELECT v.accepted, v.reason, count(*) AS n FROM votes v JOIN wallets w ON w.id = v.wallet_id "
+                "SELECT v.accepted, v.kind = 'paid' AS boost, v.reason, count(*) AS n FROM votes v JOIN wallets w ON w.id = v.wallet_id "
                 "LEFT JOIN seasons s ON s.id = v.season_id WHERE w.chain = %s AND w.address = %s AND v.replaced_at IS NULL "
                 "AND (s.id IS NULL OR (s.starts_at <= %s AND (s.ends_at IS NULL OR s.ends_at > %s))) "
-                "GROUP BY 1, 2 ORDER BY n DESC, v.reason", (self.forum.chain, member["address"], now, now)).fetchall()
+                "GROUP BY 1, 2, 3 ORDER BY n DESC, v.reason", (self.forum.chain, member["address"], now, now)).fetchall()
             # Los dos motivos de un Empujón que no cuenta por la edad se dicen igual que en público;
             # el exacto está en sus votos (store.left_out_boosts).
             left_out: Counter = Counter()
@@ -127,7 +127,7 @@ class CleanSignals:
                 "WHERE g.member_id = %s ORDER BY g.created_at DESC, g.id DESC LIMIT 30", (now, member["id"])).fetchall()
             return {
                 "enabled": True, "sanction": sanction,
-                "votes": {"counted": sum(v["n"] for v in votes if v["accepted"]),
+                "votes": {"counted": sum(v["n"] for v in votes if v["accepted"] and not v["boost"]),
                           "not_counted": [{"reason": r, "votes": n} for r, n in left_out.most_common()]},
                 "allowance": self._allowance(conn, member, now),
                 "signals": [{**s, "created_at": _iso(s["created_at"]), "answered_at": _iso(s["answered_at"])} for s in signals],

@@ -127,6 +127,7 @@ La red no dice qué wallets tienen cuenta, así que **ya no basta con leer la ca
 1. Leer de XRPL los pagos a la cuenta del proyecto que llevan nota de voto.
 2. Preguntar por cada uno en `/votes/{cadena}/{tx}`. Dice si cuenta, por qué no y desde cuándo (`counts_from`), sin sesión ni permiso. Con el voto oculto no dice la wallet.
 3. Ponerlos en el orden de `counts_from` y aplicar las reglas de esta sección.
+4. Para el orden oficial, contar solo los que el veredicto llama `kind: "free"`. Los `paid` son los Empujones y se suman aparte (4.2).
 
 Qué garantiza y qué no:
 
@@ -140,10 +141,11 @@ Qué garantiza y qué no:
 - El **primer voto** de una wallet en una temporada de un tema es su **voto gratis**.
 - Los siguientes son **pagados**. El voto número *n* cuesta `unidad × (n-1)²`: con unidad 1000, el segundo cuesta 1000 drops, el tercero 4000, el cuarto 9000. Si el pago no alcanza, no cuenta.
 - **Freno por candidato** (aprobado por Juan el 19 de diciembre de 2026, migración 0016): además, el siguiente voto pagado a un candidato cuesta `unidad × (1 + P/k)²`, donde *P* son los votos pagados que ese candidato ya juntó en la temporada, vengan de la wallet que vengan, y *k* es la escala de la temporada (50 por omisión, `VR_PRICE_SCALE`; empezó en 10 y Juan lo dejó en 50 el 24 de diciembre de 2026, a revisar si se nota abuso). Se cobra **el más caro** de los dos precios. Con k = 50: P = 0 cuesta 1 unidad, 10 cuesta 1.44, 50 cuesta 4, 100 cuesta 9 y 200 cuesta 25; cien votos pagados a un candidato desde cien wallets cuestan unas 430 unidades (con k = 10 eran unas 4,400, y sin freno, 100). La temporada que ya estaba abierta pasó de 10 a 50 con la migración 0032, como excepción única a la regla de que una temporada abierta no cambia. Si dos fans pagan a la vez el mismo precio, el margen de la temporada (2 votos por omisión, `VR_PRICE_GRACE`) deja contar al segundo. La web pide a `/topics/…/wallet/…` el precio de cada candidato (`next_cost_by_candidate`).
+- **El orden oficial sale solo de los votos gratis, uno por fan** (decidido por Juan el 27 de diciembre de 2026: "Solo los gratis", migración 0120). Los votos pagados se aceptan, se cobran y se cuentan aparte: no mueven lugares, empates ni campeones, y tampoco la lista de temas, las tendencias, la portada ni el duelo de la semana. En la API, `votes` es el número oficial y `paid_votes` el de Empujones; nunca se suman. Con pocos fans, unos cuantos pagos compraban el primer lugar.
 - Los votos pagados **se quedan** en su candidato toda la temporada.
 - Hay un **tope de 10 votos pagados** por wallet en cada temporada de un tema (`VR_MAX_PAID_VOTES`). El voto gratis va aparte. Un pago más allá del tope no cuenta, aunque pague de más. Juan eligió esta propuesta, la "media", el 13 de diciembre de 2026: el precio sube con cada voto y el dinero pesa con límite.
 
-> **Ejemplo.** Ana vota por Merlín: gratis. Vuelve a votar por Merlín pagando 500 drops: no alcanza, no cuenta. Paga 1000: cuenta. Merlín tiene 2 votos de Ana y su siguiente voto costaría 4000.
+> **Ejemplo.** Ana vota por Merlín: gratis. Vuelve a votar por Merlín pagando 500 drops: no alcanza, no cuenta. Paga 1000: cuenta. Merlín tiene 1 voto de Ana, que es el que da su lugar, y 1 Empujón aparte. El siguiente Empujón de Ana costaría 4000.
 
 ### 4.3 Mover el voto gratis
 
@@ -168,32 +170,32 @@ Qué garantiza y qué no:
 - En cada temporada nueva **el voto gratis se renueva y el costo vuelve a empezar**.
 - Cada temporada **guarda sus reglas** (unidad del precio, espera y tope de pagados) cuando empieza, y no cambian después (4.9).
 - Fuera de temporada no se puede votar.
-- **Ranking de hoy:** los votos vigentes de la temporada que corre.
-- **Ranking histórico:** la suma de lo que quedó vigente en cada temporada. Un voto gratis que se movió cuenta una sola vez, donde terminó.
+- **Ranking de hoy:** los votos gratis vigentes de la temporada que corre.
+- **Ranking histórico:** la suma de los votos gratis que quedaron vigentes en cada temporada. Uno que se movió cuenta una sola vez, donde terminó.
 
 > **Ejemplo.** Temporada 1: Merlín 2, Gandalf 2. Temporada 2 (en curso): Gandalf 2, Dumbledore 1. Hoy: Gandalf 2, Dumbledore 1, Merlín 0. Histórico: Gandalf 4, Merlín 2, Dumbledore 1.
 
 ### 4.5 Empates y miembros nuevos
 
-- Un empate lo gana **quien entró antes** al tema; si entraron juntos, quien recibió antes su primer voto de la temporada.
+- Un empate lo gana **quien entró antes** al tema; si entraron juntos, quien recibió antes su primer voto gratis de la temporada. Un Empujón no adelanta a nadie.
 - Un **miembro nuevo entra desde abajo**: sin votos, y por la regla de empates queda detrás de todos los que ya estaban con cero. Su historia empieza el día que entra; un voto por él anterior a esa fecha no cuenta.
 
 ### 4.6 Historia de posiciones
 
-Cada vez que un miembro cambia de posición o de votos se guarda una fila: cuándo, en qué posición quedó, con cuántos votos y qué voto lo causó. El inicio de cada temporada, la entrada de cada miembro nuevo y la salida de cada miembro retirado también quedan anotados, a su hora y sin voto que los cause. La salida se anota en cuanto el lector pasa esa hora, aunque no lleguen votos: los de abajo suben en ese instante y el retirado deja las posiciones guardadas (su historia queda). Con eso se dibuja cómo sube y baja cada uno a lo largo del tiempo.
+Cada vez que un miembro cambia de posición o de votos (los gratis: un Empujón no deja fila) se guarda una fila: cuándo, en qué posición quedó, con cuántos votos y qué voto lo causó. El inicio de cada temporada, la entrada de cada miembro nuevo y la salida de cada miembro retirado también quedan anotados, a su hora y sin voto que los cause. La salida se anota en cuanto el lector pasa esa hora, aunque no lleguen votos: los de abajo suben en ese instante y el retirado deja las posiciones guardadas (su historia queda). Con eso se dibuja cómo sube y baja cada uno a lo largo del tiempo.
 
 ### 4.7 Fotos de temporada
 
 Cuando una temporada termina y el lector ya leyó la cadena más allá de ese momento, se guarda su **foto**: el resultado final, con una **huella** (SHA-256). Cualquiera puede recalcularla con los pagos de la cadena y el veredicto público de cada uno (4.1), a partir de este texto:
 
 ```
-voteRanking/foto/v2|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00
-1|merlin|2|1|1|1
-2|gandalf|2|2|0|2
-3|dumbledore|0|0|0|0
+voteRanking/foto/v3|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00
+1|gandalf|2|0
+2|merlin|1|1
+3|dumbledore|0|0
 ```
 
-La primera línea identifica la temporada; cada línea siguiente es `posición|candidato|votos|gratis|pagados|fans`. Si un voto de esa temporada se lee tarde, la foto se rehace. Publicar la huella en XRPL sigue abierto.
+La primera línea identifica la temporada; cada línea siguiente es `posición|candidato|votos|pagados`, con los votos gratis que dan el lugar y los Empujones aparte. La versión 2 los sumaba; ninguna temporada había cerrado con ella. Si un voto de esa temporada se lee tarde, la foto se rehace. Publicar la huella en XRPL sigue abierto.
 
 ### 4.8 Paradigma inicial, provisional
 
@@ -227,17 +229,17 @@ Además de lo que ya había (`/health`, `/config`, `/topics`, `/timeline`):
 
 | Dirección | Qué da |
 |---|---|
-| `/topics/{tema}` | Posiciones de hoy. Con `?view=alltime`, el histórico. Con `?season=1`, una temporada pasada. |
+| `/topics/{tema}` | Posiciones de hoy: `votes` da el lugar y `paid_votes` son los Empujones, aparte. Con `?view=alltime`, el histórico. Con `?season=1`, una temporada pasada. |
 | `/topics/{tema}/info` | Datos del tema: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. Cada temporada trae `rules`, las reglas que guardó al abrirse (vacío si aún no abre); las reglas de arriba son las de la temporada que corre. |
 | `/topics/{tema}/history` | Historia de posiciones de una temporada. |
 | `/topics/{tema}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
-| `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato; o por qué no contó. `waiting` dice si todavía puede contar cuando su wallet abra la cuenta, y `counts_from`, desde cuándo cuenta (4.1). `found: false` mientras el lector no lo lee, con `read_until`: hasta qué ledger lleva leído. La web lo usa para confirmar el voto recién firmado. |
+| `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato (`candidate_votes`, y `candidate_boosts` aparte); o por qué no contó. `waiting` dice si todavía puede contar cuando su wallet abra la cuenta, y `counts_from`, desde cuándo cuenta (4.1). `found: false` mientras el lector no lo lee, con `read_until`: hasta qué ledger lleva leído. La web lo usa para confirmar el voto recién firmado. |
 | `/past-votes` | Los resultados finales de todas las temporadas cerradas y los temas archivados. Acepta `?period=2026-12-01` (el día en que empezó), `galaxy`, `topic`, `limit` y `offset`. Ver [HISTORICO.md](HISTORICO.md). |
 | `/network` | La red completa: nodos, temas y relaciones vigentes. |
 | `/topics/{tema}/radar` | El tema y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
 | `/everyone` | Todos los candidatos de los temas principales con sus votos vigentes, para la cinta de todos ([CINTA_DE_TODOS.md](CINTA_DE_TODOS.md)). |
 | `/search?q=` | Buscador de temas, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. Con `&ids=node:12,ranking:3` suma la ficha de lo que la web ya encontró en otro idioma o con un error de dedo ([BUSQUEDA.md](BUSQUEDA.md)). |
-| `/trends?days=7` | Tendencias de la portada, ordenadas por su puntaje (votos y fans recientes que se enfrían, cambio de líder, temas nuevos), con su podio y quién subió más en esos días. Ver [PORTADA.md](PORTADA.md). |
+| `/trends?days=7` | Tendencias de la portada, ordenadas por su puntaje (votos gratis y fans recientes que se enfrían, cambio de líder, temas nuevos), con su podio y quién subió más en esos días. Ver [PORTADA.md](PORTADA.md). |
 | `/home` | La portada: el Gran Ranking, cada categoría con su tema más votado y su líder, y el pulso de los últimos votos. Una categoría que se despide trae `leaves_at`; los que salieron hace poco vienen en `departed`. |
 
 El explorador de la web (portada, buscador, páginas de tema y [La Galaxia](GALAXIA.md)) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
