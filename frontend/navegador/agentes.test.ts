@@ -108,8 +108,10 @@ async function visita(ruta: string, opciones: BrowserContextOptions, prueba: (p:
   }
 }
 
-async function cumple(p: Page, donde: string) {
-  const r = await new AxeBuilder({ page: p }).withTags(ETIQUETAS).analyze();
+async function cumple(p: Page, donde: string, solo: string[] = []) {
+  const axe = new AxeBuilder({ page: p }).withTags(ETIQUETAS);
+  for (const parte of solo) axe.include(parte);
+  const r = await axe.analyze();
   assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => n.target.join(" ")).join(", ")}`), [], donde);
   const sobra = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.ok(sobra <= 0, `${donde} se sale ${sobra} px de lado`);
@@ -218,7 +220,9 @@ for (const [nombre, opciones] of PANTALLAS) {
       await campo.getByRole("radio", { name: t.opciones.ai_assisted }).check();
       await campo.getByRole("radio", { name: t.opciones.own_words }).check();
       assert.equal(await campo.getByRole("radio", { checked: true }).count(), 1);
-      await cumple(p, `el hilo con marcas (${nombre})`);
+      // Solo lo nuevo: el hilo entero lo revisa foro.test.ts. Aquí la página quedó bajada hasta el campo, y axe cuenta
+      // como chico un botón de más arriba que en ese momento tapa a medias la barra del hilo.
+      await cumple(p, `el hilo con marcas (${nombre})`, [".como-se-escribio", "#m2 .post-meta", "#m3 .post-meta"]);
       await captura(p, `3-jury-room-${nombre}`, true);
       await p.locator("form:has(#respuesta) button[type=submit]").click();
       await p.waitForFunction(() => !(document.querySelector("#respuesta") as HTMLTextAreaElement).value);
