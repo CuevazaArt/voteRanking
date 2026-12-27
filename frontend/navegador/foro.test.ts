@@ -148,6 +148,12 @@ async function abrir(ruta: string, opciones: BrowserContextOptions, fuera = fals
 async function cumple(pagina: Page, donde: string) {
   // Al pasar de una página a otra, el título llega un instante después que el contenido.
   await pagina.waitForFunction(() => document.title.trim() !== "", undefined, { timeout: 5_000 });
+  // Al entrar o salir de un campo, en el celular la barra de abajo se quita o vuelve (app/barra.css), y sus letras
+  // tardan unos cuadros más que ella: se espera a que esté entera o quitada, para que axe no la lea a medias.
+  await pagina.waitForFunction(() => {
+    const barra = document.querySelector(".barra");
+    return !barra || [...barra.querySelectorAll("*")].every((e) => getComputedStyle(e).visibility === getComputedStyle(barra).visibility);
+  }, undefined, { timeout: 5_000 });
   const r = await new AxeBuilder({ page: pagina }).withTags(ETIQUETAS).analyze();
   const fallas = r.violations.map((v) =>
     `- [${v.impact}] ${v.id}: ${v.help}\n    ${v.nodes.slice(0, 5).map((n) => `${n.target.join(" ")} (${n.failureSummary?.split("\n").slice(1).join(" ").trim()})`).join("\n    ")}`);

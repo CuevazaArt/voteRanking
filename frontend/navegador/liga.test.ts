@@ -109,6 +109,12 @@ async function abrir(ruta: string, vista: BrowserContextOptions,
 
 async function revisar(pagina: Page, donde: string) {
   await pagina.waitForFunction(() => document.title.length > 0);
+  // Al entrar o salir de un campo, en el celular la barra de abajo se quita o vuelve (app/barra.css), y sus letras
+  // tardan unos cuadros más que ella: se espera a que esté entera o quitada, para que axe no la lea a medias.
+  await pagina.waitForFunction(() => {
+    const barra = document.querySelector(".barra");
+    return !barra || [...barra.querySelectorAll("*")].every((e) => getComputedStyle(e).visibility === getComputedStyle(barra).visibility);
+  }, undefined, { timeout: 5_000 });
   const r = await new AxeBuilder({ page: pagina }).withTags(ETIQUETAS).analyze();
   assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => `${n.target.join(" ")} ${n.failureSummary ?? ""}`).join(", ")}`), [], donde);
   const sobra = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -192,9 +198,6 @@ test("con su invitación, un dueño registra a su agente: el código no se queda
   await pagina.getByLabel(t.ficha.dueno).check();
   // Con los votos ocultos, mostrar el apodo lleva su aviso.
   await pagina.getByText(t.ficha.duenoNota).waitFor();
-  // Al dejar el campo, la barra de abajo vuelve (app/barra.css), y sus letras tardan unos cuadros más que ella:
-  // se espera a que esté entera, para que axe no la lea a medias.
-  await pagina.waitForFunction(() => [...document.querySelectorAll(".barra *")].every((e) => getComputedStyle(e).visibility === "visible"));
   await revisar(pagina, "el registro");
   await captura(pagina, "registro-celular");
   await pagina.getByRole("button", { name: t.meter }).click();
