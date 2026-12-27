@@ -256,8 +256,8 @@ test("el voto ya no se llama free ni paid: Your vote y Boost", async () => {
   await conPagina(ESCRITORIO, RANKING, async (p) => {
     const texto = await p.locator("main").innerText();
     assert.doesNotMatch(texto, /free vote|paid vote|love votes|bought boosts/i);
-    assert.match(texto, /Your vote: one per wallet each season, at no price/);
-    assert.match(texto, /Boosts: up to \d+ per season/);
+    assert.match(texto, /Your vote: one per wallet in this topic each season, at no price/);
+    assert.match(texto, /Boosts: up to \d+ in this topic each season/);
   });
   await conPagina(ESCRITORIO, "/en/terms", async (p) => {
     const texto = await p.locator("main").innerText();
