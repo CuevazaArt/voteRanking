@@ -2977,6 +2977,6 @@ span.reaction { min-height: 32px; }
 .seguir-crecio { font-weight: 700; }
 .seguir-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .seguir-otro { display: inline-flex; align-items: center; min-height: 44px; }
-.seguir-marca { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.seguir-marca { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-weight: 700; }
 .seguir-semana { margin: 0 0 14px; }
 @media (max-width: 639px) { .seguir-botones > button { flex: 1 1 100%; } }
