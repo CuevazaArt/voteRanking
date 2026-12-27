@@ -753,7 +753,29 @@ class Store:
             for f in found[:max(1, min(limit, MY_VOTES_MAX))]
         ]
         return {"wallet": wallet, "chain": chain, "topics": topics,
-                "voted": [{"galaxy": f["galaxy"], "topic": f["topic"]} for f in found]}
+                "voted": [{"galaxy": f["galaxy"], "topic": f["topic"]} for f in found],
+                "left_out_boosts": self.left_out_boosts(wallet, chain)}
+
+    def left_out_boosts(self, wallet: str, chain: str = "xrpl-testnet") -> list[dict]:
+        """Los votos pagados de una wallet que no cuentan esta temporada por la edad de su
+        cuenta, con el motivo exacto. Solo para su dueño, con sesión: habla de su edad."""
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                "SELECT cv.tx_hash, cv.close_time, cv.amount, v.reason, c.slug AS galaxy, r.slug AS topic, r.title, "
+                "       n.slug AS candidate, n.name AS candidate_name "
+                "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
+                "JOIN chain_votes cv ON cv.chain = v.chain AND cv.tx_hash = v.tx_hash "
+                "JOIN seasons s ON s.id = v.season_id JOIN topics r ON r.id = v.topic_id "
+                "JOIN topic_galaxies c ON c.topic_id = r.id "
+                "JOIN topic_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
+                "WHERE w.chain = %s AND w.address = %s AND v.reason IN ('boost_age', 'boost_no_age') "
+                "AND (s.ends_at IS NULL OR s.ends_at > now()) "
+                "ORDER BY cv.close_time DESC, cv.tx_hash LIMIT %s",
+                (chain, wallet, MY_VOTES_MAX),
+            ).fetchall()
+        return [{"tx_hash": x["tx_hash"], "cast_at": _unix(x["close_time"]), "paid_drops": _num(x["amount"]),
+                 "reason": x["reason"], "galaxy": x["galaxy"], "topic": x["topic"], "title": x["title"],
+                 "candidate": x["candidate"], "name": x["candidate_name"]} for x in rows]
 
     def vote_verdict(self, tx_hash: str, chain: str = "xrpl-testnet") -> dict | None:
         """Qué decidió el lector sobre un pago: si contó, de qué tipo fue o por
@@ -792,7 +814,9 @@ class Store:
             "chain": chain,
             "tx_hash": tx_hash,
             "accepted": row["accepted"],
-            "reason": row["reason"],
+            # El motivo exacto de un voto pagado que no cuenta por la edad es solo de su dueño
+            # (`left_out_boosts`), y que espere tampoco se dice: serviría para distinguirlos.
+            "reason": engine.public_reason(row["reason"]),
             "kind": row["kind"],
             "moved": row["moved"],
             "moved_from": row["moved_from"],

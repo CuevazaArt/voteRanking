@@ -11,6 +11,7 @@ import {
 } from "./vote.ts";
 import { EN } from "./i18n/en.ts";
 import { ES } from "./i18n/es.ts";
+import { CODIGOS, textos } from "./i18n/index.ts";
 
 const L = ES.localidad;
 const T = ES.tiempo;
@@ -262,4 +263,12 @@ test("al volver de la wallet, el voto sin precio se reconoce por dónde está", 
   assert.equal(pagoDelVotoLibre(visto, "jaguar"), null, "un Empujón anterior no pasa por este voto");
   assert.equal(pagoDelVotoLibre(emptyStatus(), "pulpo"), null);
   assert.equal(pagoDelVotoLibre(null, "pulpo"), null);
+});
+
+test("el motivo público de un Empujón que no cuenta por la cuenta no habla de la edad, en ningún idioma", () => {
+  for (const idioma of CODIGOS) {
+    const dicho = rejectionText("boost_unavailable", textos(idioma).voto.rechazos);
+    assert.notEqual(dicho, textos(idioma).voto.rechazos.otro, idioma);
+    assert.doesNotMatch(dicho, /1[38]|\bages?\b|edad|idade|\balter\b|jahre|年齢|歳|나이|menor|minor|adult/i, idioma);
+  }
 });

@@ -64,7 +64,7 @@ const TEMAS: { galaxy: string; galaxy_name: string; topic: string; title: string
 ];
 
 /** `lectorAnterior`: uno que todavía no sabe de lecturas. */
-async function visita({ leidos = [] as string[], idioma = "en", ancho = 390, lectorAnterior = false, crece = true, descanso = 0 } = {}) {
+async function visita({ leidos = [] as string[], idioma = "en", ancho = 390, lectorAnterior = false, crece = true, descanso = 0, fuera = [] as object[] } = {}) {
   const yaLeidos = new Map(leidos.map((tx) => [tx, "2026-12-20T18:00:00Z"]));
   const mandados: { tx: string; ledger: number }[] = [];
   /** Hasta cuándo descansa la pregunta después de un fallo. */
@@ -101,7 +101,7 @@ async function visita({ leidos = [] as string[], idioma = "en", ancho = 390, lec
     const dar = (json: object) => ruta.fulfill({ json });
     if (camino === "me") return dar({ member: miembro, account: { single_signature: true, pay_permit: true, owner_votes: true } });
     if (camino === "account/votes") {
-      return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics: temas(), voted: TEMAS.map(({ galaxy, topic }) => ({ galaxy, topic })) });
+      return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics: temas(), voted: TEMAS.map(({ galaxy, topic }) => ({ galaxy, topic })), ...(lectorAnterior ? {} : { left_out_boosts: fuera }) });
     }
     if (camino === "account/ledger-reads") {
       if (ruta.request().method() === "GET") {
@@ -329,6 +329,25 @@ test("con un lector que todavía no sabe de lecturas queda el enlace de siempre"
   try {
     assert.equal(await pagina.locator(".leer-voto, .voto-leido").count(), 0);
     assert.equal(await pagina.getByRole("link", { name: /^See your vote on the ledger/ }).count(), 2);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("un Empujón que no contó por la edad se lo dice solo a su dueño, en Trove", async () => {
+  const pago = (n: number, reason: string) => ({
+    tx_hash: String(n).repeat(64), cast_at: ahora() - DIA, paid_drops: 1_000_000, reason,
+    galaxy: "nature", topic: "most-amazing-animal", title: "What is the most amazing animal?", candidate: "octopus", name: "Octopus",
+  });
+  const { contexto, pagina } = await visita({ fuera: [pago(1, "boost_age")] });
+  try {
+    const aviso = pagina.getByRole("region", { name: "Boosts that didn't count" });
+    await aviso.getByText("1 XRP for Octopus in What is the most amazing animal?").waitFor();
+    await aviso.getByText("Boosts don't count for the age you gave us.").waitFor();
+    await aviso.getByText("The XRP you paid stays with the project. Only you can see this.").waitFor();
+    assert.equal(await aviso.getByText("They're waiting for your age.").count(), 0);
+    await captura(pagina, "9-empujon-fuera-celular");
+    await cumple(pagina, "main", "Trove con un Empujón que no contó");
   } finally {
     await contexto.close();
   }

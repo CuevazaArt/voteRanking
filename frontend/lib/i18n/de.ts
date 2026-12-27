@@ -834,6 +834,8 @@ export const DE: Textos = {
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `Das wäre dein ${numero}. von ${tope} Schüben in dieser Saison, und er bleibt fest bei ${nombre}. `
           + "Jeder kostet mehr als der davor. Im Testnet zahlst du mit Test-XRP ohne Wert.",
+        /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
+        pagadoSinContar: "Wenn ein Schub nicht zählt, zum Beispiel weil sein Preis vorher gestiegen ist, bleibt das bezahlte XRP beim Projekt.",
         pagadoTope: (tope: number) => `Du hast deine ${tope} Schübe dieser Saison schon genutzt.`,
       },
       acciones: {
@@ -855,6 +857,7 @@ export const DE: Textos = {
       same_candidate: "Deine Stimme lag schon bei diesem Kandidaten.",
       cooldown: "Die Wartezeit zum Verschieben deiner Stimme ist noch nicht um.",
       paid_cap: "Du hast alle deine Schübe dieser Saison schon genutzt.",
+      boost_unavailable: "Schübe sind für dieses Konto nicht verfügbar, deshalb hat dieser nicht gezählt. Die Stimme des Kontos zählt genauso.",
       archived_topic: "Dieses Thema wurde archiviert und nimmt keine Stimmen mehr an.",
       grouping_topic: "Dieses Thema zählt die Stimmen seiner Regionen zusammen: Abgestimmt wird im Thema jeder Region.",
       payment_failed: "Die Zahlung ist im Netzwerk fehlgeschlagen und wurde deshalb nicht als Stimme gezählt.",
@@ -2517,6 +2520,15 @@ export const DE: Textos = {
     },
     misVotos: {
       sancionada: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat: Ihre Stimmen zählen nicht.",
+      /** Los votos pagados que no cuentan por la edad de la cuenta (components/EmpujonesFuera.tsx). */
+      fuera: {
+        titulo: "Schübe, die nicht gezählt haben",
+        renglon: (precio: string, nombre: string, tema: string) => `${precio} für ${nombre} in ${tema}`,
+        edad: "Mit dem Alter, das du uns genannt hast, zählen Schübe nicht. Deine Stimme zählt genauso.",
+        sinEdad: "Sie warten auf dein Alter. Gib es in deinem Konto an, dann prüfen wir sie sofort noch einmal.",
+        dinero: "Das bezahlte XRP bleibt beim Projekt.",
+        soloTu: "Das siehst nur du.",
+      },
       titulo: "Deine Stimmen",
       descripcion:
         "Wo deine Stimmen in dieser Saison liegen, wie es deinen Favoriten geht und was sich seit deinem letzten Besuch getan hat.",

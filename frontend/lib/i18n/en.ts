@@ -818,6 +818,8 @@ export const EN: Textos = {
         pagadoNota: (cual: number, tope: number, nombre: string) =>
           `This would be your ${lugar(cual)} of ${tope} Boosts this season, and it's locked in with ${nombre}. `
           + "Each one costs more than the last. On the Testnet you pay with test XRP, which has no value.",
+        /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
+        pagadoSinContar: "If a Boost doesn't count, for example because its price went up first, the XRP you paid stays with the project.",
         pagadoTope: (tope: number) => `You've used all ${tope} of your Boosts this season.`,
       },
       acciones: {
@@ -839,6 +841,7 @@ export const EN: Textos = {
       same_candidate: "Your vote was already with that candidate.",
       cooldown: "The wait to move your vote isn't over yet.",
       paid_cap: "You've already used all your Boosts this season.",
+      boost_unavailable: "Boosts aren't available for this account, so this one didn't count. The account's vote counts all the same.",
       archived_topic: "That topic has been archived and no longer takes votes.",
       grouping_topic: "That topic adds up the votes of its regions: you vote in each region's topic.",
       payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
@@ -2489,6 +2492,15 @@ export const EN: Textos = {
     },
     misVotos: {
       sancionada: "This wallet was banned for pretending to be many people: its votes don't count.",
+      /** Los votos pagados que no cuentan por la edad de la cuenta (components/EmpujonesFuera.tsx). */
+      fuera: {
+        titulo: "Boosts that didn't count",
+        renglon: (precio: string, nombre: string, tema: string) => `${precio} for ${nombre} in ${tema}`,
+        edad: "Boosts don't count for the age you gave us. Your vote counts all the same.",
+        sinEdad: "They're waiting for your age. Give it in your account and we'll check them again right then.",
+        dinero: "The XRP you paid stays with the project.",
+        soloTu: "Only you can see this.",
+      },
       titulo: "Your votes",
       descripcion: "Where your votes are this season, how your favorites are doing, and what changed since your last visit.",
       entrada: "Your votes for this season in one place: how your favorites are doing and how many votes they need to move up.",

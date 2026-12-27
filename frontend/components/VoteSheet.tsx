@@ -678,6 +678,7 @@ export default function VoteSheet({
                       <p className="note">
                         {t.opciones.pagadoNota(choice.number - 1, status.max_paid_votes, name)}
                       </p>
+                      {!practice && <p className="note">{t.opciones.pagadoSinContar}</p>}
                     </>
                   ) : (
                     <p className="note">{t.opciones.pagadoTope(status.max_paid_votes)}</p>
