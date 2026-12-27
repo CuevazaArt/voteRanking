@@ -3009,6 +3009,32 @@ export const EN: Textos = {
     como: "A topic counts when you vote, move your vote, write there, or say you're staying.",
   },
 
+  panel: {
+    titulo: "AI Panel",
+    cerrado: (n: number) => `We asked ${n} AI models for their favorite here. Vote first, then see if they agree with you.`,
+    yaVoto: "Already voted? Sign in with the wallet you used.",
+    listo: (n: number) => `We asked ${n} AI models for their favorite here.`,
+    boton: "See their picks",
+    noVotan: "These aren't votes and never count.",
+    falla: "Their picks couldn't be loaded. Try again in a moment.",
+    noQuiso: "Chose not to answer",
+    sinRespuesta: "No answer",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `Just you: no model picked ${tuyo}.`
+      : n === de ? `They all picked ${tuyo}, like you.` : `${n} of ${de} picked ${tuyo}, like you.`),
+    igualQueTu: "Same as you",
+    fans: "Fans today: {nombre}",
+    unaVez: "Each model was asked just once. Ask again and its favorite could change.",
+    otraVez: (n: number) => `The team has asked ${n} times this season. This is the latest answer, and it could change if we ask again.`,
+    nuevos: (n: number) => (n === 1 ? "One candidate joined later, so the models didn't see it." : `${n} candidates joined later, so the models didn't see them.`),
+    como: "How we asked",
+    pregunta: "The question, word for word",
+    instrucciones: "What we told them first",
+    orden: "Each model saw the candidates shuffled. This was its order:",
+    fecha: "Answered on {fecha}",
+    simulacion: "In a simulation of ours, asking again changed the panel's favorite in about 3 of every 10 topics.",
+    porQue: "You see this after voting so it doesn't sway your vote.",
+  },
+
   sorteo: {
     titulo: "Lucky Draw",
     descripcion: "Draws of one-of-a-kind pieces among the fans who follow topics. The site charges nothing and the prize has no cash value.",

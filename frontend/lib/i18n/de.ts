@@ -3050,6 +3050,32 @@ export const DE: Textos = {
     como: "Ein Thema zählt, wenn du abstimmst, deine Stimme änderst, dort schreibst oder sagst, dass du dabei bleibst.",
   },
 
+  panel: {
+    titulo: "KI-Panel",
+    cerrado: (n: number) => `Wir haben ${n} KI-Modelle nach ihrem Favoriten in diesem Thema gefragt. Stimm zuerst ab und sieh dann, ob sie dir zustimmen.`,
+    yaVoto: "Schon abgestimmt? Melde dich mit der Wallet an, die du benutzt hast.",
+    listo: (n: number) => `Wir haben ${n} KI-Modelle nach ihrem Favoriten in diesem Thema gefragt.`,
+    boton: "Ihre Favoriten ansehen",
+    noVotan: "Das sind keine Stimmen, und sie zählen nie mit.",
+    falla: "Die Favoriten konnten nicht geladen werden. Versuch es gleich noch einmal.",
+    noQuiso: "Wollte nicht antworten",
+    sinRespuesta: "Keine Antwort",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `Nur du: Kein Modell hat ${tuyo} gewählt.`
+      : n === de ? `Alle haben ${tuyo} gewählt, wie du.` : `${n} von ${de} ${n === 1 ? "hat" : "haben"} ${tuyo} gewählt, wie du.`),
+    igualQueTu: "Wie du",
+    fans: "Die Fans heute: {nombre}",
+    unaVez: "Jedes Modell wurde nur einmal gefragt. Beim nächsten Mal könnte sein Favorit ein anderer sein.",
+    otraVez: (n: number) => `Das Team hat in dieser Saison ${n}-mal gefragt. Das ist die letzte Antwort, und beim nächsten Mal könnte sie anders ausfallen.`,
+    nuevos: (n: number) => (n === 1 ? "Ein Kandidat kam später dazu, die Modelle haben ihn nicht gesehen." : `${n} Kandidaten kamen später dazu, die Modelle haben sie nicht gesehen.`),
+    como: "So haben wir gefragt",
+    pregunta: "Die Frage, Wort für Wort",
+    instrucciones: "Was wir ihnen vorher gesagt haben, auf Englisch",
+    orden: "Jedes Modell sah die Kandidaten gemischt. Das war seine Reihenfolge:",
+    fecha: "Geantwortet am {fecha}",
+    simulacion: "In einer eigenen Simulation änderte sich der Favorit des Panels beim erneuten Fragen in etwa 3 von 10 Themen.",
+    porQue: "Du siehst das erst nach deiner Stimme, damit es sie nicht beeinflusst.",
+  },
+
   sorteo: {
     titulo: "Lucky Draw",
     descripcion: "Verlosungen einzigartiger Stücke unter den Fans, die Themen folgen. Die Seite verlangt nichts, und der Preis hat keinen Geldwert.",

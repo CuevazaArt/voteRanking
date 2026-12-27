@@ -24,6 +24,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import account, paradigma
+from .ai_panel import AiPanel
 from .cintas import Ribbons
 from .config import Settings
 from .clean_cases import CleanCases
@@ -410,7 +411,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                sanctions: Sanctions | None = None, images: Images | None = None,
                quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None,
                wallet_requests: WalletRequests | None = None,
-               vote_awaited: Callable[[], None] | None = None, draws: Draws | None = None) -> FastAPI:
+               vote_awaited: Callable[[], None] | None = None, draws: Draws | None = None,
+               panel: AiPanel | None = None) -> FastAPI:
     """`vote_awaited`: se llama cuando preguntan por un pago que el lector aún no ve."""
     settings = settings or Settings.from_env()
     if store is None:
@@ -467,6 +469,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         if settings.assistant and reviewer is None:
             log.warning("El asistente de propuestas sigue apagado. Falta VR_ASISTENTE_CLAVE (o VR_TRADUCIR_CLAVE)")
         assistant = ProposalAssistant(store.pool, forum, reviewer, settings.assistant_limits())
+    if panel is None:
+        # Apagado sin VR_PANEL=1, un tope y una clave (docs/PANEL_DE_IA.md).
+        if settings.panel and settings.panel_missing():
+            log.warning("El panel de IA sigue apagado. Falta: %s", ", ".join(settings.panel_missing()))
+        panel = AiPanel(store.pool, settings.panel_asker(), settings.panel_models, settings.panel_limits())
     if images is None:
         # Apagadas mientras falte un solo dato (docs/IMAGENES.md).
         missing = settings.images_missing()
@@ -498,6 +505,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     app.state.settle_votes = wallet_requests.settle_votes
     # Quien arranca el servidor echa a andar la vuelta del sorteo con esto (__main__.py).
     app.state.draws = draws
+    app.state.panel = panel
 
     def from_bridge(request: Request) -> bool:
         """¿Llega del servidor de la web, con la llave del puente?"""
@@ -682,7 +690,19 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.get("/topics/{topic}/info")
     def info(topic: str, lang: str | None = None) -> dict:
-        return tr.localize(found(store.topic_info(topic)), lang)
+        data = found(store.topic_info(topic))
+        try:
+            # Solo si ya hay algo que enseñar; los favoritos se piden aparte, al abrirlo.
+            if asked := panel.ready(topic):
+                data["ai_panel"] = asked
+        except Exception:  # noqa: BLE001 - el panel nunca tira la página de un tema
+            log.exception("No se pudo leer el panel de IA de %s", topic)
+        return tr.localize(data, lang)
+
+    @app.get("/topics/{topic}/ai-panel")
+    def ai_panel(topic: str, lang: str | None = None) -> dict:
+        """El favorito de cada modelo de IA (ai_panel.py). No son votos. `panel: null` si no hay."""
+        return tr.localize({"panel": panel.of(topic)}, lang)
 
     @app.get("/topics/{topic}/history")
     def history(topic: str, season: int | None = None, lang: str | None = None) -> dict:

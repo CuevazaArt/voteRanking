@@ -7,6 +7,7 @@ import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
 import { Fecha, RangoDeTemporada } from "@/components/Fecha";
 import { Enlace } from "@/components/Idioma";
+import PanelDeIA from "@/components/PanelDeIA";
 import ParadigmNote from "@/components/ParadigmNote";
 import Podium from "@/components/Podium";
 import PositionsChart from "@/components/PositionsChart";
@@ -186,6 +187,9 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   const archivado = info.status === "archived";
   const open = !archivado && Boolean(current && seasonState(current, now) === "current");
   const votable = !archivado && current && view === "today" && seasonNumber === undefined;
+  // El panel de IA habla de la temporada que corre, así que va solo en la vista de hoy (docs/PANEL_DE_IA.md).
+  const [primero] = total > 0 ? withPlaces(rows.data) : [];
+  const conPanel = Boolean(info.ai_panel) && current && view === "today" && seasonNumber === undefined;
   const pasadas = enlaceDelHistorico({ galaxy, topic });
   const col = t.grafica.columnas;
   // En el que agrupa, cada barra se parte por región.
@@ -317,6 +321,13 @@ export default async function TopicPage({ params, searchParams }: { params: Para
         <p className="note">
           <Rico frase={t.irAVotar(current.number)} con={{ ir: (texto) => <Enlace href={base}>{texto}</Enlace> }} />
         </p>
+      )}
+
+      {conPanel && (
+        <PanelDeIA
+          galaxy={galaxy} topic={topic} modelos={info.ai_panel!} seVota={open}
+          lider={primero && !primero.tied ? displayName(primero) : null}
+        />
       )}
 
       <ChartFigure
