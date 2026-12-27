@@ -12,7 +12,7 @@ const s = {
   sesion: null as string | null, solicitudes: [] as Vida[], falla: {} as Record<string, [number, string]>,
   orden: [] as string[], votaAlEntrar: true, equipo: false, quien: ANA,
   /** Lo que el lector dice del pago: todavía nada, contado, o por qué no. */
-  lector: "nada" as "nada" | "contado" | "underpaid",
+  lector: "nada" as "nada" | "contado" | "underpaid" | "no_account",
 };
 const miembro = () => s.sesion && { address: s.sesion, role: "fan", age: "adult", tastes: [], language: null };
 const falla = ([status, error]: [number, string]) => Response.json({ error, detail: "" }, { status });
@@ -26,7 +26,7 @@ const p = ponerPagina(async (url, init) => {
     s.orden.push("veredicto");
     if (s.lector === "nada") return { found: false };
     const accepted = s.lector === "contado";
-    return { found: true, accepted, reason: accepted ? null : s.lector, kind: accepted ? "free" : "paid", moved: false, vote_number: 1, cost_drops: 0, candidate: "mango", candidate_votes: 4, rank: 1, position: 1 };
+    return { found: true, accepted, reason: accepted ? null : s.lector, waiting: s.lector === "no_account", kind: accepted ? "free" : "paid", moved: false, vote_number: 1, cost_drops: 0, candidate: "mango", candidate_votes: 4, rank: 1, position: 1 };
   }
   const ruta = url.pathname.replace("/api/forum/", "");
   s.orden.push(ruta);
@@ -324,6 +324,31 @@ test("una wallet que ya había votado aquí: se dice claro, y queda dentro para 
   assert.ok(dice().includes(T.unaFirma.yaUsado));
   assert.doesNotMatch(dice(), new RegExp(T.titulo.confirmado));
   assert.equal(w.account, ANA);
+});
+
+test("si el lector lee el pago antes de que la cuenta esté abierta, se espera y el voto cuenta", async () => {
+  await pedir();
+  s.solicitudes[0].firmada = true;
+  s.lector = "no_account";
+  await espera(250);
+  assert.match(dice(), /Signed!/);
+  assert.ok(!dice().includes(EN.voto.rechazos.no_account), "se dio por perdido un voto que ya iba a contar");
+  s.lector = "contado";
+  await espera(250);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+  assert.equal(s.solicitudes.length, 1);
+});
+
+test("si nadie abre la cuenta, se dice por qué el voto espera y cómo hacer que cuente", async () => {
+  const antes = RITMO.cuenta;
+  RITMO.cuenta = 60;
+  s.equipo = true; // con esta firma no se abre su sesión
+  await pedir();
+  s.solicitudes[0].firmada = true;
+  s.lector = "no_account";
+  await espera(350);
+  assert.ok(dice().includes(EN.voto.rechazos.no_account));
+  RITMO.cuenta = antes;
 });
 
 test("si el servidor no contesta al pedirla, se dice y no queda nada en camino", async () => {

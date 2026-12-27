@@ -45,11 +45,13 @@ El archivado está en la sección 7. Archivar no cambia el conteo: tras un reini
 | Voto, `voteRanking/v2` | El fan | Tema y candidato; si están encendidos, también su dibujo ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) y el QR hacia la web ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
 | Apoyo, `voteRanking/apoyo/v0` ([APOYO.md](APOYO.md)) | El fan | Una nota vacía |
 | Huella de la lista final de una ronda, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Juan | La huella |
+| Entrada al sorteo, `voteRanking/ticket/v1` y `voteRanking/draw/v1` ([SORTEO.md](SORTEO.md)). **Apagada** | El fan | El boleto, con las reglas con las que entra, y a qué sorteo entra con el sello del sitio |
+| Acta del cierre de temporada, `voteRanking/record/v1` ([SORTEO.md](SORTEO.md)). **Apagada** | El servidor, con la wallet de actas | Las huellas de las listas y de los resultados, y una imagen que celebra el cierre |
 
 **La copia completa** (migración 0040, decidida por Juan el 26 de diciembre de 2026: "Sí, entera"). `chain_transactions` guarda la respuesta de la red tal cual: la transacción con todas sus notas, su comisión y su firma, y el resultado que le dio la red. Basta para volver a calcular su identificador, así que cualquiera puede comprobar que no se le cambió nada.
 
 - **Qué se copia:** toda transacción que llega a la cuenta del proyecto, o sale de ella, con una nota que empieza por `voteRanking/`. Entran las tres de la tabla, los votos que no contaron, las notas viejas (`v0` y `v1`) y cualquier nota nueva del proyecto, sin tocar nada. Un pago sin nota nuestra no se copia.
-- **Una transacción que no pase por esa cuenta no entra sola.** Si el cierre de temporada se firma con otra wallet, el lector tiene que leer también esa cuenta.
+- **Una transacción que no pase por esa cuenta no entra sola.** El acta del cierre de temporada la firma otra wallet: su copia se guarda aparte, cuando la red la confirma ([SORTEO.md](SORTEO.md)). Otra transacción que se firme con esa wallet, como la huella del resultado final, tiene que guardar la suya igual.
 - **Lo leído antes de la migración 0040** se completa una vez: al arrancar, el lector relee la cadena desde el inicio, copia lo que falte y no cuenta ningún voto dos veces (`cursors.whole_copy`). Solo alcanza hasta donde el nodo guarde historia.
 - **Si la red se reinicia**, la copia se queda donde está y `reset_id` dice en qué reinicio se perdió esa red (sección 7).
 - **El sitio la usa:** Trove lee el arte de un voto de esta copia, y solo si no está le pregunta a la red.
@@ -85,17 +87,47 @@ Todas las horas son las de la cadena (cuando XRPL cerró el pago), nunca las del
 
 ### 4.1 Cuándo cuenta un pago
 
-Un pago con memo de voto cuenta si se cumplen las tres:
+Un pago con memo de voto cuenta si se cumplen las cuatro:
 
 1. El tema existe en el catálogo y no estaba archivado a esa hora.
 2. Hay una temporada de ese tema abierta a esa hora.
 3. El candidato ya era miembro del tema a esa hora.
+4. Su wallet abrió su cuenta en el sitio con una firma a mano (ver "Solo cuentan las wallets con cuenta", abajo).
 
-Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el instante en que se archivó, `archived_at`; los votos de antes siguen contando), sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, pidió moverlo antes de tiempo, o el pago falló en la red.
+Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el instante en que se archivó, `archived_at`; los votos de antes siguen contando), sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, pidió moverlo antes de tiempo, el pago falló en la red, o la wallet no ha abierto su cuenta.
 
 **Pagos que fallaron en la red.** Un pago puede quedar registrado en el ledger con un resultado distinto de éxito (en XRPL, los códigos `tec*`, por ejemplo por falta de fondos): la red cobra la comisión, pero el pago no entrega nada. Si lleva un memo de voto válido, el lector lo guarda en la bitácora con su resultado (`tx_result`) y monto 0, y le da el veredicto *rechazado* con el motivo `payment_failed` ("el pago falló en la red"). No cuenta, no gasta el voto gratis y no se devuelve nada. Así la web siempre recibe una respuesta. Decidido por el dueño el 15 de diciembre de 2026.
 
 **Votos al tema que agrupa por región.** Un tema que agrupa a sus hermanos por región ([REGIONES.md](REGIONES.md)) no recibe votos: suma los de sus hermanos. Un pago de voto dirigido a él queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_ranking`. No cuenta ni gasta el voto gratis, y la web le dice al fan que se vota en el tema de cada región. Aceptado por el dueño el 16 de diciembre de 2026.
+
+**Solo cuentan las wallets con cuenta** (decidido por Juan el 26 de diciembre de 2026: "Con cuenta abierta"; migración 0060). Abrir la cuenta pide una firma a mano por wallet, y eso encarece una granja. A quien vota desde el sitio no le cambia nada: su primer voto ya la abre con la misma firma ([CUENTA.md](CUENTA.md), sección 2).
+
+- **El voto de una wallet sin cuenta espera.** Se guarda en la bitácora con el motivo `no_account`. No suma, no gasta el voto gratis y no encarece los Empujones de nadie.
+- **Si abre la cuenta antes de que termine la temporada, cuenta desde ese momento**, sin votar otra vez. Se juzga como si acabara de llegar: su lugar en los empates, el precio y el tope son los de entonces. Así nada de lo ya contado cambia. Tampoco sirve pagar cien Empujones al primer precio y abrir las cuentas después.
+- **Si la temporada ya terminó, no cuenta nunca.** Los resultados cerrados no se mueven.
+- **La espera para mover el voto** va de firma a firma, también si los dos pagos esperaron.
+- **Borrar la cuenta no quita lo que ya contaba.** Lo que esa wallet firme después espera, hasta que la vuelva a abrir. Es la propuesta de esta construcción; la confirma Juan.
+- **No abren cuenta** el modo práctica, que no firma nada, ni que el equipo nombre moderador a alguien que nunca ha entrado.
+- **Desde cuándo cuenta cada pago** queda en `vote_admissions`. Se guarda por pago para que `rebuild` y `resync` den siempre lo mismo. Todo lo leído antes de la migración quedó admitido con su hora.
+
+> **Ejemplo.** El lunes, Beto paga un voto por Merlín directo desde su wallet, sin haber entrado al sitio: espera. El miércoles conecta esa wallet. Su voto cuenta desde el miércoles, y en un empate queda detrás de los que ya contaban el martes.
+
+**Lo que se hace con el dinero de un Empujón que nunca llegue a contar** no está decidido. Hoy se queda en la cuenta del proyecto, igual que el de cualquier pago que no cuenta.
+
+#### Cómo rehacer el conteo desde fuera
+
+La red no dice qué wallets tienen cuenta, así que **ya no basta con leer la cadena**: hace falta también el veredicto del sitio. Los pasos:
+
+1. Leer de XRPL los pagos a la cuenta del proyecto que llevan nota de voto.
+2. Preguntar por cada uno en `/votes/{cadena}/{tx}`. Dice si cuenta, por qué no y desde cuándo (`counts_from`), sin sesión ni permiso. Con el voto oculto no dice la wallet.
+3. Ponerlos en el orden de `counts_from` y aplicar las reglas de esta sección.
+
+Qué garantiza y qué no:
+
+- **El sitio no puede inventar un voto:** cada uno que cuenta es un pago firmado que cualquiera encuentra en la red.
+- **Sí podría dejar fuera uno** diciendo que su wallet no tiene cuenta, y desde la red no se puede desmentir. Queda a la vista: el motivo es público y el dueño de la wallet sabe si abrió la suya.
+
+`test_anyone_can_redo_the_count_from_the_chain_and_the_verdicts` hace ese recorrido.
 
 ### 4.2 El voto gratis y los pagados
 
@@ -146,7 +178,7 @@ Cada vez que un miembro cambia de posición o de votos se guarda una fila: cuán
 
 ### 4.7 Fotos de temporada
 
-Cuando una temporada termina y el lector ya leyó la cadena más allá de ese momento, se guarda su **foto**: el resultado final, con una **huella** (SHA-256). Cualquiera puede recalcularla leyendo la cadena, a partir de este texto:
+Cuando una temporada termina y el lector ya leyó la cadena más allá de ese momento, se guarda su **foto**: el resultado final, con una **huella** (SHA-256). Cualquiera puede recalcularla con los pagos de la cadena y el veredicto público de cada uno (4.1), a partir de este texto:
 
 ```
 voteRanking/foto/v2|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00
@@ -193,7 +225,7 @@ Además de lo que ya había (`/health`, `/config`, `/topics`, `/timeline`):
 | `/topics/{tema}/info` | Datos del tema: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. Cada temporada trae `rules`, las reglas que guardó al abrirse (vacío si aún no abre); las reglas de arriba son las de la temporada que corre. |
 | `/topics/{tema}/history` | Historia de posiciones de una temporada. |
 | `/topics/{tema}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
-| `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato; o por qué no contó. `found: false` mientras el lector no lo lee, con `read_until`: hasta qué ledger lleva leído. La web lo usa para confirmar el voto recién firmado. |
+| `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato; o por qué no contó. `waiting` dice si todavía puede contar cuando su wallet abra la cuenta, y `counts_from`, desde cuándo cuenta (4.1). `found: false` mientras el lector no lo lee, con `read_until`: hasta qué ledger lleva leído. La web lo usa para confirmar el voto recién firmado. |
 | `/past-votes` | Los resultados finales de todas las temporadas cerradas y los temas archivados. Acepta `?period=2026-12-01` (el día en que empezó), `galaxy`, `topic`, `limit` y `offset`. Ver [HISTORICO.md](HISTORICO.md). |
 | `/network` | La red completa: nodos, temas y relaciones vigentes. |
 | `/topics/{tema}/radar` | El tema y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
@@ -224,7 +256,7 @@ Desde la carpeta `indexer/`, con `DATABASE_URL` puesta:
 | `python -m voteranking_indexer resync` | Archiva los votos leídos y olvida la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca y los resultados de las temporadas cerradas se guardan aparte. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
 | `python -m voteranking_indexer seed [archivo.json]` | Carga un catálogo (sin archivo, el de ejemplo) y recalcula. Se puede repetir sin duplicar nada. |
 
-Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactamente el mismo resultado.
+Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactamente el mismo resultado, también con votos que esperaron una cuenta: se repasan en el orden en que empezaron a contar.
 
 **Cuando la Testnet se reinicia, el lector se resincroniza solo.** La Testnet (y la Devnet) de XRPL se borran de vez en cuando y sus ledgers vuelven a empezar desde números bajos. El cursor guardado queda entonces por delante de la red y el nodo rechaza cada lectura. Antes el lector se quedaba atascado hasta que alguien corría `resync`. Ahora, en cada error de lectura, le pregunta al nodo cuál es su último ledger validado; si es menor que el cursor en 3 vueltas seguidas (`RESTART_CHECKS` en `ingest.py`, unos 15 segundos con `VR_POLL_SECONDS=5`; quien espera un voto no apura esas vueltas), hace lo mismo que `resync` (guarda aparte los resultados de las temporadas cerradas, [HISTORICO.md](HISTORICO.md), y cada voto leído; después olvida la bitácora, lo calculado y los cursores; el catálogo no se toca), lo deja escrito en el log con los dos números y en la vuelta siguiente lee la red nueva desde el inicio. Un error con la red al día, o un nodo que no contesta, nunca borra nada. Un nodo que va hasta 5 ledgers detrás de lo ya leído (`NODE_LAG_BLOCKS`) tampoco cuenta: la dirección pública reparte los pedidos entre varios, y alguno se atrasa unos segundos. Decidido por el dueño el 15 de diciembre de 2026.
 

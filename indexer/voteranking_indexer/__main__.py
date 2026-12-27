@@ -79,6 +79,30 @@ def check_catalogs(paths: list[str]) -> dict[str, dict]:
     return loaded
 
 
+def sorteo_sin_api(settings: Settings, store):
+    """El sorteo, para el lector que corre sin la API (`sync`)."""
+    from .draws import Draws
+    from .forum import Forum
+
+    forum = Forum(store.pool, chain=settings.chains[0], project_account=settings.project_account,
+                  vote_rules=store.rules, common_funders=settings.common_funders)
+    return Draws(store.pool, forum, enabled=True, rules=settings.draw_rules(),
+                 cursor=lambda: store.last_block(forum.chain), fetch_ledger=settings.fetch_ledger(),
+                 fetch_account_tx=settings.fetch_account_tx(), common_funders=settings.common_funders,
+                 signer=settings.record_signer(), secret=settings.contact_key())
+
+
+def start_draws(draws) -> None:
+    """Echa a andar la vuelta del sorteo de piezas únicas (draws.py), si está encendido."""
+    if draws is None or not draws.enabled:
+        return
+    from .draws import run_forever as run_draws
+
+    log.info("Sorteo de piezas únicas: encendido. Actas: %s",
+             f"firmadas por {draws.signer.address}" if draws.signer is not None else "sin firmar (falta la wallet de actas)")
+    threading.Thread(target=run_draws, args=(draws,), name="sorteo", daemon=True).start()
+
+
 def try_assistant(settings: Settings) -> None:
     """Pasa los ejemplos por el modelo de verdad. No toca la base ni enciende nada."""
     from dataclasses import replace
@@ -122,16 +146,23 @@ def main() -> None:
             settings.adapters()  # falla aquí, antes de abrir nada, si falta configuración
         store = open_store(settings, found=True)
         if command == "sync":
+            if settings.draws:
+                # Sin la API, el lector mismo lleva la vuelta del sorteo.
+                start_draws(sorteo_sin_api(settings, store))
             run_forever(settings, store)
             return
         bell = None
         if command == "serve":
             # Quien espera su voto en la web adelanta la siguiente lectura.
             bell = Bell()
-            threading.Thread(
-                target=run_forever, args=(settings, store, bell), name="lector", daemon=True
-            ).start()
         app = create_app(store, settings, vote_awaited=bell.ring if bell else None)
+        if bell:
+            threading.Thread(
+                target=run_forever, args=(settings, store, bell, app.state.settle_votes), name="lector", daemon=True
+            ).start()
+        if command == "serve":
+            # La vuelta del sorteo va donde va el lector. Apagado, no arranca.
+            start_draws(app.state.draws)
         uvicorn.run(app, host="0.0.0.0", port=port())
     elif command == "migrate":
         open_store(settings)

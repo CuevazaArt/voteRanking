@@ -11,12 +11,14 @@ Decidido por Juan el 19 de diciembre de 2026, en la revisión de ataques y debil
 
 Los términos de uso (sección 4) lo dicen en los seis idiomas del sitio.
 
+**Cada wallet abre su cuenta con una firma a mano** antes de que su voto cuente (26 de diciembre de 2026, [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). No prueba que detrás haya una persona distinta: hace más lenta y más cara una granja, y no reemplaza lo que sigue.
+
 ## 2. Pena por fingir ser muchos (`sanciones.py`, migración 0017)
 
 1. **Detección (señal, no prueba).** El equipo abre *Moderación → Granjas de wallets*. El botón "Leer de la cadena quién las fondeó" pregunta a XRPL qué cuenta activó cada wallet que votó (o que usó el reporte de un toque, `REPORTE_RAPIDO.md`) (es público: en XRPL toda cuenta nace de un pago de otra). Las wallets con la misma cuenta de origen forman un grupo desde 3.
    - El grifo de Testnet y los exchanges fondean a miles de fans reales. Sus direcciones van en `VR_FONDEADORES_COMUNES` (Render, separadas por comas): no forman grupo ni pueden ir a la lista negra. **Antes de abrir la alfa hay que poner ahí la dirección del grifo de Testnet**; si no, todas las wallets de prueba aparecen como un solo grupo.
    - Un nodo de Testnet guarda poca historia: si ya no tiene la transacción que creó la cuenta, el origen queda vacío y esa wallet no forma grupo.
-2. **Advertencia (una sola).** Un moderador advierte al grupo con un motivo. Cada wallet lo ve al entrar al foro, con la regla que rompió. Sus votos siguen contando.
+2. **Advertencia (una sola).** Un moderador advierte al grupo con un motivo. Cada wallet lo ve al entrar al foro, con la regla que rompió. Sus votos siguen contando. **En público no se dice a quién se advirtió**, porque todavía no hay nada probado: el registro público (`GET /jury-room/moderation/log`) cuenta cuántas wallets fueron, sin direcciones, sin la cuenta que las fondeó y sin el motivo ni el nombre del caso. Quitar una advertencia se lee igual. El equipo ve todo completo.
 3. **Expulsión, sin segunda oportunidad.** Solo el admin. Pide que cada wallet ya tenga su advertencia (salvo que el admin marque un caso evidente por la API, `skip_warning`). Al expulsar:
    - Sus votos gratis y pagados dejan de contar **desde siempre**: el lector recalcula todo desde la bitácora (`rebuild`). El motivo en el veredicto es `sanctioned_wallet`.
    - No puede entrar ni escribir en el foro; sus sesiones abiertas se cierran.

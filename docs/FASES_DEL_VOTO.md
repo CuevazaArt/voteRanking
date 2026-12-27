@@ -21,7 +21,7 @@ La lista está en `frontend/lib/fases.ts` y de ahí salen los textos, las prueba
 | 11 | Contar | El lector | Lo mismo, o que el contador va atrasado |
 | 12 | Celebrar | El sitio | La fiesta |
 
-Quien vota y entra con una sola firma ([CUENTA.md](CUENTA.md), sección 2) pasa por las mismas fases en otro orden: elegir, decir la edad, pedir la firma y firmar. La sesión se abre al firmar, mientras el pago va en camino. La conexión aparte (2 y 3) no ocurre. `frontend/lib/wallets/unaFirma.test.ts` recorre ese camino.
+Quien vota y entra con una sola firma ([CUENTA.md](CUENTA.md), sección 2) pasa por las mismas fases en otro orden: elegir, decir la edad, pedir la firma y firmar. La sesión se abre al firmar, mientras el pago va en camino. Si el lector lee el pago antes de que la cuenta esté abierta, contesta que el voto espera (`waiting`); la hoja sigue preguntando hasta 30 segundos antes de decir que no contó (`RITMO.cuenta`). La conexión aparte (2 y 3) no ocurre. `frontend/lib/wallets/unaFirma.test.ts` recorre ese camino.
 
 ## 2. Los estados
 

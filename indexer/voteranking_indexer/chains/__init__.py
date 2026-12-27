@@ -10,7 +10,7 @@ Por ahora solo existe XRPL (Testnet y Devnet). Ver docs/MULTICADENA.md.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Iterable, Protocol
 
 from ..memo import VoteMemo
@@ -39,7 +39,7 @@ class ChainCopy:
     """Una transacción nuestra, entera, tal como la contestó la red.
 
     Nuestra es la que llega a la cuenta del proyecto, o sale de ella, con una nota
-    `voteRanking/…`: un voto, un apoyo, la huella de una lista."""
+    `voteRanking/…`: un voto, un apoyo, la huella de una lista, una entrada al sorteo."""
 
     chain: str
     tx_hash: str
@@ -48,6 +48,26 @@ class ChainCopy:
     note: str           # la primera nota nuestra que lleva
     entry: dict         # la respuesta de la red, sin quitarle nada
     index: int = 0
+
+
+@dataclass(frozen=True)
+class ChainDrawEntry:
+    """Una entrada al sorteo ya leída de la cadena (draws.py, docs/SORTEO.md).
+
+    Es un pago a la cuenta del proyecto con la nota del sorteo. Aquí va solo lo que
+    el sorteo necesita: la transacción entera queda en la copia (`ChainCopy`), como
+    la de cualquier otra transacción nuestra."""
+
+    chain: str
+    tx_hash: str
+    block: int
+    close_time: int     # segundos Unix
+    wallet: str
+    draw: str           # a qué sorteo entra: lo que dice la nota
+    amount: int         # lo que llegó, en la unidad mínima de la cadena
+    index: int = 0
+    result: str = "tesSUCCESS"
+    seal: str = ""      # el sello del sitio que trae la nota, sin comprobar; vacío si no trae
 
 
 class NodeBehind(RuntimeError):

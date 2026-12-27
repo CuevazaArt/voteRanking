@@ -11,6 +11,7 @@ Qué se puede pedir, y nada más:
 - entrar y votar con una sola firma (`start_vote_sign_in`): el voto sin precio de
   quien todavía no ha entrado;
 - un pago a la cuenta del proyecto con la nota de un voto o de un apoyo;
+- la entrada a un sorteo de piezas únicas (draws.py), si el sorteo está encendido;
 - publicar la huella de una lista, si quien pide es del equipo.
 El navegador dice qué quiere, no la transacción: el destino, la nota y la red
 los pone el servidor.
@@ -21,8 +22,9 @@ enlace no puede recoger la sesión. Lo contrario no se puede cerrar del todo:
 alguien puede pedir entrar en su navegador y mandarle el enlace a otra persona.
 Por eso la solicitud vive poco y dice dentro de Xaman qué es y de qué sitio.
 
-No se guarda nada nuevo: de quién es cada solicitud va escrito en ella misma,
-sellado con el secreto (`custom_meta.identifier`). Ver docs/CUENTA.md.
+De quién es cada solicitud no se guarda: va escrito en ella misma, sellado con el
+secreto (`custom_meta.identifier`). De las que votan y entran a la vez se guarda
+solo su número, hasta un día después de vencer (`settle_votes`). Ver docs/CUENTA.md.
 """
 
 from __future__ import annotations
@@ -55,6 +57,9 @@ PAYMENT_MINUTES = 10
 # Cuántos ledgers tiene un pago para entrar (docs/FIRMA_EN_XAMAN.md, regla 4). Xaman
 # suma al ledger del momento los números menores que 32570.
 LEDGERS_TO_ENTER = 100
+# Cuántas solicitudes de votar y entrar se le preguntan a Xaman de una vez cuando llega
+# el voto de una wallet sin cuenta (settle_votes).
+SETTLE_LOOKS = 10
 # Cuántos segundos se recuerda la temporada que corre en un tema, para el sello del arte (arte.py).
 SEASON_KEPT = 600
 # El voto gratis paga el mínimo de la red; más que eso es un voto pagado.
@@ -64,7 +69,7 @@ MAX_DROPS = 1_000_000_000  # 1000 XRP, el tope del apoyo en la web
 _UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 _PATH = re.compile(r"/(?!/)[A-Za-z0-9/_.~%-]{0,300}")
 
-Kind = Literal["vote", "support", "fingerprint"]
+Kind = Literal["vote", "support", "fingerprint", "draw"]
 
 
 class XamanDown(Exception):
@@ -120,6 +125,8 @@ class WalletRequests:
         # La prueba del QR (qr_del_voto.py): los votos de sus wallets llevan el arte con un QR, en letras o en bits.
         self.qr = qr
         self._seasons: dict[str, tuple[float, int | None]] = {}
+        # El sorteo de piezas únicas (draws.py). Lo pone api.py; sin él no se piden entradas.
+        self.draws: Any | None = None
         self.api = api
         self._key = hashlib.sha256(f"voteranking-solicitudes:{secret}".encode()).digest()
         # Solo hay solicitudes en las redes de prueba (receipts.py).
@@ -252,6 +259,9 @@ class WalletRequests:
         made = self._create(tx, self._vote_entry(ticket["nonce"], age),
                             minutes=SIGN_IN_MINUTES, host=host, path=path,
                             instruction=firma.vote_sign_in(site, drops=FREE_DROPS, lang=clean_lang(lang), **said))
+        # Para `settle_votes`: si firma y no vuelve al navegador, su voto no se queda esperando.
+        with self.forum.pool.connection() as conn:
+            conn.execute("UPDATE auth_challenges SET request_uuid = %s WHERE nonce = %s", (made["uuid"], ticket["nonce"]))
         return {**made, "nonce": ticket["nonce"], **({"vote_qr": form} if form else {})}
 
     def _sign_in_request(self, nonce: str, uuid: str) -> tuple[dict, str | None]:
@@ -297,6 +307,48 @@ class WalletRequests:
         push = (seen.get("application") or {}).get("issued_user_token")
         return {**state, **session, "push": push if isinstance(push, str) and _UUID.fullmatch(push) else None}
 
+    def settle_votes(self, tx_hashes: list[str]) -> list[str]:
+        """Votos que el lector acaba de leer de wallets sin cuenta: si alguno se firmó para
+        votar y entrar a la vez (`start_vote_sign_in`), abre esa cuenta, y el voto cuenta.
+
+        Hace falta cuando la persona firma en su teléfono y no vuelve a la página: quien
+        abre la sesión es el navegador, y sin él el voto esperaría a la siguiente visita.
+        La sesión no se abre aquí. Devuelve los pagos que quedaron resueltos."""
+        if not self.vote_sign_in or not tx_hashes:
+            return []
+        with self.forum.pool.connection() as conn:
+            asked = conn.execute(
+                "SELECT DISTINCT c.nonce, c.request_uuid, c.created_at FROM auth_challenges c "
+                "JOIN chain_votes cv ON cv.chain = c.chain AND cv.tx_hash = ANY(%s) "
+                # La red cierra cada ledger con hasta 10 segundos de redondeo.
+                "  AND cv.close_time BETWEEN c.created_at - interval '15 seconds' AND c.expires_at "
+                "WHERE c.chain = %s AND c.request_uuid IS NOT NULL AND c.used_at IS NULL "
+                "ORDER BY c.created_at DESC LIMIT %s",
+                (tx_hashes, self.forum.chain, SETTLE_LOOKS)).fetchall()
+        wanted, done = {tx.upper(): tx for tx in tx_hashes}, []
+        for ask in asked:
+            try:
+                seen, age = self._sign_in_request(ask["nonce"], ask["request_uuid"])
+            except ForumError:
+                continue  # Xaman no contestó, o ya no la tiene
+            response = seen.get("response") or {}
+            tx = wanted.get(str(response.get("txid") or "").upper())
+            address = response.get("account")
+            if tx is None or age is None or not (seen.get("meta") or {}).get("signed") or not isinstance(address, str):
+                continue
+            with self.forum.pool.connection() as conn:
+                own = conn.execute(
+                    "SELECT 1 FROM chain_votes cv JOIN wallets w ON w.id = cv.wallet_id "
+                    "WHERE cv.chain = %s AND cv.tx_hash = %s AND w.address = %s", (self.forum.chain, tx, address)).fetchone()
+            if own is None:
+                continue
+            try:
+                self.forum.open_voted(address, age)
+            except ForumError:
+                log.info("No se abrió la cuenta de un voto que esperaba")
+            done.append(tx)
+        return done
+
     def cancel_sign_in(self, nonce: str, uuid: str) -> dict:
         self._sign_in_request(nonce, uuid)
         return self._drop(uuid)
@@ -304,7 +356,7 @@ class WalletRequests:
     # ---- Votos, apoyos y la huella de una lista ----
 
     def create(self, member: dict | None, kind: Kind, *, topic: str = "", candidate: str = "", move: bool = False,
-               amount: int = 0, number: int = 0, push: str | None = None,
+               amount: int = 0, number: int = 0, draw: str = "", push: str | None = None,
                host: str | None = None, path: str | None = None, lang: str | None = None,
                now: datetime | None = None) -> dict:
         self._on()
@@ -316,9 +368,15 @@ class WalletRequests:
         reading, form = None, None
         if not project:
             raise ForumError(503, "no_chain", "The project account isn't set up")
-        if kind == "fingerprint":
+        if kind == "draw":
+            # La entrada a un sorteo: el sorteo, el destino, el monto y las notas los pone
+            # este servidor (draws.py). El navegador solo dice a cuál sorteo.
+            if self.draws is None:
+                raise ForumError(404, "draws_off", "The Lucky Draw isn't open on this server")
+            tx, reading = self.draws.entry_request(member, draw, lang, now, names=self._topic_name)
+        elif kind == "fingerprint":
             memo = self.forum.list_memo(member, topic, number)
-            tx: dict = {"TransactionType": "AccountSet", "Account": project, "Memos": [memo]}
+            tx = {"TransactionType": "AccountSet", "Account": project, "Memos": [memo]}
         else:
             if not FREE_DROPS <= amount <= MAX_DROPS:
                 raise ForumError(422, "bad_amount", "That amount isn't valid")
@@ -350,6 +408,12 @@ class WalletRequests:
         extra, form = self._art(address, topic, candidate, vote, now)
         return {"TransactionType": "Payment", "Destination": self.forum.project_account, "Amount": str(amount),
                 "Memos": [vote, *extra], "LastLedgerSequence": LEDGERS_TO_ENTER}, form
+
+    def _topic_name(self, title: str, lang: str | None) -> str:
+        """El nombre de un tema en ese idioma, para lo que se lee al firmar una entrada al sorteo."""
+        if not self.translations:
+            return title
+        return self.translations.localize({"title": title}, lang)["title"]
 
     def _names(self, topic: str, candidate: str, lang: str | None) -> dict | None:
         """Cómo se llaman el candidato (`name`) y el tema (`topic`) en ese idioma."""

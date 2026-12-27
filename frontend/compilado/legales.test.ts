@@ -41,6 +41,12 @@ for (const idioma of CODIGOS) {
       for (const destino of Object.values(RUTAS_LEGALES)) assert.ok(html.includes(`href="/${idioma}${destino}"`), destino);
     });
 
+    // El sorteo de piezas únicas nace apagado, y lo apagado no se presenta como activo:
+    // sin un lector que diga que está encendido, los términos no traen su parte.
+    test(`${idioma}${ruta}: no enseña los términos del sorteo, que está apagado`, () => {
+      assert.ok(!html.includes('id="lucky-draw"') && !html.includes(escapado(t.terminos.sorteo.titulo)));
+    });
+
     test(`${idioma}${ruta}: no trae ningún correo`, () => {
       assert.doesNotMatch(html, /protonmail|mailto:/i);
     });

@@ -274,6 +274,77 @@ export const PT: TextosLegales = {
         },
       ],
     },
+    // El sorteo de piezas únicas (docs/SORTEO.md): solo se muestra con el sorteo encendido.
+    sorteo: {
+      titulo: "Lucky Draw: sorteios de peças únicas",
+      entrada: "Como funcionam os sorteios de peças únicas do site. O prêmio não tem valor econômico, e entrar não custa nada além do que a própria rede pede.",
+      secciones: [
+        {
+          titulo: "S1. O que é o Lucky Draw",
+          parrafos: [
+            "O Lucky Draw é um sorteio de peças únicas do site, chamadas Treasures, entre os fãs que votam e pedem para entrar. "
+            + "Ele celebra a participação: {b:ninguém paga para entrar e ninguém ganha nem perde dinheiro}.",
+            "Diferente de um ranking, aqui quem decide é a sorte. Não se aposta nada, e o que se ganha não tem valor econômico.",
+          ],
+          puntos: [],
+        },
+        {
+          titulo: "S2. O prêmio não tem valor econômico",
+          parrafos: [],
+          puntos: [
+            "O prêmio é um {b:Treasure}: um desenho e uma melodia únicos, que nascem do hash que apontou quem ganhou e aparecem no Trove dessa pessoa.",
+            "{b:Não tem valor econômico.} Não é dinheiro, XRP, um token nem um NFT, e não dá direito a participação, rendimento ou propriedade alguma.",
+            "{b:Não pode ser transferido, vendido nem trocado}, dentro ou fora do site. É da carteira que o ganhou.",
+            "O voteRanking pode retirar um Treasure se a carteira que o ganhou for banida por fingir ser muitas pessoas.",
+          ],
+        },
+        {
+          titulo: "S3. Entrar não custa nada além da rede",
+          parrafos: [],
+          puntos: [
+            "{b:O voteRanking não cobra nada} para entrar, e não há nada a comprar para ter bilhetes.",
+            "Para entrar, você assina na sua carteira um pagamento de {b:0,000001 XRP} (1 drop) para a conta do projeto. É o mínimo que a rede admite para "
+            + "deixar sua entrada escrita no ledger, mais a taxa da própria rede. Não é um preço, e é igual para todos.",
+            "Enquanto o projeto operar na {b:Testnet}, esse pagamento e essa taxa são XRP de teste, sem valor.",
+            "Os bilhetes vêm só dos seus votos sem preço: hoje, cada 10 votos próprios em vigor na temporada rendem um bilhete. "
+            + "{b:Os Empurrões não rendem bilhetes}: pagar não melhora a sua sorte.",
+          ],
+        },
+        {
+          titulo: "S4. Quem entra e quais entradas valem",
+          parrafos: [],
+          puntos: [
+            "Só entra quem pede. Cada sorteio precisa da sua própria assinatura.",
+            "{b:Só vale a entrada que nasce de um pedido do site.} Um pagamento enviado direto à rede com a nota do sorteio não participa. "
+            + "Ele não é apagado nem punido: fica no ledger e aparece marcado na lista.",
+            "Hoje, seu primeiro voto contado precisa ter 7 dias quando a lista fecha, e com menos de 5 pessoas não há sorteio; nesse caso nada se acumula para o próximo.",
+            "Carteiras com a mesma origem contam como uma só pessoa, e carteiras banidas não entram.",
+            "Pelo site só entram as contas que disseram ter 18 anos ou mais.",
+          ],
+        },
+        {
+          titulo: "S5. Como se escolhe quem ganha",
+          parrafos: [],
+          puntos: [
+            "Há um sorteio por semana e, no fechamento de cada temporada, um para cada tema e um geral. Cada pessoa pode ganhar um sorteio semanal por temporada.",
+            "Ao fechar a lista de entradas, o site a publica com o seu hash. Quem ganha sai do hash de um ledger do XRPL que ainda não existe "
+            + "naquele momento, então {b:ninguém, nem o voteRanking, pode escolhê-lo}.",
+            "Qualquer pessoa pode refazer a conta com o que está publicado.",
+            "Se a rede já não guardar o ledger necessário, ou a rede de teste for reiniciada, esse sorteio é anulado.",
+          ],
+        },
+        {
+          titulo: "S6. O que fica público",
+          parrafos: [],
+          puntos: [
+            "Ao entrar, {b:sua carteira, quantos votos próprios você tem e seus bilhetes} ficam na lista pública do sorteio, e sua entrada fica escrita no ledger, "
+            + "que é público e permanente. Se você ganhar, sua carteira aparece como ganhadora.",
+            "{b:Em quem você votou não é publicado.} Se você oculta seus votos, o site avisa antes de você assinar.",
+            "No fechamento de cada temporada, o site escreve no ledger uma ata com o hash das listas e dos resultados.",
+          ],
+        },
+      ],
+    },
   },
 
   privacidad: {

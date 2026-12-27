@@ -426,6 +426,8 @@ export type LogTexts = {
   ronda: (n: number) => string;
   /** En lugar del nombre de una postulación cuyo hilo está oculto. */
   oculta: string;
+  /** Una advertencia dice a cuántas wallets, nunca a cuáles. */
+  wallets: (n: number) => string;
 };
 
 /** Una frase para cada entrada del registro público de moderación. */
@@ -436,7 +438,8 @@ export function describeLog(entry: LogEntry, t: LogTexts): string {
   const topic = typeof d.slug === "string" && entry.target_kind === "topic" ? `${d.galaxy}/${d.slug}` : "";
   const round = typeof d.round === "number" ? t.ronda(d.round) : "";
   const known = Object.hasOwn(t.objetos, entry.target_kind) ? t.objetos[entry.target_kind] : entry.target_kind;
-  const target = name || address || topic || round || known;
+  const wallets = typeof d.wallets === "number" ? t.wallets(d.wallets) : "";
+  const target = name || address || topic || round || wallets || known;
   const action = Object.hasOwn(t.acciones, entry.action) ? t.acciones[entry.action] : `${entry.action} {que}`;
   // Con función: un nombre que traiga "$&" se escribe tal cual, sin trucos de replace.
   return action.replace("{que}", () => target).trim();

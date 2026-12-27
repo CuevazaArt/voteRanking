@@ -274,6 +274,77 @@ export const DE: TextosLegales = {
         },
       ],
     },
+    // El sorteo de piezas únicas (docs/SORTEO.md): solo se muestra con el sorteo encendido.
+    sorteo: {
+      titulo: "Lucky Draw: Verlosungen einzigartiger Stücke",
+      entrada: "So funktionieren die Verlosungen einzigartiger Stücke auf der Seite. Der Preis hat keinen wirtschaftlichen Wert, und die Teilnahme kostet nichts außer dem, was das Netzwerk selbst verlangt.",
+      secciones: [
+        {
+          titulo: "S1. Was der Lucky Draw ist",
+          parrafos: [
+            "Der Lucky Draw ist eine Verlosung einzigartiger Stücke der Seite, der Treasures, unter den Fans, die abstimmen und teilnehmen möchten. "
+            + "Er feiert das Mitmachen: {b:Niemand zahlt für die Teilnahme, und niemand gewinnt oder verliert Geld}.",
+            "Anders als bei einem Ranking entscheidet hier das Glück. Es wird nichts eingesetzt, und was man gewinnt, hat keinen wirtschaftlichen Wert.",
+          ],
+          puntos: [],
+        },
+        {
+          titulo: "S2. Der Preis hat keinen wirtschaftlichen Wert",
+          parrafos: [],
+          puntos: [
+            "Der Preis ist ein {b:Treasure}: eine einzigartige Zeichnung mit eigener Melodie, die aus dem Hash entsteht, der die Gewinnerin oder den Gewinner bestimmt hat, und im eigenen Trove gezeigt wird.",
+            "{b:Er hat keinen wirtschaftlichen Wert.} Er ist kein Geld, kein XRP, kein Token und kein NFT und gibt kein Recht auf Beteiligung, Ertrag oder Eigentum.",
+            "{b:Er lässt sich weder übertragen noch verkaufen noch einlösen}, weder auf der Seite noch außerhalb. Er gehört der Wallet, die ihn gewonnen hat.",
+            "voteRanking kann ein Treasure zurückziehen, wenn die Wallet, die es gewonnen hat, gesperrt wird, weil sie vorgab, viele Personen zu sein.",
+          ],
+        },
+        {
+          titulo: "S3. Die Teilnahme kostet nichts außer dem Netzwerk",
+          parrafos: [],
+          puntos: [
+            "{b:voteRanking verlangt nichts} für die Teilnahme, und für Lose gibt es nichts zu kaufen.",
+            "Zur Teilnahme signierst du in deiner Wallet eine Zahlung von {b:0,000001 XRP} (1 Drop) an das Projektkonto. Das ist das Minimum, das das Netzwerk zulässt, "
+            + "um deine Teilnahme im Ledger festzuhalten, dazu kommt die Gebühr des Netzwerks. Es ist kein Preis und für alle gleich.",
+            "Solange das Projekt im {b:Testnet} läuft, sind diese Zahlung und diese Gebühr Test-XRP ohne Wert.",
+            "Lose entstehen nur aus deinen kostenlosen Stimmen: Derzeit bringen je 10 eigene, in der Saison gültige Stimmen ein Los. "
+            + "{b:Schübe bringen keine Lose}: Bezahlen verbessert dein Glück nicht.",
+          ],
+        },
+        {
+          titulo: "S4. Wer teilnimmt und welche Teilnahmen zählen",
+          parrafos: [],
+          puntos: [
+            "Dabei ist nur, wer es selbst verlangt. Jede Verlosung braucht ihre eigene Signatur.",
+            "{b:Es zählt nur eine Teilnahme, die aus einer Anfrage der Seite entsteht.} Eine Zahlung, die mit der Notiz der Verlosung direkt ans Netzwerk geht, nimmt nicht teil. "
+            + "Sie wird weder gelöscht noch bestraft: Sie bleibt im Ledger und steht markiert in der Liste.",
+            "Derzeit muss deine erste gezählte Stimme bei Listenschluss 7 Tage alt sein, und mit weniger als 5 Personen gibt es keine Verlosung; dann wird nichts auf die nächste übertragen.",
+            "Wallets mit derselben Herkunft zählen als eine Person, und gesperrte Wallets nehmen nicht teil.",
+            "Über die Seite nehmen nur Konten teil, die angegeben haben, 18 Jahre oder älter zu sein.",
+          ],
+        },
+        {
+          titulo: "S5. Wie bestimmt wird, wer gewinnt",
+          parrafos: [],
+          puntos: [
+            "Es gibt jede Woche eine Verlosung und zu jedem Saisonschluss eine für jedes Thema und eine allgemeine. Jede Person kann pro Saison eine Wochenverlosung gewinnen.",
+            "Beim Schluss der Teilnahmeliste veröffentlicht die Seite sie mit ihrem Hash. Wer gewinnt, ergibt sich aus dem Hash eines XRPL-Ledgers, den es "
+            + "in diesem Moment noch nicht gibt, sodass {b:niemand, auch voteRanking nicht, ihn bestimmen kann}.",
+            "Jeder kann mit dem, was veröffentlicht ist, nachrechnen.",
+            "Wenn das Netzwerk den nötigen Ledger nicht mehr hat oder das Testnetz zurückgesetzt wird, entfällt diese Verlosung.",
+          ],
+        },
+        {
+          titulo: "S6. Was öffentlich bleibt",
+          parrafos: [],
+          puntos: [
+            "Wenn du teilnimmst, stehen {b:deine Wallet, die Zahl deiner eigenen Stimmen und deine Lose} in der öffentlichen Liste der Verlosung, und deine Teilnahme steht im Ledger, "
+            + "der öffentlich und dauerhaft ist. Wenn du gewinnst, erscheint deine Wallet als Gewinnerin.",
+            "{b:Für wen du gestimmt hast, wird nicht veröffentlicht.} Wenn du deine Stimmen verbirgst, sagt dir die Seite das vor dem Signieren.",
+            "Zu jedem Saisonschluss schreibt die Seite ein Protokoll mit dem Hash der Listen und der Ergebnisse in den Ledger.",
+          ],
+        },
+      ],
+    },
   },
 
   privacidad: {

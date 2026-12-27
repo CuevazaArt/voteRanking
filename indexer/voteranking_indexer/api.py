@@ -38,6 +38,7 @@ from .limits import (
     WRITES_PER_WINDOW, RateLimiter,
 )
 from .measure import Measure
+from .draws import Draws
 from .missions import Missions
 from .pasadas import past_votes
 from .proposal_assistant import ProposalAssistant
@@ -59,7 +60,7 @@ ART_KEPT = 2000
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
 QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
-                "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto
+                "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
@@ -131,8 +132,10 @@ class SignInRequest(BaseModel):
 
 
 class SignatureAsk(BaseModel):
-    kind: Literal["vote", "support", "fingerprint"]
+    kind: Literal["vote", "support", "fingerprint", "draw"]
     topic: str = Field(default="", max_length=64)
+    # El sorteo al que se entra, cuando `kind` es "draw" (draws.py).
+    draw: str = Field(default="", max_length=96)
     candidate: str = Field(default="", max_length=64)
     move: bool = False
     amount: int = 0
@@ -382,7 +385,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                sanctions: Sanctions | None = None, images: Images | None = None,
                quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None,
                wallet_requests: WalletRequests | None = None,
-               vote_awaited: Callable[[], None] | None = None) -> FastAPI:
+               vote_awaited: Callable[[], None] | None = None, draws: Draws | None = None) -> FastAPI:
     """`vote_awaited`: se llama cuando preguntan por un pago que el lector aún no ve."""
     settings = settings or Settings.from_env()
     if store is None:
@@ -411,7 +414,19 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     if sanctions is None:
         sanctions = Sanctions(store.pool, forum, rebuild=store.rebuild, fetch_account_tx=settings.fetch_account_tx(),
                               common_funders=settings.common_funders)
+    # Quien abre su cuenta con votos en espera los ve contar en ese momento (engine.py).
+    forum.on_account_opened = lambda address: store.open_account(address, forum.chain)
     missions = Missions(store.pool, forum.chain, same_person=forum._SAME_PERSON)
+    if draws is None:
+        # El sorteo de piezas únicas. Apagado sin VR_SORTEO=1 (docs/SORTEO.md): apagado no
+        # le pregunta nada a la red ni a la base.
+        draws = Draws(store.pool, forum, enabled=settings.draws, rules=settings.draw_rules(),
+                      cursor=lambda: store.last_block(forum.chain),
+                      fetch_ledger=settings.fetch_ledger() if settings.draws else None,
+                      fetch_account_tx=settings.fetch_account_tx() if settings.draws else None,
+                      common_funders=settings.common_funders,
+                      signer=settings.record_signer() if settings.draws else None, secret=settings.contact_key())
+    wallet_requests.draws = draws
     ribbons = Ribbons(forum)
     duels = Duels(store.pool, forum)
     fans = Fans(forum)
@@ -452,6 +467,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # Sube con cada escritura aceptada: el caché de lecturas se descarta.
     written = {"version": 0}
     app.state.read_cache = cache
+    app.state.settle_votes = wallet_requests.settle_votes
+    # Quien arranca el servidor echa a andar la vuelta del sorteo con esto (__main__.py).
+    app.state.draws = draws
 
     def from_bridge(request: Request) -> bool:
         """¿Llega del servidor de la web, con la llave del puente?"""
@@ -799,8 +817,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/jury-room/wallet-requests")
     def ask_signature(body: SignatureAsk, authorization: str | None = Auth, site: str | None = Site) -> dict:
         return wallet_requests.create(viewer(authorization), body.kind, topic=body.topic, candidate=body.candidate,
-                                      move=body.move, amount=body.amount, number=body.round, push=body.push,
-                                      host=site, path=body.back, lang=body.lang)
+                                      move=body.move, amount=body.amount, number=body.round, draw=body.draw,
+                                      push=body.push, host=site, path=body.back, lang=body.lang)
 
     @app.post("/jury-room/wallet-requests/check")
     def check_signature(body: SignatureRequest, authorization: str | None = Auth) -> dict:
@@ -930,6 +948,30 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """El fan leyó un voto suyo en el explorador y elige su número de ledger."""
         return missions.read_vote(viewer(authorization), body.tx, body.ledger)
 
+    # ---- El sorteo de piezas únicas (draws.py, docs/SORTEO.md) ----
+    # Apagado, `/draws` dice `enabled: false` y nada más. Todo lo que se enseña aquí
+    # ya es público en la red: qué wallet entró, con cuántos votos propios y cuántos
+    # boletos. Nunca por quién votó.
+
+    @app.get("/draws")
+    def draw_overview(lang: str | None = None) -> dict:
+        """Las reglas, los sorteos abiertos, los que esperan su ledger y los últimos."""
+        return tr.localize(draws.overview(), lang)
+
+    @app.get("/draws/{draw}")
+    def draw_detail(draw: str, lang: str | None = None) -> dict:
+        """Un sorteo con su lista, para que cualquiera repita la cuenta."""
+        found = draws.detail(draw)
+        if found is None:
+            raise HTTPException(status_code=404, detail="That draw doesn't exist")
+        return tr.localize(found, lang)
+
+    @app.get("/jury-room/account/draws")
+    def own_draws(lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """Lo de quien pregunta: sus votos propios, sus boletos, a qué sorteos entró o
+        puede entrar, y sus Treasures."""
+        return tr.localize(draws.mine(viewer(authorization)), lang)
+
     # ---- El ranking de fans (fans.py, docs/RANKING_DE_FANS.md) ----
 
     @app.get("/fans")
@@ -1006,7 +1048,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         rules = {**forum.account_rules(), "images": images.offer(member), "server_requests": wallet_requests.enabled,
                  "vote_sign_in": wallet_requests.vote_sign_in, "vote_art": wallet_requests.has_art(member)}
         # Qué está encendido en este servidor.
-        on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled}
+        on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled, "draws": draws.enabled}
         if member is None:
             return {"member": None, "account": rules, **on}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.

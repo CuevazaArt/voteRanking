@@ -193,3 +193,63 @@ def test_api_routes(store, magos, pool, forum, chain):
     r = client.post("/jury-room/sanctions/blacklist/remove", headers=auth, json={"funder": FARMER, "reason": "error"})
     assert r.json()["unlisted"] is True
     assert admin["role"] == "admin"
+
+
+def test_public_log_never_says_who_was_only_warned(store, magos, pool, forum, chain, team):
+    """La advertencia la lee solo su wallet. El registro público dice a cuántas fue,
+    sin direcciones, sin quién las fondeó y sin el motivo ni el caso, que las nombran."""
+    admin, mod = team
+    sanctions = Sanctions(pool, forum, rebuild=store.rebuild, fetch_account_tx=chain, common_funders=(FAUCET,))
+    client = TestClient(create_app(store, forum=forum, sanctions=sanctions))
+    store.ingest("xrpl-testnet", _votes(), None)
+    why = f"Las fondeó {FARMER}: {FARM[0]} y otras"
+    sanctions.warn(mod, FARM, why, case=f"caso {FARMER}")
+    sanctions.lift(admin, FARM[3], f"{FARM[3]} es de una familia")
+    fan = enter(forum, REAL[0])
+
+    def session(address: str) -> dict:
+        with pool.connection() as conn:
+            return {"Authorization": "Bearer " + forum._open_session(
+                conn, address, "wallet", datetime.now(timezone.utc))["token"]}
+
+    # Sin sesión, un fan, y también una wallet advertida: nadie de fuera lee cuáles son.
+    for headers in ({}, session(REAL[0]), session(FARM[0])):
+        lifted, warned = client.get("/jury-room/moderation/log", headers=headers).json()[:2]
+        assert (warned["action"], warned["reason"], warned["details"]) == ("warn_wallets", "", {"wallets": 4})
+        assert (lifted["action"], lifted["reason"], lifted["details"]) == ("lift_sanction", "", {"wallets": 1})
+        assert not any(secret in str([lifted, warned]) for secret in (*FARM, FARMER, "familia"))
+    assert forum.log(viewer=fan)[0]["details"] == {"wallets": 1}
+    # El equipo lo sigue leyendo completo.
+    for headers in (session(ADMIN), session(MOD)):
+        lifted, warned = client.get("/jury-room/moderation/log", headers=headers).json()[:2]
+        assert warned["reason"] == why and warned["details"]["case"] == f"caso {FARMER}"
+        assert sorted(warned["details"]["addresses"]) == sorted(FARM)
+        assert lifted["details"] == {"address": FARM[3], "was": "warned"}
+
+
+def test_no_public_read_names_a_warned_wallet(store, magos, pool, forum, sanctions, team):
+    """Ninguna lectura sin sesión dice que una wallet está advertida, tampoco las que
+    se agreguen después: se recorren todas las que no piden nada en la dirección."""
+    _, mod = team
+    app = create_app(store, forum=forum, sanctions=sanctions)
+    client = TestClient(app)
+    quiet = "rAdvertidaSinVotosXXXXXXXXXXXX"
+    sanctions.warn(mod, [quiet], "Motivo que no se publica", case="Caso que no se publica")
+    paths = [r.path for r in app.routes if "GET" in getattr(r, "methods", ()) and "{" not in r.path]
+    assert "/jury-room/moderation/log" in paths
+    for path in paths:
+        body = client.get(path).text
+        assert quiet not in body and "que no se publica" not in body, path
+    assert client.get(f"/wallets/{quiet}/votes").json()["sanction"] is None
+
+
+def test_public_log_still_names_a_banned_wallet(store, magos, sanctions, team, forum):
+    """La expulsión lleva marca pública (docs/SANCIONES.md): eso no cambia, tampoco
+    al deshacerla por un error del equipo."""
+    admin, _ = team
+    store.ingest("xrpl-testnet", _votes(), None)
+    sanctions.ban(admin, [REAL[0]], "Error del equipo", require_warning=False)
+    sanctions.lift(admin, REAL[0], "Grupo mal armado")
+    lifted, banned = forum.log()[:2]
+    assert banned["details"]["addresses"] == [REAL[0]] and banned["reason"] == "Error del equipo"
+    assert lifted["details"]["address"] == REAL[0] and lifted["reason"] == "Grupo mal armado"

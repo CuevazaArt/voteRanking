@@ -74,7 +74,7 @@ for (const { codigo } of IDIOMAS) {
   });
 
   test(`${codigo}: los apartados de cada página no repiten título`, () => {
-    for (const lista of [t.soporte.secciones, t.terminos.secciones, t.terminos.contenido.secciones, t.privacidad.secciones]) {
+    for (const lista of [t.soporte.secciones, t.terminos.secciones, t.terminos.contenido.secciones, t.terminos.sorteo.secciones, t.privacidad.secciones]) {
       const titulos = lista.map((s) => s.titulo);
       assert.equal(new Set(titulos).size, titulos.length);
       for (const s of lista) assert.ok(s.parrafos.length + s.puntos.length > 0, s.titulo);
@@ -132,6 +132,40 @@ test("términos y privacidad tienen todos los apartados de los borradores", () =
     assert.ok(titulos(ES.terminos.contenido.secciones).includes(titulo), titulo);
   }
   for (const titulo of apartadosDe("privacidad.md")) assert.ok(titulos(ES.privacidad.secciones).includes(titulo), titulo);
+  // La tercera parte de los términos: el sorteo de piezas únicas, con los mismos apartados y en su orden.
+  assert.deepEqual(titulos(ES.terminos.sorteo.secciones), apartadosDe("sorteo.md"));
+});
+
+// El sorteo (docs/SORTEO.md). Lo que pidió el dueño del proyecto para sus términos: cómo
+// funciona, que el premio no tiene valor económico y que, salvo lo que pide la red, no cuesta.
+test("los términos del sorteo dicen que el premio no vale dinero y que entrar no cuesta", () => {
+  const sorteo = textosFijos(ES.terminos.sorteo).join(" ");
+  for (const frase of [
+    "No tiene valor económico", "voteRanking no cobra nada", "0.000001 XRP", "más la comisión de la propia red",
+    "No se puede transferir, vender ni canjear", "Solo vale la entrada que nace de una solicitud del sitio",
+    "No se borra ni se sanciona", "Los Empujones no dan boletos", "Por quién votaste no se publica",
+  ]) {
+    assert.ok(sorteo.includes(frase), frase);
+  }
+});
+
+// Las reglas llevan números: si un idioma cambia uno, ese idioma estaría prometiendo otra cosa.
+for (const codigo of CODIGOS) {
+  test(`${codigo}: los términos del sorteo dan los mismos números en cada apartado`, () => {
+    // Sin repetidos y sin el 0 ni el 1 sueltos: "un boleto" en español es "チケット1枚" en japonés.
+    const cifras = (bloque: object) =>
+      [...new Set([...textosFijos(bloque).join(" ").matchAll(/\d+/g)].map((m) => m[0]))].filter((n) => n.length > 1 || Number(n) > 1).sort();
+    LEGALES[codigo].terminos.sorteo.secciones.forEach((s, i) => {
+      assert.match(s.titulo, new RegExp(`^S${i + 1}\\. `), s.titulo);
+      assert.deepEqual(cifras(s), cifras(ES.terminos.sorteo.secciones[i]), s.titulo);
+    });
+  });
+}
+
+test("el enlace a los términos del sorteo cae en la página de términos", async () => {
+  const { ANCLA_DEL_SORTEO, TERMINOS_DEL_SORTEO } = await import("../sorteo.ts");
+  assert.equal(TERMINOS_DEL_SORTEO, `${RUTAS_LEGALES.terminos}#${ANCLA_DEL_SORTEO}`);
+  assert.notEqual(ANCLA_DEL_SORTEO, ANCLA_DE_CONTENIDO);
 });
 
 test("las páginas legales dicen lo esencial de los borradores", () => {

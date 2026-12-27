@@ -8,6 +8,7 @@ import { Fecha } from "./Fecha";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
+import Tesoros from "./Tesoros";
 import { useMisiones } from "./useMisiones";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
@@ -25,6 +26,8 @@ export default function Trofeos() {
     <>
       <Temporadas datos={estado.datos} />
       <Sellos datos={estado.datos} />
+      {/* Los Treasures del sorteo (docs/SORTEO.md): con el sorteo apagado no sale nada. */}
+      <Tesoros />
     </>
   );
 }

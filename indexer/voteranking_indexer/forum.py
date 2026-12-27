@@ -50,6 +50,7 @@ paradigma, y se ajustan con la experiencia.
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -62,6 +63,8 @@ from . import account, auth, catalog, ciclo, engine, paradigma
 from .idiomas import BASE_LANG, SITE_LANGS
 from .limpio import clean_text
 from .receipts import ProofError, SignInProof
+
+log = logging.getLogger(__name__)
 
 # Los idiomas del sitio (frontend/lib/i18n). Cada hilo y cada mensaje guarda
 # en cuál se escribió, para ofrecer la traducción a quien lee en otro
@@ -251,6 +254,9 @@ class Forum:
         self.common_funders = frozenset(common_funders)
         strict, self._SAME_PERSON = Forum._SAME_PERSON, same_person_sql(self.common_funders)
         self._THREAD_GLANCE = Forum._THREAD_GLANCE.replace(strict, self._SAME_PERSON)
+        # Avisa que una wallet abrió su cuenta con una firma: sus votos en espera
+        # empiezan a contar (Store.open_account). Lo pone create_app.
+        self.on_account_opened: Callable[[str], object] | None = None
         # Quien revisa la firma única (receipts.py). Sin él, solo la firma directa.
         self.sign_in_proof = sign_in_proof
 
@@ -349,17 +355,48 @@ class Forum:
                 raise gone from exc
             if used is None:
                 raise gone
-            if voting is None:
-                return self._open_session(conn, address, "receipt", now)
-            if self._is_team(conn, address):
+            if voting is not None and self._is_team(conn, address):
                 raise ForumError(403, "team_sign_in", "Your vote is on its way. Team accounts sign in separately, "
                                                       "with Connect.")
+            # Si el lector ya le abrió la cuenta (open_voted), esta es igual su primera entrada.
+            first = voting is not None and conn.execute(
+                "SELECT NOT EXISTS (SELECT 1 FROM forum_sessions s JOIN forum_members m ON m.id = s.member_id "
+                "WHERE m.chain = %s AND m.address = %s) AS first", (self.chain, address)).fetchone()["first"]
             out = self._open_session(conn, address, "receipt", now)
-            if out["member"]["age"] is None:
-                conn.execute("UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE chain = %s AND address = %s",
-                             (voting, now, self.chain, address))
-                out["member"]["age"], out["first_time"] = voting, True
-            return out
+            if voting is not None:
+                if self._answer_age(conn, address, voting, now):
+                    out["member"]["age"], first = voting, True
+                if first:
+                    out["first_time"] = True
+        self._account_opened(address)
+        return out
+
+    def _answer_age(self, conn: Connection, address: str, age: str, now: datetime) -> bool:
+        """El rango de edad que se contestó al votar, solo si la cuenta no tenía uno."""
+        return conn.execute(
+            "UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE chain = %s AND address = %s AND age_range IS NULL",
+            (age, now, self.chain, address)).rowcount > 0
+
+    def open_voted(self, address: str, age: str, now: datetime | None = None) -> bool:
+        """Abre la cuenta de quien firmó para votar y entrar y no volvió al navegador
+        (xaman.py). Solo la cuenta, no la sesión: esa la recoge quien tiene el número."""
+        now = _now(now)
+        with self.pool.connection() as conn:
+            if self._is_team(conn, address):
+                return False
+            self._open_account(conn, address, now, signed=True)
+            self._answer_age(conn, address, age, now)
+        self._account_opened(address)
+        return True
+
+    def _account_opened(self, address: str) -> None:
+        """Si falla no se pierde nada: el lector lo vuelve a mirar cuando llegan votos."""
+        if self.on_account_opened is None:
+            return
+        try:
+            self.on_account_opened(address)
+        except Exception:
+            log.warning("No se pudieron contar los votos en espera de una cuenta nueva", exc_info=True)
 
     def _is_team(self, conn: Connection, address: str) -> bool:
         """¿Esta wallet modera? Su sesión no se abre con la firma de un voto: un enlace para
@@ -388,7 +425,9 @@ class Forum:
             if not auth.challenge_is_for(text, auth.site_for(host, self.sites), self.chain):
                 raise ForumError(401, "bad_challenge", "The signature was made for another site")
             self._check_account(address, master_key=True)
-            return self._open_session(conn, address, "wallet", now)
+            out = self._open_session(conn, address, "wallet", now)
+        self._account_opened(address)
+        return out
 
     def _check_account(self, address: str, master_key: bool = False) -> None:
         """La cuenta debe existir en la red. Con la firma directa, que usa la llave
@@ -420,7 +459,9 @@ class Forum:
         with self.pool.connection() as conn:
             return self._open_session(conn, address, "practice", _now(now))
 
-    def _open_session(self, conn: Connection, address: str, method: str, now: datetime) -> dict:
+    def _open_account(self, conn: Connection, address: str, now: datetime, *, signed: bool) -> dict:
+        """La cuenta de una wallet, nueva o la que ya tenía. Solo con una firma a mano
+        queda abierta para que cuenten sus votos: la práctica no firma nada."""
         role = "admin" if address in self.admin_wallets else "fan"
         if role != "admin" and conn.execute(
                 "SELECT " + BANNED_SQL.format(c="%(c)s", a="%(a)s") + " AS banned",
@@ -428,20 +469,25 @@ class Forum:
             raise ForumError(403, "banned", "This wallet was banned for pretending to be many people. "
                                             "If you think it's a mistake, write to us through the contact form.")
         member = conn.execute(
-            "INSERT INTO forum_members (chain, address, role, created_at, last_seen_at) "
-            "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (chain, address) DO UPDATE SET "
+            "INSERT INTO forum_members (chain, address, role, created_at, last_seen_at, account_opened_at) "
+            "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (chain, address) DO UPDATE SET "
             # Volver después de borrar la cuenta abre una nueva.
             "last_seen_at = EXCLUDED.last_seen_at, closed_at = NULL, "
+            "account_opened_at = COALESCE(forum_members.account_opened_at, EXCLUDED.account_opened_at), "
             # La lista de admins manda: quien está en ella es admin; quien
             # salió de ella deja de serlo (los moderadores se quedan).
             "role = CASE WHEN EXCLUDED.role = 'admin' THEN 'admin' "
             "            WHEN forum_members.role = 'admin' THEN 'fan' ELSE forum_members.role END "
             "RETURNING id, address, role, muted_until, nickname, nickname_custom, age_range, votes_hidden, "
             f"language, {_TASTES.format(m='forum_members')}",
-            (self.chain, address, role, now, now),
+            (self.chain, address, role, now, now, now if signed else None),
         ).fetchone()
         if member["nickname"] is None:
             member["nickname"] = account.assign_nickname(conn, member["id"], now)
+        return member
+
+    def _open_session(self, conn: Connection, address: str, method: str, now: datetime) -> dict:
+        member = self._open_account(conn, address, now, signed=method != "practice")
         token, digest = auth.new_token()
         # Equipo: 12 horas; fans: 30 días (auth.TEAM_SESSION_TTL).
         expires = now + (auth.TEAM_SESSION_TTL if member["role"] in ("moderator", "admin") else auth.SESSION_TTL)
@@ -563,7 +609,8 @@ class Forum:
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
         """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, cintas,
-        etapas, sellos y votos leídos de las misiones, revisiones del asistente, ranking de fans y voto oculto. Si la wallet ya había
+        etapas, sellos y votos leídos de las misiones, revisiones del asistente, ranking de fans y voto oculto. Los
+        votos que ya contaban siguen contando; los que firme sin volver a abrirla esperan (engine.py). Si la wallet ya había
         escrito algo, o el equipo la frenó, su fila se queda (los
         mensajes y la moderación la necesitan) pero sin nada de eso.
 
@@ -583,7 +630,7 @@ class Forum:
             conn.execute("UPDATE assistant_usage SET member_id = NULL WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
                          "nickname_set_at = NULL, votes_hidden = false, language = NULL, "
-                         "fan_ranking_at = NULL, closed_at = %s "
+                         "fan_ranking_at = NULL, account_opened_at = NULL, closed_at = %s "
                          "WHERE id = %s", (now, member["id"]))
             if not keep_age:
                 conn.execute("UPDATE forum_members SET age_range = NULL, age_set_at = NULL WHERE id = %s",
@@ -1778,7 +1825,10 @@ class Forum:
         """El registro público de moderación. Nunca dice quién reportó.
 
         Si el hilo de una postulación está oculto, sus entradas no muestran el
-        nombre al público (la entrada sigue ahí; el equipo ve todo)."""
+        nombre al público (la entrada sigue ahí; el equipo ve todo).
+
+        De una advertencia por fingir ser muchos, el público lee cuántas wallets
+        la recibieron y nada más: aún no hay nada probado (_only_warned)."""
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "SELECT l.id, l.at, l.action, l.target_kind, l.target_id, l.reason, l.details, "
@@ -1795,15 +1845,33 @@ class Forum:
         def veil(r: dict) -> bool:
             return bool(r["veiled"]) and not mod
 
-        return [{
-            "id": r["id"], "at": _iso(r["at"]), "action": r["action"], "target_kind": r["target_kind"],
-            "target_id": r["target_id"],
-            # El motivo de una decisión suele nombrar la postulación: también se vela.
-            "reason": "" if veil(r) else r["reason"],
-            "details": ({**{k: v for k, v in r["details"].items() if k not in ("name", "slug")}, "hidden": True}
-                        if veil(r) else r["details"]),
-            "actor": r["actor"], "actor_role": r["actor_role"],
-        } for r in rows]
+        def told(r: dict) -> tuple[str, dict]:
+            if not mod and self._only_warned(r["action"], r["details"]):
+                # Ni direcciones, ni quién las fondeó, ni el caso, ni el motivo
+                # (texto libre del equipo, que puede nombrarlas).
+                return "", {"wallets": len(r["details"].get("addresses") or [None])}
+            if veil(r):
+                # El motivo de una decisión suele nombrar la postulación: también se vela.
+                return "", {**{k: v for k, v in r["details"].items() if k not in ("name", "slug")}, "hidden": True}
+            return r["reason"], r["details"]
+
+        out = []
+        for r in rows:
+            reason, details = told(r)
+            out.append({
+                "id": r["id"], "at": _iso(r["at"]), "action": r["action"], "target_kind": r["target_kind"],
+                "target_id": r["target_id"], "reason": reason, "details": details,
+                "actor": r["actor"], "actor_role": r["actor_role"],
+            })
+        return out
+
+    @staticmethod
+    def _only_warned(action: str, details: dict) -> bool:
+        """Si la entrada habla de wallets advertidas y no expulsadas (sanciones.py).
+
+        La advertencia la lee solo su wallet; la expulsión sí lleva marca pública.
+        Al quitar una sanción, `was` dice cuál era: sin ese dato se calla."""
+        return action == "warn_wallets" or (action == "lift_sanction" and details.get("was") != "banned")
 
     # ================= Ciclo de vida =================
 
