@@ -595,7 +595,8 @@ export default function VoteSheet({
                           alComentar={() => seComento({ galaxy, topic, title, candidate: row.candidate, name, lang: idioma })} />
           )}
 
-          {step === "done" && verdict && (
+          {/* Tras un Empujón no: la cinta habla de lugares, y no se movió ninguno. */}
+          {step === "done" && verdict && verdict.kind !== "paid" && (
             <CintaTrasVotar
               rows={conVotos(rows, row.candidate, verdict.candidate_votes)} votado={row.candidate}
               mios={status.by_candidate.map((v) => v.candidate)} empieza={fiestaAcabo} colores={colores}
