@@ -31,7 +31,7 @@ def test_only_the_free_vote_of_a_teen_counts(store, magos, pool, forum):  # noqa
     sign_in(forum, "w2")
     read(store, *free_and_boost("w1"), *free_and_boost("w2", "C", "D"), until="2026-08-02 00:00")
     assert verdicts(pool) == {"A": (True, None, "free"), "B": LEFT_OUT, "C": (True, None, "free"), "D": COUNTS}
-    assert table(store)[0] == ("merlin", 3)
+    assert table(store)[0] == ("merlin", 2) and store.ranking("most-powerful")[0]["paid_votes"] == 1
     # No gasta su lugar ni encarece a nadie.
     mine = store.wallet_status("w1", "most-powerful")
     assert mine["votes"] == 1 and mine["paid_votes"] == 0 and mine["next_cost_drops"] == 1000

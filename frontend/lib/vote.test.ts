@@ -160,11 +160,12 @@ test("práctica: los votos pagados se detienen en el tope, por wallet", () => {
   });
 });
 
-test("la tabla con votos de práctica encima: suma, reordena y conserva el orden en empate", () => {
+test("la tabla con votos de práctica encima: el voto suma y reordena; el Empujón va aparte y no mueve a nadie", () => {
   const rows = [
-    { position: 1, candidate: "merlin", votes: 5, free_votes: 4, paid_votes: 1, fans: 4, first_vote: 10 },
+    { position: 1, candidate: "merlin", votes: 4, free_votes: 4, paid_votes: 1, fans: 4, first_vote: 10 },
     { position: 2, candidate: "gandalf", votes: 4, free_votes: 4, paid_votes: 0, fans: 4, first_vote: 20 },
-    { position: 3, candidate: "dumbledore", votes: 0, fans: 0, first_vote: null },
+    { position: 3, candidate: "saruman", votes: 1, free_votes: 1, paid_votes: 0, fans: 1, first_vote: 30 },
+    { position: 4, candidate: "dumbledore", votes: 0, fans: 0, first_vote: null },
   ];
   assert.equal(withPracticeVotes(rows, []), rows);
   const { ledger } = play([
@@ -175,9 +176,18 @@ test("la tabla con votos de práctica encima: suma, reordena y conserva el orden
   ]);
   const merged = withPracticeVotes(rows, ledger);
   assert.deepEqual(merged.map((r) => [r.position, r.candidate, r.votes, r.fans]), [
-    [1, "merlin", 6, 5], [2, "gandalf", 6, 5], [3, "dumbledore", 0, 0],
+    [1, "merlin", 5, 5], [2, "gandalf", 5, 5], [3, "saruman", 1, 1], [4, "dumbledore", 0, 0],
   ]);
   assert.deepEqual([merged[1].free_votes, merged[1].paid_votes], [5, 1]);
+  // Tres Empujones al último: siguen aparte, y el último sigue sin votos ni fans.
+  const { ledger: pagados } = play([
+    ["E", "w3", "merlin", 100],
+    ["F", "w3", "dumbledore", 200, { amount: 1000 }],
+    ["G", "w3", "dumbledore", 300, { amount: 4000 }],
+    ["H", "w3", "dumbledore", 400, { amount: 9000 }],
+  ]);
+  const ultimo = withPracticeVotes(rows, pagados)[3];
+  assert.deepEqual([ultimo.candidate, ultimo.votes, ultimo.paid_votes, ultimo.fans, ultimo.first_vote], ["dumbledore", 0, 3, 0, null]);
 });
 
 test("la fiesta crece con el peso del voto", () => {

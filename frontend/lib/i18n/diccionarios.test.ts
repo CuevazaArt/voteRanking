@@ -231,15 +231,34 @@ test("el voto no se llama gratis ni pagado en ningún idioma", () => {
       ...Object.values(t.permanencia.misVotos.faltan).filter((x) => typeof x === "string"),
       hoja.opciones.pagado("x"), hoja.opciones.pagadoNota(2, 10, "a"), hoja.opciones.pagadoTope(10),
       rechazos.same_candidate, rechazos.cooldown, rechazos.paid_cap,
-      t.topic.composicion.gratis, t.topic.composicion.pagados, t.topic.grafica.columnas.gratis,
+      t.topic.empujones.titulo, t.topic.empujones.nota, mesa.empujonesTuyos(2), hoja.hecho.empujones(3), hoja.titulo.empujon,
       t.topic.grafica.columnas.pagados, t.paradigma.tope(10), t.paradigma.freno, t.voto.gratis,
     ];
     for (const texto of delVoto) assert.doesNotMatch(texto, GRATIS[codigo], `${codigo}: ${texto}`);
     // Los votos extra llevan el nombre decidido.
-    for (const texto of [hoja.opciones.pagado("x"), hoja.hecho.pagado("a"), t.topic.composicion.pagados, rechazos.paid_cap,
+    for (const texto of [hoja.opciones.pagado("x"), hoja.hecho.pagado("a"), t.topic.empujones.titulo, rechazos.paid_cap,
+      mesa.empujonesTuyos(1), mesa.empujonesTuyos(2), hoja.hecho.empujones(1), hoja.titulo.empujon, hoja.hecho.selloEmpujon,
       hoja.estado.extra, hoja.estado.sinUsar, hoja.estado.empujones(1, 10)]) {
       assert.match(texto, EMPUJON[codigo], `${codigo}: ${texto}`);
     }
+  }
+});
+
+// El orden oficial sale solo de los votos gratis (27 de diciembre de 2026): se
+// dice donde se compra un Empujón, antes de firmar, y junto a su tabla.
+test("cada idioma dice que un Empujón no cambia el ranking", () => {
+  const NO_CAMBIA: Record<string, RegExp> = {
+    en: /(don't|doesn't) change the ranking/, es: /no cambian? el ranking/, pt: /não mudam? o ranking/,
+    de: /änder(t|n) das Ranking nicht/, ja: /順位は変わりません/, ko: /순위는 바뀌지 않/,
+  };
+  for (const { codigo } of IDIOMAS) {
+    const t = DICCIONARIOS[codigo];
+    const { mesa, hoja } = t.voto;
+    for (const texto of [hoja.estado.extra, hoja.estado.sinUsar, hoja.hecho.pagado("a"), mesa.reglas("x", 10, ["a", "b"]), t.topic.empujones.nota]) {
+      assert.match(texto, NO_CAMBIA[codigo], `${codigo}: ${texto}`);
+    }
+    assert.match(JSON.stringify(t.guia), NO_CAMBIA[codigo], codigo);
+    assert.match(hoja.hecho.empujones(2), /\{nombre\}.*\{empujones\}/, codigo);
   }
 });
 

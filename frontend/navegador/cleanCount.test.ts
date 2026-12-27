@@ -35,7 +35,7 @@ const hace = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOSt
 
 const fila = (candidate: string, position: number, votes: number) => ({
   candidate, name: candidate[0].toUpperCase() + candidate.slice(1), position, rank: position, tied: false, votes,
-  free_votes: votes - 2, paid_votes: 2, fans: votes - 1,
+  free_votes: votes, paid_votes: 2, fans: votes,
 });
 const INFO = {
   galaxy: "flavors", galaxy_name: "Flavors", topic: "best-dessert", title: "What is the best dessert?",

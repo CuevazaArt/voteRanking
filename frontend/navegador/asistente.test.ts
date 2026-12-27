@@ -32,7 +32,7 @@ const dias = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
 
 const fila = (candidate: string, position: number, votes: number) => ({
   candidate, name: candidate[0].toUpperCase() + candidate.slice(1), position, rank: position, tied: false, votes,
-  free_votes: votes - 2, paid_votes: 2, fans: votes - 1,
+  free_votes: votes, paid_votes: 2, fans: votes,
 });
 const INFO = {
   galaxy: "wizards", galaxy_name: "Wizards", topic: "most-powerful", title: "Which wizard is the most powerful?",

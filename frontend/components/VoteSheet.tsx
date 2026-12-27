@@ -466,7 +466,7 @@ export default function VoteSheet({
             ? <EscenaDelFan momento={momento} slug={row.candidate} nombre={name} color={colorEn(colores, row.candidate)} />
             : <span className="sheet-img"><PostuladoImagen slug={row.candidate} size={96} /></span>}
           <h2 id="voto-titulo" ref={heading} tabIndex={-1}>
-            {step === "done" ? t.titulo.confirmado : step === "rejected" ? t.titulo.rechazado : t.titulo.votarPor(name)}
+            {step === "done" ? (verdict?.kind === "paid" ? t.titulo.empujon : t.titulo.confirmado) : step === "rejected" ? t.titulo.rechazado : t.titulo.votarPor(name)}
           </h2>
           <p className="sheet-ranking">{title}</p>
           {preparada && step === "choose" && (
@@ -536,13 +536,22 @@ export default function VoteSheet({
             )}
             {step === "done" && verdict && (
               <>
-                <p className="stamp" aria-hidden="true">{t.hecho.sello}</p>
+                <p className="stamp" aria-hidden="true">{verdict.kind === "paid" ? t.hecho.selloEmpujon : t.hecho.sello}</p>
                 <p>
                   {verdict.moved
                     ? t.hecho.movido(nameOf(verdict.moved_from), name)
                     : verdict.kind === "paid" ? t.hecho.pagado(name) : t.hecho.gratis(name, espera)}
                 </p>
-                {placeShown(verdict) != null && verdict.candidate_votes != null && (
+                {/* Un Empujón no mueve lugares: se dice cuántos lleva, sin lugar ni ventaja. */}
+                {verdict.kind === "paid" && verdict.candidate_boosts != null && (
+                  <p className="standing">
+                    <Rico
+                      frase={t.hecho.empujones(verdict.candidate_boosts)}
+                      con={{ nombre: name, empujones: <strong>{todos.comun.numero(verdict.candidate_boosts)}</strong> }}
+                    />
+                  </p>
+                )}
+                {verdict.kind !== "paid" && placeShown(verdict) != null && verdict.candidate_votes != null && (
                   <p className="standing">
                     <Rico
                       frase={t.hecho.posicion(verdict.candidate_votes)}
@@ -555,7 +564,7 @@ export default function VoteSheet({
                   </p>
                 )}
                 {/* Con los demás en cero, "1 voto de ventaja" repetiría la línea de arriba. */}
-                {rival && !(rival.tipo === "lider" && rival.ventaja === verdict.candidate_votes) && (
+                {verdict.kind !== "paid" && rival && !(rival.tipo === "lider" && rival.ventaja === verdict.candidate_votes) && (
                   <p className="sheet-rival">
                     <FraseDeRivalidad de={rival} nombre={name} nombreDe={nameOf} t={p.rivalidad} />
                   </p>
@@ -586,7 +595,8 @@ export default function VoteSheet({
                           alComentar={() => seComento({ galaxy, topic, title, candidate: row.candidate, name, lang: idioma })} />
           )}
 
-          {step === "done" && verdict && (
+          {/* Tras un Empujón no: la cinta habla de lugares, y no se movió ninguno. */}
+          {step === "done" && verdict && verdict.kind !== "paid" && (
             <CintaTrasVotar
               rows={conVotos(rows, row.candidate, verdict.candidate_votes)} votado={row.candidate}
               mios={status.by_candidate.map((v) => v.candidate)} empieza={fiestaAcabo} colores={colores}

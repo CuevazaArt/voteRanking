@@ -8,7 +8,7 @@ La página es `/{idioma}/archive`. Se llama **The Archive** (El Archivo) por dec
 
 ## 1. Qué enseña
 
-- **Los resultados finales** de cada temporada cerrada de cada ranking: ganador (o empate), orden completo, votos gratis y pagados, fans y la huella de la foto.
+- **Los resultados finales** de cada temporada cerrada de cada ranking: ganador (o empate), orden completo, votos, Empujones si hubo (en su columna, sin dar lugar), fans y la huella de la foto.
 - **Los rankings archivados**, que ya no salen en la portada ni en el buscador, con enlace a su página.
 - Filtros por temporada y por tema, y páginas de 24 resultados.
 - Desde cada resultado se va a la gráfica de cómo se movió esa temporada y a todas las temporadas de ese ranking.
