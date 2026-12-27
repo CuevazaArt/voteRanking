@@ -63,8 +63,8 @@ const TEMAS = [
 ];
 const TERMINA = "2027-01-11T00:00:00Z";
 
-type Opciones = { ruta?: string; idioma?: string; ancho?: number; dentro?: boolean; tema?: Partial<TemaSeguido>; grew?: AlSeguir["grew"]; lectorAnterior?: boolean; cuentan?: number };
-async function visita({ ruta = "/topic/most-powerful", idioma = "en", ancho = 390, dentro = true, tema = {}, grew = [], lectorAnterior = false, cuentan = 1 }: Opciones = {}) {
+type Opciones = { ruta?: string; idioma?: string; ancho?: number; dentro?: boolean; recuerda?: boolean; estado?: "llega" | "falla"; tema?: Partial<TemaSeguido>; grew?: AlSeguir["grew"]; lectorAnterior?: boolean; cuentan?: number };
+async function visita({ ruta = "/topic/most-powerful", idioma = "en", ancho = 390, dentro = true, recuerda = true, estado: leido = "llega", tema = {}, grew = [], lectorAnterior = false, cuentan = 1 }: Opciones = {}) {
   const tocados: string[] = [];
   const seguidos = new Set<string>();
   const contexto = await navegador!.newContext({
@@ -73,7 +73,7 @@ async function visita({ ruta = "/topic/most-powerful", idioma = "en", ancho = 39
   await contexto.addInitScript((c) => {
     localStorage.setItem("vr_medicion", "no");
     if (c) localStorage.setItem("XummPkceJwt", c);
-  }, dentro ? JSON.stringify({ jwt: jwt(ANA), me: { sub: ANA } }) : "");
+  }, dentro && recuerda ? JSON.stringify({ jwt: jwt(ANA), me: { sub: ANA } }) : "");
   const miembro = {
     address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult",
     votes_hidden: false, tastes: [], language: idioma,
@@ -97,6 +97,14 @@ async function visita({ ruta = "/topic/most-powerful", idioma = "en", ancho = 39
       tocados.push(topic);
       seguidos.add(topic);
       return dar({ ...estado(topic), added: true, grew });
+    }
+    if (camino.startsWith("account/votes/")) {
+      if (leido === "falla") return dar({ error: "server", detail: "" }, 503);
+      return dar({
+        votes: 1, paid_votes: 0, max_paid_votes: 10, next_cost_drops: 1000, season: 1,
+        free_vote: { candidate: "merlin", cast_at: ahora() - 10 * DIA, can_move_at: ahora() - 3 * DIA },
+        by_candidate: [{ candidate: "merlin", votes: 1, free: true, last_tx: "9".repeat(64) }],
+      });
     }
     if (camino === "account/votes") {
       return dar({
@@ -170,6 +178,34 @@ test("quien vuelve a un tema ve qué cambió y dice que sigue con su favorito, c
     await cumple(pagina, ".seguir", "la tarjeta después del toque");
   } finally {
     await contexto.close();
+  }
+});
+
+test("la mesa de voto nunca contradice a la tarjeta", async () => {
+  const mesa = EN.voto.mesa;
+  // Con Xaman conectado; cuando Xaman ya olvidó la firma (24 horas) y la sesión sigue abierta, que es como llega
+  // quien vuelve otra semana; y cuando el lector no contesta cómo va su voto.
+  for (const [caso, dice] of [
+    [{}, "Your vote is with Merlin, and you can move it now."],
+    [{ recuerda: false }, "Your vote is with Merlin, and you can move it now."],
+    [{ estado: "falla" }, EN.permanencia.misVotos.sinLector],
+  ] as [Opciones, string][]) {
+    const { contexto, pagina } = await visita(caso);
+    try {
+      await tarjeta(pagina).getByRole("heading", { name: t.titulo("Merlin") }).waitFor();
+      const arena = pagina.locator(".arena").first();
+      await arena.locator(".summary").filter({ hasText: dice }).waitFor();
+      const texto = await arena.innerText();
+      assert.ok(!texto.includes(mesa.sinVotar), JSON.stringify(caso));
+      assert.ok(!texto.includes(mesa.sinWallet.split(".")[0]), JSON.stringify(caso));
+      if (caso.recuerda === false) {
+        await alCentro(pagina, ".seguir");
+        await captura(pagina, "7-xaman-ya-olvido-celular");
+        await cumple(pagina, ".arena", "la mesa sin Xaman conectado");
+      }
+    } finally {
+      await contexto.close();
+    }
   }
 });
 
