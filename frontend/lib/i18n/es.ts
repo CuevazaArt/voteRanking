@@ -3040,6 +3040,36 @@ export const ES = {
     fiesta: { ya: "Es semana de fiesta: votar o conversar hoy hace crecer la estufa.", proxima: "La próxima semana de fiesta empieza el {fecha}." },
   },
 
+  /** El panel de IA de cada tema (docs/PANEL_DE_IA.md). No son votos. */
+  panel: {
+    titulo: "Panel de IA",
+    /** Antes de votar: hay favoritos, pero se ven después para no influir. */
+    cerrado: (n: number) => `Le preguntamos a ${n} modelos de IA por su favorito en este tema. Vota primero y luego mira si coinciden contigo.`,
+    yaVoto: "¿Ya votaste? Entra con la wallet con la que lo hiciste.",
+    listo: (n: number) => `Le preguntamos a ${n} modelos de IA por su favorito en este tema.`,
+    boton: "Ver qué eligieron",
+    noVotan: "No son votos y nunca se suman.",
+    falla: "No se pudo leer lo que eligieron. Intenta de nuevo en un momento.",
+    /** El renglón de cada modelo que no dio un favorito. */
+    noQuiso: "No quiso contestar",
+    sinRespuesta: "Sin respuesta",
+    /** Cuántos modelos eligieron lo mismo que el voto gratis de quien mira. */
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `Nadie más que tú: ningún modelo eligió ${tuyo}.`
+      : n === de ? `Todos eligieron ${tuyo}, igual que tú.` : `${n} de ${de} ${n === 1 ? "eligió" : "eligieron"} ${tuyo}, igual que tú.`),
+    igualQueTu: "Igual que tú",
+    fans: "Los fans, hoy: {nombre}",
+    unaVez: "A cada modelo se le preguntó una sola vez. Si se le pregunta de nuevo, puede cambiar de favorito.",
+    otraVez: (n: number) => `El equipo ha hecho la pregunta ${n} veces esta temporada. Aquí está la última; si se repite, el favorito puede cambiar.`,
+    nuevos: (n: number) => (n === 1 ? "Un candidato entró después: los modelos no lo vieron." : `${n} candidatos entraron después: los modelos no los vieron.`),
+    como: "Cómo les preguntamos",
+    pregunta: "La pregunta, palabra por palabra",
+    instrucciones: "Lo que les dijimos antes, en inglés",
+    orden: "Cada modelo vio a los candidatos barajados. Este fue su orden:",
+    fecha: "Contestó el {fecha}",
+    simulacion: "En una simulación nuestra, al repetir la pregunta el favorito del panel cambió en unos 3 de cada 10 temas.",
+    porQue: "Se enseña después de votar para que no influya en tu voto.",
+  },
+
   /** El sorteo de piezas únicas (docs/SORTEO.md). "Lucky Draw", "Treasure", "Weekly Treasure",
    * "Topic Treasure" y "Season Crown" son nombres propios, como Trove: no se traducen. */
   sorteo: {

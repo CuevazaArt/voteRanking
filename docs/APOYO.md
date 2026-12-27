@@ -23,11 +23,52 @@ Los votos y los apoyos llegan a la misma cuenta del proyecto. Lo que los disting
 | Pago | Tipo de nota | Datos |
 |---|---|---|
 | Voto | `voteRanking/v2` | tema y candidato |
-| Apoyo | `voteRanking/apoyo/v0` | `{}` (vacío) |
+| Apoyo | `voteRanking/apoyo/v1` | Un dibujo de gracias, igual para todos |
+| Apoyo sin dibujo | `voteRanking/apoyo/v0` | `{}` (vacío) |
 
-El lector solo cuenta como voto un pago con nota de voto (`indexer/voteranking_indexer/memo.py`). Un apoyo no suma votos, no gasta el voto gratis y no entra en la bitácora de votos. Su transacción sí se guarda entera en la copia del sitio ([DATOS_EN_RED.md](DATOS_EN_RED.md), sección 1 bis). Hay pruebas de las dos partes: en la web (`frontend/lib/apoyo.test.ts`) y en el lector (`indexer/tests/test_memo.py`, `test_votes.py`).
+El lector solo cuenta como voto un pago con nota de voto (`indexer/voteranking_indexer/memo.py`). Un apoyo no suma votos, no gasta el voto gratis y no entra en la bitácora de votos. Su transacción sí se guarda entera en la copia del sitio ([DATOS_EN_RED.md](DATOS_EN_RED.md), sección 1 bis). Hay pruebas de las dos partes: en la web (`frontend/lib/apoyo.test.ts`) y en el lector (`indexer/tests/test_memo.py`, `test_votes.py`, `test_gracias.py`).
 
-La nota del apoyo va vacía a propósito: no lleva mensaje, nombre ni candidato, así no hay nada personal que quede escrito para siempre en la cadena (regla 2 de uso del ledger, [DATOS_EN_RED.md](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger)).
+### El dibujo de gracias
+
+Hasta el 26 de diciembre de 2026 la nota iba vacía. Ese día Juan decidió ponerle un dibujo de gracias (*"Sí, el dibujo"*): cumple a la vez dos de las [reglas del ledger](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger), porque llena con calidad el espacio de una transacción que ya existe (regla 1) y no dice nada de quien apoya (regla 2).
+
+```
+ Thank you for supporting voteRanking
+\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/
+ *   .   *   .   *  *   .   *   .   *
+   .       .      /\      .       .
+ *    ,,=THA=,_   \/   _,=NKY=,,    *
+   _OUTHANKYOUTH,    ,ANKYOUTHANKY_
+  )OUTHANKYOUTHANK  YOUTHANKYOUTHAN(
+ ,KYOUTHANKYOUTHANKYOUTHANKYOUTHANKY,
+ OUTHANKYOUTHANKYOUTHANKYOUTHANKYOUTH
+ )ANKYOUTHANKYOUTHANKYOUTHANKYOUTHAN(
+  KYOUTHANKYOUTHANKYOUTHANKYOUTHANKY
+   OUTHANKYOUTHANKYOUTHANKYOUTHANKY
+ .  "OUTHANKYOUTHANKYOUTHANKYOUTH"  .
+  *   "ANKYOUTHANKYOUTHANKYOUTH"   *
+     .  "ANKYOUTHANKYOUTHANKY"  .
+  .    *  `OUTHANKYOUTHANKY`  *    .
+   /\        "OUTHANKYOU"        /\
+   \/   .      "THANKY"      .   \/
+ *    .    *     OUTH     *    .    *
+        /\        ""        /\
+   . *  \/   .          .   \/  * .
+ *          *  .      .  *          *
+ .   *   .   *   .  .   *   .   *   .
+The same heart for everyone who lends
+   a hand. It beats because of you.
+\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/
+           voteRanking.app
+```
+
+- **Es el mismo para todos.** No lleva nombre, monto, fecha, mensaje ni candidato. El monto y la wallet sí se ven en el pago, como en cualquier pago de XRPL.
+- **Llena la nota.** El dibujo pesa 987 bytes de los 997 que caben: la red admite 1,024 y 27 son de la envoltura y del tipo.
+- **Se lee al firmar.** Es texto ASCII de 38 letras de ancho, como el [arte de cada voto](ARTE_DEL_VOTO.md#2-por-qué-es-texto-de-38-letras-de-ancho), para que Xaman lo enseñe tal cual en un celular.
+- **El apoyo nunca falla por el dibujo.** Si falta, no cabe o no es ASCII, el pago sale con la nota vacía de antes.
+- **No tiene interruptor.** Va en todos los apoyos en cuanto se publica. La variable del arte de los votos (`VR_ARTE_DEL_VOTO`) no lo toca.
+
+**Para cambiarlo:** escribir el nuevo en un archivo de texto y correr `python herramientas/arte/gracias.py archivo.txt`. Lo revisa y lo deja en los dos lugares que lo usan: el servidor, que arma el pago (`gracias.txt`), y la web, que lo arma cuando el servidor no pide las firmas (`gracias.ts`). Los apoyos ya firmados conservan el suyo.
 
 ## 3. Cómo sumar otra forma de apoyo
 
@@ -58,7 +99,9 @@ Con más de una forma activa hará falta un selector de forma en la página; hoy
 | Botón de la cabecera y enlace del pie | `frontend/app/[lang]/layout.tsx` |
 | Sonido y fiesta de gracias | `thanks` en `frontend/lib/sound.ts`, `celebrateSupport` en `frontend/lib/celebrate.ts` |
 | Estilos | bloque "Apoyar al proyecto" en `frontend/app/globals.css` |
-| La nota de apoyo, del lado del lector | `MEMO_TYPE_SUPPORT` en `indexer/voteranking_indexer/memo.py` |
+| El dibujo de gracias y la nota que arma el servidor, con pruebas | `indexer/voteranking_indexer/gracias.txt`, `gracias.py`, `indexer/tests/test_gracias.py` |
+| El mismo dibujo, para la web | `frontend/lib/gracias.ts` (lo escribe `herramientas/arte/gracias.py`) |
+| Los tipos de nota de un apoyo, del lado del lector | `MEMO_TYPE_THANKS` y `MEMO_TYPE_SUPPORT` en `indexer/voteranking_indexer/memo.py` |
 
 Los textos viven en el sistema de idiomas ([IDIOMAS.md](IDIOMAS.md)): la sección `apoyo` de cada diccionario, más dos textos de la página de muestra de la identidad (`identidad.sonidos`): "Gracias por un apoyo" y "Ver las gracias por un apoyo". Para cambiar un texto se cambia en `es.ts` y en los otros cinco idiomas. Las traducciones son borradores, como las del resto de la web: falta que las revise alguien que hable cada idioma. En ningún idioma se usa la palabra equivalente a "donación"; lo vigila `i18n/apoyo.test.ts`. Los montos se escriben como en el idioma de la página ("2.5 XRP" o "2,5 XRP") y el campo acepta punto o coma.
 
@@ -92,6 +135,7 @@ Nada de esto se pudo probar desde donde se construyó:
 
 - La página en un navegador de verdad y en un celular.
 - Un apoyo real con Xaman en la Testnet: que la solicitud de firma llegue, que el pago salga a la cuenta del proyecto con su nota y que el lector no lo cuente como voto en la base real.
+- Cómo se ve el dibujo de gracias en Xaman, en un celular de verdad, antes de firmar.
 - Que el enlace al explorador (`https://testnet.xrpl.org/transactions/…`) abra la transacción. La dirección se escribió según el explorador oficial de XRPL, pero no se pudo abrir.
 - La web no espera la confirmación de la cadena: dice "firmado y enviado" cuando Xaman lo reporta, y deja el enlace para comprobarlo. Si se quiere confirmar en la página, el lector tendría que leer los apoyos (punto 2 de la sección anterior).
 - Una persona podría armar a mano un pago con nota de apoyo y nota de voto a la vez. Ese pago se lee como voto, con las reglas de siempre (el monto debe alcanzar). La web nunca arma un pago así.

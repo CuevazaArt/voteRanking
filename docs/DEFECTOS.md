@@ -33,6 +33,7 @@ Cómo leerlo:
 | P16 | Vista previa al compartir | Todas las tarjetas de vista previa (portada y rankings) respondían 500: Satori no acepta `transform: none` en el confeti. Además el tercer escalón cortaba sus votos, el confeti asomaba detrás de los dibujos y el coreano se partía a media palabra. Lo encontraron las capturas locales; ahora lo vigila `frontend/compilado/imagenes.test.ts`. | En main (PR 66) |
 | P17 | Cuenta | Al salir desde la hoja de la cuenta y volver a conectar sin recargar, esa hoja se abría sola, debajo de la pregunta de la edad. | Arreglado (27 de diciembre de 2026) |
 | P18 | Hojas, sin movimiento | Con "reducir movimiento" la hoja salía 28 px más abajo y saltaba a su lugar: un toque en ese instante caía fuera del botón. Era también la falla suelta de `navegador-cuenta/cuenta.test.ts`. | Arreglado (27 de diciembre de 2026) |
+| P19 | Vista previa al compartir | Si Google Fonts no entregaba ninguna letra en 1.5 s, la imagen no se dibujaba y el sitio cortaba la conexión: la red social se quedaba sin vista previa. Ahora sale con la letra genérica. Era también la falla suelta de `compilado/imagenes.test.ts`. | Arreglado (27 de diciembre de 2026) |
 
 ## Mediano
 

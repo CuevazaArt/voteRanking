@@ -14,7 +14,8 @@ from voteranking_indexer.chains.xrpl import XrplAdapter, copy_entry
 from voteranking_indexer.ciclo import LIST_MEMO_TYPE
 from voteranking_indexer.forum import Forum
 from voteranking_indexer.ingest import RestartWatch, sync_once
-from voteranking_indexer.memo import MEMO_TYPE, MEMO_TYPE_SUPPORT, VoteMemo, build_memo, own_note, to_hex
+from voteranking_indexer.gracias import support_memo
+from voteranking_indexer.memo import MEMO_TYPE, MEMO_TYPE_THANKS, VoteMemo, build_memo, own_note, to_hex
 from voteranking_indexer.store import Store
 
 from conftest import table
@@ -27,7 +28,7 @@ ART = {"Memo": {"MemoType": to_hex("voteRanking/art/v1"), "MemoData": to_hex("  
 
 def support(tx, wallet, ledger=10, drops=5_000_000):
     entry = payment(tx, wallet, "merlin", drops, ledger=ledger)
-    entry["tx_json"]["Memos"] = [{"Memo": {"MemoType": to_hex(MEMO_TYPE_SUPPORT), "MemoData": to_hex("{}")}}]
+    entry["tx_json"]["Memos"] = [support_memo()]
     return entry
 
 
@@ -69,7 +70,7 @@ def test_votes_and_support_are_kept_whole(store, magos):
     kept = copies(store)
     assert {tx: r["entry"] for tx, r in kept.items()} == entries
     assert {tx: r["note"] for tx, r in kept.items()} == {
-        "A": MEMO_TYPE, "F": MEMO_TYPE, "X": MEMO_TYPE, "V1": "voteRanking/v1", "S": MEMO_TYPE_SUPPORT,
+        "A": MEMO_TYPE, "F": MEMO_TYPE, "X": MEMO_TYPE, "V1": "voteRanking/v1", "S": MEMO_TYPE_THANKS,
         "L": LIST_MEMO_TYPE}
     assert (kept["L"]["block"], kept["L"]["tx_index"], kept["L"]["reset_id"]) == (140, 3, None)
     assert store.own_transaction(XRPL, "A") == voted and store.own_transaction(XRPL, "N") is None

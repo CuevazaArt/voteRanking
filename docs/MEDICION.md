@@ -34,7 +34,7 @@ se cuenta: se cuenta desde que dice que sí.
 
 ## Qué se cuenta
 
-Solo estos eventos (lista cerrada en `measure.py` y en la migración 0015):
+Solo estos eventos (lista cerrada en `measure.py` y en la última migración que la toca, hoy la 0080):
 
 | Evento | Cuándo |
 |---|---|
@@ -49,6 +49,7 @@ Solo estos eventos (lista cerrada en `measure.py` y en la migración 0015):
 | `comment_post` | Al publicar un comentario en un ranking |
 | `forum_post` | Al abrir un tema o responder en el foro |
 | `contact_sent` | Al enviar el formulario de contacto |
+| `ai_panel_open` | Al abrir el panel de IA de un tema (detalle: `voted`, o `closed` si el tema ya no recibe votos; [PANEL_DE_IA.md](PANEL_DE_IA.md)) |
 
 En la prueba del QR dentro del voto ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) no hay eventos nuevos: los eventos de voto llevan la forma del QR al final de su detalle (`free-letters`, `cancelled-bits`), `vote_open` con detalle `qr-letters` o `qr-bits` dice que la solicitud de firma quedó lista, y quien llega por el QR de un voto cuenta como una `page_view` de `/A` o `/B`.
 
@@ -85,7 +86,8 @@ Desde el sitio se llega por el puente: `/api/forum/measure`,
 ## Leerlo
 
 El resumen da visitantes, visitantes de la alpha, cuántos volvieron otro día,
-visitantes y eventos por día, eventos por nombre y las 20 páginas más vistas.
+visitantes y eventos por día, eventos por nombre, las 20 páginas más vistas y, de quienes votaron, cuántos
+abrieron el panel de IA (`ai_panel`).
 Todavía no hay pantalla: se pide con la sesión admin o se lee en Neon, por
 ejemplo:
 
