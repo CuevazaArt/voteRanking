@@ -67,3 +67,9 @@ test("las zonas se reconocen antes de usarlas", () => {
   assert.equal(zonaValida(""), false);
   assert.equal(zonaValida(null), false);
 });
+
+test("la hora se escribe con espacios comunes, igual en el servidor y en cualquier navegador", () => {
+  for (const t of Object.values(DICCIONARIOS)) {
+    assert.doesNotMatch(fechaOficial(INICIO_T2, t, { zona: "America/Mexico_City", hora: true, estilo: "corto" }), /[\u00a0\u202f]/);
+  }
+});

@@ -166,7 +166,8 @@
 .premio-invita { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; }
 
 /* Una frase para su favorito. */
-.frase { display: grid; gap: 6px; }
+/* Con su etiqueta: `span.frase` son las frases de los títulos (components/Frases.tsx). */
+p.frase, form.frase { display: grid; gap: 6px; }
 .frase label { font-weight: 700; }
 .frase-fila { display: flex; gap: 8px; }
 .frase-fila input { flex: 1; min-width: 0; }

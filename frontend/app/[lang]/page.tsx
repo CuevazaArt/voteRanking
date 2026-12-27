@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Frases, { SinPartir } from "@/components/Frases";
+import AlFrente from "@/components/AlFrente";
 import Banderines from "@/components/Banderines";
 import Bienvenida from "@/components/Bienvenida";
 import CelebrationDemo from "@/components/CelebrationDemo";
@@ -11,10 +12,12 @@ import ParadigmNote from "@/components/ParadigmNote";
 import PorGustos from "@/components/PorGustos";
 import SearchBox from "@/components/SearchBox";
 import Teatro from "@/components/Teatro";
+import TeatroSinDatos from "@/components/TeatroSinDatos";
 import TimelineChart from "@/components/TimelineChart";
 import TrendCarousel from "@/components/TrendCarousel";
-import { fetchConfig, fetchHome, fetchTopics, fetchTimeline, fetchTrends } from "@/lib/api";
+import { fetchConfig, fetchEveryone, fetchHome, fetchTopics, fetchTimeline, fetchTrends } from "@/lib/api";
 import { pretty } from "@/lib/explorer";
+import { candidatosDe, frentePrimero, TEMAS_AL_FRENTE } from "@/lib/frente";
 import { textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { deTendencias } from "@/lib/siguiente";
@@ -39,8 +42,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const { lang } = await params;
   const t = textos(lang);
   const PORTADA = t.portada;
-  const [home, trends, topics, config, timeline] = await Promise.all([
-    fetchHome(lang), fetchTrends(7, 6, lang), fetchTopics(lang), fetchConfig(), fetchTimeline(lang),
+  const [home, trends, topics, config, timeline, todos] = await Promise.all([
+    fetchHome(lang), fetchTrends(7, 6, lang), fetchTopics(lang), fetchConfig(), fetchTimeline(lang), fetchEveryone(lang),
   ]);
   const demo = home.demo || trends.demo || topics.demo;
   // El Gran Ranking tiene su lugar arriba; no se repite en la lista de abajo.
@@ -48,19 +51,27 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const listed = topics.data.filter((r) => !(r.galaxy === general.galaxy && r.topic === general.topic));
   const paradigm = config.data.paradigm;
   const current = trends.data.topics.find((t) => t.season && t.season_ends_at);
-  const { disputa, enlazaEjemplo } = await disputaParaEscenario(trends, topics, lang);
+  const disputa = await disputaParaEscenario(topics, todos, lang);
+  // Los del frente van arriba; los demás, en la lista de más abajo. Si el lector no contesta, se nombran sin decir nada de sus votos.
+  const { frente, resto } = frentePrimero(listed, (r) => r.topic);
+  const alFrente = topics.demo
+    ? TEMAS_AL_FRENTE.map((topic) => ({ topic, candidatos: null }))
+    : frente.map((r) => ({ topic: r.topic, title: r.title, titleLang: r.lang_of?.title, candidatos: candidatosDe(todos, r.topic) }));
   return (
     <>
-      <section className="hero" aria-labelledby="titulo">
+      <section className="hero hero-portada" aria-labelledby="titulo">
         <Banderines />
         <h1 id="titulo"><Frases texto={PORTADA.inicio.titulo} /></h1>
-        <Teatro disputa={disputa} grande enlazaEjemplo={enlazaEjemplo} />
+        {disputa ? <Teatro disputa={disputa} grande /> : <TeatroSinDatos />}
         {/* Pegada al teatro: es donde se mira primero, y el último día manda. */}
         {current?.season && <CierreDeTemporada endsAt={current.season_ends_at} season={current.season} conFecha className="season-banner" />}
         <p className="lead"><SinPartir texto={PORTADA.inicio.entrada} /></p>
         <SearchBox big />
       </section>
 
+      <AlFrente temas={alFrente} cuantosMas={topics.demo ? 0 : resto.length} t={t} />
+
+      {/* De aquí para abajo, si el lector no contesta, lo que se ve es de muestra. */}
       <DemoNotice show={demo} />
 
       {/* Por qué votar, cómo se entra y qué es esto, antes de la mesa de votación (docs/BIENVENIDA.md). */}
@@ -84,9 +95,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <TrendCarousel trends={trends.data.topics} />
       </section>
 
-      <section id="topics" aria-labelledby="temas-titulo">
-        <h2 id="temas-titulo">{PORTADA.topics.titulo}</h2>
-        <PorGustos partes={byGalaxy(listed).map(([slug, group]) => ({ tema: slug, nodo: (
+      <section id={alFrente.length ? "more-topics" : "topics"} aria-labelledby="temas-titulo">
+        <h2 id="temas-titulo">{alFrente.length ? PORTADA.topics.mas : PORTADA.topics.titulo}</h2>
+        <PorGustos partes={byGalaxy(resto).map(([slug, group]) => ({ tema: slug, nodo: (
           <section className="galaxy" aria-labelledby={`galaxia-${slug}`}
                    style={{ "--accent": colorFor(slug) } as CSSProperties}>
             <h3 id={`galaxia-${slug}`}>{group.name}</h3>

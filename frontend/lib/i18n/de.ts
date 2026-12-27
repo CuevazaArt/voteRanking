@@ -292,8 +292,21 @@ export const DE: Textos = {
         `${nombre} stieg vom ${lugar(desde)} auf den ${lugar(hasta)} Platz`,
     },
 
+    /** Los temas que van al frente (lib/frente.ts). */
+    frente: {
+      titulo: "Fang hier an",
+      resumen: (n: number) => `${numero(n)} Themen, in denen man deine Stimme sofort sieht.`,
+      /** El enlace a los que siguen más abajo. */
+      resto: (n: number) => `Die anderen ${numero(n)} ansehen`,
+      nadie: "Noch keine Stimmen: Deine wäre die erste",
+      va: (a: string, n: number) => `${a} führt mit ${votos(n)}`,
+      empate: (cuantos: number, n: number) => `${numero(cuantos)} gleichauf mit ${votos(n)}`,
+    },
+
     topics: {
       titulo: "Alle Themen",
+      /** Los que no van al frente. */
+      mas: "Weitere Themen",
       /** Los votos vigentes de la temporada en curso y, si se conocen, los de siempre. */
       votos: (enTemporada: number, enTotal?: number) =>
         enTotal === undefined
@@ -3693,18 +3706,34 @@ export const DE: Textos = {
   teatro: {
     /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
     tuLado: (nombre: string) => `Du bist bei ${nombre}`,
-    ceja: "Das knappste Duell der Woche",
-    cejaCalma: "So steht das Duell der Woche",
-    cejaEjemplo: "Ein Beispielduell für die Bühne",
-    notaEjemplo: "Beispiel mit erfundenen Stimmen: Die echten Duelle der Woche erscheinen hier, sobald abgestimmt wird.",
+    /** Encima del título: cuántos votos lleva el tema que abre. */
+    ceja: (n: number) => (n > 0 ? `Bisher ${votos(n)}` : "Noch keine Stimmen"),
     conSonido: "Mit Ton ansehen",
     titulo: (a: string, b: string) => `${a} gegen ${b}`,
-    donde: "in {r}",
+    /** Debajo del título, cuando no hay duelo: quién gana todavía no se dice. */
+    candidatos: (n: number) => `${numero(n)} Kandidaten, eine Krone`,
     lidera: (a: string, n: number) => `${a} liegt mit ${votos(n)} vorn.`,
     cambios: (n: number, d: number) => `In ${d === 7 ? "einer Woche" : `${numero(d)} Tagen`} haben sie ${n === 1 ? "einmal" : `${numero(n)}-mal`} die Plätze getauscht.`,
     sinCambios: (d: number) => `Der erste Platz hat in ${d === 7 ? "einer Woche" : `${numero(d)} Tagen`} nicht gewechselt.`,
-    llamado: "Deine Stimme kann es entscheiden.",
-    calma: "Eine ruhige Woche: diesmal keine Party, aber deine Stimme kann das ändern.",
+    /** Lo que se escribe debajo del escenario según quién va arriba. */
+    solo: (a: string, n: number) => `${a} trägt die Krone mit ${votos(n)}. Alle anderen stehen bei null.`,
+    empate: (a: string, b: string, n: number) => `${a} und ${b} teilen sich den ersten Platz mit je ${votos(n)}.`,
+    empateDeMuchos: (cuantos: number, n: number) => `${numero(cuantos)} Kandidaten teilen sich den ersten Platz mit je ${votos(n)}.`,
+    nadie: "Hier hat noch niemand abgestimmt. Die erste Stimme holt die Krone.",
+    desempata: "Deine Stimme kann den Gleichstand brechen.",
+    alcanza: "Noch eine Stimme, und es steht unentschieden.",
+    cadaVoto: "Jede Stimme bewegt die Liste.",
+    /** La tira de candidatos que abre la hoja de votar. */
+    elige: "Tippe auf deinen Favoriten, um abzustimmen",
+    eligeNota: "Deine Stimme hat keinen Preis. Du signierst sie am Handy mit Xaman.",
+    /** Cuando el lector no contesta: no se enseña ningún voto. */
+    sinDatos: {
+      titulo: "Wir können die Stimmen gerade nicht lesen",
+      texto: "Jede Stimme steht im XRP Ledger. Lieber zeigen wir dir keine, als welche zu erfinden.",
+      otraVez: "Noch einmal versuchen",
+    },
+    /** Encima del escenario de la página de prueba (/theater). */
+    muestra: "Muster mit erfundenen Stimmen",
     entreFrases: " ",
     votarPor: (x: string) => `Für ${x} stimmen`,
     verTema: "Ganzes Ranking ansehen",
@@ -3723,11 +3752,14 @@ export const DE: Textos = {
     },
     menosMovimiento: "Dein Gerät wünscht weniger Bewegung.",
     enPausa: "Die Animationen der Seite sind pausiert.",
-    lienzo: { hoy: "Heute", hace: (d: number) => (d === 7 ? "Vor einer Woche" : `Vor ${numero(d)} Tagen`) },
+    lienzo: {
+      hoy: "Heute", hace: (d: number) => (d === 7 ? "Vor einer Woche" : `Vor ${numero(d)} Tagen`),
+      quien: "Wer trägt die Krone?", libre: "Die Krone ist frei", empate: "Gleichstand!",
+    },
     /** La cinta que toma el escenario después de la fiesta (docs/CINTA.md, components/CintaDelTeatro.tsx). */
     cinta: {
       ver: "Band ansehen",
-      duelo: "Zurück zum Duell",
+      duelo: "Zurück zur Bühne",
       titulo: "So stehen heute alle",
       como: "Verschiebe ein Stück und sieh, wie viele Stimmen es bräuchte. Das ist keine Stimme, und nur du siehst es.",
       pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} von ${total} auf diesem Band`,
@@ -3747,7 +3779,6 @@ export const DE: Textos = {
       yaVotaste: (a: string, fans: number) => `Deine Stimme ist schon bei ${a}. Lade noch ${cuenta(fans, "Fan", "Fans")} ein.`,
       espera: (de: string, fans: number) => `Deine Stimme ist bei ${de} und lässt sich noch nicht verschieben. Lade ${cuenta(fans, "Fan", "Fans")} ein.`,
       cadaQuien: (fans: number) => `Das sind ${cuenta(fans, "Fan", "Fans")} mit je einer Stimme.`,
-      inventados: "Diese Stimmen sind erfunden.",
       momento: "Das ist der Stand in diesem Moment: Alle anderen stimmen weiter ab.",
       probar: (a: string, lugar: string) => `${a} auf dem ${lugar} ausprobieren`,
       volver: "Zurück zur heutigen Reihenfolge",

@@ -1,35 +1,38 @@
 // La disputa que cuenta el teatro de la portada, armada con datos reales.
 //
-// Se hace en dos pasos para no pedir de más al lector:
-//  1. `preferida` elige, entre los temas en tendencia (que la portada ya
-//     pide), el que parece más reñido. No pide nada nuevo.
-//  2. Para ese único tema se piden su tabla y su historia de posiciones, y
-//     `armaDisputa` arma la serie de votos día por día y decide si merece la
-//     fiesta completa o un estado tranquilo (`estadoDe`).
+// El tema lo elige lib/frente.ts. Con su tabla y su historia de posiciones,
+// `armaDisputa` arma la serie de votos día por día y decide qué escena le toca
+// (`escenaDe`): el duelo de los dos de arriba o el desfile de todos.
 //
-// Todo lo que decide si hay fiesta está en CRITERIO_DE_FIESTA, en un solo
-// lugar. Los valores son provisionales: le toca a Juan ajustarlos.
+// Siempre hay función, también con 0 votos, y nunca con votos inventados: lo
+// que se ve y lo que se lee sale de la tabla de hoy (Juan, 26 de diciembre de
+// 2026: "Un tema real").
 // Lógica pura, sin React, con prueba (disputa.test.ts).
-import type { History, RankingRow, Trend } from "../types.ts";
+import { cimaDe } from "../frente.ts";
+import type { History, RankingRow } from "../types.ts";
 
 /**
- * Cuándo una disputa merece la fiesta completa. Si no la merece, el teatro
- * se queda en calma: muestra cómo va, quieto, sin función.
- *
- * Hay fiesta cuando hubo movimiento de verdad en el periodo y además los dos
- * de arriba están muy cerca, o cambiaron de lugar y siguen cerca:
+ * Cuándo se cuenta como duelo. Hace falta que los dos de arriba tengan votos,
+ * que no haya más de dos empatados en el primer lugar, que se haya votado en
+ * el periodo y que vayan muy cerca, o que hayan cambiado de lugar y sigan cerca:
  *
  *   votos del periodo >= votosMinimos
  *   y ( margen <= max(margenMinimoEnVotos, margenMaximo x votos del líder)
  *       o (cambios de líder >= 1 y margen <= margenConCambios x votos del líder) )
+ *
+ * Si no, sale el desfile: pasan todos y la corona se posa en quien va arriba,
+ * en todos los empatados o en nadie, si nadie ha votado. Los valores son
+ * provisionales.
  */
-export const CRITERIO_DE_FIESTA = {
+export const CRITERIO_DE_DUELO = {
   /** Días que cuenta la función: un golpe por día. */
   dias: 7,
-  /** Cuántos candidatos salen en la presentación (los dos de arriba pelean). */
+  /** Cuántos candidatos salen en el marcador del duelo (los dos de arriba pelean). */
   enEscena: 5,
+  /** Cuántos caben en el desfile. */
+  enDesfile: 24,
   /** Votos que deben moverse en el periodo, entre todos los de la escena. */
-  votosMinimos: 12,
+  votosMinimos: 2,
   /** Margen que siempre cuenta como reñido, en votos. */
   margenMinimoEnVotos: 3,
   /** Margen reñido como parte de los votos del líder (0.05 = 5 %). */
@@ -57,6 +60,7 @@ import type { Calidad } from "../fiesta/calidad.ts";
 export type Criterio = {
   dias: number;
   enEscena: number;
+  enDesfile: number;
   votosMinimos: number;
   margenMinimoEnVotos: number;
   margenMaximo: number;
@@ -66,7 +70,7 @@ export type Criterio = {
 /** Un candidato en el escenario. `serie`: sus votos al empezar el periodo y al cierre de cada día (el último es ahora). */
 export type CandidatoEnEscena = {
   id: string; nombre: string; color: string; serie: number[];
-  /** El dibujo del medallón, por nombre (los de casa: tamal, elote, cafe, te). Sin él, el rombo con su inicial. */
+  /** El dibujo del medallón, por nombre (los de casa: tamal y elote, en la muestra). Sin él, el suyo de siempre (lib/teatro/emblemas.ts). */
   emblema?: string;
 };
 
@@ -81,7 +85,8 @@ export type Resumen = {
   votosDelPeriodo: number;
 };
 
-export type Estado = "fiesta" | "calma";
+/** "duelo": los dos de arriba se empujan. "desfile": pasan todos y la corona busca dueño. */
+export type Escena = "duelo" | "desfile";
 
 /** Una pieza de la cinta del teatro. */
 export type EnLaCinta = { id: string; nombre: string; color: string; votos: number };
@@ -89,9 +94,14 @@ export type EnLaCinta = { id: string; nombre: string; color: string; votos: numb
 export type Disputa = {
   galaxy: string;
   topic: string;
-  estado: Estado;
+  escena: Escena;
   contienda: Contienda;
-  /** Lo que se escribe debajo del escenario, ya contado. */
+  /** Quienes van en primer lugar: uno, varios empatados, o nadie si nadie ha votado. */
+  cima: { id: string; nombre: string }[];
+  /** Los votos de quien va arriba y los de todo el tema. */
+  votosDeLaCima: number;
+  votos: number;
+  /** Los dos primeros de la tabla. Con empate, o sin votos, el orden entre ellos no dice nada: ver `cima`. */
   lider: { id: string; nombre: string };
   retador: { id: string; nombre: string };
   margen: number;
@@ -100,34 +110,10 @@ export type Disputa = {
   dias: number;
   /** La tabla entera de hoy, del primero al último: la cinta del teatro acomoda a todos (docs/CINTA.md). */
   tabla: EnLaCinta[];
-  /** true: los votos son inventados, para mostrar cómo se cuenta una disputa reñida (ver `disputaDeEjemplo`). */
-  ejemplo?: boolean;
 };
 
 const DIA = 86400;
 const ultimo = (lista: number[]) => lista[lista.length - 1];
-
-/** Qué tan cerca van los dos de arriba: 1 empatados, 0 si el segundo no tiene votos. */
-function cercania(lider: number, segundo: number): number {
-  if (lider <= 0) return 0;
-  return Math.max(0, 1 - (lider - segundo) / lider);
-}
-
-/**
- * El tema en tendencia que parece más reñido, con lo que ya trae la
- * tendencia: votos recientes x (1 + cambió el líder) x cercanía del podio.
- * null si ninguno tiene dos candidatos con votos.
- */
-export function preferida(trends: Trend[]): Trend | null {
-  let mejor: { t: Trend; puntaje: number } | null = null;
-  for (const t of trends) {
-    const [a, b] = [...t.podium].sort((x, y) => y.votes - x.votes);
-    if (!a || !b || a.votes <= 0 || b.votes <= 0) continue;
-    const puntaje = (1 + t.recent_votes) * (1 + (t.leader_changed ? 1 : 0)) * cercania(a.votes, b.votes);
-    if (!mejor || puntaje > mejor.puntaje) mejor = { t, puntaje };
-  }
-  return mejor?.t ?? null;
-}
 
 /**
  * Los momentos en que se cuentan los votos, en segundos Unix: el inicio del
@@ -189,13 +175,33 @@ export function resumenDe(c: Contienda): Resumen {
   return { lider, retador, margen: ultimo(lider.serie) - ultimo(retador.serie), cambios, votosDelPeriodo };
 }
 
-/** ¿Merece fiesta? Ver CRITERIO_DE_FIESTA. */
-export function estadoDe(r: Resumen, criterio: Criterio = CRITERIO_DE_FIESTA): Estado {
-  if (r.votosDelPeriodo < criterio.votosMinimos) return "calma";
+/**
+ * Cuántas veces se rebasaron dos candidatos desde `desde`, voto por voto. La
+ * serie por días no basta para decirlo: con pocos votos, dos pueden rebasarse
+ * y volver a su lugar el mismo día. Un empate no cuenta como cambio.
+ */
+export function vecesQueSeRebasaron(history: History, a: string, b: string, desde: number): number {
+  const van = new Map([[a, 0], [b, 0]]);
+  let cambios = 0;
+  let antes = 0;
+  const suyos = history.changes.filter((c) => van.has(c.candidate)).sort((x, y) => x.at - y.at);
+  for (const [i, c] of suyos.entries()) {
+    van.set(c.candidate, c.votes);
+    if (suyos[i + 1]?.at === c.at) continue; // los del mismo instante cuentan juntos
+    const signo = Math.sign(van.get(a)! - van.get(b)!);
+    if (signo !== 0 && antes !== 0 && signo !== antes && c.at >= desde) cambios++;
+    if (signo !== 0) antes = signo;
+  }
+  return cambios;
+}
+
+/** Qué escena le toca. Ver CRITERIO_DE_DUELO. */
+export function escenaDe(r: Resumen, enLaCima: number, criterio: Criterio = CRITERIO_DE_DUELO): Escena {
   const votosDelLider = ultimo(r.lider.serie);
-  if (r.margen <= Math.max(criterio.margenMinimoEnVotos, criterio.margenMaximo * votosDelLider)) return "fiesta";
-  if (r.cambios >= 1 && r.margen <= criterio.margenConCambios * votosDelLider) return "fiesta";
-  return "calma";
+  if (ultimo(r.retador.serie) <= 0 || enLaCima > 2 || r.votosDelPeriodo < criterio.votosMinimos) return "desfile";
+  if (r.margen <= Math.max(criterio.margenMinimoEnVotos, criterio.margenMaximo * votosDelLider)) return "duelo";
+  if (r.cambios >= 1 && r.margen <= criterio.margenConCambios * votosDelLider) return "duelo";
+  return "desfile";
 }
 
 /**
@@ -211,73 +217,82 @@ function colorea(ids: string[], colorDe: (id: string) => string, paleta: readonl
   return colores;
 }
 
+/** Lo que hace falta de un tema para contarlo. */
+export type TemaDelTeatro = { galaxy: string; galaxy_name?: string; topic: string; title: string };
+type Fila = Pick<RankingRow, "candidate" | "name" | "votes">;
+
+/** Lo que se cuenta, con la escena que le toca y quién va arriba. */
+function cuenta(tema: TemaDelTeatro, contienda: Contienda, tabla: EnLaCinta[], criterio: Criterio, rebasaron?: (lider: string, retador: string) => number): Disputa {
+  const r = resumenDe(contienda);
+  if (rebasaron) r.cambios = rebasaron(r.lider.id, r.retador.id);
+  const cima = cimaDe(tabla.map((p) => ({ candidate: p.id, name: p.nombre, votes: p.votos })));
+  return {
+    galaxy: tema.galaxy,
+    topic: tema.topic,
+    escena: escenaDe(r, cima.quienes.length, criterio),
+    contienda,
+    cima: cima.quienes,
+    votosDeLaCima: cima.votos,
+    votos: tabla.reduce((suma, p) => suma + p.votos, 0),
+    lider: { id: r.lider.id, nombre: r.lider.nombre },
+    retador: { id: r.retador.id, nombre: r.retador.nombre },
+    margen: r.margen,
+    cambios: r.cambios,
+    votosDelPeriodo: r.votosDelPeriodo,
+    dias: criterio.dias,
+    tabla,
+  };
+}
+
 /**
- * La disputa completa de un tema. null si no hay dos candidatos con votos
- * (sin pelea no hay nada que contar).
+ * La disputa de un tema, tenga los votos que tenga. null si no hay dos
+ * candidatos: con uno no hay nada que disputar. `history`, solo si hace falta:
+ * sin ella no se sabe cómo iban cada día, y sale el desfile.
  */
 export function armaDisputa(
-  datos: { trend: Trend; filas: RankingRow[]; history: History },
+  datos: { tema: TemaDelTeatro; filas: Fila[]; history: History | null },
   ahora: number,
   colorDe: (id: string) => string,
   paleta: readonly string[],
-  criterio: Criterio = CRITERIO_DE_FIESTA,
+  criterio: Criterio = CRITERIO_DE_DUELO,
 ): Disputa | null {
-  const { trend, filas, history } = datos;
-  const conVotos = filas.filter((f) => f.votes > 0).sort((a, b) => b.votes - a.votes);
-  if (conVotos.length < 2) return null;
-  const escena = conVotos.slice(0, Math.max(2, criterio.enEscena));
-  const ids = escena.map((f) => f.candidate);
-  const series = serieDiaria(history, ids, ahora, criterio.dias, new Map(escena.map((f) => [f.candidate, f.votes])));
-  const colores = colorea(ids, colorDe, paleta);
-  const contienda: Contienda = {
-    galaxia: trend.galaxy_name ?? trend.galaxy,
-    topic: trend.title,
+  const { tema, history } = datos;
+  const filas = [...datos.filas].sort((a, b) => b.votes - a.votes);
+  if (filas.length < 2) return null;
+  const colores = colorea(filas.map((f) => f.candidate), colorDe, paleta);
+  const con = (escena: Fila[], series: Map<string, number[]> | null): Contienda => ({
+    galaxia: tema.galaxy_name ?? tema.galaxy,
+    topic: tema.title,
     cierre: cierreDe(ahora),
     candidatos: escena.map((f) => ({
       id: f.candidate,
       nombre: f.name ?? f.candidate,
       color: colores.get(f.candidate) ?? paleta[0],
-      serie: series.get(f.candidate) ?? [],
+      // Sin historia, el teatro solo sabe los votos de hoy.
+      serie: series?.get(f.candidate) ?? Array<number>(criterio.dias + 1).fill(f.votes),
     })),
-  };
-  const r = resumenDe(contienda);
-  return {
-    galaxy: trend.galaxy,
-    topic: trend.topic,
-    estado: estadoDe(r, criterio),
-    contienda,
-    lider: { id: r.lider.id, nombre: r.lider.nombre },
-    retador: { id: r.retador.id, nombre: r.retador.nombre },
-    margen: r.margen,
-    cambios: r.cambios,
-    votosDelPeriodo: r.votosDelPeriodo,
-    dias: criterio.dias,
-    // Con todos, también quien no tiene votos. Los empates quedan como los da el lector.
-    tabla: [...filas].sort((a, b) => b.votes - a.votes).map((f) => ({
-      id: f.candidate, nombre: f.name ?? f.candidate, color: colores.get(f.candidate) ?? colorDe(f.candidate), votos: f.votes,
-    })),
-  };
+  });
+  // La cinta lleva a todos, también a quien no tiene votos. Los empates quedan como los da el lector.
+  const tabla = filas.map((f) => ({
+    id: f.candidate, nombre: f.name ?? f.candidate, color: colores.get(f.candidate) ?? colorDe(f.candidate), votos: f.votes,
+  }));
+  const conVotos = filas.filter((f) => f.votes > 0).slice(0, Math.max(2, criterio.enEscena));
+  if (history && conVotos.length >= 2) {
+    const series = serieDiaria(history, conVotos.map((f) => f.candidate), ahora, criterio.dias, new Map(conVotos.map((f) => [f.candidate, f.votes])));
+    const duelo = cuenta(tema, con(conVotos, series), tabla, criterio,
+      (a, b) => vecesQueSeRebasaron(history, a, b, cortes(ahora, criterio.dias)[0]));
+    if (duelo.escena === "duelo") return duelo;
+  }
+  return { ...cuenta(tema, con(filas.slice(0, criterio.enDesfile), null), tabla, criterio), escena: "desfile" };
 }
 
 /**
  * Una disputa ya armada a partir de una contienda inventada, para la página de
- * prueba (/theater). Se decide fiesta o calma con el mismo criterio que la portada.
+ * prueba (/theater). Le toca su escena con el mismo criterio que a la portada.
  */
-export function disputaDeMuestra(contienda: Contienda, criterio: Criterio = CRITERIO_DE_FIESTA): Disputa {
-  const r = resumenDe(contienda);
-  return {
-    galaxy: contienda.galaxia,
-    topic: contienda.topic,
-    estado: estadoDe(r, criterio),
-    contienda,
-    lider: { id: r.lider.id, nombre: r.lider.nombre },
-    retador: { id: r.retador.id, nombre: r.retador.nombre },
-    margen: r.margen,
-    cambios: r.cambios,
-    votosDelPeriodo: r.votosDelPeriodo,
-    dias: criterio.dias,
-    tabla: contienda.candidatos.map((c) => ({ id: c.id, nombre: c.nombre, color: c.color, votos: ultimo(c.serie) })).sort((a, b) => b.votos - a.votos),
-  };
+export function disputaDeMuestra(contienda: Contienda, criterio: Criterio = CRITERIO_DE_DUELO): Disputa {
+  const tabla = contienda.candidatos.map((c) => ({ id: c.id, nombre: c.nombre, color: c.color, votos: ultimo(c.serie) })).sort((a, b) => b.votos - a.votos);
+  return cuenta({ galaxy: contienda.galaxia, topic: contienda.topic, title: contienda.topic }, contienda, tabla, criterio);
 }
 
 /**
@@ -297,55 +312,27 @@ export function conMuchos(d: Disputa, n: number, dibujos: readonly string[], nom
   return { ...d, tabla: [...d.tabla, ...resto] };
 }
 
-/** La misma contienda, pero con el líder muy adelante y sin cambios: una semana tranquila. */
-export function contiendaTranquila(contienda: Contienda): Contienda {
+/** Las vistas de la página de prueba (/theater?view=calm), con la misma contienda inventada. */
+export const VISTAS_DE_PRUEBA = ["close", "calm", "none", "one", "tie"] as const;
+export type VistaDePrueba = (typeof VISTAS_DE_PRUEBA)[number];
+
+/**
+ * La contienda de muestra en otro momento: "calm", con el líder muy adelante;
+ * "none", sin votos; "one", con uno solo; "tie", con los dos de arriba empatados a uno.
+ */
+export function contiendaEn(vista: VistaDePrueba, contienda: Contienda): Contienda {
+  if (vista === "close") return contienda;
   const orden = contienda.candidatos.slice().sort((a, b) => ultimo(b.serie) - ultimo(a.serie));
-  const lider = orden[0];
+  const lugar = (c: CandidatoEnEscena) => orden.indexOf(c);
+  const uno = (desde: number, c: CandidatoEnEscena) => c.serie.map((_, i) => (i >= desde ? 1 : 0));
   return {
     ...contienda,
-    candidatos: contienda.candidatos.map((c) =>
-      c.id === lider.id ? { ...c, serie: c.serie.map((v, i) => Math.round(v * (1.25 + i * 0.04))) } : c,
-    ),
+    candidatos: contienda.candidatos.map((c) => ({
+      ...c,
+      serie: vista === "calm" ? (lugar(c) === 0 ? c.serie.map((v, i) => Math.round(v * (1.25 + i * 0.04))) : c.serie)
+        : vista === "one" && lugar(c) === 0 ? uno(5, c)
+        : vista === "tie" && lugar(c) < 2 ? uno(3 + 3 * lugar(c), c)
+        : c.serie.map(() => 0),
+    })),
   };
-}
-
-/**
- * La disputa de ejemplo de la portada, mientras no haya una de verdad que
- * merezca fiesta: dos rivales de siempre que se pelean el primer lugar por
- * muy pocos votos, y un tercero que viene un poco más atrás. Los candidatos
- * son los del tema fundador "What is the programmer's official drink?"
- * (indexer/voteranking_indexer/fundacion/cripto-y-codigo.json), pero los votos son inventados y la
- * portada lo dice. Café y té cambian de lugar casi cada día y cierran con
- * 4 votos de diferencia; el chocolate caliente queda a unos 130 votos.
- */
-export const EJEMPLO_DE_PORTADA = {
-  galaxy: "dev-craft",
-  topic: "programmers-drink",
-  titulo: "What is the programmer's official drink?",
-  candidatos: [
-    { id: "coffee", nombre: "Coffee", color: "#ff8a4c", emblema: "cafe", serie: [1210, 1262, 1318, 1371, 1420, 1476, 1529, 1583] },
-    { id: "tea", nombre: "Tea", color: "#2fd6c3", emblema: "te", serie: [1224, 1270, 1309, 1380, 1414, 1481, 1522, 1579] },
-    { id: "hot-chocolate", nombre: "Hot chocolate", color: "#ff5fa8", serie: [1120, 1165, 1212, 1258, 1305, 1352, 1400, 1448] },
-    { id: "mate", nombre: "Mate", color: "#bde84a", serie: [640, 668, 699, 731, 760, 792, 821, 850] },
-    { id: "water", nombre: "Water", color: "#b794ff", serie: [410, 431, 455, 478, 500, 524, 547, 569] },
-  ] as CandidatoEnEscena[],
-} as const;
-
-/**
- * La disputa de ejemplo ya armada. `titulo` y `nombres` (por id) son los del
- * idioma de la página, si llegaron del lector; si no, quedan los de arriba en
- * inglés. `cierre`: el último día de la serie (hoy), para nombrar los días.
- */
-export function disputaDeEjemplo(
-  opciones: { cierre: string; titulo?: string; nombres?: Map<string, string> },
-  criterio: Criterio = CRITERIO_DE_FIESTA,
-): Disputa {
-  const e = EJEMPLO_DE_PORTADA;
-  const contienda: Contienda = {
-    galaxia: e.galaxy,
-    topic: opciones.titulo ?? e.titulo,
-    cierre: opciones.cierre,
-    candidatos: e.candidatos.map((c) => ({ ...c, serie: [...c.serie], nombre: opciones.nombres?.get(c.id) ?? c.nombre })),
-  };
-  return { ...disputaDeMuestra(contienda, criterio), galaxy: e.galaxy, topic: e.topic, ejemplo: true };
 }

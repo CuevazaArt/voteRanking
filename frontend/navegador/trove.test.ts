@@ -146,6 +146,8 @@ for (const dentro of [false, true]) {
         await pagina.goto(`${SITIO}/${idioma}/fans`, { waitUntil: "networkidle" });
         for (const width of [900, 1024, 1280]) {
           await pagina.setViewportSize({ width, height: 900 });
+          // Con menos movimiento, los márgenes tardan un cuadro en tomar la medida nueva: se espera a que la cabecera ya sea la de la computadora.
+          await pagina.waitForFunction(() => getComputedStyle(document.querySelector(".site-header")!).padding === "16px 24px");
           const mide = await pagina.evaluate(() => {
             const cabecera = document.querySelector<HTMLElement>(".site-header")!, boton = document.querySelector<HTMLElement>(".trove-link")!;
             const con = cabecera.offsetHeight, visible = boton.offsetWidth > 0;

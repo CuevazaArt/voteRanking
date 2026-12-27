@@ -82,7 +82,8 @@ export default function SelectorDeIdioma() {
           <path d="M2.8 12h18.4M12 2.8c2.6 2.5 3.9 5.6 3.9 9.2s-1.3 6.7-3.9 9.2c-2.6-2.5-3.9-5.6-3.9-9.2S9.4 5.3 12 2.8Z" />
         </svg>
         <span className="sr-only">{t.boton}: </span>
-        <span lang={actual.codigo}>{actual.nombre}</span>
+        <span lang={actual.codigo} className="corto-en-celular">{actual.nombre}</span>
+        <span className="solo-en-celular" aria-hidden="true">{actual.codigo.toUpperCase()}</span>
         <span className="idioma-flecha" aria-hidden="true">▾</span>
       </summary>
       <ul className="idioma-lista" aria-label={t.elegir}>

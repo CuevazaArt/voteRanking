@@ -102,7 +102,7 @@ Sus palabras: "en el espacio de esa imagen me imagino el ribbon interactivo, don
 
 | Momento | Qué se ve | Dura (completa) |
 | --- | --- | --- |
-| 1 · El duelo | Los dos rivales, sin votos ni corona hasta que chocan. Lo que dice quién va ganando (la frase y los datos debajo del escenario) todavía no se ve | 10 s |
+| 1 · El duelo, o el desfile si no hay pelea ([PORTADA.md](PORTADA.md), sección 0) | Los dos rivales, sin votos ni corona hasta que chocan. Lo que dice quién va ganando (la frase y los datos debajo del escenario) todavía no se ve | 10 s |
 | 2 · El marcador | Las barras de todos con los votos de hoy, del último al primero, y la marimba chica en su esquina. Salen la frase y los datos | 5 s |
 | 3 · La cinta | La marimba sigue, los rivales vuelan a su lugar y cada pieza cae con una nota de la melodía (`lib/teatro/compas.ts`). Cierra con papel y cohetes, y ahí se queda | 12 s |
 
@@ -118,7 +118,7 @@ Sus palabras: "en el espacio de esa imagen me imagino el ribbon interactivo, don
 2. Es la misma cinta de la página del ranking (`components/CintaRiel.tsx` es el riel que comparten): ratón, dedo, botones y teclado.
 3. Al mover una pieza, y mientras va en la mano, la frase de abajo dice qué haría falta. Cada pieza que necesita votos lleva cuántos, por ejemplo "+5".
 4. Debajo va lo que la persona puede hacer: su voto de hoy, a cuántos fans invitar, y los botones de votar, compartir e ir a la Sala del jurado.
-5. "Back to the duel" regresa al escenario y "See the ribbon" vuelve a la cinta. Con las animaciones en pausa, con la fiesta en "Still" o en una semana tranquila no hay vuelo: se llega con ese botón.
+5. "Back to the stage" regresa al escenario y "See the ribbon" vuelve a la cinta. Con las animaciones en pausa o con la fiesta en "Still" no hay vuelo: se llega con ese botón.
 
 **La cuenta** (`lib/cintaVotos.ts`, con pruebas):
 
@@ -128,7 +128,7 @@ Sus palabras: "en el espacio de esa imagen me imagino el ribbon interactivo, don
 - Si la persona ya votó por otro y puede mover su voto, moverlo cuenta doble contra ese otro: uno que llega y uno que se va.
 - "Invita a 4 fans" supone un voto por fan.
 
-**Lo que no hace:** no cuenta como voto, no se guarda (tampoco en la cinta propia) y no manda nada. No cambian el memo, el conteo ni el precio. Con la contienda de ejemplo dice que los votos son inventados.
+**Lo que no hace:** no cuenta como voto, no se guarda (tampoco en la cinta propia) y no manda nada. No cambian el memo, el conteo ni el precio.
 
 **Abierto, para discutir con Juan.** Sus palabras: "a discusion mayor despues ya que generara sesgos y comportamientos que podriamos no desear". Nada de esto está decidido:
 
@@ -139,7 +139,7 @@ Sus palabras: "en el espacio de esa imagen me imagino el ribbon interactivo, don
 
 Para quitarla sin tocar lo demás: en `Teatro.tsx`, que `vista` sea siempre "duelo".
 
-**Compartir y conversar, juntos** (`components/CompartirYForo.tsx`). Juan, el mismo día: "acerca botones al foro y compartir en redes cercanos en esa interface". Van en el teatro, en su cinta y en la hoja del voto, antes y después de votar. Llevan al ranking de esa contienda. Si el ejemplo de la portada no tiene un ranking de verdad detrás, no salen.
+**Compartir y conversar, juntos** (`components/CompartirYForo.tsx`). Juan, el mismo día: "acerca botones al foro y compartir en redes cercanos en esa interface". Van en el teatro, en su cinta y en la hoja del voto, antes y después de votar. Llevan al ranking de esa contienda. En la página de prueba no salen.
 
 ## 7. Lo que falta
 

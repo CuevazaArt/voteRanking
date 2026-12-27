@@ -153,7 +153,7 @@ function rotulosDe(contienda, lengua) {
   } catch (e) { /* sin Intl: números con coma y días sin nombre */ }
   const dias = [];
   for (let k = 0; k < n; k++) dias.push(k === 0 ? L.lienzo.hace(n - 1) : k === n - 1 ? L.lienzo.hoy : diaDeLaSemana(k));
-  return { dias, numero };
+  return { dias, numero, lienzo: L.lienzo };
 }
 
 const rotulosGuardados = new WeakMap();
@@ -387,74 +387,6 @@ function elote(ctx, r) {
   ctx.restore();
 }
 
-/** El café: una taza de barro con su vapor en dos rizos. */
-function cafe(ctx, r) {
-  ctx.save();
-  ctx.fillStyle = V.mandarina;
-  ctx.beginPath();
-  redondeado(ctx, -r * 0.46, -r * 0.12, r * 0.74, r * 0.66, r * 0.16);
-  ctx.fill();
-  ctx.lineWidth = r * 0.11;
-  ctx.strokeStyle = V.mandarina;
-  ctx.beginPath();
-  ctx.arc(r * 0.32, r * 0.2, r * 0.17, -TAU / 4, TAU / 4);
-  ctx.stroke();
-  ctx.fillStyle = V.sombra;
-  ctx.beginPath();
-  redondeado(ctx, -r * 0.4, -r * 0.1, r * 0.62, r * 0.12, r * 0.06);
-  ctx.fill();
-  ctx.strokeStyle = V.papel;
-  ctx.lineWidth = r * 0.07;
-  ctx.lineCap = "round";
-  for (const dx of [-0.2, 0.06]) {
-    ctx.beginPath();
-    ctx.moveTo(r * dx, -r * 0.24);
-    ctx.bezierCurveTo(r * (dx - 0.12), -r * 0.38, r * (dx + 0.12), -r * 0.5, r * dx, -r * 0.66);
-    ctx.stroke();
-  }
-  ctx.fillStyle = V.papel;
-  ctx.beginPath();
-  redondeado(ctx, -r * 0.6, r * 0.56, r * 1.02, r * 0.09, r * 0.045);
-  ctx.fill();
-  ctx.restore();
-}
-
-/** El té: una taza baja con su plato y la etiqueta de la bolsita colgando. */
-function te(ctx, r) {
-  ctx.save();
-  ctx.fillStyle = V.papel;
-  ctx.beginPath();
-  ctx.moveTo(-r * 0.56, -r * 0.06);
-  ctx.lineTo(r * 0.4, -r * 0.06);
-  ctx.quadraticCurveTo(r * 0.36, r * 0.46, -r * 0.08, r * 0.46);
-  ctx.quadraticCurveTo(-r * 0.52, r * 0.46, -r * 0.56, -r * 0.06);
-  ctx.fill();
-  ctx.lineWidth = r * 0.1;
-  ctx.strokeStyle = V.papel;
-  ctx.beginPath();
-  ctx.arc(r * 0.42, r * 0.12, r * 0.14, -TAU / 4, TAU / 4);
-  ctx.stroke();
-  ctx.fillStyle = V.lima;
-  ctx.beginPath();
-  redondeado(ctx, -r * 0.5, -r * 0.06, r * 0.84, r * 0.1, r * 0.05);
-  ctx.fill();
-  ctx.strokeStyle = V.tenue;
-  ctx.lineWidth = r * 0.04;
-  ctx.beginPath();
-  ctx.moveTo(-r * 0.06, -r * 0.04);
-  ctx.lineTo(-r * 0.32, -r * 0.5);
-  ctx.stroke();
-  ctx.fillStyle = V.turquesa;
-  ctx.beginPath();
-  redondeado(ctx, -r * 0.46, -r * 0.68, r * 0.28, r * 0.22, r * 0.05);
-  ctx.fill();
-  ctx.fillStyle = V.turquesa;
-  ctx.beginPath();
-  ctx.ellipse(-r * 0.08, r * 0.56, r * 0.62, r * 0.09, 0, 0, TAU);
-  ctx.fill();
-  ctx.restore();
-}
-
 /** El emblema de un candidato sin dibujo propio: un rombo de papel picado con su inicial. */
 function inicial(ctx, r, candidato) {
   ctx.fillStyle = candidato.color;
@@ -468,7 +400,7 @@ function inicial(ctx, r, candidato) {
 }
 
 /** Los emblemas dibujados a mano que el teatro trae de casa. */
-const EMBLEMAS = { tamal, elote, cafe, te };
+const EMBLEMAS = { tamal, elote };
 
 /**
  * El dibujo de un candidato, como función `(ctx, r)`. Por orden: el dibujo
@@ -605,23 +537,46 @@ function ambiente(ctx, M, tema, tiempo) {
 
 // ------------------------------------------------------------ el marcador
 
+/** Parte un nombre en dos renglones, si no cabe en uno, y lo que sobre lo corta. */
+function renglones(ctx, texto, ancho) {
+  if (ctx.measureText(texto).width <= ancho) return [texto];
+  const partes = texto.split(" ");
+  let uno = "";
+  while (partes.length && ctx.measureText(uno ? `${uno} ${partes[0]}` : partes[0]).width <= ancho) uno = uno ? `${uno} ${partes.shift()}` : partes.shift();
+  if (!uno) { // una sola palabra larga, o una lengua sin espacios
+    let corta = partes.join(" ");
+    while (corta.length > 1 && ctx.measureText(corta).width > ancho) corta = corta.slice(0, -1);
+    uno = corta;
+    partes.splice(0, partes.length, texto.slice(corta.length).trim());
+  }
+  let dos = partes.join(" ");
+  if (dos && ctx.measureText(dos).width > ancho) {
+    while (dos.length > 1 && ctx.measureText(`${dos}…`).width > ancho) dos = dos.slice(0, -1);
+    dos = `${dos.trim()}…`;
+  }
+  return dos ? [uno, dos] : [uno];
+}
+
 /**
  * El tema con los votos de hoy, en barras: el segundo momento de la función
  * (components/Teatro.tsx), después de que el duelo dice quién gana y con la
  * marimba tocando a un lado. Antes abría la función y adelantaba el final.
  * Las barras crecen de abajo hacia arriba; la primera llega al último, con su
- * corona. `caja`: de qué renglón a qué renglón (`arriba`, `abajo`). `t`, en
+ * corona. Con más de ocho salen los ocho primeros: los demás esperan en la
+ * cinta. `caja`: de qué renglón a qué renglón (`arriba`, `abajo`). `t`, en
  * segundos desde que sale.
  */
 function marcador(ctx, t, W, H, caja, contienda, rotulos, alfa = 1) {
   if (alfa <= 0) return;
   const M = medidas(W, H);
-  const filas = contienda.candidatos.slice().sort((a, b) => ultimo(b.serie) - ultimo(a.serie));
-  const tope = Math.max(1, ultimo(filas[0].serie));
+  const filas = contienda.candidatos.slice().sort((a, b) => ultimo(b.serie) - ultimo(a.serie)).slice(0, 8);
+  const cima = ultimo(filas[0].serie);
+  const tope = Math.max(1, cima);
   const altoFila = (caja.abajo - caja.arriba) / filas.length;
   const barra = Math.min(34 * M.u, altoFila * 0.6);
-  const etiqueta = M.movil ? 88 : 150;
-  const valor = M.movil ? 52 : 76;
+  const etiqueta = M.movil ? 104 : 190;
+  // Sitio para el número y para el botón de saltar, que va en la esquina.
+  const valor = M.movil ? 96 : 116;
   const x0 = M.margen + etiqueta;
   const largo = W - M.margen - valor - x0;
   ctx.save();
@@ -633,16 +588,25 @@ function marcador(ctx, t, W, H, caja, contienda, rotulos, alfa = 1) {
     const w = Math.max(largo * (ultimo(f.serie) / tope) * p, barra);
     ctx.globalAlpha = alfa * Math.min(1, p * 2);
     ctx.fillStyle = V.papel;
-    letra(ctx, Math.min(M.movil ? 16 : 22, altoFila * 0.6), 800);
+    const px = Math.min(M.movil ? 16 : 22, altoFila * 0.6);
+    letra(ctx, px, 800);
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.fillText(f.nombre, x0 - 10, y, etiqueta - 4);
+    // Un nombre largo va en dos renglones más chicos, no apretado en uno.
+    if (ctx.measureText(f.nombre).width <= etiqueta - 4) ctx.fillText(f.nombre, x0 - 10, y);
+    else {
+      const chica = Math.max(10, Math.min(px * 0.78, altoFila * 0.46));
+      letra(ctx, chica, 800);
+      const dos = renglones(ctx, f.nombre, etiqueta - 4);
+      dos.forEach((s, k) => ctx.fillText(s, x0 - 10, y + (k - (dos.length - 1) / 2) * chica * 1.02));
+    }
     ctx.fillStyle = f.color;
     ctx.beginPath(); redondeado(ctx, x0, y - barra / 2, w, barra, barra / 2); ctx.fill();
     ctx.fillStyle = V.papel;
     letra(ctx, Math.min(M.movil ? 14 : 18, altoFila * 0.55), 700, CUERPO);
     ctx.textAlign = "left";
     ctx.fillText(rotulos.numero(Math.round(ultimo(f.serie) * p)), x0 + w + 8, y);
-    if (i === 0) corona(ctx, x0 + w - barra * 0.6, y - barra * 0.42, barra * 1.1, rebote(avance(t, sale + 0.5, sale + 0.9)), 0);
+    // La corona es de quien va arriba, o de cada quien si van empatados. Sin votos no hay corona.
+    if (ultimo(f.serie) === cima && cima > 0) corona(ctx, x0 + w - barra * 0.6, y - barra * 0.42, barra * 1.1, rebote(avance(t, sale + 0.5, sale + 0.9)), 0);
   });
   ctx.restore();
 }
@@ -830,7 +794,9 @@ function duelo(ctx, M, tema, c, R, t, P, tiempoQuieto, op) {
   const xR = cabezaR + r * 0.92 + hueco;
   // La escena de este cuadro, para el clímax que toque.
   const E = {
-    t, P, M, tema, x: xm, y, pista: { izq, der, y, alto, r }, corona: { x: xL, y: y - r * 0.92, w: r * 0.9 },
+    t, P, M, tema, x: xm, y, pista: { izq, der, y, alto, r },
+    // Con empate la corona no es de ninguno: se posa entre los dos.
+    corona: { x: R.margen === 0 ? xm : xL, y: y - r * 0.92, w: r * 0.9 },
     contienda: c, lider: R.lider, retador: R.retador, emblemas: op.emblemas,
   };
 
@@ -1039,6 +1005,7 @@ function tocar(audio, notas) {
 const taller = {
   TAU, PAPELES, limita, avance, suave, entra, rebote, mezcla, azar, rgba, redondeado, rombo, letra,
   resplandor, chispa, corona, medidas, golpeActual, impulso, impulsoDeLuz, luzDelClimax, marimba, palma, sonaja,
+  ambiente, adornos, focos, medallon, renglones,
 };
 
 const Teatro = {
