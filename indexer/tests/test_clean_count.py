@@ -270,6 +270,14 @@ def test_repeating_means_a_ban_and_then_a_public_case_by_hand(store, farm, sanct
     assert fails(sanctions.cases.case, farm, CLOSE) == "not_found" and sanctions.cases.board(CLOSE)["cases"] == []
 
 
+def test_a_vote_that_waited_for_its_account_is_not_a_repeat(farm, sanctions, team, pool):
+    """Se firmó antes de la invitación y empezó a contar después (docs/DATOS_EN_RED.md, 4.1): no reincidió."""
+    with pool.connection() as conn:
+        conn.execute("UPDATE votes SET cast_at = %s WHERE wallet_id IN (SELECT id FROM wallets WHERE address = %s)",
+                     (NOW + timedelta(days=1), FARM[3]))
+    assert sanctions.overview(team[0], NOW + timedelta(days=2))["clean_count"]["cases"][0]["again"] == 0
+
+
 def test_minors_stay_unlisted_even_if_they_leave_or_change_their_answer(store, farm, sanctions, team, pool, forum):
     admin, _ = team
     # Lo dijo al recibir el aviso y después borró su cuenta: la edad ya no está.

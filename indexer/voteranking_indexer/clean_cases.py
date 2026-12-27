@@ -5,7 +5,7 @@ Decidido por el fundador el 27 de diciembre de 2026 (docs/CLEAN_COUNT.md):
 1. **Una sola invitación, privada.** Vale hasta el cierre de la temporada; la
    siguiente empieza limpia. Mientras tanto los votos siguen contando.
 2. **Si el grupo se detiene**, el admin deja un voto por tema para todos juntos
-   (engine.py, regla 9). No se publica nada.
+   (engine.py, regla 10). No se publica nada.
 3. **Si reincide**, el admin lo expulsa (sanciones.py) y publica el caso. Son dos
    actos suyos, a mano: nada se publica solo.
 4. **Si fue un error**, los votos vuelven y, si el caso ya era público, la
@@ -213,14 +213,14 @@ class CleanCases:
             new = self.newcomers(conn, c["id"], common)
             group = self.wallets(conn, c["id"])
             facts = conn.execute(
-                # `again`: votos firmados después del aviso en un tema donde ya había votado otra wallet del grupo.
-                "WITH mine AS (SELECT v.*, w.address, cv.amount, s.cost_unit, v.cast_at > %(at)s AS later FROM wallets w "
+                # `again`: votos firmados (no los que esperaban su cuenta) después del aviso en un tema donde ya había votado otra wallet del grupo.
+                "WITH mine AS (SELECT v.*, w.address, cv.amount, s.cost_unit, cv.close_time, cv.close_time > %(at)s AS later FROM wallets w "
                 "  JOIN votes v ON v.wallet_id = w.id JOIN seasons s ON s.id = v.season_id "
                 "  JOIN chain_votes cv ON cv.chain = v.chain AND cv.tx_hash = v.tx_hash "
                 "  WHERE w.chain = %(c)s AND w.address = ANY(%(a)s) AND s.starts_at < %(end)s "
                 "  AND (s.ends_at IS NULL OR s.ends_at > %(at)s)) "
                 "SELECT count(*) FILTER (WHERE later AND EXISTS (SELECT 1 FROM mine o WHERE o.season_id = m.season_id "
-                "         AND o.wallet_id <> m.wallet_id AND (o.cast_at, o.tx_hash) < (m.cast_at, m.tx_hash))) AS again, "
+                "         AND o.wallet_id <> m.wallet_id AND (o.close_time, o.tx_hash) < (m.close_time, m.tx_hash))) AS again, "
                 "       count(*) FILTER (WHERE accepted AND replaced_at IS NULL) AS counted, "
                 # Lo pagado en Boosts: se sigue viendo aunque ya no cuenten.
                 "       COALESCE(sum(amount) FILTER (WHERE kind = 'paid' OR (reason = ANY(%(out)s) AND amount >= cost_unit)), 0) AS paid, "

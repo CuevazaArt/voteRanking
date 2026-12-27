@@ -22,7 +22,10 @@ export function resultadoDe({ veredicto, leido }: Respuesta, limite?: number | n
  * votos se cuentan en los primeros segundos, así que ahí se pregunta seguido (`pronto`);
  * pasado `seguido` se afloja (`medio`), y al minuto más todavía, con tope. En el
  * primer minuto suman 42 preguntas como mucho, contra las 300 lecturas que el lector acepta. */
-export const RITMO = { pronto: 1_000, seguido: 20_000, medio: 2_000, minuto: 60_000, luego: 5_000, tope: 8 * 60_000 };
+export const RITMO = { pronto: 1_000, seguido: 20_000, medio: 2_000, minuto: 60_000, luego: 5_000, tope: 8 * 60_000,
+  /** Lo que se espera a que se abra la cuenta de quien vota y entra con la misma firma: el
+   * lector puede leer el pago antes de que su cuenta esté abierta (docs/CUENTA.md). */
+  cuenta: 30_000 };
 
 /** Espera, pero no más allá de cuando la persona vuelve a la página: con el
  * celular dormido los relojes se paran, y al volver hay que preguntar ya. */
@@ -42,10 +45,16 @@ export async function esperarVeredicto(
   } = {},
 ): Promise<Resultado | null> {
   const inicio = Date.now(); // por reloj y no por vueltas: el rato dormido también cuenta
-  let avisado = false;
+  let avisado = false, sinCuenta = 0;
   for (;;) {
     const respuesta = await preguntar();
     const final = resultadoDe(respuesta, limite);
+    if (final && final !== NO_ENTRO && final.waiting) {
+      sinCuenta ||= Date.now();
+      if (Date.now() - sinCuenta >= RITMO.cuenta) return final;
+      await pausa(RITMO.pronto);
+      continue;
+    }
     if (final) return final;
     alLeer?.(respuesta.leido);
     const lleva = Date.now() - inicio;

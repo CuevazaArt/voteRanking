@@ -825,6 +825,7 @@ export const PT: Textos = {
       payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
       sanctioned_wallet: "Esta carteira foi expulsa por fingir ser muitas pessoas, então os votos dela não contam.",
       group_one_vote: "As carteiras do seu grupo contam como uma só pessoa, com um voto por tema, e esse voto já foi dado.",
+      no_account: "Esta carteira ainda não abriu a conta, então o voto dela está em espera. Conecte a carteira aqui antes do fim da temporada e o voto contará a partir desse momento.",
       otro: "O pagamento não contou porque não cumpriu as regras do voto.",
     },
     gratis: "sem preço",

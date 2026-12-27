@@ -4,6 +4,8 @@
 
 Conectar la wallet abre la cuenta. Mirar, buscar y leer nunca la piden.
 
+**Solo cuentan los votos de wallets con la cuenta abierta** (decidido por Juan el 26 de diciembre de 2026). El de una wallet que nunca ha entrado espera, y cuenta desde que la abre. Las reglas están en [DATOS_EN_RED.md](DATOS_EN_RED.md), sección 4.1.
+
 ## 1. Lo que decidió Juan (21 de diciembre de 2026)
 
 1. **"Una sola firma".** La misma firma, sin pago, conecta la wallet y abre la sesión. Antes eran dos. Votar sigue pidiendo su propia firma de pago, menos el primer voto de quien todavía no ha entrado: desde el 25 de diciembre ("Sí, la firma única") esa firma vota y entra (sección 2).
@@ -55,6 +57,7 @@ Un fan nuevo salía cuatro veces de una app a la otra en su primer voto: a Xaman
 | Xaman vuelve en otra pestaña | Esa entra, abre la hoja sola y sigue el voto. La que esperaba hace lo mismo |
 | Se firmó, pero la sesión no se pudo abrir | El voto sigue y se dice cómo va. La respuesta trae las dos cosas (`refused`) |
 | La firmó una wallet y en ese navegador entró otra | No se le da por suyo: el servidor dice quién la firmó, y a la otra persona se le pide su propia firma |
+| Firma y no vuelve al navegador, o el lector lee el pago antes que el navegador la firma | El lector le pregunta a Xaman por las solicitudes de votar y entrar de esos minutos. Si una es la de ese pago, abre la cuenta (no la sesión) y el voto cuenta (`settle_votes`) |
 | El sitio contesta algo que no se entiende (una página de error) | Se sigue preguntando. Soltarla dejaría un pago vivo que nadie sigue |
 
 **El rango de edad no se guarda hasta que hay cuenta.** Va dentro del sello de la solicitud (`_vote_entry`), que se calcula con el secreto y con el número del navegador. A Xaman solo le llega ese sello, que no dice nada, y el navegador tampoco se lo queda.
@@ -63,7 +66,7 @@ Un fan nuevo salía cuatro veces de una app a la otra en su primer voto: a Xaman
 
 Se apaga con `VR_VOTAR_AL_ENTRAR=0` en Render, sin publicar nada: la web lo lee en `/me` (`vote_sign_in`) y vuelve sola a las dos firmas. Con un lector anterior, o sin el secreto, tampoco se ofrece.
 
-El servidor no guarda nada nuevo. El dato con que Xaman avisa al teléfono se queda en el navegador de cada quien (`vr-xaman`) y se borra al salir.
+El servidor guarda una sola cosa nueva: el número de la solicitud, junto al número de un solo uso, para poder preguntar por ella si la persona no vuelve. No dice de qué wallet es y se borra un día después de vencer. El dato con que Xaman avisa al teléfono se queda en el navegador de cada quien (`vr-xaman`) y se borra al salir.
 
 ### Directo desde el navegador (como antes)
 
@@ -131,7 +134,7 @@ avatarSvg(wallet)                        // para imágenes de compartir
 - Con menos de 13 no hay cuenta. No se guarda la respuesta: se cierra la sesión y se borra la cuenta recién creada. Ese navegador no ofrece abrir otra durante un día.
 - Con 13 a 17 se vota gratis y se escribe, pero no se paga: ni votos pagados ni apoyos.
 
-**Qué alcanza a frenar el sitio y qué no.** Antes de cada pago, la web le pide permiso al servidor, que lo niega si la cuenta no dijo tener 18 o más. Eso frena los pagos hechos **desde nuestra web**. No frena un pago enviado directo a la cuenta del proyecto desde cualquier wallet, porque ese va por XRPL y no pasa por nosotros. Tampoco comprueba que la edad sea cierta. Hoy el lector cuenta esos pagos directos con las reglas de siempre: dejar de contarlos sería una regla nueva, y decide Juan.
+**Qué alcanza a frenar el sitio y qué no.** Antes de cada pago, la web le pide permiso al servidor, que lo niega si la cuenta no dijo tener 18 o más. Eso frena los pagos hechos **desde nuestra web**. No frena un pago enviado directo a la cuenta del proyecto desde cualquier wallet, porque ese va por XRPL y no pasa por nosotros. Tampoco comprueba que la edad sea cierta. El lector cuenta esos pagos directos si la wallet abrió su cuenta; si no, esperan. De qué rango de edad es no lo mira: dejar de contar los pagos de una cuenta de 13 a 17 sería otra regla nueva, y decide Juan.
 
 Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md](VOTO_OCULTO.md). La cuenta guarda también la cinta que cada fan acomoda, que solo ve él: [CINTA.md](CINTA.md).
 
@@ -150,7 +153,7 @@ Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKIN
 
 **Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, qué votos leyó en el ledger y cuándo falló por última vez, lugar en el ranking de fans, voto oculto, las señales y los sellos Keen Eye de Clean Count ([CLEAN_COUNT.md](CLEAN_COUNT.md)) y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
 
-- Los **votos**, porque están en XRPL.
+- Los **votos**, porque están en XRPL, y los que ya contaban siguen contando. Lo que esa wallet firme después espera hasta que vuelva a abrir la cuenta.
 - Los **mensajes**, sin apodo y con la dirección abreviada. Quien no tiene cuenta sale con una silueta igual para todos, no con su criatura.
 - El **rango de edad**, hasta 30 días después de contestarlo. Si no, borrar la cuenta serviría para contestar otra edad y pagar.
 - Las pausas y faltas de moderación: borrar la cuenta no las quita. Tampoco una sanción por fingir ser muchos.
@@ -167,6 +170,7 @@ Sin la primera, o con un lector anterior, la web usa el método de dos firmas: n
 
 ## 9. Lo que falta verificar
 
+- **Que un voto cuente sin volver al navegador**, con Xaman de verdad: que `response.txid` de la solicitud sea el del pago que llegó a la red. Las pruebas usan un Xaman de mentira.
 - **Votar y entrar con una sola firma, con Xaman de verdad**: que acepte el pago sin decir de qué wallet es, que `response.account` traiga la que firmó, que el texto se lea entero y cómo vuelve en iPhone. Sale de su documentación; las pruebas usan un Xaman de mentira.
 - **El camino del servidor con Xaman de verdad**, en un teléfono: que "Open Xaman" abra la app directo, que al firmar regrese a la página, que el aviso llegue al teléfono y que un voto cuente. Las pruebas usan un Xaman de mentira hecho con su documentación.
 - **Con Xaman de verdad**, en Testnet: que el comprobante traiga `state`, `client_id` y `network_type` como dice su documentación. Las pruebas usan llaves y un Xaman de mentira. Si falta algo, el lector lo escribe en su registro ("Comprobante de Xaman sin el dato…") y no deja entrar.

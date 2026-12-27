@@ -1070,3 +1070,20 @@ def test_the_reader_reads_entries_only_when_the_draw_is_on(pool, store, cielo):
     # Leer otra vez lo mismo no duplica nada.
     node.validated = 1100
     assert sync_once(adapter, store, RestartWatch()) == 0 and len(kept()) == 2
+
+
+@pytest.mark.real_accounts
+def test_votes_waiting_for_an_account_earn_no_tickets(pool, store, ledgers, draws, forum):
+    """El sorteo cuenta los mismos votos que el ranking: los de una wallet sin cuenta esperan
+    (migración 0060), y dan boleto desde que la abre."""
+    forum.on_account_opened = store.open_account
+    cast(store, 1, 10)
+
+    def own_votes() -> int:
+        with pool.connection() as conn:
+            wallet = conn.execute("SELECT id FROM wallets WHERE address = %s", (fan(1),)).fetchone()["id"]
+            return draws._standing(conn, [wallet], datetime.now(timezone.utc) + timedelta(days=1))[wallet]["own_votes"]
+
+    assert own_votes() == 0
+    forum.open_signed(forum.new_sign_in_nonce()["nonce"], fan(1), "huella")
+    assert own_votes() == 10

@@ -11,6 +11,8 @@ Decidido por Juan el 19 de diciembre de 2026, en la revisión de ataques y debil
 
 Los términos de uso (sección 4) lo dicen en los seis idiomas del sitio.
 
+**Cada wallet abre su cuenta con una firma a mano** antes de que su voto cuente (26 de diciembre de 2026, [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). No prueba que detrás haya una persona distinta: hace más lenta y más cara una granja, y no reemplaza lo que sigue.
+
 ## 2. Pena por fingir ser muchos (`sanciones.py`, migración 0017)
 
 > **Regla nueva del 27 de diciembre de 2026, apagada hasta que se encienda `VR_CLEAN_COUNT`** ([CLEAN_COUNT.md](CLEAN_COUNT.md)). La advertencia pasa a ser **una sola invitación privada a dejarlo, que vale hasta el cierre de la temporada** y dice cómo seguir bien y cómo explicar un error. Si el grupo se detiene, no se publica nada y le queda **un voto por tema entre todos**. Si lo repite antes del cierre: expulsión, registro y su página pública. Los puntos 2 y 3 de abajo describen lo que rige mientras siga apagado.

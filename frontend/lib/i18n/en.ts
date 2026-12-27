@@ -841,6 +841,7 @@ export const EN: Textos = {
       payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
       sanctioned_wallet: "This wallet was banned for pretending to be many people, so its votes don't count.",
       group_one_vote: "Your group's wallets count as one person, with one vote per topic, and that vote is already in.",
+      no_account: "This wallet hasn't opened its account yet, so its vote is waiting. Connect the wallet here before the season ends and the vote will count from that moment.",
       otro: "The payment didn't count because it didn't meet the voting rules.",
     },
     gratis: "no price",

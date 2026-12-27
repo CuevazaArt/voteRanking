@@ -26,9 +26,15 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
 8. Una wallet expulsada por fingir ser muchos, o fondeada por una cuenta en
    la lista negra, no cuenta ningún voto (migración 0017, sanciones.py). Es
    retroactivo: al expulsar se recalcula todo (`rebuild`).
-9. De un grupo que recibió la invitación a dejarlo y se detuvo queda un voto
-   por tema para todos juntos: el primero (migración 0070, clean_cases.py).
-   Vale para la temporada en que se les invitó. Si fue un error, se deshace.
+9. Solo cuenta el voto de una wallet con la cuenta abierta, que se abre con
+   una firma a mano (migración 0060). El de una wallet sin cuenta se guarda y
+   espera. Si la abre antes de que termine la temporada, cuenta desde ese
+   momento: su orden, su precio y su tope se juzgan como si acabara de llegar,
+   así que no cambia nada de lo ya contado. `vote_admissions` guarda desde
+   cuándo cuenta cada pago; borrar la cuenta después no lo quita.
+10. De un grupo que recibió la invitación a dejarlo y se detuvo queda un voto
+    por tema para todos juntos: el primero (migración 0070, clean_cases.py).
+    Vale para la temporada en que se les invitó. Si fue un error, se deshace.
 
 Cuando un miembro se retira, las posiciones y la historia de su temporada se
 recalculan en ese instante (`settle_retirements`), no con el siguiente voto.
@@ -66,7 +72,13 @@ ARCHIVED_TOPIC = "archived_topic"        # el ranking ya estaba archivado
 PAYMENT_FAILED = "payment_failed"          # la red registró el pago pero falló (tec*): no entregó nada
 GROUP_TOPIC = "grouping_topic"           # el ranking agrupa a sus hermanos por región: se vota en ellos
 SANCTIONED = "sanctioned_wallet"           # la wallet fue expulsada por fingir ser muchos (sanciones.py)
+NO_ACCOUNT = "no_account"                  # la wallet no había abierto su cuenta: el voto espera
 GROUP_ONE_VOTE = "group_one_vote"          # su grupo cuenta como una persona, y ya tiene su voto (clean_cases.py)
+
+# Lo que puede tardar en abrirse la cuenta de quien vota y entra con la misma firma
+# (xaman.py): el pago llega a la cadena unos segundos antes. Hasta aquí, su voto cuenta
+# desde la hora del pago. Es lo que vive el número de un solo uso (auth.CHALLENGE_TTL).
+SAME_SIGNATURE = timedelta(minutes=10)
 
 _ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
 
@@ -126,17 +138,21 @@ def season_rules(conn: Connection, rules: Rules, season_id: int, at: datetime) -
 def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     """Juzga un pago de la bitácora y guarda el veredicto. True si contó.
 
-    `v` es una fila de chain_votes. Los votos deben llegar en orden de cadena.
+    `v` es una fila de chain_votes más `counts_from`: desde cuándo cuenta, según
+    `admit`, o None si su wallet no tiene cuenta. Los votos deben llegar en el
+    orden de `counts_from`, que casi siempre es el de la cadena.
     `rules` solo sirve para fijar las reglas de una temporada que todavía no
     las tiene; el voto se juzga con las de su temporada.
     """
+    signed_at: datetime = v["close_time"]
+    # Un voto que esperó su cuenta se juzga con la hora en que empezó a contar.
+    at: datetime = v["counts_from"] or signed_at
     verdict: dict = {
         "chain": v["chain"], "tx_hash": v["tx_hash"], "wallet_id": v["wallet_id"],
-        "cast_at": v["close_time"], "accepted": False, "reason": None,
+        "cast_at": at, "accepted": False, "reason": None,
         "topic_id": None, "season_id": None, "candidate_id": None, "kind": None,
         "vote_number": None, "cost": None, "weight": Decimal(1), "moved_from_tx": None,
     }
-    at: datetime = v["close_time"]
 
     def reject(reason: str) -> bool:
         verdict["reason"] = reason
@@ -164,11 +180,13 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     season = conn.execute(
         "SELECT id, topic_id, starts_at, ends_at FROM seasons WHERE topic_id = %s "
         "AND starts_at <= %s AND (ends_at IS NULL OR ends_at > %s)",
-        (topic["id"], at, at),
+        (topic["id"], signed_at, signed_at),
     ).fetchone()
     if season is None:
         return reject(NO_SEASON)
     verdict["season_id"] = season["id"]
+    if season["ends_at"] is not None and season["ends_at"] <= at:
+        return reject(NO_ACCOUNT)  # la cuenta se abrió con la temporada ya terminada
     fixed = season_rules(conn, rules, season["id"], at)
 
     candidate = conn.execute(
@@ -179,21 +197,24 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     if candidate is None:
         return reject(UNKNOWN_CANDIDATE)
     verdict["candidate_id"] = candidate["id"]
-    if candidate["joined_at"] > at:
+    if candidate["joined_at"] > signed_at:
         return reject(NOT_YET_MEMBER)
     if candidate["retired_at"] is not None and candidate["retired_at"] <= at:
         return reject(RETIRED_CANDIDATE)
 
     if is_sanctioned(conn, v["wallet_id"]):
         return reject(SANCTIONED)
+    if v["counts_from"] is None:
+        return reject(NO_ACCOUNT)
     group = one_vote_group(conn, v["wallet_id"], season, at)
     if group is not None and _group_voted(conn, group, v["wallet_id"], season["id"]):
         return reject(GROUP_ONE_VOTE)
 
     free = conn.execute(
-        "SELECT tx_hash, candidate_id, cast_at, weight FROM votes "
-        "WHERE wallet_id = %s AND season_id = %s AND accepted AND kind = 'free' "
-        "AND replaced_at IS NULL",
+        "SELECT v.tx_hash, v.candidate_id, v.weight, cv.close_time AS signed_at FROM votes v "
+        "JOIN chain_votes cv ON cv.chain = v.chain AND cv.tx_hash = v.tx_hash "
+        "WHERE v.wallet_id = %s AND v.season_id = %s AND v.accepted AND v.kind = 'free' "
+        "AND v.replaced_at IS NULL",
         (v["wallet_id"], season["id"]),
     ).fetchone()
     wants_move = (v["memo"] or {}).get("a") == "m"
@@ -205,7 +226,8 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     elif wants_move:
         if free["candidate_id"] == candidate["id"]:
             return reject(SAME_CANDIDATE)
-        if at - free["cast_at"] < timedelta(seconds=fixed.move_cooldown_seconds):
+        # La espera va de firma a firma, también si los dos votos esperaron la cuenta.
+        if signed_at - free["signed_at"] < timedelta(seconds=fixed.move_cooldown_seconds):
             return reject(COOLDOWN)
         # El voto movido vale exactamente lo que valía: uno baja lo que el otro sube.
         verdict.update(kind="free", vote_number=1, cost=0,
@@ -249,6 +271,93 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     if conn.execute("SELECT 1 FROM season_snapshots WHERE season_id = %s", (season["id"],)).fetchone():
         snapshot_season(conn, season["id"])  # voto leído tarde: la foto se rehace
     return True
+
+
+# ---- La cuenta: qué votos cuentan y desde cuándo ----
+
+def account_opened_at(conn: Connection, wallet_id: int) -> datetime | None:
+    """Cuándo abrió su cuenta la wallet, o None si no la tiene abierta."""
+    row = conn.execute(
+        "SELECT m.account_opened_at FROM wallets w "
+        "JOIN forum_members m ON m.chain = w.chain AND m.address = w.address WHERE w.id = %s",
+        (wallet_id,),
+    ).fetchone()
+    return row and row["account_opened_at"]
+
+
+def horizon(conn: Connection, chain: str, read_until: datetime | None) -> datetime | None:
+    """Hasta qué hora de la cadena ya está todo juzgado: desde ahí cuenta un voto que
+    esperaba. Así entra después de lo ya contado y antes de lo que falta por leer, y
+    `rebuild` lo pone en el mismo lugar."""
+    return conn.execute(
+        "SELECT GREATEST(%(read)s::timestamptz, (SELECT max(close_time) FROM chain_votes WHERE chain = %(c)s), "
+        "  (SELECT max(counts_from) FROM vote_admissions WHERE chain = %(c)s)) AS at",
+        {"read": read_until, "c": chain},
+    ).fetchone()["at"]
+
+
+def admit(conn: Connection, v: dict, read_until: datetime | None) -> tuple[datetime | None, bool]:
+    """Decide desde cuándo cuenta un pago recién leído, y lo guarda.
+
+    Devuelve la hora (None: su wallet no tiene cuenta y el voto espera) y si es
+    posterior al pago. Un pago ya admitido conserva su hora, aunque la cuenta se
+    haya borrado o la cadena se relea desde el inicio."""
+    known = conn.execute("SELECT counts_from, late FROM vote_admissions WHERE chain = %s AND tx_hash = %s",
+                         (v["chain"], v["tx_hash"])).fetchone()
+    if known is not None:
+        return known["counts_from"], known["late"] is not None
+    opened = account_opened_at(conn, v["wallet_id"])
+    if opened is None:
+        return None, False
+    late = opened > v["close_time"] + SAME_SIGNATURE
+    at = horizon(conn, v["chain"], read_until) if late else v["close_time"]
+    _admit(conn, v, at, late)
+    return at, late
+
+
+def _admit(conn: Connection, v: dict, at: datetime, late: bool) -> None:
+    conn.execute(
+        "INSERT INTO vote_admissions (chain, tx_hash, counts_from, late) "
+        "VALUES (%s, %s, %s, CASE WHEN %s THEN nextval('vote_admissions_late') END) "
+        # Ya estaba y no contó: su temporada había terminado y después se alargó en el catálogo.
+        "ON CONFLICT (chain, tx_hash) DO UPDATE SET counts_from = EXCLUDED.counts_from, late = EXCLUDED.late",
+        (v["chain"], v["tx_hash"], at, late),
+    )
+
+
+# Los votos que esperaban y ya pueden contar: su wallet abrió la cuenta y su temporada sigue.
+_READY = (
+    "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
+    "JOIN forum_members m ON m.chain = w.chain AND m.address = w.address AND m.account_opened_at IS NOT NULL "
+    "JOIN seasons s ON s.id = v.season_id "
+    "JOIN chain_votes cv ON cv.chain = v.chain AND cv.tx_hash = v.tx_hash "
+    "WHERE v.reason = 'no_account' AND (%(address)s::text IS NULL OR w.address = %(address)s) "
+    "AND (%(chain)s::text IS NULL OR v.chain = %(chain)s) "
+    "AND (s.ends_at IS NULL OR s.ends_at > COALESCE(%(at)s::timestamptz, now()))"
+)
+
+
+def waiting_chains(conn: Connection, address: str | None = None, chain: str | None = None) -> list[str]:
+    """En qué cadenas hay votos en espera de una wallet que ya abrió su cuenta.
+    Con `address`, solo los de esa wallet; con `chain`, solo en esa cadena."""
+    return [r["chain"] for r in conn.execute(f"SELECT DISTINCT v.chain {_READY} ORDER BY 1",
+                                             {"address": address, "at": None, "chain": chain})]
+
+
+def count_waiting(conn: Connection, rules: Rules, chain: str, at: datetime, address: str | None = None) -> int:
+    """Cuenta los votos que esperaban la cuenta de su wallet, desde `at` (ver `horizon`)
+    y en el orden en que se firmaron. Devuelve cuántos contaron."""
+    rows = conn.execute(
+        "SELECT cv.chain, cv.tx_hash, cv.close_time, cv.wallet_id, cv.amount, cv.topic, cv.candidate, cv.memo, "
+        f"cv.tx_result {_READY} ORDER BY cv.close_time, cv.block, cv.tx_index, cv.tx_hash",
+        {"address": address, "at": at, "chain": chain},
+    ).fetchall()
+    counted = 0
+    for row in rows:
+        _admit(conn, row, at, late=True)
+        conn.execute("DELETE FROM votes WHERE chain = %s AND tx_hash = %s", (row["chain"], row["tx_hash"]))
+        counted += apply_vote(conn, rules, {**row, "counts_from": at})
+    return counted
 
 
 def is_sanctioned(conn: Connection, wallet_id: int) -> bool:
@@ -576,6 +685,12 @@ def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
     vuelve a juzgar con las mismas, aunque `rules` haya cambiado.
     """
     lock(conn)
+    # Un voto que ya contaba no puede perder su lugar por no estar anotado: pasa si lo juzgó
+    # un lector anterior a la migración 0060 mientras el nuevo arrancaba.
+    conn.execute(
+        "INSERT INTO vote_admissions (chain, tx_hash, counts_from) "
+        "SELECT chain, tx_hash, cast_at FROM votes WHERE accepted ON CONFLICT DO NOTHING"
+    )
     conn.execute(
         "TRUNCATE votes, standings, position_history, season_snapshot_rows, season_snapshots "
         "RESTART IDENTITY"
@@ -583,15 +698,24 @@ def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
     total = accepted = 0
     with conn.cursor(name="replay") as cur:
         cur.execute(
-            "SELECT chain, tx_hash, close_time, wallet_id, amount, topic, candidate, memo, "
-            "tx_result FROM chain_votes ORDER BY close_time, chain, block, tx_index, tx_hash"
+            "SELECT cv.chain, cv.tx_hash, cv.close_time, cv.wallet_id, cv.amount, cv.topic, cv.candidate, cv.memo, "
+            "cv.tx_result, a.counts_from FROM chain_votes cv "
+            "LEFT JOIN vote_admissions a ON a.chain = cv.chain AND a.tx_hash = cv.tx_hash "
+            # Lo que esperó la cuenta va después de lo que ya se había leído a esa hora.
+            "ORDER BY COALESCE(a.counts_from, cv.close_time), a.late NULLS FIRST, "
+            "         cv.chain, cv.block, cv.tx_index, cv.tx_hash"
         )
         exits = Exits(conn)
         for row in cur:
             total += 1
             # Las salidas se anotan en su momento, antes de los votos posteriores.
-            exits.settle(conn, row["close_time"])
+            exits.settle(conn, row["counts_from"] or row["close_time"])
             accepted += apply_vote(conn, rules, row)
+    # Un catálogo corregido puede dejar en espera un voto de quien ya tiene cuenta.
+    for chain in waiting_chains(conn):
+        at = horizon(conn, chain, as_of)
+        exits.settle(conn, at)
+        accepted += count_waiting(conn, rules, chain, at)
     exits.settle(conn, as_of)
     closed = close_due_seasons(conn, as_of)
     return {"votes": total, "accepted": accepted, "seasons_closed": closed}

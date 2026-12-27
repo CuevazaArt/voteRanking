@@ -429,6 +429,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                               cases=CleanCases(store.pool, forum.chain, enabled=settings.clean_count))
     clean_cases = sanctions.cases
     clean_signals = CleanSignals(store.pool, forum, clean_cases)
+    # Quien abre su cuenta con votos en espera los ve contar en ese momento (engine.py).
+    forum.on_account_opened = lambda address: store.open_account(address, forum.chain)
     missions = Missions(store.pool, forum.chain, same_person=forum._SAME_PERSON)
     if draws is None:
         # El sorteo de piezas únicas. Apagado sin VR_SORTEO=1 (docs/SORTEO.md): apagado no
@@ -480,6 +482,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # Sube con cada escritura aceptada: el caché de lecturas se descarta.
     written = {"version": 0}
     app.state.read_cache = cache
+    app.state.settle_votes = wallet_requests.settle_votes
     # Quien arranca el servidor echa a andar la vuelta del sorteo con esto (__main__.py).
     app.state.draws = draws
 
