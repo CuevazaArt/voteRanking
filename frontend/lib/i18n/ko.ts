@@ -9,6 +9,7 @@
 // para no necesitarlas, o usa una partícula que no cambia (에, 의, 도, 까지).
 // "표" es voto aquí; para una tabla se dice "테이블", para que no se confundan.
 import type { Textos } from "./es.ts";
+import { SOCIAL_KO } from "./social/ko.ts";
 
 const LOCALIDAD = "ko-KR";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1177,6 +1178,10 @@ export const KO: Textos = {
       bad_reply: "이 글에는 더 이상 답글을 달 수 없어요.",
       ribbon_changed: "이 주제의 후보가 바뀌었어요. 페이지를 새로고침하고 다시 시도하세요.",
       votes_hidden: "voteRanking에서 내 표를 숨기고 있어요. 팬 랭킹에 나오려면 계정에서 숨기기를 꺼 주세요.",
+      social_age: "이 계정에서는 쓸 수 없어요. 내 표는 그대로 반영돼요.",
+      profile_closed: "먼저 내 페이지를 공개하세요.",
+      no_vote: "먼저 이 주제에 투표하세요. 방금 투표했다면 표가 반영될 때까지 기다려 주세요.",
+      own_challenge: "내가 만든 챌린지예요.",
       image_missing: "이미지를 골라 주세요.",
       image_too_big: "이미지 파일이 너무 커요. 더 가벼운 이미지를 써 보세요.",
       image_too_large: "이미지의 픽셀 수가 너무 많아요. 크기를 줄여서 다시 해 보세요.",
@@ -2949,6 +2954,32 @@ export const KO: Textos = {
     fiesta: { ya: "축제 주간이에요. 오늘 투표하거나 이야기하면 가스레인지가 자라요.", proxima: "다음 축제 주간은 {fecha}에 시작해요." },
   },
 
+  panel: {
+    titulo: "AI 패널",
+    cerrado: (n: number) => `AI 모델 ${n}개에게 이 주제에서 가장 좋아하는 후보를 물었습니다. 먼저 투표하고, 같은 답인지 확인해 보세요.`,
+    yaVoto: "이미 투표했나요? 투표할 때 쓴 지갑으로 로그인하세요.",
+    listo: (n: number) => `AI 모델 ${n}개에게 이 주제에서 가장 좋아하는 후보를 물었습니다.`,
+    boton: "AI의 선택 보기",
+    noVotan: "이것은 표가 아니며 집계에 들어가지 않습니다.",
+    falla: "선택을 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+    noQuiso: "답하지 않기로 함",
+    sinRespuesta: "답 없음",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `${tuyo}: 고른 모델이 없습니다. 당신뿐이에요.`
+      : n === de ? `${tuyo}: 모든 모델이 당신과 같은 선택을 했습니다.` : `${tuyo}: ${de}개 중 ${n}개가 당신과 같은 선택을 했습니다.`),
+    igualQueTu: "당신과 같음",
+    fans: "오늘 팬들의 1위: {nombre}",
+    unaVez: "모델마다 딱 한 번만 물었습니다. 다시 물으면 답이 바뀔 수 있습니다.",
+    otraVez: (n: number) => `운영팀이 이번 시즌에 ${n}번 물었습니다. 이것이 가장 최근 답이며, 다시 물으면 바뀔 수 있습니다.`,
+    nuevos: (n: number) => `나중에 들어온 후보 ${n}개는 모델이 보지 못했습니다.`,
+    como: "어떻게 물었나",
+    pregunta: "질문 원문",
+    instrucciones: "먼저 알려 준 내용(영어)",
+    orden: "모델마다 후보를 섞어서 보여 주었습니다. 그때의 순서:",
+    fecha: "답한 날: {fecha}",
+    simulacion: "자체 시뮬레이션에서는 다시 물었을 때 10개 주제 중 약 3개에서 패널의 1위가 바뀌었습니다.",
+    porQue: "투표에 영향을 주지 않도록 투표한 뒤에 보여 줍니다.",
+  },
+
   sorteo: {
     titulo: "Lucky Draw",
     descripcion: "투표하는 팬들 가운데서 하나뿐인 작품을 추첨해요. 사이트는 요금을 받지 않고, 상품에는 금전적 가치가 없어요.",
@@ -3451,6 +3482,8 @@ export const KO: Textos = {
       alOcultar: "켜면 팬 랭킹에서도 빠져요.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ko.ts. */
+  social: SOCIAL_KO,
   cinta: {
     titulo: "나의 리본",
     entrada: "이 주제의 후보를 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",

@@ -16,6 +16,7 @@
 // los votos extra pagados son ひと押し y se cuentan con 回. Los votos de fans en
 // las gráficas son ファンの票. Sin costo se dice 値段はありません, no 無料.
 import type { Textos } from "./es.ts";
+import { SOCIAL_JA } from "./social/ja.ts";
 
 const LOCALIDAD = "ja-JP";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1170,6 +1171,10 @@ export const JA: Textos = {
       bad_reply: "この投稿にはもう返信できません。",
       ribbon_changed: "このテーマの候補が変わりました。ページを再読み込みして、もう一度お試しください。",
       votes_hidden: "voteRankingであなたの票が非表示になっています。ファンランキングに載るには、アカウントで非表示をやめてください。",
+      social_age: "このアカウントでは利用できません。あなたの票はこれまでどおり数えられます。",
+      profile_closed: "先に自分のページを公開してください。",
+      no_vote: "先にこのテーマで投票してください。投票したばかりなら、票が数えられるまでお待ちください。",
+      own_challenge: "これはあなた自身のチャレンジです。",
       image_missing: "画像を選んでください。",
       image_too_big: "画像のファイルサイズが大きすぎます。もっと軽い画像をお試しください。",
       image_too_large: "画像のピクセル数が多すぎます。小さくしてもう一度お試しください。",
@@ -2936,6 +2941,32 @@ export const JA: Textos = {
     fiesta: { ya: "お祭り週間です。今日投票や会話をすると、コンロが育ちます。", proxima: "次のお祭り週間は{fecha}に始まります。" },
   },
 
+  panel: {
+    titulo: "AIパネル",
+    cerrado: (n: number) => `${n}つのAIモデルに、このテーマのお気に入りを聞きました。先に投票してから、同じ答えかどうか見てみましょう。`,
+    yaVoto: "もう投票しましたか？投票に使ったウォレットでログインしてください。",
+    listo: (n: number) => `${n}つのAIモデルに、このテーマのお気に入りを聞きました。`,
+    boton: "AIの答えを見る",
+    noVotan: "これは票ではなく、集計には入りません。",
+    falla: "答えを読み込めませんでした。少し待ってからもう一度お試しください。",
+    noQuiso: "回答を控えました",
+    sinRespuesta: "回答なし",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `「${tuyo}」を選んだモデルはなく、あなただけです。`
+      : n === de ? `全モデルがあなたと同じ「${tuyo}」を選びました。` : `${de}つのうち${n}つが、あなたと同じ「${tuyo}」を選びました。`),
+    igualQueTu: "あなたと同じ",
+    fans: "今日のファンの1位：{nombre}",
+    unaVez: "各モデルに聞いたのは一度だけです。もう一度聞くと、答えが変わることがあります。",
+    otraVez: (n: number) => `運営は今シーズン${n}回質問しました。これは最新の答えで、もう一度聞くと変わることがあります。`,
+    nuevos: (n: number) => `あとから加わった候補が${n}つあり、モデルは見ていません。`,
+    como: "質問のしかた",
+    pregunta: "質問の原文",
+    instrucciones: "先に伝えたこと（英語）",
+    orden: "候補はモデルごとに順番を混ぜて見せました。そのときの順番：",
+    fecha: "回答日：{fecha}",
+    simulacion: "私たちのシミュレーションでは、もう一度聞くと約10テーマ中3テーマでパネルの1位が変わりました。",
+    porQue: "あなたの票に影響しないよう、投票のあとに表示しています。",
+  },
+
   sorteo: {
     titulo: "Lucky Draw",
     descripcion: "投票するファンの中から、一点ものの作品が当たる抽選です。サイトは料金を取らず、賞品に金銭的な価値はありません。",
@@ -3438,6 +3469,8 @@ export const JA: Textos = {
       alOcultar: "オンにすると、ファンランキングからも外れます。",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ja.ts. */
+  social: SOCIAL_JA,
   cinta: {
     titulo: "あなたのリボン",
     entrada: "このテーマの候補を自分の順番に並べよう。左がいちばん。リボンはあなただけに見え、費用はかからず、投票には数えません。",

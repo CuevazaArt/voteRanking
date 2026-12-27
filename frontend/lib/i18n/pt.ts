@@ -9,6 +9,7 @@
 // blockchain (cadena), denúncia (reporte). El lector de la cadena ya no se
 // nombra al público: se dice "o site" o "a blockchain".
 import type { Textos } from "./es.ts";
+import { SOCIAL_PT } from "./social/pt.ts";
 
 const LOCALIDAD = "pt-BR";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1184,6 +1185,10 @@ export const PT: Textos = {
       bad_reply: "Não dá mais para responder a essa mensagem.",
       ribbon_changed: "Os candidatos deste tema mudaram. Recarregue a página e tente de novo.",
       votes_hidden: "Seus votos estão ocultos no voteRanking. Deixe de ocultá-los na sua conta para entrar no ranking de fãs.",
+      social_age: "Isto não está disponível para esta conta. Seu voto conta do mesmo jeito.",
+      profile_closed: "Abra sua página primeiro.",
+      no_vote: "Vote neste tema primeiro. Se você acabou de votar, espere seu voto contar.",
+      own_challenge: "Este é o seu próprio desafio.",
       image_missing: "Escolha uma imagem.",
       image_too_big: "O arquivo dessa imagem é grande demais. Tente uma mais leve.",
       image_too_large: "Essa imagem tem pixels demais. Diminua e tente de novo.",
@@ -2969,6 +2974,32 @@ export const PT: Textos = {
     fiesta: { ya: "É semana de festa: votar ou conversar hoje faz o fogão crescer.", proxima: "A próxima semana de festa começa em {fecha}." },
   },
 
+  panel: {
+    titulo: "Painel de IA",
+    cerrado: (n: number) => `Perguntamos a ${n} modelos de IA qual é o favorito deles aqui. Vote primeiro e depois veja se eles concordam com você.`,
+    yaVoto: "Já votou? Entre com a wallet que você usou.",
+    listo: (n: number) => `Perguntamos a ${n} modelos de IA qual é o favorito deles aqui.`,
+    boton: "Ver o que escolheram",
+    noVotan: "Não são votos e nunca entram na conta.",
+    falla: "Não deu para carregar as escolhas. Tente de novo daqui a pouco.",
+    noQuiso: "Preferiu não responder",
+    sinRespuesta: "Sem resposta",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `Só você: nenhum modelo escolheu ${tuyo}.`
+      : n === de ? `Todos escolheram ${tuyo}, como você.` : `${n} de ${de} ${n === 1 ? "escolheu" : "escolheram"} ${tuyo}, como você.`),
+    igualQueTu: "Igual a você",
+    fans: "Os fãs, hoje: {nombre}",
+    unaVez: "Cada modelo respondeu uma única vez. Se perguntarmos de novo, o favorito pode mudar.",
+    otraVez: (n: number) => `A equipe já perguntou ${n} vezes nesta temporada. Esta é a última resposta, e ela pode mudar se perguntarmos de novo.`,
+    nuevos: (n: number) => (n === 1 ? "Um candidato entrou depois, e os modelos não o viram." : `${n} candidatos entraram depois, e os modelos não os viram.`),
+    como: "Como perguntamos",
+    pregunta: "A pergunta, palavra por palavra",
+    instrucciones: "O que dissemos antes, em inglês",
+    orden: "Cada modelo viu os candidatos embaralhados. Esta foi a ordem:",
+    fecha: "Respondeu em {fecha}",
+    simulacion: "Em uma simulação nossa, ao repetir a pergunta o favorito do painel mudou em cerca de 3 de cada 10 temas.",
+    porQue: "Aparece depois do voto para não influenciar a sua escolha.",
+  },
+
   sorteo: {
     titulo: "Lucky Draw",
     descripcion: "Sorteios de peças únicas entre os fãs que votam. O site não cobra nada e o prêmio não tem valor em dinheiro.",
@@ -3475,6 +3506,8 @@ export const PT: Textos = {
       alOcultar: "Ao ligar, você também deixa de aparecer no ranking de fãs.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/pt.ts. */
+  social: SOCIAL_PT,
   cinta: {
     titulo: "Sua fita",
     entrada:

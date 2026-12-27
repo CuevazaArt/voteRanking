@@ -6,6 +6,7 @@
 // La voz: de fiesta y de tú ("you"), con frases cortas y palabras de todos los
 // días. Cada texto dice una sola cosa. Un botón dice lo que pasa al tocarlo.
 import type { Textos } from "./es.ts";
+import { SOCIAL_EN } from "./social/en.ts";
 
 const LOCALIDAD = "en-US";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1199,6 +1200,10 @@ export const EN: Textos = {
       bad_reply: "That post can't be replied to anymore.",
       ribbon_changed: "This topic's candidates changed. Reload the page and try again.",
       votes_hidden: "Your votes are hidden on voteRanking. Stop hiding them in your account to join the Fan Ranking.",
+      social_age: "This isn't available for this account. Your vote still counts.",
+      profile_closed: "Open your page first.",
+      no_vote: "Vote in this topic first. If you just voted, wait until your vote counts.",
+      own_challenge: "This is your own challenge.",
       image_missing: "Choose an image.",
       image_too_big: "That image's file is too big. Try a lighter one.",
       image_too_large: "That image has too many pixels. Make it smaller and try again.",
@@ -2982,6 +2987,32 @@ export const EN: Textos = {
     fiesta: { ya: "It's party week: voting or talking today makes the stove grow.", proxima: "The next party week starts on {fecha}." },
   },
 
+  panel: {
+    titulo: "AI Panel",
+    cerrado: (n: number) => `We asked ${n} AI models for their favorite here. Vote first, then see if they agree with you.`,
+    yaVoto: "Already voted? Sign in with the wallet you used.",
+    listo: (n: number) => `We asked ${n} AI models for their favorite here.`,
+    boton: "See their picks",
+    noVotan: "These aren't votes and never count.",
+    falla: "Their picks couldn't be loaded. Try again in a moment.",
+    noQuiso: "Chose not to answer",
+    sinRespuesta: "No answer",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `Just you: no model picked ${tuyo}.`
+      : n === de ? `They all picked ${tuyo}, like you.` : `${n} of ${de} picked ${tuyo}, like you.`),
+    igualQueTu: "Same as you",
+    fans: "Fans today: {nombre}",
+    unaVez: "Each model was asked just once. Ask again and its favorite could change.",
+    otraVez: (n: number) => `The team has asked ${n} times this season. This is the latest answer, and it could change if we ask again.`,
+    nuevos: (n: number) => (n === 1 ? "One candidate joined later, so the models didn't see it." : `${n} candidates joined later, so the models didn't see them.`),
+    como: "How we asked",
+    pregunta: "The question, word for word",
+    instrucciones: "What we told them first",
+    orden: "Each model saw the candidates shuffled. This was its order:",
+    fecha: "Answered on {fecha}",
+    simulacion: "In a simulation of ours, asking again changed the panel's favorite in about 3 of every 10 topics.",
+    porQue: "You see this after voting so it doesn't sway your vote.",
+  },
+
   sorteo: {
     titulo: "Lucky Draw",
     descripcion: "Draws of one-of-a-kind pieces among the fans who vote. The site charges nothing and the prize has no cash value.",
@@ -3488,6 +3519,8 @@ export const EN: Textos = {
       alOcultar: "Turning this on also takes you off the Fan Ranking.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/en.ts. */
+  social: SOCIAL_EN,
   cinta: {
     titulo: "Your Ribbon",
     entrada:

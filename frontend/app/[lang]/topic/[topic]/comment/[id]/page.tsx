@@ -53,7 +53,7 @@ export default async function ComentarioCompartido({ params }: { params: Params 
       <p>{t.pagina.dijo}</p>
       <blockquote className="comment-quote" lang={c.lang}>
         {c.body.split(/\n{2,}/).map((parrafo, i) => <p key={i}>{parrafo}</p>)}
-        <footer><Identidad address={c.author} /> <MarcaDeEscritura de={c.written} /></footer>
+        <footer><Identidad address={c.author} enlaza /> <MarcaDeEscritura de={c.written} /></footer>
       </blockquote>
       <p className="lead">{c.topic.title}</p>
       <Enlace href={`${rutaDelTema(topic)}#comments`} className="button-link">

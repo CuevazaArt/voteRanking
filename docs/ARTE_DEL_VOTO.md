@@ -40,6 +40,8 @@ voteRanking.app  season 1  2026-12-25
 
 Ese texto pesa 891 bytes. Con la nota del voto, el pago lleva 977 de los 1,024 que admite la red.
 
+> El apoyo no es un voto y no lleva este arte: lleva un dibujo de gracias, igual para todos ([APOYO.md](APOYO.md#el-dibujo-de-gracias)).
+
 ## 1. Las reglas
 
 1. **El conteo no cambia.** El lector solo lee la nota `voteRanking/v2` (`memo.py`), que va primero y no se toca. La del arte (`voteRanking/art/v1`) la ignora. Un pago que solo trae arte no es un voto.

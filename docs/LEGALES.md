@@ -4,13 +4,17 @@ Tres páginas del sitio, en los seis idiomas, enlazadas desde el pie. Son las di
 
 | Campo en la consola de Xaman | Página | Dirección en inglés |
 |---|---|---|
-| Support URL | Soporte | https://voteranking.app/en/support |
+| Support URL | Soporte | https://voteranking.app/en/support (lleva a `/en/help`) |
 | Terms of Service URL | Términos de uso (con la política de contenido y retiro) | https://voteranking.app/en/terms |
 | Privacy Policy URL | Aviso de privacidad | https://voteranking.app/en/privacy |
 
 Hasta que el dominio propio quede conectado ([DOMINIO.md](DOMINIO.md)), son las mismas en `voteranking.vercel.app`.
 
-Las direcciones van en inglés, como todo lo que el sitio muestra al mundo, y no se traducen: `/es/support`, `/ja/terms`, `/de/privacy`. Las primeras que tuvieron, en español (`/soporte`, `/terminos`, `/privacidad`, con o sin idioma delante), redirigen para siempre a las nuevas (`rutasMudadas` en `frontend/next.config.mjs`). La política de contenido empieza en `/en/terms#content-policy`.
+Las direcciones van en inglés, como todo lo que el sitio muestra al mundo, y no se traducen: `/es/help`, `/ja/terms`, `/de/privacy`. Las primeras que tuvieron, en español (`/soporte`, `/terminos`, `/privacidad`, con o sin idioma delante), redirigen para siempre a las nuevas (`rutasMudadas` en `frontend/next.config.mjs`).
+
+**La Ayuda vive en `/help`** desde el 27 de diciembre de 2026 (decidido por Juan). Antes estaba en `/support`, que se confundía con el botón **Support**, el de apoyar al proyecto, que lleva a `/contribute` y no cambia. `/support` lleva a `/help` en los seis idiomas, así que la dirección de la consola de Xaman sigue sirviendo; se puede cambiar allá cuando se quiera. Los apartados conservan su ancla (`#support-2`).
+
+ La política de contenido empieza en `/en/terms#content-policy`.
 
 ## Versión provisional
 
@@ -44,7 +48,7 @@ Líneas que faltan, para cuando se encienda o se publique cada cosa:
 ## Dónde viven
 
 - **Los textos:** `frontend/lib/legales/` (`es.ts` es el de origen; `en.ts`, `ja.ts`, `ko.ts`, `pt.ts`, `de.ts` con la misma forma). Viven aparte de los diccionarios de la interfaz porque son largos y solo los usan páginas del servidor: no viajan al navegador.
-- **Las páginas:** `frontend/app/[lang]/support`, `terms` y `privacy`, sobre el armazón `components/PaginaLegal.tsx` (título con dibujo, aviso, índice de apartados y una tarjeta por apartado).
+- **Las páginas:** `frontend/app/[lang]/help`, `terms` y `privacy`, sobre el armazón `components/PaginaLegal.tsx` (título con dibujo, aviso, índice de apartados y una tarjeta por apartado).
 - **Los dibujos:** `components/DibujosLegales.tsx`, propios y con la identidad Verbena: un farolito que alumbra un celular con palomita (soporte), un pergamino de papel picado con un lápiz que escribe (términos) y un candado con cempasúchil junto a tres bloques de cadena (privacidad). Se mueven solo con CSS (clases `.dl-*`), así que obedecen el botón de pausar animaciones y el "reducir movimiento" del sistema; quietos se ven completos.
 
 Las frases pueden traer marcas (`lib/i18n/rico.ts`): `{b:…}` para negritas, `{guia:…}`, `{contacto:…}`, `{terminos:…}`, `{privacidad:…}`, `{politica:…}`, `{misVotos:…}`, `{ayudaXaman:…}`, `{grifo:…}` para enlaces, y `{motivoDatos}`, `{motivoRetiro}`, `{motivoFalla}`, que se cambian por el nombre del motivo tal como sale en el formulario de contacto.

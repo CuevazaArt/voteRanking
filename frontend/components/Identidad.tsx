@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { fetchIdentities } from "@/lib/api";
+import { rutaDelPerfil } from "@/lib/rutas";
 import { shortAddress } from "@/lib/vote";
 import AvatarConFoto from "./AvatarConFoto";
+import { Enlace } from "./Idioma";
 import { useWallet } from "./WalletProvider";
 
 // Cómo se muestra una persona en el sitio: su avatar y su apodo, en lugar de la
@@ -17,7 +19,7 @@ import { useWallet } from "./WalletProvider";
 
 const VIDA = 5 * 60_000;
 const POR_CONSULTA = 50;
-const guardados = new Map<string, { apodo: string | null; foto: string | null; sinCuenta: boolean; hasta: number }>();
+const guardados = new Map<string, { apodo: string | null; foto: string | null; perfil: string | null; sinCuenta: boolean; hasta: number }>();
 const porPedir = new Set<string>();
 const oyentes = new Set<() => void>();
 let cita: ReturnType<typeof setTimeout> | null = null;
@@ -32,7 +34,7 @@ async function pedir(): Promise<void> {
     // Si el lector no contestó, se vuelve a preguntar pronto.
     const hasta = Date.now() + (llegan ? VIDA : 20_000);
     for (const a of grupo) guardados.set(a, {
-      apodo: llegan?.[a]?.nickname ?? null, foto: llegan?.[a]?.photo ?? null, sinCuenta: llegan !== null && !llegan[a], hasta,
+      apodo: llegan?.[a]?.nickname ?? null, foto: llegan?.[a]?.photo ?? null, perfil: llegan?.[a]?.profile ?? null, sinCuenta: llegan !== null && !llegan[a], hasta,
     });
   }
   for (const avisar of oyentes) avisar();
@@ -64,6 +66,12 @@ function useFoto(address: string): string | null {
   return guardados.get(address)?.foto ?? null;
 }
 
+/** La dirección de la página de una wallet, si su dueño la abrió (docs/RETOS_Y_PERFIL.md). Se llama junto a `useApodo`. */
+export function usePerfilDe(address: string): string | null {
+  const codigo = guardados.get(address)?.perfil;
+  return codigo ? rutaDelPerfil(codigo) : null;
+}
+
 /** Cómo nombrar a alguien dentro de una frase: su apodo o su dirección abreviada. */
 export function useNombre(address: string): string {
   return useApodo(address) ?? shortAddress(address);
@@ -72,17 +80,21 @@ export function useNombre(address: string): string {
 /**
  * Avatar y apodo de una wallet, en línea con el texto. `conDireccion` agrega la
  * dirección abreviada: solo para el equipo, que la necesita para moderar.
+ * Con `enlaza`, el nombre lleva a su página si la tiene abierta; no se usa dentro
+ * de otro enlace ni de un botón.
  */
-export default function Identidad({ address, size = 24, conDireccion = false }: {
-  address: string; size?: number; conDireccion?: boolean;
+export default function Identidad({ address, size = 24, conDireccion = false, enlaza = false }: {
+  address: string; size?: number; conDireccion?: boolean; enlaza?: boolean;
 }) {
   const apodo = useApodo(address);
   const foto = useFoto(address);
+  const perfil = usePerfilDe(address);
   const sinCuenta = !apodo && Boolean(guardados.get(address)?.sinCuenta);
+  const nombre = <strong className="identidad-apodo">{apodo}</strong>;
   return (
     <span className="identidad">
       <AvatarConFoto address={sinCuenta ? null : address} foto={foto} size={size} />
-      {apodo ? <strong className="identidad-apodo">{apodo}</strong> : <code>{shortAddress(address)}</code>}
+      {apodo ? (enlaza && perfil ? <Enlace href={perfil} className="identidad-enlace">{nombre}</Enlace> : nombre) : <code>{shortAddress(address)}</code>}
       {apodo && conDireccion && <code>{shortAddress(address)}</code>}
     </span>
   );

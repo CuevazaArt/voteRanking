@@ -11,6 +11,14 @@ test("una ruta del puente es la misma en el lector", () => {
   assert.equal(rutaDelLector(["account", "votes", "best-tea"]), "account/votes/best-tea");
 });
 
+const CODIGO = "abcd2345wxyz";
+
+test("un perfil y un reto se piden solo con un código de verdad", () => {
+  assert.equal(rutaDelLector(["profiles", CODIGO]), `profiles/${CODIGO}`);
+  assert.equal(rutaDelLector(["challenges", CODIGO, "answer"]), `challenges/${CODIGO}/answer`);
+  for (const mal of ["1", "../me", "abcd2345wxy", "abcd2345wxyzz", "ABCD2345WXYZ", "abcd2345wxl0"]) assert.equal(rutaDelLector(["profiles", mal]), null, mal);
+});
+
 test("lo que no está en la lista no llega al lector", () => {
   assert.equal(rutaDelLector(["hilos"]), null);
   assert.equal(rutaDelLector(["rankings", "wizards", "most-powerful", "comments"]), null);
@@ -29,7 +37,7 @@ test("las rutas del puente están en inglés", () => {
 test("cada ruta del puente existe en el lector", () => {
   const api = readFileSync(join(import.meta.dirname, "../../indexer/voteranking_indexer/api.py"), "utf8");
   const delLector = new Set([...api.matchAll(/@app\.\w+\("\/jury-room\/([^"]+)"/g)].map((m) => m[1].replace(/\{[^}]+\}/g, "X")));
-  for (const ruta of RUTAS_DEL_PUENTE) assert.ok(delLector.has(ruta.replace(/:[nt]/g, "X")), ruta);
+  for (const ruta of RUTAS_DEL_PUENTE) assert.ok(delLector.has(ruta.replace(/:[ntc]/g, "X")), ruta);
 });
 
 // El 24 de diciembre las direcciones de los temas cambiaron, y el comentario de después de votar
@@ -43,7 +51,7 @@ test("lo que pide cada componente está en la lista del puente", () => {
       for (const [, texto] of codigo.matchAll(/forumApi(?:<[^(]*>)?\(\s*["`]([^"`?]+)/g)) {
         if (/^\$\{/.test(texto)) continue; // la arma una variable, que se prueba con su componente
         pedidas.push(`${archivo}: ${texto}`);
-        const partes = texto.replace(/\$\{[^}]*\}/g, "1").split("/");
+        const partes = texto.replace(/\$\{[^}]*code\}/g, CODIGO).replace(/\$\{[^}]*\}/g, "1").split("/");
         assert.notEqual(rutaDelLector(partes), null, `${archivo} pide "${texto}", que no existe`);
       }
     }

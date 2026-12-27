@@ -6,10 +6,21 @@ import assert from "node:assert/strict";
 import { ANA, jwt, ponerPagina, respiro } from "../pruebas/pagina.ts";
 
 const LEO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
-type Vida = { que: Record<string, unknown>; nonce?: string; usada?: boolean; firmada?: boolean; vista?: boolean; cancelada?: boolean };
+type Vida = { que: Record<string, unknown>; nonce?: string; usada?: boolean; firmada?: boolean; vista?: boolean; cancelada?: boolean; avisada?: boolean };
 const s = {
   sesion: null as string | null, solicitudes: [] as Vida[], falla: {} as Record<string, [number, string]>,
   quien: ANA, orden: [] as string[], prendido: true, tarda: null as Promise<void> | null,
+  /** El servidor contesta con lo que recuerda, y solo mira en Xaman si la página dice que algo
+   * se movió o si Xaman le avisó (docs/AVISOS_DE_XAMAN.md). */
+  deMemoria: false, miradas: 0,
+};
+/** ¿El servidor ya sabe que se firmó? */
+const sabe = (v: Vida, moved: unknown) => {
+  if (!s.deMemoria || v.avisada) return v;
+  if (!moved) return { ...v, firmada: false };
+  s.miradas += 1;
+  if (v.firmada) v.avisada = true;
+  return v;
 };
 const miembro = () => s.sesion && { address: s.sesion, role: "fan", age: "adult" };
 const falla = ([status, error]: [number, string]) => Response.json({ error, detail: "" }, { status });
@@ -34,7 +45,7 @@ const p = ponerPagina(async (url, init) => {
     case "sign-in/wallet/check": {
       const v = mia();
       assert.equal(body.nonce, v.nonce);
-      if (!v.firmada) return estado(v);
+      if (!sabe(v, body.moved).firmada) return estado({ ...v, firmada: false });
       if (v.usada) return falla([401, "bad_challenge"]);
       v.usada = true;
       s.sesion = s.quien;
@@ -43,7 +54,7 @@ const p = ponerPagina(async (url, init) => {
     case "wallet-requests":
       if (!s.sesion) return falla([401, "login_required"]);
       return nueva({ que: body });
-    case "wallet-requests/check": return s.sesion ? estado(mia()) : falla([401, "login_required"]);
+    case "wallet-requests/check": return s.sesion ? estado(sabe(mia(), body.moved)) : falla([401, "login_required"]);
     case "wallet-requests/cancel":
       if (!s.sesion) return falla([401, "login_required"]);
     // eslint-disable-next-line no-fallthrough
@@ -108,7 +119,7 @@ after(async () => {
 
 beforeEach(async () => {
   await soltarTodo();
-  Object.assign(s, { sesion: null, solicitudes: [], falla: {}, quien: ANA, prendido: true, tarda: null });
+  Object.assign(s, { sesion: null, solicitudes: [], falla: {}, quien: ANA, prendido: true, tarda: null, deMemoria: false, miradas: 0 });
   almacen.clear();
   celular = true;
   await cargar();
@@ -153,6 +164,48 @@ test("el número que abre la sesión no va en el enlace ni en el aviso, y el avi
   } finally {
     Object.assign(TOPES, { cada: 40 });
   }
+});
+
+test("el servidor contesta de memoria: la página solo le pide mirar en Xaman cuando algo se movió", async () => {
+  await entrar();
+  s.deMemoria = true;
+  const dichos: string[] = [];
+  const pedir = async () => {
+    let r: Awaited<ReturnType<typeof votar>> | undefined;
+    await act(async () => { void votar({}, { opened: () => dichos.push("vista") }).then((x) => { r = x; }); await respiro(200); });
+    return () => r;
+  };
+  const llega = (json: string) => act(async () => { canales.at(-1)!.onmessage!({ data: json }); await respiro(30); });
+
+  // Mientras nadie hace nada, se pregunta al servidor pero no a Xaman. Que la abrió solo cambia lo que se lee.
+  let r = await pedir();
+  assert.ok(s.orden.filter((x) => x === "wallet-requests/check").length > 3);
+  await llega('{"opened":true}');
+  assert.equal(s.miradas, 0);
+  assert.deepEqual(dichos, ["vista"]);
+  // 1. Xaman se lo dice a la página.
+  s.solicitudes[1].firmada = true;
+  await espera(60);
+  assert.equal(r(), undefined, "de memoria todavía no se sabe");
+  await llega('{"signed":true}');
+  assert.equal(r()?.txid, "AB12");
+  assert.equal(s.miradas, 1);
+
+  // 2. La página dormía: al volver a ella se mira.
+  w.connector.voteSettled!();
+  r = await pedir();
+  s.solicitudes[2].firmada = true;
+  await act(async () => { p.window.dispatchEvent(new p.window.Event("focus")); await respiro(30); });
+  assert.equal(r()?.signed, true);
+
+  // 3. Todo eso se perdió: el aviso de Xaman al servidor basta.
+  w.connector.voteSettled!();
+  r = await pedir();
+  const antes = s.miradas;
+  Object.assign(s.solicitudes[3], { firmada: true, avisada: true });
+  await espera(80);
+  assert.equal(r()?.signed, true);
+  assert.equal(s.miradas, antes);
 });
 
 test("en la computadora no se le dice a Xaman adónde volver", async () => {

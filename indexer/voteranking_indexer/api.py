@@ -24,7 +24,9 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import account, paradigma
+from .ai_panel import AiPanel
 from .cintas import Ribbons
+from .challenges import Challenges
 from .config import Settings
 from .clean_cases import CleanCases
 from .clean_signals import CleanSignals
@@ -42,6 +44,7 @@ from .limits import (
 from .measure import Measure
 from .draws import Draws
 from .missions import Missions
+from .profiles import Profiles, Social
 from .pasadas import past_votes
 from .proposal_assistant import ProposalAssistant
 from .quick_reports import QuickReports
@@ -51,6 +54,7 @@ from .traduccion import Translations
 from .arte import VoteArt
 from .qr_del_voto import VoteQr, read_art_and_qr
 from .xaman import WalletRequests
+from .xaman_watch import MAX_NOTICE
 
 log = logging.getLogger(__name__)
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -61,9 +65,11 @@ ART_KEPT = 2000
 # Escrituras que no cambian nada de lo que se lee en público: no descartan el
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
-QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
+QUIET_WRITES = ("/xaman/notice",  # un aviso de Xaman no cuenta nada (xaman_watch.py)
+                "/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
+                "/jury-room/account/profile", "/jury-room/account/challenges", "/jury-room/challenges/",  # no salen en ninguna lectura guardada (profiles.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
@@ -131,6 +137,8 @@ class SignInRequest(BaseModel):
     uuid: str = Field(max_length=36)
     # Solo mirar cómo va, sin abrir la sesión.
     look_only: bool = False
+    # La página vio que algo pasó con la firma: conviene mirar ya (xaman_watch.py).
+    moved: bool = False
 
 
 class SignatureAsk(BaseModel):
@@ -151,6 +159,7 @@ class SignatureAsk(BaseModel):
 
 class SignatureRequest(BaseModel):
     uuid: str = Field(max_length=36)
+    moved: bool = False
 
 
 class Age(BaseModel):
@@ -176,6 +185,24 @@ class HideVotes(BaseModel):
 
 class FanRankingChoice(BaseModel):
     show: bool
+
+
+class ProfileChoice(BaseModel):
+    """Abrir o cerrar el perfil, o una de sus partes (profiles.py)."""
+
+    open: bool | None = None
+    part: Literal["jury", "seasons", "shelf", "votes"] | None = None
+    on: bool = False
+
+
+class NewChallenge(BaseModel):
+    topic: str = Field(max_length=64)
+    # Con los votos ocultos: la persona ya leyó qué se verá y dijo que sí.
+    show_anyway: bool = False
+
+
+class ChallengeAnswer(BaseModel):
+    show_anyway: bool = False
 
 
 class NicknameReset(BaseModel):
@@ -405,7 +432,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                sanctions: Sanctions | None = None, images: Images | None = None,
                quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None,
                wallet_requests: WalletRequests | None = None,
-               vote_awaited: Callable[[], None] | None = None, draws: Draws | None = None) -> FastAPI:
+               vote_awaited: Callable[[], None] | None = None, draws: Draws | None = None,
+               panel: AiPanel | None = None) -> FastAPI:
     """`vote_awaited`: se llama cuando preguntan por un pago que el lector aún no ve."""
     settings = settings or Settings.from_env()
     if store is None:
@@ -454,6 +482,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     ribbons = Ribbons(forum)
     duels = Duels(store.pool, forum)
     fans = Fans(forum)
+    # El perfil público y los retos. Apagados sin VR_SOCIAL: sus rutas dicen 404.
+    profiles = Profiles(forum, Social(settings.social))
+    fan_challenges = Challenges(profiles)
     if quick_reports is None:
         quick_reports = QuickReports(store.pool, forum, secret=settings.contact_key(), enabled=settings.quick_reports,
                                      common_funders=settings.common_funders)
@@ -463,6 +494,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         if settings.assistant and reviewer is None:
             log.warning("El asistente de propuestas sigue apagado. Falta VR_ASISTENTE_CLAVE (o VR_TRADUCIR_CLAVE)")
         assistant = ProposalAssistant(store.pool, forum, reviewer, settings.assistant_limits())
+    if panel is None:
+        # Apagado sin VR_PANEL=1, un tope y una clave (docs/PANEL_DE_IA.md).
+        if settings.panel and settings.panel_missing():
+            log.warning("El panel de IA sigue apagado. Falta: %s", ", ".join(settings.panel_missing()))
+        panel = AiPanel(store.pool, settings.panel_asker(), settings.panel_models, settings.panel_limits())
     if images is None:
         # Apagadas mientras falte un solo dato (docs/IMAGENES.md).
         missing = settings.images_missing()
@@ -494,6 +530,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     app.state.settle_votes = wallet_requests.settle_votes
     # Quien arranca el servidor echa a andar la vuelta del sorteo con esto (__main__.py).
     app.state.draws = draws
+    app.state.panel = panel
 
     def from_bridge(request: Request) -> bool:
         """¿Llega del servidor de la web, con la llave del puente?"""
@@ -652,7 +689,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def health() -> dict:
         # Sale de memoria a propósito: Render pregunta cada pocos segundos y
         # no debe despertar la base de datos.
-        return {"ok": True, "cursors": store.cursors()}
+        # `signature_notices`: si Xaman avisa cuando alguien firma (docs/AVISOS_DE_XAMAN.md).
+        return {"ok": True, "cursors": store.cursors(), "signature_notices": wallet_requests.notices}
 
     @app.get("/config")
     def config() -> dict:
@@ -678,7 +716,19 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.get("/topics/{topic}/info")
     def info(topic: str, lang: str | None = None) -> dict:
-        return tr.localize(found(store.topic_info(topic)), lang)
+        data = found(store.topic_info(topic))
+        try:
+            # Solo si ya hay algo que enseñar; los favoritos se piden aparte, al abrirlo.
+            if asked := panel.ready(topic):
+                data["ai_panel"] = asked
+        except Exception:  # noqa: BLE001 - el panel nunca tira la página de un tema
+            log.exception("No se pudo leer el panel de IA de %s", topic)
+        return tr.localize(data, lang)
+
+    @app.get("/topics/{topic}/ai-panel")
+    def ai_panel(topic: str, lang: str | None = None) -> dict:
+        """El favorito de cada modelo de IA (ai_panel.py). No son votos. `panel: null` si no hay."""
+        return tr.localize({"panel": panel.of(topic)}, lang)
 
     @app.get("/topics/{topic}/history")
     def history(topic: str, season: int | None = None, lang: str | None = None) -> dict:
@@ -842,7 +892,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # Las dos entradas se miran y se cancelan igual.
     @app.post("/jury-room/sign-in/wallet/check")
     def check_sign_in(body: SignInRequest) -> dict:
-        return wallet_requests.check_sign_in(body.nonce, body.uuid, look_only=body.look_only)
+        return wallet_requests.check_sign_in(body.nonce, body.uuid, look_only=body.look_only, moved=body.moved)
 
     @app.post("/jury-room/sign-in/wallet/cancel")
     def cancel_sign_in(body: SignInRequest) -> dict:
@@ -856,11 +906,27 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/jury-room/wallet-requests/check")
     def check_signature(body: SignatureRequest, authorization: str | None = Auth) -> dict:
-        return wallet_requests.check(viewer(authorization), body.uuid)
+        return wallet_requests.check(viewer(authorization), body.uuid, moved=body.moved)
 
     @app.post("/jury-room/wallet-requests/cancel")
     def cancel_signature(body: SignatureRequest, authorization: str | None = Auth) -> dict:
         return wallet_requests.cancel(viewer(authorization), body.uuid)
+
+    @app.post("/xaman/notice")
+    async def xaman_notice(request: Request) -> JSONResponse:
+        """Xaman avisa que alguien firmó o rechazó (docs/AVISOS_DE_XAMAN.md). Está abierto a
+        cualquiera porque lo llama Xaman, y no la web: lo que no venga firmado con el secreto
+        no hace nada. Y lo que sí, solo hace mirar antes."""
+        body = bytearray()
+        async for chunk in request.stream():
+            body += chunk
+            if len(body) > MAX_NOTICE:
+                return JSONResponse({"error": "too_big"}, status_code=413)
+        if not wallet_requests.enabled:
+            return JSONResponse({"error": "single_off"}, status_code=404)
+        ours = wallet_requests.notice(request.headers.get("x-xumm-request-timestamp", "")[:64],
+                                      request.headers.get("x-xumm-request-signature", "")[:128], bytes(body))
+        return JSONResponse({"ok": True}) if ours else JSONResponse({"error": "not_xaman"}, status_code=401)
 
     # ---- La cuenta: apodo, edad y permiso para pagar (account.py) ----
 
@@ -1012,8 +1078,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def fan_ranking(by: By = "overall", period: Period = "season") -> dict:
         """Quienes quisieron salir, con su apodo y sus puntos. Nadie con los votos ocultos."""
         board = fans.board(by, period)
-        photos = images.avatars([r["address"] for r in board["rows"]])
-        return {**board, "rows": [{**r, "photo": photos.get(r["address"])} for r in board["rows"]]}
+        listed = [r["address"] for r in board["rows"]]
+        photos, pages = images.avatars(listed), profiles.codes(listed)
+        return {**board, "rows": [{**r, "photo": photos.get(r["address"]),
+                                   # Su página pública, si la abrió: puede tardar en notarse lo que dura el caché.
+                                   **({"profile": pages[r["address"]]} if r["address"] in pages else {})} for r in board["rows"]]}
 
     @app.get("/jury-room/account/fan-ranking")
     def own_fan_place(period: Period = "season", lang: str | None = None, authorization: str | None = Auth) -> dict:
@@ -1027,6 +1096,73 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/jury-room/account/votes-hidden")
     def hide_votes(body: HideVotes, authorization: str | None = Auth) -> dict:
         return {"member": forum.set_votes_hidden(viewer(authorization), body.hidden)}
+
+    # ---- El perfil público y los retos (profiles.py, challenges.py, docs/RETOS_Y_PERFIL.md) ----
+    # Apagado, todas dicen 404. Ninguna contesta con la dirección de nadie: solo el equipo la
+    # ve, para poder atender un aviso.
+
+    def faces(people: list[dict], member: dict | None = None) -> None:
+        """Cambia la dirección por la foto. Va en el mismo objeto que se contesta."""
+        photos = images.avatars([p["address"] for p in people])
+        for p in people:
+            address = p.pop("address")
+            p["photo"] = photos.get(address)
+            if member is not None and forum._is_mod(member):
+                p["wallet"] = address
+
+    @app.get("/jury-room/profiles/{code}")
+    def fan_profile(code: str, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """La página de un fan. Con sesión, la estantería enseña lo que quien mira ya alcanzó."""
+        member = viewer(authorization)
+        out = profiles.read(code, member)
+        faces([out], member)
+        return tr.localize(out, lang)
+
+    @app.get("/jury-room/account/profile")
+    def own_profile(authorization: str | None = Auth) -> dict:
+        return profiles.mine(viewer(authorization))
+
+    @app.post("/jury-room/account/profile")
+    def choose_profile(body: ProfileChoice, authorization: str | None = Auth) -> dict:
+        member = viewer(authorization)
+        if body.part is not None:
+            return profiles.show(member, body.part, body.on)
+        if body.open is None:
+            raise ForumError(422, "bad_data", "Say what you want to change")
+        return profiles.open(member) if body.open else profiles.close(member)
+
+    @app.get("/jury-room/account/challenges")
+    def own_challenges(lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """Los retos de quien pregunta y lo que le contestaron. Solo suyo."""
+        out = fan_challenges.mine(viewer(authorization))
+        faces([a for c in out["challenges"] for a in c["answers"]])
+        return tr.localize(out, lang)
+
+    @app.post("/jury-room/account/challenges")
+    def new_challenge(body: NewChallenge, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        return tr.localize(fan_challenges.create(viewer(authorization), body.topic, body.show_anyway), lang)
+
+    @app.delete("/jury-room/account/challenges/{code}")
+    def cancel_challenge(code: str, authorization: str | None = Auth) -> dict:
+        fan_challenges.cancel(viewer(authorization), code)
+        return {"ok": True}
+
+    @app.get("/jury-room/challenges/{code}")
+    def read_challenge(code: str, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        out = fan_challenges.read(code, viewer(authorization))
+        faces([out])
+        return tr.localize(out, lang)
+
+    @app.post("/jury-room/challenges/{code}/answer")
+    def answer_challenge(code: str, body: ChallengeAnswer, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        out = fan_challenges.answer(viewer(authorization), code, body.show_anyway)
+        faces([out])
+        return tr.localize(out, lang)
+
+    @app.delete("/jury-room/challenges/{code}/answer")
+    def take_answer_back(code: str, authorization: str | None = Auth) -> dict:
+        fan_challenges.take_back(viewer(authorization), code)
+        return {"ok": True}
 
     # ---- La cinta de cada fan (docs/CINTA.md): solo de su dueño, nunca un voto ----
 
@@ -1056,6 +1192,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         people = forum.identities(wallets[:3000].split(","))
         for address, url in images.avatars(list(people)).items():
             people[address]["photo"] = url
+        for address, code in profiles.codes(list(people)).items():
+            people[address]["profile"] = code
         return {"identities": people}
 
     @app.post("/jury-room/sign-in/practice")
@@ -1083,6 +1221,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                  "vote_sign_in": wallet_requests.vote_sign_in, "vote_art": wallet_requests.has_art(member)}
         # Qué está encendido en este servidor.
         on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled, "draws": draws.enabled,
+              # Con una lista de wallets, solo a ellas se les ofrece (docs/RETOS_Y_PERFIL.md).
+              "social": profiles.social.wants(member and member["address"]),
               "clean_count": clean_cases.enabled}
         if member is None:
             return {"member": None, "account": rules, **on}

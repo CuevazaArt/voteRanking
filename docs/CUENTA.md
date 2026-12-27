@@ -24,7 +24,7 @@ Al conectar se abría un momento una página en blanco de Xaman. Juan pidió que
 
 1. La persona toca "Connect wallet". El lector crea la solicitud con el "API Secret" de Xaman (`xaman.py`) y la web enseña el botón "Open Xaman", o el código QR en la computadora. No se abre ninguna ventana.
 2. La persona firma en su Xaman. Es gratis y no toca la cadena.
-3. La web pregunta cómo va. Cuando está firmada, el lector abre la sesión en esa misma respuesta.
+3. La web pregunta cómo va. Cuando está firmada, el lector abre la sesión en esa misma respuesta. Que se firmó se lo avisa Xaman al lector ([AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md)); el aviso no abre nada por sí solo.
 4. Los votos y los apoyos van igual. La web dice qué quiere ("un voto por mango en este tema") y **el servidor arma la transacción**: destino, nota, red y plazo.
 
 **Qué puede pedir el servidor, y nada más:** entrar; entrar y votar con la misma firma; un pago a la cuenta del proyecto con la nota de un voto o de un apoyo; y la huella de una lista, si la pide el admin. Nunca puede firmar por nadie: eso solo pasa en la wallet.
@@ -151,6 +151,8 @@ Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md]
 
 Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKING_DE_FANS.md](RANKING_DE_FANS.md).
 
+Abrir una página pública y elegir qué enseña es un cuarto, solo para quien contestó 18 o más y hoy apagado en todo el sitio: [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
+
 ## 7. Temas, idioma y borrar la cuenta
 
 | Dato | Quién lo ve | Para qué | Cómo se borra |
@@ -160,7 +162,7 @@ Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKIN
 
 - Los temas se ofrecen una vez, al abrir la cuenta, sin nada marcado y con "Skip". Son las comunidades del catálogo con algún ranking abierto.
 - El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
-- La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). Cuando haya un perfil que la muestre, llevará su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
+- La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). En su página pública sale solo si prende esa parte ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
 
 **Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, qué votos leyó en el ledger y cuándo falló por última vez, lugar en el ranking de fans, voto oculto, las señales y los sellos Keen Eye de Clean Count ([CLEAN_COUNT.md](CLEAN_COUNT.md)) y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
 
