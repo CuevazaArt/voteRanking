@@ -1,6 +1,6 @@
 # El panel de IA de cada tema
 
-> **APAGADO.** Se enciende en Render con `VR_PANEL=1` y un tope de gasto (`VR_PANEL_MES_USD`). Sin las dos cosas, o sin clave, no aparece en ningún tema y nada más cambia. Encenderlo gasta, así que lo decide Juan.
+> **APAGADO.** Se enciende en Render con `VR_PANEL=1` y un tope de gasto (`VR_PANEL_MES_USD`), después de poner su frase en el aviso de privacidad (sección 7). Sin las dos cosas, o sin clave, no aparece en ningún tema y nada más cambia. Encenderlo gasta, así que lo decide Juan.
 
 En cada tema, el favorito que dio cada uno de tres modelos de IA, aparte de lo que votaron los fans. Lo decidió Juan el 27 de diciembre de 2026: construirlo directo, con tres modelos del mismo proveedor que ya usa la traducción ("Tres del mismo"), y que cada uno dé su favorito una sola vez ("Favorito, una vez").
 
@@ -87,16 +87,27 @@ Con un tope de 1 USD es posible que la primera vuelta no se complete ese mes y s
 
 ## 7. Encender, preguntar otra vez y apagar
 
-1. En Render, en el lector, agregar `VR_PANEL=1` y `VR_PANEL_MES_USD=2`. Con la clave de la traducción ya puesta no hace falta otra.
-2. El lector empieza solo, tema por tema. Cada panel aparece cuando sus tres modelos terminaron.
-3. Para volver a preguntar por un tema: `python -m voteranking_indexer panel otra-vez <tema>`. Gasta tres preguntas. Se siguen viendo las respuestas de antes hasta que las tres nuevas estén.
-4. Para apagarlo, quitar `VR_PANEL`. Desaparece de los temas y lo contestado se queda guardado.
+1. **Antes, el aviso de privacidad.** Encenderlo incluye publicar en su apartado 5 que se cuenta quién abre el panel, en `frontend/lib/legales/` (seis idiomas) y en `docs/legal/privacidad.md`. No está puesta mientras el panel siga apagado, para que el aviso no hable de algo que no existe. En la lista de lo que se cuenta, después de "compartes":
+
+   | Idioma | Qué se agrega |
+   | --- | --- |
+   | en | open a topic's AI Panel |
+   | es | abres el Panel de IA de un tema |
+   | pt | abre o Painel de IA de um tema |
+   | de | das KI-Panel eines Themas öffnest |
+   | ja | テーマのAIパネルを開く操作 |
+   | ko | 주제의 AI 패널 열기 |
+
+2. En Render, en el lector, agregar `VR_PANEL=1` y `VR_PANEL_MES_USD=2`. Con la clave de la traducción ya puesta no hace falta otra.
+3. El lector empieza solo, tema por tema. Cada panel aparece cuando sus tres modelos terminaron.
+4. Para volver a preguntar por un tema: `python -m voteranking_indexer panel otra-vez <tema>`. Gasta tres preguntas. Se siguen viendo las respuestas de antes hasta que las tres nuevas estén.
+5. Para apagarlo, quitar `VR_PANEL`. Desaparece de los temas y lo contestado se queda guardado.
 
 Si está encendido y le falta algo, el lector lo dice en su registro al arrancar.
 
 ## 8. Saber si gusta
 
-Con el permiso de medición ([MEDICION.md](MEDICION.md)), abrir el panel cuenta como `ai_panel_open`. El detalle dice solo `voted` o `closed`: no lleva a quién votó ni qué salió, y el apartado 5 del aviso de privacidad ya lo nombra. El resumen del equipo trae `ai_panel` con cuántos visitantes votaron y cuántos de ellos lo abrieron.
+Con el permiso de medición ([MEDICION.md](MEDICION.md)), abrir el panel cuenta como `ai_panel_open`. El detalle dice solo `voted` o `closed`: no lleva a quién votó ni qué salió. El aviso de privacidad todavía no lo nombra: su frase se publica al encender (sección 7, paso 1). El resumen del equipo trae `ai_panel` con cuántos visitantes votaron y cuántos de ellos lo abrieron.
 
 Juan adoptó estas señales el 27 de diciembre de 2026, para revisarlas al cerrar la primera temporada de la beta: si lo abre **1 de cada 4** de quienes votan, sigue; si lo abre **menos de 1 de cada 10**, se quita. Son números de partida, sin un dato detrás.
 
