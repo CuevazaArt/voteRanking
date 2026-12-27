@@ -16,6 +16,7 @@
 // los votos extra pagados son ひと押し y se cuentan con 回. Los votos de fans en
 // las gráficas son ファンの票. Sin costo se dice 値段はありません, no 無料.
 import type { Textos } from "./es.ts";
+import { SOCIAL_JA } from "./social/ja.ts";
 
 const LOCALIDAD = "ja-JP";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1165,6 +1166,10 @@ export const JA: Textos = {
       bad_reply: "この投稿にはもう返信できません。",
       ribbon_changed: "このテーマの候補が変わりました。ページを再読み込みして、もう一度お試しください。",
       votes_hidden: "voteRankingであなたの票が非表示になっています。ファンランキングに載るには、アカウントで非表示をやめてください。",
+      social_age: "このアカウントでは利用できません。あなたの票はこれまでどおり数えられます。",
+      profile_closed: "先に自分のページを公開してください。",
+      no_vote: "先にこのテーマで投票してください。投票したばかりなら、票が数えられるまでお待ちください。",
+      own_challenge: "これはあなた自身のチャレンジです。",
       image_missing: "画像を選んでください。",
       image_too_big: "画像のファイルサイズが大きすぎます。もっと軽い画像をお試しください。",
       image_too_large: "画像のピクセル数が多すぎます。小さくしてもう一度お試しください。",
@@ -3233,6 +3238,8 @@ export const JA: Textos = {
       alOcultar: "オンにすると、ファンランキングからも外れます。",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ja.ts. */
+  social: SOCIAL_JA,
   cinta: {
     titulo: "あなたのリボン",
     entrada: "このテーマの候補を自分の順番に並べよう。左がいちばん。リボンはあなただけに見え、費用はかからず、投票には数えません。",

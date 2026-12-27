@@ -1,0 +1,123 @@
+// Los textos del perfil público y de los retos (docs/RETOS_Y_PERFIL.md), en español: el
+// diccionario de origen, como lib/i18n/es.ts. Van en su propia carpeta porque son una sola
+// función que se enciende aparte. Cada idioma tiene aquí su archivo.
+const cuenta = (n: number, uno: string, varios: string) => `${n.toLocaleString("es-MX")} ${n === 1 ? uno : varios}`;
+
+export const SOCIAL_ES = {
+  /** Los dos nombres son PROVISIONALES (Juan, 27 de diciembre de 2026). Cambiarlos es cambiar
+   * estas dos líneas en cada idioma: ninguna otra frase, dirección ni dibujo los lleva. */
+  nombres: { perfil: "Open Trove", reto: "¿Quién está conmigo?" },
+  /** Los interruptores, en la hoja de la cuenta. */
+  cuenta: {
+    titulo: "Abrir mi página a los demás",
+    que: "Quien tenga el enlace, o toque tu apodo, ve tu apodo, tu avatar y solo las partes que prendas. Nunca tu wallet, tu edad ni tus Empujones.",
+    abierta: "Abierta. Prende abajo lo que quieras enseñar.",
+    cerrada: "Cerrada. Ese enlace ya no sirve; si la vuelves a abrir, tendrá otro.",
+    partes: {
+      jury: { titulo: "Mis mensajes de la Sala del jurado", que: "Tus mensajes públicos con más apoyo." },
+      seasons: { titulo: "Mis sellos de temporada", que: "En qué temporadas votaste y en cuántos temas." },
+      shelf: { titulo: "Mi estantería", que: "Cada quien ve solo las formas a las que ya llegó. Las demás salen en sombra." },
+      votes: { titulo: "Mis votos de esta temporada", que: "A quién le diste tu voto en cada tema." },
+    },
+    prendida: "Ya se ve en tu página.",
+    apagada: "Ya no se ve en tu página.",
+    conOculto: "No está disponible mientras tus votos estén ocultos.",
+    ver: "Ver mi página",
+    compartir: "Compartir mi página",
+    texto: "Esta es mi página en voteRanking.",
+    fallo: "No se pudo cambiar",
+    alOcultar: "Prenderlo también borra tus retos y apaga lo que tu página enseña de tus votos.",
+    alBorrar: "También se borran tu página pública y tus retos, con sus respuestas.",
+  },
+  /** La página de un fan. */
+  pagina: {
+    descripcion: "Lo que este fan quiso enseñar en voteRanking.",
+    titulo: (apodo: string) => `La página de ${apodo}`,
+    tuya: "Así ven tu página los demás. Lo que se enseña lo cambias en tu cuenta.",
+    tuyaEstanteria: "Aquí ves todas tus formas. Los demás ven solo aquellas a las que ya llegaron.",
+    nada: "Todavía no enseña nada aquí.",
+    jurado: {
+      titulo: "En la Sala del jurado",
+      vacio: "Todavía no hay mensajes.",
+      apoyos: (n: number) => (n === 1 ? "Lo apoya 1 persona" : `Lo apoyan ${n.toLocaleString("es-MX")} personas`),
+      defiende: "Defiende a {nombre}",
+      leer: "Leer completo",
+    },
+    sellos: {
+      titulo: "Sellos de temporada",
+      vacio: "Todavía no hay sellos.",
+      sello: (n: number) => `Temporada ${n}`,
+      temas: (n: number) => `Votó en ${cuenta(n, "tema", "temas")}`,
+    },
+    estanteria: {
+      titulo: "Estantería",
+      vacio: "Todavía no hay piezas.",
+      nota: "Las piezas en sombra tienen una forma a la que todavía no llegas.",
+      entra: "Conecta tu wallet para ver las formas a las que ya llegaste.",
+      sombra: "En sombra",
+    },
+    votos: {
+      titulo: "Sus votos de esta temporada",
+      vacio: "Todavía no hay votos.",
+      mas: (n: number) => `Y ${cuenta(n, "voto", "votos")} más.`,
+    },
+    reportar: "Avisar de un problema",
+  },
+  /** Crear un reto, después de votar. */
+  crear: {
+    boton: "Reta a un amigo",
+    que: (dias: number) => `Tu amigo verá tu apodo y que votaste por {nombre}. El enlace dura ${dias} días.`,
+    oculto: "Tus votos están ocultos. Quien tenga el enlace verá tu apodo y que votaste por {nombre}. Tus demás votos siguen ocultos.",
+    si: "Crear el enlace",
+    siOculto: "Enseñar solo este voto",
+    no: "Mejor no",
+    listo: "Tu reto está listo. Mándaselo a quien quieras.",
+    compartir: "Mandar el reto",
+    texto: (nombre: string, titulo: string) => `Yo voté por ${nombre} en “${titulo}”. ¿Estás conmigo?`,
+    espera: "Tu voto todavía se está contando. Inténtalo en un momento.",
+    fallo: "No se pudo crear el reto",
+  },
+  /** La página que abre el amigo. */
+  enlace: {
+    descripcion: (nombre: string, titulo: string) => `Un amigo votó por ${nombre} en “${titulo}”. ¿Estás de acuerdo?`,
+    voto: (apodo: string) => `${apodo} votó por`,
+    pregunta: "¿Y tú?",
+    contigo: (nombre: string) => `Estoy con ${nombre}`,
+    otro: "Tengo otro favorito",
+    como: "Votas como siempre, con tu propia wallet. Después tú decides si le mandas tu respuesta.",
+    propio: "Este es tu reto. Así lo ven tus amigos.",
+    verRespuestas: "Ver quién contestó",
+    termina: (dias: number) => (dias <= 1 ? "Este reto termina hoy." : `Este reto termina en ${dias} días.`),
+    juntos: "¡Están juntos!",
+    distintos: (apodo: string, nombre: string) => `Tú votaste por ${nombre}. ${apodo} no está contigo en esto.`,
+    sala: "Arréglenlo en la Sala del jurado",
+    quitar: "Quitar mi respuesta",
+    quitada: "Tu respuesta se borró.",
+  },
+  /** Mandar la respuesta, cuando el voto ya cuenta. */
+  responder: {
+    titulo: (apodo: string) => `${apodo} quiere saber por quién votaste`,
+    que: (apodo: string) => `Si la mandas, ${apodo} verá tu apodo y que votaste por {nombre}. Nadie más.`,
+    oculto: (apodo: string) => `Tus votos están ocultos. Si la mandas, ${apodo} verá tu apodo y que votaste por {nombre}. Tus demás votos siguen ocultos.`,
+    enviar: "Mandar mi respuesta",
+    enviarOculto: "Enseñarle solo este voto",
+    no: "No, gracias",
+    enviada: (apodo: string) => `Listo. ${apodo} ya puede ver tu respuesta.`,
+    fallo: "No se pudo mandar tu respuesta",
+  },
+  /** La lista de quien retó, en Trove, y su aviso. */
+  mios: {
+    titulo: "Tus retos",
+    nota: "Solo tú ves esta lista.",
+    nuevas: (n: number) => (n === 1 ? "Contestaron a uno de tus retos" : `Tus retos tienen ${n.toLocaleString("es-MX")} respuestas nuevas`),
+    ver: "Ver",
+    nueva: "Nueva",
+    quedan: (dias: number) => (dias <= 1 ? "Se borra hoy" : `Se borra en ${dias} días`),
+    nadie: "Nadie ha contestado todavía.",
+    juntos: "¡Están juntos!",
+    distintos: "Votó por {nombre}",
+    cancelar: "Cancelar el reto",
+    seguro: "¿Cancelar este reto? Se borra con sus respuestas.",
+    fallo: "No se pudo cancelar",
+  },
+};

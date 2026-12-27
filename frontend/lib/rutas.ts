@@ -38,5 +38,12 @@ export const rutaDeComentario = (topic: string, id: number) => `${rutaDelTema(to
 export const rutaDelHilo = (id: number, mensaje?: number | null) =>
   `${SALA}/thread/${id}${mensaje ? `#m${mensaje}` : ""}`;
 
+/** La página pública de un fan y la de un reto (docs/RETOS_Y_PERFIL.md). El código es al azar: ni
+ * el apodo ni la wallet van en la dirección. Los nombres que se leen son otra cosa y pueden cambiar. */
+export const rutaDelPerfil = (codigo: string) => `/fan/${parte(codigo)}`;
+export const rutaDelReto = (codigo: string) => `/challenge/${parte(codigo)}`;
+/** La lista de retos de cada quien, en su Trove. */
+export const MIS_RETOS = `${TROVE}#challenges`;
+
 /** La Sala del jurado, filtrada por un tema. */
 export const rutaDeLaSala = (topic: string) => `${SALA}?topic=${parte(topic)}`;

@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { criatura, numeroDe, trazos } from "./avatar.ts";
+import { DICCIONARIOS } from "./i18n/index.ts";
+import { rutaLimpia } from "./medicion.ts";
+import { PAGINAS_PARA_TODOS } from "./mapaDelSitio.ts";
+import { rutaDelPerfil, rutaDelReto } from "./rutas.ts";
+import {
+  anotarVistos, conPendiente, DE_LOS_VOTOS, DIAS_DE_UN_RETO, diasQueQuedan, esCodigo, leerPendientes, leerVistos, PARTES, sinPendiente, sinVer,
+  type MiReto, type Pendiente,
+} from "./social.ts";
+
+const CODIGO = "abcd2345wxyz";
+const python = (archivo: string) => readFileSync(join(import.meta.dirname, "../../indexer/voteranking_indexer", archivo), "utf8");
+
+test("la web y el lector hablan de lo mismo: partes, código y días", () => {
+  const perfil = python("profiles.py");
+  assert.match(perfil, new RegExp(`PARTS = \\(${PARTES.map((p) => `"${p}"`).join(", ")}\\)`));
+  assert.match(perfil, new RegExp(`FROM_VOTES = \\(${DE_LOS_VOTOS.map((p) => `"${p}"`).join(", ")}\\)`));
+  const letras = perfil.match(/LETTERS = "([^"]+)"/)![1];
+  assert.ok(esCodigo(letras.slice(0, 12)) && esCodigo(letras.slice(12, 24)) && esCodigo(letras.slice(-12)));
+  for (const c of "01iloILO-_ ñ") assert.ok(!letras.includes(c) && !esCodigo("abcd2345wxy" + c), c);
+  assert.match(perfil, /CODE_SIZE = 12/);
+  assert.match(python("challenges.py"), new RegExp(`days: int = ${DIAS_DE_UN_RETO}\\b`));
+});
+
+test("la criatura sale igual con la dirección que con su número", () => {
+  const una = "rSinCuenta";
+  assert.equal(numeroDe(una), 605595514); // el mismo que prueba test_perfil_y_retos.py
+  assert.deepEqual(criatura(numeroDe(una)), criatura(una));
+  assert.deepEqual(trazos(numeroDe(una)), trazos(una));
+  assert.notDeepEqual(trazos(0), trazos(null));
+});
+
+test("la dirección no lleva apodo, wallet ni los nombres que todavía pueden cambiar", () => {
+  assert.equal(rutaDelPerfil(CODIGO), `/fan/${CODIGO}`);
+  assert.equal(rutaDelReto(CODIGO), `/challenge/${CODIGO}`);
+});
+
+test("la medición no guarda a quién visitó nadie", () => {
+  assert.equal(rutaLimpia(`/es/fan/${CODIGO}`), "/es/fan/:code");
+  assert.equal(rutaLimpia(`/en/challenge/${CODIGO}?a=1#b`), "/en/challenge/:code");
+  assert.equal(rutaLimpia("/en/fans"), "/en/fans");
+});
+
+test("ni el perfil ni los retos se ofrecen a los buscadores", () => {
+  assert.ok(!PAGINAS_PARA_TODOS.some((p) => /fan|challenge/.test(p)));
+});
+
+test("los dos nombres provisionales viven en un solo lugar", () => {
+  for (const [idioma, t] of Object.entries(DICCIONARIOS)) {
+    const { nombres, ...resto } = t.social;
+    const textos = JSON.stringify(resto, (_, v) => (typeof v === "function" ? String(v) : v));
+    for (const nombre of Object.values(nombres)) assert.ok(!textos.includes(nombre), `${idioma}: "${nombre}" también está en otra frase`);
+  }
+});
+
+test("antes de enseñar un voto se dice por quién, en cada idioma", () => {
+  for (const [idioma, { social: t }] of Object.entries(DICCIONARIOS)) {
+    for (const frase of [t.crear.que(30), t.crear.oculto, t.responder.que("Ana"), t.responder.oculto("Ana")]) assert.match(frase, /\{nombre\}/, idioma);
+    // Con los votos ocultos el aviso es otro, y el botón también.
+    assert.notEqual(t.crear.que(30), t.crear.oculto);
+    assert.notEqual(t.crear.si, t.crear.siOculto);
+    assert.notEqual(t.responder.enviar, t.responder.enviarOculto);
+    assert.match(t.crear.que(30), /30/, idioma);
+  }
+});
+
+test("los días que quedan cuentan el de hoy", () => {
+  const ahora = Date.parse("2026-12-27T12:00:00Z");
+  assert.equal(diasQueQuedan("2027-01-26T12:00:00Z", ahora), 30);
+  assert.equal(diasQueQuedan("2026-12-27T13:00:00Z", ahora), 1);
+  assert.equal(diasQueQuedan("2026-12-26T13:00:00Z", ahora), 0);
+});
+
+const pendiente = (n: number): Pendiente => ({ code: `abcd2345wxy${"23456789abcd"[n]}`, topic: `t${n}`, apodo: "Ana", hasta: "2027-01-10T00:00:00Z" });
+
+test("el reto que se abrió se recuerda hasta que vence o se contesta", () => {
+  const ahora = Date.parse("2027-01-01T00:00:00Z");
+  let lista = conPendiente(conPendiente([], pendiente(0)), pendiente(1));
+  assert.deepEqual(lista.map((p) => p.topic), ["t1", "t0"]);
+  assert.equal(conPendiente(lista, pendiente(0)).length, 2);
+  assert.deepEqual(leerPendientes(JSON.stringify(lista), ahora), lista);
+  assert.deepEqual(leerPendientes(JSON.stringify(lista), Date.parse("2027-02-01")), []);
+  lista = sinPendiente(lista, pendiente(1).code);
+  assert.deepEqual(lista.map((p) => p.topic), ["t0"]);
+  for (let i = 0; i < 12; i++) lista = conPendiente(lista, pendiente(i));
+  assert.equal(lista.length, 10);
+});
+
+test("lo guardado que no se entiende se ignora", () => {
+  for (const mal of [null, "", "no", "{}", "[null, 3, {}]", '[{"code":"x","topic":"t","apodo":"a","hasta":"2099-01-01"}]']) {
+    assert.deepEqual(leerPendientes(mal, 0), [], String(mal));
+  }
+  for (const mal of [null, "", "no", "[]", '{"r":"x","s":-1}']) assert.deepEqual(leerVistos(mal), {}, String(mal));
+});
+
+test("lo nuevo es lo que llegó después de lo último que vio", () => {
+  const respuesta = (at: string) => ({ nickname: "Leo", avatar: 1, candidate: "mars", name: "Mars", together: false, at });
+  const retos = [
+    { answers: [respuesta("2027-01-02T00:00:00Z"), respuesta("2027-01-01T00:00:00Z")] }, { answers: [] }, { answers: [respuesta("2027-01-03T00:00:00Z")] },
+  ] as unknown as MiReto[];
+  assert.equal(sinVer(retos, 0), 3);
+  assert.equal(sinVer(retos, Date.parse("2027-01-01T00:00:00Z")), 2);
+  const vistos = anotarVistos({}, "rA", 5);
+  assert.deepEqual(anotarVistos(vistos, "rA", 3), { rA: 5 }); // nunca retrocede
+  assert.equal(Object.keys(["a", "b", "c", "d", "e", "f"].reduce((v, w) => anotarVistos(v, w, 1), {})).length, 5);
+});

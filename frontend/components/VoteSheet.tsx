@@ -420,7 +420,7 @@ export default function VoteSheet({
   // Al salir hacia otra página, la hoja se cierra: no debe seguir abierta sobre otro tema.
   const salir = () => dialog.current?.close();
   const queSigue = row && (
-    <LoQueSigue topic={topic} nombre={name} destino={votado} texto={t.compartir(name)} alSalir={salir}
+    <LoQueSigue topic={topic} candidate={row.candidate} nombre={name} destino={votado} texto={t.compartir(name)} alSalir={salir}
                 alComentar={() => {
                   // Con el campo para su frase a la vista, ahí mismo; si no, en la hoja del Jury Room.
                   const campo = dialog.current?.querySelector<HTMLInputElement>(".frase input");

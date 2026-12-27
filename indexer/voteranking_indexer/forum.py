@@ -605,6 +605,8 @@ class Forum:
             with self.pool.connection() as conn:
                 conn.execute("UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE id = %s",
                              (chosen, now, member["id"]))
+                if chosen != "adult":  # el perfil y los retos son de 18 en adelante (profiles.py)
+                    self._forget_social(conn, member["id"], close=True)
         return self.me({**member, "age_range": chosen, "age_set_at": now})
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
@@ -632,10 +634,24 @@ class Forum:
                          "nickname_set_at = NULL, votes_hidden = false, language = NULL, "
                          "fan_ranking_at = NULL, account_opened_at = NULL, closed_at = %s "
                          "WHERE id = %s", (now, member["id"]))
+            self._forget_social(conn, member["id"], close=True)
             if not keep_age:
                 conn.execute("UPDATE forum_members SET age_range = NULL, age_set_at = NULL WHERE id = %s",
                              (member["id"],))
             self._forget_closed(conn, now)
+
+    @staticmethod
+    def _forget_social(conn: Connection, member_id: int, *, close: bool) -> None:
+        """Quita lo que otros fans veían de esta persona (docs/RETOS_Y_PERFIL.md): sus retos y las
+        respuestas que mandó. Con `close` se va también su perfil; sin él se apagan las partes que
+        salen de los votos. Va después de tocar su fila en forum_members: quien esté creando un
+        reto a la vez la tiene tomada, y así este borrado lo alcanza."""
+        conn.execute("DELETE FROM fan_challenges WHERE member_id = %s", (member_id,))
+        conn.execute("DELETE FROM fan_challenge_answers WHERE member_id = %s", (member_id,))
+        if close:
+            conn.execute("DELETE FROM fan_profiles WHERE member_id = %s", (member_id,))
+        else:
+            conn.execute("UPDATE fan_profiles SET seasons = false, shelf = false, votes = false WHERE member_id = %s", (member_id,))
 
     @staticmethod
     def _forget_closed(conn: Connection, now: datetime) -> None:
@@ -662,6 +678,8 @@ class Forum:
         con la huella de su comprobante, y lo que queda de las cuentas borradas.
         El aviso de privacidad promete esos plazos."""
         conn.execute("DELETE FROM auth_challenges WHERE expires_at < %s", (now - timedelta(days=1),))
+        # Los retos entre fans cumplieron sus 30 días: se van con sus respuestas (challenges.py).
+        conn.execute("DELETE FROM fan_challenges WHERE expires_at <= %s", (now,))
         Forum._forget_closed(conn, now)
 
     def delete_account(self, member: dict | None, now: datetime | None = None) -> None:
@@ -737,12 +755,15 @@ class Forum:
     def set_votes_hidden(self, member: dict | None, hidden: bool) -> dict:
         """Prende o apaga "Hidden on voteRanking" para toda la cuenta: los votos de
         antes y los que vengan (docs/VOTO_OCULTO.md). Prenderlo saca a la persona
-        del ranking de fans, y apagarlo no la regresa: volver es decisión suya."""
+        del ranking de fans, borra sus retos y apaga lo que su perfil saca de los votos.
+        Apagarlo no regresa nada de eso: volver es decisión suya."""
         member = self._require(member)
         with self.pool.connection() as conn:
             conn.execute("UPDATE forum_members SET votes_hidden = %(on)s, "
                          "fan_ranking_at = CASE WHEN %(on)s THEN NULL ELSE fan_ranking_at END WHERE id = %(id)s",
                          {"on": hidden, "id": member["id"]})
+            if hidden:
+                self._forget_social(conn, member["id"], close=False)
         return self.me({**member, "votes_hidden": hidden,
                         "fan_ranking_at": None if hidden else member.get("fan_ranking_at")})
 

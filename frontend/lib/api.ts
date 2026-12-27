@@ -35,6 +35,7 @@ import type { ComentarioCompartido } from "./comentarios";
 import type { HiloCompartido } from "./forum";
 import type { Medida, Periodo, TablaDeFans } from "./fans";
 import type { WalletVotes } from "./misVotos";
+import { esCodigo, type Perfil, type Reto } from "./social";
 import type { DetalleDelSorteo, Sorteos } from "./sorteo";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
 import type { Respuesta } from "./veredicto";
@@ -227,17 +228,38 @@ export const fetchConfig = () =>
 
 export { voteCostDrops } from "./vote";
 
+/** Lo público de una cuenta. `profile` es el código de su página, si la tiene abierta (docs/RETOS_Y_PERFIL.md). */
+type FichaDeFan = { nickname: string; photo?: string; profile?: string };
+
 /** El apodo público de varias wallets (docs/CUENTA.md). Las que no tienen cuenta
  * no vienen. null si el lector no contesta o es anterior a los apodos. */
-export async function fetchIdentities(wallets: string[]): Promise<Record<string, { nickname: string; photo?: string }> | null> {
+export async function fetchIdentities(wallets: string[]): Promise<Record<string, FichaDeFan> | null> {
   try {
     const res = await traerAlDia(enElLector(`/identities?wallets=${wallets.map(part).join(",")}`), delServidor({}), REVALIDATE_SECONDS);
     if (!res.ok) return null;
-    return ((await res.json()) as { identities: Record<string, { nickname: string; photo?: string }> }).identities;
+    return ((await res.json()) as { identities: Record<string, FichaDeFan> }).identities;
   } catch {
     return null;
   }
 }
+
+/**
+ * La página de un fan o un reto, como los ve quien no ha entrado. null si no existe, si ya se
+ * cerró o si esto está apagado. Se pide en cada visita: cerrar una página o cancelar un reto se nota
+ * al instante, así que aquí nada se guarda.
+ */
+async function leerSocial<T>(ruta: string, lang?: string): Promise<T | null> {
+  try {
+    const res = await fetch(enElLector(conIdioma(ruta, lang)), { ...delServidor({}), cache: "no-store" });
+    return res.ok ? ((await res.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+export const fetchPerfil = (codigo: string, lang?: string) =>
+  esCodigo(codigo) ? leerSocial<Perfil>(`/jury-room/profiles/${codigo}`, lang) : Promise.resolve(null);
+export const fetchReto = (codigo: string, lang?: string) =>
+  esCodigo(codigo) ? leerSocial<Reto>(`/jury-room/challenges/${codigo}`, lang) : Promise.resolve(null);
 
 // Lo que solo ve su dueño pasa por el puente, que lleva la sesión (lib/forumApi.ts).
 const PUENTE = "/api/forum";

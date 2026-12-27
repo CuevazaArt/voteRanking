@@ -8,6 +8,7 @@
 // ya escrita la ponen tras dos puntos o tras "noch", nunca tras una
 // preposición que pida dativo ("in 3 Tagen"), para no depender del caso.
 import type { Textos } from "./es.ts";
+import { SOCIAL_DE } from "./social/de.ts";
 
 const LOCALIDAD = "de-DE";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1212,6 +1213,10 @@ export const DE: Textos = {
       bad_reply: "Auf diesen Beitrag kann man nicht mehr antworten.",
       ribbon_changed: "Die Kandidaten dieses Themas haben sich geändert. Lade die Seite neu und versuch es noch einmal.",
       votes_hidden: "Deine Stimmen sind auf voteRanking verborgen. Zeig sie in deinem Konto wieder, um ins Fan-Ranking zu kommen.",
+      social_age: "Das ist für dieses Konto nicht verfügbar. Deine Stimme zählt trotzdem.",
+      profile_closed: "Öffne zuerst deine Seite.",
+      no_vote: "Stimm zuerst in diesem Thema ab. Hast du gerade abgestimmt, warte, bis deine Stimme zählt.",
+      own_challenge: "Das ist deine eigene Herausforderung.",
       image_missing: "Wähle ein Bild aus.",
       image_too_big: "Die Bilddatei ist zu groß. Versuch es mit einer kleineren.",
       image_too_large: "Das Bild hat zu viele Pixel. Verkleinere es und versuch es noch einmal.",
@@ -3321,6 +3326,8 @@ export const DE: Textos = {
       alOcultar: "Beim Einschalten verschwindest du auch aus dem Fan-Ranking.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/de.ts. */
+  social: SOCIAL_DE,
   cinta: {
     titulo: "Dein Band",
     entrada:

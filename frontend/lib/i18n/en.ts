@@ -6,6 +6,7 @@
 // La voz: de fiesta y de tú ("you"), con frases cortas y palabras de todos los
 // días. Cada texto dice una sola cosa. Un botón dice lo que pasa al tocarlo.
 import type { Textos } from "./es.ts";
+import { SOCIAL_EN } from "./social/en.ts";
 
 const LOCALIDAD = "en-US";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1194,6 +1195,10 @@ export const EN: Textos = {
       bad_reply: "That post can't be replied to anymore.",
       ribbon_changed: "This topic's candidates changed. Reload the page and try again.",
       votes_hidden: "Your votes are hidden on voteRanking. Stop hiding them in your account to join the Fan Ranking.",
+      social_age: "This isn't available for this account. Your vote still counts.",
+      profile_closed: "Open your page first.",
+      no_vote: "Vote in this topic first. If you just voted, wait until your vote counts.",
+      own_challenge: "This is your own challenge.",
       image_missing: "Choose an image.",
       image_too_big: "That image's file is too big. Try a lighter one.",
       image_too_large: "That image has too many pixels. Make it smaller and try again.",
@@ -3280,6 +3285,8 @@ export const EN: Textos = {
       alOcultar: "Turning this on also takes you off the Fan Ranking.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/en.ts. */
+  social: SOCIAL_EN,
   cinta: {
     titulo: "Your Ribbon",
     entrada:

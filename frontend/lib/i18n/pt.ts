@@ -9,6 +9,7 @@
 // blockchain (cadena), denúncia (reporte). El lector de la cadena ya no se
 // nombra al público: se dice "o site" o "a blockchain".
 import type { Textos } from "./es.ts";
+import { SOCIAL_PT } from "./social/pt.ts";
 
 const LOCALIDAD = "pt-BR";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1179,6 +1180,10 @@ export const PT: Textos = {
       bad_reply: "Não dá mais para responder a essa mensagem.",
       ribbon_changed: "Os candidatos deste tema mudaram. Recarregue a página e tente de novo.",
       votes_hidden: "Seus votos estão ocultos no voteRanking. Deixe de ocultá-los na sua conta para entrar no ranking de fãs.",
+      social_age: "Isto não está disponível para esta conta. Seu voto conta do mesmo jeito.",
+      profile_closed: "Abra sua página primeiro.",
+      no_vote: "Vote neste tema primeiro. Se você acabou de votar, espere seu voto contar.",
+      own_challenge: "Este é o seu próprio desafio.",
       image_missing: "Escolha uma imagem.",
       image_too_big: "O arquivo dessa imagem é grande demais. Tente uma mais leve.",
       image_too_large: "Essa imagem tem pixels demais. Diminua e tente de novo.",
@@ -3267,6 +3272,8 @@ export const PT: Textos = {
       alOcultar: "Ao ligar, você também deixa de aparecer no ranking de fãs.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/pt.ts. */
+  social: SOCIAL_PT,
   cinta: {
     titulo: "Sua fita",
     entrada:
