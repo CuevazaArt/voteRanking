@@ -1,95 +1,146 @@
-// El navegador no deja sonar nada hasta el primer toque. Aquí hay uno de
-// mentira, para ver que lo que quiso sonar antes no se guarda para después.
-import { test } from "node:test";
+// El primer toque en un teléfono lento (lib/primerToque.ts): la página ya se ve, su programa
+// todavía no carga. La cabecera, la mesa, la hoja y la wallet son las de verdad; el servidor y
+// Xaman los contesta la prueba.
+import { after, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { cue, fanfare, onSoundAwake, setSoundEnabled, siteAudio, soundAwake, wakeOnTouch, withAudio } from "./sound.ts";
+import { readFileSync } from "node:fs";
+import { ANA, ponerPagina, respiro } from "./pruebas/pagina.ts";
 
-const tocadas: number[] = [];
-let creados = 0;
-/** Lo que falta para que el navegador deje sonar: se cumple cuando `deja` se llama. */
-let deja = () => {};
-
-class Parametro { value = 0; setValueAtTime() {} exponentialRampToValueAtTime() {} }
-class Nodo {
-  type = ""; buffer: unknown = null;
-  frequency = new Parametro(); gain = new Parametro(); Q = new Parametro(); threshold = new Parametro(); ratio = new Parametro();
-  connect<T>(otro: T) { return otro; }
-  start(t: number) { tocadas.push(t); }
-  stop() {}
-}
-class Contexto {
-  state = "suspended"; currentTime = 0; sampleRate = 10; destination = new Nodo();
-  onstatechange: (() => void) | null = null;
-  private listo = new Promise<void>((cumple) => { deja = () => { this.state = "running"; this.onstatechange?.(); cumple(); }; });
-  constructor() { creados++; }
-  resume() { return this.listo; }
-  createOscillator() { return new Nodo(); }
-  createGain() { return new Nodo(); }
-  createBufferSource() { return new Nodo(); }
-  createBiquadFilter() { return new Nodo(); }
-  createDynamicsCompressor() { return new Nodo(); }
-  createBuffer() { return { getChannelData: () => new Float32Array(10) }; }
-}
-
-const guardado = new Map<string, string>();
-class Elemento { boton: boolean; constructor(boton: boolean) { this.boton = boton; } closest(s: string) { return this.boton && s === ".sound-toggle" ? this : null; } }
-const ventana = Object.assign(new EventTarget(), { AudioContext: Contexto });
-Object.assign(globalThis, {
-  window: ventana, Element: Elemento,
-  localStorage: { getItem: (k: string) => guardado.get(k) ?? null, setItem: (k: string, v: string) => guardado.set(k, v) },
+const s = { dentro: false, pedidas: 0, meTarda: 0 };
+const p = ponerPagina(async (url) => {
+  const ruta = url.pathname.replace("/api/forum/", "");
+  if (ruta === "me") {
+    if (s.meTarda) await respiro(s.meTarda);
+    return {
+      member: s.dentro ? { address: ANA, role: "fan", age: "adult", tastes: [], language: null } : null,
+      account: { single_signature: true, pay_permit: true, owner_votes: true, server_requests: true, vote_sign_in: true, max_tastes: 3 },
+    };
+  }
+  if (ruta === "sign-in/wallet") {
+    s.pedidas += 1;
+    return { uuid: `s${s.pedidas}`, nonce: `n${s.pedidas}`, link: `https://xumm.app/sign/s${s.pedidas}`, qr: "https://xumm.app/qr.png", pushed: false };
+  }
+  if (ruta === "sign-in/wallet/check") return { meta: { signed: false, resolved: false, cancelled: false, expired: false, app_opened: false }, response: {} };
+  if (ruta === "sign-in/wallet/cancel") return { result: { cancelled: true } };
+  return null;
 });
-const toque = (nombre: string, boton = false) => {
-  const e = new Event(nombre);
-  Object.defineProperty(e, "target", { value: new Elemento(boton) });
-  ventana.dispatchEvent(e);
-};
-const respira = () => new Promise((listo) => setTimeout(listo, 0));
+class Observador { observe() {} unobserve() {} disconnect() {} }
+Object.assign(globalThis, {
+  WebSocket: class { close() {} }, IntersectionObserver: Observador, ResizeObserver: Observador, CustomEvent: p.window.CustomEvent, self: p.window,
+});
+p.window.Element.prototype.scrollIntoView = () => {};
+p.window.matchMedia = ((q: string) => ({ matches: q.includes("reduce"), addEventListener() {}, removeEventListener() {} })) as never;
 
-test("del silencio del navegador al primer toque", async (t) => {
-  t.mock.timers.enable({ apis: ["Date"] });
-  let ahora = 0;
-  t.mock.method(performance, "now", () => ahora);
-  let avisos = 0;
-  onSoundAwake(() => { avisos++; });
-  const deja_de_oir = wakeOnTouch();
+const React = await import("react");
+const { hydrateRoot } = await import("react-dom/client");
+const { renderToString } = await import("react-dom/server");
+const { WalletProvider, useWallet } = await import("../components/WalletProvider.tsx");
+const { default: VoteArena } = await import("../components/VoteArena.tsx");
+const { AccountChip } = await import("../components/Cuenta.tsx");
+const { ProveedorDeTextos } = await import("../components/Idioma.tsx");
+const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime.js");
+const { GUION_DEL_PRIMER_TOQUE, VIDA_DEL_TOQUE_MS } = await import("./primerToque.ts");
+const { EN } = await import("./i18n/en.ts");
+const { act, createElement: h } = React;
 
-  // Antes del toque no se pide audio (sería una queja en la consola) ni se guarda nada.
-  fanfare(1); cue("rise");
-  assert.equal(siteAudio(), null);
-  assert.deepEqual([creados, tocadas.length, soundAwake()], [0, 0, false]);
+let w!: ReturnType<typeof useWallet>;
+const Mira = () => { w = useWallet(); return null; };
+const doc = p.window.document;
+const caja = doc.getElementById("raiz")!;
+const fila = (candidate: string, position: number) => ({ candidate, name: candidate, votes: 3, position, rank: position }) as never;
+const pagina = () => h(AppRouterContext.Provider, { value: { refresh() {}, push() {}, replace() {}, prefetch() {} } as never },
+  h(ProveedorDeTextos, { idioma: "en", t: EN, children: h(WalletProvider, { children: [h(Mira, { key: 0 }), h(AccountChip, { key: 1 }), h(VoteArena, {
+    key: 2, galaxy: "flavors", topic: "best-fruit", title: "Best fruit", rows: [fila("mango", 1), fila("avocado", 2)], season: 1,
+    projectAccount: "rProyecto", costUnit: 1000, cooldownSeconds: 600, maxPaid: 10,
+  })] }) }));
+let raiz: ReturnType<typeof hydrateRoot> | null = null;
 
-  // Con el sonido apagado, tocar la página no despierta nada. Y el botón de sonido nunca lo hace.
-  setSoundEnabled(false);
-  toque("pointerup");
-  setSoundEnabled(true);
-  toque("pointerup", true);
-  assert.equal(creados, 0);
+new Function("document", "window", GUION_DEL_PRIMER_TOQUE)(doc, p.window); // lo que corre en <head>
 
-  // El primer toque lo despierta. Mientras el navegador contesta, lo que se pide no se pierde…
-  toque("click");
-  assert.equal(creados, 1);
-  cue("tap");
-  // …salvo que tarde: lo que ya no viene a cuento no suena de golpe.
-  let tarde = 0;
-  let paciente = 0;
-  withAudio(() => { tarde++; }, 100);
-  withAudio(() => { paciente++; }, Infinity);
-  assert.equal(tocadas.length, 0);
-  ahora = 300;
-  deja();
-  await respira();
-  assert.equal(avisos, 1);
-  assert.equal(soundAwake(), true);
-  assert.deepEqual([tarde, paciente], [0, 1]);
-  const delToque = tocadas.length;
-  assert.ok(delToque > 0, "el sonido del toque sí se oye");
+/** La página como llega del servidor: se ve, y nada responde. */
+const llega = () => { caja.innerHTML = renderToString(pagina()); };
+/** Termina de cargar su programa. */
+async function carga(ms = 120) {
+  await act(async () => { raiz = hydrateRoot(caja, pagina()); await respiro(); }); // aquí se pinta
+  await espera(ms); // y aquí contesta el servidor
+}
+const conectar = () => caja.querySelector<HTMLButtonElement>(".wallet-chip")!;
+const votar = (n: number) => caja.querySelectorAll<HTMLButtonElement>(".arena-list [data-toque]")[n];
+const hoja = () => caja.querySelector<HTMLDialogElement>("dialog[aria-labelledby=voto-titulo]")!;
+const espera = (ms: number) => act(async () => { await respiro(ms); });
 
-  // Desde aquí suena al momento, con el mismo contexto. Apagado, nada.
-  fanfare(1);
-  assert.ok(tocadas.length > delToque);
-  const antes = tocadas.length;
-  setSoundEnabled(false);
-  fanfare(1); cue("tap");
-  assert.deepEqual([tocadas.length, creados], [antes, 1]);
-  deja_de_oir();
+/** Una solicitud sin cancelar seguiría preguntando después de la prueba. */
+const cerrar = () => act(async () => { if (raiz) w.connector.cancelSignIn?.(); await respiro(30); raiz?.unmount(); raiz = null; await respiro(30); });
+beforeEach(async () => {
+  await cerrar();
+  Object.assign(s, { dentro: false, pedidas: 0, meTarda: 0 });
+  p.window.localStorage.clear();
+  llega();
+});
+after(cerrar);
+
+test("Vote, tocado antes de que cargue la página, abre su hoja al terminar", async () => {
+  votar(1).click();
+  assert.equal(hoja().open, false, "todavía no puede responder");
+  await carga();
+  assert.equal(hoja().open, true);
+  assert.match(hoja().textContent!, /avocado/);
+  assert.equal(s.pedidas, 0, "abrir la hoja no pide ninguna firma");
+});
+
+test("varios toques son uno: cuenta el último", async () => {
+  votar(0).click(); votar(0).click(); votar(1).click();
+  await carga();
+  assert.match(hoja().textContent!, /avocado/);
+  await act(async () => { hoja().close(); await respiro(60); });
+  assert.equal(hoja().open, false, "volvió a abrirse sola");
+});
+
+test("Connect wallet, tocado tres veces antes de cargar, pide una sola firma", async () => {
+  conectar().click(); conectar().click(); conectar().click();
+  await carga();
+  assert.equal(s.pedidas, 1);
+});
+
+test("si toca otra vez mientras se averigua quién está dentro, sigue siendo una", async () => {
+  s.meTarda = 120;
+  conectar().click();
+  await carga(20);
+  assert.equal(s.pedidas, 0);
+  await act(async () => { conectar().click(); await respiro(300); });
+  assert.equal(s.pedidas, 1);
+});
+
+test("quien ya había entrado no tiene que conectar: el toque no pide nada", async () => {
+  s.dentro = true;
+  conectar().click();
+  await carga();
+  assert.equal(s.pedidas, 0);
+  assert.equal(caja.querySelector("dialog[open]"), null);
+});
+
+test("un toque de hace más de medio minuto ya no abre nada", async () => {
+  votar(0).click();
+  (p.window as never as { vrToque: { cuando: number } }).vrToque.cuando -= VIDA_DEL_TOQUE_MS + 1;
+  await carga();
+  assert.equal(hoja().open, false);
+});
+
+test("sin toque, cargar no abre ni pide nada; después, los botones responden como siempre", async () => {
+  await carga();
+  assert.equal(hoja().open, false);
+  assert.equal(s.pedidas, 0);
+  await act(async () => { votar(0).click(); await respiro(30); });
+  assert.equal(hoja().open, true);
+  await act(async () => { hoja().close(); await respiro(30); });
+  await espera(60);
+  assert.equal(hoja().open, false, "el toque ya respondido se repitió");
+});
+
+test("el guion va en <head>, es texto fijo y no estorba si algo falla", () => {
+  const plantilla = readFileSync(new URL("../app/[lang]/layout.tsx", import.meta.url), "utf8");
+  assert.match(plantilla, /<script dangerouslySetInnerHTML=\{\{ __html: GUION_DEL_PRIMER_TOQUE \}\} \/>\s*<\/head>/);
+  assert.match(GUION_DEL_PRIMER_TOQUE, /^try\{.*\}catch\(e\)\{\}$/);
+  assert.doesNotMatch(GUION_DEL_PRIMER_TOQUE, /<|\$\{/);
+  assert.ok(GUION_DEL_PRIMER_TOQUE.length < 320);
 });

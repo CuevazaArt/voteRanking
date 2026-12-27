@@ -9,10 +9,15 @@ hasta que la persona dice que sí.
 
 ## Qué ve la persona
 
-- Un aviso arriba del contenido, dentro de `<main>` (no flota, no tapa el foco):
+- Un aviso **al final de la página**, dentro de `<main>` y antes del pie (no flota, no tapa el foco):
   "Help us improve the alpha?" con **Yes, count my visits** y **No thanks**
   (en español: "¿Nos ayudas a mejorar la alpha?", "Sí, cuenta mis visitas",
   "No, gracias"), y un enlace al apartado 5 del aviso de privacidad.
+- **La misma pregunta sale en la hoja del voto, después del primero que cuenta**, al final y sin
+  interrumpir la fiesta. Una vez por visita: si no contesta, no se insiste en el siguiente voto.
+  Los votos de práctica no la sacan.
+- Al contestar, la pregunta se cambia por lo que quedó elegido, con un enlace para cambiarlo, y el
+  foco pasa ahí. Contestar en un lado vale para el otro.
 - El aviso no sale en `/privacy` ni en `/alpha`: esas páginas tienen la
   elección dentro (tarjeta "Your measurement choice"), con el estado actual y un botón
   para activar o para dejar de contar y borrar lo guardado.
@@ -21,6 +26,11 @@ hasta que la persona dice que sí.
 - La respuesta se guarda en el propio navegador (`localStorage`, clave
   `vr_medicion`: `si:<código>` o `no`). Decir que no después de un sí borra el
   código y pide al lector que borre todo lo de ese código.
+
+Estaba arriba de todo. Lo bajó Juan el 27 de diciembre de 2026: con el menú llenaba más de la mitad
+de la primera pantalla de un celular. **Lo que cuesta:** quien llega y se va sin votar casi nunca lo ve,
+así que las visitas contadas son sobre todo de quienes ya votaron. El voto que saca la pregunta tampoco
+se cuenta: se cuenta desde que dice que sí.
 
 ## Qué se cuenta
 

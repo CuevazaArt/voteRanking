@@ -1983,10 +1983,11 @@ html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-datos { opacity:
 }
 
 /* El aviso de permiso para contar visitas (components/Medicion.tsx,
-   docs/MEDICION.md). Va arriba dentro de <main>, no flotando: así nunca tapa
-   el foco y el salto al contenido sigue siendo la primera parada del Tab. */
+   docs/MEDICION.md). Va al final de <main>, no flotando: así nunca tapa el
+   foco ni empuja lo que la persona ya está leyendo. Sale también en la hoja
+   del voto, después del primero que cuenta. */
 .aviso-medicion {
-  margin: 0 auto 1.25rem;
+  margin: 1.5rem auto 0;
   max-width: 72rem;
   padding: 1rem 1.25rem;
   border: 1px solid var(--line-campo);
@@ -2007,6 +2008,7 @@ html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-datos { opacity:
   align-items: center;
 }
 .aviso-medicion-botones button { min-height: 44px; }
+.medicion-contestada { margin: 1.5rem auto 0; max-width: 72rem; color: var(--muted); }
 .eleccion-medicion { margin-top: 1.25rem; }
 .eleccion-medicion-aviso { margin: 0.75rem 0 0; color: var(--muted); }
 
