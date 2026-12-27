@@ -11,6 +11,7 @@ Juan eligió el 13 de diciembre de 2026 la propuesta "media":
 - Cada wallet tiene **un voto gratis** por temporada en cada ranking, y lo puede **mover** respetando la espera (7 días, provisional).
 - Los votos extra son **pagados**: el voto número *n* cuesta `unidad × (n-1)²` y queda fijo toda la temporada.
 - Hay un **tope de 10 votos pagados** por wallet, ranking y temporada.
+- **El orden sale solo de los votos gratis** (Juan, 27 de diciembre de 2026). Los pagados, los Empujones, salen en su propia tabla y no mueven lugares.
 - Un ranking **archivado** no recibe votos desde que se archiva; si alguien paga igual, la hoja le dice que el ranking ya fue archivado. Su tema se despide del ranking general con una cuenta atrás que empieza en ese momento ([PORTADA.md](PORTADA.md)).
 
 Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los valores viven en `paradigma.py` y se cambian con variables de entorno. Cada temporada guarda sus reglas al abrirse y las conserva: un cambio en el entorno solo vale para las temporadas que se abran después. Detalle y ejemplos en [DATOS_EN_RED.md](DATOS_EN_RED.md), secciones 4 y 4.9.
@@ -19,9 +20,9 @@ Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los v
 
 1. **Explora sin wallet.** La página de un ranking muestra "Vota" arriba, con la tabla de la temporada y un botón por candidato.
 2. **Toca Votar.** Sube una hoja desde abajo (en el celular) con tres pasos: elegir, firmar, confirmar.
-3. **Elige.** La hoja solo ofrece lo que esa wallet puede hacer con ese candidato: dar su voto gratis; moverlo aquí (o cuánto falta para poder); sumar un voto pagado, con su precio y cuántos le quedan.
+3. **Elige.** La hoja solo ofrece lo que esa wallet puede hacer con ese candidato: dar su voto gratis; moverlo aquí (o cuánto falta para poder); sumar un Empujón, con su precio y cuántos le quedan. Antes del botón dice qué hace y qué no: es apoyo pagado, sale en su tabla y no cambia el ranking.
 4. **Firma.** En el celular, un botón abre Xaman; en la computadora se muestra un código QR. Primer tiempo de la fiesta: un destello y dos notas.
-5. **Se confirma.** La web pregunta al lector por ese pago (`/votes/{cadena}/{tx}`). Segundo tiempo: la guirnalda del disfraz puesto (docs/DISFRACES.md), tres oleadas de papel y listones, cohetes, fanfarria, vibración y el sello "Voto confirmado". La tabla se reacomoda sola. Si el pago no contó, la hoja dice por qué.
+5. **Se confirma.** La web pregunta al lector por ese pago (`/votes/{cadena}/{tx}`). Segundo tiempo: la guirnalda del disfraz puesto (docs/DISFRACES.md), tres oleadas de papel y listones, cohetes, fanfarria, vibración y el sello "Voto confirmado". La tabla se reacomoda sola. Si el pago no contó, la hoja dice por qué. Tras un Empujón dice "Empujón confirmado" y cuántos lleva el candidato, sin lugar ni ventaja, porque no los cambia.
 6. **Comparte.** Bajo "Compartir" están los botones de las redes, "Copiar enlace" y el menú del celular, todos con un enlace a `/vote/…`, que lleva la imagen "Voté por X" (ver `COMPARTIR.md`).
 
 Mientras tanto la hoja dice en qué va el voto y a quién le toca, y si se cierra, una tira en la página lo sigue: [FASES_DEL_VOTO.md](FASES_DEL_VOTO.md).

@@ -120,7 +120,7 @@ def test_reading_and_rebuilding_agree_with_votes_that_waited(store, magos, pool,
     assert verdicts(pool) == {
         "A": (True, None, "free"), "A2": (True, None, "paid"), "A3": (True, None, "free"), "A4": (True, None, "free"),
         "B": (True, None, "free"), "B2": (True, None, "paid"), "C": (True, None, "free"), "D": (True, None, "paid")}
-    assert table(store) == [("merlin", 5), ("gandalf", 1), ("dumbledore", 1)]
+    assert table(store) == [("merlin", 3), ("dumbledore", 1), ("gandalf", 0)]
     before = calculated(pool)
     assert store.rebuild() == {"votes": 8, "accepted": 8, "seasons_closed": 1}
     assert calculated(pool) == before
@@ -148,7 +148,7 @@ def test_a_boost_that_waited_is_judged_at_the_price_of_that_moment(pool, magos):
     # w1 ya había contado un Empujón: el de w2 costaba 4000 cuando empezó a contar.
     assert verdicts(pool)["A"] == (True, None, "free") and verdicts(pool)["A2"] == (False, engine.UNDERPAID, "paid")
     assert verdicts(pool)["B2"] == (True, None, "paid")  # lo que ya contaba no se toca
-    assert table(store)[0] == ("merlin", 3)
+    assert table(store)[0] == ("merlin", 2) and store.ranking("most-powerful")[0]["paid_votes"] == 1
 
 
 def test_the_season_ends_and_the_vote_never_counts(store, magos, pool, forum):
@@ -177,7 +177,7 @@ def test_deleting_the_account_keeps_what_counted(store, magos, pool, forum):
     read(store, vote("B", "w1", "merlin", "2026-08-04 10:00", amount=1000), until="2026-08-05 00:00")
     assert verdicts(pool)["B"] == WAITS
     sign_in(forum, "w1", "2026-08-06 00:00")
-    assert verdicts(pool)["B"] == (True, None, "paid") and table(store)[0] == ("merlin", 2)
+    assert verdicts(pool)["B"] == (True, None, "paid") and table(store)[0] == ("merlin", 1)
 
 
 def test_only_a_signature_opens_the_account(store, magos, pool, forum):
@@ -217,12 +217,13 @@ def test_anyone_can_redo_the_count_from_the_chain_and_the_verdicts(store, magos,
     for w in ("w1", "w3"):
         sign_in(forum, w)
     chain = [vote("A", "w2", "gandalf", "2026-08-01 10:00"), vote("B", "w1", "merlin", "2026-08-05 10:00"),
-             vote("C", "w4", "dumbledore", "2026-08-05 11:00"), vote("D", "w3", "dumbledore", "2026-08-05 12:00")]
+             vote("C", "w4", "dumbledore", "2026-08-05 11:00"), vote("D", "w3", "dumbledore", "2026-08-05 12:00"),
+             vote("E", "w3", "dumbledore", "2026-08-05 13:00", amount=1000)]  # pagado: no entra en el orden
     read(store, *chain, until="2026-08-06 00:00")
     sign_in(forum, "w2", "2026-08-06 00:00")
     client = TestClient(create_app(store, forum=forum))
     entered = sorted((v["counts_from"], p.memo.candidate) for p in chain
-                     if (v := client.get(f"/votes/{XRPL}/{p.tx_hash}").json())["accepted"])
+                     if (v := client.get(f"/votes/{XRPL}/{p.tx_hash}").json())["accepted"] and v["kind"] == "free")
     count: dict[str, int] = {}
     for _, candidate in entered:
         count[candidate] = count.get(candidate, 0) + 1

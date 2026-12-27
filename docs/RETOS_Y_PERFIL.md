@@ -44,7 +44,7 @@ Una parte apagada llega vacía y no dice por qué: quien oculta sus votos y quie
 ## Qué no sale nunca
 
 - La **wallet** y la **edad**. El avatar se dibuja con un número que sale de la dirección (`avatar_seed`, `numeroDe`), no con ella. Quien ya tiene una dirección puede comprobar si es la suya, igual que con el apodo. Que alguien tenga perfil o rete dice que contestó 18 o más.
-- Los **Empujones** y lo gastado. El sello de temporada tampoco dice cuántos votos dio, porque ahí se cuentan los Empujones.
+- Los **Empujones** y lo gastado. El sello de temporada tampoco dice cuántos votos dio.
 - **Hasta dónde llegó** una pieza en sombra. La sombra usa siempre la primera forma.
 - **Cuántos contestaron** un reto. Eso solo lo ve quien retó.
 - El **apodo en la vista previa** de un enlace. Las dos páginas piden no salir en buscadores y no se guardan en la CDN.

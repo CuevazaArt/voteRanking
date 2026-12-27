@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchTopics, type TopicSummary } from "@/lib/api";
 import { displayName, pretty } from "@/lib/explorer";
+import { frentePrimero } from "@/lib/frente";
 import { abrirHoja, cerrarHoja, type HojaDeLaBarra } from "@/lib/hojaDeLaBarra";
 import type { Mesa } from "@/lib/mesa";
 import { coloresDeTema } from "@/lib/palette";
@@ -133,7 +134,7 @@ function EnLaMesa({ mesa, hoja }: { mesa: Mesa; hoja: HojaDelVoto }) {
 
 const A_LA_VISTA = 12;
 
-/** Elegir en qué tema votar: los abiertos donde todavía no vota, del más movido al menos. */
+/** Elegir en qué tema votar, de los abiertos donde todavía no vota: primero los del frente y luego los demás, del más movido al menos. */
 export function ElegirTema({ hoja }: { hoja: HojaDeLaBarra }) {
   const todos = useTextos();
   const t = todos.acceso.temas;
@@ -150,7 +151,8 @@ export function ElegirTema({ hoja }: { hoja: HojaDeLaBarra }) {
   const abiertos = Array.isArray(temas) ? temas.filter((r) => r.season != null && !r.is_group && r.status !== "archived") : [];
   const faltan = abiertos.filter((r) => !votados?.has(r.topic));
   // Si ya votó en todos, se ofrecen igual: puede mover su voto.
-  const lista = (faltan.length ? faltan : abiertos).slice(0, A_LA_VISTA);
+  const { frente, resto } = frentePrimero(faltan.length ? faltan : abiertos, (r) => r.topic);
+  const lista = [...frente, ...resto].slice(0, A_LA_VISTA);
   return (
     <Hoja titulo={t.titulo} onClose={cerrar}>
       {temas === null && <p className="waiting" role="status">{t.cargando}</p>}

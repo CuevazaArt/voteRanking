@@ -9,7 +9,8 @@
 | Categoría | Category | Agrupa temas de un mismo asunto | Astronomía |
 | Tema | Topic | La pregunta que se vota. Cada tema tiene su propio voto gratis por temporada | ¿Cuál es el planeta más fascinante? |
 | Candidato | Candidate | Lo que compite en un tema. Puede competir en varios | Saturno |
-| Ranking | Ranking | El orden que sale de contar los votos. Votar es el acto; el ranking es el resultado | Saturno primero, Júpiter segundo |
+| Ranking | Ranking | El orden que sale de contar los votos, uno por fan. Votar es el acto; el ranking es el resultado | Saturno primero, Júpiter segundo |
+| Empujón | Boost | Apoyo pagado a un candidato. Sale en su propia tabla y no cambia el ranking (27 de diciembre de 2026) | 3 Empujones para Saturno |
 | Gran Ranking | Grand Ranking | El de la portada: ahí compiten las categorías | Astronomía contra Postres |
 | Postulado | Proposal | Un candidato o un tema propuesto que todavía no se vota. Vive en el Jury Room y pasa a candidato o a tema tras la curaduría | Proponer a Plutón |
 

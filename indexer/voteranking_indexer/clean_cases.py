@@ -91,8 +91,11 @@ class CleanCases:
             "SELECT c.id, w.address, v.candidate_id, count(*) FROM clean_cases c "
             "JOIN wallets w ON w.chain = c.chain AND w.address = ANY(%s) "
             "JOIN votes v ON v.wallet_id = w.id JOIN seasons s ON s.id = v.season_id "
-            # Los que contaban, y los que ya no por el voto único del grupo.
-            "WHERE c.id = %s AND v.candidate_id IS NOT NULL AND v.replaced_at IS NULL AND (v.accepted OR v.reason = %s) "
+            "JOIN chain_votes cv ON cv.chain = v.chain AND cv.tx_hash = v.tx_hash "
+            # Los del orden oficial que contaban, y los que ya no por el voto único del grupo. De
+            # estos no se guarda si eran pagados: lo dice el monto, como en `overview`.
+            "WHERE c.id = %s AND v.candidate_id IS NOT NULL AND v.replaced_at IS NULL "
+            "AND ((v.accepted AND v.kind = 'free') OR (v.reason = %s AND cv.amount < s.cost_unit)) "
             "AND s.starts_at < c.expires_at AND (s.ends_at IS NULL OR s.ends_at > c.opened_at) "
             "GROUP BY c.id, w.address, v.candidate_id", (addresses, case, GROUP_ONE_VOTE))
         return case
@@ -214,7 +217,7 @@ class CleanCases:
                 "  AND (s.ends_at IS NULL OR s.ends_at > %(at)s)) "
                 "SELECT count(*) FILTER (WHERE later AND EXISTS (SELECT 1 FROM mine o WHERE o.season_id = m.season_id "
                 "         AND o.wallet_id <> m.wallet_id AND (o.close_time, o.tx_hash) < (m.close_time, m.tx_hash))) AS again, "
-                "       count(*) FILTER (WHERE accepted AND replaced_at IS NULL) AS counted, "
+                "       count(*) FILTER (WHERE accepted AND kind = 'free' AND replaced_at IS NULL) AS counted, "
                 # Lo pagado en Boosts: se sigue viendo aunque ya no cuenten.
                 "       COALESCE(sum(amount) FILTER (WHERE kind = 'paid' OR (reason = ANY(%(out)s) AND amount >= cost_unit)), 0) AS paid, "
                 "       count(*) FILTER (WHERE kind = 'paid' OR (reason = ANY(%(out)s) AND amount >= cost_unit)) AS boosts "
@@ -284,7 +287,7 @@ class CleanCases:
             season = season_now(conn, now)
             counted = conn.execute(
                 "SELECT COALESCE(sum(v.weight), 0)::bigint AS n FROM votes v JOIN seasons s ON s.id = v.season_id "
-                "WHERE v.accepted AND v.replaced_at IS NULL AND s.starts_at <= %(now)s AND (s.ends_at IS NULL OR s.ends_at > %(now)s)",
+                "WHERE v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL AND s.starts_at <= %(now)s AND (s.ends_at IS NULL OR s.ends_at > %(now)s)",
                 {"now": now}).fetchone()["n"]
             cases, corrections = self._public(conn, now), self._corrections(conn, now)
         return {"enabled": True, "season": {"number": season["number"], "ends_at": _iso(season["ends_at"])},

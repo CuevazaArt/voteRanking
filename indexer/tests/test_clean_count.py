@@ -130,7 +130,7 @@ def test_one_private_invitation_until_the_season_closes(store, farm, sanctions, 
     assert mine == {"status": "warned", "since": "2026-12-20T12:00:00Z", "reason": "Vote as one person",
                     "until": "2027-03-01T00:00:00Z", "wallets": 4, "one_vote": False}
     # Los votos siguen contando y nadie más se entera: ni el registro público.
-    assert results(store) == {"coffee": 5, "tea": 3}
+    assert results(store) == {"coffee": 4, "tea": 3}
     assert sanctions.status_of(FARM[0]) is None
     assert forum.log() == [e for e in forum.log() if e["action"] == "set_role"]
     assert [e["action"] for e in forum.log(viewer=mod)][0] == "warn_wallets"
@@ -231,7 +231,7 @@ def test_the_six_votes_of_today_stay_the_same(store, temas, pool, sanctions):
 def test_repeating_means_a_ban_and_then_a_public_case_by_hand(store, farm, sanctions, team, pool, forum, chain):
     admin, mod = team
     view = lambda: sanctions.overview(admin, NOW + timedelta(days=3))["clean_count"]["cases"][0]  # noqa: E731
-    assert (view()["again"], view()["counted"], view()["boosts"], view()["boost_drops"]) == (0, 8, 1, 1000)
+    assert (view()["again"], view()["counted"], view()["boosts"], view()["boost_drops"]) == (0, 7, 1, 1000)
     # Reinciden, y llega una wallet nueva de la misma cuenta.
     chain.funders[LATE] = FARMER
     store.ingest("xrpl-testnet", [cup("X1", FARM[3], "flan", "2026-12-21 10:00", topic="dessert"),
@@ -250,12 +250,12 @@ def test_repeating_means_a_ban_and_then_a_public_case_by_hand(store, farm, sanct
     sanctions.decide(admin, farm, "publish", trick="crowd", now=when)
 
     board = sanctions.cases.board(when)
-    assert (board["counted"], board["removed"], board["given_back"]) == (3, 10, 0)
+    assert (board["counted"], board["removed"], board["given_back"]) == (3, 9, 0)
     page = sanctions.cases.case(farm, when)
-    assert page["wallets"] == 5 and page["votes"] == 10 and page["trick"] == "crowd"
-    # Nombra tema y candidato, con la suma del grupo.
+    assert page["wallets"] == 5 and page["votes"] == 9 and page["trick"] == "crowd"
+    # Nombra tema y candidato, con la suma del grupo. El Boost no está: no movía el orden.
     assert page["topics"] == [
-        {"topic": "hot-drink", "title": "Best hot drink?", "votes": 6, "candidates": [{"candidate": "coffee", "name": "Coffee", "votes": 6}]},
+        {"topic": "hot-drink", "title": "Best hot drink?", "votes": 5, "candidates": [{"candidate": "coffee", "name": "Coffee", "votes": 5}]},
         {"topic": "dessert", "title": "Best dessert?", "votes": 4, "candidates": [{"candidate": "flan", "name": "Flan", "votes": 4}]}]
     # Ninguna dirección, ni una pista de que falte algo: ni en la página, ni en el tablero, ni en el registro.
     assert set(page) == {"id", "trick", "wallets", "votes", "topics", "invited_at", "closed_at", "comes_down_at", "corrections"}
@@ -354,15 +354,15 @@ def test_errors_are_corrected_in_plain_sight(store, farm, sanctions, team, pool)
     sanctions.unlist(admin, FARMER, "a cousin", six)
     sanctions.lift(admin, [FARM[3]], "a cousin", six)
     page = sanctions.cases.case(farm, six)
-    assert page["wallets"] == 3 and page["votes"] == 7
+    assert page["wallets"] == 3 and page["votes"] == 6
     assert page["corrections"] == [{"id": farm, "at": "2026-12-26T12:00:00Z", "wallets": 1, "votes": 1, "days": 6}]
     # Era todo un error: la página queda solo con la corrección.
     sanctions.decide(admin, farm, "mistake", "They're a family", now=six)
     page = sanctions.cases.case(farm, six)
     assert (page["wallets"], page["topics"]) == (0, [])
-    assert sum(k["votes"] for k in page["corrections"]) == 8
+    assert sum(k["votes"] for k in page["corrections"]) == 7
     board = sanctions.cases.board(six)
-    assert board["cases"] == [] and board["given_back"] == 8 and results(store) == before
+    assert board["cases"] == [] and board["given_back"] == 7 and results(store) == before
 
 
 def test_a_correction_stays_up_as_long_as_the_wallets_did(store, farm, sanctions, team):

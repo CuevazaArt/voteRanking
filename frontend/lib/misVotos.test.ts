@@ -24,17 +24,17 @@ const magos = (overrides: Partial<WalletTopic> = {}): WalletTopic => ({
 
 test("cada tema dice dónde están mis votos, en qué lugar van y a cuánto están de subir", () => {
   const r = miTema(magos(), AHORA);
-  assert.equal(r.mios, 3);
-  assert.deepEqual(r.candidatos.map((c) => [c.candidate, c.name, c.mios, c.gratis, c.lugar, c.total]), [
+  assert.equal(r.mios, 1, "los Empujones no son votos");
+  assert.deepEqual(r.candidatos.map((c) => [c.candidate, c.name, c.empujones, c.gratis, c.lugar, c.total]), [
     ["gandalf", "GANDALF", 2, false, 2, 6],
-    ["dumbledore", "DUMBLEDORE", 1, true, 3, 2],
+    ["dumbledore", "DUMBLEDORE", 0, true, 3, 2],
   ]);
   assert.deepEqual(r.candidatos[0].rivalidad, { tipo: "persigue", faltan: 3, rival: "merlin", lugar: 1 });
   assert.deepEqual(r.candidatos[1].rivalidad, { tipo: "persigue", faltan: 4, rival: "gandalf", lugar: 2 });
   assert.deepEqual(r.gratis, { candidate: "dumbledore", espera: 3000 });
   assert.deepEqual([r.pagadosQuedan, r.topePagados, r.siguienteCosto], [8, 10, 9000]);
   assert.equal(r.cierra, magos().season_ends_at, "la fecha del lector, tal cual");
-  assert.equal(votosVigentes([r, r]), 6);
+  assert.equal(votosVigentes([r, r]), 2);
 });
 
 test("cada candidato lleva el pago de mi voto más reciente, si el lector lo manda", () => {
@@ -93,12 +93,12 @@ test("en modo práctica el tema se arma con los votos de este navegador", () => 
   const r = temaDePractica(ficha, temporada, filas, votos, "yo", reglas);
   assert.ok(r);
   assert.equal(r.last_vote, AHORA - 100);
-  assert.deepEqual(r.rows.map((f) => [f.candidate, f.votes, f.rank]), [["merlin", 2, 1], ["gandalf", 2, 1], ["dumbledore", 1, 3]]);
+  assert.deepEqual(r.rows.map((f) => [f.candidate, f.votes, f.rank]), [["merlin", 2, 1], ["gandalf", 1, 2], ["dumbledore", 1, 2]]);
   assert.deepEqual(r.status.by_candidate, [
     { candidate: "dumbledore", votes: 1, free: true }, { candidate: "gandalf", votes: 1, free: false },
   ]);
   const mio = miTema(r, AHORA);
-  assert.deepEqual(mio.candidatos.map((c) => [c.candidate, c.lugar, c.mios]), [["gandalf", 1, 1], ["dumbledore", 3, 1]]);
+  assert.deepEqual(mio.candidatos.map((c) => [c.candidate, c.lugar, c.gratis, c.empujones]), [["dumbledore", 2, true, 0], ["gandalf", 2, false, 1]]);
   assert.equal(mio.gratis?.espera, 3500);
   // Quien no ha votado aquí no tiene nada que ver.
   assert.equal(temaDePractica(ficha, temporada, filas, votos, "nadie", reglas), null);

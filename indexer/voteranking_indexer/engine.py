@@ -40,6 +40,9 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
 11. De un grupo que recibió la invitación a dejarlo y se detuvo queda un voto
     por tema para todos juntos: el primero (migración 0070, clean_cases.py).
     Vale para la temporada en que se les invitó. Si fue un error, se deshace.
+12. El orden oficial sale solo de los votos gratis, uno por fan (migración 0120).
+    Un voto pagado se acepta, se cobra y se cuenta aparte, pero no cambia
+    lugares, empates ni resultados.
 
 Cuando un miembro se retira, las posiciones y la historia de su temporada se
 recalculan en ese instante (`settle_retirements`), no con el siguiente voto.
@@ -601,10 +604,11 @@ def snapshot_season(conn: Connection, season_id: int) -> str:
     """Toma (o rehace) la foto final de una temporada cerrada. Devuelve su huella.
 
     La huella es el SHA-256 de un texto con una línea de encabezado y una
-    línea por miembro, en orden de posición:
+    línea por miembro, en orden de posición. El orden sale solo de `votos`, los
+    gratis; los pagados van al final, aparte:
 
-        voteRanking/foto/v2|tema|temporada|inicio|fin
-        posición|candidato|votos|gratis|pagados|fans
+        voteRanking/foto/v3|tema|temporada|inicio|fin
+        posición|candidato|votos|pagados
     """
     season = conn.execute(
         "SELECT s.id, s.topic_id, s.number, s.starts_at, s.ends_at, "
@@ -620,12 +624,11 @@ def snapshot_season(conn: Connection, season_id: int) -> str:
         (season_id, season["ends_at"]),
     ).fetchall()
     lines = ["|".join([
-        "voteRanking/foto/v2", season["topic"], str(season["number"]),
+        "voteRanking/foto/v3", season["topic"], str(season["number"]),
         season["starts_at"].isoformat(), season["ends_at"].isoformat(),
     ])]
     lines += [
-        "|".join([str(r["position"]), r["slug"], _plain(r["votes"]), _plain(r["free_votes"]),
-                  _plain(r["paid_votes"]), str(r["fans"])])
+        "|".join([str(r["position"]), r["slug"], _plain(r["votes"]), _plain(r["paid_votes"])])
         for r in rows
     ]
     digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
@@ -642,6 +645,16 @@ def snapshot_season(conn: Connection, season_id: int) -> str:
              r["paid_votes"], r["fans"]),
         )
     return digest
+
+
+def stale_order(conn: Connection) -> bool:
+    """¿Las posiciones guardadas salen de otra regla que la de hoy (migración 0120)?
+    Pasa una vez, si la base ya tenía votos pagados: hay que recalcular."""
+    return conn.execute(
+        "SELECT EXISTS (SELECT 1 FROM standings st WHERE st.votes <> (SELECT COALESCE(sum(v.weight), 0) FROM votes v "
+        "  WHERE v.season_id = st.season_id AND v.candidate_id = st.candidate_id AND v.accepted "
+        "  AND v.kind = 'free' AND v.replaced_at IS NULL)) AS stale"
+    ).fetchone()["stale"]
 
 
 def close_due_seasons(conn: Connection, as_of: datetime | None) -> int:
@@ -670,7 +683,7 @@ def keep_results(conn: Connection) -> int:
         "INSERT INTO saved_results (season_id, taken_at, total_votes, fans, hash) "
         "SELECT p.season_id, p.taken_at, p.total_votes, "
         "       (SELECT count(DISTINCT v.wallet_id) FROM votes v WHERE v.season_id = p.season_id "
-        "          AND v.accepted AND v.replaced_at IS NULL), p.hash "
+        "          AND v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL), p.hash "
         "FROM season_snapshots p WHERE p.total_votes > 0 "
         "ON CONFLICT (season_id) DO UPDATE SET taken_at = excluded.taken_at, total_votes = excluded.total_votes, "
         "  fans = excluded.fans, hash = excluded.hash, saved_at = now()"

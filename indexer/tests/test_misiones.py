@@ -305,7 +305,8 @@ def test_a_season_that_closes_leaves_its_seal(store, magos, misiones):
     assert before["seasons"] == [] and before["season_ends_at"] == "2026-07-01T00:00:00Z"
     shelf = misiones(ME, "2026-08-01 00:00")
     seal, = shelf["seasons"]
-    assert (seal["season"], seal["closed"], seal["topics"], seal["votes"]) == (1, "2026-07-01", 1, 2)
+    # Dio un voto y un Boost: el sello cuenta el voto (orden oficial, migración 0120).
+    assert (seal["season"], seal["closed"], seal["topics"], seal["votes"]) == (1, "2026-07-01", 1, 1)
     # La estantería del sello es la de ese día, no la de hoy.
     assert seal["shelf"]["evolve"] == 1 and by_piece(shelf)["evolve"]["stage"] == 3
 

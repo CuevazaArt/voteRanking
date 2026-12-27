@@ -54,7 +54,7 @@ def test_wallet_topics_gathers_every_topic_of_the_wallet(store, pool, magos):
     assert poderoso["status"] == store.wallet_status("w1", "most-powerful")
     assert (poderoso["status"]["votes"], poderoso["status"]["paid_votes"]) == (2, 1)
     assert poderoso["rows"] == store.ranking("most-powerful")
-    assert [(r["candidate"], r["votes"]) for r in poderoso["rows"]][:2] == [("gandalf", 2), ("merlin", 1)]
+    assert [(r["candidate"], r["votes"]) for r in poderoso["rows"]][:2] == [("gandalf", 1), ("merlin", 1)]
     assert poderoso["last_vote"] < sabio["last_vote"]
 
     # Otra wallet solo ve lo suyo; una que no ha votado, nada.

@@ -14,7 +14,7 @@ from conftest import load, vote
 
 @pytest.fixture
 def pasado(store, magos):
-    """magos: junio cerrado (merlin 2, gandalf 1) y julio sin fin. Más dos
+    """magos: junio cerrado (merlin 1 y un pagado, gandalf 1) y julio sin fin. Más dos
     dragones: uno con junio y julio cerrados, y otro archivado el 20 de junio."""
     dragon = {"galaxy": "dragons", "status": "consolidated", "joined_at": "2026-05-01T00:00:00Z",
               "candidates": ["smaug", "fafnir"]}
@@ -61,17 +61,17 @@ def test_nothing_has_ended_yet(store, magos):
 def test_a_season_keeps_every_final_order(pasado):
     out = past_votes(pasado.pool, "2026-06-01")
     assert [(p["period"], p["topics"], p["votes"]) for p in out["periods"]] == [
-        ("2026-07-01", 1, 1), ("2026-06-01", 3, 6)]
+        ("2026-07-01", 1, 1), ("2026-06-01", 3, 5)]
     # De más a menos votos; con los mismos, por nombre corto.
     assert [(r["topic"], r["total_votes"], r["fans"]) for r in out["results"]] == [
-        ("most-powerful", 3, 2), ("fiercest", 2, 2), ("oldest", 1, 1)]
-    top = out["results"][0]
+        ("fiercest", 2, 2), ("most-powerful", 2, 2), ("oldest", 1, 1)]
+    top = out["results"][1]
     assert top["season"] == 1 and top["ends_at"] == "2026-07-01T00:00:00Z" and len(top["hash"]) == 64
     assert [(r["position"], r["candidate"], r["votes"], r["free_votes"], r["paid_votes"], r["fans"])
             for r in top["rows"]] == [
-        (1, "merlin", 2, 1, 1, 1), (2, "gandalf", 1, 1, 0, 1), (3, "dumbledore", 0, 0, 0, 0)]
+        (1, "merlin", 1, 1, 1, 1), (2, "gandalf", 1, 1, 0, 1), (3, "dumbledore", 0, 0, 0, 0)]
     # Un empate comparte lugar.
-    assert [(r["candidate"], r["rank"], r["tied"]) for r in out["results"][1]["rows"]] == [
+    assert [(r["candidate"], r["rank"], r["tied"]) for r in out["results"][0]["rows"]] == [
         ("smaug", 1, True), ("fafnir", 1, True)]
     # Los votos de julio no tocan lo que pasó en junio, y sin pedir nada sale la última.
     assert past_votes(pasado.pool)["period"] == "2026-07-01"
@@ -98,7 +98,7 @@ def test_filters_and_pages(pasado):
     assert dragons["total"] == 2 and {r["galaxy"] for r in dragons["results"]} == {"dragons"}
     assert [(c["galaxy"], c["topics"]) for c in dragons["communities"]] == [("dragons", 2), ("wizards", 1)]
     seen = [past_votes(pasado.pool, "2026-06-01", limit=1, offset=n)["results"][0]["topic"] for n in range(3)]
-    assert seen == ["most-powerful", "fiercest", "oldest"]
+    assert seen == ["fiercest", "most-powerful", "oldest"]
     assert past_votes(pasado.pool, "2026-06-01", limit=0, offset=-5)["limit"] == 1
 
 
@@ -142,7 +142,7 @@ def test_the_results_survive_a_network_restart(pasado):
         pasado.close_due_seasons(LATER)
     # La página del ranking enseña la misma huella que El Archivo.
     seasons = pasado.topic_info("most-powerful")["seasons"]
-    assert seasons[0]["snapshot_hash"] == june["results"][0]["hash"] and seasons[0]["total_votes"] == 3
+    assert seasons[0]["snapshot_hash"] == june["results"][1]["hash"] and seasons[0]["total_votes"] == 2
 
 
 def test_reading_the_same_network_again_goes_back_to_its_own_results(pasado):

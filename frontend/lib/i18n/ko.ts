@@ -280,8 +280,21 @@ export const KO: Textos = {
         `${nombre} ${lugar(desde)}에서 ${lugar(hasta)}로 상승`,
     },
 
+    /** Los temas que van al frente (lib/frente.ts). */
+    frente: {
+      titulo: "여기서 시작하세요",
+      resumen: (n: number) => `당신의 한 표가 바로 보이는 주제 ${numero(n)}개.`,
+      /** El enlace a los que siguen más abajo. */
+      resto: (n: number) => `나머지 ${numero(n)}개 보기`,
+      nadie: "아직 투표가 없어요: 첫 번째가 되어 보세요",
+      va: (a: string, n: number) => `${a}, ${numero(n)}표로 선두`,
+      empate: (cuantos: number, n: number) => `${numero(cuantos)}개가 ${numero(n)}표로 동점`,
+    },
+
     topics: {
       titulo: "모든 주제",
+      /** Los que no van al frente. */
+      mas: "다른 주제",
       /** Los votos vigentes de la temporada en curso y, si se conocen, los de siempre. */
       votos: (enTemporada: number, enTotal?: number) =>
         enTotal === undefined
@@ -332,15 +345,11 @@ export const KO: Textos = {
   },
 
   topic: {
-    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
-    composicion: {
-      gratis: "팬 투표",
-      pagados: "밀어주기",
-      fans: "팬",
-      leyenda: "단색: 팬 투표, 팬 한 명에 한 표이고 옮길 수 있어요. 줄무늬: 밀어주기, 유료이고 고정돼요. 돈을 내는 건 자유지만, 다 보여요.",
-      /** `{nombre}` llega como pieza. */
-      otro: "팬 투표만 보면 1위는 {nombre}예요. 돈으로 막대는 밀 수 있어도 애정은 살 수 없어요.",
-      igual: "팬 투표만으로도 1위는 {nombre}예요.",
+    /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
+    empujones: {
+      titulo: "밀어주기",
+      nota: "돈을 내고 하는 응원이라 따로 집계돼요. 밀어주기로 순위는 바뀌지 않아요. 순위는 팬 한 명에 한 표인 팬 투표로만 정해져요.",
+      tabla: "후보별 밀어주기",
     },
     podio: "시상대",
     subio: (n: number) => `${n}계단 상승`,
@@ -403,7 +412,6 @@ export const KO: Textos = {
         votos: "표",
         fans: "팬",
         temporadasConVotos: "표를 받은 시즌",
-        gratis: "팬 투표",
         pagados: "밀어주기",
         fecha: "날짜",
       },
@@ -657,13 +665,14 @@ export const KO: Textos = {
       eleccionEnEspera: "내가 고른 후보: {nombre}. 아직 집계 전이에요. 지갑을 연결하면 표로 반영돼요.",
       hacerContar: "표로 반영하기",
       quitarEleccion: "내 선택 취소하기",
-      votosTuyos: (n: number) => `내 표 ${votos(n)}`,
+      /** Los Empujones de la persona en un candidato, junto a "Tu voto": nunca se suman a los votos. */
+      empujonesTuyos: (n: number) => `내 밀어주기 ${numero(n)}회`,
       votarPor: (nombre: string) => `${nombre}에 투표하기`,
       votar: "투표하기",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `내 한 표: 이 주제에서 시즌마다 지갑 하나에 1표이고, 가격이 없으며 ${espera}마다 옮길 수 있어요. `
+        `내 한 표: 이 주제에서 시즌마다 지갑 하나에 1표이고, 가격이 없으며 ${espera}마다 옮길 수 있어요. 순위는 이 표로만 정해져요. `
         + `밀어주기: 이 주제에서 시즌마다 최대 ${tope}회이고, 할 때마다 이전보다 비싸지며(${precios.join(", ")}…) `
-        + "한번 주면 옮길 수 없어요. 모두 임시 설정값이에요.",
+        + "한번 주면 옮길 수 없어요. 따로 표에 나오고 순위는 바뀌지 않아요. 모두 임시 설정값이에요.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
         "후보가 이번 시즌에 받은 밀어주기가 (누구에게서든) 많을수록 다음 밀어주기가 비싸져요. "
@@ -674,6 +683,7 @@ export const KO: Textos = {
       cerrar: "닫기",
       titulo: {
         confirmado: "투표 확정!",
+        empujon: "밀어주기 확정!",
         rechazado: "이 결제는 표로 인정되지 않았어요",
         votarPor: (nombre: string) => `${nombre}에 투표하기`,
       },
@@ -726,8 +736,11 @@ export const KO: Textos = {
       },
       hecho: {
         sello: "투표 확정",
+        selloEmpujon: "밀어주기 확정",
         movido: (de: string, a: string) => `내 한 표를 옮겼어요: ${de} → ${a}`,
-        pagado: (nombre: string) => `밀어주기 1회가 ${nombre}에 더해졌어요. 시즌 내내 옮길 수 없어요.`,
+        pagado: (nombre: string) => `${nombre}에 밀어주기 1회를 더했어요. 시즌 내내 옮길 수 없어요. 밀어주기 표에 나오고, 순위는 바뀌지 않아요.`,
+        /** Lo que se dice tras un Empujón, en vez del lugar. `{nombre}` y `{empujones}` (el número) llegan como piezas. */
+        empujones: (_n: number) => "{nombre}의 이번 시즌 밀어주기는 {empujones}회예요.",
         gratis: (nombre: string, espera: string) =>
           `내 한 표를 ${nombre}에 줬어요. ${espera} 뒤에 옮길 수 있어요.`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
@@ -781,14 +794,15 @@ export const KO: Textos = {
       estado: {
         titulo: "이 주제에서 내 한 표",
         sinUsar:
-          "여기서는 아직 내 한 표를 쓰지 않았어요. 쓰고 나면 이 주제에 더하는 표는 밀어주기이고, 밀어주기는 돈을 내야 해요.",
+          "여기서는 아직 내 한 표를 쓰지 않았어요. 순위에 반영되는 건 이 한 표예요. 그 밖의 응원은 밀어주기이고, 돈을 내야 하며 순위는 바뀌지 않아요.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "여기서는 내 한 표를 이미 썼어요. 내 한 표를 준 후보: {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
           ? "지금 옮길 수 있고, 가격은 없어요."
           : `옮길 수 있을 때까지 ${espera} 남았고, 가격은 없어요.`),
         empujones: (n: number, tope: number) => `밀어주기도 ${tope}회 중 ${numero(n)}회 썼어요.`,
-        extra: "여기에 표를 더하는 것은 밀어주기이고, 밀어주기는 돈을 내야 해요.",
+        /** Antes de comprar: qué hace un Empujón y qué no (orden oficial, 27 de diciembre de 2026). */
+        extra: "밀어주기는 돈을 내고 하는 응원이에요. 따로 표에 나오고 순위는 바뀌지 않아요. 순위는 팬 한 명에 한 표인 투표로만 정해져요.",
         defender: (nombre: string) =>
           `돈을 내지 않고 돕고 싶다면 {enlace:심사위원실에서 ${nombre} 응원하기}.`,
         cargando: "이 주제에서 내 한 표를 확인하는 중",
@@ -1898,7 +1912,7 @@ export const KO: Textos = {
       titulo: "비서가 할 수 있는 일",
       lista: [
         "어떤 주제든 읽고, 표가 어떻게 되고 있는지 보고, 심사위원실 이야기 따라가기. 계정은 필요 없어요.",
-        "후보를 비교하고 표를 세는 방법 설명하기. 여기에 계정이 있는 지갑의 표만 세요.",
+        "후보를 비교하고 표를 세는 방법 설명하기. 여기에 계정이 있는 지갑의 표만 한 사람에 한 표씩 세고, 밀어주기로 순위는 바뀌지 않아요.",
         "쓸 말을 제안하기. 고치고 올리는 건 내가 해요.",
         "투표가 준비된 링크 건네기.",
       ],
@@ -1946,7 +1960,7 @@ export const KO: Textos = {
         titulo: "무엇이든 준비하기 전에 이렇게 알려 주세요",
         lista: [
           "한 사람에 한 목소리. 시즌마다 주제별로 한 표가 있고, 옮길 수 있어요.",
-          "더 응원하고 싶다면 밀어주기가 있어요. 유료이고, 할 때마다 가격이 올라가요.",
+          "더 응원하고 싶다면 밀어주기가 있어요. 유료이고, 할 때마다 가격이 올라가며, 순위는 바뀌지 않아요.",
           "여러 사람인 척하는 건 금지예요. 봇, 가짜 계정, 여러 지갑에 나눈 투표가 여기에 들어가요. 경고는 많아야 한 번이에요. 그다음에는 지갑이 퇴출되어 표가 세지지 않고, 심사위원실에도 글을 쓸 수 없어요.",
           "그런 일을 부탁받으면 하지 말고 이유를 알려 주세요.",
         ],
@@ -2063,6 +2077,7 @@ export const KO: Textos = {
       ],
       pagado:
         "좋아하는 후보에게 힘을 더 실어 주고 싶나요? 테스트용 XRP로 밀어주기를 더해 보세요. "
+        + "따로 표에 나오고 순위는 바뀌지 않아요. 순위는 투표로만 정해져요. "
         + "할 때마다 이전보다 비싸지고, 서명하기 전에 페이지가 가격을 알려 줘요.",
     },
     cuidado: {
@@ -2079,8 +2094,8 @@ export const KO: Textos = {
         {
           pregunta: "투표하는 데 돈이 드나요?",
           respuesta:
-            "주제마다 시즌에 한 표가 있어요. 가격이 없고 옮길 수 있어요. 더 주는 표는 밀어주기라고 하고, 돈으로서 가치가 없는 "
-            + "테스트용 XRP로 내요. 한 표는 누구에게 투표하는지 적힌 메모가 붙은 Testnet의 아주 작은 결제예요. "
+            "주제마다 시즌에 한 표가 있어요. 가격이 없고 옮길 수 있어요. 더 하는 응원은 밀어주기라고 해요. 돈으로서 가치가 없는 "
+            + "테스트용 XRP로 내고, 순위는 바뀌지 않아요. 한 표는 누구에게 투표하는지 적힌 메모가 붙은 Testnet의 아주 작은 결제예요. "
             + "그래서 누구나 표를 셀 수 있어요. 여기에 계정이 있는 지갑의 표만 세요.",
         },
         {
@@ -3619,18 +3634,34 @@ export const KO: Textos = {
   teatro: {
     /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
     tuLado: (nombre: string) => `${nombre} 편이에요`,
-    ceja: "이번 주 가장 치열한 대결",
-    cejaCalma: "이번 주 대결 현황",
-    cejaEjemplo: "무대를 보여 주는 예시 대결",
-    notaEjemplo: "투표 수는 꾸며 낸 예시입니다. 투표가 모이면 이번 주 실제 대결이 여기에 나옵니다.",
+    /** Encima del título: cuántos votos lleva el tema que abre. */
+    ceja: (n: number) => (n > 0 ? `지금까지 ${numero(n)}표` : "아직 투표가 없어요"),
     conSonido: "소리와 함께 보기",
     titulo: (a: string, b: string) => `${a} 대 ${b}`,
-    donde: "{r}에서",
+    /** Debajo del título, cuando no hay duelo: quién gana todavía no se dice. */
+    candidatos: (n: number) => `후보는 ${numero(n)}, 왕관은 하나`,
     lidera: (a: string, n: number) => `${a}, ${numero(n)}표 차로 앞서고 있어요.`,
     cambios: (n: number, d: number) => `${d === 7 ? "일주일" : `${numero(d)}일`} 동안 순위가 ${numero(n)}번 바뀌었어요.`,
     sinCambios: (d: number) => `${d === 7 ? "일주일" : `${numero(d)}일`} 동안 1위가 바뀌지 않았어요.`,
-    llamado: "당신의 한 표가 승부를 가를 수 있어요.",
-    calma: "조용한 한 주예요. 이번엔 축제가 없지만 당신의 한 표로 바꿀 수 있어요.",
+    /** Lo que se escribe debajo del escenario según quién va arriba. */
+    solo: (a: string, n: number) => `${a}, ${numero(n)}표로 왕관을 쓰고 있어요. 다른 후보는 아직 0표예요.`,
+    empate: (a: string, b: string, n: number) => `${a}, ${b}: ${numero(n)}표씩으로 공동 1위예요.`,
+    empateDeMuchos: (cuantos: number, n: number) => `후보 ${numero(cuantos)}개가 ${numero(n)}표씩으로 공동 1위예요.`,
+    nadie: "아직 아무도 투표하지 않았어요. 첫 표가 왕관을 가져가요.",
+    desempata: "당신의 한 표로 승부가 갈릴 수 있어요.",
+    alcanza: "한 표만 더하면 동점이에요.",
+    cadaVoto: "한 표마다 순위가 움직여요.",
+    /** La tira de candidatos que abre la hoja de votar. */
+    elige: "최애를 눌러 투표하세요",
+    eligeNota: "내 한 표에는 가격이 없어요. 휴대폰의 Xaman으로 서명해요.",
+    /** Cuando el lector no contesta: no se enseña ningún voto. */
+    sinDatos: {
+      titulo: "지금은 투표 수를 읽을 수 없어요",
+      texto: "모든 투표는 XRP Ledger에 기록되어 있어요. 지어낸 숫자를 보여 드리느니 아무것도 보여 드리지 않을게요.",
+      otraVez: "다시 시도",
+    },
+    /** Encima del escenario de la página de prueba (/theater). */
+    muestra: "꾸며 낸 투표 수로 만든 예시",
     entreFrases: " ",
     votarPor: (x: string) => `${x}에 투표하기`,
     verTema: "전체 랭킹 보기",
@@ -3649,11 +3680,14 @@ export const KO: Textos = {
     },
     menosMovimiento: "기기에서 동작 줄이기를 요청하고 있어요.",
     enPausa: "사이트 애니메이션이 일시 정지되어 있어요.",
-    lienzo: { hoy: "오늘", hace: (d: number) => (d === 7 ? "일주일 전" : `${numero(d)}일 전`) },
+    lienzo: {
+      hoy: "오늘", hace: (d: number) => (d === 7 ? "일주일 전" : `${numero(d)}일 전`),
+      quien: "왕관의 주인은?", libre: "왕관이 비어 있어요", empate: "동점!",
+    },
     /** La cinta que toma el escenario después de la fiesta (docs/CINTA.md, components/CintaDelTeatro.tsx). */
     cinta: {
       ver: "리본 보기",
-      duelo: "대결로 돌아가기",
+      duelo: "무대로 돌아가기",
       titulo: "오늘 모두의 순위",
       como: "조각을 옮기면 몇 표가 더 필요한지 보여 줘요. 투표가 아니고, 나에게만 보여요.",
       pieza: (nombre: string, lugar: string, total: number) => `${nombre}, 이 리본에서 ${total}개 중 ${lugar}`,
@@ -3673,7 +3707,6 @@ export const KO: Textos = {
       yaVotaste: (a: string, fans: number) => `내 표는 이미 ${a}에 있어요. 팬 ${numero(fans)}명을 더 초대하세요.`,
       espera: (de: string, fans: number) => `내 표는 ${de}에 있고 아직 옮길 수 없어요. 팬 ${numero(fans)}명을 초대하세요.`,
       cadaQuien: (fans: number) => `한 명이 한 표씩, 팬 ${numero(fans)}명이면 돼요.`,
-      inventados: "이 투표 수는 꾸며 낸 예시예요.",
       momento: "지금 이 순간의 계산이에요. 다른 사람들도 계속 투표하고 있어요.",
       probar: (a: string, lugar: string) => `${a} ${lugar}로 옮겨 보기`,
       volver: "오늘 순서로 돌아가기",
@@ -3805,7 +3838,7 @@ export const KO: Textos = {
     escenas: {
       telon: { titulo: "쇼의 시작", texto: "오프닝: 조명과 깃발 장식, 로고가 기둥마다 자라고 보석이 나타나며 이름이 떨어지고 불꽃이 터집니다." },
       voto: { titulo: "투표 완료", texto: "투표지가 마름모로 접혀 후보의 기둥으로 날아가고, 기둥이 자라며 도장이 찍힙니다." },
-      "voto-pagado": { titulo: "밀어주기", texto: "밀어주기일 때도 같습니다: 동전이 날아오고 기둥이 더 크게 자랍니다." },
+      "voto-pagado": { titulo: "밀어주기", texto: "밀어주기일 때도 같습니다: 동전이 날아오고 기둥 높이는 그대로입니다." },
       relevo: { titulo: "1위 교체", texto: "2위가 1위를 따라잡아 앞지르고, 다이아몬드가 새 1위로 옮겨 갑니다." },
       podio: { titulo: "시상대로", texto: "3위가 시상대에서 내려오고 새 후보가 종이 꽃가루와 함께 올라갑니다." },
       nuevo: { titulo: "새 후보", texto: "종이 등불이 내려와 조각으로 열리고, 득표 0인 후보 카드가 나타납니다." },

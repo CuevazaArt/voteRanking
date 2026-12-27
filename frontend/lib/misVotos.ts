@@ -5,7 +5,7 @@
 import { withPlaces } from "./places.ts";
 import { rivalidad, type Rivalidad } from "./rivalidad.ts";
 import type { RankingRow, SeasonInfo } from "./types";
-import { practiceStatus, withPracticeVotes, type PracticeRules, type PracticeVote, type WalletStatus } from "./vote.ts";
+import { misEmpujones, practiceStatus, withPracticeVotes, type PracticeRules, type PracticeVote, type WalletStatus } from "./vote.ts";
 
 type Lugar = { galaxy: string; topic: string };
 
@@ -41,8 +41,8 @@ export type WalletVotes = {
 export type MiCandidato = {
   candidate: string;
   name?: string;
-  /** Votos vigentes de la wallet en este candidato. */
-  mios: number;
+  /** Sus Empujones aquí: van aparte y no cambian el lugar. */
+  empujones: number;
   /** Su voto gratis está aquí. */
   gratis: boolean;
   lugar: number;
@@ -66,7 +66,7 @@ export type MiTema = {
   season: number | null;
   /** Cuándo cierra la temporada, como lo manda el lector; null si no tiene fecha de fin. */
   cierra: string | null;
-  /** Votos vigentes de la wallet en este tema. */
+  /** Su voto vigente en este tema: 1, o 0 si solo ha dado Empujones. */
   mios: number;
   candidatos: MiCandidato[];
   /** Dónde está el voto gratis y cuántos segundos faltan para poder moverlo (0: ya se puede). */
@@ -85,12 +85,12 @@ export function miTema(r: WalletTopic, ahora: number): MiTema {
     const fila = filas.find((f) => f.candidate === v.candidate);
     if (!fila) return [];
     return [{
-      candidate: v.candidate, name: fila.name, mios: v.votes, gratis: v.free,
+      candidate: v.candidate, name: fila.name, empujones: misEmpujones(v), gratis: v.free,
       lugar: fila.rank, empatado: fila.tied, total: fila.votes, rivalidad: rivalidad(filas, v.candidate),
       tx: v.last_tx, porLeer: v.unread_tx, leido: v.read_at,
     }];
   });
-  candidatos.sort((a, b) => a.lugar - b.lugar || b.mios - a.mios || a.candidate.localeCompare(b.candidate));
+  candidatos.sort((a, b) => a.lugar - b.lugar || Number(b.gratis) - Number(a.gratis) || b.empujones - a.empujones || a.candidate.localeCompare(b.candidate));
   const libre = r.status.free_vote;
   return {
     galaxy: r.galaxy,
@@ -99,7 +99,7 @@ export function miTema(r: WalletTopic, ahora: number): MiTema {
     title: r.title,
     season: r.season,
     cierra: r.season_ends_at,
-    mios: r.status.votes,
+    mios: libre ? 1 : 0,
     candidatos,
     gratis: libre ? { candidate: libre.candidate, espera: Math.max(0, libre.can_move_at - ahora) } : null,
     pagadosQuedan: Math.max(0, r.status.max_paid_votes - r.status.paid_votes),

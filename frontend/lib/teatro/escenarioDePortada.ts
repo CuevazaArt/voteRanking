@@ -1,43 +1,30 @@
-// Qué disputa sale en el escenario de la portada y de la bienvenida de la alpha.
+// Qué tema sale en el escenario de la portada y de la bienvenida de la alpha:
+// uno de verdad, con los votos que tenga. Lo elige lib/frente.ts.
 //
-// Primero la más reñida de la semana (lib/teatro/disputa.ts), con su tabla y su
-// historia. Si no hay una de verdad, el escenario estrena con un ejemplo
-// rotulado como tal: dos rivales del catálogo fundador separados por muy pocos
-// votos (votos inventados). Los nombres van traducidos si el tema existe, y
-// solo entonces los botones llevan a votar.
+// Los votos de todos los candidatos ya vienen en una sola lectura (`todos`).
+// Solo si puede haber duelo se pide además la historia, para contar los días.
 import { fetchHistory, fetchRanking } from "@/lib/api";
-import { colorFor, PALETTE } from "@/lib/palette";
-import { armaDisputa, disputaDeEjemplo, EJEMPLO_DE_PORTADA, preferida, type Disputa } from "@/lib/teatro/disputa";
-import type { Loaded, TopicSummary, Trends } from "@/lib/types";
+import { candidatosDe, temaQueAbre } from "@/lib/frente";
+import { coloresDeTema, colorEn, PALETTE } from "@/lib/palette";
+import { armaDisputa, type Disputa } from "@/lib/teatro/disputa";
+import type { Loaded, TodosLosCandidatos, TopicSummary } from "@/lib/types";
 
-async function disputaDeLaSemana(trends: Loaded<Trends>, lang: string): Promise<Disputa | null> {
-  const trend = preferida(trends.data.topics);
-  if (!trend) return null;
-  const [filas, history] = await Promise.all([
-    fetchRanking(trend.topic, "today", undefined, lang),
-    fetchHistory(trend.topic, undefined, lang),
-  ]);
-  // No se mezclan datos reales con los de muestra.
-  if (filas.demo !== trends.demo || history.demo !== trends.demo) return null;
-  return armaDisputa({ trend, filas: filas.data, history: history.data }, Math.floor(Date.now() / 1000), colorFor, PALETTE);
-}
-
-async function ejemplo(topics: Loaded<TopicSummary[]>, lang: string) {
-  const e = EJEMPLO_DE_PORTADA;
-  const existe = topics.demo ? undefined : topics.data.find((r) => r.galaxy === e.galaxy && r.topic === e.topic);
-  let nombres: Map<string, string> | undefined;
-  if (existe) {
-    const filas = await fetchRanking(e.topic, "today", undefined, lang);
-    if (!filas.demo) nombres = new Map(filas.data.flatMap((f) => (f.name ? [[f.candidate, f.name] as [string, string]] : [])));
-  }
-  const cierre = new Date().toISOString().slice(0, 10);
-  return { disputa: disputaDeEjemplo({ cierre, titulo: existe?.title, nombres }), enlazaEjemplo: Boolean(existe) };
-}
-
-/** La disputa del escenario: la real de la semana o, si no hay, el ejemplo. */
+/** null: el lector no contesta, o no hay ningún tema que contar. El teatro lo dice, sin inventar votos. */
 export async function disputaParaEscenario(
-  trends: Loaded<Trends>, topics: Loaded<TopicSummary[]>, lang: string,
-): Promise<{ disputa: Disputa; enlazaEjemplo: boolean }> {
-  const real = await disputaDeLaSemana(trends, lang);
-  return real ? { disputa: real, enlazaEjemplo: false } : ejemplo(topics, lang);
+  topics: Loaded<TopicSummary[]>, todos: TodosLosCandidatos | null, lang: string,
+): Promise<Disputa | null> {
+  const abre = topics.demo ? null : temaQueAbre(topics.data);
+  if (!abre) return null;
+  let filas = candidatosDe(todos, abre.topic);
+  if (!filas) {
+    const suya = await fetchRanking(abre.topic, "today", undefined, lang);
+    if (suya.demo) return null;
+    filas = suya.data;
+  }
+  const history = filas.filter((f) => f.votes > 0).length >= 2 ? await fetchHistory(abre.topic, undefined, lang) : null;
+  const colores = coloresDeTema(filas.map((f) => f.candidate));
+  return armaDisputa(
+    { tema: { ...abre, title: abre.title ?? abre.topic }, filas, history: history && !history.demo ? history.data : null },
+    Math.floor(Date.now() / 1000), (id) => colorEn(colores, id), PALETTE,
+  );
 }

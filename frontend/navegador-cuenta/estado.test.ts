@@ -210,8 +210,8 @@ for (const celular of [true, false]) {
       await boost.waitFor();
       const texto = await hoja(pagina).locator(".mi-voto").innerText();
       assert.match(texto, /You've already used your vote here: it's with Gandalf\. You can move it in 5 days, at no price\. You've also added 1 Boost out of 10\./);
-      assert.ok(await vaAntes(dice(pagina, /You've already used your vote here/), dice(pagina, "An extra vote here is a Boost, and Boosts are paid.")));
-      assert.ok(await vaAntes(dice(pagina, "An extra vote here is a Boost"), boost));
+      assert.ok(await vaAntes(dice(pagina, /You've already used your vote here/), dice(pagina, "A Boost is paid support. It shows in a table of its own and doesn't change the ranking")));
+      assert.ok(await vaAntes(dice(pagina, "A Boost is paid support."), boost));
       assert.match((await boost.getAttribute("class"))!, /secondary/);
       assert.equal(await hoja(pagina).getByRole("button", { name: "Move my vote here" }).count(), 0);
       await captura(pagina, `2-hoja-voto-usado-${donde}`);

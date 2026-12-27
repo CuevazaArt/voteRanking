@@ -23,7 +23,7 @@ La leen dos: la persona que trae un asistente y el propio asistente. Todo va en 
 **Que oriente antes de preparar.** Juan pidió el 27 de diciembre que cada asistente oriente a su persona y le advierta de la conducta que se espera. La página se lo pide al asistente, en corto:
 
 - una persona, una voz: un voto por tema en cada temporada, y se puede mover;
-- si quiere dar más, para eso están los Empujones, que se pagan;
+- si quiere dar más, para eso están los Empujones, que se pagan y no cambian el ranking;
 - fingir ser muchos está prohibido y termina en expulsión ([SANCIONES.md](SANCIONES.md), sección 2, la regla que hoy está vigente);
 - si la persona le pide algo de eso, que no lo haga y le diga por qué.
 

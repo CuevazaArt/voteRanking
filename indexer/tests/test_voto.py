@@ -141,7 +141,7 @@ def test_paid_votes_stop_at_the_cap(pool, magos):
     capped = store.vote_verdict("D")
     assert (capped["accepted"], capped["reason"], capped["kind"]) == (False, engine.PAID_CAP, "paid")
     assert store.vote_verdict("E")["accepted"] and store.vote_verdict("F")["accepted"]
-    assert table(store) == [("gandalf", 3), ("dumbledore", 1), ("merlin", 0)]
+    assert table(store) == [("dumbledore", 1), ("gandalf", 1), ("merlin", 0)]
     status = store.wallet_status("w1", "most-powerful")
     assert (status["paid_votes"], status["max_paid_votes"]) == (2, 2)
     assert store.topic_info("most-powerful")["max_paid_votes"] == 2
