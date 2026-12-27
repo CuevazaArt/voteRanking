@@ -421,7 +421,7 @@ export const PT: TextosLegales = {
         titulo: "5. Visitas, só se você disser que sim",
         parrafos: [
           "Se você aceitar a medição, contamos quais páginas abre e quando conecta uma carteira, começa, assina ou termina um voto (e em que etapa ele falha), "
-          + "comenta, escreve, compartilha ou envia uma mensagem de contato. Também guardamos o idioma da página e se você chegou pelo convite da alpha.",
+          + "comenta, escreve, compartilha, abre o Painel de IA de um tema ou envia uma mensagem de contato. Também guardamos o idioma da página e se você chegou pelo convite da alpha.",
           "Seu navegador escolhe um código ao acaso, e guardamos só uma impressão assinada dele, nunca seu endereço de internet nem sua carteira. "
           + "Não usamos serviços de análise de fora. Apagamos em 90 dias, e você pode parar e apagar quando quiser no fim desta página. "
           + "Se o seu navegador pede aos sites que não rastreiem você, não contamos nada.",

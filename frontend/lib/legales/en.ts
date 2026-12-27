@@ -416,7 +416,7 @@ export const EN: TextosLegales = {
         titulo: "5. Visits, only if you say yes",
         parrafos: [
           "If you accept measurement, we count which pages you open and when you connect a wallet, start, sign, or finish a vote (and at which step it fails), "
-          + "comment, post, share, or send a contact message. We also keep the page's language and whether you came through the alpha invitation.",
+          + "comment, post, share, open a topic's AI Panel, or send a contact message. We also keep the page's language and whether you came through the alpha invitation.",
           "Your browser picks a random code, and we store only a signed fingerprint of it, never your internet address or your wallet. "
           + "We don't use outside analytics services. We delete it after 90 days, and you can stop and delete it at any time at the end of this page. "
           + "If your browser asks sites not to track you, we count nothing.",

@@ -421,7 +421,7 @@ export const DE: TextosLegales = {
         titulo: "5. Besuche, nur wenn du zustimmst",
         parrafos: [
           "Wenn du der Messung zustimmst, zählen wir, welche Seiten du öffnest und wann du eine Wallet verbindest, eine Stimme beginnst, signierst oder abschließt (und an welchem Schritt sie scheitert), "
-          + "kommentierst, schreibst, teilst oder eine Kontaktnachricht sendest. Wir speichern auch die Sprache der Seite und ob du über die Alpha-Einladung gekommen bist.",
+          + "kommentierst, schreibst, teilst, das KI-Panel eines Themas öffnest oder eine Kontaktnachricht sendest. Wir speichern auch die Sprache der Seite und ob du über die Alpha-Einladung gekommen bist.",
           "Dein Browser wählt einen zufälligen Code, und wir speichern nur einen signierten Fingerabdruck davon, nie deine Internetadresse oder deine Wallet. "
           + "Wir nutzen keine fremden Analysedienste. Nach 90 Tagen wird alles gelöscht, und am Ende dieser Seite kannst du es jederzeit stoppen und löschen. "
           + "Wenn dein Browser Websites bittet, dich nicht zu verfolgen, zählen wir nichts.",

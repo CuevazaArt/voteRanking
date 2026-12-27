@@ -86,7 +86,7 @@ test("solo se aceptan los eventos de la lista y detalles cortos", () => {
   assert.deepEqual(evento("share", "/en/topic/b?x=1", "whatsapp"), { name: "share", path: "/en/topic/b", detail: "whatsapp" });
   assert.equal(evento("clicked_everything", "/en"), null);
   assert.equal(evento("share", "/en", "Mi Correo@x")?.detail, "");
-  assert.equal(EVENTOS.length, 12);
+  assert.equal(EVENTOS.length, 13);
 });
 
 test("la cola se parte en lotes de 25", () => {
