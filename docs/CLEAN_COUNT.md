@@ -24,7 +24,7 @@ La temporada siguiente empieza limpia: la invitación de la anterior ya no cuent
 `/clean-count` tiene los totales, la galería de mañas, los casos y las correcciones. `/clean-count/<número>` es un caso.
 
 - **La galería se burla de la maña, no de una persona.** Dice "ya las conocemos y así acaban". No dice cuánta gente hace trampa ni cómo se hace.
-- **Un caso no enseña ninguna dirección.** Dice la maña, los temas, los candidatos y cuántas wallets expulsadas fueron. Las que solo recibieron la invitación no se cuentan. Decidido por el fundador el 27 de diciembre de 2026: se señala la maña, y la regla es la misma para todas las wallets del caso.
+- **Un caso no enseña ninguna dirección.** Dice la maña, los temas, los candidatos y cuántas wallets expulsadas fueron. El número se dice siempre, también en un caso chico. Las que solo recibieron la invitación no se cuentan. Decidido por el fundador el 27 de diciembre de 2026: se señala la maña, y la regla es la misma para todas las wallets del caso.
 - **Nombra el tema y el candidato**, con la línea "The candidate and its fans had nothing to do with it". Los votos van sumados por candidato: nunca se dice qué votó cada wallet ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
 - **No hay apodos, comentarios, reacciones ni botón para compartir**, y los buscadores no la guardan.
 - **Se retira al cerrar la temporada.** Una corrección dura por lo menos lo que duró el error.
@@ -41,6 +41,8 @@ La temporada siguiente empieza limpia: la invitación de la anterior ya no cuent
 **Quien es dueño de la wallet lee su motivo exacto**, con su sesión, en Trove ("Your standing"). Una wallet expulsada ya no puede entrar: lo lee al intentarlo.
 
 **Lo que no se puede evitar:** los pagos están en el ledger. Quien rehaga todo el conteo puede ver qué votos dejó fuera el sitio y, con trabajo, descartar algún motivo. También puede buscar de dónde nació una wallet. El sitio no se lo dice, pero no puede borrarlo.
+
+**Por decidir antes de encenderlo:** si el veredicto de cada voto lo puede leer cualquiera, como hoy, o solo su dueño. Lo segundo cierra esa fuga y le quita a los de afuera la forma de rehacer el conteo ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
 
 ## 3. La señal de un fan
 
