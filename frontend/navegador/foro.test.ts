@@ -213,8 +213,20 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await pagina.locator(".reply-form textarea:focus").waitFor();
       await pagina.locator("#m3 .reactions .link-button").click();
       assert.equal(await pagina.locator("#m3 .reaction-menu .reaction").count(), 4);
+      // Al salir del campo la barra de abajo vuelve, y sin movimiento cada elemento cambia un cuadro después que el que
+      // lo contiene (el `transition-duration` de globals.css): por un instante el botón se ve y su texto todavía no.
+      await pagina.waitForFunction(() => [...document.querySelectorAll(".barra, .barra *")].every((e) => getComputedStyle(e).visibility === "visible"));
       await cumple(pagina, `el hilo (${nombre})`);
       await cabe(pagina, `el hilo (${nombre})`);
+      // Al dejar de escribir, la barra vuelve con sus textos en el mismo instante, no unos cuadros después.
+      const alVolver = await pagina.evaluate(() => {
+        const campo = document.querySelector<HTMLElement>(".reply-form textarea")!, dice = document.querySelector(".barra-voto .barra-dice")!;
+        campo.focus();
+        const escribiendo = getComputedStyle(dice).visibility;
+        campo.blur();
+        return { escribiendo, despues: getComputedStyle(dice).visibility };
+      });
+      assert.deepEqual(alVolver, { escribiendo: nombre === "celular" ? "hidden" : "visible", despues: "visible" });
     } finally {
       await pagina.context().close();
     }

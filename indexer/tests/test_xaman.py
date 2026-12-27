@@ -16,6 +16,7 @@ from voteranking_indexer import firma, xaman
 from voteranking_indexer.api import create_app
 from voteranking_indexer.config import Settings
 from voteranking_indexer.forum import Forum, ForumError
+from voteranking_indexer.gracias import support_memo
 from voteranking_indexer.idiomas import SITE_LANGS
 from voteranking_indexer.memo import VoteMemo, parse_memos
 from voteranking_indexer.traduccion import Translations, load_entries
@@ -440,8 +441,15 @@ def test_support_is_not_a_vote(requests, x):
     asked = requests.create(enter(requests, x), "support", amount=2_000_000)
     tx = x.made[asked["uuid"]]["body"]["txjson"]
     assert tx["Destination"] == PROJECT and tx["Amount"] == "2000000"
-    assert bytes.fromhex(tx["Memos"][0]["Memo"]["MemoType"]).decode() == "voteRanking/apoyo/v0"
-    assert parse_memos(tx["Memos"]) is None
+    assert tx["Memos"] == [support_memo()] and parse_memos(tx["Memos"]) is None
+
+
+def test_every_support_carries_the_same_thanks_and_nothing_about_who_gives(requests, x):
+    asked = [requests.create(enter(requests, x, who), "support", amount=drops, lang=lang, now=NOW + timedelta(days=days))
+             for who, drops, lang, days in ((ANA, 1_000_000, "es", 0), (LEO, 20_000_000, "ja", 40))]
+    one, two = (x.made[a["uuid"]]["body"]["txjson"] for a in asked)
+    assert one["Memos"] == two["Memos"] and len(one["Memos"]) == 1
+    assert (one["Amount"], two["Amount"]) == ("1000000", "20000000")
 
 
 def test_each_wallet_only_sees_and_cancels_its_own(requests, x):

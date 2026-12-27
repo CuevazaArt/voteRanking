@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
+from .ai_panel import KNOWN, MODELS
 from .auth import SITE_DOMAINS
 from .paradigma import MAX_PAID_VOTES, MOVE_COOLDOWN_SECONDS, PRICE_GRACE, PRICE_SCALE
 
@@ -149,6 +150,10 @@ class Settings:
     # entre todos (2 millones son unos pocos dólares con Claude Haiku 5.5).
     translate_per_day: int = 40
     translate_month_chars: int = 2_000_000
+    # El perfil público y los retos entre fans (profiles.py, challenges.py,
+    # docs/RETOS_Y_PERFIL.md). Vacío: apagado, y la web no enseña nada. "1": para todos.
+    # Una lista de wallets separadas por comas: solo ellas abren perfil y retan, para probarlo.
+    social: str = ""
     # El asistente de propuestas con IA (docs/ASISTENTE.md). APAGADO hasta que el
     # fundador lo encienda: hace falta VR_ASISTENTE=1 y una clave. Todo lo demás
     # es PROVISIONAL. Sin clave propia usa la de la traducción.
@@ -157,6 +162,14 @@ class Settings:
     assistant_model: str = "claude-haiku-5-5"
     assistant_per_day: int = 10
     assistant_per_month: int = 3000
+    # El panel de IA de cada tema (ai_panel.py, docs/PANEL_DE_IA.md). APAGADO hasta que el
+    # fundador lo encienda: hacen falta VR_PANEL=1, su tope de gasto (VR_PANEL_MES_USD, sin
+    # valor por omisión a propósito) y una clave. Sin clave propia usa la de la traducción.
+    panel: bool = False
+    panel_key: str = field(default="", repr=False)
+    panel_models: tuple[str, ...] = MODELS
+    panel_month_usd: float = 0
+    panel_month_asks: int = 200
     # El reporte de un toque (quick_reports.py). Apagado hasta que un abogado lo
     # revise: VR_REPORTE_RAPIDO=1 lo enciende, y la web enseña el botón sola.
     quick_reports: bool = False
@@ -215,6 +228,7 @@ class Settings:
             draws_site_only=os.environ.get("VR_SORTEO_SOLO_DEL_SITIO", "").strip().lower() not in {"0", "false", "no"},
             records_seed=os.environ.get("VR_ACTAS_SEMILLA", "").strip(),
             records_account=os.environ.get("VR_ACTAS_CUENTA", "").strip(),
+            social=os.environ.get("VR_SOCIAL", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
@@ -228,6 +242,11 @@ class Settings:
             assistant_model=os.environ.get("VR_ASISTENTE_MODELO", "").strip() or "claude-haiku-5-5",
             assistant_per_day=int(os.environ.get("VR_ASISTENTE_POR_DIA", "").strip() or "10"),
             assistant_per_month=int(os.environ.get("VR_ASISTENTE_MES", "").strip() or "3000"),
+            panel=os.environ.get("VR_PANEL", "").strip().lower() in {"1", "true", "si", "sí"},
+            panel_key=os.environ.get("VR_PANEL_CLAVE", "").strip(),
+            panel_models=tuple(dict.fromkeys(m.strip() for m in os.environ.get("VR_PANEL_MODELOS", "").split(",") if m.strip())) or MODELS,
+            panel_month_usd=parse_usd(os.environ.get("VR_PANEL_MES_USD", "")),
+            panel_month_asks=int(os.environ.get("VR_PANEL_MES_PREGUNTAS", "").strip() or "200"),
             quick_reports=os.environ.get("VR_REPORTE_RAPIDO", "").lower() in {"1", "true", "si", "sí"},
             common_funders=tuple(w.strip() for w in os.environ.get("VR_FONDEADORES_COMUNES", "").split(",")
                                  if w.strip()),
@@ -298,6 +317,32 @@ class Settings:
         from .proposal_assistant import AssistantLimits
 
         return AssistantLimits(per_member_day=self.assistant_per_day, per_month=self.assistant_per_month)
+
+    def panel_missing(self) -> list[str]:
+        """Qué falta para encender el panel de IA. Vacía: todo listo."""
+        missing = []
+        if not (self.panel_key or self.translate_key):
+            missing.append("VR_PANEL_CLAVE (o VR_TRADUCIR_CLAVE)")
+        if self.panel_month_usd <= 0:
+            missing.append("VR_PANEL_MES_USD (el tope de gasto, en dólares al mes)")
+        if self.panel_month_asks <= 0:
+            missing.append("VR_PANEL_MES_PREGUNTAS")
+        # Sin su precio no se puede respetar un tope de gasto.
+        missing += [f"el precio de {m} (KNOWN, en ai_panel.py)" for m in self.panel_models if m not in KNOWN]
+        return missing
+
+    def panel_asker(self):
+        """Quien le pregunta a los modelos, o None: apagado o incompleto (no se gasta nada)."""
+        if not self.panel or self.panel_missing():
+            return None
+        from .ai_panel import ClaudeAsker
+
+        return ClaudeAsker(self.panel_key or self.translate_key)
+
+    def panel_limits(self):
+        from .ai_panel import PanelLimits
+
+        return PanelLimits(month_usd=self.panel_month_usd, month_asks=self.panel_month_asks)
 
     def contact_key(self) -> str:
         """La llave de los boletos del formulario de contacto (contact.py)."""
@@ -425,6 +470,16 @@ class Settings:
             if hasattr(adapter, "read_draws"):
                 adapter.read_draws = self.draws
         return adapters
+
+
+def parse_usd(value: str) -> float:
+    """Un tope en dólares: "1.5". Vacío o mal escrito vale 0, que apaga lo que lo use."""
+    try:
+        usd = float(value.strip() or 0)
+    except ValueError:
+        log.warning("VR_PANEL_MES_USD no es un número: el panel de IA sigue apagado")
+        return 0
+    return usd if 0 < usd < 1000 else 0
 
 
 def parse_trusted(value: str) -> int | None:

@@ -45,7 +45,8 @@ from . import account, auth, firma
 from .arte import VoteArt
 from .qr_del_voto import VoteQr
 from .forum import Forum, ForumError
-from .memo import MEMO_TYPE_SUPPORT, VoteMemo, build_memo, is_slug, to_hex
+from .gracias import support_memo
+from .memo import VoteMemo, build_memo, is_slug
 from .receipts import XAMAN_NETWORKS
 from .traduccion import Translations, clean_lang
 from .xaman_watch import UUID, XamanDown, XamanWatch
@@ -415,8 +416,7 @@ class WalletRequests:
                 tx, form = self._vote_payment_and_qr(topic, candidate, amount, move, address=address, now=now)
                 reading = self._reading(topic, candidate, "boost" if amount > FREE_DROPS else "move" if move else "vote", amount, lang)
             else:
-                memo = {"Memo": {"MemoType": to_hex(MEMO_TYPE_SUPPORT), "MemoData": to_hex("{}")}}
-                tx = {"TransactionType": "Payment", "Destination": project, "Amount": str(amount), "Memos": [memo]}
+                tx = {"TransactionType": "Payment", "Destination": project, "Amount": str(amount), "Memos": [support_memo()]}
                 reading = firma.reading("support", drops=amount, lang=lang)
         made = self._create(tx, self._own(address), minutes=PAYMENT_MINUTES, host=host, path=path, push=push,
                             instruction=reading)

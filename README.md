@@ -29,6 +29,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Proposed resources, technologies and costs for each stage of growth. |
 | [docs/PLAN_ALPHA.md](docs/PLAN_ALPHA.md) | The alpha plan: stack, milestones and costs. |
 | [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | The data model: the three rules for using the ledger, the network, voting rules with examples, seasons and history. |
+| [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md) | In English: every transaction the site writes on the XRP Ledger, what only looks like one, and a glossary of the ledger's words. |
 | [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | How voting works on the site, practice mode and the vote celebration. |
 | [docs/FASES_DEL_VOTO.md](docs/FASES_DEL_VOTO.md) | The twelve phases of a vote, what the fan sees in each one and how they are checked. |
 | [docs/PORTADA.md](docs/PORTADA.md) | The home page: the Grand Ranking of categories, the calm state, the party and the trends carousel. |
@@ -52,10 +53,12 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: fourteen pieces that grow with votes, the Jury Room and reading your own votes on the ledger, season seals and where to change the numbers. |
 | [docs/SORTEO.md](docs/SORTEO.md) | Off: the Lucky Draw of one-of-a-kind pieces. Tickets from free votes, a winner picked by a future ledger's hash, the season record, and how to turn it on. |
 | [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
+| [docs/RETOS_Y_PERFIL.md](docs/RETOS_Y_PERFIL.md) | Off: a fan's public page, with four parts each fan turns on, and challenges between friends. What they never show, and how to turn them on. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
 | [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |
 | [docs/REPORTE_RAPIDO.md](docs/REPORTE_RAPIDO.md) | Draft: the one-tap report, what it stores, the daily fingerprint and the questions for a lawyer. |
 | [docs/ASISTENTE.md](docs/ASISTENTE.md) | Off and provisional: the AI proposal assistant, its reasons, what it sends and stores, its caps and how to turn it on. |
+| [docs/PANEL_DE_IA.md](docs/PANEL_DE_IA.md) | Off: the AI Panel. The favorite three AI models each gave once per topic, shown after voting and never counted; its spending cap, cost and how to turn it on. |
 | [docs/CLEAN_COUNT.md](docs/CLEAN_COUNT.md) | Off for now: the votes we take out of the count, the public cases, the private signal from fans and who decides each step. |
 | [docs/AGENTES.md](docs/AGENTES.md) | AI assistants: the house rule, their page, links with a vote ready to sign, how fans say an AI helped, and invisible text. |
 | [docs/GUIA_ATAQUE.md](docs/GUIA_ATAQUE.md) | What to do during an attack when one person moderates. |

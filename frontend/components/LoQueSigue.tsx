@@ -7,6 +7,7 @@ import { temaCorto } from "@/lib/ultimo";
 import Chispa from "./Chispa";
 import CompartirYForo from "./CompartirYForo";
 import { useTextos } from "./Idioma";
+import { ResponderAlReto, RetarAUnAmigo } from "./Retos";
 import { useAdelantarVoto } from "./useAdelantarVoto";
 
 /**
@@ -15,8 +16,8 @@ import { useAdelantarVoto } from "./useAdelantarVoto";
  * guía señala uno a la vez. Compartir y la Sala del jurado siguen juntos, como
  * pidió Juan el 23 de diciembre de 2026.
  */
-export default function LoQueSigue({ topic, nombre, destino, texto, alComentar, alSalir }: {
-  topic: string; nombre: string;
+export default function LoQueSigue({ topic, candidate, nombre, destino, texto, alComentar, alSalir }: {
+  topic: string; candidate: string; nombre: string;
   /** La página "Voté por X" y el texto con que se comparte. */
   destino: string; texto: string;
   /** Lleva al campo para escribir, si lo hay aquí. Devuelve si pudo. */
@@ -44,12 +45,15 @@ export default function LoQueSigue({ topic, nombre, destino, texto, alComentar, 
   return (
     <section className="sigue" aria-labelledby="lo-que-sigue">
       <h3 id="lo-que-sigue">{t.sigue.titulo}</h3>
+      {/* Si llegó por el reto de un amigo, lo primero es si le contesta (docs/RETOS_Y_PERFIL.md). */}
+      <ResponderAlReto topic={topic} nombre={nombre} />
       <button type="button" className={toca("comentar") ? "secondary destello" : "secondary"}
               onClick={() => { if (!alComentar()) abrirHoja({ cual: "jurado" }); }}>
         {toca("comentar") && <Chispa />}{porQue}
       </button>
       <CompartirYForo topic={topic} destino={destino} sobre={nombre} texto={texto} alSalir={alSalir}
                       toca={toca("compartir")} alCompartir={() => avanzarGuia("compartir")} />
+      <RetarAUnAmigo key={`${topic}/${candidate}`} topic={topic} candidate={candidate} nombre={nombre} />
       {siguiente && otro && (
         <button type="button" className={tocaElSiguiente ? "destello" : "secondary"}
                 onPointerEnter={adelantar} onTouchStart={adelantar} onFocus={adelantar}

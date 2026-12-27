@@ -42,7 +42,7 @@ import LoQueSigue from "./LoQueSigue";
 import { seComento } from "./Voces";
 import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
-import { medir } from "./Medicion";
+import { medir, MedicionTrasElVoto } from "./Medicion";
 import { conForma, type FormaDelQr } from "@/lib/qrDelVoto";
 import { rutaDelTema, rutaDelVoto, TROVE } from "@/lib/rutas";
 
@@ -421,7 +421,7 @@ export default function VoteSheet({
   // Al salir hacia otra página, la hoja se cierra: no debe seguir abierta sobre otro tema.
   const salir = () => dialog.current?.close();
   const queSigue = row && (
-    <LoQueSigue topic={topic} nombre={name} destino={votado} texto={t.compartir(name)} alSalir={salir}
+    <LoQueSigue topic={topic} candidate={row.candidate} nombre={name} destino={votado} texto={t.compartir(name)} alSalir={salir}
                 alComentar={() => {
                   // Con el campo para su frase a la vista, ahí mismo; si no, en la hoja del Jury Room.
                   const campo = dialog.current?.querySelector<HTMLInputElement>(".frase input");
@@ -697,6 +697,7 @@ export default function VoteSheet({
               <PanelDeRedes destino={votado} texto={t.compartir(name)} prepararYa />
             </section>
           )}
+          {step === "done" && verdict && !practice && <MedicionTrasElVoto />}
           </div>
           <div className="sheet-side">
           {step === "done" && (

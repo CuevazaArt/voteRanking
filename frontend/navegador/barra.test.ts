@@ -266,7 +266,7 @@ test("comentar desde la barra se publica, y lo tuyo queda a la vista", async () 
   const { contexto, pagina, errores, mandados, ir } = await visita(CELULAR, { dentro: true });
   try {
     await ir("/es/topic/most-powerful");
-    await ir("/es/support");
+    await ir("/es/help");
     await jurado(pagina).tap();
     const campo = hoja(pagina).locator("textarea");
     await campo.waitFor();

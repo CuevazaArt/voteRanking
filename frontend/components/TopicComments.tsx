@@ -352,7 +352,7 @@ function ItemDeComentario({ c, now, topic, titulo, candidatos, reacciona, aQuien
   return (
     <li className={c.hidden ? "comment is-hidden" : "comment"} id={`comment-${c.id}`} tabIndex={-1}>
       <p className="post-meta">
-        <Identidad address={c.author} />
+        <Identidad address={c.author} enlaza />
         {c.author_role !== "fan" && <span className="role">{todos.foro.roles[c.author_role]}</span>}
         <MarcaDeSancion post={c} />
         {c.mine && <span className="tag-you">{todos.foro.conversacion.tu}</span>}

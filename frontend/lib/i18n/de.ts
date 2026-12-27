@@ -8,6 +8,7 @@
 // ya escrita la ponen tras dos puntos o tras "noch", nunca tras una
 // preposición que pida dativo ("in 3 Tagen"), para no depender del caso.
 import type { Textos } from "./es.ts";
+import { SOCIAL_DE } from "./social/de.ts";
 
 const LOCALIDAD = "de-DE";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1216,6 +1217,10 @@ export const DE: Textos = {
       bad_reply: "Auf diesen Beitrag kann man nicht mehr antworten.",
       ribbon_changed: "Die Kandidaten dieses Themas haben sich geändert. Lade die Seite neu und versuch es noch einmal.",
       votes_hidden: "Deine Stimmen sind auf voteRanking verborgen. Zeig sie in deinem Konto wieder, um ins Fan-Ranking zu kommen.",
+      social_age: "Das ist für dieses Konto nicht verfügbar. Deine Stimme zählt trotzdem.",
+      profile_closed: "Öffne zuerst deine Seite.",
+      no_vote: "Stimm zuerst in diesem Thema ab. Hast du gerade abgestimmt, warte, bis deine Stimme zählt.",
+      own_challenge: "Das ist deine eigene Herausforderung.",
       image_missing: "Wähle ein Bild aus.",
       image_too_big: "Die Bilddatei ist zu groß. Versuch es mit einer kleineren.",
       image_too_large: "Das Bild hat zu viele Pixel. Verkleinere es und versuch es noch einmal.",
@@ -3022,6 +3027,32 @@ export const DE: Textos = {
     fiesta: { ya: "Es ist Festwoche: Wer heute abstimmt oder mitredet, lässt den Herd wachsen.", proxima: "Die nächste Festwoche beginnt am {fecha}." },
   },
 
+  panel: {
+    titulo: "KI-Panel",
+    cerrado: (n: number) => `Wir haben ${n} KI-Modelle nach ihrem Favoriten in diesem Thema gefragt. Stimm zuerst ab und sieh dann, ob sie dir zustimmen.`,
+    yaVoto: "Schon abgestimmt? Melde dich mit der Wallet an, die du benutzt hast.",
+    listo: (n: number) => `Wir haben ${n} KI-Modelle nach ihrem Favoriten in diesem Thema gefragt.`,
+    boton: "Ihre Favoriten ansehen",
+    noVotan: "Das sind keine Stimmen, und sie zählen nie mit.",
+    falla: "Die Favoriten konnten nicht geladen werden. Versuch es gleich noch einmal.",
+    noQuiso: "Wollte nicht antworten",
+    sinRespuesta: "Keine Antwort",
+    coinciden: (n: number, de: number, tuyo: string) => (n === 0 ? `Nur du: Kein Modell hat ${tuyo} gewählt.`
+      : n === de ? `Alle haben ${tuyo} gewählt, wie du.` : `${n} von ${de} ${n === 1 ? "hat" : "haben"} ${tuyo} gewählt, wie du.`),
+    igualQueTu: "Wie du",
+    fans: "Die Fans heute: {nombre}",
+    unaVez: "Jedes Modell wurde nur einmal gefragt. Beim nächsten Mal könnte sein Favorit ein anderer sein.",
+    otraVez: (n: number) => `Das Team hat in dieser Saison ${n}-mal gefragt. Das ist die letzte Antwort, und beim nächsten Mal könnte sie anders ausfallen.`,
+    nuevos: (n: number) => (n === 1 ? "Ein Kandidat kam später dazu, die Modelle haben ihn nicht gesehen." : `${n} Kandidaten kamen später dazu, die Modelle haben sie nicht gesehen.`),
+    como: "So haben wir gefragt",
+    pregunta: "Die Frage, Wort für Wort",
+    instrucciones: "Was wir ihnen vorher gesagt haben, auf Englisch",
+    orden: "Jedes Modell sah die Kandidaten gemischt. Das war seine Reihenfolge:",
+    fecha: "Geantwortet am {fecha}",
+    simulacion: "In einer eigenen Simulation änderte sich der Favorit des Panels beim erneuten Fragen in etwa 3 von 10 Themen.",
+    porQue: "Du siehst das erst nach deiner Stimme, damit es sie nicht beeinflusst.",
+  },
+
   sorteo: {
     titulo: "Lucky Draw",
     descripcion: "Verlosungen einzigartiger Stücke unter den Fans, die abstimmen. Die Seite verlangt nichts, und der Preis hat keinen Geldwert.",
@@ -3530,6 +3561,8 @@ export const DE: Textos = {
       alOcultar: "Beim Einschalten verschwindest du auch aus dem Fan-Ranking.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/de.ts. */
+  social: SOCIAL_DE,
   cinta: {
     titulo: "Dein Band",
     entrada:
