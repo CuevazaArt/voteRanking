@@ -2,8 +2,8 @@
 
 Las nueve decisiones del fundador del 27 de diciembre de 2026: una sola invitación
 privada hasta el cierre de la temporada; un voto por tema para el grupo que se
-detiene; expulsión y caso público para el que reincide, sin enseñar las wallets de
-13 a 17 años; señal privada de los fans, su respuesta y su sello.
+detiene; expulsión y caso público para el que reincide, sin direcciones; señal
+privada de los fans, su respuesta y su sello.
 """
 
 from __future__ import annotations
@@ -238,7 +238,6 @@ def test_repeating_means_a_ban_and_then_a_public_case_by_hand(store, farm, sanct
                                   cup("X2", LATE, "coffee", "2026-12-21 10:05")], None, read_at=NOW + timedelta(days=2))
     sanctions.refresh_funders(mod)
     assert view()["newcomers"] == [LATE] and view()["again"] == 2
-    make_teen(pool, FARM[1])
     # Expulsar y publicar son dos actos del admin.
     assert fails(sanctions.decide, admin, farm, "publish", trick="crowd", now=NOW) == "not_banned"
     assert fails(sanctions.decide, mod, farm, "ban", "again", now=NOW) == "forbidden"
@@ -258,11 +257,10 @@ def test_repeating_means_a_ban_and_then_a_public_case_by_hand(store, farm, sanct
     assert page["topics"] == [
         {"topic": "hot-drink", "title": "Best hot drink?", "votes": 6, "candidates": [{"candidate": "coffee", "name": "Coffee", "votes": 6}]},
         {"topic": "dessert", "title": "Best dessert?", "votes": 4, "candidates": [{"candidate": "flan", "name": "Flan", "votes": 4}]}]
-    # La de 13 a 17 años cuenta en el total y no se enseña, ni se dice por qué.
-    assert page["shown"] == sorted([*(w for w in FARM if w != FARM[1]), LATE]) and page["some_not_shown"] is True
+    # Ninguna dirección, ni una pista de que falte algo: ni en la página, ni en el tablero, ni en el registro.
+    assert set(page) == {"id", "trick", "wallets", "votes", "topics", "invited_at", "closed_at", "comes_down_at", "corrections"}
     told = json.dumps([page, board, forum.log()])
-    assert FARM[1] not in told and FARMER not in told and "teen" not in told and "age" not in page
-    # El registro público no deja comparar: cuenta cuántas, sin direcciones.
+    assert not [w for w in [*FARM, LATE, FARMER] if w in told]
     bans = [e for e in forum.log() if e["action"] == "ban_wallets"]
     assert bans[0]["details"] == {"wallets": 5} and bans[0]["reason"] == ""
     assert forum.log()[0]["action"] == "publish_case" and forum.log()[0]["details"] == {"case_id": farm}
@@ -278,30 +276,71 @@ def test_a_vote_that_waited_for_its_account_is_not_a_repeat(farm, sanctions, tea
     assert sanctions.overview(team[0], NOW + timedelta(days=2))["clean_count"]["cases"][0]["again"] == 0
 
 
-def test_minors_stay_unlisted_even_if_they_leave_or_change_their_answer(store, farm, sanctions, team, pool, forum):
+def test_only_banned_wallets_are_counted_in_public(store, farm, sanctions, team):
     admin, _ = team
-    # Lo dijo al recibir el aviso y después borró su cuenta: la edad ya no está.
-    make_teen(pool, FARM[1])
-    with pool.connection() as conn:
-        sanctions.cases._add(conn, farm, NOW, [FARM[1]])
-        conn.execute("DELETE FROM forum_members WHERE address = %s", (FARM[1],))
-    sanctions.decide(admin, farm, "ban", "again", now=NOW)
-    sanctions.decide(admin, farm, "publish", trick="choir", now=NOW)
-    assert FARM[1] not in sanctions.cases.case(farm, NOW)["shown"]
-    # Y si lo dice cuando el caso ya es público, su wallet sale.
-    assert FARM[2] in sanctions.cases.case(farm, NOW)["shown"]
-    make_teen(pool, FARM[2])
-    page = sanctions.cases.case(farm, NOW)
-    assert page["shown"] == sorted([FARM[0], FARM[3]]) and page["wallets"] == 4
-
-
-def test_only_banned_wallets_are_ever_shown(store, farm, sanctions, team):
-    admin, _ = team
-    # Se expulsó solo a dos: las otras dos siguen advertidas y no salen.
+    # Se expulsó solo a dos: las otras dos siguen advertidas, y en público no existen.
     sanctions.ban(admin, FARM[:2], "again", now=NOW)
     sanctions.decide(admin, farm, "publish", trick="crowd", now=NOW)
+    assert sanctions.cases.case(farm, NOW)["wallets"] == 2 and sanctions.cases.board(NOW)["cases"][0]["wallets"] == 2
+
+
+def test_every_wallet_of_a_case_is_treated_the_same(store, farm, sanctions, team, pool):
+    """La edad de una cuenta no cambia nada de un caso, y el equipo tampoco lee cuántas son."""
+    admin, _ = team
+    before = sanctions.overview(admin, NOW)["clean_count"]
+    make_teen(pool, FARM[1])
+    assert sanctions.overview(admin, NOW)["clean_count"] == before and "not_shown" not in before["cases"][0]
+    sanctions.decide(admin, farm, "ban", "again", now=NOW)
+    sanctions.decide(admin, farm, "publish", trick="choir", now=NOW)
     page = sanctions.cases.case(farm, NOW)
-    assert page["shown"] == sorted(FARM[:2]) and page["wallets"] == 2 and page["some_not_shown"] is False
+    assert page["wallets"] == 4 and FARM[1] not in json.dumps(page)
+    assert {sanctions.mine(w, NOW)["status"] for w in FARM} == {"banned"}
+
+
+@pytest.fixture
+def client(store, forum, sanctions):
+    return TestClient(create_app(store, forum=forum, sanctions=sanctions))
+
+
+def test_the_public_verdict_never_tells_who_was_only_warned(client, store, farm, sanctions, team, pool, forum, monkeypatch):
+    """Un aviso, una expulsión, una cuenta sin abrir y un Boost que no puede contar se leen igual."""
+    admin, _ = team
+    make_teen(pool, REAL[0])
+    with monkeypatch.context() as m:  # LATE todavía no abre su cuenta
+        m.setattr(engine, "account_opened_at", lambda conn, wallet_id: None)
+        store.ingest("xrpl-testnet", [cup("W0", LATE, "tea", "2026-12-19 09:00")], None, read_at=NOW)
+        assert verdicts(pool)["W0"][1] == engine.NO_ACCOUNT
+    store.ingest("xrpl-testnet", [cup("T1", REAL[0], "tea", "2026-12-19 10:00", 1000)], None, read_at=NOW)
+    sanctions.decide(admin, farm, "one_vote", "They stopped", now=NOW)
+    sanctions.ban(admin, [FARM[3]], "again", now=NOW)
+    v = verdicts(pool)
+    assert [v[t][1] for t in ("G1", "G3", "T1", "W0")] == [
+        engine.GROUP_ONE_VOTE, engine.SANCTIONED, engine.BOOST_AGE, engine.NO_ACCOUNT]
+    said = {t: client.get(f"/votes/xrpl-testnet/{t}").json() for t in ("G1", "G3", "T1", "W0")}
+    alike = ("accepted", "reason", "waiting", "kind", "vote_number", "cost_drops", "moved", "moved_from", "counts_from", "position", "rank", "candidate_votes", "season")
+    assert len({json.dumps([s[k] for k in alike]) for s in said.values()}) == 1
+    assert said["G1"]["reason"] == engine.NOT_COUNTED and said["G1"]["waiting"] is True
+    # Lo que sí depende del pago se sigue diciendo: cualquiera lo calcula desde la cadena.
+    store.ingest("xrpl-testnet", [cup("U1", REAL[1], "tea", "2026-12-19 11:00", 1)], None, read_at=NOW)
+    assert client.get("/votes/xrpl-testnet/U1").json()["reason"] == engine.UNDERPAID
+    # Tampoco preguntando por la wallet, ni en sus mensajes: sin marca, no hay a quién descartar.
+    assert {str(client.get(f"/wallets/{w}/votes").json()["sanction"]) for w in FARM} == {"None"}
+    # Y el dueño lee el suyo, exacto, con su sesión.
+    signals = CleanSignals(pool, forum, sanctions.cases)
+    mine = signals.standing(enter(forum, FARM[1], NOW), sanctions.mine(FARM[1], NOW), NOW)
+    assert mine["votes"]["not_counted"] == [{"reason": engine.GROUP_ONE_VOTE, "votes": 2}]
+    assert sanctions.mine(FARM[3], NOW)["status"] == "banned"
+
+
+def test_the_public_mark_is_only_for_the_team(store, farm, sanctions, team, forum):
+    admin, _ = team
+    fan = enter(forum, FARM[0], NOW)
+    forum.comment(fan, "hot-drink", "Coffee, always", now=NOW)
+    sanctions.decide(admin, farm, "ban", "again", now=NOW)
+    mark = lambda viewer: [c["author_sanctioned"] for c in forum.comments("hot-drink", viewer)["comments"]]  # noqa: E731
+    assert mark(None) == [False] and mark(enter(forum, REAL[1], NOW)) == [False] and mark(admin) == [True]
+    forum.veil_banned = False  # apagado, como siempre
+    assert mark(None) == [True]
 
 
 def test_errors_are_corrected_in_plain_sight(store, farm, sanctions, team, pool):
@@ -315,12 +354,12 @@ def test_errors_are_corrected_in_plain_sight(store, farm, sanctions, team, pool)
     sanctions.unlist(admin, FARMER, "a cousin", six)
     sanctions.lift(admin, [FARM[3]], "a cousin", six)
     page = sanctions.cases.case(farm, six)
-    assert page["wallets"] == 3 and FARM[3] not in page["shown"] and page["votes"] == 7
+    assert page["wallets"] == 3 and page["votes"] == 7
     assert page["corrections"] == [{"id": farm, "at": "2026-12-26T12:00:00Z", "wallets": 1, "votes": 1, "days": 6}]
     # Era todo un error: la página queda solo con la corrección.
     sanctions.decide(admin, farm, "mistake", "They're a family", now=six)
     page = sanctions.cases.case(farm, six)
-    assert (page["wallets"], page["shown"], page["topics"]) == (0, [], [])
+    assert (page["wallets"], page["topics"]) == (0, [])
     assert sum(k["votes"] for k in page["corrections"]) == 8
     board = sanctions.cases.board(six)
     assert board["cases"] == [] and board["given_back"] == 8 and results(store) == before

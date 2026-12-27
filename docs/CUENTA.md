@@ -143,7 +143,7 @@ avatarSvg(wallet)                        // para imágenes de compartir
 | Todavía no contesta | Cuenta | Espera: al contestar 18 o más, cuenta desde ese momento; con 13 a 17, no cuenta |
 
 - Se decide una vez por pago y se guarda con él (`vote_admissions.boost`). Corregir la edad a los 30 días vale para los pagos que vengan; borrar la cuenta tampoco cambia lo decidido.
-- **En público el motivo no habla de la edad.** `/votes/{cadena}/{tx}` contesta `boost_unavailable` igual para una cuenta de 13 a 17 que para una que no ha contestado, y tampoco dice que una de las dos espera. El motivo exacto sale solo en la sesión de su dueño, en Trove (`left_out_boosts` de `/jury-room/account/votes`).
+- **En público el motivo no habla de la edad.** `/votes/{cadena}/{tx}` contesta `boost_unavailable` igual para una cuenta de 13 a 17 que para una que no ha contestado, y tampoco dice que una de las dos espera. El motivo exacto sale solo en la sesión de su dueño, en Trove (`left_out_boosts` de `/jury-room/account/votes`). Con Clean Count encendido, en público sale con el motivo único `not_counted` ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 2).
 - **Lo que no se puede evitar.** Las reglas y los pagos son públicos, así que quien haga la cuenta de un pago puede descartar los demás motivos y quedarse con dos: tiene de 13 a 17, o no ha contestado. Si esa cuenta además escribe en el Jury Room, que pide la edad, queda uno. El sitio no lo dice, pero no puede impedir esa deducción. Solo pasa con quien paga por fuera del sitio.
 - En nuestra base queda la marca de que ese pago no cuenta, también después de borrar la cuenta: sin ella el conteo cambiaría.
 

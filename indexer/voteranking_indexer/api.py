@@ -464,6 +464,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                               common_funders=settings.common_funders, min_cluster=settings.min_group,
                               cases=CleanCases(store.pool, forum.chain, enabled=settings.clean_count))
     clean_cases = sanctions.cases
+    store.neutral_reasons = clean_cases.enabled
     clean_signals = CleanSignals(store.pool, forum, clean_cases)
     # Quien abre su cuenta con votos en espera los ve contar en ese momento (engine.py).
     forum.on_account_opened = lambda address: store.open_account(address, forum.chain)
@@ -745,10 +746,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def wallet_votes(wallet: str, chain: str = "xrpl-testnet") -> JSONResponse:
         """La lista de votos de una wallet ya no se le da a cualquiera: solo a su
         dueño, con sesión, en /jury-room/account/votes (docs/VOTO_OCULTO.md). La
-        sanción sí es pública (docs/SANCIONES.md) y se sigue diciendo."""
+        sanción sí es pública (docs/SANCIONES.md) y se sigue diciendo, salvo con Clean Count."""
         return JSONResponse(status_code=403, content={
             "error": "owner_only", "detail": "Only its owner can see this list. Sign in with that wallet.",
-            "sanction": sanctions.status_of(wallet[:128]) if chain == forum.chain else None})
+            "sanction": sanctions.public_status(wallet[:128]) if chain == forum.chain else None})
 
     @app.get("/votes/{chain}/{tx_hash}")
     def vote(chain: str, tx_hash: str) -> dict:

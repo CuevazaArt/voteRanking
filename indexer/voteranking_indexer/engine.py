@@ -82,10 +82,17 @@ GROUP_ONE_VOTE = "group_one_vote"          # su grupo cuenta como una persona, y
 BOOST_AGE = "boost_age"                    # voto pagado de una cuenta de 13 a 17. Solo lo ve su dueño
 BOOST_NO_AGE = "boost_no_age"              # voto pagado de una cuenta sin edad contestada: espera. Solo su dueño
 BOOST_UNAVAILABLE = "boost_unavailable"    # como se dicen en público los dos de arriba
+NOT_COUNTED = "not_counted"                # como se dice en público todo lo de ACCOUNT_REASONS, con Clean Count
+# Lo que depende de la cuenta y no del pago. Con Clean Count, un solo motivo para todos: si cada
+# uno tuviera el suyo, diría a quién se expulsó y a quién solo se avisó (docs/CLEAN_COUNT.md).
+ACCOUNT_REASONS = frozenset({SANCTIONED, NO_ACCOUNT, GROUP_ONE_VOTE, BOOST_AGE, BOOST_NO_AGE})
 
 
-def public_reason(reason: str | None) -> str | None:
-    """El motivo que puede ver cualquiera: nunca dice nada de la edad de la cuenta."""
+def public_reason(reason: str | None, neutral: bool = False) -> str | None:
+    """El motivo que puede ver cualquiera: nunca dice nada de la edad de la cuenta.
+    Con `neutral` (Clean Count encendido) tampoco dice nada más de ella."""
+    if neutral and reason in ACCOUNT_REASONS:
+        return NOT_COUNTED
     return BOOST_UNAVAILABLE if reason in (BOOST_AGE, BOOST_NO_AGE) else reason
 
 # Lo que puede tardar en abrirse la cuenta de quien vota y entra con la misma firma
