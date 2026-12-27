@@ -1693,7 +1693,8 @@ export const ES = {
     titulo: "Moderación",
     entrada:
       "Los mensajes salen al instante y se revisan después. Lo que se oculta no se borra, y cada decisión queda aquí "
-      + "con su motivo. Nunca se publica quién reportó.",
+      + "con su motivo. Nunca se publica quién reportó. "
+      + "De una advertencia por fingir ser muchos se dice a cuántas wallets fue, no a cuáles ni por qué.",
     pausas: "Pausas",
     equipo: { titulo: "El equipo", vacio: "Todavía no hay nadie nombrado." },
     registro: {
@@ -1748,6 +1749,8 @@ export const ES = {
       ronda: (n: number) => `ronda ${n}`,
       /** En lugar del nombre de un postulado cuyo hilo está oculto. */
       oculta: "(oculto por moderación)",
+      /** Una advertencia dice a cuántas wallets, nunca a cuáles. */
+      wallets: (n: number) => cuenta(n, "wallet", "wallets"),
     },
     cola: {
       titulo: "Por revisar",

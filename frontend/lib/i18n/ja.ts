@@ -1631,7 +1631,8 @@ export const JA: Textos = {
     titulo: "モデレーション",
     entrada:
       "メッセージはすぐに公開され、あとから確認されます。非表示になったものも削除はされず、"
-      + "すべての判断が理由とともにここに残ります。誰が報告したかは公開されません。",
+      + "すべての判断が理由とともにここに残ります。誰が報告したかは公開されません。"
+      + "大勢のふりに対する警告は、受け取ったウォレットの数だけを公開し、どのウォレットかや理由は公開しません。",
     pausas: "一時停止中",
     equipo: { titulo: "運営チーム", vacio: "まだ誰も任命されていません。" },
     registro: {
@@ -1687,6 +1688,8 @@ export const JA: Textos = {
       ronda: (n: number) => `ラウンド${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
       oculta: "（モデレーションで非表示）",
+      /** Una advertencia dice a cuántas wallets, nunca a cuáles. */
+      wallets: (n: number) => `ウォレット${numero(n)}件`,
     },
     cola: {
       titulo: "確認待ち",

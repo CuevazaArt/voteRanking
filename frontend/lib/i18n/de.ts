@@ -1685,7 +1685,8 @@ export const DE: Textos = {
     titulo: "Moderation",
     entrada:
       "Nachrichten erscheinen sofort und werden danach geprüft. Was ausgeblendet wird, wird nicht gelöscht, und "
-      + "jede Entscheidung steht hier mit ihrem Grund. Wer gemeldet hat, wird nie veröffentlicht.",
+      + "jede Entscheidung steht hier mit ihrem Grund. Wer gemeldet hat, wird nie veröffentlicht. "
+      + "Bei einer Verwarnung, weil sich jemand als viele ausgibt, steht hier nur, wie viele Wallets sie bekommen haben, nicht welche und nicht warum.",
     pausas: "Pausen",
     equipo: { titulo: "Das Team", vacio: "Noch ist niemand ernannt." },
     registro: {
@@ -1743,6 +1744,8 @@ export const DE: Textos = {
       ronda: (n: number) => `Runde ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
       oculta: "(von der Moderation ausgeblendet)",
+      /** Una advertencia dice a cuántas wallets, nunca a cuáles. */
+      wallets: (n: number) => cuenta(n, "Wallet", "Wallets"),
     },
     cola: {
       titulo: "Zu prüfen",

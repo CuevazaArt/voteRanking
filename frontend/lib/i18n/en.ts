@@ -1661,7 +1661,8 @@ export const EN: Textos = {
     titulo: "Moderation",
     entrada:
       "Posts go up instantly and get reviewed afterward. What gets hidden isn't deleted, and every decision is "
-      + "recorded here with its reason. We never publish who reported.",
+      + "recorded here with its reason. We never publish who reported. "
+      + "A warning for pretending to be many shows how many wallets got it, not which ones or why.",
     pausas: "Pauses",
     equipo: { titulo: "The team", vacio: "Nobody has been appointed yet." },
     registro: {
@@ -1717,6 +1718,8 @@ export const EN: Textos = {
       ronda: (n: number) => `round ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
       oculta: "(hidden by moderators)",
+      /** Una advertencia dice a cuántas wallets, nunca a cuáles. */
+      wallets: (n: number) => cuenta(n, "wallet", "wallets"),
     },
     cola: {
       titulo: "To review",

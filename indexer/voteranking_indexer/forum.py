@@ -1808,7 +1808,10 @@ class Forum:
         """El registro público de moderación. Nunca dice quién reportó.
 
         Si el hilo de una postulación está oculto, sus entradas no muestran el
-        nombre al público (la entrada sigue ahí; el equipo ve todo)."""
+        nombre al público (la entrada sigue ahí; el equipo ve todo).
+
+        De una advertencia por fingir ser muchos, el público lee cuántas wallets
+        la recibieron y nada más: aún no hay nada probado (_only_warned)."""
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "SELECT l.id, l.at, l.action, l.target_kind, l.target_id, l.reason, l.details, "
@@ -1825,15 +1828,33 @@ class Forum:
         def veil(r: dict) -> bool:
             return bool(r["veiled"]) and not mod
 
-        return [{
-            "id": r["id"], "at": _iso(r["at"]), "action": r["action"], "target_kind": r["target_kind"],
-            "target_id": r["target_id"],
-            # El motivo de una decisión suele nombrar la postulación: también se vela.
-            "reason": "" if veil(r) else r["reason"],
-            "details": ({**{k: v for k, v in r["details"].items() if k not in ("name", "slug")}, "hidden": True}
-                        if veil(r) else r["details"]),
-            "actor": r["actor"], "actor_role": r["actor_role"],
-        } for r in rows]
+        def told(r: dict) -> tuple[str, dict]:
+            if not mod and self._only_warned(r["action"], r["details"]):
+                # Ni direcciones, ni quién las fondeó, ni el caso, ni el motivo
+                # (texto libre del equipo, que puede nombrarlas).
+                return "", {"wallets": len(r["details"].get("addresses") or [None])}
+            if veil(r):
+                # El motivo de una decisión suele nombrar la postulación: también se vela.
+                return "", {**{k: v for k, v in r["details"].items() if k not in ("name", "slug")}, "hidden": True}
+            return r["reason"], r["details"]
+
+        out = []
+        for r in rows:
+            reason, details = told(r)
+            out.append({
+                "id": r["id"], "at": _iso(r["at"]), "action": r["action"], "target_kind": r["target_kind"],
+                "target_id": r["target_id"], "reason": reason, "details": details,
+                "actor": r["actor"], "actor_role": r["actor_role"],
+            })
+        return out
+
+    @staticmethod
+    def _only_warned(action: str, details: dict) -> bool:
+        """Si la entrada habla de wallets advertidas y no expulsadas (sanciones.py).
+
+        La advertencia la lee solo su wallet; la expulsión sí lleva marca pública.
+        Al quitar una sanción, `was` dice cuál era: sin ese dato se calla."""
+        return action == "warn_wallets" or (action == "lift_sanction" and details.get("was") != "banned")
 
     # ================= Ciclo de vida =================
 
