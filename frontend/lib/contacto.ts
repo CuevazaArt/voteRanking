@@ -30,7 +30,7 @@ export const LIMITES = {
 export const CONTACT_CODES = [
   "error", "offline", "no_server", "bad_data", "bad_origin", "bridge_only",
   "bad_ticket", "too_fast", "trap", "bad_reason", "bad_name", "bad_email", "bad_content",
-  "too_short", "too_long", "not_confirmed", "duplicate", "rate_limited", "contact_full", "busy",
+  "too_short", "too_long", "not_confirmed", "duplicate", "rate_limited", "slow_down", "contact_full", "busy",
 ] as const;
 export type ContactCode = (typeof CONTACT_CODES)[number];
 

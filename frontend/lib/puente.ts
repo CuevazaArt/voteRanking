@@ -1,4 +1,4 @@
-// Lo que el puente del foro le dice al lector en cada escritura.
+// Lo que el puente del foro le dice al lector en cada llamada.
 //
 // Decidido por el fundador (15 de diciembre de 2026, revisión general): el
 // lector solo acepta escrituras del foro y del contacto que llegan por este
