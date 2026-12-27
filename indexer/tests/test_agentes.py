@@ -11,6 +11,7 @@ from voteranking_indexer.forum import REPORT_REASONS, WRITTEN, ForumError
 from voteranking_indexer.limpio import clean_text
 from voteranking_indexer.proposal_assistant import fingerprint
 
+from conftest import vote
 from test_foro import ADMIN, FANS, PRACTICE, at, chain, code, enter, forum  # noqa: F401 (son fixtures)
 
 NOW = at("2027-01-04 12:00")
@@ -99,20 +100,23 @@ def test_the_mark_leaves_with_the_message(magos, forum):  # noqa: F811
     assert {c["id"]: c["written"] for c in forum.comments(topic)["comments"]} == {own: None, hidden: None, removed: None}
 
 
-def test_the_mark_changes_no_count(magos, forum):  # noqa: F811
+def test_the_mark_changes_no_count(store, magos, forum):  # noqa: F811
     """Mismo apoyo, mismos puntos y la misma mejor defensa, lleve la marca que lleve."""
     _, topic = magos
-    points, defenses = [], []
-    jury = [enter(forum, f"rJurado{i}" + "X" * 20, NOW) for i in range(3)]
+    points, defenses, then = [], [], at("2026-07-05 00:00")
+    wallets = [f"rJurado{i}" + "X" * 20 for i in range(3)]
+    # El apoyo que da puntos es el de quien ya votó, y se cuenta pasadas unas horas.
+    store.ingest(forum.chain, [vote(f"J{i}", w, "gandalf", f"2026-07-02 10:0{i}") for i, w in enumerate(wallets)], None)
+    jury = [enter(forum, w, then) for w in wallets]
     for n, mark in enumerate((None, *WRITTEN)):
-        who = enter(forum, f"rAutor{n}" + "X" * 20, NOW)
-        post = forum.comment(who, topic, "It was always him", now=NOW, backs="merlin", written=mark)["id"]
+        who = enter(forum, f"rAutor{n}" + "X" * 20, then)
+        post = forum.comment(who, topic, "It was always him", now=then, backs="merlin", written=mark)["id"]
         for fan in jury:
-            forum.react(fan, post, "good_point", now=NOW)
-        [best] = forum.best_defenses(topic, now=NOW)
+            forum.react(fan, post, "good_point", now=then)
+        [best] = forum.best_defenses(topic, now=then)
         defenses.append((best["id"] == post, best["support"], best["written"]))
-        points.append(Fans(forum).mine(who, now=NOW)["measures"])
-        forum.delete_own_post(who, post, now=NOW)
+        points.append(Fans(forum).mine(who, now=at("2026-07-08 12:00"))["measures"])
+        forum.delete_own_post(who, post, now=then)
     assert defenses == [(True, 3, None), (True, 3, "ai_assisted"), (True, 3, "own_words")]
     assert points[0] == points[1] == points[2] and points[0]["juror"]["points"] > 0
 
