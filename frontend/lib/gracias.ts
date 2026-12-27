@@ -1,0 +1,32 @@
+// El dibujo de gracias que lleva la nota de cada apoyo, igual para todos (docs/APOYO.md).
+// Lo escribe herramientas/arte/gracias.py; no se cambia a mano. Es el mismo texto que
+// indexer/voteranking_indexer/gracias.txt, y apoyo.test.ts lo comprueba.
+export const GRACIAS = [
+  " Thank you for supporting voteRanking",
+  "\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/",
+  " *   .   *   .   *  *   .   *   .   *",
+  "   .       .      /\\      .       .",
+  " *    ,,=THA=,_   \\/   _,=NKY=,,    *",
+  "   _OUTHANKYOUTH,    ,ANKYOUTHANKY_",
+  "  )OUTHANKYOUTHANK  YOUTHANKYOUTHAN(",
+  " ,KYOUTHANKYOUTHANKYOUTHANKYOUTHANKY,",
+  " OUTHANKYOUTHANKYOUTHANKYOUTHANKYOUTH",
+  " )ANKYOUTHANKYOUTHANKYOUTHANKYOUTHAN(",
+  "  KYOUTHANKYOUTHANKYOUTHANKYOUTHANKY",
+  "   OUTHANKYOUTHANKYOUTHANKYOUTHANKY",
+  " .  \"OUTHANKYOUTHANKYOUTHANKYOUTH\"  .",
+  "  *   \"ANKYOUTHANKYOUTHANKYOUTH\"   *",
+  "     .  \"ANKYOUTHANKYOUTHANKY\"  .",
+  "  .    *  `OUTHANKYOUTHANKY`  *    .",
+  "   /\\        \"OUTHANKYOU\"        /\\",
+  "   \\/   .      \"THANKY\"      .   \\/",
+  " *    .    *     OUTH     *    .    *",
+  "        /\\        \"\"        /\\",
+  "   . *  \\/   .          .   \\/  * .",
+  " *          *  .      .  *          *",
+  " .   *   .   *   .  .   *   .   *   .",
+  "The same heart for everyone who lends",
+  "   a hand. It beats because of you.",
+  "\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/",
+  "           voteRanking.app",
+].join("\n");

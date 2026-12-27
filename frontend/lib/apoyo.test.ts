@@ -2,11 +2,13 @@
 // (node --test), sin dependencias.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
-  aUnidades, FORMAS_DE_APOYO, formaParaCadena, formasActivas, formatoDeMonto,
-  fuerzaDelApoyo, leerMonto, MEMO_TYPE_APOYO, memoDeApoyo, problemaAlEscribir, transaccionDeApoyo, type FormaDeApoyo,
+  aUnidades, CABE_EN_LA_NOTA, FORMAS_DE_APOYO, formaParaCadena, formasActivas, formatoDeMonto,
+  fuerzaDelApoyo, leerMonto, MEMO_TYPE_APOYO, MEMO_TYPE_GRACIAS, memoDeApoyo, problemaAlEscribir, transaccionDeApoyo, type FormaDeApoyo,
 } from "./apoyo.ts";
 import { CHAINS } from "./chains.ts";
+import { GRACIAS } from "./gracias.ts";
 import { MEMO_TYPE, buildVoteMemo } from "./memo.ts";
 
 const xrp = FORMAS_DE_APOYO[0];
@@ -105,16 +107,39 @@ test("el monto se escribe como lo lee la gente", () => {
 });
 
 test("la nota de un apoyo no es una nota de voto", () => {
-  const { Memo } = memoDeApoyo();
-  assert.equal(deHex(Memo.MemoType), MEMO_TYPE_APOYO);
   assert.equal(MEMO_TYPE_APOYO, "voteRanking/apoyo/v0");
-  assert.notEqual(MEMO_TYPE_APOYO, MEMO_TYPE);
-  assert.notEqual(Memo.MemoType, buildVoteMemo("most-powerful", "merlin").Memo.MemoType);
-  assert.notEqual(Memo.MemoType, buildVoteMemo("most-powerful", "merlin", true).Memo.MemoType);
-  // Los datos van vacíos: la nota no dice nada de quien apoya ni nombra un candidato.
-  assert.deepEqual(JSON.parse(deHex(Memo.MemoData)), {});
-  assert.match(Memo.MemoType, /^[0-9A-F]+$/);
-  assert.match(Memo.MemoData, /^[0-9A-F]+$/);
+  assert.equal(MEMO_TYPE_GRACIAS, "voteRanking/apoyo/v1");
+  for (const { Memo } of [memoDeApoyo(), memoDeApoyo("")]) {
+    assert.notEqual(deHex(Memo.MemoType), MEMO_TYPE);
+    assert.notEqual(Memo.MemoType, buildVoteMemo("most-powerful", "merlin").Memo.MemoType);
+    assert.notEqual(Memo.MemoType, buildVoteMemo("most-powerful", "merlin", true).Memo.MemoType);
+    assert.match(Memo.MemoType, /^[0-9A-F]+$/);
+    assert.match(Memo.MemoData, /^[0-9A-F]+$/);
+  }
+});
+
+test("la nota lleva el dibujo de gracias, el mismo que arma el servidor", () => {
+  const { Memo } = memoDeApoyo();
+  assert.equal(deHex(Memo.MemoType), MEMO_TYPE_GRACIAS);
+  assert.equal(deHex(Memo.MemoData), GRACIAS);
+  const delServidor = readFileSync(new URL("../../indexer/voteranking_indexer/gracias.txt", import.meta.url), "utf8");
+  assert.equal(GRACIAS, delServidor.trimEnd(), "corre herramientas/arte/gracias.py");
+  // Lo que la red mide: la envoltura (2), cada campo con su marca, su largo y sus bytes.
+  const pesa = 2 + (1 + 1 + Memo.MemoType.length / 2) + (1 + 2 + Memo.MemoData.length / 2);
+  assert.ok(pesa <= 1024 && pesa >= 1000, String(pesa));
+  assert.equal(CABE_EN_LA_NOTA, 1024 - (pesa - GRACIAS.length));
+  // Se lee entero en un celular, y solo dice gracias: nada de quien apoya.
+  assert.ok(GRACIAS.split("\n").every((renglon) => renglon.length <= 38));
+  assert.doesNotMatch(GRACIAS, /\d|donat/i);
+});
+
+test("si el dibujo no se puede poner, el apoyo sale con la nota vacía", () => {
+  for (const malo of ["", "  \n ", "¡gracias!", "a\tb", "x".repeat(CABE_EN_LA_NOTA + 1)]) {
+    const { Memo } = memoDeApoyo(malo);
+    assert.equal(deHex(Memo.MemoType), MEMO_TYPE_APOYO);
+    assert.deepEqual(JSON.parse(deHex(Memo.MemoData)), {});
+  }
+  assert.equal(deHex(memoDeApoyo("x".repeat(CABE_EN_LA_NOTA)).Memo.MemoType), MEMO_TYPE_GRACIAS);
 });
 
 test("la transacción es un pago en drops a la cuenta del proyecto, con una sola nota", () => {

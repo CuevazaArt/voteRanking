@@ -21,7 +21,7 @@
 export const EVENTOS = [
   "page_view", "alpha_welcome", "wallet_connected",
   "vote_open", "vote_signed", "vote_failed", "vote_free", "vote_paid",
-  "share", "comment_post", "forum_post", "contact_sent",
+  "share", "comment_post", "forum_post", "contact_sent", "ai_panel_open",
 ] as const;
 export type Evento = (typeof EVENTOS)[number];
 

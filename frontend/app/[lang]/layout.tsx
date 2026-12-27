@@ -13,6 +13,8 @@ import "../estados.css";
 import "../social.css";
 // La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md).
 import "../barra.css";
+// El panel de IA de cada tema (docs/PANEL_DE_IA.md).
+import "../panel.css";
 // Clean Count: la galería, los casos y la señal (docs/CLEAN_COUNT.md).
 import "../cleanCount.css";
 import type { Metadata } from "next";
