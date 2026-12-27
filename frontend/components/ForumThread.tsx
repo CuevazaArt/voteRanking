@@ -6,6 +6,7 @@ import {
 import { favoritoVigente, PieDePublicar, respuestaGuardada, useBorrador, useEntrada } from "@/components/Borrador";
 import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido, type Recorrido } from "@/components/Conversacion";
+import { MarcaDeEscritura } from "@/components/ComoSeEscribio";
 import { Bandos, colorDelFavorito, Defiende, ElegirFavorito } from "@/components/Favorito";
 import TarjetaDeDuelo from "@/components/Duelo";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
@@ -283,6 +284,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
         <ContestaA post={post} posts={thread.posts} recorrido={recorrido} />
         {nuevo && <span className="tag-new">{c.nuevo}</span>}
         <Defiende post={post} candidatos={thread.candidates ?? []} />
+        <MarcaDeEscritura de={post.written} />
       </p>
       {post.removed ? (
         <p className="note">{todos.foro.estado.retirado}</p>
@@ -349,6 +351,9 @@ export function ReportForm({ kind, targetId, onClose }: { kind: "post" | "thread
   const todos = useTextos().foro;
   const t = todos.hilo.reporte;
   const decir = useDecir();
+  // Un lector anterior rechazaría un motivo que no conoce: no se ofrece.
+  const { rules } = useWallet();
+  const motivos = REPORT_REASONS.filter((r) => r !== "agent_orders" || rules?.written);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState("");
@@ -373,7 +378,7 @@ export function ReportForm({ kind, targetId, onClose }: { kind: "post" | "thread
     <form className="forum-form report-form" onSubmit={submit}>
       <fieldset>
         <legend>{kind === "thread" ? t.porQueHilo : t.porQue}</legend>
-        {REPORT_REASONS.map((r) => (
+        {motivos.map((r) => (
           <label key={r} className="check">
             <input type="radio" name={`motivo-${targetId}`} value={r} checked={reason === r}
                    onChange={() => setReason(r)} /> {todos.motivos[r]}
@@ -496,7 +501,7 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
     setBusy(true);
     try {
       const nuevo = await forumApi<{ id: number }>(`threads/${threadId}/posts`, {
-        method: "POST", body: { body, lang: idioma, ...(favorito && { backs: favorito }) },
+        method: "POST", body: { body, lang: idioma, ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) },
       });
       borrador.limpiar();
       medir("forum_post");

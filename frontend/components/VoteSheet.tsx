@@ -84,6 +84,10 @@ type Props = {
   contado?(candidate: string): Promise<string | null>;
   /** En qué terminó un pago que quedó en camino, si el lector ya lo sabe. */
   resuelto?: SignExtras["settled"];
+  /** El candidato venía ya elegido en un enlace (lib/votoPreparado.ts): se dice, y no se da por suyo hasta que lo toque. */
+  preparada?: boolean;
+  /** Cierra la hoja y lleva a la lista de candidatos, para elegir a otro. */
+  alVerTodos?(): void;
   /** Para votar por otro candidato sin salir: la hoja de la barra vuelve a la lista. */
   alCambiar?(): void;
   onClose(): void;
@@ -102,7 +106,7 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
   row, rows, galaxy, topic, title, season, seasonEndsAt, status, statusKnown, statusReady = true, now, projectAccount,
-  cooldownSeconds, siguientes = [], colores, confirm, visto, contado, resuelto, alCambiar, onClose,
+  cooldownSeconds, siguientes = [], colores, confirm, visto, contado, resuelto, preparada = false, alVerTodos, alCambiar, onClose,
 }: Props) {
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
@@ -136,6 +140,8 @@ export default function VoteSheet({
   const [conEdad, setConEdad] = useState(false); // va a votar y conectar con una sola firma: falta su edad
   const [sinSesion, setSinSesion] = useState(""); // el voto va en camino, pero con esa firma no se abrió la cuenta
   const [libre, setLibre] = useState(false); // el voto en curso es el que no tiene precio
+  const [aceptada, setAceptada] = useState(false); // tocó un botón para votar por quien traía el enlace
+  const esSuya = !preparada || aceptada;
 
   const candidate = row?.candidate ?? null;
   useEffect(() => {
@@ -144,7 +150,7 @@ export default function VoteSheet({
     run.current += 1;
     if (candidate && !d.open) {
       setStep("choose"); setPrompt(null); setVerdict(null); setAviso(null); setTx(undefined); setFiestaAcabo(false);
-      setRecienElegido(false); setConEdad(false); setSinSesion("");
+      setRecienElegido(false); setConEdad(false); setSinSesion(""); setAceptada(false);
       // Con un voto firmado en camino, los detalles siguen siendo los de ese.
       if (!verVoto().voto || verVoto().voto?.final) otroVoto({ topic, candidate });
       anotar("elegir", "sheet open");
@@ -206,14 +212,14 @@ export default function VoteSheet({
   // la elección en este navegador y la hoja dice que todavía no cuenta.
   const sinWallet = ELECCION_SIN_WALLET && !wallet.account && !wallet.address;
   useEffect(() => {
-    if (!candidate || !sinWallet) return;
+    if (!candidate || !sinWallet || !esSuya) return;
     if (elegir({ galaxy, topic, season, candidate, name, title })) {
       setRecienElegido(true);
       cue("rise");
       haptic([15]);
     }
     // El nombre y el título acompañan al candidato: se guarda al abrir la hoja o al saberse que no hay wallet.
-  }, [candidate, sinWallet, galaxy, topic, season]);
+  }, [candidate, sinWallet, esSuya, galaxy, topic, season]);
   const nameOf = (slug: string | null | undefined) => {
     const found = rows.find((r) => r.candidate === slug);
     return found ? displayName(found) : pretty(slug ?? "");
@@ -430,6 +436,7 @@ export default function VoteSheet({
       ref={dialog}
       className={step === "done" ? "sheet sheet-done" : "sheet"}
       aria-labelledby="voto-titulo"
+      aria-describedby={preparada && step === "choose" ? "voto-preparado" : undefined}
       // La hoja de compartir se abre encima de esta y React sube su cierre hasta aquí: no es el de esta hoja.
       onClose={(e) => {
         if (e.target !== dialog.current) return;
@@ -462,6 +469,12 @@ export default function VoteSheet({
             {step === "done" ? t.titulo.confirmado : step === "rejected" ? t.titulo.rechazado : t.titulo.votarPor(name)}
           </h2>
           <p className="sheet-ranking">{title}</p>
+          {preparada && step === "choose" && (
+            <div className="voto-preparado">
+              <p id="voto-preparado"><Rico frase={t.preparado.aviso} con={{ nombre: <strong>{name}</strong> }} /></p>
+              <button type="button" className="link-button" onClick={() => { salir(); alVerTodos?.(); }}>{t.preparado.todos}</button>
+            </div>
+          )}
           {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={statusKnown && statusReady && !status.free_vote && !status.hidden} />}
           {/* La invitación de Clean Count, donde de verdad se ve: al votar. */}
           {step === "choose" && <Invitacion breve />}
@@ -587,7 +600,7 @@ export default function VoteSheet({
 
           {step === "choose" && !wallet.account && (
             <div className="choices">
-              {sinWallet && (
+              {sinWallet && esSuya && (
                 <div className={recienElegido ? "eleccion eleccion-nueva" : "eleccion"}>
                   <p className="eleccion-sello"><span aria-hidden="true">♥ </span>{t.conectar.elegido(name)}</p>
                   <p className="eleccion-aviso">{wallet.votesIn ? t.unaFirma.sinContar : t.conectar.sinContar}</p>
@@ -605,11 +618,11 @@ export default function VoteSheet({
                   {wallet.votesIn && (
                     <button ref={votarAsi} type="button" disabled={wallet.busy}
                             // La solicitud que ya contestó su edad sigue donde iba.
-                            onClick={() => { setAviso(null); if (!retomar()) setConEdad(true); }}>
+                            onClick={() => { setAceptada(true); setAviso(null); if (!retomar()) setConEdad(true); }}>
                       {t.unaFirma.votar}
                     </button>
                   )}
-                  <button type="button" className={wallet.votesIn ? "secondary" : undefined} onClick={() => void wallet.connect()}
+                  <button type="button" className={wallet.votesIn ? "secondary" : undefined} onClick={() => { setAceptada(true); void wallet.connect(); }}
                           disabled={wallet.busy} {...acercarse}>
                     {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica
                       : wallet.votesIn ? t.unaFirma.yaTengo : t.conectar.conectarXaman}
@@ -618,7 +631,7 @@ export default function VoteSheet({
                   {wallet.votesIn && <p className="note">{t.unaFirma.yaTengoNota}</p>}
                 </>
               )}
-              {sinWallet && <p className="note">{t.conectar.guardado}</p>}
+              {sinWallet && esSuya && <p className="note">{t.conectar.guardado}</p>}
               <p className="note"><Enlace href="/guide/wallet">{t.conectar.guia}</Enlace></p>
               <EnlacesDeXaman />
             </div>

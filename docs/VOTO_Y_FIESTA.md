@@ -43,6 +43,7 @@ El modo práctica usa una copia chica de las reglas del lector (`frontend/lib/vo
 | Wallet conectada, compartida por toda la web | `frontend/components/WalletProvider.tsx` |
 | Tabla donde se vota | `frontend/components/VoteArena.tsx` |
 | Hoja del voto en tres pasos | `frontend/components/VoteSheet.tsx` |
+| Un enlace que abre la hoja con el candidato ya elegido, sin firmar ([AGENTES.md](AGENTES.md), sección 3) | `frontend/lib/votoPreparado.ts` |
 | Fiesta en dos tiempos | `frontend/lib/celebrate.ts`, `frontend/lib/sound.ts` |
 | Página e imagen para compartir | `frontend/app/[lang]/voto/[community]/[ranking]/[candidate]/` |
 | Guía para crear la wallet de prueba | `frontend/app/[lang]/guide/wallet/page.tsx` |

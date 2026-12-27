@@ -37,7 +37,7 @@ import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
-import { MISIONES, TROVE } from "@/lib/rutas";
+import { AGENTES, MISIONES, TROVE } from "@/lib/rutas";
 import { VERBENA } from "@/lib/verbena";
 
 // Las dos letras de la identidad (docs/IDENTIDAD.md), con licencia libre (OFL).
@@ -153,6 +153,8 @@ export default async function RootLayout({ children, params }: Props) {
             <Enlace href="/identity">{t.pie.identidad}</Enlace>
             {" · "}
             <Enlace href="/contact">{t.pie.contacto}</Enlace>
+            {" · "}
+            <Enlace href={AGENTES}>{t.pie.agentes}</Enlace>
           </p>
           <p className="pie-legales">
             <Enlace href={RUTAS_LEGALES.soporte}>{legales.soporte}</Enlace>

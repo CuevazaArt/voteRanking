@@ -38,12 +38,13 @@ import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
 import type { TopicInfo, SeasonInfo } from "@/lib/types";
 import { esAutomatica, idiomaOriginal } from "@/lib/traduccion";
-import { rutaDelTema } from "@/lib/rutas";
+import { rutaDelTema, rutaDelVotoPreparado } from "@/lib/rutas";
+import { votoPedido } from "@/lib/votoPreparado";
 
 type Params = Promise<{ lang: string; topic: string }>;
 // `vista` y `temporada` son los nombres viejos, en español, de lo mismo: los
 // enlaces que ya se compartieron siguen funcionando.
-type SearchParams = Promise<Partial<Record<"view" | "season" | "vista" | "temporada", string | string[]>>>;
+type SearchParams = Promise<Partial<Record<"view" | "season" | "vista" | "temporada" | "vote", string | string[]>>>;
 
 function seasonState(s: SeasonInfo, now: number): "current" | "upcoming" | "closed" {
   if (Date.parse(s.starts_at) > now) return "upcoming";
@@ -51,11 +52,15 @@ function seasonState(s: SeasonInfo, now: number): "current" | "upcoming" | "clos
   return "closed";
 }
 
-export async function generateMetadata({ params }: { params: Params }) {
+export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { lang, topic } = await params;
   const { data } = await fetchTopicInfo(topic, lang);
   const pagina = rutaDelTema(topic);
-  const base = { title: data?.title ?? pretty(topic), alternates: { languages: alternativas(pagina) } };
+  const base = { title: data?.title ?? pretty(topic), alternates: {
+    languages: alternativas(pagina),
+    // El voto preparado es la misma página: los buscadores guardan una sola.
+    ...((await searchParams).vote !== undefined && { canonical: conIdioma(idiomaDe(lang), pagina) }),
+  } };
   if (!data) return base;
   // La vista previa del enlace al pegarlo en redes y mensajeros (docs/COMPARTIR.md).
   const t = textos(lang).compartir.imagen;
@@ -128,6 +133,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   const todos = textos(lang);
   const t = todos.topic;
   const query = await searchParams;
+  const preparado = votoPedido(query.vote);
   const view = parseView(query.view ?? query.vista);
   const asked = view === "today" ? parseSeason(query.season ?? query.temporada) : undefined;
   // Todo se pide a la vez. Solo una temporada pedida en la dirección espera a la
@@ -274,7 +280,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
           <ul className="region-list">
             {regiones.map((h, i) => (
               <li key={h.topic}>
-                <Enlace href={rutaDelTema(h.topic)} className="button-link">
+                <Enlace href={preparado ? rutaDelVotoPreparado(h.topic, preparado) : rutaDelTema(h.topic)} className="button-link">
                   {t.regiones.votar.ir(h.nombre ?? pretty(h.topic))}
                 </Enlace>
                 <span className="region-meta">
@@ -300,6 +306,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
           siguientes={invitaciones}
           colores={colores}
           conCinta
+          preparado={preparado}
           reportable={!demo}
         />
       ) : current && (

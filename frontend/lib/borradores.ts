@@ -4,6 +4,8 @@
 // pulsar el botón. Al cerrar sesión se borra: quien use después este teléfono no
 // debe verlo. Sin React. Se prueba en borradores.test.ts.
 
+import { esEscritura, type Escritura } from "./escritura.ts";
+
 export type Borrador = {
   texto: string;
   /** Solo al abrir un hilo. */
@@ -11,6 +13,8 @@ export type Borrador = {
   tipo?: "discussion" | "topic_proposal";
   /** El favorito que eligió defender, si eligió uno. */
   favorito?: string;
+  /** Cómo dice que lo escribió, si lo dijo. */
+  escritura?: Escritura;
 };
 export type Guardado = Borrador & { at: number };
 /** Por dónde se escribía: "hilo:7", "hilo:7:m12", "ranking:science/best-planet", "abrir". */
@@ -37,6 +41,7 @@ export function leerBorradores(guardado: string | null | undefined, ahora: numbe
         ...(cadena(b.titulo) && { titulo: b.titulo }),
         ...(b.tipo === "topic_proposal" && { tipo: b.tipo }),
         ...(cadena(b.favorito) && { favorito: b.favorito }),
+        ...(esEscritura(b.escritura) && { escritura: b.escritura }),
       };
     }
     return salida;

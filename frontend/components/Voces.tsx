@@ -5,6 +5,7 @@ import { forumApi } from "@/lib/forumApi";
 import { avanzarGuia, verGuia } from "@/lib/guiaDelVoto";
 import { anotarToque, type Toque } from "@/lib/ultimo";
 import { vocesPorCandidato, type Defensa, type Voces } from "@/lib/voces";
+import { MarcaDeEscritura } from "./ComoSeEscribio";
 import { Cara, useNombre } from "./Identidad";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
@@ -120,7 +121,7 @@ export function MejorDefensa({ defensa: d, pagina }: {
     <>
       <span className="defensa-tag">{t.defensa}</span>{" "}
       <q lang={d.lang}>{extracto(d.excerpt, 120)}</q>{" "}
-      <span className="defensa-pie"><Cara address={d.author} size={20} /> <span>{nombre}</span> <span>{t.apoyos(d.support)}</span></span>
+      <span className="defensa-pie"><Cara address={d.author} size={20} /> <span>{nombre}</span> <span>{t.apoyos(d.support)}</span> <MarcaDeEscritura de={d.written} /></span>
     </>
   );
   if (d.kind === "comments" && pagina) return <Enlace className="defensa" href={`${pagina}#comment-${d.id}`}>{dentro}</Enlace>;

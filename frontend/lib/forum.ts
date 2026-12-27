@@ -6,6 +6,7 @@
 
 import { fechaOficial } from "./fechas.ts";
 import type { ImagenDeFan, MiFoto } from "./fotos.ts";
+import type { Escritura } from "./escritura.ts";
 
 export type Role = "fan" | "moderator" | "admin";
 
@@ -117,6 +118,8 @@ export type Post = {
   reactions?: Partial<Record<Reaccion, number>>;
   /** Las que puso quien mira. */
   reacted?: Reaccion[];
+  /** Cómo dice que lo escribió, si quiso decirlo (lib/escritura.ts). Un lector anterior a la migración 0045 no lo manda. */
+  written?: Escritura | null;
   /** Cuánta gente reaccionó, de cualquier forma. */
   support?: number;
 };
@@ -245,7 +248,7 @@ export const LIMITS = {
 // `ranking.estado` y `moderacion.registro`. Aquí solo quedan las claves.
 
 /** Los motivos para reportar, en el orden en que se ofrecen. */
-export const REPORT_REASONS = ["spam", "abuse", "off_topic", "illegal", "rights", "other"] as const;
+export const REPORT_REASONS = ["spam", "abuse", "off_topic", "illegal", "rights", "agent_orders", "other"] as const;
 
 /** Las decisiones que aparecen en el registro público de moderación. */
 export const LOG_ACTIONS = [

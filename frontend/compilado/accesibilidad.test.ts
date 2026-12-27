@@ -49,6 +49,7 @@ export const PAGINAS: readonly string[] = [
   "/es/fans?by=juror&period=all",
   "/es/contact",
   "/es/guide/wallet",
+  "/es/agents",
   "/es/contribute",
   "/es/identity",
   "/es/animations",
