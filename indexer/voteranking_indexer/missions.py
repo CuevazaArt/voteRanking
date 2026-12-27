@@ -186,10 +186,12 @@ class Missions:
             "JOIN seasons s ON s.id = v.season_id JOIN topics r ON r.id = v.topic_id "
             "JOIN topic_galaxies c ON c.topic_id = r.id "
             "JOIN topic_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
-            # La historia de su candidato: el renglón que dejó este voto y el anterior.
+            # La historia de su candidato: el renglón que dejó este voto y el anterior. Un voto
+            # pagado no mueve a nadie y no deja renglón (migración 0120): vale su hora.
             "LEFT JOIN LATERAL (SELECT ph.id, ph.at FROM position_history ph "
             "   WHERE ph.season_id = v.season_id AND ph.candidate_id = v.candidate_id "
-            "   AND ph.chain = v.chain AND ph.tx_hash = v.tx_hash LIMIT 1) own ON true "
+            "   AND ph.chain = v.chain AND ph.tx_hash = v.tx_hash "
+            "   UNION ALL SELECT 9223372036854775807, v.cast_at WHERE v.kind = 'paid' LIMIT 1) own ON true "
             "LEFT JOIN LATERAL (SELECT ph.position, ph.votes FROM position_history ph "
             "   WHERE ph.season_id = v.season_id AND ph.candidate_id = v.candidate_id "
             "   AND (ph.at, ph.id) < (own.at, own.id) ORDER BY ph.at DESC, ph.id DESC LIMIT 1) before ON true "

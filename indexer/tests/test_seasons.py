@@ -12,7 +12,8 @@ from conftest import table, ts, verdicts, vote
 
 
 def june_and_july(store, read_at=None):
-    """Temporada 1 (junio): merlin 2, gandalf 1. Temporada 2 (julio en adelante): gandalf 2."""
+    """Temporada 1 (junio): gandalf 2, merlin 1 y un pagado. Temporada 2 (julio en adelante): gandalf 2
+    y un pagado de dumbledore. Los pagados no entran en el orden."""
     store.ingest("xrpl-testnet", [
         vote("J1", "w1", "merlin", "2026-06-02 10:00"),
         vote("J2", "w2", "merlin", "2026-06-03 10:00"),
@@ -31,15 +32,15 @@ def test_today_against_alltime(store, magos):
     assert verdicts(store.pool)["K1"] == (True, None, "free")
     assert verdicts(store.pool)["K3"] == (True, None, "paid")
     # Hoy: solo lo vigente de la temporada que corre.
-    assert table(store) == [("gandalf", 2), ("dumbledore", 1), ("merlin", 0)]
+    assert table(store) == [("gandalf", 2), ("merlin", 0), ("dumbledore", 0)]
     # La temporada 1 quedó como terminó: el voto que w2 movió cuenta donde acabó.
-    assert table(store, season=1) == [("merlin", 2), ("gandalf", 2), ("dumbledore", 0)]
+    assert table(store, season=1) == [("gandalf", 2), ("merlin", 1), ("dumbledore", 0)]
     # Histórico: la suma de lo vigente de cada temporada.
-    assert table(store, view="alltime") == [("gandalf", 4), ("merlin", 2), ("dumbledore", 1)]
+    assert table(store, view="alltime") == [("gandalf", 4), ("merlin", 1), ("dumbledore", 0)]
     alltime = {r["candidate"]: r for r in store.ranking("most-powerful", view="alltime")}
     assert (alltime["gandalf"]["seasons"], alltime["gandalf"]["fans"]) == (2, 3)
     summary = store.topics()[0]
-    assert (summary["votes"], summary["alltime_votes"]) == (3, 7)
+    assert (summary["votes"], summary["alltime_votes"]) == (2, 5)
 
 
 def test_season_snapshot_can_be_recomputed_by_anyone(store, magos):
@@ -53,19 +54,19 @@ def test_season_snapshot_can_be_recomputed_by_anyone(store, magos):
     info = store.topic_info("most-powerful")
     first, second = info["seasons"]
     expected = "\n".join([
-        "voteRanking/foto/v2|most-powerful|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00",
-        "1|merlin|2|1|1|1",       # posición|candidato|votos|gratis|pagados|fans
-        "2|gandalf|2|2|0|2",
-        "3|dumbledore|0|0|0|0",
+        "voteRanking/foto/v3|most-powerful|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00",
+        "1|gandalf|2|0",       # posición|candidato|votos|pagados
+        "2|merlin|1|1",
+        "3|dumbledore|0|0",
     ])
     assert first["snapshot_hash"] == hashlib.sha256(expected.encode()).hexdigest()
-    assert first["total_votes"] == 4
+    assert first["total_votes"] == 3
     assert second["snapshot_hash"] is None  # la temporada 2 sigue abierta
 
     # Un voto de junio que se lee tarde entra a su temporada y la foto se rehace.
     store.ingest("xrpl-testnet", [vote("J9", "w9", "dumbledore", "2026-06-20 10:00")], None)
     redone = store.topic_info("most-powerful")["seasons"][0]
-    assert redone["snapshot_hash"] != first["snapshot_hash"] and redone["total_votes"] == 5
+    assert redone["snapshot_hash"] != first["snapshot_hash"] and redone["total_votes"] == 4
 
 
 def test_position_history(store, magos):
@@ -78,10 +79,9 @@ def test_position_history(store, magos):
         ("merlin", 1, 1, "J1"),
         ("merlin", 1, 2, "J2"),
         ("gandalf", 2, 1, "J3"),
-        ("merlin", 1, 3, "J4"),
-        # w2 mueve su voto: merlin baja a 2 votos y gandalf sube a 2. Empatan;
-        # entraron juntos al ranking, así que gana quien recibió antes su primer voto.
-        ("merlin", 1, 2, "J5"), ("gandalf", 2, 2, "J5"),
+        # J4 es pagado: no mueve votos ni lugares, y no deja renglón.
+        # w2 mueve su voto: merlin baja a 1 y gandalf sube a 2.
+        ("gandalf", 1, 2, "J5"), ("merlin", 2, 1, "J5"),
     ]
     assert history["changes"][0]["at"] == ts("2026-06-01 00:00")
     assert store.history("most-powerful")["season"] == 2

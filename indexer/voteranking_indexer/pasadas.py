@@ -5,7 +5,7 @@ alpha): "consulta histórica de todas las votaciones previas".
 
 Lee las fotos que el lector ya toma al cerrar cada temporada
 (`season_snapshots` y `season_snapshot_rows`, engine.py): el orden final, los
-votos gratis y pagados, los fans y la huella. Una temporada sale aquí cuando
+votos, los pagados aparte y la huella. Una temporada sale aquí cuando
 tiene su foto, un par de minutos después de su cierre.
 
 Si la red de pruebas se reinicia, esas fotos se borran con lo demás leído de
@@ -86,7 +86,7 @@ def past_votes(pool: ConnectionPool, period: str | None = None, galaxy: str | No
             "       s.number AS season, s.starts_at, s.ends_at, p.hash, p.total_votes, p.saved, "
             # Wallets distintas: quien votó por dos candidatos cuenta una vez.
             "       COALESCE(p.fans, (SELECT count(DISTINCT v.wallet_id) FROM votes v WHERE v.season_id = s.id "
-            f"          AND v.accepted AND v.replaced_at IS NULL)) AS fans {_CLOSED}{where} "
+            f"          AND v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL)) AS fans {_CLOSED}{where} "
             "ORDER BY s.starts_at DESC, p.total_votes DESC, c.slug, r.slug LIMIT %(limit)s OFFSET %(offset)s",
             args,
         ).fetchall()
@@ -99,7 +99,7 @@ def past_votes(pool: ConnectionPool, period: str | None = None, galaxy: str | No
             "SELECT s.number, s.starts_at, s.ends_at, count(*) AS topics, "
             "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v JOIN seasons x ON x.id = v.season_id "
             "          WHERE x.starts_at = s.starts_at AND x.ends_at = s.ends_at "
-            "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
+            "          AND v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL) AS votes "
             "FROM seasons s JOIN topics r ON r.id = s.topic_id "
             "WHERE r.status <> 'archived' AND s.starts_at <= now() AND s.ends_at > now() "
             "GROUP BY s.number, s.starts_at, s.ends_at ORDER BY count(*) DESC, s.ends_at LIMIT 1"

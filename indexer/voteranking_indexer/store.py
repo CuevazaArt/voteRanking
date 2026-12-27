@@ -130,6 +130,11 @@ class Store:
         # Pagos recién leídos de wallets sin cuenta, por si se firmaron para votar y
         # entrar a la vez y el navegador no volvió (xaman.py, settle_votes).
         self.just_waiting: set[str] = set()
+        # Posiciones guardadas con la regla de antes de la migración 0120: se rehacen una vez.
+        with pool.connection() as conn:
+            engine.lock(conn)
+            if engine.stale_order(conn):
+                self._rebuild(conn)
 
     # ---- Lectura de la cadena ----
 
@@ -351,7 +356,8 @@ class Store:
     # ---- Consultas de la API ----
 
     def topics(self) -> list[dict]:
-        """Todos los rankings del catálogo, con sus votos de hoy y de siempre."""
+        """Todos los rankings del catálogo, con sus votos de hoy y de siempre: los
+        gratis, que son los del orden oficial."""
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "SELECT c.slug AS galaxy, c.name AS galaxy_name, r.slug AS topic, r.title, "
@@ -362,13 +368,13 @@ class Store:
                 # El que agrupa no tiene votos propios: muestra la suma de la
                 # temporada que corre en cada hermano, y de siempre, la de todos.
                 "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v "
-                "        WHERE v.accepted AND v.replaced_at IS NULL AND (v.season_id = s.id "
+                "        WHERE v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL AND (v.season_id = s.id "
                 "          OR v.season_id IN (SELECT hs.id FROM topics h JOIN seasons hs "
                 "               ON hs.topic_id = h.id AND hs.starts_at <= now() "
                 "               AND (hs.ends_at IS NULL OR hs.ends_at > now()) "
                 "             WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL AND h.status <> 'archived'))) AS votes, "
                 "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v "
-                "        WHERE v.accepted AND v.replaced_at IS NULL AND (v.topic_id = r.id "
+                "        WHERE v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL AND (v.topic_id = r.id "
                 "          OR v.topic_id IN (SELECT h.id FROM topics h "
                 "             WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL))) AS alltime_votes "
                 "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
@@ -435,6 +441,9 @@ class Store:
         `view="today"`: los votos vigentes de la temporada que corre (o de la
         temporada `season`). `view="alltime"`: la suma de todas las temporadas.
 
+        `votes` son los votos gratis, uno por fan, y de ellos sale el orden.
+        `paid_votes` va aparte: no mueve a nadie (migración 0120).
+
         El ranking que agrupa a sus hermanos por región no tiene votos ni
         temporadas propias: sus filas son la suma, voto por voto, de las de
         sus hermanos (`_group_rows`), y `season` no aplica.
@@ -447,7 +456,7 @@ class Store:
                 rows = self._group_rows(conn, info["id"], view)
             elif view == "alltime":
                 rows = conn.execute(
-                    "SELECT a.position, n.slug AS candidate, n.name, a.votes, a.fans, a.seasons, "
+                    "SELECT a.position, n.slug AS candidate, n.name, a.votes, a.paid_votes, a.fans, a.seasons, "
                     "       a.first_vote_at FROM alltime_standings a JOIN nodes n ON n.id = a.node_id "
                     "WHERE a.topic_id = %s ORDER BY a.position",
                     (info["id"],),
@@ -494,12 +503,12 @@ class Store:
         """
         if view == "alltime":
             rows = conn.execute(
-                "SELECT n.slug::text AS candidate, n.name, sum(a.votes) AS votes, "
+                "SELECT n.slug::text AS candidate, n.name, sum(a.votes) AS votes, sum(a.paid_votes) AS paid_votes, "
                 "       (SELECT count(DISTINCT v.wallet_id) FROM votes v "
                 "        JOIN topic_candidates rc ON rc.id = v.candidate_id "
                 "        JOIN topics h ON h.id = rc.topic_id "
                 "        WHERE h.main_topic_id = %(g)s AND h.region_id IS NOT NULL AND rc.node_id = n.id "
-                "          AND v.accepted AND v.replaced_at IS NULL) AS fans, "
+                "          AND v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL) AS fans, "
                 # En cuántas temporadas tuvo votos, en la región donde más.
                 "       max(a.seasons) AS seasons, min(a.first_vote_at) AS first_vote_at, "
                 "       json_agg(json_build_object('region', rg.slug, 'topic', r.slug, "
@@ -529,7 +538,7 @@ class Store:
                 "fans AS ("
                 "  SELECT rc.node_id, count(DISTINCT v.wallet_id) AS fans "
                 "  FROM sib JOIN votes v ON v.season_id = sib.season_id AND v.accepted "
-                "       AND v.replaced_at IS NULL "
+                "       AND v.kind = 'free' AND v.replaced_at IS NULL "
                 "  JOIN topic_candidates rc ON rc.id = v.candidate_id GROUP BY rc.node_id) "
                 "SELECT n.slug::text AS candidate, n.name, sum(p.votes) AS votes, "
                 "       sum(p.free_votes) AS free_votes, sum(p.paid_votes) AS paid_votes, "
@@ -794,7 +803,10 @@ class Store:
                 "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
                 # El lugar que se muestra: con los mismos votos, el mismo (1, 1, 3).
                 "       (SELECT count(*) + 1 FROM standings o WHERE o.season_id = st.season_id "
-                "          AND o.votes > st.votes) AS rank "
+                "          AND o.votes > st.votes) AS rank, "
+                # Los votos pagados de su candidato, que no mueven su lugar.
+                "       (SELECT count(*) FROM votes b WHERE b.season_id = v.season_id AND b.candidate_id = v.candidate_id "
+                "          AND b.accepted AND b.kind = 'paid') AS candidate_boosts "
                 "FROM chain_votes cv "
                 "JOIN votes v ON v.chain = cv.chain AND v.tx_hash = cv.tx_hash "
                 "JOIN wallets w ON w.id = cv.wallet_id "
@@ -838,6 +850,7 @@ class Store:
             "position": row["position"] if row["accepted"] else None,
             "rank": row["rank"] if row["accepted"] and row["position"] is not None else None,
             "candidate_votes": _num(row["candidate_votes"]) if row["accepted"] and row["candidate_votes"] is not None else None,
+            "candidate_boosts": row["candidate_boosts"] if row["accepted"] else None,
         }
 
     def wallet_votes(self, wallet: str, topic: str,
@@ -1072,7 +1085,8 @@ class Store:
 
     def trends(self, days: int = 7, limit: int = 6) -> dict:
         """Lo que está en tendencia, con su podio de hoy y el miembro que más
-        lugares subió en los últimos `days` días.
+        lugares subió en los últimos `days` días. Los votos pagados no calientan
+        nada: ningún orden del sitio se compra.
 
         El orden sigue el puntaje de tendencia (paradigma.py, docs/PORTADA.md):
         votos y fans recientes que pierden la mitad cada pocas horas, más un
@@ -1099,12 +1113,12 @@ class Store:
                 "         max(v.cast_at) AS last_vote_at, "
                 "         sum(v.weight * power(0.5, GREATEST(0, extract(epoch FROM now() - v.cast_at)) "
                 "             / %(half)s)) AS vote_heat "
-                "  FROM votes v WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.topic_id), "
+                "  FROM votes v WHERE v.accepted AND v.kind = 'free' AND v.cast_at >= %(since)s GROUP BY v.topic_id), "
                 "fan_heat AS ("
                 "  SELECT topic_id, sum(power(0.5, GREATEST(0, extract(epoch FROM now() - last_at)) "
                 "             / %(half)s)) AS heat "
                 "  FROM (SELECT v.topic_id, v.wallet_id, max(v.cast_at) AS last_at FROM votes v "
-                "        WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.topic_id, v.wallet_id) w "
+                "        WHERE v.accepted AND v.kind = 'free' AND v.cast_at >= %(since)s GROUP BY v.topic_id, v.wallet_id) w "
                 "  GROUP BY topic_id), "
                 "base AS ("
                 "  SELECT c.slug::text AS galaxy, c.name AS galaxy_name, r.slug::text AS topic, "
@@ -1113,7 +1127,7 @@ class Store:
                 "         COALESCE(recent.votes, 0) AS recent_votes, COALESCE(recent.fans, 0) AS recent_fans, "
                 "         recent.last_vote_at, (r.main_topic_id IS NOT NULL AND r.dimension_id IS NOT NULL) AS is_dimension, "
                 "         (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = cur.id "
-                "            AND v.accepted AND v.replaced_at IS NULL) AS votes, "
+                "            AND v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL) AS votes, "
                 "         COALESCE(recent.vote_heat, 0) + %(fan_weight)s * COALESCE(fan_heat.heat, 0) AS heat, "
                 "         (leader_now.candidate_id IS NOT NULL AND leader_then.candidate_id IS NOT NULL "
                 "          AND leader_now.candidate_id <> leader_then.candidate_id) AS leader_changed, "
@@ -1193,7 +1207,7 @@ class Store:
             season = self._season(conn, rid)
             pulse = conn.execute(
                 "SELECT max(v.cast_at) AS last_vote_at, "
-                "       COALESCE(sum(v.weight) FILTER (WHERE v.cast_at >= now() - interval '10 minutes'), 0) "
+                "       COALESCE(sum(v.weight) FILTER (WHERE v.kind = 'free' AND v.cast_at >= now() - interval '10 minutes'), 0) "
                 "         AS votes_10m "
                 "FROM votes v WHERE v.accepted AND v.topic_id = %s",
                 (rid,),
@@ -1209,7 +1223,7 @@ class Store:
                     "       (SELECT count(*) FROM topics x WHERE x.category_id = r.category_id "
                     "          AND x.status <> 'archived') AS topics, "
                     "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = cur.id "
-                    "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
+                    "          AND v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL) AS votes "
                     "FROM topics r JOIN nodes a ON a.id = r.category_id "
                     "JOIN topic_galaxies c ON c.topic_id = r.id "
                     "LEFT JOIN seasons cur ON cur.topic_id = r.id AND cur.starts_at <= now() "

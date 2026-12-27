@@ -51,13 +51,15 @@ def test_votes_and_topic(store, magos):
     assert handle_entry(other, store, PROJECT) is None
 
     # Todos los miembros aparecen, también quien aún no tiene votos.
-    assert table(store) == [("merlin", 2), ("gandalf", 1), ("dumbledore", 0)]
+    # El pagado cuenta aparte: el orden sale solo de los gratis.
+    assert table(store) == [("merlin", 1), ("gandalf", 1), ("dumbledore", 0)]
+    assert store.ranking("most-powerful")[0]["paid_votes"] == 1
     assert verdicts(store.pool)["B"] == (False, engine.UNDERPAID, "paid")
 
     client = TestClient(create_app(store))
     summary = client.get("/topics").json()
     assert [(r["galaxy"], r["topic"], r["votes"], r["season"]) for r in summary] == [
-        ("wizards", "most-powerful", 3, 2)
+        ("wizards", "most-powerful", 2, 2)
     ]
     assert len(client.get("/timeline?v=2").json()) == 3
     status = client.get("/topics/most-powerful/wallet/rFan1").json()
@@ -215,10 +217,11 @@ def test_paid_votes_stay_put_and_plain_votes_never_move(store, magos):
     ingest(vote("B", "w1", "gandalf", "2026-08-02 10:00", amount=1))
     assert verdicts(store.pool)["B"] == (False, engine.UNDERPAID, "paid")
     ingest(vote("C", "w1", "gandalf", "2026-08-02 10:01", amount=1000))
-    assert table(store) == [("merlin", 1), ("gandalf", 1), ("dumbledore", 0)]
+    assert table(store) == [("merlin", 1), ("gandalf", 0), ("dumbledore", 0)]
     # Mover el gratis no arrastra al pagado, y el costo del siguiente no baja.
     ingest(vote("D", "w1", "dumbledore", "2026-08-03 10:00", move=True))
-    assert table(store) == [("gandalf", 1), ("dumbledore", 1), ("merlin", 0)]
+    assert table(store) == [("dumbledore", 1), ("merlin", 0), ("gandalf", 0)]
+    assert {r["candidate"]: r["paid_votes"] for r in store.ranking("most-powerful")} == {"gandalf": 1, "dumbledore": 0, "merlin": 0}
     status = store.wallet_status("w1", "most-powerful")
     assert (status["votes"], status["next_cost_drops"]) == (2, 4000)
     # Si aún no hay voto gratis, un memo de "mover" simplemente lo estrena.
