@@ -48,8 +48,8 @@ export const SOCIAL_PT: typeof SOCIAL_ES = {
     estanteria: {
       titulo: "Estante",
       vacio: "Ainda não há peças.",
-      nota: "As peças na sombra têm uma forma a que você ainda não chegou.",
-      entra: "Conecte sua carteira para ver as formas a que você já chegou.",
+      nota: (apodo) => `Estas peças são de ${apodo}. As que estão na sombra têm uma forma a que você ainda não chegou.`,
+      entra: (apodo) => `Estas peças são de ${apodo}. Cada forma fica na sombra até você também chegar a ela. Conecte sua carteira para ver as que você já pode ver.`,
       sombra: "Na sombra",
     },
     votos: {

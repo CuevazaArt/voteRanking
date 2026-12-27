@@ -226,7 +226,7 @@ test("la página de un fan: en sombra para quien no ha entrado, con las formas q
   const fuera = await visita(`/es${PERFIL}`, celular(), { dentro: false });
   try {
     assert.equal(await fuera.pagina.locator(".repisas [data-velada]").count(), 5);
-    await fuera.pagina.getByText(T.pagina.estanteria.entra).waitFor();
+    await fuera.pagina.getByText(T.pagina.estanteria.entra("Violet Axolotl")).waitFor();
     await captura(fuera.pagina, "03-perfil-celular", true);
     await cumple(fuera.pagina, "el perfil en el celular");
     assert.ok(!(await fuera.pagina.content()).includes("rAlguien"));
@@ -238,7 +238,7 @@ test("la página de un fan: en sombra para quien no ha entrado, con las formas q
   try {
     await dentro.pagina.getByText(DICCIONARIOS.es.misiones.pieza.forma(3), { exact: true }).waitFor();
     assert.equal(await dentro.pagina.locator(".repisas [data-velada]").count(), 2);
-    await dentro.pagina.getByText(T.pagina.estanteria.nota).waitFor();
+    await dentro.pagina.getByText(T.pagina.estanteria.nota("Violet Axolotl")).waitFor();
     await captura(dentro.pagina, "04-perfil-computadora", true);
     await cumple(dentro.pagina, "el perfil en la computadora");
     assert.deepEqual(dentro.errores, []);

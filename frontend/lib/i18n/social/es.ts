@@ -52,8 +52,8 @@ export const SOCIAL_ES = {
     estanteria: {
       titulo: "Estantería",
       vacio: "Todavía no hay piezas.",
-      nota: "Las piezas en sombra tienen una forma a la que todavía no llegas.",
-      entra: "Conecta tu wallet para ver las formas a las que ya llegaste.",
+      nota: (apodo: string) => `Estas piezas son de ${apodo}. Las que están en sombra tienen una forma a la que tú todavía no llegas.`,
+      entra: (apodo: string) => `Estas piezas son de ${apodo}. Cada forma sale en sombra hasta que tú también llegues a ella. Conecta tu wallet para ver las que ya te tocan.`,
       sombra: "En sombra",
     },
     votos: {

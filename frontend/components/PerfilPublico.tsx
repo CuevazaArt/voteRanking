@@ -70,7 +70,7 @@ export default function PerfilPublico({ inicial }: { inicial: Perfil }) {
           {votes.total > votes.rows.length && <p className="note">{t.votos.mas(votes.total - votes.rows.length)}</p>}
         </section>
       )}
-      {shelf && <Repisas shelf={shelf} sinEntrar={ready && !member} mine={perfil.mine} />}
+      {shelf && <Repisas shelf={shelf} sinEntrar={ready && !member} mine={perfil.mine} apodo={perfil.nickname} />}
       {seasons && (
         <section className="card" aria-labelledby="perfil-sellos">
           <h2 id="perfil-sellos">{t.sellos.titulo}</h2>
@@ -110,7 +110,7 @@ function Mensaje({ m }: { m: MensajeDelPerfil }) {
 }
 
 /** La estantería "según quien mira": una forma a la que quien mira no ha llegado sale en sombra, sin decir cuál es. */
-function Repisas({ shelf, sinEntrar, mine }: { shelf: NonNullable<Perfil["shelf"]>; sinEntrar: boolean; mine: boolean }) {
+function Repisas({ shelf, sinEntrar, mine, apodo }: { shelf: NonNullable<Perfil["shelf"]>; sinEntrar: boolean; mine: boolean; apodo: string }) {
   const todos = useTextos();
   const t = todos.social.pagina.estanteria;
   const m = todos.misiones;
@@ -119,6 +119,8 @@ function Repisas({ shelf, sinEntrar, mine }: { shelf: NonNullable<Perfil["shelf"
     <section className="card" aria-labelledby="perfil-estanteria">
       <h2 id="perfil-estanteria">{t.titulo}</h2>
       {shelf.length === 0 && <p>{t.vacio}</p>}
+      {/* Primero de quién son las piezas y por qué hay sombras: si no, parece hablar de la estantería de quien mira. */}
+      {hay && !mine && <p className="note">{(sinEntrar ? t.entra : t.nota)(apodo)}</p>}
       <ul className="repisas">
         {shelf.map((p) => (
           <li key={p.piece}>
@@ -129,7 +131,6 @@ function Repisas({ shelf, sinEntrar, mine }: { shelf: NonNullable<Perfil["shelf"
           </li>
         ))}
       </ul>
-      {hay && !mine && <p className="note">{sinEntrar ? t.entra : t.nota}</p>}
     </section>
   );
 }

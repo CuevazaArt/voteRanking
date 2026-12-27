@@ -48,8 +48,8 @@ export const SOCIAL_EN: typeof SOCIAL_ES = {
     estanteria: {
       titulo: "Shelf",
       vacio: "No pieces yet.",
-      nota: "Pieces in shadow have a form you haven't reached yet.",
-      entra: "Connect your wallet to see the forms you've already reached.",
+      nota: (apodo) => `These pieces belong to ${apodo}. The ones in shadow have a form you haven't reached yourself yet.`,
+      entra: (apodo) => `These pieces belong to ${apodo}. Each form stays in shadow until you reach it too. Connect your wallet to see the ones you can already see.`,
       sombra: "In shadow",
     },
     votos: {

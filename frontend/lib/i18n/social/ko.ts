@@ -46,8 +46,8 @@ export const SOCIAL_KO: typeof SOCIAL_ES = {
     estanteria: {
       titulo: "선반",
       vacio: "아직 작품이 없어요.",
-      nota: "그림자로 보이는 작품은 내가 아직 도달하지 못한 모습이에요.",
-      entra: "지갑을 연결하면 이미 도달한 모습을 볼 수 있어요.",
+      nota: (apodo) => `${apodo}님의 작품이에요. 그림자로 보이는 것은 내가 직접 도달하지 못한 모습이에요.`,
+      entra: (apodo) => `${apodo}님의 작품이에요. 각 모습은 내가 직접 도달할 때까지 그림자로 보여요. 지갑을 연결하면 이미 볼 수 있는 모습이 나타나요.`,
       sombra: "그림자",
     },
     votos: {
