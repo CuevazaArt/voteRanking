@@ -32,6 +32,7 @@ const TONADAS: Record<string, readonly number[]> = {
   design: [7, 10, 8, 12, 10, 13, 12, 10, 12],
   fill: [3, 3, 5, 5, 7, 7, 8, 8, 10],
   cook: [8, 7, 8, 10, 8, 7, 5, 7, 10],
+  read: [7, 5, 7, 10, 7, 8, 12, 10, 13],
 };
 
 export const PIEZAS_CON_SONIDO: readonly string[] = Object.keys(TONADAS);

@@ -2,7 +2,7 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
-Trece piezas que empiezan como un boceto y crecen con los votos del fan y con lo que hace en el Jury Room. Viven en su estantería, en `/trove/missions`, una pestaña de Trove ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). Los sellos de temporada y de tema son la pestaña de al lado, `/trove/trophies`. `/missions` redirige para siempre.
+Catorce piezas que empiezan como un boceto y crecen con los votos del fan, con lo que hace en el Jury Room y con los votos suyos que va a leer al ledger. Viven en su estantería, en `/trove/missions`, una pestaña de Trove ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). Los sellos de temporada y de tema son la pestaña de al lado, `/trove/trophies`. `/missions` redirige para siempre.
 
 Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre de 2026).
 
@@ -19,6 +19,9 @@ Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre d
 | Los dibujos, su movimiento y su tonada | Hechos el 22 de diciembre de 2026 (punto 8). **El estilo lo confirma Juan al verlos**: ver "El arte" |
 | **La evolución es secreta y cada pieza tiene su propio número de etapas** (de 4 a 9) | Pedido por Juan el 22 de diciembre de 2026: ver "El secreto" |
 | **Entre una evolución y la siguiente, por lo menos unos 5 votos** | Pedido por Juan el 24 de diciembre de 2026: ver "El ritmo". Los números con que se cumple son una propuesta |
+| **La prueba de lectura**: el fan lee su voto en el ledger y reconoce su número. Cada voto, una vez; solo hace crecer su pieza, sin boletos de ningún sorteo; en una rama nueva | Decidido por Juan el 26 de diciembre de 2026: ver "La prueba de lectura" |
+| El número se elige entre tres, no se escribe | Decidido por Juan el 26 de diciembre de 2026: "Elegir entre tres" |
+| Que la pregunta descanse una hora después de un fallo; el nombre y el dibujo de la llave; cuántas etapas tiene | **Propuesta: falta que Juan lo confirme al verlo** |
 
 **Por qué fuera de la cadena, mientras se confirma.** No hay token propio y los NFT están en pausa, así que en XRPL no habría dónde poner una pieza. Los votos sí están en la red: quien quiera comprobar una pieza hecha con votos puede rehacer la cuenta con ellos y con estas reglas. Las piezas del Jury Room dependen de nuestros datos. Si más adelante una pieza se guarda en la red, el cálculo de hoy serviría para saber a quién le toca cuál.
 
@@ -28,7 +31,7 @@ Cada pieza junta **pasos**. Con cierto número pasa de etapa. **Cada pieza tiene
 
 - Un voto propio da 1 paso y un Empujón pagado da 2, solo en las tres piezas que lo aceptan (Evolucionar, Escalar y Reparar). En las demás, pagar no cambia nada.
 - Entran hasta 10 pasos por día y pieza (UTC). Los que sobran **no se pierden**: entran en los días siguientes, y la página dice cuántos esperan.
-- El primer voto abre las cuatro ramas a la vez. En cada rama, la siguiente pieza se abre cuando la anterior llega a su tercera etapa. Lo hecho antes de abrirla ya cuenta.
+- El primer voto abre las cinco ramas a la vez. En cada rama, la siguiente pieza se abre cuando la anterior llega a su tercera etapa. Lo hecho antes de abrirla ya cuenta.
 - La página **no dice cuántos pasos faltan ni cuántas etapas quedan**: da una pista sin números ("Something is stirring…", "It's getting restless…", "It's about to change!"). Sigue sin haber cajas al azar, plazos para perder algo ni premio por compartir: lo que cuenta un paso está escrito en cada pieza, y con los mismos pasos siempre pasa lo mismo.
 
 | Rama | Pieza | Qué da un paso |
@@ -46,6 +49,7 @@ Cada pieza junta **pasos**. Con cierto número pasa de etapa. **Cada pieza tiene
 | Comunidad | Diseñar | Un candidato que postuló y se aprobó |
 | Volver | Llenar | Cada semana distinta con un voto o un mensaje. No es una racha: faltar no borra nada |
 | Volver | Cocinar | Cada día con un voto o un mensaje en los primeros o los últimos 7 días de una temporada |
+| Ledger | Leer | Cada voto propio que fue a leer al ledger, una sola vez por voto |
 
 Cuántos pasos pide cada etapa de cada pieza está en `misiones.json` (abajo) y no en este documento, a propósito.
 
@@ -57,21 +61,45 @@ Qué se hizo, pieza por pieza:
 
 | Pieza | Qué cambió | Por qué |
 | --- | --- | --- |
-| Evolucionar, Llegar, Escalar, Reparar | De una etapa a la siguiente van **5 pasos o más** | Pueden sumar un paso con cada voto: son las que se veían cambiar casi cada vez |
+| Evolucionar, Llegar, Escalar, Reparar, Leer | De una etapa a la siguiente van **5 pasos o más** | Pueden sumar un paso con cada voto: son las que se veían cambiar casi cada vez |
 | Completar | Cambia cada dos galaxias completas, salvo la última etapa | Una galaxia completa ya pide de 3 a 8 votos; de dos en dos son 6 o más. Solo hay 10 galaxias: terminarla pide completarlas todas |
 | Abrir | Cambia cada tres galaxias nuevas | Con 10 galaxias y 4 etapas no caben 5 entre una y otra |
 | Construir | Igual que antes | Solo existen 8 temas unidos a otro y tiene 7 etapas: no hay de dónde separarlas |
 | Llenar, Cocinar | Igual que antes | Cuentan semanas y días, no votos: el calendario ya las frena |
 | Destilar, Ayudar, Diseñar | Igual que antes | Cuentan mensajes apoyados, personas recién llegadas y postulaciones aprobadas, que ya son escasos |
 
-- **Toda pieza sigue naciendo con su primer paso.** El primer voto abre las cuatro ramas, como antes; lo que se separó es cada cambio de ahí en adelante.
+- **Toda pieza sigue naciendo con su primer paso.** El primer voto abre todas las ramas, como antes; lo que se separó es cada cambio de ahí en adelante.
 - **Evolucionar, Llegar y Escalar no cambian con el mismo voto** (después del primero). Quien vota siempre en un tema nuevo y siempre hace subir a su candidato junta los mismos pasos en las tres: si cambiaran juntas, se sentiría otra vez que todo evoluciona a la vez.
 - **Más despacio que esto ya no cabe en una temporada sin pagar.** Con un voto propio por tema hay 43 por temporada, y terminar Evolucionar pide casi todos. Escalar y Reparar se terminan en una sola temporada solo si casi todos los votos hacen subir al candidato o van a quien tiene menos; lo normal será acabarlas en la siguiente, o con Empujones. Los pasos se acumulan de una temporada a otra, así que toda pieza se sigue completando sin pagar.
 - **Las piezas siguientes de cada rama aparecen más tarde**, porque la regla de abrirse en la tercera etapa de la anterior no cambió y la tercera etapa ahora queda más lejos. Las ramas de Volver y de la comunidad se abren igual que antes.
 - **Lo ya visto se queda** ("Lo ganado nunca se quita"): quien iba adelantado con las etapas de antes conserva sus formas, y la pieza espera, sin cambiar, hasta que sus pasos alcanzan lo que ahora pide la siguiente. Una prueba lo cuida (`test_the_slower_pace_takes_nothing_from_who_already_voted`).
 - **Esculpir** conserva sus números de partida: se deciden cuando exista el Ribbon y se sepa qué cuenta como paso.
 
-Otra prueba (`test_a_piece_takes_five_votes_or_more_to_change_again`) cuida la regla: quien cambie los números no puede dejar esas cuatro piezas a menos de 5 pasos por cambio.
+Otra prueba (`test_a_piece_takes_five_votes_or_more_to_change_again`) cuida la regla: quien cambie los números no puede dejar esas cinco piezas a menos de 5 pasos por cambio.
+
+## La prueba de lectura
+
+Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si quiere y queremos insentivarlo para la adopcion de la tecnologia", y que la misión "sí recompensa la interaccion legitima y desincentiva los tokes frivolos o sistematicos sin participar". Eligió la prueba de lectura con el ritmo "Cada voto, una vez", que dé "Solo su pieza", en "Una rama nueva" y construida antes que el testigo del cierre ("Primero la lectura").
+
+**Qué hace el fan.** En Trove, cada favorito con un voto sin leer lleva el botón "Leerlo en el ledger". Abre una hoja con tres pasos: ir a ese pago en el explorador público, buscar su número de ledger y elegirlo entre tres. Si es el que selló ese pago, la llave da un paso.
+
+- **Cada voto cuenta una vez.** Mover el voto propio no es otro voto: si ya lo leyó, sigue leído aunque ahora viva en otro pago. Cada Empujón es un voto aparte y también da un solo paso: pagar no pesa más aquí.
+- **Sin reloj ni racha.** Cada voto se puede leer cuando sea. Entran hasta 10 pasos por día, como en las demás piezas, y los que sobran entran después.
+- **No da votos, ni puntos en el ranking de fans, ni boletos de un sorteo.**
+- **Se elige entre tres números**, como en la muestra que vio Juan ("Elegir entre tres", 26 de diciembre de 2026). Los tres salen después de abrir el voto en el explorador desde la hoja, y elegir no contesta: hay que tocar "Comprobar", para que un toque sin querer no cueste.
+- **Fallar no quita nada, pero la pregunta descansa una hora** (`reading_rest_minutes` en `misiones.json`), para todos los votos de ese fan. La llave conserva sus pasos, el voto se puede leer después y en el descanso se puede seguir yendo al explorador. Sin descanso, entre tres se acierta en uno o dos toques más sin haber leído nada, y eso premiaría los "tokes frivolos o sistematicos". Es por fan y no por voto porque, con treinta votos, probar suerte en cada uno daría diez pasos de una pasada. La hora es de partida: falta que Juan la confirme.
+- **Los números no se delatan.** El verdadero sale en cualquier lugar, los otros quedan a pocas horas del suyo y nunca comparten las últimas cuatro cifras. Son los mismos cada vez que se abre la hoja (con otros nuevos, el que se repite sería el bueno) y cambian después de un fallo. No dice cuál era.
+- **Lo que no evita:** quien toca al azar acierta una de cada tres veces. Con el descanso, eso da un paso cada tres horas en promedio a quien insista cada hora.
+- **Un programa también puede leer la red.** La prueba separa a quien fue de quien solo tocó; no pretende distinguir personas de programas, y por eso no da nada que valga la pena acaparar.
+- **El dato se llama "Ledger Index" en el explorador oficial**, que está en inglés, español, japonés y coreano, pero no en portugués ni en alemán (leído en su código el 26 de diciembre de 2026, sin abrir un pago real). La hoja dice el nombre en el idioma del fan y siempre también en inglés.
+
+**Qué se guarda.** Dos datos nuevos por cuenta: qué pagos suyos leyó y cuándo (`fan_ledger_reads`), y cuándo falló por última vez (`fan_ledger_misses`), los dos en la migración `0039`. Los ve solo su dueño, la hoja lo dice ahí mismo, y se borran con la cuenta. No se guardan el número que eligió, en qué voto falló ni cuántas veces. Que abrió el explorador se recuerda solo en esa pestaña del navegador y no llega al lector. Nada se escribe en la red.
+
+**Si la red de pruebas se reinicia**, los votos de antes ya no se pueden leer y dejan de sumar, pero la forma que ya tenía la llave se queda ("Lo ganado nunca se quita"). Si solo se vuelve a leer la misma red, sus lecturas siguen contando.
+
+**Lo que sigue en esta rama: el testigo del cierre.** Juan también lo eligió y no está construido. Cuelga de la llave: una entrada más en `misiones.json` con `"after": "read"` y su dibujo en `arte/ledger.ts`. Necesita la huella del cierre publicada en la red.
+
+Está en `missions.py` (`ledger_choices`, `read_vote`, `mark_reads`), `GET` y `POST /jury-room/account/ledger-reads`, `components/LecturaDelVoto.tsx` y `lib/lecturas.ts`. Pruebas: `tests/test_lectura.py`, `lib/lecturas.test.ts` y `navegador-cuenta/lectura.test.ts`, que saca las capturas.
 
 ## El secreto
 
@@ -80,7 +108,7 @@ Palabras de Juan (22 de diciembre de 2026): "debe ser secreto la evolución de l
 Qué se hizo:
 
 - **Cada pieza tiene sus etapas**, entre 4 y 9. Cuántas son es el largo de su lista `stages` en `misiones.json`; cómo se ve cada una está en `frontend/lib/misiones/arte/caminos.ts`. Una prueba exige que las dos listas midan lo mismo.
-- **La página no enseña lo que viene.** Quien no ha conectado su wallet ve las trece piezas en boceto y nada más. Cada fan ve solo la etapa en la que va: "4th form", sin "de cuántas". Los peldaños bajo la pieza son los que ya subió; mientras no termina, al final hay uno que late, y nadie sabe si el que sigue es el último.
+- **La página no enseña lo que viene.** Quien no ha conectado su wallet ve las catorce piezas en boceto y nada más. Cada fan ve solo la etapa en la que va: "4th form", sin "de cuántas". Los peldaños bajo la pieza son los que ya subió; mientras no termina, al final hay uno que late, y nadie sabe si el que sigue es el último.
 - **Sin barra ni cuenta de pasos**: una pista de tres niveles, y la pieza misma se inquieta cuando está por cambiar.
 - **Al terminar sí se dice**: "Finished!", con su fiesta. Es la única etapa que se ve de fiesta.
 - **Lo que se comparte** es la pieza como la tiene su dueño ese día: la tarjeta ya no lleva la fila con todas las etapas. Quien comparte decide presumir la suya; nadie ve las de los demás.
@@ -103,7 +131,7 @@ Los sellos ya vistos se guardan igual, en `fan_seals`. Así, si la red de prueba
 
 Las dos cosas se anotan cuando la persona abre su estantería. Lo que nadie ha visto todavía puede no llegar a existir si el hecho que lo daba desaparece antes: un mensaje borrado, o un reinicio de la red de pruebas.
 
-Hay dos excepciones. Al **borrar la cuenta** se borran también las etapas y los sellos guardados; si la persona vuelve, su estantería se calcula otra vez con los votos que siguen en la red y los mensajes que dejó. La otra es una wallet expulsada por fingir ser muchas personas ([SANCIONES.md](SANCIONES.md)): sus votos no cuentan y su estantería sale vacía. Si se le levanta la sanción, vuelve como estaba. Quien tiene una falta confirmada en el Jury Room conserva lo suyo, pero desde ese día sus mensajes ya no suman a Destilar, Ayudar ni Diseñar.
+Hay dos excepciones. Al **borrar la cuenta** se borran también las etapas, los sellos y los votos leídos; si la persona vuelve, su estantería se calcula otra vez con los votos que siguen en la red y los mensajes que dejó. La otra es una wallet expulsada por fingir ser muchas personas ([SANCIONES.md](SANCIONES.md)): sus votos no cuentan y su estantería sale vacía. Si se le levanta la sanción, vuelve como estaba. Quien tiene una falta confirmada en el Jury Room conserva lo suyo, pero desde ese día sus mensajes ya no suman a Destilar, Ayudar ni Diseñar.
 
 ## Sellos
 
@@ -114,7 +142,7 @@ El sello se arma solo cuando el cierre ya pasó; nadie tiene que correr nada. La
 
 ## Qué ven los demás
 
-Nada, salvo lo que el fan comparta. La estantería la lee solo su dueño, con su sesión (`GET /jury-room/account/missions`); `GET /missions` da las reglas, que son de todos. Quien no ha entrado ve las trece piezas de muestra, sin datos de nadie.
+Nada, salvo lo que el fan comparta. La estantería la lee solo su dueño, con su sesión (`GET /jury-room/account/missions`); `GET /missions` da las reglas, que son de todos. Quien no ha entrado ve las catorce piezas de muestra, sin datos de nadie.
 
 - **La tarjeta sale solo al pedirla.** Se dibuja con la sesión de su dueño, no se guarda en ninguna caché y lleva el apodo y el avatar, nunca la wallet.
 - **El enlace** lleva al ranking que hizo crecer la pieza, con `?piece=…&via=…`. No abre la estantería de nadie.
@@ -146,7 +174,7 @@ Elecciones de gusto que **faltan por confirmar con Juan** (él ya vio las piezas
 
 ### Dónde está y cómo se cambia
 
-- `frontend/lib/misiones/arte/`: una lista de capas por pieza (`raiz.ts`, `explorar.ts`, `respaldar.ts`, `comunidad.ts`, `volver.ts`) y las formas y colores comunes (`formas.ts`). Cada capa dice desde qué etapa sale (`desde`), hasta cuál (`hasta`) y cómo se mueve (`anima`).
+- `frontend/lib/misiones/arte/`: una lista de capas por pieza (`raiz.ts`, `explorar.ts`, `respaldar.ts`, `comunidad.ts`, `volver.ts`, `ledger.ts`) y las formas y colores comunes (`formas.ts`). Cada capa dice desde qué etapa sale (`desde`), hasta cuál (`hasta`) y cómo se mueve (`anima`).
 - `frontend/lib/misiones/arte/caminos.ts`: el camino de cada pieza, una lista con la madurez de cada etapa (de 1 a 5, a veces con medio). Para darle a una pieza más o menos etapas se cambia esta lista y la de `misiones.json`.
 - `frontend/lib/misiones/dibujos.ts`: convierte las capas en trazos según la madurez de la etapa (lápiz, papel o color). La página, la estantería, el momento después de votar y las tarjetas le piden el dibujo a `trazosDePieza(pieza, etapa)`: basta con cambiar las capas y el arte nuevo sale en todos lados.
 - `frontend/lib/misiones/sonidos.ts`: la tonada de cada pieza, nueve teclas de la escala de la fiesta. Se sintetiza con las voces del sitio; no hay archivos de audio.
@@ -158,7 +186,7 @@ El movimiento se apaga con "reducir movimiento" y con la pausa del sitio; quieta
 ### El árbol y las tarjetas (punto 37)
 
 - **El pedestal madura con la pieza**: papel cuadriculado para el boceto, mesa de recortes para el papel, el color de su rama, un halo cuando tiene vida y rayos de oro cuando está terminada. Debajo van los peldaños que ya subió; los que faltan no se pintan.
-- **Las ramas** llevan su emblema (brújula, escudo, globos de conversación, flecha que vuelve) y una enredadera que se pinta cuando la pieza de abajo ya se abrió. El tronco baja de la raíz a las dos primeras.
+- **Las ramas** llevan su emblema (brújula, escudo, globos de conversación, flecha que vuelve, libro abierto) y una enredadera que se pinta cuando la pieza de abajo ya se abrió. El tronco baja de la raíz a las dos primeras.
 - **La tarjeta de una pieza** enseña la pieza como está hoy y cuántas formas lleva, sin las etapas de antes ni las que faltan. El aro del medallón cambia de color con su aspecto.
 
 ### Háptica: proyecto, sin construir

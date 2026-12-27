@@ -14,7 +14,7 @@ Pedido de Juan (15 de diciembre de 2026): "agrega todas las ideas de esfurso med
 | Siguiente ranking | En la hoja de voto, cuando el voto queda confirmado ("Sigue votando"). En pantallas anchas va al lado de la confirmación, para verse sin desplazarse; en teléfono, debajo de "Compartir" | Hasta tres invitaciones: el ranking del tema que se votó en la portada, el general y las otras dimensiones del mismo ranking, y lo que está en tendencia |
 | Conversación en el foro | En la página de cada ranking (sección "Conversación"), en la hoja de voto y en Trove | Los últimos tres hilos ligados a ese ranking y la puerta al foro ya filtrado por él |
 | Trove, en sus votos | Página `/trove`, la primera de sus cuatro pestañas. Se llega desde su avatar en la barra de abajo y su botón en la cabecera de la computadora ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), desde la hoja de la cuenta, desde el resumen de la tabla, desde la hoja de voto y desde el pie | Los rankings donde la wallet tiene votos vigentes esta temporada, cómo va cada favorito, su rivalidad y qué cambió desde la última visita. Con un botón, los rankings abiertos donde le falta votar. Y la invitación a defender a su favorito |
-| Misiones | La pestaña `/trove/missions` | Trece piezas que crecen con los votos y el Jury Room, cuánto falta para cada etapa y el sello de cada temporada ([MISIONES.md](MISIONES.md)) |
+| Misiones | La pestaña `/trove/missions` | Catorce piezas que crecen con los votos, el Jury Room y la lectura de los votos propios en el ledger, cuánto falta para cada etapa y el sello de cada temporada ([MISIONES.md](MISIONES.md)) |
 | Ranking de fans | `/fans`, la pestaña de trofeos (`/trove/trophies`) y la hoja de la cuenta | El lugar del fan, si quiere salir, y cuánto subió desde su última visita ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)) |
 
 La cabecera del celular no crece. En la de la computadora, Trove tiene su botón junto a la cuenta.
@@ -52,7 +52,7 @@ No guarda datos nuevos: todo sale de los votos que ya están en la cadena y del 
 
 Pedido de Juan (21 de diciembre de 2026, punto 32 de la revisión de la alpha): "algun enlace a la exploracion de la blockchain". Tres enlaces, cada uno donde da curiosidad (`frontend/lib/explorador.ts`):
 
-- **"Mira tu voto en la cadena"**, al confirmarse el voto y en cada favorito de Trove: el pago del voto en el explorador público de la red. En Trove sale el pago vigente más reciente (`last_tx`, que manda el lector en `by_candidate`). Un voto de práctica no tiene pago y no lo muestra.
+- **"Mira tu voto en la cadena"**, al confirmarse el voto y en cada favorito de Trove: el pago del voto en el explorador público de la red. En Trove sale el pago vigente más reciente (`last_tx`, que manda el lector en `by_candidate`). Un voto de práctica no tiene pago y no lo muestra. Mientras le falte leer un voto ahí, en su lugar va "Leerlo en el ledger", que lleva al mismo pago y pide su número ([MISIONES.md](MISIONES.md), "La prueba de lectura").
 - **"Comprueba el conteo"**, en cada ranking: la cuenta que recibe los votos. No sale con datos de ejemplo.
 - **"¿Te dio curiosidad?"**, en la guía de wallet: el glosario y el curso básico de XRPL, y el explorador.
 
