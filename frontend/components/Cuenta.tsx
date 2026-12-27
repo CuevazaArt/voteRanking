@@ -34,6 +34,8 @@ export function AccountChip() {
 
   // Al conectar o salir, el botón que tenía el foco desaparece: se pasa al que lo reemplaza.
   useEffect(() => {
+    // Salir desde la hoja de la cuenta la quita sin cerrarla: si no se apunta, se abriría sola al volver a conectar.
+    if (!address && abierta) { setAbierta(false); used.current = true; }
     if (!used.current) return;
     used.current = false;
     if (!document.querySelector("dialog[open]")) root.current?.querySelector("button")?.focus();
@@ -419,7 +421,7 @@ function IdiomaGuardado({ member }: { member: Member }) {
 
 /** Borrar la cuenta: dice qué se va y qué se queda antes de hacerlo. */
 function BorrarCuenta() {
-  const { accountDeleted, rules } = useWallet();
+  const { accountDeleted, connector, rules } = useWallet();
   const t = useTextos().cuenta.borrar;
   const decir = useDecir();
   const id = useId();
@@ -437,6 +439,8 @@ function BorrarCuenta() {
   async function borrar() {
     setOcupado(true); setProblema("");
     try {
+      // Un voto sin firmar no se queda vivo en Xaman: se cancela con la sesión todavía abierta.
+      await connector.release?.();
       await forumApi("account", { method: "DELETE" });
       await accountDeleted();
     } catch (err) {

@@ -22,7 +22,7 @@ Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los v
 3. **Elige.** La hoja solo ofrece lo que esa wallet puede hacer con ese candidato: dar su voto gratis; moverlo aquí (o cuánto falta para poder); sumar un voto pagado, con su precio y cuántos le quedan.
 4. **Firma.** En el celular, un botón abre Xaman; en la computadora se muestra un código QR. Primer tiempo de la fiesta: un destello y dos notas.
 5. **Se confirma.** La web pregunta al lector por ese pago (`/votes/{cadena}/{tx}`). Segundo tiempo: la guirnalda del disfraz puesto (docs/DISFRACES.md), tres oleadas de papel y listones, cohetes, fanfarria, vibración y el sello "Voto confirmado". La tabla se reacomoda sola. Si el pago no contó, la hoja dice por qué.
-6. **Comparte.** Bajo "Compartir" están los botones de las redes, "Copiar enlace" y el menú del celular, todos con un enlace a `/voto/…`, que lleva la imagen "Voté por X" (ver `COMPARTIR.md`).
+6. **Comparte.** Bajo "Compartir" están los botones de las redes, "Copiar enlace" y el menú del celular, todos con un enlace a `/vote/…`, que lleva la imagen "Voté por X" (ver `COMPARTIR.md`).
 
 Mientras tanto la hoja dice en qué va el voto y a quién le toca, y si se cierra, una tira en la página lo sigue: [FASES_DEL_VOTO.md](FASES_DEL_VOTO.md).
 
@@ -45,7 +45,7 @@ El modo práctica usa una copia chica de las reglas del lector (`frontend/lib/vo
 | Hoja del voto en tres pasos | `frontend/components/VoteSheet.tsx` |
 | Un enlace que abre la hoja con el candidato ya elegido, sin firmar ([AGENTES.md](AGENTES.md), sección 3) | `frontend/lib/votoPreparado.ts` |
 | Fiesta en dos tiempos | `frontend/lib/celebrate.ts`, `frontend/lib/sound.ts` |
-| Página e imagen para compartir | `frontend/app/[lang]/voto/[community]/[ranking]/[candidate]/` |
+| Página e imagen para compartir | `frontend/app/[lang]/vote/[topic]/[candidate]/` |
 | Guía para crear la wallet de prueba | `frontend/app/[lang]/guide/wallet/page.tsx` |
 | Veredicto de un pago y tope de pagados | `indexer/voteranking_indexer/store.py`, `engine.py`; pruebas en `indexer/tests/test_voto.py` |
 

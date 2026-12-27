@@ -111,6 +111,8 @@ const TOPE_DE_CONEXION = 3 * 60_000;
 const CADA_MIRADA = 3_000;
 /** Cuándo se vuelve a preguntar por una sesión que otra pestaña está abriendo. */
 const PREGUNTAS = [0, 600, 1_200, 2_000];
+/** Si al llegar el servidor no dijo quién está dentro, cada cuánto se le vuelve a preguntar. */
+export const SIN_SABER = { cada: 10_000 };
 /** Aviso a las otras pestañas de que la sesión quedó abierta. */
 const ABIERTA = "vr-cuenta-abierta";
 const avisarAbierta = () => {
@@ -150,6 +152,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [rules, setRules] = useState<ReglasDeCuenta | null>(null);
   const [available, setAvailable] = useState(true);
   const [ready, setReady] = useState(false);
+  const [sinSaber, setSinSaber] = useState(false); // el servidor no contestó quién está dentro ni sus reglas
+  const [llegada, setLlegada] = useState(0);
   const [quickReport, setQuickReport] = useState(false);
   const [assistant, setAssistant] = useState(false);
   const [draws, setDraws] = useState(false);
@@ -188,8 +192,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setDraws(data.draws === true);
       setCleanCount(data.clean_count === true);
       setAvailable(true);
+      setSinSaber(false);
       return data;
     } catch (err) {
+      setSinSaber(true);
       if (err instanceof ForumProblem && err.code === "no_server") setAvailable(false);
       return null;
     } finally {
@@ -250,7 +256,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     let alive = true;
     (async () => {
       const data = await yo();
-      if (!alive) return;
+      if (!alive || (!data && llegada > 0)) return;
       const una = Boolean(data?.account?.single_signature && connector.signInOnce);
       try {
         const vuelta = await connector.resume?.();
@@ -286,7 +292,15 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     })().catch(() => {});
     return () => { alive = false; };
     // Solo al llegar: los textos del idioma no vuelven a empezar la visita.
-  }, [connector, chain]);
+  }, [connector, chain, llegada]);
+
+  // Un servidor que no contestó al llegar no deja la página a medias hasta recargarla: sin
+  // sus reglas se pedirían dos firmas, y quien ya había entrado se vería fuera. Se le vuelve
+  // a preguntar al volver a la página y cada tanto, y se llega otra vez cuando contesta.
+  useEffect(() => {
+    if (connector.practice || !sinSaber || rules || busy) return;
+    return alVolver(() => setLlegada((n) => n + 1), SIN_SABER.cada);
+  }, [connector, sinSaber, rules, busy]);
 
   // Lo que pasa en otra pestaña (docs/FIRMA_EN_XAMAN.md). En el celular, Xaman
   // suele volver en una pestaña nueva: esa abre la sesión y esta se quedaría
