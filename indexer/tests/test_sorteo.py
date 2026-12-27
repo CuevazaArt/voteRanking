@@ -4,6 +4,7 @@ red de mentira y un Xaman de mentira. Falta verlo en la Testnet y con el Xaman r
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -44,6 +45,15 @@ def at(text: str) -> datetime:
 
 def fan(n: int) -> str:
     return f"rFan{n:02d}XXXXXXXXXXXXXXXXXXXXXXXX"
+
+
+def site_seal(draw: str, who: int, secret: str = "el-secreto") -> str:
+    """El sello que el sitio le pone a la entrada de una wallet, calculado aparte como lo
+    haría cualquiera: la llave del sorteo sale del secreto del servidor, y el sello es
+    HMAC-SHA256 de la wallet con esa llave, recortado a 16 caracteres."""
+    server = hashlib.sha256(f"voteranking-sorteo:{secret}".encode()).digest()
+    draw_key = hmac.new(server, f"draw\n{draw}".encode(), hashlib.sha256).hexdigest()
+    return hmac.new(bytes.fromhex(draw_key), fan(who).encode(), hashlib.sha256).hexdigest()[:16]
 
 
 def tx(kind: str, who: int, n: int = 0) -> str:
@@ -95,13 +105,13 @@ class FakeSigner:
         self.validated: dict[str, dict] = {}
         self.broken = False
 
-    def prepare(self, memo_type: str, memo_text: str, extra=()) -> dict:
+    def prepare(self, memo_type: str, memo_text: str) -> dict:
         if self.broken:
             raise RuntimeError("sin saldo")
         n = len(self.prepared) + 1
         made = {"tx_hash": f"{n:064X}", "last_ledger": self.ledgers.latest + 20, "blob": f"BLOB{n}",
                 "tx_json": {"TransactionType": "AccountSet", "Account": self.address,
-                            "Memos": [{"type": memo_type, "text": memo_text}, *({"type": k, "text": v} for k, v in extra)]}}
+                            "Memos": [{"type": memo_type, "text": memo_text}]}}
         self.prepared.append(made)
         return made
 
@@ -160,9 +170,11 @@ def cast(store, who: int, n: int, when: str = "2026-12-20 10:00", candidate: str
 
 
 def enter(store, ledgers, who: int, draw: str = WEEK, when: str = "2026-12-29 10:00", *, n: int = 0, amount: int = 1,
-          result: str = "tesSUCCESS", seal: str = "") -> str:
-    """La wallet `who` firma su entrada a un sorteo, y el lector la lee."""
+          result: str = "tesSUCCESS", seal: str | None = None) -> str:
+    """La wallet `who` firma su entrada a un sorteo, y el lector la lee. Sin decir otra cosa,
+    es una entrada que armó el sitio, con su sello; con `seal=""`, un pago mandado directo."""
     seconds = ts(when)
+    seal = site_seal(draw, who) if seal is None else seal
     found = tx(f"entry-{draw}", who, n)
     entry = ChainDrawEntry(CHAIN, found, Ledgers.first_at(seconds), seconds, fan(who), draw, amount, 0, result, seal,
                            {"hash": found, "tx_json": {"Account": fan(who)}})
@@ -379,7 +391,11 @@ def test_the_weekly_draw_closes_next_monday(pool, draws):
         ("weekly", "open", at("2027-01-04 00:00"), 1, SEASON_END)
     # Las reglas quedan escritas en el sorteo: cambiar los números después no lo toca.
     assert (seen["votes_per_ticket"], seen["min_people"], seen["first_vote_days"], seen["wait_ledgers"]) == (10, 5, 7, 1000)
-    assert seen["site_entries_only"] is False
+    # Solo valen las entradas del sitio. La huella de la llave de los sellos se publica
+    # desde el anuncio; la llave, hasta que cierra la lista.
+    assert seen["site_entries_only"] is True and seen["seal_key"] is None
+    assert seen["seal_commit"] == hashlib.sha256(draws.draw_key(WEEK).encode()).hexdigest()
+    assert draws.detail(WEEK)["seal_commit"] == seen["seal_commit"] and draws.detail(WEEK)["seal_key"] is None
 
 
 def test_the_season_close_opens_one_draw_per_topic_and_the_crown(pool, draws):
@@ -597,10 +613,10 @@ def test_waiting_does_not_wake_the_database(pool, store, ledgers, draws):
 
 # ================= El cierre de temporada y su acta =================
 
-def season_close(pool, forum, store, ledgers, signer=None, **kwargs) -> Draws:
+def season_close(pool, forum, store, ledgers, signer=None) -> Draws:
     """Seis fans con 10 votos (temas 1 a 10) y uno con 12 entran a la Season Crown y a
     las piezas de los temas 1 y 11. En el tema 11 solo votó uno: ahí no hay sorteo."""
-    draws = make(pool, forum, store, ledgers, signer=signer, **kwargs)
+    draws = make(pool, forum, store, ledgers, signer=signer)
     draws.tick(at("2027-02-15 00:00:01"))
     for who in range(1, 7):
         cast(store, who, 10)
@@ -692,8 +708,14 @@ def test_the_record_of_a_season_close_is_signed_once(pool, forum, store, ledgers
     # Se firmó y se mandó una vez; mientras la red no la valida, no cuenta como escrita.
     assert len(signer.prepared) == 1 and signer.sent == ["BLOB1"] and record[0]["tx_hash"] == signer.prepared[0]["tx_hash"]
     assert record[0]["account"] == signer.address and record[0]["tx"]["blob"] == "BLOB1" and record[0]["validated_at"] is None
-    assert signer.prepared[0]["tx_json"]["Memos"] == [{"type": "voteRanking/record/v1", "text": memo}]
-    assert draws.overview()["records"][0]["tx"] is None
+    # Lo que se firma: los datos, completos y primero, y debajo la imagen que celebra el cierre.
+    [signed] = signer.prepared[0]["tx_json"]["Memos"]
+    assert signed["type"] == "voteRanking/record/v1" and signed["text"].startswith(memo + "\n")
+    assert "SEASON 1 IS CLOSED" in signed["text"] and "'========================'" in signed["text"]
+    assert memos_size([{"Memo": {"MemoType": to_hex(sorteo.MEMO_TYPE_RECORD), "MemoData": signed["text"].encode().hex()}}]) <= MEMOS_LIMIT
+    with pool.connection() as conn:
+        assert conn.execute("SELECT note FROM draw_records").fetchone()["note"] == signed["text"]
+    assert draws.overview()["records"][0]["tx"] is None and draws.overview()["records"][0]["note"] == signed["text"]
     # Mientras sigue en camino no se firma otra. Si el servidor se reinicia, manda la misma firma.
     when = at("2027-03-01 01:10")
     read_to(store, ledgers, when)
@@ -734,19 +756,48 @@ def test_without_the_records_wallet_the_record_is_kept_unsigned(pool, forum, sto
         record = conn.execute("SELECT * FROM draw_records").fetchone()
     assert record["text"] and record["tx_hash"] is None and record["attempts"] == 0
     assert draws.config()["record_account"] is None and draws.overview()["records"][0]["tx"] is None
+    # Sin firmar todavía, el sitio enseña la nota como quedaría, con su imagen.
+    assert draws.overview()["records"][0]["note"] == sorteo.record_note(record["memo"], record["hash"], 1)
     # Cuando la wallet exista, el acta que quedó guardada se firma.
     signer = FakeSigner(ledgers)
     later = make(pool, forum, store, ledgers, signer=signer)
     later.tick(at("2027-03-02 10:00"))
-    assert len(signer.prepared) == 1 and signer.prepared[0]["tx_json"]["Memos"][0]["text"] == record["memo"]
+    assert len(signer.prepared) == 1 and signer.prepared[0]["tx_json"]["Memos"][0]["text"].startswith(record["memo"] + "\n")
 
 
-def test_another_note_can_ride_in_the_same_record(pool, forum, store, ledgers, cielo):
-    signer = FakeSigner(ledgers)
-    extras = lambda closes_at: [("voteRanking/witness/v1", f"season close {closes_at:%Y-%m-%d}")]  # noqa: E731
-    draws = season_close(pool, forum, store, ledgers, signer, record_extras=extras)
-    lucky_close(store, ledgers, draws)
-    assert [m["type"] for m in signer.prepared[0]["tx_json"]["Memos"]] == ["voteRanking/record/v1", "voteRanking/witness/v1"]
+def test_the_record_carries_its_data_first_and_a_picture_in_what_is_left():
+    data = "\n".join(["voteRanking  *  SEASON 3 RECORD", "Record SHA-256: " + "ab" * 32, "x" * 400])
+    seed = "cd" * 32
+
+    def size(text: str) -> int:
+        return memos_size([sorteo.note_memo(sorteo.MEMO_TYPE_RECORD, text)])
+
+    note = sorteo.record_note(data, seed, 3)
+    art = note[len(data) + 1:]
+    # Los datos van enteros y primero. La imagen llena casi todo lo que sobra, sin pasarse.
+    assert note.startswith(data + "\n") and MEMOS_LIMIT - 40 <= size(note) <= MEMOS_LIMIT
+    assert "SEASON 3 IS CLOSED" in art and "|________________________|" in art and "Thank you, fans." in art
+    # Solo letras ASCII, de 38 de ancho como mucho y sin espacios de sobra al final.
+    assert all(" " <= ch <= "~" or ch == "\n" for ch in note)
+    assert all(len(line) <= sorteo.WIDTH and line == line.rstrip() for line in art.split("\n"))
+    # Sale de la huella del acta: la misma acta, la misma imagen; otra acta, otro confeti.
+    assert sorteo.record_note(data, seed, 3) == note and sorteo.record_note(data, "ef" * 32, 3) != note
+    parts = sorteo.note_parts(data, note)
+    assert parts["data"] == len(data) and parts["art"] == len(art) + 1 and parts["total"] == size(note) and parts["limit"] == 1024
+    # Si no cabe todo, se achica la imagen y nunca el dato.
+    sizes = []
+    for more in (0, 150, 300, 400, 440, 480):
+        longer = data + "z" * more
+        smaller = sorteo.record_note(longer, seed, 3)
+        assert smaller.startswith(longer) and size(smaller) <= MEMOS_LIMIT
+        sizes.append(len(smaller) - len(longer))
+    assert sizes == sorted(sizes, reverse=True) and sizes[0] > 250 and sizes[-1] == 0
+    # Con datos que por sí solos no caben, la nota son los datos: firmarla falla y el acta espera a una persona.
+    assert sorteo.record_note("y" * 1100, seed, 3) == "y" * 1100
+    # Cada imagen posible es más chica que la anterior, y la última es no llevar imagen.
+    every = list(sorteo.celebrations(None, seed))
+    assert [len(a) for a in every] == sorted((len(a) for a in every), reverse=True) and every[-1] == ""
+    assert "THE SEASON IS CLOSED" in every[0]
 
 
 # ================= La entrada que arma el sitio =================
@@ -780,7 +831,7 @@ def test_the_site_builds_the_entry_and_the_fan_only_signs(pool, forum, store, le
     assert {k: sent[k] for k in ("TransactionType", "Account", "Destination", "Amount", "LastLedgerSequence")} == {
         "TransactionType": "Payment", "Account": fan(1), "Destination": PROJECT, "Amount": "1", "LastLedgerSequence": 100}
     assert memos_size(sent["Memos"]) <= MEMOS_LIMIT
-    assert parse_draw_memo(sent["Memos"]) == (WEEK, draws.seal(WEEK, fan(1)))
+    assert parse_draw_memo(sent["Memos"]) == (WEEK, site_seal(WEEK, 1))
     ticket = bytes.fromhex(sent["Memos"][0]["Memo"]["MemoData"]).decode("ascii")
     assert "Week of Jan 4, 2027" in ticket and "Tickets: 1   My own votes: 10" in ticket
     # El lector la reconoce cuando llega a la red.
@@ -840,27 +891,47 @@ def test_what_each_fan_sees(pool, forum, store, ledgers, draws):
     assert fails(draws.mine, None) == "login_required"
 
 
-def test_only_entries_born_on_the_site_count_when_the_rule_says_so(pool, forum, store, ledgers, cielo):
-    draws = make(pool, forum, store, ledgers, rules=DrawRules(site_entries_only=True))
+def test_only_entries_born_on_the_site_count(pool, forum, store, ledgers, draws):
     draws.tick(at("2026-12-28 12:00"))
-    assert row(pool)["site_entries_only"] is True
-    for who in range(1, 8):
+    for who in range(1, 9):
         cast(store, who, 10)
     for who in range(1, 6):
-        enter(store, ledgers, who, when=f"2026-12-29 10:{who:02d}", seal=draws.seal(WEEK, fan(who)))
-    enter(store, ledgers, 6, when="2026-12-29 10:06")                                    # mandada directo a la red
-    enter(store, ledgers, 7, when="2026-12-29 10:07", seal=draws.seal(WEEK, fan(1)))     # con el sello de otra wallet
+        enter(store, ledgers, who, when=f"2026-12-29 10:{who:02d}")
+    assert all(draws.seal(WEEK, fan(who)) == site_seal(WEEK, who) for who in range(1, 9))
+    enter(store, ledgers, 6, when="2026-12-29 10:06", seal="")                    # mandada directo a la red
+    enter(store, ledgers, 7, when="2026-12-29 10:07", seal=site_seal(WEEK, 1))    # con el sello de otra wallet
     # Primero un pago directo y después la entrada del sitio: cuenta la del sitio.
-    cast(store, 8, 10)
-    enter(store, ledgers, 8, when="2026-12-29 10:08")
-    sealed = enter(store, ledgers, 8, when="2026-12-29 10:09", n=1, seal=draws.seal(WEEK, fan(8)))
+    enter(store, ledgers, 8, when="2026-12-29 10:08", seal="")
+    sealed = enter(store, ledgers, 8, when="2026-12-29 10:09", n=1)
     close_week(store, ledgers, draws)
     seen = entrants(pool)
+    # El pago directo no participa. No se borra ni se sanciona: sale en la lista de quienes firmaron, marcado.
     assert seen[fan(6)] == (10, 0, "not_from_site") and seen[fan(7)] == (10, 0, "not_from_site")
     assert seen[fan(8)] == (10, 1, None) and f"{sealed}:1" in row(pool)["list_text"]
-    assert row(pool)["tickets"] == 6
-    # Con la regla apagada, las mismas entradas cuentan todas (así lo vio Juan en el diseño).
-    assert DrawRules().site_entries_only is False
+    assert (row(pool)["tickets"], row(pool)["people"], row(pool)["entries"]) == (6, 6, 8)
+    with pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM chain_draw_entries").fetchone()["n"] == 9
+        assert conn.execute("SELECT count(*) AS n FROM wallet_sanctions").fetchone()["n"] == 0
+    # Al cerrar se publica la llave de los sellos, y es la que se anunció con su huella.
+    detail = draws.detail(WEEK)
+    assert detail["seal_key"] == draws.draw_key(WEEK) and hashlib.sha256(detail["seal_key"].encode()).hexdigest() == detail["seal_commit"]
+    # Con ella, cualquiera rehace desde el ledger qué entradas valieron.
+    for entrant in detail["entrants"]:
+        expected = hmac.new(bytes.fromhex(detail["seal_key"]), entrant["wallet"].encode(), hashlib.sha256).hexdigest()[:16]
+        assert (entrant["seal"] == expected) == (entrant["left_out"] != "not_from_site"), entrant
+    assert sorteo.seal_of(detail["seal_key"], fan(8)) == site_seal(WEEK, 8)
+
+
+def test_with_the_rule_off_a_direct_payment_counts_too(pool, forum, store, ledgers, cielo):
+    draws = make(pool, forum, store, ledgers, rules=DrawRules(site_entries_only=False))
+    draws.tick(at("2026-12-28 12:00"))
+    assert row(pool)["site_entries_only"] is False
+    for who in range(1, 6):
+        cast(store, who, 10)
+        enter(store, ledgers, who, when=f"2026-12-29 10:{who:02d}", seal="")
+    close_week(store, ledgers, draws)
+    assert all(seen == (10, 1, None) for seen in entrants(pool).values()) and row(pool)["tickets"] == 5
+    assert DrawRules().site_entries_only is True  # lo que eligió Juan
 
 
 # ================= La API =================

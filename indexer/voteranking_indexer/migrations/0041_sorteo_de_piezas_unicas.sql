@@ -1,4 +1,4 @@
--- 0040: el sorteo de piezas únicas (Lucky Draw y sus Treasures).
+-- 0041: el sorteo de piezas únicas (Lucky Draw y sus Treasures).
 --
 -- Diseño elegido por Juan el 26 de diciembre de 2026, con sus 18 elecciones
 -- (docs/SORTEO.md). APAGADO de origen: sin VR_SORTEO=1 nada escribe aquí.
@@ -35,8 +35,15 @@ CREATE TABLE draws (
     -- Las reglas con números, fijas desde que el sorteo se anuncia: van escritas
     -- en el boleto que firma cada fan y ya no cambian.
     -- Si solo vale la entrada que nació de una solicitud del sitio (con su sello), o
-    -- también el pago mandado directo a la red con la nota del sorteo.
-    site_entries_only boolean NOT NULL DEFAULT false,
+    -- también el pago mandado directo a la red con la nota del sorteo. Juan eligió
+    -- "solo las del sitio" el 27 de diciembre de 2026.
+    site_entries_only boolean NOT NULL DEFAULT true,
+    -- El sello de las entradas del sitio sale de una llave propia de cada sorteo. Al
+    -- anunciarlo se publica la huella de esa llave (seal_commit); al cerrar la lista
+    -- se publica la llave (seal_key). Con ella, cualquiera comprueba en el ledger qué
+    -- entradas traían el sello y rehace la lista. Antes del cierre nadie más la tiene.
+    seal_commit      text NOT NULL,
+    seal_key         text,
     votes_per_ticket integer NOT NULL CHECK (votes_per_ticket > 0),
     min_people       integer NOT NULL CHECK (min_people > 0),
     first_vote_days  integer NOT NULL CHECK (first_vote_days >= 0),
@@ -65,6 +72,7 @@ CREATE TABLE draws (
     CHECK (closes_at > opens_at),
     CHECK ((state = 'void') = (void_reason IS NOT NULL)),
     CHECK (state NOT IN ('closed', 'drawn') OR (list_hash IS NOT NULL AND lucky_ledger IS NOT NULL)),
+    CHECK (state NOT IN ('closed', 'drawn') OR seal_key IS NOT NULL),
     CHECK (state <> 'drawn' OR (ledger_hash IS NOT NULL AND winning_ticket IS NOT NULL AND winner_wallet_id IS NOT NULL))
 );
 CREATE INDEX draws_by_state ON draws (state, closes_at);
@@ -160,9 +168,12 @@ CREATE INDEX treasures_by_wallet ON treasures (chain, address);
 CREATE TABLE draw_records (
     closes_at    timestamptz PRIMARY KEY,   -- el cierre de temporada
     chain        text NOT NULL,
+    season_number integer,                  -- la temporada que cerró
     text         text NOT NULL,             -- lo que dice el acta, renglón por renglón
     hash         text NOT NULL,             -- su huella SHA-256
-    memo         text NOT NULL,             -- la nota que va en la transacción
+    memo         text NOT NULL,             -- los datos de la nota que va en la transacción
+    -- La nota como se firmó: los datos y, debajo, la imagen que celebra el cierre.
+    note         text,
     created_at   timestamptz NOT NULL DEFAULT now(),
     -- La transacción, cuando la wallet de actas la firma.
     account      text,

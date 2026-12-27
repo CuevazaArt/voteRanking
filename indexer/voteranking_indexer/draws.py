@@ -50,6 +50,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from . import engine, firma
+from .actas import memo as note_memo
 from .arte import MEMOS_LIMIT, memos_size
 from .chains import ChainDrawEntry
 from .forum import BANNED_SQL, Forum, ForumError, same_person_sql
@@ -114,11 +115,11 @@ class DrawRules:
     # Desde el sitio solo entra una cuenta que dijo tener 18 años o más. Tampoco
     # lo eligió Juan: es el lado prudente mientras lo decide (docs/SORTEO.md).
     adults_only: bool = True
-    # Qué entrada vale. Apagado, como en el diseño que Juan vio: cualquier pago a la cuenta
-    # del proyecto con la nota del sorteo, también uno mandado directo a la red, así que la
-    # lista se rehace solo con la red. Encendido: solo la que nació de una solicitud del
-    # sitio y trae su sello. Es decisión de Juan y está por tomarse (docs/SORTEO.md).
-    site_entries_only: bool = False
+    # Qué entrada vale. Juan eligió el 27 de diciembre de 2026: "Solo las del sitio". Vale
+    # la que nació de una solicitud del sitio y trae su sello. Un pago mandado directo a
+    # la red con la nota del sorteo no participa: no se borra ni se sanciona, y sale en la
+    # lista de quienes firmaron, marcado como fuera. Apagado, valdría cualquier pago.
+    site_entries_only: bool = True
 
 
 def _utc(value: datetime | None) -> datetime:
@@ -135,6 +136,13 @@ def sha256_hex(text: str) -> str:
 
 
 # ================= La cuenta que cualquiera puede repetir =================
+
+def seal_of(draw_key: str, address: str) -> str:
+    """El sello de una wallet en un sorteo: HMAC-SHA256 con la llave del sorteo (sus bytes)
+    sobre la dirección de la wallet, y de eso los primeros 16 caracteres en hexadecimal.
+    Con la llave publicada al cerrar, cualquiera lo recalcula."""
+    return hmac.new(bytes.fromhex(draw_key), address.encode(), hashlib.sha256).hexdigest()[:16]
+
 
 def ticket_ids(entry_tx: str, tickets: int) -> list[str]:
     """Los boletos de una entrada: el pago que la firmó y un número desde 1."""
@@ -266,6 +274,75 @@ def entry_memos(*, draw_id: str, title: str, address: str, own_votes: int, ticke
     return [machine]
 
 
+# ================= La imagen del acta =================
+# Elegido por Juan el 27 de diciembre de 2026: "el acta en sí con lo necesario y en sí
+# mismo una imagen para celebrarlo". Primero van los datos, completos y comprobables; la
+# imagen llena lo que sobra de la nota. Si no cabe todo, se achica la imagen, nunca el dato.
+# El dibujo es propio: una corona hecha con letras, con confeti que sale de la huella del
+# acta, así que cada cierre de temporada tiene el suyo.
+
+_CROWN = (
+    "      o       <>      <>       o",
+    "      |\\      /\\      /\\      /|",
+    "      | \\    /  \\    /  \\    / |",
+    "      |  \\  /    \\  /    \\  /  |",
+    "      |   \\/      \\/      \\/   |",
+    "      |  {a}    {b}   <>   {b}    {a}  |",
+    "      |________________________|",
+    "      '========================'",
+)
+_SMALL_CROWN = (
+    "         \\  /\\    /\\    /\\  /",
+    "          \\/__\\__/__\\__/__\\/",
+)
+# Cuántos renglones de confeti lleva, como mucho, la imagen más grande.
+MAX_CONFETTI = 12
+
+
+def _confetti(seed: str, row: int) -> str:
+    """Un renglón de confeti, igual de un lado que del otro. Sale de la huella del acta."""
+    signs = "  .   *    +  o   '   "
+    found = sha256_hex(f"{seed}|confetti|{row}")
+    half = "".join(signs[int(found[i:i + 2], 16) % len(signs)] for i in range(0, WIDTH, 2))
+    return (half + half[::-1]).rstrip() or "*".center(WIDTH).rstrip()
+
+
+def celebrations(season: int | None, seed: str):
+    """Las imágenes posibles para un acta, de la más grande a la más chica. La última es
+    no llevar imagen. Todas son letras ASCII de 38 de ancho como mucho."""
+    found = sha256_hex(f"{seed}|crown")
+    jewels = "o*+x"
+    crown = [row.format(a=jewels[int(found[0], 16) % 4], b=jewels[int(found[1], 16) % 4]) for row in _CROWN]
+    closed = (f"~ * ~  SEASON {season} IS CLOSED  ~ * ~" if season else "~ * ~  THE SEASON IS CLOSED  ~ * ~").center(WIDTH).rstrip()
+    thanks = "Thank you, fans. On to the next one!".center(WIDTH).rstrip()
+    for confetti in range(MAX_CONFETTI, -1, -1):
+        above = [_confetti(seed, n) for n in range(0, confetti, 2)]
+        below = [_confetti(seed, n) for n in range(1, confetti, 2)]
+        yield "\n".join([*above, *crown, closed, thanks, *below])
+    yield "\n".join([*crown, closed])
+    yield "\n".join([*_SMALL_CROWN, closed])
+    yield closed
+    yield ""
+
+
+def record_note(data: str, seed: str, season: int | None) -> str:
+    """La nota completa de un acta: los datos y, debajo, la imagen más grande que quepa
+    con ellos en la misma nota. El acta va sola en su transacción."""
+    for art in celebrations(season, seed):
+        text = f"{data}\n{art}" if art else data
+        if memos_size([note_memo(MEMO_TYPE_RECORD, text)]) <= MEMOS_LIMIT:
+            return text
+    return data
+
+
+def note_parts(data: str, note: str) -> dict:
+    """Cuántos bytes ocupa cada parte de la nota de un acta, como los mide la red."""
+    whole = memos_size([note_memo(MEMO_TYPE_RECORD, note)])
+    art = len(note.encode()) - len(data.encode())
+    return {"data": len(data.encode()), "art": art, "type": len(MEMO_TYPE_RECORD.encode()),
+            "overhead": whole - len(note.encode()) - len(MEMO_TYPE_RECORD.encode()), "total": whole, "limit": MEMOS_LIMIT}
+
+
 # ================= Lo que el lector guarda de la cadena =================
 
 def record_entry(conn: Connection, entry: ChainDrawEntry) -> bool:
@@ -321,7 +398,6 @@ class Draws:
                  fetch_ledger: Callable[[int | None], dict | None] | None = None,
                  fetch_account_tx: Callable[[str], dict] | None = None,
                  common_funders: tuple[str, ...] = (), signer: Any | None = None, secret: str = "",
-                 record_extras: Callable[[datetime], list[tuple[str, str]]] | None = None,
                  clock: Callable[[], datetime] | None = None) -> None:
         self.pool = pool
         self.forum = forum
@@ -339,10 +415,6 @@ class Draws:
         self._person = same_person_sql(self.common_funders, alias="w")
         # Quien firma las actas (actas.py). Sin él, las actas se guardan sin firmar.
         self.signer = signer
-        # Otras notas que viajan en la misma transacción que el acta de un cierre: pares de
-        # (tipo, texto). Hoy ninguna. Es el lugar para la huella del cierre de temporada de
-        # la misión del ledger, si el fundador decide que vayan juntas (docs/SORTEO.md).
-        self.record_extras = record_extras
         # La hora de este servidor. Solo decide cuándo se mira; lo que cuenta lo dice la red.
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         # Con esto se sella cada entrada que arma el sitio (`seal`).
@@ -367,11 +439,15 @@ class Draws:
             "common_funders": list(self.common_funders),
         }
 
+    def draw_key(self, draw_id: str) -> str:
+        """La llave de los sellos de un sorteo, en hexadecimal. Sale del sorteo y de un secreto
+        del servidor. Es secreta mientras la lista está abierta; al cerrar se publica."""
+        return hmac.new(self._seal_key, f"draw\n{draw_id}".encode(), hashlib.sha256).hexdigest()
+
     def seal(self, draw_id: str, address: str) -> str:
-        """El sello de una entrada que arma el sitio: sale del sorteo, de la wallet y de un
-        secreto del servidor. Va en la nota que lee el lector. Con él se sabe después si un
-        pago nació de una solicitud del sitio; solo importa si la regla lo pide."""
-        return hmac.new(self._seal_key, f"{draw_id}\n{address}".encode(), hashlib.sha256).hexdigest()[:16]
+        """El sello de una entrada que arma el sitio. Va en la nota que lee el lector y dice
+        que el pago nació de una solicitud del sitio para esa wallet y ese sorteo."""
+        return seal_of(self.draw_key(draw_id), address)
 
     def _on(self) -> None:
         if not self.enabled:
@@ -379,7 +455,8 @@ class Draws:
 
     _COLUMNS = (
         "d.id, d.kind, d.state, d.void_reason, d.opens_at, d.closes_at, d.season_number, d.season_ends_at, "
-        "d.votes_per_ticket, d.min_people, d.first_vote_days, d.wait_ledgers, d.site_entries_only, d.closed_at, d.closing_ledger, "
+        "d.votes_per_ticket, d.min_people, d.first_vote_days, d.wait_ledgers, d.site_entries_only, d.seal_commit, d.seal_key, "
+        "d.closed_at, d.closing_ledger, "
         "d.lucky_ledger, d.entries, d.people, d.tickets, d.list_hash, d.drawn_at, d.ledger_hash, d.attempt, "
         "d.piece_hash, d.winning_position, d.winning_ticket, d.topic_id, t.slug::text AS topic, t.title AS topic_title, "
         "ww.address AS winner, tr.name AS piece_name, "
@@ -410,6 +487,8 @@ class Draws:
             # Mientras está abierto: cuántas wallets han firmado. Al cerrar: cuántas contaron.
             "entries": row["entries"] if row["entries"] is not None else row["signed"],
             "people": row["people"], "tickets": row["tickets"], "list_hash": row["list_hash"],
+            # La huella de la llave de los sellos, desde el anuncio, y la llave, desde el cierre.
+            "seal_commit": row["seal_commit"], "seal_key": row["seal_key"],
             "closing_ledger": row["closing_ledger"], "lucky_ledger": row["lucky_ledger"],
             "ledger_hash": row["ledger_hash"], "drawn_at": iso(row["drawn_at"]), "winner": None, "treasure": None,
         }
@@ -461,12 +540,13 @@ class Draws:
                     "ORDER BY e.wallet_id, e.close_time, e.block, e.tx_index, e.tx_hash",
                     (self.chain, draw_id, ENTRY_DROPS, row["closes_at"])).fetchall()
                 out["entrants"] = [{"wallet": s["wallet"], "tx": s["tx"], "at": iso(s["at"]), "own_votes": None,
-                                    "tickets": None, "left_out": None} for s in sorted(signed, key=lambda s: s["at"])]
+                                    "tickets": None, "left_out": None, "seal": None} for s in sorted(signed, key=lambda s: s["at"])]
             else:
                 entrants = conn.execute(
-                    "SELECT w.address AS wallet, n.tx_hash AS tx, n.entered_at AS at, n.own_votes, n.tickets, n.left_out "
-                    "FROM draw_entrants n JOIN wallets w ON w.id = n.wallet_id WHERE n.draw_id = %s "
-                    "ORDER BY n.entered_at, n.tx_hash", (draw_id,)).fetchall()
+                    "SELECT w.address AS wallet, n.tx_hash AS tx, n.entered_at AS at, n.own_votes, n.tickets, n.left_out, "
+                    "e.seal FROM draw_entrants n JOIN wallets w ON w.id = n.wallet_id "
+                    "LEFT JOIN chain_draw_entries e ON e.chain = %s AND e.tx_hash = n.tx_hash WHERE n.draw_id = %s "
+                    "ORDER BY n.entered_at, n.tx_hash", (self.chain, draw_id)).fetchall()
                 out["entrants"] = [{**e, "at": iso(e["at"])} for e in entrants]
             out["list"] = row["list_text"].split("\n")[1:] if row["list_text"] else []
             out["list_text"] = row["list_text"]
@@ -478,9 +558,11 @@ class Draws:
 
     @staticmethod
     def _records(conn: Connection) -> list[dict]:
-        rows = conn.execute("SELECT closes_at, text, hash, account, tx_hash, validated_at, ledger FROM draw_records "
-                            "ORDER BY closes_at DESC LIMIT 12").fetchall()
+        rows = conn.execute("SELECT closes_at, text, hash, memo, note, season_number, account, tx_hash, validated_at, ledger "
+                            "FROM draw_records ORDER BY closes_at DESC LIMIT 12").fetchall()
         return [{"closes_at": iso(r["closes_at"]), "text": r["text"], "hash": r["hash"], "account": r["account"],
+                 # La nota como se firmó: los datos y su imagen. Sin firmar todavía, como quedaría.
+                 "note": r["note"] or record_note(r["memo"], r["hash"], r["season_number"]),
                  # Solo cuenta como escrita en la red cuando la red la validó.
                  "tx": r["tx_hash"] if r["validated_at"] is not None else None,
                  "ledger": r["ledger"], "validated_at": iso(r["validated_at"])} for r in rows]
@@ -661,10 +743,12 @@ class Draws:
         r = self.rules
         return conn.execute(
             "INSERT INTO draws (id, chain, kind, topic_id, season_number, season_ends_at, opens_at, closes_at, "
-            "votes_per_ticket, min_people, first_vote_days, wait_ledgers, site_entries_only) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+            "votes_per_ticket, min_people, first_vote_days, wait_ledgers, site_entries_only, seal_commit) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
             (draw_id, self.chain, kind, topic_id, season[0], season[1], opens_at, closes_at,
-             r.votes_per_ticket, r.min_people, r.first_vote_days, r.wait_ledgers, r.site_entries_only)).rowcount > 0
+             r.votes_per_ticket, r.min_people, r.first_vote_days, r.wait_ledgers, r.site_entries_only,
+             # La huella de la llave de los sellos, publicada desde el anuncio.
+             sha256_hex(self.draw_key(draw_id)))).rowcount > 0
 
     def plan(self, conn: Connection, now: datetime) -> int:
         """Anuncia los sorteos que tocan: el semanal que sigue y, cuando falta poco para
@@ -773,9 +857,11 @@ class Draws:
         void = NOT_ENOUGH if len(people) < draw["min_people"] else None
         conn.execute(
             "UPDATE draws SET state = %s, void_reason = %s, closed_at = %s, closing_ledger = %s, lucky_ledger = %s, "
-            "entries = %s, people = %s, tickets = %s, list_text = %s, list_hash = %s WHERE id = %s",
+            "entries = %s, people = %s, tickets = %s, list_text = %s, list_hash = %s, seal_key = %s WHERE id = %s",
             ("void" if void else "closed", void, now, closing_ledger, closing_ledger + draw["wait_ledgers"],
-             len(rows), len(people), len(tickets), text, sha256_hex(text), draw["id"]))
+             len(rows), len(people), len(tickets), text, sha256_hex(text),
+             # Cerrada la lista, la llave de sus sellos ya no es secreta: se publica.
+             self.draw_key(draw["id"]), draw["id"]))
         return "void" if void else "closed"
 
     # ---- El ledger de la suerte ----
@@ -837,7 +923,8 @@ class Draws:
 
     @staticmethod
     def record_memo(closes_at: datetime, draws: list[dict], text_hash: str) -> str:
-        """La nota del acta: lo que cabe en una transacción, en letras que cualquiera lee."""
+        """Los datos de la nota del acta, en letras que cualquiera lee: lo necesario para
+        comprobar el cierre. La imagen que la celebra va debajo (`record_note`)."""
         crown = next((d for d in draws if d["kind"] == "crown"), None)
         drawn = [d for d in draws if d["state"] == "drawn"]
         season = next((d["season_number"] for d in draws if d["season_number"]), None)
@@ -868,9 +955,11 @@ class Draws:
                                  (self.chain, row["closes_at"])).fetchall()
             text = self.record_text(row["closes_at"], draws)
             found = sha256_hex(text)
+            season = next((d["season_number"] for d in draws if d["season_number"]), None)
             made += conn.execute(
-                "INSERT INTO draw_records (closes_at, chain, text, hash, memo) VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
-                (row["closes_at"], self.chain, text, found, self.record_memo(row["closes_at"], draws, found))).rowcount
+                "INSERT INTO draw_records (closes_at, chain, season_number, text, hash, memo) VALUES (%s, %s, %s, %s, %s, %s) "
+                "ON CONFLICT DO NOTHING",
+                (row["closes_at"], self.chain, season, text, found, self.record_memo(row["closes_at"], draws, found))).rowcount
         return made
 
     def _sign_records(self, latest: dict | None, now: datetime) -> int:
@@ -900,14 +989,15 @@ class Draws:
                         # Sigue en camino: se manda otra vez la misma firma, por si no llegó.
                         self.signer.submit((record["tx"] or {}).get("blob", ""))
                         continue
-                extras = self.record_extras(record["closes_at"]) if self.record_extras is not None else []
-                prepared = self.signer.prepare(MEMO_TYPE_RECORD, record["memo"], extras)
+                # Los datos primero; la imagen llena lo que sobre de la nota.
+                note = record_note(record["memo"], record["hash"], record["season_number"])
+                prepared = self.signer.prepare(MEMO_TYPE_RECORD, note)
                 with self.pool.connection() as conn:
                     conn.execute(
                         "UPDATE draw_records SET account = %s, tx_hash = %s, last_ledger = %s, submitted_at = %s, "
-                        "attempts = attempts + 1, tx = %s WHERE closes_at = %s",
+                        "attempts = attempts + 1, tx = %s, note = %s WHERE closes_at = %s",
                         (self.signer.address, prepared["tx_hash"], prepared["last_ledger"], now,
-                         Jsonb({"tx_json": prepared["tx_json"], "blob": prepared["blob"]}), record["closes_at"]))
+                         Jsonb({"tx_json": prepared["tx_json"], "blob": prepared["blob"]}), note, record["closes_at"]))
                 self.signer.submit(prepared["blob"])
             except Exception:  # se intenta otra vez en la vuelta siguiente
                 log.exception("No se pudo firmar el acta del cierre %s", iso(record["closes_at"]))

@@ -118,9 +118,10 @@ class Settings:
     # fundador lo encienda con VR_SORTEO=1: sin eso no se anuncia ningún sorteo, no
     # se lee ninguna entrada y la web no lo enseña.
     draws: bool = False
-    # Si solo vale la entrada que nació de una solicitud del sitio (VR_SORTEO_SOLO_DEL_SITIO=1)
-    # o también un pago mandado directo a la red. Decisión del fundador, por tomarse.
-    draws_site_only: bool = False
+    # Solo vale la entrada que nació de una solicitud del sitio (elegido por el fundador el
+    # 27 de diciembre de 2026). Con VR_SORTEO_SOLO_DEL_SITIO=0 valdría también un pago
+    # mandado directo a la red; cambiarlo es decisión suya.
+    draws_site_only: bool = True
     # La wallet de actas: firma el acta de cada cierre de temporada (actas.py). Es
     # una wallet aparte, solo para eso y con poco saldo; no es la cuenta que recibe
     # los votos. Su semilla es SECRETA: va primero a Bitwarden (vr-produccion) y de
@@ -128,9 +129,6 @@ class Settings:
     records_seed: str = field(default="", repr=False)
     # La dirección de esa wallet, para comprobar que la semilla es la suya. Pública.
     records_account: str = ""
-    # Cómo se escribe un acta: "sin-pago" (una transacción que no mueve nada) o "pago"
-    # (1 drop a la cuenta del proyecto). Decisión del fundador, por tomarse.
-    records_form: str = "sin-pago"
     # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
     api_docs: bool = False
     # Freno de lecturas y caché corto (limits.py, cache.py; hallazgo A3).
@@ -203,10 +201,9 @@ class Settings:
             vote_sign_in=os.environ.get("VR_VOTAR_AL_ENTRAR", "").strip().lower() not in {"0", "false", "no"},
             vote_art=os.environ.get("VR_ARTE_DEL_VOTO", "").strip(),
             draws=os.environ.get("VR_SORTEO", "").strip().lower() in {"1", "true", "si", "sí"},
-            draws_site_only=os.environ.get("VR_SORTEO_SOLO_DEL_SITIO", "").strip().lower() in {"1", "true", "si", "sí"},
+            draws_site_only=os.environ.get("VR_SORTEO_SOLO_DEL_SITIO", "").strip().lower() not in {"0", "false", "no"},
             records_seed=os.environ.get("VR_ACTAS_SEMILLA", "").strip(),
             records_account=os.environ.get("VR_ACTAS_CUENTA", "").strip(),
-            records_form=os.environ.get("VR_ACTAS_FORMA", "").strip().lower() or "sin-pago",
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
@@ -355,7 +352,7 @@ class Settings:
 
         try:
             return RecordSigner(self.records_seed, self.xrpl_url, expected=self.records_account,
-                                form=self.records_form, project_account=self.project_account)
+                                project_account=self.project_account)
         except ValueError as exc:
             # Mal configurada, la wallet de actas se queda apagada y el resto sigue. El
             # aviso dice qué falta y nunca la semilla.

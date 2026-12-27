@@ -65,15 +65,10 @@ def test_a_record_moves_nothing_by_default(wallet):
     assert bytes.fromhex(note["MemoType"]).decode() == "voteRanking/record/v1" and bytes.fromhex(note["MemoData"]).decode() == TEXT
 
 
-def test_the_payment_form_sends_one_drop_to_the_project_account(wallet):
-    tx = record_transaction(wallet.classic_address, [(MEMO_TYPE_RECORD, TEXT)], form="pago", project_account=PROJECT)
-    assert (tx["TransactionType"], tx["Destination"], tx["Amount"]) == ("Payment", PROJECT, "1")
-    with pytest.raises(ValueError):
-        record_transaction(wallet.classic_address, [(MEMO_TYPE_RECORD, TEXT)], form="pago")
-    with pytest.raises(ValueError):
-        record_transaction(PROJECT, [(MEMO_TYPE_RECORD, TEXT)], form="pago", project_account=PROJECT)
-    with pytest.raises(ValueError):
-        record_transaction(wallet.classic_address, [(MEMO_TYPE_RECORD, TEXT)], form="regalo")
+def test_a_record_can_never_move_money(wallet):
+    # Lo único que sabe armar es una transacción que no manda nada a nadie.
+    tx = record_transaction(wallet.classic_address, [(MEMO_TYPE_RECORD, TEXT)])
+    assert not {"Destination", "Amount", "DeliverMax", "SendMax", "SetFlag", "ClearFlag", "Domain", "RegularKey"} & set(tx)
 
 
 def test_a_record_needs_a_note_that_fits(wallet):
@@ -81,9 +76,9 @@ def test_a_record_needs_a_note_that_fits(wallet):
         record_transaction(wallet.classic_address, [])
     with pytest.raises(ValueError):
         record_transaction(wallet.classic_address, [(MEMO_TYPE_RECORD, "x" * (MEMOS_LIMIT + 1))])
-    # Dos notas en la misma transacción, si se decide que vayan juntas.
-    two = record_transaction(wallet.classic_address, [(MEMO_TYPE_RECORD, TEXT), ("voteRanking/witness/v1", "season close")])
-    assert len(two["Memos"]) == 2
+    # La misma pieza sirve para otra nota, como la huella del cierre para la misión del testigo.
+    other = record_transaction(wallet.classic_address, [("voteRanking/witness/v1", "season close")])
+    assert bytes.fromhex(other["Memos"][0]["Memo"]["MemoType"]).decode() == "voteRanking/witness/v1"
 
 
 @pytest.mark.parametrize("algorithm", [CryptoAlgorithm.ED25519, CryptoAlgorithm.SECP256K1])
@@ -105,12 +100,6 @@ def test_it_signs_with_the_records_wallet_and_nobody_else(algorithm, filled):
     assert wallet.seed not in repr(signer) + str(made)
 
 
-def test_the_payment_form_is_signed_the_same_way(wallet, filled):
-    signer = RecordSigner(wallet.seed, "", form="pago", project_account=PROJECT, client=FakeClient())
-    seen = binarycodec.decode(signer.prepare(MEMO_TYPE_RECORD, TEXT, [("voteRanking/witness/v1", "season close")])["blob"])
-    assert (seen["TransactionType"], seen["Destination"], seen["Amount"], len(seen["Memos"])) == ("Payment", PROJECT, "1", 2)
-
-
 def test_it_waits_when_the_network_fee_is_high(wallet, filled):
     filled["fee"] = str(actas.MAX_FEE_DROPS + 1)
     signer = RecordSigner(wallet.seed, "", client=FakeClient())
@@ -122,8 +111,6 @@ def test_a_wrong_setup_is_refused_without_showing_the_seed(wallet):
     other = Wallet.create()
     for call in (lambda: RecordSigner(wallet.seed, "", expected=other.classic_address, client=FakeClient()),
                  lambda: RecordSigner(wallet.seed, "", project_account=wallet.classic_address, client=FakeClient()),
-                 lambda: RecordSigner(wallet.seed, "", form="pago", client=FakeClient()),
-                 lambda: RecordSigner(wallet.seed, "", form="regalo", client=FakeClient()),
                  lambda: RecordSigner("no-es-una-semilla", "", client=FakeClient())):
         with pytest.raises(ValueError) as exc:
             call()
@@ -155,16 +142,19 @@ def test_sending_and_asking_how_it_went(wallet):
 
 def test_without_the_seed_there_is_no_signer_and_a_bad_one_leaves_it_off(wallet, monkeypatch, caplog):
     base = {"DATABASE_URL": "postgresql://x/y", "VR_PROJECT_ACCOUNT": PROJECT}
-    for name in ("VR_SORTEO", "VR_SORTEO_SOLO_DEL_SITIO", "VR_ACTAS_SEMILLA", "VR_ACTAS_CUENTA", "VR_ACTAS_FORMA"):
+    for name in ("VR_SORTEO", "VR_SORTEO_SOLO_DEL_SITIO", "VR_ACTAS_SEMILLA", "VR_ACTAS_CUENTA"):
         monkeypatch.delenv(name, raising=False)
     for name, value in base.items():
         monkeypatch.setenv(name, value)
     off = Settings.from_env()
-    assert (off.draws, off.draws_site_only, off.records_form) == (False, False, "sin-pago") and off.record_signer() is None
-    assert off.draw_rules().site_entries_only is False
+    # Apagado de origen. Y, por elección de Juan, solo valen las entradas del sitio.
+    assert (off.draws, off.draws_site_only) == (False, True) and off.record_signer() is None
+    assert off.draw_rules().site_entries_only is True
+    monkeypatch.setenv("VR_SORTEO_SOLO_DEL_SITIO", "0")
+    assert Settings.from_env().draw_rules().site_entries_only is False
 
     monkeypatch.setenv("VR_SORTEO", "1")
-    monkeypatch.setenv("VR_SORTEO_SOLO_DEL_SITIO", "1")
+    monkeypatch.delenv("VR_SORTEO_SOLO_DEL_SITIO")
     monkeypatch.setenv("VR_ACTAS_SEMILLA", wallet.seed)
     monkeypatch.setenv("VR_ACTAS_CUENTA", wallet.classic_address)
     on = Settings.from_env()

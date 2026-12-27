@@ -10,18 +10,16 @@ fan en su Xaman. Por eso va aparte y con candados:
 - Sin semilla no existe: las actas se guardan en la base sin firmar y nada se
   escribe en la red.
 - Solo funciona en las redes de prueba (`ensure_test_network`).
-- No paga más que `MAX_FEE_DROPS` de comisión por acta.
+- Nunca mueve dinero: lo único que sabe armar es una transacción `AccountSet` que
+  no cambia nada de la cuenta y solo lleva una nota. Cuesta la comisión de la red,
+  y no paga más que `MAX_FEE_DROPS` por acta.
 - Si se da `VR_ACTAS_CUENTA`, la semilla tiene que ser la de esa dirección.
 
-La forma del acta se elige con `VR_ACTAS_FORMA` y está por decidirla el fundador:
-
-- `sin-pago` (de origen): una transacción `AccountSet` que no cambia nada de la
-  cuenta y no mueve nada. Solo lleva la nota. Cuesta la comisión de la red.
-- `pago`: un pago de 1 drop a la cuenta del proyecto, con la misma nota.
-
-En las dos, la nota es la misma y la arma draws.py. Aquí solo se firma y se manda.
-`prepare` admite más notas (`extra`): así otra parte del sitio puede escribir lo
-suyo en la misma transacción, si se decide que vayan juntas.
+Elegido por el fundador el 27 de diciembre de 2026: al cierre de temporada van dos
+transacciones sin pago, las dos firmadas con esta wallet. Una es el acta del sorteo,
+con lo necesario y su imagen (la nota la arma draws.py). La otra es la huella del
+resultado final, para la misión del testigo, que se construye aparte: usa esta misma
+pieza con su propia nota (`prepare(tipo, texto)`).
 """
 
 from __future__ import annotations
@@ -34,11 +32,8 @@ from .memo import to_hex
 
 log = logging.getLogger(__name__)
 
-FORMS = ("sin-pago", "pago")
 # La comisión de la red es de unos 10 drops. Con más de esto, el acta espera.
 MAX_FEE_DROPS = 1000
-# Lo que se paga en la forma `pago`: el mínimo, como el voto gratis.
-PAYMENT_DROPS = 1
 
 
 def memo(memo_type: str, text: str) -> dict:
@@ -46,36 +41,26 @@ def memo(memo_type: str, text: str) -> dict:
     return {"Memo": {"MemoType": to_hex(memo_type), "MemoData": text.encode("utf-8").hex().upper()}}
 
 
-def record_transaction(account: str, memos: Sequence[tuple[str, str]], *, form: str = "sin-pago",
-                       project_account: str = "") -> dict:
-    """La transacción de un acta, todavía sin firmar, sin número de secuencia ni comisión.
+def record_transaction(account: str, memos: Sequence[tuple[str, str]]) -> dict:
+    """La transacción de un acta, todavía sin firmar, sin número de secuencia ni comisión:
+    no mueve nada y no cambia nada de la cuenta. Solo lleva sus notas.
 
     Está aparte de la firma para que se pueda leer y probar sin ninguna llave."""
-    if form not in FORMS:
-        raise ValueError(f"La forma del acta debe ser una de {FORMS}")
     notes = [memo(kind, text) for kind, text in memos]
     if not notes:
         raise ValueError("Un acta sin nota no dice nada")
     if memos_size(notes) > MEMOS_LIMIT:
         raise ValueError("Las notas del acta no caben en una transacción")
-    if form == "pago":
-        if not project_account or project_account == account:
-            raise ValueError("El pago de un acta va a la cuenta del proyecto, que es otra que la de actas")
-        return {"TransactionType": "Payment", "Account": account, "Destination": project_account,
-                "Amount": str(PAYMENT_DROPS), "Memos": notes}
     return {"TransactionType": "AccountSet", "Account": account, "Memos": notes}
 
 
 class RecordSigner:
     """Firma actas con la wallet de actas y las manda a la red."""
 
-    def __init__(self, seed: str, url: str, *, expected: str = "", form: str = "sin-pago", project_account: str = "",
-                 client: Any | None = None) -> None:
+    def __init__(self, seed: str, url: str, *, expected: str = "", project_account: str = "", client: Any | None = None) -> None:
         from xrpl.constants import CryptoAlgorithm
         from xrpl.wallet import Wallet
 
-        if form not in FORMS:
-            raise ValueError(f"VR_ACTAS_FORMA debe ser una de {FORMS}")
         if client is None:
             from xrpl.clients import JsonRpcClient
 
@@ -95,23 +80,17 @@ class RecordSigner:
             raise ValueError("VR_ACTAS_SEMILLA no es la semilla de la cuenta de VR_ACTAS_CUENTA")
         if project_account and project_account == self.address:
             raise ValueError("La wallet de actas tiene que ser otra que la cuenta del proyecto")
-        if form == "pago" and not project_account:
-            raise ValueError("Para la forma de pago hace falta la cuenta del proyecto")
-        self.form = form
-        self.project_account = project_account
 
     def __repr__(self) -> str:  # nunca la semilla
-        return f"RecordSigner({self.address}, {self.form})"
+        return f"RecordSigner({self.address})"
 
-    def prepare(self, memo_type: str, memo_text: str, extra: Sequence[tuple[str, str]] = ()) -> dict:
+    def prepare(self, memo_type: str, memo_text: str) -> dict:
         """Arma y firma un acta, sin mandarla. Devuelve su identificador, el último ledger
         en que puede entrar, la transacción como se lee y la firma lista para mandarse."""
         from xrpl.models.transactions.transaction import Transaction
         from xrpl.transaction import autofill, sign
 
-        raw = record_transaction(self.address, [(memo_type, memo_text), *extra], form=self.form,
-                                 project_account=self.project_account)
-        filled = autofill(Transaction.from_xrpl(raw), self.client)
+        filled = autofill(Transaction.from_xrpl(record_transaction(self.address, [(memo_type, memo_text)])), self.client)
         if int(filled.fee or 0) > MAX_FEE_DROPS:
             raise RuntimeError(f"La red pide {filled.fee} drops de comisión: el acta espera a que baje")
         signed = sign(filled, self._wallet)
