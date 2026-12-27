@@ -252,8 +252,8 @@ class Forum:
         # persona al contar apoyos. En los reportes sí siguen contando como una
         # (_REPORTER_KEY): ahí el cuidado es que nadie oculte mensajes en grupo.
         self.common_funders = frozenset(common_funders)
-        # Con Clean Count encendido, el público no lee las direcciones de las expulsiones en
-        # el registro (sanciones.py lo pone): están en la página del caso, donde se corrigen.
+        # Con Clean Count encendido (sanciones.py lo pone), el público no lee qué wallets se
+        # expulsaron: ni en el registro ni en la marca de sus mensajes (docs/CLEAN_COUNT.md).
         self.veil_banned = False
         strict, self._SAME_PERSON = Forum._SAME_PERSON, same_person_sql(self.common_funders)
         self._THREAD_GLANCE = Forum._THREAD_GLANCE.replace(strict, self._SAME_PERSON)
@@ -1436,8 +1436,8 @@ class Forum:
             "hidden": hidden, "deleted": p["deleted_at"] is not None,
             "body": "" if (hidden and not mod) else p["body"],
             "mine": viewer is not None and viewer["address"] == p["author"],
-            # Marca pública: el autor fue expulsado por fingir ser muchos.
-            "author_sanctioned": bool(p.get("author_sanctioned")),
+            # Marca pública: el autor fue expulsado por fingir ser muchos. Con Clean Count, solo del equipo.
+            "author_sanctioned": bool(p.get("author_sanctioned")) and (mod or not self.veil_banned),
             # Escalera de alcance: plegado por una falta (se abre a pedido y no
             # se comparte), en espera de aprobación (solo lo ven su autor y el
             # equipo) o retirado por el equipo (amenaza, datos personales…).
@@ -1880,8 +1880,8 @@ class Forum:
 
         La advertencia la lee solo su wallet; la expulsión sí lleva marca pública.
         Al quitar una sanción, `was` dice cuál era: sin ese dato se calla. Con Clean
-        Count también se velan las expulsiones: la página del caso no enseña a todas,
-        y comparar las dos listas diría a cuáles no (docs/CLEAN_COUNT.md)."""
+        Count también se velan las expulsiones: un caso se publica sin direcciones
+        (docs/CLEAN_COUNT.md)."""
         if self.veil_banned and action in ("ban_wallets", "lift_sanction", "unlist_funder"):
             return True
         return action == "warn_wallets" or (action == "lift_sanction" and details.get("was") != "banned")

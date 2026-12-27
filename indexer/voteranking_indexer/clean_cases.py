@@ -11,10 +11,9 @@ Decidido por el fundador el 27 de diciembre de 2026 (docs/CLEAN_COUNT.md):
 4. **Si fue un error**, los votos vuelven y, si el caso ya era público, la
    corrección queda a la vista.
 
-La página del caso (Unmasked) enseña las wallets expulsadas, nunca una solo
-advertida. Las de cuentas que dijeron tener de 13 a 17 años se cuentan en el total
-y no se enseñan. Nombra el tema y el candidato que recibió los votos del grupo,
-nunca qué votó cada wallet (docs/VOTO_OCULTO.md). Se quita al cerrar la temporada.
+La página del caso (Unmasked) dice la maña, cuántas wallets fueron, el tema y el
+candidato que recibió los votos del grupo. Nunca una dirección ni qué votó cada
+wallet (docs/VOTO_OCULTO.md): se señala la maña. Se quita al cerrar la temporada.
 
 Apagado mientras no exista VR_CLEAN_COUNT=1. sanciones.py llama aquí.
 """
@@ -33,10 +32,7 @@ from .forum import ForumError, _iso, _now
 # Las mañas de la galería pública (frontend, CleanCount). Cada caso dice cuál fue.
 TRICKS = ("crowd", "choir", "cardboard")
 
-# ¿La cuenta de esta wallet dijo tener de 13 a 17 años?
-_TEEN = ("EXISTS (SELECT 1 FROM forum_members tm WHERE tm.chain = {c} AND tm.address = {a} "
-         "AND tm.age_range = 'teen')")
-# Las wallets de un caso que siguen en él y de verdad están expulsadas: lo único que se enseña.
+# Las wallets de un caso que siguen en él y de verdad están expulsadas: las únicas que se cuentan en público.
 _PROVEN = ("clean_case_wallets cw JOIN clean_cases c ON c.id = cw.case_id AND cw.lifted_at IS NULL "
            "JOIN wallet_sanctions s ON s.chain = c.chain AND s.address = cw.address AND s.banned_at IS NOT NULL ")
 # Lo que se corrigió se lee hasta el cierre, y por lo menos los mismos días que estuvo publicado.
@@ -82,11 +78,8 @@ class CleanCases:
 
     def _add(self, conn: Connection, case: int, now: datetime, addresses: list[str]) -> None:
         conn.execute(
-            "INSERT INTO clean_case_wallets (case_id, address, joined_at, unlisted) "
-            f"SELECT %(case)s, a, %(now)s, {_TEEN.format(c='%(c)s', a='a')} FROM unnest(%(a)s::text[]) a "
-            "ON CONFLICT (case_id, address) DO UPDATE SET lifted_at = NULL, "
-            "  unlisted = clean_case_wallets.unlisted OR EXCLUDED.unlisted",
-            {"case": case, "now": now, "c": self.chain, "a": addresses})
+            "INSERT INTO clean_case_wallets (case_id, address, joined_at) SELECT %s, a, %s FROM unnest(%s::text[]) a "
+            "ON CONFLICT (case_id, address) DO UPDATE SET lifted_at = NULL", (case, now, addresses))
 
     def close(self, conn: Connection, now: datetime, addresses: list[str], funder: str | None) -> int:
         """Anota la expulsión y los votos que se le quitan al grupo. Corre antes del recálculo."""
@@ -228,14 +221,11 @@ class CleanCases:
                 "FROM mine m",
                 {"at": c["opened_at"], "end": c["expires_at"], "c": self.chain, "a": group + new,
                  "out": [SANCTIONED, GROUP_ONE_VOTE]}).fetchone()
-            hidden = conn.execute(
-                "SELECT count(*) AS n FROM clean_case_wallets cw WHERE cw.case_id = %(id)s AND cw.lifted_at IS NULL "
-                f"AND (cw.unlisted OR {_TEEN.format(c='%(c)s', a='cw.address')})", {"id": c["id"], "c": self.chain}).fetchone()["n"]
             out.append({
                 "id": c["id"], "funder": c["funder"], "opened_at": _iso(c["opened_at"]), "ends_at": _iso(c["expires_at"]),
                 "one_vote_at": _iso(c["one_vote_at"]), "banned_at": _iso(c["banned_at"]),
                 "published_at": _iso(c["published_at"]), "trick": c["trick"],
-                "wallets": len(group), "addresses": group[:40], "not_shown": hidden,
+                "wallets": len(group), "addresses": group[:40],
                 "newcomers": new[:40], "again": facts["again"], "counted": facts["counted"],
                 "boosts": facts["boosts"], "boost_drops": int(facts["paid"]),
                 "topics": self._topics(conn, c["id"], proven=False),
@@ -302,17 +292,13 @@ class CleanCases:
                 "given_back": sum(k["votes"] for k in corrections), "cases": cases, "corrections": corrections}
 
     def case(self, case_id: int, now: datetime | None = None) -> dict:
-        """La página de un caso (Unmasked): sus wallets expulsadas, o la corrección si fue un error."""
+        """La página de un caso (Unmasked), sin direcciones, o la corrección si fue un error."""
         now = _now(now)
         if self.enabled:
             with self.pool.connection() as conn:
                 found = self._public(conn, now, case_id)
                 corrections = self._corrections(conn, now, case_id)
-                shown = [r["address"] for r in conn.execute(
-                    f"SELECT cw.address FROM {_PROVEN}WHERE c.id = %(id)s AND NOT cw.unlisted "
-                    f"AND NOT {_TEEN.format(c='c.chain', a='cw.address')} ORDER BY cw.address", {"id": case_id})] if found else []
             if found or corrections:
                 case = found[0] if found else {"id": case_id, "wallets": 0, "votes": 0, "topics": []}
-                # El total ya cuenta las que no se enseñan. Por qué no se enseñan no se dice.
-                return {**case, "shown": shown, "some_not_shown": len(shown) < case["wallets"], "corrections": corrections}
+                return {**case, "corrections": corrections}
         raise ForumError(404, "not_found", "That case isn't public")

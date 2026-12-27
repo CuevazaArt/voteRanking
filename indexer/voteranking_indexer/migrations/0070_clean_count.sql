@@ -3,7 +3,7 @@
 -- Decidido por el fundador el 27 de diciembre de 2026, en nueve respuestas
 -- (docs/CLEAN_COUNT.md): una sola invitación privada a dejarlo, que vale hasta el
 -- cierre de la temporada; si el grupo se detiene, queda un voto por tema para todos;
--- si reincide, expulsión y caso público con sus wallets, salvo las de 13 a 17 años.
+-- si reincide, expulsión y caso público, sin direcciones (0071_casos_sin_direcciones.sql).
 -- Los fans avisan en privado y quien acierta gana un sello. Apagado mientras no
 -- exista VR_CLEAN_COUNT=1: sin él, ninguna de estas tablas se llena.
 --
@@ -36,7 +36,7 @@ CREATE TABLE clean_case_wallets (
     case_id   bigint NOT NULL REFERENCES clean_cases ON DELETE CASCADE,
     address   text NOT NULL,
     joined_at timestamptz NOT NULL,
-    -- Se cuenta en el total, pero su dirección no se enseña. No se guarda por qué.
+    -- Ya no existe: la quita 0071.
     unlisted  boolean NOT NULL DEFAULT false,
     lifted_at timestamptz,               -- fue un error del equipo: ya no está en el caso
     PRIMARY KEY (case_id, address)

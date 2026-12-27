@@ -24,9 +24,9 @@ export type Tablero = {
   counted: number; removed: number; given_back: number;
   cases: Caso[]; corrections: Correccion[];
 };
-/** La página de un caso. Corregido del todo, solo quedan `id` y sus correcciones. */
+/** La página de un caso, sin direcciones. Corregido del todo, solo quedan `id` y sus correcciones. */
 export type PaginaDelCaso = Partial<Caso> & Pick<Caso, "id" | "wallets" | "votes" | "topics"> & {
-  shown: string[]; some_not_shown: boolean; corrections: Correccion[];
+  corrections: Correccion[];
 };
 
 export type Permiso = {
@@ -47,7 +47,7 @@ export type MiEstado = {
 /** Un caso como lo ve el equipo (GET sanctions, `clean_count.cases`). */
 export type CasoDelEquipo = {
   id: number; funder: string | null; opened_at: string; ends_at: string; one_vote_at: string | null; banned_at: string | null;
-  published_at: string | null; trick: Mana | null; wallets: number; addresses: string[]; not_shown: number; newcomers: string[];
+  published_at: string | null; trick: Mana | null; wallets: number; addresses: string[]; newcomers: string[];
   again: number; counted: number; boosts: number; boost_drops: number; topics: TemaDelCaso[];
 };
 export type CasosDelEquipo = { enabled: false } | { enabled: true; season_ends_at: string; cases: CasoDelEquipo[] };
