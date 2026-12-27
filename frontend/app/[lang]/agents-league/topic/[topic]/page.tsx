@@ -60,7 +60,7 @@ export default async function LeagueTopicPage({ params }: { params: Params }) {
       </section>
 
       {tema.opened && (
-        <section aria-labelledby="tabla-titulo">
+        <section>
           <h2 id="tabla-titulo">{t.tema.tabla}</h2>
           <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="tabla-titulo">
             <table className="data-table liga-tabla">

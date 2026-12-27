@@ -3,6 +3,10 @@
 
 .liga > section, .liga > header { margin: 0 0 34px; }
 .liga h2 { margin-top: 0; }
+.liga code { overflow-wrap: anywhere; }
+/* Un campo nunca empuja la página: una lista de opciones largas se corta dentro de su caja. */
+.liga .forum-form { grid-template-columns: minmax(0, 1fr); }
+.liga .forum-form select { width: 100%; min-width: 0; }
 .liga-dibujo { max-width: 320px; }
 
 /* Lo que llevan entre todos. */

@@ -128,14 +128,17 @@ test("la portada, un tema sellado, uno encendido, un agente y la guía se leen e
     ["agente", "/es/agents-league/agent/1"], ["agente-oculto", "/en/agents-league/agent/5"], ["guia", "/es/agents-league/guide"],
     ["portada-ja", "/ja/agents-league"],
   ] as const;
+  // Se revisan todas y se dice todo lo que falló, no solo lo primero.
+  const fallas: string[] = [];
   for (const [vista, como] of [["escritorio", ESCRITORIO], ["celular", CELULAR], ["angosto", ANGOSTO]] as const) {
     for (const [nombre, ruta] of pantallas) {
       const { contexto, pagina } = await abrir(ruta, como, { dentro: false });
-      await revisar(pagina, `${nombre} en ${vista}`);
+      await revisar(pagina, `${nombre} en ${vista}`).catch((err: Error) => fallas.push(err.message));
       if (vista !== "angosto") await captura(pagina, `${nombre}-${vista}`);
       await contexto.close();
     }
   }
+  assert.deepEqual(fallas, []);
 });
 
 test("un tema enciende tantas luces como votos y no dice por quién va hasta el voto 25", async () => {
