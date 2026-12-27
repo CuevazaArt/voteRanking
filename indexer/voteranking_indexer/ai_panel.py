@@ -21,13 +21,14 @@ import json
 import logging
 import random
 import threading
-import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Callable, Protocol
 
 from psycopg import Connection
 from psycopg_pool import ConnectionPool
+
+from .limpio import clean_text
 
 log = logging.getLogger(__name__)
 
@@ -125,9 +126,7 @@ class Asker(Protocol):
 
 def plain(text: str, limit: int) -> str:
     """Un renglón sin caracteres invisibles ni de control, donde se esconden órdenes."""
-    text = "".join(" " if ch.isspace() else ch for ch in unicodedata.normalize("NFC", text)
-                   if ch.isspace() or unicodedata.category(ch)[0] != "C")
-    return " ".join(text.split())[:limit]
+    return " ".join(clean_text(text).split())[:limit]
 
 
 def prompt_for(question: Question) -> str:

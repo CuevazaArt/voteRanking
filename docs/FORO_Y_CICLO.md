@@ -125,6 +125,8 @@ Juan lo aprobó con estas palabras: "Reacciones y su favorito".
 
 Piezas: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.tsx`. Pruebas: `indexer/tests/test_reacciones.py`, `lib/reacciones.test.ts` y `navegador/foro.test.ts`.
 
+**Cómo se escribió.** Desde el 27 de diciembre de 2026, quien escribe puede decir que lo hizo con sus propias palabras o con ayuda de una IA. Es opcional y no cambia nada del conteo. Ese día se sumó también el motivo de reporte "Intenta darle órdenes a un asistente de IA" y la limpieza del texto invisible. Todo está en [AGENTES.md](AGENTES.md).
+
 ## 11. Antes de invitar fans (24 de diciembre de 2026)
 
 Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de foros exitosos". Esto es lo primero de la lista: que quien llega encuentre conversación y que nadie se quede sin respuesta.

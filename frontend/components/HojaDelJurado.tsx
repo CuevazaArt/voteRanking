@@ -2,12 +2,14 @@
 import { useState } from "react";
 import { extracto, type PaginaDeComentarios } from "@/lib/comentarios";
 import type { Voz } from "@/lib/barra";
+import type { Escritura } from "@/lib/escritura";
 import { contestable } from "@/lib/conversacion";
 import { LIMITS, type Respuesta } from "@/lib/forum";
 import { avanzarGuia } from "@/lib/guiaDelVoto";
 import { direccionDeRespuesta } from "@/lib/respuestas";
 import { rutaDelHilo, rutaDelTema, SALA } from "@/lib/rutas";
 import { temaCorto, type Toque } from "@/lib/ultimo";
+import { MarcaDeEscritura } from "./ComoSeEscribio";
 import { CampoDeRespuesta } from "./Conversacion";
 import { useForum } from "./ForumSession";
 import Hoja from "./Hoja";
@@ -19,7 +21,7 @@ import { seComento } from "./Voces";
 
 /** El mensaje que se enseña y, si se puede, cómo contestarle. */
 type Mensaje = {
-  id: number; author: string; texto: string; lang?: string; etiqueta: string; apoyos: number;
+  id: number; author: string; texto: string; lang?: string; etiqueta: string; apoyos: number; escritura?: Escritura | null;
   /** Dónde se lee completo. */
   href: string;
   /** Con qué nombre se guarda lo que se le está contestando y a dónde se manda. Sin esto no se le contesta. */
@@ -77,7 +79,7 @@ export default function HojaDelJurado({ voz, respuestas, entendido, pagina, tema
       const d = voz.defensa;
       const enComentarios = d.kind === "comments";
       return {
-        id: d.id, author: d.author, texto: d.excerpt, lang: d.lang, etiqueta: todos.voces.defensa, apoyos: d.support,
+        id: d.id, author: d.author, texto: d.excerpt, lang: d.lang, etiqueta: todos.voces.defensa, apoyos: d.support, escritura: d.written,
         href: enComentarios && tema ? `${rutaDelTema(tema.topic)}#comment-${d.id}` : rutaDelHilo(d.thread_id, d.id),
         contestar: enComentarios ? enElTema(d.id)
           : { clave: `hilo:${d.thread_id}:m${d.id}`, ruta: `threads/${d.thread_id}/posts`, limite: LIMITS.body, medida: "forum_post", de: tema },
@@ -85,7 +87,7 @@ export default function HojaDelJurado({ voz, respuestas, entendido, pagina, tema
     }
     const c = voz.comentario;
     return {
-      id: c.id, author: c.author, texto: c.body, lang: c.lang, etiqueta: voz.que === "tuyo" ? t.tuDijiste : t.ultimo, apoyos: c.support ?? 0,
+      id: c.id, author: c.author, texto: c.body, lang: c.lang, etiqueta: voz.que === "tuyo" ? t.tuDijiste : t.ultimo, apoyos: c.support ?? 0, escritura: c.written,
       href: tema ? `${rutaDelTema(tema.topic)}#comment-${c.id}` : SALA,
       contestar: voz.que === "ultimo" && contestable(c) ? enElTema(c.id) : undefined,
     };
@@ -120,7 +122,7 @@ export default function HojaDelJurado({ voz, respuestas, entendido, pagina, tema
       )}
       {!guiada && mensaje && voz.que !== "respuesta" && (
         <article className="dicho">
-          <p className="dicho-de"><Identidad address={mensaje.author} size={30} /> <span className="dicho-que">{mensaje.etiqueta}</span></p>
+          <p className="dicho-de"><Identidad address={mensaje.author} size={30} /> <span className="dicho-que">{mensaje.etiqueta}</span> <MarcaDeEscritura de={mensaje.escritura} /></p>
           <p lang={mensaje.lang}>{extracto(mensaje.texto, 280)}</p>
           {mensaje.apoyos > 0 && <p className="note">{todos.voces.apoyos(mensaje.apoyos)}</p>}
         </article>

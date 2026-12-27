@@ -84,3 +84,9 @@ test("otra pestaña que sale también vacía esta; una que solo escribe, no", ()
   v.dispatchEvent(desdeOtraPestana(null, null));
   assert.equal(avisos, 2);
 });
+
+test("cómo se escribió vuelve con el borrador, y una marca que no existe se ignora", () => {
+  const con = (escritura: unknown) => JSON.stringify({ "hilo:7": { texto: "Saturn", at: AHORA, escritura } });
+  assert.equal(leerBorradores(con("own_words"), AHORA)["hilo:7"].escritura, "own_words");
+  assert.equal("escritura" in leerBorradores(con("humano"), AHORA)["hilo:7"], false);
+});

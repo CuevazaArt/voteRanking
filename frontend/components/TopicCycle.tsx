@@ -2,11 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useAsistente } from "@/components/AsistenteDePropuestas";
+import { ElegirEscritura } from "@/components/ComoSeEscribio";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { useZonaLocal } from "@/components/Fecha";
 import { useWallet } from "@/components/WalletProvider";
+import type { Escritura } from "@/lib/escritura";
 import { fechaOficial } from "@/lib/fechas";
 import {
   anchorTransaction, can, checkLength, LIMITS, roundSentence, roundTimeline, SLUG, sortProposals,
@@ -242,15 +244,17 @@ function Propose({ path, sobre, onDone }: { path: string; sobre: { galaxy: strin
   const decir = useDecir();
   const [name, setName] = useState("");
   const [why, setWhy] = useState("");
+  const [escritura, setEscritura] = useState<Escritura>();
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function publicar(texto: { title: string; text: string }): Promise<number> {
     const created = await forumApi<{ thread_id: number }>(`${path}/proposals`, {
-      method: "POST", body: { name: texto.title, description: texto.text, lang: idioma },
+      method: "POST", body: { name: texto.title, description: texto.text, lang: idioma, ...(escritura && { written: escritura }) },
     });
     setName("");
     setWhy("");
+    setEscritura(undefined);
     onDone();
     return created.thread_id;
   }
@@ -279,6 +283,7 @@ function Propose({ path, sobre, onDone }: { path: string; sobre: { galaxy: strin
       <input id="postular-nombre" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
       <label htmlFor="postular-por-que">{t.porQue}</label>
       <textarea id="postular-por-que" rows={3} value={why} maxLength={2000} onChange={(e) => setWhy(e.target.value)} />
+      {why.trim() && <ElegirEscritura valor={escritura} onCambio={setEscritura} />}
       <p className="note">{t.nota}</p>
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
       <button type="submit" disabled={busy || asistente.ocupado}>{asistente.ocupado ? todos.asistente.revisando : busy ? t.postulando : t.postular}</button>
