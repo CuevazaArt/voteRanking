@@ -21,9 +21,9 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { lang } = await params;
   const { centro } = leerDireccion(await searchParams);
-  const { titulo } = textos(lang).red;
+  const { titulo, entrada } = textos(lang).red;
   const nombre = centro && (await mapaDe(lang)).red.fichas.get(centro)?.nombre;
-  return { title: nombre ? `${nombre} · ${titulo}` : titulo, alternates: { languages: alternativas("/galaxy") } };
+  return { title: nombre ? `${nombre} · ${titulo}` : titulo, description: entrada, alternates: { languages: alternativas("/galaxy") } };
 }
 
 // The Galaxy, el mapa por niveles (docs/GALAXIA.md): la dirección dice qué se mira
