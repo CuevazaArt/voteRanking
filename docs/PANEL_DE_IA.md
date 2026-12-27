@@ -98,7 +98,7 @@ Si está encendido y le falta algo, el lector lo dice en su registro al arrancar
 
 Con el permiso de medición ([MEDICION.md](MEDICION.md)), abrir el panel cuenta como `ai_panel_open`. El detalle dice solo `voted` o `closed`: no lleva a quién votó ni qué salió, y el apartado 5 del aviso de privacidad ya lo nombra. El resumen del equipo trae `ai_panel` con cuántos visitantes votaron y cuántos de ellos lo abrieron.
 
-La propuesta que leyó Juan ponía estas señales: si lo abre **1 de cada 4** de quienes votan, vale la pena seguir; si lo abre **menos de 1 de cada 10**, se cancela.
+Juan adoptó estas señales el 27 de diciembre de 2026, para revisarlas al cerrar la primera temporada de la beta: si lo abre **1 de cada 4** de quienes votan, sigue; si lo abre **menos de 1 de cada 10**, se quita. Son números de partida, sin un dato detrás.
 
 ```sql
 SELECT count(*) AS votaron, count(*) FILTER (WHERE abrio) AS lo_abrieron FROM (
