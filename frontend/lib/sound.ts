@@ -525,7 +525,8 @@ export function switchSound(on: boolean) {
 
 /**
  * Toca unas notas tal cual, sin mirar los ajustes: para la página de la
- * identidad, donde cada sonido suena porque alguien tocó su botón.
+ * identidad, donde cada sonido suena porque alguien tocó su botón, y para la
+ * tonada de un Treasure (docs/SORTEO.md), que también nace de su botón.
  */
 export function audition(notes: Note[]) {
   play(notes);

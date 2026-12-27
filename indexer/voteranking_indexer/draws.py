@@ -325,13 +325,35 @@ def celebrations(season: int | None, seed: str):
     yield ""
 
 
+def _last_row(seed: str, room: int, row: int) -> str:
+    """Un renglón más de confeti, centrado y tan ancho como quepa en `room` bytes. Si no
+    cabe ni uno corto, nada. Empieza y acaba en un signo: no deja espacios de sobra."""
+    width = min(WIDTH, 2 * room - WIDTH) // 2 * 2
+    if width < 6:
+        return ""
+    signs = " .  *  +  o ' "
+    found = sha256_hex(f"{seed}|last|{row}")
+    half = "*" + "".join(signs[int(found[i:i + 2], 16) % len(signs)] for i in range(0, width - 2, 2))
+    return " " * ((WIDTH - width) // 2) + half + half[::-1]
+
+
 def record_note(data: str, seed: str, season: int | None) -> str:
     """La nota completa de un acta: los datos y, debajo, la imagen más grande que quepa
-    con ellos en la misma nota. El acta va sola en su transacción."""
+    con ellos en la misma nota. Lo que todavía sobre se llena con confeti, hasta donde
+    quepa un renglón: el espacio de la nota ya está pagado. El acta va sola en su transacción."""
+    def size(text: str) -> int:
+        return memos_size([note_memo(MEMO_TYPE_RECORD, text)])
+
     for art in celebrations(season, seed):
         text = f"{data}\n{art}" if art else data
-        if memos_size([note_memo(MEMO_TYPE_RECORD, text)]) <= MEMOS_LIMIT:
-            return text
+        if size(text) > MEMOS_LIMIT:
+            continue
+        for row in range(MEMOS_LIMIT // 8 if art else 0):
+            more = _last_row(seed, MEMOS_LIMIT - size(text) - 1, row)
+            if not more or size(f"{text}\n{more}") > MEMOS_LIMIT:
+                break
+            text = f"{text}\n{more}"
+        return text
     return data
 
 

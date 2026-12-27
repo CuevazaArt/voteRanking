@@ -396,6 +396,13 @@ export const xamanDelServidor: WalletConnector = {
     olvidar("voto");
   },
 
+  // La entrada a un sorteo no lleva ranura: cada sorteo pide su propia firma, y firmar dos
+  // veces la del mismo no suma boletos (cuenta la primera).
+  async enterDraw(chain, draw, alPedir, { signal, opened, dispatched } = {}) {
+    return firmar(chain.xamanNetwork, chain.name, { kind: "draw", draw, back: vuelta() ?? null }, {},
+      { alPedir, alAbrir: opened, alEnviar: dispatched, corte: signal });
+  },
+
   async signAndSubmit(chain, txjson, alPedir, { signal, pays } = {}) {
     const monto = Number(txjson.Amount) || 0;
     const result = await firmar(chain.xamanNetwork, chain.name, pays ? { kind: "support", amount: monto } : { kind: "fingerprint", ...listaDe(txjson) },

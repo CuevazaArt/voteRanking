@@ -336,6 +336,12 @@ def test_what_is_read_when_signing_fits_in_xaman(lang):
         said = firma.draw_entry(kind, lang=lang, tickets=1234, drops=1, day="2027-03-01", **extra)
         assert 40 < len(said) <= 280, (lang, kind, len(said))
         assert "1234" in said and ("2027-03-01" in said) == (kind == "weekly")
+    # Nada se corta a media frase: con muchos boletos, el texto sigue acabando en que es dinero
+    # de prueba. (Antes, el semanal en inglés, portugués y alemán perdía el final.)
+    for kind, extra in (("weekly", {}), ("crown", {"season": 12}), ("crown", {}), ("topic", {"topic": "Which star shines brightest?", "season": 3})):
+        for tickets in (1, 128, 99_999):
+            said = firma.draw_entry(kind, lang=lang, tickets=tickets, drops=1, day="2027-03-01", **extra)
+            assert said.endswith(firma._TEST[lang]) and len(said) <= 280, (lang, kind, tickets, said)
 
 
 # ================= Lo que el lector guarda =================
@@ -775,7 +781,7 @@ def test_the_record_carries_its_data_first_and_a_picture_in_what_is_left():
     note = sorteo.record_note(data, seed, 3)
     art = note[len(data) + 1:]
     # Los datos van enteros y primero. La imagen llena casi todo lo que sobra, sin pasarse.
-    assert note.startswith(data + "\n") and MEMOS_LIMIT - 40 <= size(note) <= MEMOS_LIMIT
+    assert note.startswith(data + "\n") and MEMOS_LIMIT - 22 <= size(note) <= MEMOS_LIMIT
     assert "SEASON 3 IS CLOSED" in art and "|________________________|" in art and "Thank you, fans." in art
     # Solo letras ASCII, de 38 de ancho como mucho y sin espacios de sobra al final.
     assert all(" " <= ch <= "~" or ch == "\n" for ch in note)
@@ -792,6 +798,11 @@ def test_the_record_carries_its_data_first_and_a_picture_in_what_is_left():
         assert smaller.startswith(longer) and size(smaller) <= MEMOS_LIMIT
         sizes.append(len(smaller) - len(longer))
     assert sizes == sorted(sizes, reverse=True) and sizes[0] > 250 and sizes[-1] == 0
+    # Lo que sobra se llena con confeti: con cualquier largo de datos, la nota queda a un renglón corto del tope.
+    for more in range(0, 430, 7):
+        full = sorteo.record_note(data + "z" * more, seed, 3)
+        assert MEMOS_LIMIT - 22 <= size(full) <= MEMOS_LIMIT, more
+        assert all(len(line) <= sorteo.WIDTH and line == line.rstrip() and line.strip() for line in full[len(data) + more + 1:].split("\n")), more
     # Con datos que por sí solos no caben, la nota son los datos: firmarla falla y el acta espera a una persona.
     assert sorteo.record_note("y" * 1100, seed, 3) == "y" * 1100
     # Cada imagen posible es más chica que la anterior, y la última es no llevar imagen.

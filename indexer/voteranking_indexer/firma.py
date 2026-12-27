@@ -100,13 +100,13 @@ _VOTE_SIGN_IN = {
 # no tiene valor en dinero: lo que Juan pidió dejar claro (26 de diciembre de 2026).
 # Lucky Draw, Treasure y Season Crown son nombres propios: no se traducen.
 _DRAW = {
-    "en": "You enter the Lucky Draw: {draw}. Tickets: {n}. Your wallet shows in the public entry list. voteRanking charges "
-          "nothing: the network only asks for a minimum payment of {cost}. The prize has no cash value.",
-    "es": "Entras al Lucky Draw: {draw}. Boletos: {n}. Tu wallet sale en la lista pública de entradas. voteRanking no cobra "
+    "en": "You enter the Lucky Draw: {draw}. Tickets: {n}. Your wallet shows on the public list. voteRanking charges "
+          "nothing: the network asks for a minimum payment of {cost}. The prize has no cash value.",
+    "es": "Entras al Lucky Draw: {draw}. Boletos: {n}. Tu wallet sale en la lista pública. voteRanking no cobra "
           "nada: la red solo pide un pago mínimo de {cost}. El premio no tiene valor en dinero.",
-    "pt": "Você entra no Lucky Draw: {draw}. Bilhetes: {n}. Sua wallet aparece na lista pública de entradas. O voteRanking "
-          "não cobra nada: a rede só pede um pagamento mínimo de {cost}. O prêmio não tem valor em dinheiro.",
-    "de": "Du nimmst am Lucky Draw teil: {draw}. Lose: {n}. Deine Wallet steht in der öffentlichen Teilnehmerliste. "
+    "pt": "Você entra no Lucky Draw: {draw}. Bilhetes: {n}. Sua wallet aparece na lista pública. O voteRanking "
+          "não cobra nada: a rede só pede o mínimo de {cost}. O prêmio não tem valor em dinheiro.",
+    "de": "Du nimmst am Lucky Draw teil: {draw}. Lose: {n}. Deine Wallet steht in der öffentlichen Liste. "
           "voteRanking verlangt nichts: nur die Mindestzahlung des Netzwerks von {cost}. Der Preis hat keinen Geldwert.",
     "ja": "Lucky Drawに参加します：{draw}。チケット：{n}枚。あなたのウォレットは公開の参加リストに載ります。voteRankingは料金を"
           "取りません。ネットワークの最低額{cost}だけ支払います。賞品に金銭的な価値はありません。",
@@ -117,7 +117,7 @@ _DRAW = {
 _DRAW_NAME = {
     "weekly": {
         "en": "Weekly Treasure, list closes {day}", "es": "Weekly Treasure, la lista cierra el {day}",
-        "pt": "Weekly Treasure, a lista fecha em {day}", "de": "Weekly Treasure, Listenschluss am {day}",
+        "pt": "Weekly Treasure, a lista fecha em {day}", "de": "Weekly Treasure, Schluss am {day}",
         "ja": "Weekly Treasure（リスト締め切り：{day}）", "ko": "Weekly Treasure(목록 마감: {day})",
     },
     "topic": {
