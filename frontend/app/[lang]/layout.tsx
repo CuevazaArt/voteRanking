@@ -123,7 +123,7 @@ export default async function RootLayout({ children, params }: Props) {
           </nav>
           <div className="header-tools">
             <Enlace href="/contribute" className="support-link">
-              <span aria-hidden="true">♥</span> {t.apoyo.boton}
+              <span aria-hidden="true">♥</span> <span className="corto-en-celular">{t.apoyo.boton}</span>
             </Enlace>
             <SelectorDeIdioma />
             <EnlaceATrove />

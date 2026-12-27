@@ -7,8 +7,8 @@ import AvatarConFoto from "./AvatarConFoto";
 import { useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
 
-// En el teatro (docs/MOMENTO_DEL_FAN.md, punto 20): si la persona votó por uno
-// de los dos que disputan, su avatar sale sobre el escenario y dice con quién
+// En el teatro (docs/MOMENTO_DEL_FAN.md, punto 20): si la persona ya votó
+// en este tema, su avatar sale sobre el escenario y dice con quién
 // está. Lo ve solo ella: se pide su propio estado, con su sesión si la tiene.
 export default function TuLado({ disputa }: { disputa: Disputa }) {
   const t = useTextos().teatro;
@@ -19,12 +19,12 @@ export default function TuLado({ disputa }: { disputa: Disputa }) {
 
   useEffect(() => {
     setCon(null);
-    if (!account || practica || disputa.ejemplo) return;
+    if (!account || practica) return;
     let vivo = true;
     fetchWalletStatus(disputa.topic, account, chain.id, conSesion).then((estado) => {
       if (!vivo || !estado || estado.hidden) return;
-      // Si votó por los dos, cuenta su voto propio; si no, el que tenga más votos suyos.
-      const lados = [disputa.lider, disputa.retador]
+      // Si votó por varios, cuenta su voto propio; si no, el que tenga más votos suyos.
+      const lados = disputa.tabla
         .map((lado) => ({ lado, voto: myVotes(estado, lado.id) }))
         .filter((x) => x.voto)
         .sort((a, b) => Number(Boolean(b.voto!.free)) - Number(Boolean(a.voto!.free)) || b.voto!.votes - a.voto!.votes);

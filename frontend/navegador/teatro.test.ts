@@ -8,8 +8,13 @@
 // - con menos movimiento no hay función ni vuelo: la cinta se abre con un botón,
 // - compartir y la Sala del jurado van juntos (en la hoja del voto, cinta.test.ts).
 //
-// En inglés el lector no trae contiendas y sale el ejemplo (café contra té); en
-// español trae una de verdad, con ocho candidatos, empates y uno sin votos.
+// - la portada abre con un tema de verdad, tenga los votos que tenga, y con los
+//   temas del frente (docs/PORTADA.md, sección 0).
+//
+// El lector de mentira da en cada idioma un momento distinto: en inglés, un
+// duelo muy reñido; en español, ocho candidatos con empates y uno sin votos; y
+// en los demás, los temas del frente con un solo voto (pt), con ninguno (ja),
+// con dos empatados (de) y con tres (ko).
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -18,6 +23,8 @@ import { createServer, type Server } from "node:http";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { TEMAS_AL_FRENTE } from "../lib/frente.ts";
+import { DICCIONARIOS, type Textos } from "../lib/i18n/index.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -37,7 +44,15 @@ async function captura(p: Page, nombre: string) {
   await p.locator(".teatro").screenshot({ path: `${CAPTURAS}/${nombre}.png` });
 }
 
-const BEBIDAS = { galaxy: "dev-craft", topic: "programmers-drink", title: "What is the programmer's official drink?", votes: 0 };
+const BEBIDAS = { galaxy: "dev-craft", topic: "programmers-drink", title: "What is the programmer's official drink?" };
+/** Los votos de cada quien al cierre de cada uno de los últimos ocho días. */
+const EN_LA_SEMANA: [string, string, number[]][] = [
+  ["coffee", "Coffee", [1210, 1262, 1318, 1371, 1420, 1476, 1529, 1583]],
+  ["tea", "Tea", [1224, 1270, 1309, 1380, 1414, 1481, 1522, 1579]],
+  ["hot-chocolate", "Hot chocolate", [1120, 1165, 1212, 1258, 1305, 1352, 1400, 1448]],
+  ["mate", "Mate", [640, 668, 699, 731, 760, 792, 821, 850]],
+  ["water", "Water", [410, 431, 455, 478, 500, 524, 547, 569]],
+];
 /** La contienda de verdad: dos empatados en tercero y uno sin votos. */
 const FRUTAS: [string, string, number][] = [
   ["mango", "Mango", 40], ["watermelon", "Sandía", 38], ["pineapple", "Piña", 21], ["guava", "Guayaba", 21],
@@ -46,16 +61,52 @@ const FRUTAS: [string, string, number][] = [
 const HOY = Math.floor(Date.now() / 1000);
 const FRUTA = { galaxy: "fruits", galaxy_name: "Frutas", topic: "best-fruit", title: "¿Cuál es la mejor fruta?" };
 
-function contesta(ruta: URL): unknown {
-  const es = ruta.searchParams.get("lang") === "es";
-  const filas = FRUTAS.map(([candidate, name, votes], i) => ({ position: i + 1, candidate, name, votes, fans: votes, first_vote: null }));
-  if (ruta.pathname === "/trends") {
-    return { days: 7, topics: es ? [{ ...FRUTA, season: 1, recent_votes: 60, recent_fans: 50, last_vote: HOY, votes: 145, podium: filas.slice(0, 3), mover: null }] : [] };
+
+/** El primero y el tercero de la lista del frente (lib/frente.ts), y uno que no va al frente. */
+const FRENTE = { galaxy: "crypto", topic: TEMAS_AL_FRENTE[0], title: "What is the most iconic phrase in crypto?" };
+const OTRO_DEL_FRENTE = { galaxy: "crypto", topic: TEMAS_AL_FRENTE[2], title: "Which consensus?" };
+const VOTOS_DEL_FRENTE: Record<string, [string, string, number][]> = {
+  pt: [["hodl", "HODL", 1], ["to-the-moon", "“To the moon”", 0], ["wagmi", "WAGMI", 0], ["gm", "gm", 0]],
+  ja: [["hodl", "HODL", 0], ["to-the-moon", "“To the moon”", 0], ["wagmi", "WAGMI", 0], ["gm", "gm", 0]],
+  de: [["hodl", "HODL", 1], ["wagmi", "WAGMI", 1], ["to-the-moon", "“To the moon”", 0], ["gm", "gm", 0]],
+  ko: [["hodl", "HODL", 1], ["wagmi", "WAGMI", 1], ["gm", "gm", 1], ["to-the-moon", "“To the moon”", 0]],
+};
+
+/** El tema que abre en cada idioma, con su tabla y su historia. */
+function abre(idioma: string) {
+  const dia = (k: number) => Math.floor(HOY / 86400) * 86400 - (6 - k) * 86400;
+  if (idioma === "es") return { tema: FRUTA, tabla: FRUTAS, changes: [] };
+  if (VOTOS_DEL_FRENTE[idioma]) {
+    const tabla = VOTOS_DEL_FRENTE[idioma];
+    return { tema: FRENTE, tabla, changes: tabla.filter(([, , v]) => v).map(([candidate, , votes], i) => ({ at: dia(3 + i) + 60, candidate, position: 1, votes })) };
   }
-  if (ruta.pathname === "/topics") return [BEBIDAS, { ...FRUTA, votes: 145 }];
-  if (ruta.pathname === "/topics/programmers-drink") return [];
-  if (ruta.pathname === "/topics/best-fruit") return filas;
-  if (ruta.pathname === "/topics/best-fruit/history") return { season: 1, changes: [] };
+  return {
+    tema: BEBIDAS,
+    tabla: EN_LA_SEMANA.map(([id, nombre, serie]): [string, string, number] => [id, nombre, serie[7]]),
+    changes: EN_LA_SEMANA.flatMap(([candidate, , serie]) => serie.slice(0, 7).map((votes, k) => ({ at: dia(k) - 60, candidate, position: 1, votes }))),
+  };
+}
+
+function contesta(ruta: URL): unknown {
+  const idioma = ruta.searchParams.get("lang") ?? "en";
+  const { tema, tabla, changes } = abre(idioma);
+  const filas = tabla.map(([candidate, name, votes], i) => ({ position: i + 1, candidate, name, votes, fans: votes, first_vote: null }));
+  const resumen = { ...tema, status: "voting", season: 1, votes: tabla.reduce((n, [, , v]) => n + v, 0) };
+  // El que no va al frente siempre lleva más votos: aun así no abre la portada.
+  const resto = { ...FRUTA, topic: "other-fruit", status: "voting", season: 1, votes: 99_999 };
+  const delFrente = tema === FRENTE;
+  if (ruta.pathname === "/trends") return { days: 7, topics: [] };
+  if (ruta.pathname === "/topics") return delFrente ? [resto, { ...OTRO_DEL_FRENTE, status: "voting", season: 1, votes: 0 }, resumen] : [resumen];
+  if (ruta.pathname === "/config") return { project_account: "", cost_unit_drops: 1000, move_cooldown_seconds: 604800, chains: ["xrpl-testnet"], paradigm: null };
+  if (ruta.pathname === "/everyone") return { topics: [{ ...tema, candidates: filas.map(({ candidate, name, votes }) => ({ candidate, name, votes })) }] };
+  if (ruta.pathname === `/topics/${tema.topic}`) return filas;
+  if (ruta.pathname === `/topics/${tema.topic}/history`) return { season: 1, changes };
+  if (ruta.pathname === `/topics/${tema.topic}/info`) {
+    return {
+      ...resumen, description: "", siblings: [], dimensions: [], main: null, cost_unit: 1000, max_paid_votes: 10, move_cooldown_seconds: 604800, price_scale: null,
+      seasons: [{ number: 1, starts_at: "2026-12-01T00:00:00+00:00", ends_at: new Date((HOY + 60 * 86400) * 1000).toISOString(), snapshot_hash: null, total_votes: null }],
+    };
+  }
   return null;
 }
 
@@ -78,7 +129,7 @@ before(async () => {
   sitio.stderr?.on("data", (d) => { salida += String(d); });
   // La portada compilada trae los datos de muestra: se espera a que se rehaga con los del lector.
   const limite = Date.now() + 90_000;
-  const espera = { en: "Coffee vs. Tea", es: "Mango contra Sandía", de: "Coffee gegen Tea" };
+  const espera = { en: "Coffee vs. Tea", es: "Mango contra Sandía", de: "HODL gegen WAGMI", pt: FRENTE.title, ja: FRENTE.title, ko: FRENTE.title };
   for (const [idioma, texto] of Object.entries(espera)) {
     for (;;) {
       try {
@@ -224,7 +275,7 @@ test("al terminar la función, los dos rivales vuelan a su lugar y las demás pi
     assert.match(await consejo(p), /You can give it 1 today\. Invite 4 more fans\./);
     await captura(p, "teatro-3-la-cinta");
     // Se puede volver al duelo, y la cinta sigue a un botón.
-    await p.getByRole("button", { name: "Back to the duel" }).click();
+    await p.getByRole("button", { name: "Back to the stage" }).click();
     assert.equal(await p.locator(".teatro-cinta").count(), 0);
     assert.ok(await p.locator(".teatro canvas").isVisible());
     await captura(p, "teatro-6-de-vuelta-al-duelo");
@@ -322,7 +373,7 @@ test("compartir y la Sala del jurado, juntos: en el duelo y en la cinta, y lleva
   });
 });
 
-test("una contienda de verdad: van todos, con empatados y sin votos, y no se dice que son inventados", async () => {
+test("con muchos candidatos: van todos, con empatados y sin votos, y no se dice que son inventados", async () => {
   await conPortada(ESCRITORIO, "es", async (p) => {
     await abre(p);
     assert.deepEqual(await orden(p), FRUTAS.map(([, nombre]) => nombre));
@@ -361,4 +412,75 @@ test("la cinta del teatro cabe en los seis idiomas en un celular angosto", async
   } finally {
     await contexto.close();
   }
+});
+
+test("con uno, con ninguno, con dos empatados y con tres: siempre hay función, y dice la verdad", async () => {
+  const casos = [
+    ["pt", "desfile", (t: Textos) => [t.teatro.solo("HODL", 1), t.teatro.alcanza], 1],
+    ["ja", "desfile", (t: Textos) => [t.teatro.nadie], 0],
+    ["de", "duelo", (t: Textos) => [t.teatro.empate("HODL", "WAGMI", 1), t.teatro.desempata], 2],
+    ["ko", "desfile", (t: Textos) => [t.teatro.empateDeMuchos(3, 1), t.teatro.desempata], 3],
+  ] as const;
+  await Promise.all(casos.map(([idioma, escena, dice, votos]) => conPortada(CELULAR, idioma, async (p) => {
+    const t = DICCIONARIOS[idioma];
+    assert.equal(await p.locator("#teatro-titulo").innerText(), FRENTE.title);
+    assert.equal(await p.locator(".teatro").getAttribute("data-escena"), escena);
+    assert.equal((await p.locator(".teatro .eyebrow").textContent())!.trim(), t.teatro.ceja(votos));
+    // No adelanta quién gana, pero el lector de pantalla ya lo tiene.
+    assert.equal(await seVe(p, ".teatro-resultado"), 0, idioma);
+    assert.equal(await p.locator(".teatro-resultado").innerText(), dice(t).join(t.teatro.entreFrases));
+    await p.locator(".teatro canvas").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await p.locator('.teatro[data-estado="funcion"][data-momento="duelo"]').waitFor({ timeout: 20_000 });
+    await p.waitForTimeout(2_000);
+    await captura(p, `real-${idioma}-1`);
+    await p.locator('.teatro[data-momento="marcador"]').waitFor({ timeout: 30_000 });
+    await p.waitForTimeout(3_300);
+    assert.equal(await seVe(p, ".teatro-resultado"), 1);
+    await captura(p, `real-${idioma}-2`);
+    await p.locator(".teatro-saltar").click();
+    await p.locator(".teatro-cinta").waitFor();
+    assert.equal((await orden(p)).length, 4);
+  })));
+});
+
+test("en la primera pantalla de un celular se ve el tema y se puede votar: la tira abre la hoja con el favorito elegido", async () => {
+  await conPortada({ ...CELULAR, viewport: { width: 390, height: 664 } }, "pt", async (p) => {
+    // Con el aviso de medición ya contestado: ese aviso se acomoda en otra parte (components/Medicion.tsx).
+    await p.locator(".aviso-medicion .secondary").click({ timeout: 2_000 }).catch(() => undefined);
+    await p.locator(".aviso-medicion").waitFor({ state: "detached" });
+    await p.evaluate(() => scrollTo(0, 0));
+    const abajo = (sel: string) => p.locator(sel).first().evaluate((e) => e.getBoundingClientRect().bottom);
+    const barra = await p.locator(".barra-voto").first().evaluate((e) => e.getBoundingClientRect().top);
+    assert.ok(await abajo("#teatro-titulo") < barra, "el tema");
+    assert.ok(await abajo(".elige-favorito a") < barra, "cómo votar");
+    // Por nombre, no por votos.
+    assert.deepEqual(await p.locator(".elige-favorito li").allInnerTexts(), ["gm", "HODL", "“To the moon”", "WAGMI"]);
+    const t = DICCIONARIOS.pt;
+    const hodl = p.locator(".elige-favorito").getByRole("link", { name: t.teatro.votarPor("HODL") });
+    assert.match((await hodl.getAttribute("href"))!, /most-iconic-crypto-phrase/, "sin JavaScript también lleva a votar");
+    // La hoja le pide el tema al lector desde el navegador, a la dirección con que se compiló el sitio.
+    await p.context().route("http://localhost:8000/**", (r) => {
+      const cuerpo = contesta(new URL(r.request().url()));
+      return r.fulfill({ status: cuerpo ? 200 : 404, headers: { "Access-Control-Allow-Origin": "*" }, json: cuerpo ?? {} });
+    });
+    await hodl.click();
+    const hoja = p.locator("dialog.sheet[open]");
+    await hoja.waitFor();
+    await hoja.getByText("HODL").first().waitFor();
+    assert.equal(new URL(p.url()).pathname, "/pt", "sin salir de la portada");
+  });
+});
+
+test("los temas del frente van primero, en su orden, y los demás más abajo", async () => {
+  await conPortada({ ...CELULAR, reducedMotion: "reduce" }, "pt", async (p) => {
+    const t = DICCIONARIOS.pt;
+    assert.deepEqual(await p.locator("#topics li strong").allInnerTexts(), [FRENTE.title, OTRO_DEL_FRENTE.title]);
+    assert.equal(await p.locator("#topics .frente-va").first().innerText(), t.portada.frente.va("HODL", 1));
+    assert.equal(await p.locator("#topics .frente-va").count(), 1, "de un tema que no llegó con sus votos no se dice nada");
+    assert.match(await p.locator("#more-topics").innerText(), /mejor fruta/);
+    assert.doesNotMatch(await p.locator("#more-topics").innerText(), /iconic phrase/);
+    assert.ok(await p.evaluate(() => document.querySelector("#topics")!.getBoundingClientRect().top < document.querySelector("#more-topics")!.getBoundingClientRect().top));
+    const { violations } = await new AxeBuilder({ page: p }).include("#topics").include(".teatro").withTags(ETIQUETAS).analyze();
+    assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), []);
+  });
 });

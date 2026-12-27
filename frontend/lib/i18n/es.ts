@@ -300,8 +300,21 @@ export const ES = {
         `${nombre} subió del ${lugar(desde)} al ${lugar(hasta)}`,
     },
 
+    /** Los temas que van al frente (lib/frente.ts). */
+    frente: {
+      titulo: "Empieza por aquí",
+      resumen: (n: number) => `${numero(n)} temas donde tu voto se nota de inmediato.`,
+      /** El enlace a los que siguen más abajo. */
+      resto: (n: number) => `Ver los otros ${numero(n)}`,
+      nadie: "Todavía sin votos: el tuyo sería el primero",
+      va: (a: string, n: number) => `${a} va arriba con ${votos(n)}`,
+      empate: (cuantos: number, n: number) => `${numero(cuantos)} empatados con ${votos(n)}`,
+    },
+
     topics: {
       titulo: "Todos los temas",
+      /** Los que no van al frente. */
+      mas: "Más temas",
       /** Los votos vigentes de la temporada en curso y, si se conocen, los de siempre. */
       votos: (enTemporada: number, enTotal?: number) =>
         enTotal === undefined
@@ -3707,19 +3720,34 @@ export const ES = {
   teatro: {
     /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
     tuLado: (nombre: string) => `Estás con ${nombre}`,
-    ceja: "La contienda más reñida de la semana",
-    cejaCalma: "Así va la contienda de la semana",
-    cejaEjemplo: "Una contienda de ejemplo para estrenar el escenario",
-    notaEjemplo: "Ejemplo con votos inventados: aquí saldrán las contiendas reales de la semana cuando haya votos.",
+    /** Encima del título: cuántos votos lleva el tema que abre. */
+    ceja: (n: number) => (n > 0 ? `${votos(n)} hasta ahora` : "Todavía sin votos"),
     conSonido: "Ver con sonido",
     titulo: (a: string, b: string) => `${a} contra ${b}`,
-    /** {r}: el nombre del tema, con enlace. */
-    donde: "en {r}",
+    /** Debajo del título, cuando no hay duelo: quién gana todavía no se dice. */
+    candidatos: (n: number) => `${numero(n)} candidatos y una sola corona`,
     lidera: (a: string, n: number) => `${a} va arriba por ${votos(n)}.`,
     cambios: (n: number, d: number) => `Cambiaron de lugar ${n === 1 ? "1 vez" : `${numero(n)} veces`} en ${d === 7 ? "una semana" : dias(d)}.`,
     sinCambios: (d: number) => `El primer lugar no cambió de manos en ${d === 7 ? "una semana" : dias(d)}.`,
-    llamado: "Tu voto puede decidirlo.",
-    calma: "Esta semana va tranquila: no hay fiesta, pero tu voto puede cambiar eso.",
+    /** Lo que se escribe debajo del escenario según quién va arriba. */
+    solo: (a: string, n: number) => `${a} lleva la corona con ${votos(n)}. Los demás siguen en cero.`,
+    empate: (a: string, b: string, n: number) => `${a} y ${b} comparten el primer lugar, con ${votos(n)} cada uno.`,
+    empateDeMuchos: (cuantos: number, n: number) => `${numero(cuantos)} candidatos comparten el primer lugar, con ${votos(n)} cada uno.`,
+    nadie: "Aquí nadie ha votado todavía. El primer voto se lleva la corona.",
+    desempata: "Tu voto puede desempatar.",
+    alcanza: "Con un voto más, empatan.",
+    cadaVoto: "Cada voto mueve la lista.",
+    /** La tira de candidatos que abre la hoja de votar. */
+    elige: "Toca a tu favorito para votar",
+    eligeNota: "Tu voto no tiene precio. Lo firmas en tu celular, con Xaman.",
+    /** Cuando el lector no contesta: no se enseña ningún voto. */
+    sinDatos: {
+      titulo: "Ahora mismo no podemos leer los votos",
+      texto: "Cada voto está escrito en el XRP Ledger. Preferimos no enseñarte ninguno a inventarlos.",
+      otraVez: "Intentar otra vez",
+    },
+    /** Encima del escenario de la página de prueba (/theater). */
+    muestra: "Muestra con votos inventados",
     /** Lo que separa dos frases seguidas: un espacio, salvo en japonés. */
     entreFrases: " ",
     votarPor: (x: string) => `Votar por ${x}`,
@@ -3740,11 +3768,14 @@ export const ES = {
     menosMovimiento: "Tu equipo pide reducir el movimiento.",
     enPausa: "Las animaciones del sitio están en pausa.",
     /** Lo que se escribe dentro del escenario, debajo de las barras. */
-    lienzo: { hoy: "Hoy", hace: (d: number) => (d === 7 ? "Hace una semana" : `Hace ${dias(d)}`) },
+    lienzo: {
+      hoy: "Hoy", hace: (d: number) => (d === 7 ? "Hace una semana" : `Hace ${dias(d)}`),
+      quien: "¿Quién lleva la corona?", libre: "La corona está libre", empate: "¡Empate!",
+    },
     /** La cinta que toma el escenario después de la fiesta (docs/CINTA.md, components/CintaDelTeatro.tsx). */
     cinta: {
       ver: "Ver la cinta",
-      duelo: "Volver al duelo",
+      duelo: "Volver al escenario",
       titulo: "Dónde va cada quien hoy",
       como: "Mueve una pieza y mira cuántos votos harían falta. No es un voto y solo tú lo ves.",
       pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} de ${total} en esta cinta`,
@@ -3768,7 +3799,6 @@ export const ES = {
       yaVotaste: (a: string, fans: number) => `Tu voto ya está con ${a}. Invita a ${cuenta(fans, "fan más", "fans más")}.`,
       espera: (de: string, fans: number) => `Tu voto está con ${de} y todavía no se puede mover. Invita a ${cuenta(fans, "fan", "fans")}.`,
       cadaQuien: (fans: number) => `Son ${cuenta(fans, "fan", "fans")} con un voto cada uno.`,
-      inventados: "Estos votos son inventados.",
       momento: "Es una cuenta de este momento: los demás siguen votando.",
       /** `lugar`: "1º lugar". */
       probar: (a: string, lugar: string) => `Probar con ${a} en ${lugar}`,
