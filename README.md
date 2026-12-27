@@ -54,6 +54,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/SEGUIR_UN_TEMA.md](docs/SEGUIR_UN_TEMA.md) | Following a topic: the private "I'm staying with…" tap, what counts as a week, and what it feeds. |
 | [docs/SORTEO.md](docs/SORTEO.md) | Off: the Lucky Draw of one-of-a-kind pieces. Tickets from weeks following topics, a winner picked by a future ledger's hash, the season record, and how to turn it on. |
 | [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
+| [docs/RETOS_Y_PERFIL.md](docs/RETOS_Y_PERFIL.md) | Off: a fan's public page, with four parts each fan turns on, and challenges between friends. What they never show, and how to turn them on. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
 | [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |
 | [docs/REPORTE_RAPIDO.md](docs/REPORTE_RAPIDO.md) | Draft: the one-tap report, what it stores, the daily fingerprint and the questions for a lawyer. |

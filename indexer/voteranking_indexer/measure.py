@@ -49,6 +49,8 @@ _LANG = re.compile(r"^[a-z]{2}$")
 # Direcciones de XRPL (r + base58) y huellas de transacciones (64 hex).
 _WALLET = re.compile(r"\br[1-9A-HJ-NP-Za-km-z]{24,34}\b")
 _TX = re.compile(r"\b[0-9A-Fa-f]{64}\b")
+# El código de un perfil o de un reto (profiles.py): diría a quién visitó cada quien.
+_SOCIAL = re.compile(r"/(fan|challenge)/[^/]+")
 
 
 @dataclass(frozen=True)
@@ -67,12 +69,12 @@ def _now(now: datetime | None) -> datetime:
 
 
 def clean_path(path: str, max_len: int = 200) -> str:
-    """La ruta de la página, sin lo que va tras "?" o "#", sin wallets ni huellas."""
+    """La ruta de la página, sin lo que va tras "?" o "#", sin wallets, huellas ni códigos de perfiles y retos."""
     path = (path or "").split("?", 1)[0].split("#", 1)[0].strip()
     if not path.startswith("/"):
         return ""
     path = "".join(ch for ch in path if " " < ch < "\x7f")
-    path = _TX.sub(":tx", _WALLET.sub(":wallet", path))
+    path = _SOCIAL.sub(r"/\1/:code", _TX.sub(":tx", _WALLET.sub(":wallet", path)))
     return path[:max_len]
 
 

@@ -1,9 +1,10 @@
 "use client";
 import { LayoutGroup, motion } from "motion/react";
 import { PARTES, partesDeLaBarra, podioDeFans, type FilaDeFan, type Medida, type TablaDeFans as Tabla } from "@/lib/fans";
+import { rutaDelPerfil } from "@/lib/rutas";
 import AnimatedNumber from "./AnimatedNumber";
 import AvatarConFoto from "./AvatarConFoto";
-import { useTextos } from "./Idioma";
+import { Enlace, useTextos } from "./Idioma";
 import MarcaDeMedida from "./MarcaDeMedida";
 import { useWallet } from "./WalletProvider";
 
@@ -68,7 +69,8 @@ function Lugar({ f }: { f: FilaDeFan }) {
 
 function Quien({ f, yo }: { f: FilaDeFan; yo: boolean }) {
   const t = useTextos().fans;
-  return <span className="place-name">{f.nickname}{yo && <>{" "}<span className="fan-tu">{t.tu}</span></>}</span>;
+  // Quien abrió su página se puede visitar desde aquí (docs/RETOS_Y_PERFIL.md).
+  return <span className="place-name">{f.profile ? <Enlace href={rutaDelPerfil(f.profile)} className="identidad-enlace">{f.nickname}</Enlace> : f.nickname}{yo && <>{" "}<span className="fan-tu">{t.tu}</span></>}</span>;
 }
 
 /** De qué están hechos los puntos. En la tabla de una sola medida no hace falta. */

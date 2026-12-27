@@ -33,10 +33,21 @@ export type Criatura = {
   detalle: (typeof DETALLES)[number];
 };
 
-/** Números repartidos parejo a partir de un texto (FNV-1a y un mezclado final). */
-function dados(texto: string): () => number {
+/** Quién es, para dibujarlo: su dirección o, donde la dirección no se enseña, su número. */
+export type DeQuien = string | number;
+
+/** El número del que sale la criatura de una dirección (FNV-1a). El lector lo calcula igual
+ * (avatar_seed, profiles.py) para que un perfil o un reto la dibujen sin mandar la dirección. */
+export function numeroDe(direccion: string): number {
   let h = 2166136261;
+  const texto = `avatar:${direccion}`;
   for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619) >>> 0;
+  return h >>> 0;
+}
+
+/** Números repartidos parejo a partir de otro (un mezclado final). */
+function dados(numero: number): () => number {
+  let h = numero >>> 0;
   return () => {
     h = (h + 0x9e3779b9) >>> 0;
     let x = h;
@@ -56,8 +67,8 @@ export function distancia(a: string, b: string): number {
 export const DISTANCIA_MINIMA = 200;
 
 /** La criatura que le toca a una dirección. */
-export function criatura(direccion: string): Criatura {
-  const tirar = dados(`avatar:${direccion}`);
+export function criatura(de: DeQuien): Criatura {
+  const tirar = dados(typeof de === "number" ? de : numeroDe(de));
   const uno = <T,>(lista: readonly T[]): T => lista[tirar() % lista.length];
   const fondo = uno(PALETTE);
   return {
@@ -160,7 +171,7 @@ const SILUETA: Trazo[] = [
 
 /** Los trazos del avatar, de atrás hacia adelante, en una caja de 64 × 64. El
  * primero es el fondo y llena la caja: quien lo pinta la recorta en círculo. */
-export function trazos(direccion: string | null): Trazo[] {
+export function trazos(direccion: DeQuien | null): Trazo[] {
   if (direccion === null) return SILUETA;
   const c = criatura(direccion);
   return [
