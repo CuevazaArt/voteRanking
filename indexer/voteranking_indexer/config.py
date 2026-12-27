@@ -145,6 +145,12 @@ class Settings:
     # Cuentas que fondean a muchos fans reales (el grifo de Testnet, exchanges):
     # no forman grupo de granja ni pueden ir a la lista negra (sanciones.py).
     common_funders: tuple[str, ...] = ()
+    # Desde cuántas wallets con el mismo origen se arma un grupo. Vive solo en el
+    # servidor, para que nadie lea aquí la regla y se quede por debajo (sanciones.py).
+    min_group: int | None = None
+    # Clean Count (clean_cases.py, clean_signals.py, docs/CLEAN_COUNT.md). APAGADO
+    # hasta que el fundador lo encienda con VR_CLEAN_COUNT=1.
+    clean_count: bool = False
     # Las imágenes de los fans (images.py, docs/IMAGENES.md). APAGADAS mientras
     # falte cualquiera de estos datos. Encenderlas es decisión del fundador.
     images: tuple[str, ...] = ()  # "avatar", "fan_art"
@@ -203,6 +209,8 @@ class Settings:
             quick_reports=os.environ.get("VR_REPORTE_RAPIDO", "").lower() in {"1", "true", "si", "sí"},
             common_funders=tuple(w.strip() for w in os.environ.get("VR_FONDEADORES_COMUNES", "").split(",")
                                  if w.strip()),
+            min_group=parse_group(os.environ.get("VR_GRUPO_MINIMO", "")),
+            clean_count=os.environ.get("VR_CLEAN_COUNT", "").strip().lower() in {"1", "true", "si", "sí"},
             images=tuple(k.strip() for k in os.environ.get("VR_IMAGENES", "").split(",") if k.strip()),
             images_filter_on=os.environ.get("VR_IMAGENES_FILTRO", "").strip().lower() == "encendido",
             images_url=os.environ.get("VR_IMAGENES_URL", "").strip().rstrip("/"),
@@ -354,6 +362,16 @@ def parse_trusted(value: str) -> int | None:
         return None
     if not value.isdigit() or int(value) < 1:
         raise SystemExit("VR_IMAGENES_SIN_ESPERA_DESDE es un número desde 1, o vacío para revisar todas")
+    return int(value)
+
+
+def parse_group(value: str) -> int | None:
+    """Desde cuántas wallets se arma un grupo. Vacío: el equipo los ve todos."""
+    value = value.strip()
+    if not value:
+        return None
+    if not value.isdigit() or int(value) < 2:
+        raise SystemExit("VR_GRUPO_MINIMO es un número desde 2, o vacío para ver todos los grupos")
     return int(value)
 
 

@@ -26,6 +26,9 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
 8. Una wallet expulsada por fingir ser muchos, o fondeada por una cuenta en
    la lista negra, no cuenta ningún voto (migración 0017, sanciones.py). Es
    retroactivo: al expulsar se recalcula todo (`rebuild`).
+9. De un grupo que recibió la invitación a dejarlo y se detuvo queda un voto
+   por tema para todos juntos: el primero (migración 0070, clean_cases.py).
+   Vale para la temporada en que se les invitó. Si fue un error, se deshace.
 
 Cuando un miembro se retira, las posiciones y la historia de su temporada se
 recalculan en ese instante (`settle_retirements`), no con el siguiente voto.
@@ -63,6 +66,7 @@ ARCHIVED_TOPIC = "archived_topic"        # el ranking ya estaba archivado
 PAYMENT_FAILED = "payment_failed"          # la red registró el pago pero falló (tec*): no entregó nada
 GROUP_TOPIC = "grouping_topic"           # el ranking agrupa a sus hermanos por región: se vota en ellos
 SANCTIONED = "sanctioned_wallet"           # la wallet fue expulsada por fingir ser muchos (sanciones.py)
+GROUP_ONE_VOTE = "group_one_vote"          # su grupo cuenta como una persona, y ya tiene su voto (clean_cases.py)
 
 _ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
 
@@ -182,6 +186,9 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
 
     if is_sanctioned(conn, v["wallet_id"]):
         return reject(SANCTIONED)
+    group = one_vote_group(conn, v["wallet_id"], season, at)
+    if group is not None and _group_voted(conn, group, v["wallet_id"], season["id"]):
+        return reject(GROUP_ONE_VOTE)
 
     free = conn.execute(
         "SELECT tx_hash, candidate_id, cast_at, weight FROM votes "
@@ -204,6 +211,8 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
         verdict.update(kind="free", vote_number=1, cost=0,
                        weight=free["weight"], moved_from_tx=free["tx_hash"])
         replaced_tx = free["tx_hash"]
+    elif group is not None:
+        return reject(GROUP_ONE_VOTE)  # un voto para todo el grupo: sin votos de más
     else:
         paid = conn.execute(
             "SELECT count(*) AS n FROM votes WHERE wallet_id = %s AND season_id = %s "
@@ -253,6 +262,31 @@ def is_sanctioned(conn: Connection, wallet_id: int) -> bool:
         "  WHERE w.id = %s AND (s.address IS NOT NULL OR b.funder IS NOT NULL)) AS banned",
         (wallet_id,),
     ).fetchone()["banned"]
+
+
+def one_vote_group(conn: Connection, wallet_id: int, season: dict, at: datetime) -> int | None:
+    """El grupo de la wallet que cuenta como una sola persona en esta temporada,
+    o None (casi siempre). Lo decide el admin a mano (clean_cases.py)."""
+    row = conn.execute(
+        "SELECT c.id FROM wallets w JOIN clean_case_wallets cw ON cw.address = w.address AND cw.lifted_at IS NULL "
+        "JOIN clean_cases c ON c.id = cw.case_id AND c.chain = w.chain AND c.one_vote_at IS NOT NULL "
+        # La temporada en que se les invitó: ni las de antes ni las de después.
+        "WHERE w.id = %(w)s AND c.expires_at > %(at)s AND c.expires_at > %(start)s "
+        "AND (%(end)s::timestamptz IS NULL OR c.opened_at < %(end)s) ORDER BY c.id DESC LIMIT 1",
+        {"w": wallet_id, "at": at, "start": season["starts_at"], "end": season["ends_at"]},
+    ).fetchone()
+    return row and row["id"]
+
+
+def _group_voted(conn: Connection, case_id: int, wallet_id: int, season_id: int) -> bool:
+    """¿Otra wallet del grupo ya tiene un voto que cuenta en esta temporada?"""
+    return conn.execute(
+        "SELECT EXISTS (SELECT 1 FROM clean_case_wallets cw JOIN clean_cases c ON c.id = cw.case_id "
+        "  JOIN wallets w ON w.chain = c.chain AND w.address = cw.address "
+        "  JOIN votes v ON v.wallet_id = w.id AND v.season_id = %s AND v.accepted AND v.replaced_at IS NULL "
+        "  WHERE cw.case_id = %s AND cw.lifted_at IS NULL AND w.id <> %s) AS voted",
+        (season_id, case_id, wallet_id),
+    ).fetchone()["voted"]
 
 
 def candidate_paid_votes(conn: Connection, season_id: int, candidate_id: int) -> int:

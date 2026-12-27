@@ -26,6 +26,8 @@ from pydantic import BaseModel, Field
 from . import account, paradigma
 from .cintas import Ribbons
 from .config import Settings
+from .clean_cases import CleanCases
+from .clean_signals import CleanSignals
 from .contact import REASONS as CONTACT_REASONS, Contact
 from .duels import Duels
 from .fans import By, Fans, Period
@@ -319,6 +321,24 @@ class SanctionAction(BaseModel):
     skip_warning: bool = False
 
 
+class CaseDecision(BaseModel):
+    """Lo que el admin decide sobre un grupo ya advertido (sanciones.py, `decide`)."""
+
+    action: Literal["one_vote", "ban", "publish", "mistake"]
+    reason: str = Field(default="", max_length=500)
+    # Con "publish": cuál de las mañas de la galería fue.
+    trick: str = Field(default="", max_length=16)
+
+
+class CleanSignal(BaseModel):
+    topic: str = Field(max_length=64)
+    kind: str = Field(max_length=16)
+
+
+class CleanAnswer(BaseModel):
+    topic: str = Field(max_length=64)
+
+
 class BlacklistChange(BaseModel):
     funder: str = Field(max_length=64)
     reason: str = Field(max_length=500)
@@ -402,7 +422,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         measure = Measure(store.pool, secret=settings.contact_key())
     if sanctions is None:
         sanctions = Sanctions(store.pool, forum, rebuild=store.rebuild, fetch_account_tx=settings.fetch_account_tx(),
-                              common_funders=settings.common_funders)
+                              common_funders=settings.common_funders, min_cluster=settings.min_group,
+                              cases=CleanCases(store.pool, forum.chain, enabled=settings.clean_count))
+    clean_cases = sanctions.cases
+    clean_signals = CleanSignals(store.pool, forum, clean_cases)
     missions = Missions(store.pool, forum.chain, same_person=forum._SAME_PERSON)
     ribbons = Ribbons(forum)
     duels = Duels(store.pool, forum)
@@ -998,7 +1021,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         rules = {**forum.account_rules(), "images": images.offer(member), "server_requests": wallet_requests.enabled,
                  "vote_sign_in": wallet_requests.vote_sign_in, "vote_art": wallet_requests.has_art(member)}
         # Qué está encendido en este servidor.
-        on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled}
+        on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled, "clean_count": clean_cases.enabled}
         if member is None:
             return {"member": None, "account": rules, **on}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
@@ -1159,9 +1182,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         if body.action == "ban":
             return sanctions.ban(actor, body.addresses, body.reason, body.case, body.funder,
                                  require_warning=not body.skip_warning)
-        if len(body.addresses) != 1:
+        if len(body.addresses) != 1 and not clean_cases.enabled:
             raise ForumError(422, "one_wallet", "Lift one wallet at a time")
-        return sanctions.lift(actor, body.addresses[0], body.reason)
+        return sanctions.lift(actor, body.addresses, body.reason)
 
     @app.post("/jury-room/sanctions/funders")
     def refresh_funders(authorization: str | None = Auth) -> dict:
@@ -1170,6 +1193,37 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/jury-room/sanctions/blacklist/remove")
     def unlist_funder(body: BlacklistChange, authorization: str | None = Auth) -> dict:
         return sanctions.unlist(viewer(authorization), body.funder, body.reason)
+
+    # ---- Clean Count (clean_cases.py, clean_signals.py, docs/CLEAN_COUNT.md) ----
+
+    @app.get("/clean-count")
+    def clean_count(lang: str | None = None) -> dict:
+        return tr.localize(clean_cases.board(), lang)
+
+    @app.get("/clean-count/{case_id}")
+    def clean_case(case_id: int, lang: str | None = None) -> dict:
+        return tr.localize(clean_cases.case(case_id), lang)
+
+    @app.post("/jury-room/sanctions/cases/{case_id}")
+    def decide_case(case_id: int, body: CaseDecision, authorization: str | None = Auth) -> dict:
+        return sanctions.decide(viewer(authorization), case_id, body.action, body.reason, body.trick)
+
+    @app.get("/jury-room/account/standing")
+    def own_standing(lang: str | None = None, authorization: str | None = Auth) -> dict:
+        member = viewer(authorization)
+        return tr.localize(clean_signals.standing(member, sanctions.mine(member["address"]) if member else None), lang)
+
+    @app.post("/jury-room/clean-signals")
+    def send_clean_signal(body: CleanSignal, authorization: str | None = Auth) -> dict:
+        return clean_signals.send(viewer(authorization), body.topic, body.kind)
+
+    @app.get("/jury-room/moderation/clean-signals")
+    def clean_signal_tray(lang: str | None = None, authorization: str | None = Auth) -> dict:
+        return tr.localize(clean_signals.overview(viewer(authorization)), lang)
+
+    @app.post("/jury-room/moderation/clean-signals")
+    def answer_clean_signals(body: CleanAnswer, authorization: str | None = Auth) -> dict:
+        return clean_signals.not_proven(viewer(authorization), body.topic)
 
     # ---- Comentarios en cada ranking (docs/COMENTARIOS.md) ----
 
