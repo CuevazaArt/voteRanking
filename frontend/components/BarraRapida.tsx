@@ -21,6 +21,7 @@ import Cofre from "./Cofre";
 import { useEnTrove } from "./EnlaceATrove";
 import { Cara, useNombre } from "./Identidad";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
+import { useMisRetos } from "./useMisRetos";
 import { useTeContestaron } from "./useTeContestaron";
 import { traerVoto, useAdelantarVoto } from "./useAdelantarVoto";
 import { useMiVotoEn, usePedirVotados } from "./useVotados";
@@ -127,6 +128,7 @@ export default function BarraRapida() {
   const comentarios = useComentarios(u?.topic ?? null, pagina);
   const defensas = useDefensas(u?.topic ?? null, pagina);
   const { respuestas, entendido } = useTeContestaron();
+  const { nuevas: retosNuevos } = useMisRetos();
   const voz = useMemo(() => vozQueToca({
     respuestas, candidato, comentarios: comentarios?.hidden ? [] : comentarios?.comments, defensas: Object.values(defensas),
   }), [respuestas, candidato, comentarios, defensas]);
@@ -334,10 +336,11 @@ export default function BarraRapida() {
       <nav ref={barra} className="barra" aria-label={t.etiqueta}>
         <div className="barra-dentro">
           {montada ? <>{mitadDelVoto()}{mitadDelJurado()}</> : <><span className="barra-voto" /><span className="barra-jurado" /></>}
-          <Enlace href={TROVE} className="barra-tu" aria-label={todos.trove.abrir} aria-current={enTrove}>
+          <Enlace href={TROVE} className="barra-tu" aria-label={retosNuevos ? `${todos.trove.abrir}. ${todos.social.mios.nuevas(retosNuevos)}` : todos.trove.abrir} aria-current={enTrove}>
             <span className="barra-tu-cara">
               <AvatarConFoto address={wallet.address} foto={wallet.member?.photo?.url} size={34} />
               <span className="barra-cofre"><Cofre size={14} /></span>
+              {retosNuevos > 0 && <span className="punto-de-reto" aria-hidden="true" />}
             </span>
             <span className="barra-tu-nombre">{todos.trove.nombre}</span>
           </Enlace>

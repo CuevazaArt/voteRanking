@@ -5,7 +5,9 @@
 // 1. Ninguna espera es infinita: preparar y firmar tienen tope, y la persona
 //    puede cancelar desde el primer momento.
 // 2. El aviso de Xaman (un WebSocket) puede perderse mientras la pestaña
-//    duerme: al volver, y cada pocos segundos, se le pregunta cómo va.
+//    duerme: al volver, y cada pocos segundos, se pregunta cómo va. Si la firma la
+//    pidió nuestro servidor, él contesta de memoria: Xaman le avisa cuando algo pasa, y
+//    solo mira en Xaman cuando hay motivo (docs/AVISOS_DE_XAMAN.md).
 // 3. Nunca hay dos solicitudes vivas del mismo pago. La que está en camino se
 //    apunta en el navegador; antes de crear otra se mira qué pasó con ella: si
 //    ya se firmó, ese es el pago, y si sigue abierta, se retoma o se cancela.
@@ -53,6 +55,10 @@ type Detalle = {
 export type Payloads = {
   create(cuerpo: unknown, conErrores?: boolean): Promise<unknown>;
   get(uuid: string): Promise<unknown>;
+  /** Lo mismo, cuando hay motivo para no fiarse de la memoria de nuestro servidor: algo se
+   * movió, la persona acaba de volver, o de la respuesta depende pedir otro pago. Preguntando
+   * directo a Xaman no hace falta. */
+  getNow?(uuid: string): Promise<unknown>;
   cancel(uuid: string): Promise<unknown>;
   subscribe(uuid: string, aviso: (e: { data: Record<string, unknown> }) => unknown): Promise<{ resolve(v?: unknown): void }>;
 };
@@ -93,9 +99,9 @@ export function leerEstado(d: Detalle): Estado {
 
 const nadie = () => new Error("sin respuesta");
 
-export async function mirar(p: Payloads, uuid: string): Promise<Estado> {
+export async function mirar(p: Payloads, uuid: string, ya = false): Promise<Estado> {
   try {
-    return leerEstado((await conTope(p.get(uuid), TOPES.pregunta, nadie)) as Detalle);
+    return leerEstado((await conTope(ya && p.getNow ? p.getNow(uuid) : p.get(uuid), TOPES.pregunta, nadie)) as Detalle);
   } catch (err) {
     const codigo = (err as { code?: unknown } | null)?.code;
     return { estado: "no_se_sabe", ...(typeof codigo === "string" ? { porque: codigo } : {}) };
@@ -111,7 +117,7 @@ export async function anular(p: Payloads, uuid: string): Promise<Estado> {
   } catch {
     // Se mira igual: pudo llegar, o estar ya firmada.
   }
-  return mirar(p, uuid);
+  return mirar(p, uuid, true);
 }
 
 // ---- El apunte de la solicitud en camino ----
@@ -232,7 +238,7 @@ export async function revisarVencidas(
   p: Payloads, vencidas: { ranura: Ranura; uuid: string }[], resuelto: (txid: string, limite: number | null) => Promise<boolean>,
 ): Promise<void> {
   await Promise.all(vencidas.map(async ({ ranura, uuid }) => {
-    const como = await mirar(p, uuid);
+    const como = await mirar(p, uuid, true);
     const lista = como.estado === "cerrada"
       || (como.estado === "firmada" && ranura === "voto" && Boolean(como.txid) && await resuelto(como.txid!, ultimoLedger(como.hex)).catch(() => false));
     if (lista) olvidarEsta(ranura, uuid);
@@ -334,7 +340,7 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
     if (ranura && cuentaTodavia) {
       const igual = loQueFirma(previa.tx) === loQueFirma(tx) && (que.cuenta !== POR_ENTRAR || previa.cuenta === POR_ENTRAR);
       const preguntar = async () => {
-        const e = await conTope(mirar(p, previa.uuid), TOPES.preparar, tarda, corte);
+        const e = await conTope(mirar(p, previa.uuid, true), TOPES.preparar, tarda, corte);
         if (e.estado === "no_se_sabe") alNoSaber?.(e.porque ?? "no answer");
         return e;
       };
@@ -427,6 +433,7 @@ function esperar(p: Payloads, e: EnCamino, ranura: Ranura | undefined, { alAbrir
   return new Promise<Firmada>((resolve, reject) => {
     let fin = false;
     let mirando = false;
+    let pendiente = false;
     let vista = false;
     let canal: { resolve(v?: unknown): void } | null = null;
     const cerrar = (hacer: () => void) => {
@@ -451,31 +458,42 @@ function esperar(p: Payloads, e: EnCamino, ranura: Ranura | undefined, { alAbrir
       }
       else if (s.estado === "cerrada") terminar({ signed: false });
       else {
-        if (s.estado === "abierta" && s.vista && !vista && !fin) {
-          vista = true;
-          alAbrir?.();
-        }
+        if (s.estado === "abierta" && s.vista) alVista();
         return false;
       }
       return true;
     };
-    const revisar = async () => {
-      if (fin || mirando) return;
+    const alVista = () => {
+      if (vista || fin) return;
+      vista = true;
+      alAbrir?.();
+    };
+    /** Con `ya`, algo se movió y conviene mirar en Xaman; sin él, es la vuelta de siempre. */
+    const revisar = async (ya: boolean) => {
+      if (fin) return;
+      if (mirando) {
+        pendiente ||= ya; // se movió a media pregunta: esa respuesta pudo salir antes
+        return;
+      }
       mirando = true;
       try {
-        if (segun(await mirar(p, e.uuid)) || fin) return;
+        if (segun(await mirar(p, e.uuid, ya)) || fin) return;
         const txid = await visto?.().catch(() => null);
         if (txid) terminar({ signed: true, txid });
       } finally {
         mirando = false;
+        if (pendiente) {
+          pendiente = false;
+          void revisar(true);
+        }
       }
     };
     const cancelar = () => {
       void anular(p, e.uuid).then((s) => { if (!segun(s)) terminar({ signed: false, open: true }); });
     };
-    const dejarDeMirar = alVolver(() => void revisar(), TOPES.cada);
+    const dejarDeMirar = alVolver((volvio) => void revisar(volvio), TOPES.cada);
     const reloj = setTimeout(() => {
-      void mirar(p, e.uuid).then((s) => { if (!segun(s)) cerrar(() => reject(new WalletProblem("tarda_firma"))); });
+      void mirar(p, e.uuid, true).then((s) => { if (!segun(s)) cerrar(() => reject(new WalletProblem("tarda_firma"))); });
     }, Math.max(0, vence(e) - Date.now()));
     if (corte?.aborted) cancelar();
     else corte?.addEventListener("abort", cancelar, { once: true });
@@ -483,10 +501,11 @@ function esperar(p: Payloads, e: EnCamino, ranura: Ranura | undefined, { alAbrir
     // El aviso inmediato, cuando la pestaña está despierta.
     p.subscribe(e.uuid, ({ data }) => {
       if (data.signed === true) {
-        void mirar(p, e.uuid).then((s) => segun(s.estado === "firmada" ? s
+        void mirar(p, e.uuid, true).then((s) => segun(s.estado === "firmada" ? s
           : { estado: "firmada", txid: typeof data.txid === "string" ? data.txid : undefined }));
       } else if (data.signed === false) segun({ estado: "cerrada" });
-      else if (data.expired || data.opened) void revisar();
+      else if (data.opened) alVista(); // solo cambia lo que dice la hoja: no hace falta preguntar
+      else if (data.expired || data.moved) void revisar(true);
       return undefined;
     }).then((c) => { if (fin) c.resolve({}); else canal = c; }, () => {});
   });

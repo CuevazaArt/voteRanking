@@ -9,6 +9,7 @@
 // blockchain (cadena), denúncia (reporte). El lector de la cadena ya no se
 // nombra al público: se dice "o site" o "a blockchain".
 import type { Textos } from "./es.ts";
+import { SOCIAL_PT } from "./social/pt.ts";
 
 const LOCALIDAD = "pt-BR";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -844,6 +845,7 @@ export const PT: Textos = {
       payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
       sanctioned_wallet: "Esta carteira foi expulsa por fingir ser muitas pessoas, então os votos dela não contam.",
       group_one_vote: "As carteiras do seu grupo contam como uma só pessoa, com um voto por tema, e esse voto já foi dado.",
+      not_counted: "Este voto não está contando agora. O motivo é privado: conecte esta carteira e você o encontra no Trove. Se a carteira ainda não tem conta aqui, ela é aberta ao conectar. Faça isso antes do fim da temporada e o voto poderá contar a partir desse momento.",
       no_account: "Esta carteira ainda não abriu a conta, então o voto dela está em espera. Conecte a carteira aqui antes do fim da temporada e o voto contará a partir desse momento.",
       otro: "O pagamento não contou porque não cumpriu as regras do voto.",
     },
@@ -1196,6 +1198,10 @@ export const PT: Textos = {
       bad_reply: "Não dá mais para responder a essa mensagem.",
       ribbon_changed: "Os candidatos deste tema mudaram. Recarregue a página e tente de novo.",
       votes_hidden: "Seus votos estão ocultos no voteRanking. Deixe de ocultá-los na sua conta para entrar no ranking de fãs.",
+      social_age: "Isto não está disponível para esta conta. Seu voto conta do mesmo jeito.",
+      profile_closed: "Abra sua página primeiro.",
+      no_vote: "Vote neste tema primeiro. Se você acabou de votar, espere seu voto contar.",
+      own_challenge: "Este é o seu próprio desafio.",
       image_missing: "Escolha uma imagem.",
       image_too_big: "O arquivo dessa imagem é grande demais. Tente uma mais leve.",
       image_too_large: "Essa imagem tem pixels demais. Diminua e tente de novo.",
@@ -3243,16 +3249,15 @@ export const PT: Textos = {
       /** `{invitado}` y `{cerrado}` llegan como piezas: dos fechas. */
       historia: "Em {invitado} pedimos em particular que parassem. Fizeram de novo e ficaram de fora em {cerrado}.",
       donde: "Os votos que saíram",
-      wallets: "As carteiras",
-      algunas: "Algumas carteiras não são mostradas.",
+      sinDirecciones: "Mostramos o truque, não as carteiras. Aqui não há endereços.",
       sinEco: "Aqui não há comentários, reações nem botões de compartilhar.",
       volver: "Todos os casos",
     },
     error: {
       titulo: "Nós erramos",
       antes: (wallets: number, dias: number) =>
-        `Por ${numero(dias)} ${dias === 1 ? "dia" : "dias"}, esta página mostrou ${numero(wallets)} ${wallets === 1 ? "carteira que não devia" : "carteiras que não devia"}.`,
-      copias: "Tiramos do ar e pedimos desculpas. Não podemos apagar cópias que alguém tenha salvado.",
+        `Por ${numero(dias)} ${dias === 1 ? "dia" : "dias"}, esta página contou ${numero(wallets)} ${wallets === 1 ? "carteira que não devia" : "carteiras que não devia"}.`,
+      copias: "Corrigimos e pedimos desculpas. Não podemos apagar cópias que alguém tenha salvado.",
     },
     senal: {
       boton: "Viu algo estranho? Avise a equipe",
@@ -3322,7 +3327,7 @@ export const PT: Textos = {
       unVoto: "Seu grupo agora conta como uma só pessoa: um voto por tema para todos juntos. Não contamos a ninguém.",
       motivo: "O que vimos: {motivo}",
       bien: "Para continuar bem, vote só com a sua carteira e, se quiser apoiar mais, use Empurrões dela. Em casa ou na escola, cada um com sua conta.",
-      siSigue: "Se acontecer de novo antes dessa data, o grupo fica de fora e suas carteiras aparecem em uma página pública.",
+      siSigue: "Se acontecer de novo antes dessa data, o grupo fica de fora e o caso vai para uma página pública. Ela diz o truque e quantas carteiras foram, sem endereços.",
       explicar: "É um engano: explique para nós",
       cuenta: "Ver como está minha conta",
     },
@@ -3345,7 +3350,6 @@ export const PT: Textos = {
       nuevas: (n: number) => `${numero(n)} ${n === 1 ? "carteira nova" : "carteiras novas"} da mesma origem desde então.`,
       cuentan: (n: number) => `Hoje ${n === 1 ? "conta" : "contam"} ${numero(n)} ${n === 1 ? "voto dele" : "votos dele"}.`,
       empujones: (n: number, monto: string) => `${numero(n)} ${n === 1 ? "Empurrão" : "Empurrões"} por ${monto}. Se deixarem de contar, o dinheiro fica na conta do projeto.`,
-      noSalen: (n: number) => `Se você publicar, ${n === 1 ? "1 carteira conta no total e não é mostrada" : `${numero(n)} carteiras contam no total e não são mostradas`}.`,
       motivo: "Motivo",
       unVoto: "Pararam: um voto por tema",
       unVotoConfirma: "O grupo inteiro vai contar como uma pessoa, com um voto por tema, e todos os votos são recontados. Continuar?",
@@ -3353,7 +3357,7 @@ export const PT: Textos = {
       expulsarConfirma: "O grupo inteiro é expulso, sem segunda chance, e todos os votos são recontados. Expulsar?",
       mana: "Qual foi o truque?",
       publicar: "Publicar o caso",
-      publicarConfirma: "Todos vão ver as carteiras até a temporada acabar. Publicar?",
+      publicarConfirma: "Até a temporada acabar, todos vão ver o truque, os temas e candidatos e quantas carteiras foram, sem endereços. Publicar?",
       error: "Foi um engano",
       errorConfirma: "A sanção do grupo inteiro é retirada e os votos voltam. Se o caso já era público, a correção fica à vista. Continuar?",
       hecho: "Pronto.",
@@ -3515,6 +3519,8 @@ export const PT: Textos = {
       alOcultar: "Ao ligar, você também deixa de aparecer no ranking de fãs.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/pt.ts. */
+  social: SOCIAL_PT,
   cinta: {
     titulo: "Sua fita",
     entrada:

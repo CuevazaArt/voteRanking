@@ -54,13 +54,19 @@ after(async () => { await navegador?.close(); servidor?.kill(); });
 type Solicitud = { candidato: string; edad: number; firmada: boolean; usada: boolean; cancelada: boolean };
 type Mundo = { dentro: boolean; solicitudes: Solicitud[]; contado: boolean; llamadas: string[] };
 
-async function visita({ celular = true, idioma = "en" } = {}) {
+/** `lenta`: la página se ve y su programa no llega hasta `soltar()`. `sinContestar`: no ha dicho nada de la medición. */
+async function visita({ celular = true, idioma = "en", lenta = false, sinContestar = false } = {}) {
   const m: Mundo = { dentro: false, solicitudes: [], contado: false, llamadas: [] };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
     ...(celular ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
   });
-  await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
+  if (!sinContestar) await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
+  let soltar = () => {};
+  if (lenta) {
+    const llega = new Promise<void>((listo) => { soltar = listo; });
+    await contexto.route("**/_next/static/**/*.js", async (ruta) => { await llega; await ruta.continue(); });
+  }
   const miembro = () => (m.dentro ? {
     address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult",
     votes_hidden: false, tastes: [], language: idioma,
@@ -96,6 +102,12 @@ async function visita({ celular = true, idioma = "en" } = {}) {
       case "sign-in/wallet/cancel":
         mia().cancelada = !mia().firmada;
         return dar({ result: { cancelled: mia().cancelada } });
+      case "sign-in/wallet": {
+        m.solicitudes.push({ candidato: "", edad: 0, firmada: false, usada: false, cancelada: false });
+        const n = m.solicitudes.length;
+        const uuid = `00000000-0000-4000-8000-00000000000${n}`;
+        return dar({ uuid, nonce: `n${n}`, link: `https://xumm.app/sign/${uuid}`, qr: "https://xumm.app/codigo.svg", pushed: false });
+      }
       case "account/language": return dar({ member: miembro() });
       case "account/votes/most-powerful": {
         const v = m.contado ? m.solicitudes[0] : null;
@@ -130,8 +142,8 @@ async function visita({ celular = true, idioma = "en" } = {}) {
   const cerrar = contexto.close.bind(contexto);
   contexto.close = async (opciones) => { await contexto.unrouteAll({ behavior: "ignoreErrors" }); await cerrar(opciones); };
   const pagina = await contexto.newPage();
-  await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful`, { waitUntil: "networkidle" });
-  return { m, contexto, pagina };
+  await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful`, { waitUntil: lenta ? "commit" : "networkidle" });
+  return { m, contexto, pagina, soltar };
 }
 
 const hoja = (p: Page) => p.locator("dialog.sheet[open]");
@@ -276,3 +288,86 @@ for (const idioma of Object.keys(TEXTOS)) {
     }
   });
 }
+
+// El primer toque en un teléfono lento (docs/ABRIR_AL_TOQUE.md, "El primer toque").
+test("Vote, tocado antes de que cargue la página, abre su hoja al terminar de cargar", async () => {
+  const { m, contexto, pagina, soltar } = await visita({ lenta: true });
+  try {
+    const boton = pagina.locator(".arena-list [data-toque]").nth(1);
+    await boton.waitFor();
+    const nombre = (await boton.getAttribute("aria-label"))!.replace("Vote for ", "");
+    await boton.tap();
+    await boton.tap(); // con prisa
+    await pagina.waitForTimeout(300);
+    assert.equal(await hoja(pagina).count(), 0, "la página todavía no puede responder");
+    await pagina.screenshot({ path: `${CAPTURAS}primer-toque-1-sin-cargar.png` });
+    soltar();
+    await hoja(pagina).getByText(`${nombre} is your pick!`).waitFor();
+    await pagina.waitForTimeout(400);
+    await pagina.screenshot({ path: `${CAPTURAS}primer-toque-2-responde.png` });
+    assert.equal(m.solicitudes.length, 0, "abrir la hoja no pide ninguna firma");
+    await pagina.keyboard.press("Escape");
+    await pagina.waitForTimeout(500);
+    assert.equal(await hoja(pagina).count(), 0, "la hoja volvió a abrirse sola");
+  } finally {
+    soltar();
+    await contexto.close();
+  }
+});
+
+test("Connect wallet, tocado tres veces antes de cargar, pide una sola firma", async () => {
+  const { m, contexto, pagina, soltar } = await visita({ lenta: true });
+  try {
+    const boton = pagina.locator(".wallet-chip");
+    await boton.waitFor();
+    for (let i = 0; i < 3; i += 1) await boton.tap();
+    soltar();
+    await pagina.locator('a[href^="https://xumm.app/sign/"]').first().waitFor();
+    await pagina.waitForTimeout(800);
+    assert.equal(m.solicitudes.length, 1);
+    await pagina.screenshot({ path: `${CAPTURAS}primer-toque-3-conectar.png` });
+  } finally {
+    soltar();
+    await contexto.close();
+  }
+});
+
+// El aviso de medición (docs/MEDICION.md): al final de la página, y otra vez tras el primer voto que cuenta.
+test("el aviso de medición no estorba al llegar, y se pregunta tras el primer voto contado", async () => {
+  const { m, contexto, pagina } = await visita({ sinContestar: true });
+  try {
+    await pagina.screenshot({ path: `${CAPTURAS}medicion-1-al-llegar.png` });
+    const abajo = pagina.locator("main .aviso-medicion");
+    await abajo.waitFor();
+    assert.ok((await abajo.boundingBox())!.y > 844 * 2, "sigue en la primera pantalla");
+    await abajo.scrollIntoViewIfNeeded();
+    await pagina.waitForTimeout(300);
+    await pagina.screenshot({ path: `${CAPTURAS}medicion-2-al-final.png` });
+
+    await abrirHoja(pagina);
+    await hoja(pagina).getByRole("button", { name: T.unaFirma.votar }).click();
+    assert.equal(await hoja(pagina).locator(".aviso-medicion").count(), 0, "antes de votar no se pregunta");
+    await hoja(pagina).getByRole("textbox", { name: EN.cuenta.edad.campo }).fill("30");
+    await pagina.keyboard.press("Enter");
+    await hoja(pagina).getByRole("link", { name: T.firma.abrir }).waitFor();
+    m.solicitudes[0].firmada = true;
+    m.contado = true;
+    await hoja(pagina).getByRole("heading", { name: T.titulo.confirmado }).waitFor();
+    const pregunta = hoja(pagina).locator(".aviso-medicion");
+    await pregunta.waitFor();
+    await cumple(pagina, "la pregunta tras el voto");
+    await pregunta.scrollIntoViewIfNeeded();
+    await pagina.waitForTimeout(300);
+    await pagina.screenshot({ path: `${CAPTURAS}medicion-3-tras-el-voto.png` });
+    await pregunta.getByRole("button", { name: EN.medicion.aviso.si }).click();
+    const queda = hoja(pagina).locator(".medicion-contestada");
+    await queda.waitFor();
+    assert.equal(await queda.evaluate((e) => e === document.activeElement), true, "el foco va a la respuesta");
+    assert.equal(await pagina.locator(".aviso-medicion").count(), 0, "contestar en la hoja vale para la página");
+    await cumple(pagina, "la respuesta");
+    await pagina.screenshot({ path: `${CAPTURAS}medicion-4-contestada.png` });
+    assert.match((await pagina.evaluate(() => localStorage.getItem("vr_medicion")))!, /^si:[0-9a-f]{32}$/);
+  } finally {
+    await contexto.close();
+  }
+});

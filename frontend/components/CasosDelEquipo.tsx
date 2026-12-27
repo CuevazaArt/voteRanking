@@ -88,7 +88,6 @@ function Caso({ c, admin, onChange }: { c: CasoDelEquipo; admin: boolean; onChan
         {c.newcomers.length > 0 && <li data-alerta="true">{t.nuevas(c.newcomers.length)} <span className="note">{c.newcomers.map(corta).join(", ")}</span></li>}
         <li>{t.cuentan(c.counted)}</li>
         {c.boosts > 0 && <li>{t.empujones(c.boosts, formatXrp(c.boost_drops, todos.localidad))}</li>}
-        {c.not_shown > 0 && !c.published_at && <li>{t.noSalen(c.not_shown)}</li>}
       </ul>
       {c.topics.length > 0 && (
         <ul className="clean-temas">

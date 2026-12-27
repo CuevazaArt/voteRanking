@@ -6,6 +6,7 @@
 // La voz: de fiesta y de tú ("you"), con frases cortas y palabras de todos los
 // días. Cada texto dice una sola cosa. Un botón dice lo que pasa al tocarlo.
 import type { Textos } from "./es.ts";
+import { SOCIAL_EN } from "./social/en.ts";
 
 const LOCALIDAD = "en-US";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -860,6 +861,7 @@ export const EN: Textos = {
       payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
       sanctioned_wallet: "This wallet was banned for pretending to be many people, so its votes don't count.",
       group_one_vote: "Your group's wallets count as one person, with one vote per topic, and that vote is already in.",
+      not_counted: "This vote isn't counting right now. The reason is private: connect this wallet and you'll find it in Trove. If the wallet has no account here yet, connecting opens it. Do it before the season ends and the vote can count from then.",
       no_account: "This wallet hasn't opened its account yet, so its vote is waiting. Connect the wallet here before the season ends and the vote will count from that moment.",
       otro: "The payment didn't count because it didn't meet the voting rules.",
     },
@@ -1211,6 +1213,10 @@ export const EN: Textos = {
       bad_reply: "That post can't be replied to anymore.",
       ribbon_changed: "This topic's candidates changed. Reload the page and try again.",
       votes_hidden: "Your votes are hidden on voteRanking. Stop hiding them in your account to join the Fan Ranking.",
+      social_age: "This isn't available for this account. Your vote still counts.",
+      profile_closed: "Open your page first.",
+      no_vote: "Vote in this topic first. If you just voted, wait until your vote counts.",
+      own_challenge: "This is your own challenge.",
       image_missing: "Choose an image.",
       image_too_big: "That image's file is too big. Try a lighter one.",
       image_too_large: "That image has too many pixels. Make it smaller and try again.",
@@ -3256,16 +3262,15 @@ export const EN: Textos = {
       /** `{invitado}` y `{cerrado}` llegan como piezas: dos fechas. */
       historia: "On {invitado} we asked them privately to stop. They did it again, and they were out on {cerrado}.",
       donde: "The votes we threw out",
-      wallets: "The wallets",
-      algunas: "Some wallets aren't shown.",
+      sinDirecciones: "We show the trick, not the wallets. There are no addresses here.",
       sinEco: "There are no comments, reactions, or share buttons here.",
       volver: "All cases",
     },
     error: {
       titulo: "Our mistake",
       antes: (wallets: number, dias: number) =>
-        `For ${numero(dias)} ${dias === 1 ? "day" : "days"}, this page showed ${numero(wallets)} ${wallets === 1 ? "wallet" : "wallets"} it shouldn't have.`,
-      copias: "We took them down, and we're sorry. We can't delete copies that someone may have saved.",
+        `For ${numero(dias)} ${dias === 1 ? "day" : "days"}, this page counted ${numero(wallets)} ${wallets === 1 ? "wallet" : "wallets"} it shouldn't have.`,
+      copias: "We fixed it, and we're sorry. We can't delete copies that someone may have saved.",
     },
     senal: {
       boton: "See something odd? Tell the team",
@@ -3335,7 +3340,7 @@ export const EN: Textos = {
       unVoto: "Your group now counts as one person: one vote per topic for all of you. We won't tell anyone.",
       motivo: "What we saw: {motivo}",
       bien: "To stay on track, vote only with your own wallet, and use Boosts from it if you want to give more. At home or at school, everyone uses their own account.",
-      siSigue: "If it happens again before that date, the group is out, and its wallets go on a public page.",
+      siSigue: "If it happens again before that date, the group is out, and the case goes on a public page. It shows the trick and how many wallets there were, with no addresses.",
       explicar: "It's a mistake: tell us why",
       cuenta: "See your standing",
     },
@@ -3358,7 +3363,6 @@ export const EN: Textos = {
       nuevas: (n: number) => `${numero(n)} new ${n === 1 ? "wallet" : "wallets"} from the same origin since then.`,
       cuentan: (n: number) => `${numero(n)} of their ${n === 1 ? "votes counts" : "votes count"} today.`,
       empujones: (n: number, monto: string) => `${numero(n)} ${n === 1 ? "Boost" : "Boosts"} for ${monto}. If they stop counting, the money stays in the project account.`,
-      noSalen: (n: number) => `If you publish it, ${n === 1 ? "1 wallet counts in the total and isn't shown" : `${numero(n)} wallets count in the total and aren't shown`}.`,
       motivo: "Reason",
       unVoto: "They stopped: one vote per topic",
       unVotoConfirma: "The whole group will count as one person, with one vote per topic, and every vote gets recounted. Go ahead?",
@@ -3366,7 +3370,7 @@ export const EN: Textos = {
       expulsarConfirma: "This bans the whole group with no second chance, and every vote gets recounted. Ban them?",
       mana: "Which trick was it?",
       publicar: "Publish the case",
-      publicarConfirma: "Everyone will see its wallets until the season ends. Publish it?",
+      publicarConfirma: "Until the season ends, everyone will see the trick, the topics and candidates, and how many wallets there were, with no addresses. Publish it?",
       error: "It was a mistake",
       errorConfirma: "This lifts the sanction on the whole group and brings their votes back. If the case was already public, the correction stays in plain sight. Go ahead?",
       hecho: "Done.",
@@ -3528,6 +3532,8 @@ export const EN: Textos = {
       alOcultar: "Turning this on also takes you off the Fan Ranking.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/en.ts. */
+  social: SOCIAL_EN,
   cinta: {
     titulo: "Your Ribbon",
     entrada:
