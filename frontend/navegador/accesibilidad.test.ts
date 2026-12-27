@@ -52,6 +52,7 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es/trove/comments",
   "/es/contact",
   "/es/guide/wallet",
+  "/es/agents",
   "/es/contribute",
   "/en/grand-ribbon",
   "/en/parties",

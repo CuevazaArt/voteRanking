@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { motion } from "motion/react";
 import { celebrate } from "@/lib/celebrate";
+import type { Escritura } from "@/lib/escritura";
 import type { Comentario } from "@/lib/comentarios";
 import { checkLength, LIMITS } from "@/lib/forum";
 import { forumApi, type ForumProblem } from "@/lib/forumApi";
@@ -16,6 +17,7 @@ import { useReducedMotion } from "@/lib/motion";
 import { audition, soundEnabled } from "@/lib/sound";
 import Avatar from "./Avatar";
 import AvatarConFoto from "./AvatarConFoto";
+import { ElegirEscritura } from "./ComoSeEscribio";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { medir } from "./Medicion";
 import PiezaDeMision from "./PiezaDeMision";
@@ -262,6 +264,7 @@ function Frase({ topic, candidate, nombre, oculto, alPublicar, alSalir }: {
   const decir = useDecir();
   const id = useId();
   const [texto, setTexto] = useState("");
+  const [escritura, setEscritura] = useState<Escritura>();
   const [estado, setEstado] = useState<"" | "enviando" | "sinForo">("");
   const [publicada, setPublicada] = useState<number | null>(null);
   const [problema, setProblema] = useState("");
@@ -274,7 +277,7 @@ function Frase({ topic, candidate, nombre, oculto, alPublicar, alSalir }: {
     if (revision) return;
     setEstado("enviando");
     try {
-      const nuevo = await forumApi<Comentario>(`topics/${encodeURIComponent(topic)}/comments`, { method: "POST", body: { body: texto.trim(), lang: idioma, backs: candidate } });
+      const nuevo = await forumApi<Comentario>(`topics/${encodeURIComponent(topic)}/comments`, { method: "POST", body: { body: texto.trim(), lang: idioma, backs: candidate, ...(escritura && { written: escritura }) } });
       medir("comment_post");
       setPublicada(nuevo.id);
       alPublicar(texto.trim());
@@ -303,6 +306,7 @@ function Frase({ topic, candidate, nombre, oculto, alPublicar, alSalir }: {
                aria-describedby={`${id}-ayuda`} onChange={(e) => setTexto(e.target.value)} />
         <button type="submit" className="secondary" disabled={estado === "enviando"}>{estado === "enviando" ? t.publicando : t.publicar}</button>
       </span>
+      {texto.trim() && <ElegirEscritura valor={escritura} onCambio={setEscritura} />}
       <p id={`${id}-ayuda`} className="note">{t.ayuda}{oculto ? ` ${t.oculto}` : ""}</p>
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
     </form>

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ElegirEscritura } from "@/components/ComoSeEscribio";
 import { useForum } from "@/components/ForumSession";
 import { useTextos } from "@/components/Idioma";
 import { useAlAcercarse } from "@/components/WalletProvider";
@@ -112,7 +113,7 @@ export function Reglas({ corta = false }: { corta?: boolean }) {
   );
 }
 
-/** El final de cada formulario: las reglas, el botón (firmar o publicar) y qué pasa con lo escrito. */
+/** El final de cada formulario: cómo se escribió, las reglas, el botón (firmar o publicar) y qué pasa con lo escrito. */
 export function PieDePublicar({ entrada, borrador, publicar, publicando, ocupado, children }: {
   entrada: ReturnType<typeof useEntrada>;
   borrador: ReturnType<typeof useBorrador>;
@@ -129,6 +130,7 @@ export function PieDePublicar({ entrada, borrador, publicar, publicando, ocupado
   const dice = !dentro ? t.firmar.nota : !escrito ? "" : entro ? t.firmar.lista : borrador.recuperado ? t.firmar.guardado : "";
   return (
     <>
+      {escrito && <ElegirEscritura valor={borrador.valor.escritura} onCambio={(escritura) => borrador.cambiar({ escritura })} />}
       <Reglas corta />
       {error && <p className="sheet-error" role="alert">{error}</p>}
       <p role="status" className={dentro && dice ? "note draft-kept" : "note"}>{ready ? dice : ""}</p>

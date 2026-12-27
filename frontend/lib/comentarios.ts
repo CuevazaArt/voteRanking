@@ -43,6 +43,7 @@ export type ComentarioCompartido = {
   author: string;
   author_role: Post["author_role"];
   topic: { galaxy: string; slug: string; title: string };
+  written?: Post["written"];
 };
 
 /** Una wallet abreviada, como se muestra en el foro: "rAbCdE…wXyZ". */

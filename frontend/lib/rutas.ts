@@ -10,6 +10,8 @@ const parte = (s: string) => encodeURIComponent(s);
 
 /** La Sala del jurado. */
 export const SALA = "/jury-room";
+/** La página de los asistentes de IA (docs/AGENTES.md). */
+export const AGENTES = "/agents";
 /** La cinta de todos los candidatos, The Grand Ribbon. */
 export const GRAN_CINTA = "/grand-ribbon";
 
@@ -21,6 +23,10 @@ export const COMENTARIOS = `${TROVE}/comments`;
 
 /** La página de un tema: "/topic/most-fascinating-planet". */
 export const rutaDelTema = (topic: string) => `/topic/${parte(topic)}`;
+
+/** El tema con la hoja de votar abierta y el candidato ya elegido (lib/votoPreparado.ts). No firma
+ * nada: "/topic/most-fascinating-planet?vote=saturn". */
+export const rutaDelVotoPreparado = (topic: string, candidate: string) => `${rutaDelTema(topic)}?vote=${parte(candidate)}`;
 
 /** La página que se comparte después de votar: "/vote/most-fascinating-planet/saturn". */
 export const rutaDelVoto = (topic: string, candidate: string) => `/vote/${parte(topic)}/${parte(candidate)}`;

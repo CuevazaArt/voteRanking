@@ -65,6 +65,10 @@ QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-re
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
+# Cómo dice quien publica que escribió su mensaje; vacío, no dijo nada (docs/AGENTES.md).
+Written = Literal["ai_assisted", "own_words"] | None
+
+
 class Address(BaseModel):
     address: str = Field(max_length=64)
 
@@ -83,6 +87,7 @@ class NewThread(BaseModel):
     lang: str | None = Field(default=None, max_length=8)
     # El favorito que defiende (candidato del ranking del hilo); vacío, ninguno.
     backs: str | None = Field(default=None, max_length=64)
+    written: Written = None
 
 
 class NewPost(BaseModel):
@@ -91,6 +96,7 @@ class NewPost(BaseModel):
     reply_to: int | None = None
     lang: str | None = Field(default=None, max_length=8)
     backs: str | None = Field(default=None, max_length=64)
+    written: Written = None
 
 
 class LedgerRead(BaseModel):
@@ -180,6 +186,7 @@ class NewComment(BaseModel):
     reply_to: int | None = None
     lang: str | None = Field(default=None, max_length=8)
     backs: str | None = Field(default=None, max_length=64)
+    written: Written = None
 
 
 class Reaction(BaseModel):
@@ -279,6 +286,7 @@ class NewProposal(BaseModel):
     name: str = Field(max_length=200)
     description: str = Field(max_length=4000)
     lang: str | None = Field(default=None, max_length=8)
+    written: Written = None
 
 
 class NewDuel(BaseModel):
@@ -1094,14 +1102,14 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         proposal = body.kind == "topic_proposal"
         checked = assistant.before_publishing(member, "topic", body.title, body.body) if proposal else None
         out = forum.create_thread(member, body.kind, body.title, body.body,
-                                  body.topic, lang=body.lang, backs=body.backs)
+                                  body.topic, lang=body.lang, backs=body.backs, written=body.written)
         assistant.published(checked, out["id"], body.title, body.body)
         return out
 
     @app.post("/jury-room/threads/{thread_id}/posts")
     def new_post(thread_id: int, body: NewPost, authorization: str | None = Auth) -> dict:
         return forum.reply(viewer(authorization), thread_id, body.body, lang=body.lang,
-                           reply_to=body.reply_to, backs=body.backs)
+                           reply_to=body.reply_to, backs=body.backs, written=body.written)
 
     @app.delete("/jury-room/posts/{post_id}")
     def delete_post(post_id: int, authorization: str | None = Auth) -> dict:
@@ -1225,7 +1233,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/jury-room/topics/{topic}/comments")
     def new_comment(topic: str, body: NewComment, authorization: str | None = Auth) -> dict:
         return forum.comment(viewer(authorization), topic, body.body, lang=body.lang,
-                             reply_to=body.reply_to, backs=body.backs)
+                             reply_to=body.reply_to, backs=body.backs, written=body.written)
 
     @app.get("/jury-room/topics/{topic}/defenses")
     def best_defenses(topic: str) -> dict:
@@ -1257,7 +1265,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def propose(topic: str, body: NewProposal, authorization: str | None = Auth) -> dict:
         member = viewer(authorization)
         checked = assistant.before_publishing(member, "candidate", body.name, body.description, topic)
-        out = forum.propose(member, topic, body.name, body.description, lang=body.lang)
+        out = forum.propose(member, topic, body.name, body.description, lang=body.lang, written=body.written)
         assistant.published(checked, out["thread_id"], body.name, body.description)
         return out
 
