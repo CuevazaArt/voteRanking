@@ -2840,3 +2840,76 @@ span.reaction { min-height: 32px; }
   .cinta-mia, .cinta-nueva, .cinta-falta, .camara-marca { border: 1px solid CanvasText; }
   .mapa-pieza[aria-pressed="true"] { outline: 3px solid Highlight; }
 }
+
+/* ---- El Lucky Draw (components/Sorteo.tsx, SorteoDetalle.tsx, Treasure.tsx; docs/SORTEO.md) ----
+   Los sorteos de piezas únicas. Con el sorteo apagado nada de esto se pinta. */
+.sorteo-boletos { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; font-size: 1.1rem; }
+.sorteo-boletos strong { font-family: var(--font-titulo); font-size: 3rem; line-height: 1; color: var(--cempasuchil); }
+.sorteo-aviso { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-campo); background: var(--panel); }
+.sorteos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.sorteos > li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center;
+  padding: 14px 16px; border-radius: 14px; background: var(--bg-2);
+  border: 1px solid var(--line-campo); border-left: 6px solid var(--jacaranda);
+}
+.sorteos > li[data-tipo="weekly"] { border-left-color: var(--turquesa); }
+.sorteos > li[data-tipo="topic"] { border-left-color: var(--rosa); }
+.sorteos > li[data-tipo="crown"] { border-left-color: var(--cempasuchil); }
+.sorteos h3 { margin: 0 0 4px; font-size: 1.15rem; overflow-wrap: anywhere; }
+.sorteos > li > div { min-width: 0; }
+.sorteos p { margin: 0; }
+.sorteos .note + .note { margin-top: 4px; }
+.sorteo-accion { display: grid; justify-items: end; gap: 4px; text-align: right; }
+.sorteo-accion:empty { display: none; }
+.sorteo-dentro { font-weight: 700; color: var(--lima); }
+.sorteo-dentro a { font-weight: 400; }
+.sorteo-firma { grid-column: 1 / -1; display: grid; gap: 10px; justify-items: start; }
+.sorteo-firma p { margin: 0; }
+.sorteos-resultados > li { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.sorteos-resultados > li > div:only-child { grid-column: 1 / -1; }
+@media (max-width: 560px) {
+  .sorteos > li, .sorteos-resultados > li { grid-template-columns: minmax(0, 1fr); }
+  .sorteo-accion { justify-items: start; text-align: left; }
+}
+
+.treasure { display: grid; justify-items: center; gap: 8px; margin: 0; text-align: center; min-width: 0; }
+/* El dibujo ya trae su aro dorado: aquí solo se le da su sombra. */
+.treasure-arte { display: block; max-width: 100%; border-radius: 50%; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4); }
+.treasure-arte svg { display: block; width: 100%; height: 100%; }
+.treasure figcaption { display: grid; justify-items: center; gap: 4px; }
+.treasure-nombre { font-family: var(--font-titulo); font-size: 1.15rem; letter-spacing: 0.02em; }
+.treasure .note { margin: 0; }
+.treasure-tonada { margin-top: 4px; }
+.sorteo-resultado .treasure { margin-bottom: 14px; }
+.tesoros { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.tesoros li { display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center; min-width: 0; }
+
+.huella { font-size: 0.8rem; overflow-wrap: anywhere; word-break: break-all; }
+.sorteo-lista, .sorteo-nota {
+  box-sizing: border-box; max-width: 100%; margin: 10px 0; padding: 12px; overflow: auto;
+  border-radius: 12px; border: 1px solid var(--line-campo); background: var(--bg);
+  font-size: 0.8rem; line-height: 1.25;
+}
+.sorteo-lista { max-height: 320px; }
+.sorteo-nota { width: fit-content; }
+.sorteo-acta { margin: 8px 0 0; min-width: 0; }
+.sorteo-acta figcaption { margin: 0; }
+.sorteo-datos { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 6px 14px; margin: 10px 0 0; }
+.sorteo-datos dt { color: var(--muted); }
+.sorteo-datos dd { margin: 0; min-width: 0; }
+@media (max-width: 560px) {
+  .sorteo-datos { grid-template-columns: minmax(0, 1fr); }
+  .sorteo-datos dd { margin-bottom: 6px; }
+}
+.sorteo-entrantes th[scope="row"] { color: var(--text); white-space: nowrap; }
+/* La columna puede encogerse: sin esto, los renglones largos de la nota (una huella mide 64 letras)
+   ensanchaban la página entera en el celular. La nota se desliza de lado dentro de su caja. */
+.sorteo-actas { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.sorteo-actas h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.sorteo-actas p { margin: 0; }
+.sorteo-cuenta { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.sorteo-cuenta li[data-bien="true"] span { color: var(--lima); font-weight: 700; }
+.sorteo-cuenta li[data-bien="false"] { color: var(--rosa); font-weight: 700; }
+@media (forced-colors: active) {
+  .sorteos > li, .sorteo-lista, .sorteo-nota, .sorteo-aviso { border: 1px solid CanvasText; }
+}

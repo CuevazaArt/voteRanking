@@ -45,11 +45,13 @@ El archivado está en la sección 7. Archivar no cambia el conteo: tras un reini
 | Voto, `voteRanking/v2` | El fan | Tema y candidato; si están encendidos, también su dibujo ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) y el QR hacia la web ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
 | Apoyo, `voteRanking/apoyo/v0` ([APOYO.md](APOYO.md)) | El fan | Una nota vacía |
 | Huella de la lista final de una ronda, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Juan | La huella |
+| Entrada al sorteo, `voteRanking/ticket/v1` y `voteRanking/draw/v1` ([SORTEO.md](SORTEO.md)). **Apagada** | El fan | El boleto, con las reglas con las que entra, y a qué sorteo entra con el sello del sitio |
+| Acta del cierre de temporada, `voteRanking/record/v1` ([SORTEO.md](SORTEO.md)). **Apagada** | El servidor, con la wallet de actas | Las huellas de las listas y de los resultados, y una imagen que celebra el cierre |
 
 **La copia completa** (migración 0040, decidida por Juan el 26 de diciembre de 2026: "Sí, entera"). `chain_transactions` guarda la respuesta de la red tal cual: la transacción con todas sus notas, su comisión y su firma, y el resultado que le dio la red. Basta para volver a calcular su identificador, así que cualquiera puede comprobar que no se le cambió nada.
 
 - **Qué se copia:** toda transacción que llega a la cuenta del proyecto, o sale de ella, con una nota que empieza por `voteRanking/`. Entran las tres de la tabla, los votos que no contaron, las notas viejas (`v0` y `v1`) y cualquier nota nueva del proyecto, sin tocar nada. Un pago sin nota nuestra no se copia.
-- **Una transacción que no pase por esa cuenta no entra sola.** Si el cierre de temporada se firma con otra wallet, el lector tiene que leer también esa cuenta.
+- **Una transacción que no pase por esa cuenta no entra sola.** El acta del cierre de temporada la firma otra wallet: su copia se guarda aparte, cuando la red la confirma ([SORTEO.md](SORTEO.md)). Otra transacción que se firme con esa wallet, como la huella del resultado final, tiene que guardar la suya igual.
 - **Lo leído antes de la migración 0040** se completa una vez: al arrancar, el lector relee la cadena desde el inicio, copia lo que falte y no cuenta ningún voto dos veces (`cursors.whole_copy`). Solo alcanza hasta donde el nodo guarde historia.
 - **Si la red se reinicia**, la copia se queda donde está y `reset_id` dice en qué reinicio se perdió esa red (sección 7).
 - **El sitio la usa:** Trove lee el arte de un voto de esta copia, y solo si no está le pregunta a la red.

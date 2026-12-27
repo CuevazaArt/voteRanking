@@ -11,6 +11,7 @@ Principio rector: **autoprotector pero a la vez permisivo**. Protege al proyecto
 | [contenido-y-retiro.md](contenido-y-retiro.md) | Qué contenido se permite y cómo pedir que se retire. |
 | [borrador-cuenta-y-edad.md](borrador-cuenta-y-edad.md) | Propuesta de edad mínima (13 y 18) y de los datos de la cuenta. La parte de los términos está sin publicar. |
 | [borrador-imagenes.md](borrador-imagenes.md) | La casilla, las reglas y los datos de las fotos y el fan art. Sin publicar. |
+| [sorteo.md](sorteo.md) | El Lucky Draw: cómo funciona, que el premio no tiene valor económico y que entrar no cuesta nada más que la red. Solo se publica con el sorteo encendido. |
 | [privacidad.md](privacidad.md) | Qué se guarda, qué ve todo el mundo, quién más lo maneja y cómo borrarlo. |
 
 Pendiente de definir antes de publicar: jurisdicción, entidad legal responsable, edad mínima, datos de contacto y ley aplicable.

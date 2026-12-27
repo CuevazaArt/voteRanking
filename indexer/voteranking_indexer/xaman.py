@@ -11,6 +11,7 @@ Qué se puede pedir, y nada más:
 - entrar y votar con una sola firma (`start_vote_sign_in`): el voto sin precio de
   quien todavía no ha entrado;
 - un pago a la cuenta del proyecto con la nota de un voto o de un apoyo;
+- la entrada a un sorteo de piezas únicas (draws.py), si el sorteo está encendido;
 - publicar la huella de una lista, si quien pide es del equipo.
 El navegador dice qué quiere, no la transacción: el destino, la nota y la red
 los pone el servidor.
@@ -64,7 +65,7 @@ MAX_DROPS = 1_000_000_000  # 1000 XRP, el tope del apoyo en la web
 _UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 _PATH = re.compile(r"/(?!/)[A-Za-z0-9/_.~%-]{0,300}")
 
-Kind = Literal["vote", "support", "fingerprint"]
+Kind = Literal["vote", "support", "fingerprint", "draw"]
 
 
 class XamanDown(Exception):
@@ -120,6 +121,8 @@ class WalletRequests:
         # La prueba del QR (qr_del_voto.py): los votos de sus wallets llevan el arte con un QR, en letras o en bits.
         self.qr = qr
         self._seasons: dict[str, tuple[float, int | None]] = {}
+        # El sorteo de piezas únicas (draws.py). Lo pone api.py; sin él no se piden entradas.
+        self.draws: Any | None = None
         self.api = api
         self._key = hashlib.sha256(f"voteranking-solicitudes:{secret}".encode()).digest()
         # Solo hay solicitudes en las redes de prueba (receipts.py).
@@ -304,7 +307,7 @@ class WalletRequests:
     # ---- Votos, apoyos y la huella de una lista ----
 
     def create(self, member: dict | None, kind: Kind, *, topic: str = "", candidate: str = "", move: bool = False,
-               amount: int = 0, number: int = 0, push: str | None = None,
+               amount: int = 0, number: int = 0, draw: str = "", push: str | None = None,
                host: str | None = None, path: str | None = None, lang: str | None = None,
                now: datetime | None = None) -> dict:
         self._on()
@@ -316,9 +319,15 @@ class WalletRequests:
         reading, form = None, None
         if not project:
             raise ForumError(503, "no_chain", "The project account isn't set up")
-        if kind == "fingerprint":
+        if kind == "draw":
+            # La entrada a un sorteo: el sorteo, el destino, el monto y las notas los pone
+            # este servidor (draws.py). El navegador solo dice a cuál sorteo.
+            if self.draws is None:
+                raise ForumError(404, "draws_off", "The Lucky Draw isn't open on this server")
+            tx, reading = self.draws.entry_request(member, draw, lang, now, names=self._topic_name)
+        elif kind == "fingerprint":
             memo = self.forum.list_memo(member, topic, number)
-            tx: dict = {"TransactionType": "AccountSet", "Account": project, "Memos": [memo]}
+            tx = {"TransactionType": "AccountSet", "Account": project, "Memos": [memo]}
         else:
             if not FREE_DROPS <= amount <= MAX_DROPS:
                 raise ForumError(422, "bad_amount", "That amount isn't valid")
@@ -350,6 +359,12 @@ class WalletRequests:
         extra, form = self._art(address, topic, candidate, vote, now)
         return {"TransactionType": "Payment", "Destination": self.forum.project_account, "Amount": str(amount),
                 "Memos": [vote, *extra], "LastLedgerSequence": LEDGERS_TO_ENTER}, form
+
+    def _topic_name(self, title: str, lang: str | None) -> str:
+        """El nombre de un tema en ese idioma, para lo que se lee al firmar una entrada al sorteo."""
+        if not self.translations:
+            return title
+        return self.translations.localize({"title": title}, lang)["title"]
 
     def _names(self, topic: str, candidate: str, lang: str | None) -> dict | None:
         """Cómo se llaman el candidato (`name`) y el tema (`topic`) en ese idioma."""

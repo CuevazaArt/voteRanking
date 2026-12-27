@@ -277,6 +277,78 @@ export const ES: TextosLegales = {
         },
       ],
     },
+    /** La tercera parte: el sorteo de piezas únicas (docs/SORTEO.md). La página solo la
+     * muestra con el sorteo encendido: lo apagado no se presenta como activo. */
+    sorteo: {
+      titulo: "Lucky Draw: sorteos de piezas únicas",
+      entrada: "Cómo funcionan los sorteos de piezas únicas del sitio. El premio no tiene valor económico, y entrar no cuesta nada más que lo que pide la propia red.",
+      secciones: [
+        {
+          titulo: "S1. Qué es el Lucky Draw",
+          parrafos: [
+            "El Lucky Draw es un sorteo de piezas únicas del sitio, llamadas Treasures, entre los fans que votan y piden entrar. "
+            + "Celebra la participación: {b:nadie paga por entrar y nadie gana ni pierde dinero}.",
+            "A diferencia de un ranking, aquí decide la suerte. No se apuesta nada, y lo que se gana no tiene valor económico.",
+          ],
+          puntos: [],
+        },
+        {
+          titulo: "S2. El premio no tiene valor económico",
+          parrafos: [],
+          puntos: [
+            "El premio es un {b:Treasure}: un dibujo y una tonada únicos, que nacen de la huella que señaló al ganador y se muestran en su Trove.",
+            "{b:No tiene valor económico.} No es dinero, XRP, un token ni un NFT, y no da derecho a participación, rendimiento ni propiedad alguna.",
+            "{b:No se puede transferir, vender ni canjear}, dentro o fuera del sitio. Es de la wallet que lo ganó.",
+            "voteRanking puede retirar un Treasure si la wallet que lo ganó es expulsada por fingir ser muchas personas.",
+          ],
+        },
+        {
+          titulo: "S3. Entrar no cuesta nada más que la red",
+          parrafos: [],
+          puntos: [
+            "{b:voteRanking no cobra nada} por entrar, y no hay nada que comprar para tener boletos.",
+            "Para entrar firmas en tu wallet un pago de {b:0.000001 XRP} (1 drop) a la cuenta del proyecto. Es el mínimo que admite la red para dejar "
+            + "escrita tu entrada en el ledger, más la comisión de la propia red. No es un precio, y es igual para todos.",
+            "Mientras el proyecto opere en la {b:Testnet}, ese pago y esa comisión son XRP de prueba sin valor.",
+            "Los boletos salen solo de tus votos sin precio: hoy, cada 10 votos propios vigentes en la temporada dan un boleto. "
+            + "{b:Los Empujones no dan boletos}: pagar no mejora tu suerte.",
+          ],
+        },
+        {
+          titulo: "S4. Quién entra y qué entradas valen",
+          parrafos: [],
+          puntos: [
+            "Solo entra quien lo pide. Cada sorteo necesita su propia firma.",
+            "{b:Solo vale la entrada que nace de una solicitud del sitio.} Un pago enviado directo a la red con la nota del sorteo no participa. "
+            + "No se borra ni se sanciona: queda en el ledger y sale marcado en la lista.",
+            "Hoy, tu primer voto contado debe tener 7 días cuando cierra la lista, y con menos de 5 personas no hay sorteo; en ese caso nada se acumula para el siguiente.",
+            "Las wallets con el mismo origen cuentan como una sola persona, y las wallets expulsadas no entran.",
+            "Desde el sitio solo entran las cuentas que dijeron tener 18 años o más.",
+          ],
+        },
+        {
+          titulo: "S5. Cómo se elige al ganador",
+          parrafos: [],
+          puntos: [
+            "Hay un sorteo cada semana y, al cierre de cada temporada, uno por cada tema y uno general. Cada persona puede ganar un sorteo semanal por temporada.",
+            "Al cerrar la lista de entradas, el sitio la publica con su huella. El ganador sale de la huella de un ledger de XRPL que todavía no existe "
+            + "en ese momento, así que {b:nadie, tampoco voteRanking, puede elegirlo}.",
+            "Cualquiera puede repetir la cuenta con lo que está publicado.",
+            "Si la red ya no guarda el ledger necesario, o la red de prueba se reinicia, ese sorteo se anula.",
+          ],
+        },
+        {
+          titulo: "S6. Lo que queda público",
+          parrafos: [],
+          puntos: [
+            "Al entrar, {b:tu wallet, cuántos votos propios tienes y tus boletos} quedan en la lista pública del sorteo, y tu entrada queda escrita en el ledger, "
+            + "que es público y permanente. Si ganas, tu wallet aparece como ganadora.",
+            "{b:Por quién votaste no se publica.} Si ocultas tus votos, el sitio te lo avisa antes de firmar.",
+            "Al cierre de cada temporada, el sitio escribe en el ledger un acta con la huella de las listas y de los resultados.",
+          ],
+        },
+      ],
+    },
   },
 
   privacidad: {

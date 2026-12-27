@@ -135,6 +135,10 @@ export type WalletConnector = {
   // Firma una transacción SIN enviarla y devuelve la transacción firmada en
   // hexadecimal. Sirve para entrar al foro. La wallet de práctica no la tiene.
   signOnly?(chain: ChainInfo, txjson: Record<string, unknown>, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<string | null>;
+  // Entra a un sorteo de piezas únicas (docs/SORTEO.md). La entrada la arma nuestro servidor:
+  // el navegador solo dice a cuál sorteo, y la persona la firma. Solo la tiene la wallet
+  // que pide las firmas por nuestro servidor.
+  enterDraw?(chain: ChainInfo, draw: string, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<SignResult>;
   // Firma y envía una transacción cualquiera (p. ej., la huella de una lista).
   // `pays`: es un pago, y no se pide dos veces.
   signAndSubmit?(chain: ChainInfo, txjson: Record<string, unknown>, onPrompt?: (prompt: SignPrompt) => void,

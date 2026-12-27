@@ -66,3 +66,6 @@ services:
       # no van aquí a propósito. Se agregan a mano con docs/GUIA_IMAGENES.md.
       # El asistente de propuestas con IA (docs/ASISTENTE.md) está APAGADO: sus
       # variables tampoco van aquí. Encenderlo es agregar VR_ASISTENTE=1 a mano.
+      # El Lucky Draw, el sorteo de piezas únicas (docs/SORTEO.md), está APAGADO: sus
+      # variables tampoco van aquí. Encenderlo es agregar VR_SORTEO=1 a mano, y la
+      # semilla de la wallet de actas (VR_ACTAS_SEMILLA) va primero a Bitwarden.
