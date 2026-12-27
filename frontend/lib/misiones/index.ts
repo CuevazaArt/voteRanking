@@ -7,19 +7,19 @@ import { esLaUltima } from "./dibujos.ts";
 import REGLAS_JSON from "./reglas.json" with { type: "json" };
 import { MISIONES, rutaDelTema } from "../rutas.ts";
 
-export type Rama = "root" | "explore" | "back" | "community" | "return";
+export type Rama = "root" | "explore" | "back" | "community" | "return" | "ledger";
 export type IdDePieza =
   | "evolve" | "arrive" | "complete" | "open" | "climb" | "repair" | "build" | "sculpt"
-  | "distill" | "help" | "design" | "fill" | "cook";
+  | "distill" | "help" | "design" | "fill" | "cook" | "read";
 export type Regla = { id: IdDePieza; branch: Rama; after: IdDePieza | null; stages: number[]; boost: boolean; soon?: boolean };
 export type Reglas = {
   steps_per_vote: number; steps_per_boost: number; steps_per_day: number; opens_at_stage: number;
-  post_wait_hours: number; post_supporters: number; newcomer_days: number; party_days: number; pieces: Regla[];
+  post_wait_hours: number; post_supporters: number; newcomer_days: number; reading_rest_minutes: number; party_days: number; pieces: Regla[];
 };
 export const REGLAS = REGLAS_JSON as unknown as Reglas;
 export const PIEZAS: readonly IdDePieza[] = REGLAS.pieces.map((p) => p.id);
 /** Las ramas, en el orden en que se muestran. La raíz va aparte. */
-export const RAMAS = ["explore", "back", "community", "return"] as const;
+export const RAMAS = ["explore", "back", "community", "return", "ledger"] as const;
 
 export type TemaDeMision = { galaxy: string; galaxy_name: string; topic: string; title: string };
 export type Pieza = {

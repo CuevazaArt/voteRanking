@@ -17,6 +17,10 @@ export type WalletVote = {
   candidate: string; votes: number; free: boolean;
   /** El pago del voto vigente más reciente, para verlo en la cadena. Falta en el modo práctica. */
   last_tx?: string;
+  /** El pago de un voto vigente suyo que todavía no lee en el ledger; null, ya leyó todos. Solo se lo dice el lector a su dueño. */
+  unread_tx?: string | null;
+  /** Cuándo leyó el último (docs/MISIONES.md). */
+  read_at?: string | null;
 };
 
 /** Cómo va una wallet en la temporada que corre (GET /rankings/…/wallet/…). */

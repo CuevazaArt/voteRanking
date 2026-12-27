@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Annotated, Callable, Literal
 
 import psycopg.errors
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -60,6 +60,7 @@ ART_KEPT = 2000
 # parar para que cada lectura llegara a la base (hallazgo A3).
 QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto
+                "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
@@ -89,6 +90,12 @@ class NewPost(BaseModel):
     reply_to: int | None = None
     lang: str | None = Field(default=None, max_length=8)
     backs: str | None = Field(default=None, max_length=64)
+
+
+class LedgerRead(BaseModel):
+    tx: str = Field(max_length=128)
+    # El número de ledger que eligió.
+    ledger: int = Field(ge=1, le=2**53)
 
 
 class SignedOnce(BaseModel):
@@ -881,8 +888,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/jury-room/account/votes")
     def own_votes(limit: int = MY_VOTES_MAX, lang: str | None = None, authorization: str | None = Auth) -> dict:
         """Los rankings donde quien pregunta tiene votos vigentes esta temporada."""
-        address = owner(authorization)
+        member = viewer(authorization)
+        address = forum._require(member)["address"]
         out = tr.localize(store.wallet_topics(address, forum.chain, limit), lang)
+        missions.mark_reads(member, out["topics"])  # cuáles ya leyó en el ledger
         return {**out, "sanction": sanctions.status_of(address)}
 
     @app.get("/jury-room/account/votes/{topic}")
@@ -902,6 +911,16 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """La estantería de quien pregunta. Solo la ve su dueño: con ella se
         podría saber en qué votó."""
         return tr.localize(missions.shelf(viewer(authorization)), lang)
+
+    @app.get("/jury-room/account/ledger-reads")
+    def ledger_choices(tx: str = Query(max_length=128), authorization: str | None = Auth) -> dict:
+        """Entre qué números elige el fan el del ledger de un voto suyo."""
+        return missions.ledger_choices(viewer(authorization), tx)
+
+    @app.post("/jury-room/account/ledger-reads")
+    def read_on_the_ledger(body: LedgerRead, authorization: str | None = Auth) -> dict:
+        """El fan leyó un voto suyo en el explorador y elige su número de ledger."""
+        return missions.read_vote(viewer(authorization), body.tx, body.ledger)
 
     # ---- El ranking de fans (fans.py, docs/RANKING_DE_FANS.md) ----
 

@@ -119,18 +119,18 @@ before(async () => {
 
 after(async () => { await navegador?.close(); servidor?.kill(); });
 
-test("quien todavía no juega ve trece bocetos con su tonada, y ninguna etapa por venir", async () => {
+test("quien todavía no juega ve catorce bocetos con su tonada, y ninguna etapa por venir", async () => {
   const { pagina, errores } = await abrir("/en/trove/missions", QUIETO, false);
   // Ya no hay tira con el camino ni botones para ver las etapas: la evolución es secreta.
   assert.equal(await pagina.locator(".mision-cinco").count(), 0);
   assert.equal(await pagina.getByRole("radio").count(), 0);
-  assert.equal(await pagina.locator('.mision .mision-dibujo[data-aspecto="1"]').count(), 13);
+  assert.equal(await pagina.locator('.mision .mision-dibujo[data-aspecto="1"]').count(), 14);
   // El boceto es solo lápiz, y no se mueve.
   assert.equal(await pagina.locator(".mision .mision-dibujo path[fill]:not([fill='none'])").count(), 0);
   assert.equal(await pagina.locator(".mision .mision-dibujo path[class^='mision-']").count(), 0);
   assert.equal(await pagina.locator(".mision-peldanos").count(), 0);
   // El botón de la tonada: uno por pieza, con su nombre, y la pieza baila mientras suena.
-  assert.equal(await pagina.getByRole("button", { name: /^Play the tune: / }).count(), 13);
+  assert.equal(await pagina.getByRole("button", { name: /^Play the tune: / }).count(), 14);
   await pagina.getByRole("button", { name: "Play the tune: the kitten" }).click();
   await pagina.locator(".mision[data-sonando]").waitFor();
   await captura(pagina, "piezas-en-boceto", true);
@@ -156,7 +156,7 @@ test("el árbol de logros: cada pieza va a su ritmo, y los peldaños no dicen cu
   assert.equal(await pagina.locator(".mision", { hasText: "The vault" }).first().getAttribute("data-aspecto"), "2");
   assert.equal(await pagina.locator(".mision", { hasText: "The perfume" }).first().getAttribute("data-aspecto"), "1");
   assert.doesNotMatch(await pagina.locator(".arbol").innerText(), /\bof \d|\bsteps? to [A-Z]|\bstage \d|\b(Sketch|Paper|Alive)\b/);
-  assert.equal(await pagina.locator(".rama-emblema").count(), 4);
+  assert.equal(await pagina.locator(".rama-emblema").count(), 5);
   assert.equal(await pagina.locator(".arbol-tronco").count(), 1);
   await captura(pagina, "arbol-de-logros", true);
   await cumple(pagina, "el árbol");

@@ -26,6 +26,7 @@ export const RUTAS_DEL_PUENTE = [
   "account/votes",
   "account/votes/:t",
   "account/missions",
+  "account/ledger-reads",
   "account/votes-hidden",
   "account/fan-ranking",
   "account/ribbons/:t",

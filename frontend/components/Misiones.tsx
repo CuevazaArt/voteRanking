@@ -15,11 +15,11 @@ import PiezaDeMision from "./PiezaDeMision";
 import Rico from "./Rico";
 import { useMisiones } from "./useMisiones";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
-import { rutaDelTema } from "@/lib/rutas";
+import { rutaDelTema, TROVE } from "@/lib/rutas";
 
 // La pestaña de las misiones (docs/MISIONES.md): la estantería de la persona y,
-// debajo, el árbol con lo que pide cada una de las trece piezas. Sin la sesión
-// abierta es una muestra con las trece en boceto. Sus sellos son la pestaña de
+// debajo, el árbol con lo que pide cada una de las catorce piezas. Sin la sesión
+// abierta es una muestra con las catorce en boceto. Sus sellos son la pestaña de
 // los trofeos (components/Trofeos.tsx).
 // La página nunca enseña en qué se convierte una pieza ni cuántas etapas tiene
 // (Juan, 22 de diciembre de 2026: "debe ser secreto ... debe ser misterioso").
@@ -69,7 +69,7 @@ function Muestra({ falla }: { falla: boolean }) {
 
 type Comun = { nuevas?: readonly string[]; fiesta?: Datos["party"]; deMuestra?: boolean };
 
-/** La raíz arriba y, debajo, las cuatro ramas abiertas a la vez. */
+/** La raíz arriba y, debajo, las cinco ramas abiertas a la vez. */
 function Arbol({ piezas, ...comun }: { piezas: Pieza[] } & Comun) {
   const t = useTextos().misiones;
   const id = useId();
@@ -142,6 +142,9 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
           <p className="note">
             {fiesta.on ? t.fiesta.ya : <Rico frase={t.fiesta.proxima} con={{ fecha: <Fecha iso={fiesta.starts_at} /> }} />}
           </p>
+        )}
+        {p.piece === "read" && !deMuestra && p.state === "open" && !completa && (
+          <p className="my-actions"><Enlace href={TROVE}>{t.lectura.irAVotos}</Enlace></p>
         )}
         {crecioCon && (
           <p className="note">
