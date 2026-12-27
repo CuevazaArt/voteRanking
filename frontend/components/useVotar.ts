@@ -50,8 +50,13 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
   const chainId = wallet.chain.id;
   // Con sesión se pide lo propio; sin ella, lo público, que con el voto oculto viene vacío.
   const conSesion = wallet.votesFrom === "sesion";
+  // De quién es el voto que se enseña. Xaman olvida la wallet a las 24 horas y la sesión dura más:
+  // quien vuelve otra semana sigue viendo su voto, aunque para votar tenga que firmar de nuevo.
+  const quien = account ?? (conSesion && !practice ? wallet.address : null);
   const [ledger, setLedger] = useState<PracticeVote[]>([]);
-  const [remote, setRemote] = useState<WalletStatus | null>(null);
+  const [leido, setLeido] = useState<{ de: string; status: WalletStatus } | null>(null);
+  // Lo leído de otra wallet no cuenta: al cambiar de una a otra se espera a la nueva.
+  const remote = leido && leido.de === quien ? leido.status : null;
   const [remoteKnown, setRemoteKnown] = useState(true);
   const [now, setNow] = useState(0);
 
@@ -79,19 +84,18 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
   }, [practice, galaxy, topic, season]);
 
   const refresh = useCallback(async () => {
-    if (practice || !account) return setRemote(null);
-    const found = await fetchWalletStatus(topic, account, chainId, conSesion);
+    if (practice || !quien) return setLeido(null);
+    const found = await fetchWalletStatus(topic, quien, chainId, conSesion);
     setRemoteKnown(found !== null);
-    setRemote(found);
-  }, [practice, account, topic, chainId, conSesion]);
-  useEffect(() => { void refresh(); }, [refresh]);
+    setLeido(found && { de: quien, status: found });
+  }, [practice, quien, topic, chainId, conSesion]);
+  useEffect(() => { void refresh(); }, [refresh, account]);
   // Quien entra votando conecta mientras se espera su voto: al confirmarse se pregunta con la cuenta de ese momento.
   const refrescar = useRef(refresh);
   refrescar.current = refresh;
 
   const status = useMemo<WalletStatus>(() => {
-    if (!account) return emptyStatus(maxPaid);
-    if (practice) return practiceStatus(ledger, account, rules, season);
+    if (practice) return account ? practiceStatus(ledger, account, rules, season) : emptyStatus(maxPaid);
     return remote ?? emptyStatus(maxPaid);
   }, [account, practice, ledger, rules, season, remote, maxPaid]);
   const statusRef = useRef(status);
@@ -168,8 +172,12 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
 
   return {
     wallet, practice, account, now, shown, status, ledger,
+    /** De quién es el voto que se enseña: la wallet conectada o la de la sesión. */
+    quien,
     /** Ya se sabe cómo va esta wallet aquí. */
     sabido: remote !== null,
+    /** Se preguntó cómo va y no hubo respuesta. */
+    fallo: !practice && remote === null && !remoteKnown,
     /** Lo que la hoja del voto (VoteSheet) necesita, tal cual. */
     paraLaHoja: {
       status, statusKnown: remoteKnown, now, confirm, contado, resuelto,

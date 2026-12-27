@@ -6,7 +6,7 @@ Es la tercera parte de la página de términos (`/terms#lucky-draw`). **Solo se 
 
 Lo pidió el dueño del proyecto el 26 de diciembre de 2026: aclarar en los términos cómo funciona, **con énfasis en que el premio no tiene valor económico y en que, salvo la participación en el ledger, no tiene costo**. El 27 de diciembre eligió que solo valgan las entradas del sitio; por eso lo dice el apartado S4.
 
-Los números (10 votos por boleto, 7 días, 5 personas, 18 años) son los de `DrawRules` en `indexer/voteranking_indexer/draws.py`. Si cambia una regla, cambia este texto y sus seis idiomas en `frontend/lib/legales/`.
+Los números (3 semanas por boleto, 7 días, 5 personas, 18 años) son los de `DrawRules` en `indexer/voteranking_indexer/draws.py`. Si cambia una regla, cambia este texto y sus seis idiomas en `frontend/lib/legales/`.
 
 ## S1. Qué es el Lucky Draw
 
@@ -26,7 +26,7 @@ A diferencia de un ranking, aquí decide la suerte. No se apuesta nada, y lo que
 - **voteRanking no cobra nada** por entrar, y no hay nada que comprar para tener boletos.
 - Para entrar firmas en tu wallet un pago de **0.000001 XRP** (1 drop) a la cuenta del proyecto. Es el mínimo que admite la red para dejar escrita tu entrada en el ledger, más la comisión de la propia red. No es un precio, y es igual para todos.
 - Mientras el proyecto opere en la **Testnet**, ese pago y esa comisión son XRP de prueba sin valor.
-- Los boletos salen solo de tus votos sin precio: hoy, cada 10 votos propios vigentes en la temporada dan un boleto. **Los Empujones no dan boletos**: pagar no mejora tu suerte.
+- Los boletos salen de seguir temas, que no cuesta: hoy, cada 3 semanas de la temporada en las que seguiste algún tema dan un boleto. **Los Empujones no dan boletos**: pagar no mejora tu suerte.
 
 ## S4. Quién entra y qué entradas valen
 
@@ -45,8 +45,8 @@ A diferencia de un ranking, aquí decide la suerte. No se apuesta nada, y lo que
 
 ## S6. Lo que queda público
 
-- Al entrar, **tu wallet, cuántos votos propios tienes y tus boletos** quedan en la lista pública del sorteo, y tu entrada queda escrita en el ledger, que es público y permanente. Si ganas, tu wallet aparece como ganadora.
-- **Por quién votaste no se publica.** Si ocultas tus votos, el sitio te lo avisa antes de firmar.
+- Al entrar, **tu wallet, cuántas semanas llevas siguiendo temas y tus boletos** quedan en la lista pública del sorteo, y tu entrada queda escrita en el ledger, que es público y permanente. Si ganas, tu wallet aparece como ganadora.
+- **Por quién votaste no se publica**, y qué temas sigues tampoco. Si ocultas tus votos, el sitio te lo avisa antes de firmar.
 - Al cierre de cada temporada, el sitio escribe en el ledger un acta con la huella de las listas y de los resultados.
 
 ---

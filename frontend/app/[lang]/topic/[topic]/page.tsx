@@ -17,6 +17,7 @@ import TablaDeEmpujones from "@/components/TablaDeEmpujones";
 import TopicComments from "@/components/TopicComments";
 import TopicCycle from "@/components/TopicCycle";
 import TopicTalk from "@/components/TopicTalk";
+import SeguirTema from "@/components/SeguirTema";
 import SenalDelTema from "@/components/SenalDelTema";
 import RegionBars from "@/components/RegionBars";
 import Rico from "@/components/Rico";
@@ -302,6 +303,8 @@ export default async function TopicPage({ params, searchParams }: { params: Para
           <Rico frase={todos.historico.yaNoSeVota} con={{ pasadas: (texto) => <Enlace href={pasadas}>{texto}</Enlace> }} />
         </p>
       ) : votable ? (
+        <>
+        {open && <SeguirTema topic={topic} />}
         <VoteArena
           galaxy={galaxy} topic={topic} title={info.title} rows={rows.data}
           season={open && current ? current.number : null} seasonEndsAt={current?.ends_at}
@@ -315,6 +318,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
           preparado={preparado}
           reportable={!demo}
         />
+        </>
       ) : current && (
         <p className="note">
           <Rico frase={t.irAVotar(current.number)} con={{ ir: (texto) => <Enlace href={base}>{texto}</Enlace> }} />

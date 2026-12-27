@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import {
-  ADJETIVOS, comprobar, COSAS, dibujoDelTreasure, elegir, esHuella, horaDeLista, nombreDeLaPieza, rutaDelSorteo, selloDe, semilla,
+  ADJETIVOS, boletosEnOrden, comprobar, COSAS, dibujoDelTreasure, elegir, esHuella, horaDeLista, nombreDeLaPieza, rutaDelSorteo, selloDe, semilla,
   sha256Hex, textoDeLaLista, tonadaDe, walletCorta, type DetalleDelSorteo, type Entrante,
 } from "./sorteo.ts";
 
@@ -33,13 +33,13 @@ test("la cuenta del ganador es la misma que hace el lector", async () => {
 // La llave de sellos de un sorteo de prueba y su huella, calculadas con Python (hashlib, hmac).
 const LLAVE = "5f".repeat(32);
 const HUELLA_DE_LA_LLAVE = createHash("sha256").update(LLAVE).digest("hex");
-const REGLAS = { votes_per_ticket: 10, min_people: 5, first_vote_days: 7, wait_ledgers: 1000, site_entries_only: true };
+const REGLAS = { weeks_per_ticket: 3, min_people: 5, first_vote_days: 7, wait_ledgers: 1000, site_entries_only: true };
 const entrante = (wallet: string, seal: string, left_out: Entrante["left_out"] = null): Entrante =>
-  ({ wallet, tx: "AB".repeat(32), at: "2026-12-29T10:00:00Z", own_votes: 10, tickets: left_out ? 0 : 1, left_out, seal });
+  ({ wallet, tx: "AB".repeat(32), at: "2026-12-29T10:00:00Z", weeks: 3, tickets: left_out ? 0 : 1, left_out, seal });
 
 const sorteo = (cambios: Partial<DetalleDelSorteo> = {}) => ({
   rules: REGLAS, seal_commit: HUELLA_DE_LA_LLAVE, seal_key: LLAVE as string | null, entrants: [] as Entrante[],
-  id: SEMANA, closes_at: "2027-01-04T00:00:00Z", list: [...BOLETOS].sort(), list_hash: LISTA, ledger_hash: LEDGER,
+  id: SEMANA, kind: "weekly" as const, closes_at: "2027-01-04T00:00:00Z", list: [...BOLETOS].sort(), list_hash: LISTA, ledger_hash: LEDGER,
   winner: { wallet: "rFan", ticket: BOLETOS[4], position: 4, attempt: 1, withdrawn: false },
   treasure: { hash: "17966685b9afc8c3debb207442758852aa80e2cc350e449f8e80f1d802023124", name: "Velvet Garden", kind: "weekly" as const, season: 1, candidate: null },
   ...cambios,
@@ -78,6 +78,23 @@ test("con la llave publicada se sabe qué entradas nacieron en el sitio", async 
   // Con la lista abierta todavía no hay llave; y donde valía cualquier entrada, no hay nada que comprobar.
   assert.equal((await comprobar(sorteo({ seal_key: null }))).sellos, null);
   assert.equal((await comprobar(sorteo({ rules: { ...REGLAS, site_entries_only: false } }))).sellos, null);
+});
+
+test("los boletos de cada wallet salen de las semanas que se publican", () => {
+  const e = (tx: string, weeks: number | null, tickets: number | null, left_out: Entrante["left_out"] = null): Entrante =>
+    ({ wallet: `r${tx}`, tx, at: "2027-01-01T00:00:00Z", weeks, tickets, left_out, seal: "" });
+  const lista = ["A:1", "B:1", "B:2"];
+  const bien = [e("A", 5, 1), e("B", 6, 2), e("C", 2, 0, "no_ticket"), e("D", 9, 0, "same_person")];
+  const mira = (entrants: Entrante[], list = lista, kind: "weekly" | "topic" = "weekly") => boletosEnOrden({ kind, rules: REGLAS, entrants, list });
+  assert.equal(mira(bien), true);
+  // Un boleto de más, una semana que no alcanza o alguien fuera que sale en la lista.
+  assert.equal(mira([e("A", 5, 1), e("B", 5, 2)]), false);
+  assert.equal(mira(bien, [...lista, "A:2"]), false);
+  assert.equal(mira(bien, [...lista, "D:1"]), false);
+  // En la pieza de un tema, uno por persona.
+  assert.equal(mira([e("A", 13, 1)], ["A:1"], "topic"), true);
+  // Con la lista abierta todavía no se sabe.
+  assert.equal(mira([e("A", null, null)], []), null);
 });
 
 test("la pieza es la del diseño: mismo dibujo, mismo nombre", () => {

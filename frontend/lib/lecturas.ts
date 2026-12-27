@@ -20,6 +20,8 @@ export type Lectura =
       stage: number;
       /** Pasos que entran en los próximos días, por el tope diario. */
       waiting: number;
+      /** La pieza ya ganó su siguiente forma y espera su semana. */
+      ready?: boolean;
     };
 
 /** Los minutos que se dicen de una espera: nunca cero mientras falte algo. */

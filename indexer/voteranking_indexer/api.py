@@ -69,6 +69,7 @@ QUIET_WRITES = ("/xaman/notice",  # un aviso de Xaman no cuenta nada (xaman_watc
                 "/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
+                "/jury-room/account/follows",  # qué temas sigue un fan solo lo ve él (follows.py)
                 "/jury-room/account/profile", "/jury-room/account/challenges", "/jury-room/challenges/",  # no salen en ninguna lectura guardada (profiles.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
@@ -111,6 +112,10 @@ class LedgerRead(BaseModel):
     tx: str = Field(max_length=128)
     # El número de ledger que eligió.
     ledger: int = Field(ge=1, le=2**53)
+
+
+class FollowTopic(BaseModel):
+    topic: str = Field(max_length=64)
 
 
 class SignedOnce(BaseModel):
@@ -1018,7 +1023,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         address = forum._require(member)["address"]
         out = tr.localize(store.wallet_topics(address, forum.chain, limit), lang)
         missions.mark_reads(member, out["topics"])  # cuáles ya leyó en el ledger
-        return {**out, "sanction": sanctions.status_of(address)}
+        week = missions.follows.mark(member, out["topics"])  # en cuáles ya cuenta esta semana
+        return {**out, "week": week, "sanction": sanctions.status_of(address)}
 
     @app.get("/jury-room/account/votes/{topic}")
     def own_status(topic: str, authorization: str | None = Auth) -> dict:
@@ -1048,10 +1054,23 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """El fan leyó un voto suyo en el explorador y elige su número de ledger."""
         return missions.read_vote(viewer(authorization), body.tx, body.ledger)
 
+    # ---- El toque "Sigo con…" (follows.py, docs/SEGUIR_UN_TEMA.md): solo de su dueño ----
+
+    @app.get("/jury-room/account/follows")
+    def followed_topic(topic: str = Query(max_length=64), lang: str | None = None,
+                       authorization: str | None = Auth) -> dict:
+        """La tarjeta de un tema: su favorito, si la semana ya cuenta y qué cambió ahí."""
+        return tr.localize(missions.follows.state(viewer(authorization), topic), lang)
+
+    @app.post("/jury-room/account/follows")
+    def follow_topic(body: FollowTopic, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """El fan dice que sigue con su favorito. No se firma, no cuesta y no es un voto."""
+        return tr.localize(missions.follow(viewer(authorization), body.topic), lang)
+
     # ---- El sorteo de piezas únicas (draws.py, docs/SORTEO.md) ----
     # Apagado, `/draws` dice `enabled: false` y nada más. Todo lo que se enseña aquí
-    # ya es público en la red: qué wallet entró, con cuántos votos propios y cuántos
-    # boletos. Nunca por quién votó.
+    # ya es público en la red: qué wallet entró, con cuántas semanas y cuántos
+    # boletos. Nunca en qué temas ni por quién votó.
 
     @app.get("/draws")
     def draw_overview(lang: str | None = None) -> dict:
@@ -1068,7 +1087,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.get("/jury-room/account/draws")
     def own_draws(lang: str | None = None, authorization: str | None = Auth) -> dict:
-        """Lo de quien pregunta: sus votos propios, sus boletos, a qué sorteos entró o
+        """Lo de quien pregunta: sus semanas, sus boletos, a qué sorteos entró o
         puede entrar, y sus Treasures."""
         return tr.localize(draws.mine(viewer(authorization)), lang)
 

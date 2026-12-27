@@ -25,7 +25,9 @@ export default async function MissionsPage({ params }: { params: Params }) {
       <section className="card" aria-labelledby="reglas-titulo">
         <h2 id="reglas-titulo">{t.reglas.titulo}</h2>
         <ul>
-          <li>{t.reglas.pagar(REGLAS.steps_per_vote, REGLAS.steps_per_boost)}</li>
+          <li>{t.reglas.seguir(REGLAS.topics_per_week)}</li>
+          <li>{t.reglas.ritmo(REGLAS.changes_per_week)}</li>
+          <li>{t.reglas.empujones}</li>
           <li>{t.reglas.tope(REGLAS.steps_per_day)}</li>
           <li>{t.reglas.nunca}</li>
           <li>{t.reglas.jurado(REGLAS.post_wait_hours, REGLAS.post_supporters)}</li>

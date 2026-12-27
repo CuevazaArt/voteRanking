@@ -306,7 +306,7 @@ export const DE: TextosLegales = {
             "Zur Teilnahme signierst du in deiner Wallet eine Zahlung von {b:0,000001 XRP} (1 Drop) an das Projektkonto. Das ist das Minimum, das das Netzwerk zulässt, "
             + "um deine Teilnahme im Ledger festzuhalten, dazu kommt die Gebühr des Netzwerks. Es ist kein Preis und für alle gleich.",
             "Solange das Projekt im {b:Testnet} läuft, sind diese Zahlung und diese Gebühr Test-XRP ohne Wert.",
-            "Lose entstehen nur aus deinen kostenlosen Stimmen: Derzeit bringen je 10 eigene, in der Saison gültige Stimmen ein Los. "
+            "Lose entstehen daraus, dass du Themen folgst, und das kostet nichts: Derzeit bringen je 3 Wochen der Saison, in denen du einem Thema gefolgt bist, ein Los. "
             + "{b:Schübe bringen keine Lose}: Bezahlen verbessert dein Glück nicht.",
           ],
         },
@@ -337,9 +337,9 @@ export const DE: TextosLegales = {
           titulo: "S6. Was öffentlich bleibt",
           parrafos: [],
           puntos: [
-            "Wenn du teilnimmst, stehen {b:deine Wallet, die Zahl deiner eigenen Stimmen und deine Lose} in der öffentlichen Liste der Verlosung, und deine Teilnahme steht im Ledger, "
+            "Wenn du teilnimmst, stehen {b:deine Wallet, die Zahl der Wochen, in denen du Themen gefolgt bist, und deine Lose} in der öffentlichen Liste der Verlosung, und deine Teilnahme steht im Ledger, "
             + "der öffentlich und dauerhaft ist. Wenn du gewinnst, erscheint deine Wallet als Gewinnerin.",
-            "{b:Für wen du gestimmt hast, wird nicht veröffentlicht.} Wenn du deine Stimmen verbirgst, sagt dir die Seite das vor dem Signieren.",
+            "{b:Für wen du gestimmt hast und welchen Themen du folgst, wird nicht veröffentlicht.} Wenn du deine Stimmen verbirgst, sagt dir die Seite das vor dem Signieren.",
             "Zu jedem Saisonschluss schreibt die Seite ein Protokoll mit dem Hash der Listen und der Ergebnisse in den Ledger.",
           ],
         },
@@ -395,6 +395,7 @@ export const DE: TextosLegales = {
           + "Wenn du sagst, dass du unter 13 bist, eröffnen wir kein Konto und speichern deine Antwort nicht.",
           "{b:Deine Themen}, bis zu drei, falls du welche auswählst.",
           "{b:Deine Bänder und deine Missionen}: die Reihenfolge, die du einem Ranking gibst, und die Stufen, Stempel und Siegel, die du verdient hast. Ein Band ist keine Stimme.",
+          "{b:Wann du \"Ich bleibe bei …\" gesagt hast}: das Thema und der Tag, um deine Missionen und deine Lose zu zählen. Nur du siehst es, und es wird mit deinem Konto gelöscht.",
           "{b:Deine Reaktionen und die Nominierungen, die du unterstützt}. Andere sehen nur, wie viele es sind.",
           "{b:Die Meldungen, die du sendest}: was du gemeldet hast, der Grund und deine Notiz. Das Team liest sie, und die Seite zeigt nie, dass sie von dir kommen.",
           "{b:Deine Anmeldungen}: ein Fingerabdruck des Schlüssels jeder Sitzung und ihre Daten. Eine Sitzung dauert bis zu 30 Tage, ihr Eintrag bleibt aber, bis du dein Konto löschst. "

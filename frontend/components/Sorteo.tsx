@@ -94,7 +94,7 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
   const datos = mio.fase === "listo" ? mio.datos : null;
   const abiertos: (Sorteo & { mine?: MisSorteos["draws"][number]["mine"] })[] = datos?.draws ?? sorteos.open;
   const enPractica = Boolean(wallet.address && wallet.connector.practice);
-  const falta = datos ? datos.votes_per_ticket - (datos.own_votes % datos.votes_per_ticket) : 0;
+  const falta = datos ? datos.weeks_per_ticket - (datos.weeks % datos.weeks_per_ticket) : 0;
 
   return (
     <>
@@ -119,7 +119,7 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
         {datos && (datos.banned ? <p className="sanction-notice" role="status">{t.mio.expulsada}</p> : (
           <>
             <p className="sorteo-boletos">
-              <strong aria-hidden="true">{datos.tickets}</strong> {t.mio.resumen(datos.own_votes, datos.tickets)}
+              <strong aria-hidden="true">{datos.tickets}</strong> {t.mio.resumen(datos.weeks, datos.tickets)}
             </p>
             <p className="note">{t.mio.falta(falta)} {t.mio.comoGanar}</p>
             {datos.votes_hidden && <p className="sorteo-aviso" role="note">{t.mio.oculto}</p>}

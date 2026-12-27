@@ -82,7 +82,7 @@ export default function VoteArena({
   const t = todos.voto.mesa;
   const p = todos.permanencia;
   const idioma = useIdioma();
-  const { wallet, practice, account, now, shown, status, ledger, sabido, paraLaHoja } = useVotar({
+  const { wallet, practice, account, now, shown, status, ledger, quien, sabido, fallo, paraLaHoja } = useVotar({
     galaxy, topic, rows, season, costUnit, priceScale, cooldownSeconds, maxPaid,
   });
   const [target, elegirTarget] = useState<string | null>(null);
@@ -218,9 +218,9 @@ export default function VoteArena({
     <section ref={mesa} data-toques className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
       <h2 id="votar-titulo" ref={titulo} tabIndex={-1}>{heading ?? t.titulo}</h2>
       {preparado && <p role="status" className={noCompite ? "note enlace-sin-candidato" : "sr-only"}>{noCompite ? t.enlaceSinCandidato : ""}</p>}
-      <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!account || ((practice || sabido) && !free && !status.hidden)} principal conFecha />
+      <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!quien || ((practice || sabido) && !free && !status.hidden)} principal conFecha />
       {summary}
-      {!account && eleccion ? (
+      {!quien && eleccion ? (
         <p className="summary eleccion-en-espera">
           <span><Rico frase={t.eleccionEnEspera} con={{ nombre: <strong>{nameOf(eleccion.candidate)}</strong> }} /></span>
           <span className="eleccion-acciones">
@@ -228,12 +228,15 @@ export default function VoteArena({
             <button type="button" className="link-button" onClick={() => olvidarEleccion(galaxy, topic)}>{t.quitarEleccion}</button>
           </span>
         </p>
-      ) : !account ? (
+      ) : !quien ? (
         <p className="summary">
           <Rico frase={t.sinWallet} con={{ guia: (texto) => <Enlace href="/guide/wallet">{texto}</Enlace> }} />
         </p>
       ) : status.hidden ? (
         <p className="summary">{todos.cuenta.oculto.entra}</p>
+      ) : !practice && !sabido ? (
+        // Decir "aún no votas" sin saberlo contradice a la tarjeta "Sigo con…" y a la hoja del voto.
+        <p className="summary">{fallo ? p.misVotos.sinLector : todos.voto.hoja.estado.cargando}</p>
       ) : !free ? (
         <p className="summary">
           {t.sinVotar}
