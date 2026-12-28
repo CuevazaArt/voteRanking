@@ -248,6 +248,8 @@ type Boton = Destino & {
   breve?: boolean;
   /** La guía de después de votar señala este botón. */
   toca?: boolean;
+  /** Pide la imagen al mostrarse: donde compartir es lo más probable (el voto confirmado). */
+  prepararYa?: boolean;
   /** Se abrió el menú del sistema, o se cerró la hoja con las redes. */
   alCompartir?(): void;
   children?: ReactNode;
@@ -258,9 +260,10 @@ type Boton = Destino & {
  * al lado queda "Más formas de compartir", con las redes. En la computadora
  * copia el enlace y abre la hoja con las redes. Si el menú falla, abre la hoja.
  */
-export default function BotonCompartir({ sobre, etiqueta, breve, toca, alCompartir, children, ...que }: Boton) {
+export default function BotonCompartir({ sobre, etiqueta, breve, toca, alCompartir, prepararYa, children, ...que }: Boton) {
   const t = useTextos().compartir;
-  const { modo, conImagen, alAcercarse, abrir } = useCompartir(que);
+  const { modo, conImagen, preparar, alAcercarse, abrir } = useCompartir(que);
+  useEffect(() => { if (prepararYa && modo === "menu") void preparar(); }, [prepararYa, modo, preparar]);
   const [abierta, setAbierta] = useState(false);
   const [aviso, setAviso] = useState("");
 

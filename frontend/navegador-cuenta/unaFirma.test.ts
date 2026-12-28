@@ -15,6 +15,7 @@ import { ES, type Textos } from "../lib/i18n/es.ts";
 import { JA } from "../lib/i18n/ja.ts";
 import { KO } from "../lib/i18n/ko.ts";
 import { PT } from "../lib/i18n/pt.ts";
+import { abrirMenu } from "../navegador/menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -201,7 +202,7 @@ test("un fan nuevo vota con un solo viaje a Xaman, y queda dentro", async () => 
     await cumple(pagina, "confirmado");
     await pagina.screenshot({ path: `${CAPTURAS}una-firma-5-confirmado.png` });
     await pagina.keyboard.press("Escape");
-    await pagina.locator(".account-chip").getByText("Violet Axolotl").waitFor();
+    await pagina.locator(".account-chip").getByText("Violet Axolotl").waitFor({ state: "attached" });
   } finally {
     await contexto.close();
   }
@@ -319,6 +320,7 @@ test("Connect wallet, tocado tres veces antes de cargar, pide una sola firma", a
   const { m, contexto, pagina, soltar } = await visita({ lenta: true });
   try {
     const boton = pagina.locator(".wallet-chip");
+    await abrirMenu(pagina); // el menú abre sin JavaScript
     await boton.waitFor();
     for (let i = 0; i < 3; i += 1) await boton.tap();
     soltar();

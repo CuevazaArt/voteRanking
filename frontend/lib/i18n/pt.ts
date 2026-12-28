@@ -94,6 +94,9 @@ export const PT: Textos = {
     saltar: "Pular para o conteúdo",
     inicio: "voteRanking, início",
     principal: "Principal",
+    /** El botón del celular y, adentro y en el pie, la lista de lo demás (docs/PUERTAS.md). */
+    menu: "Menu",
+    masDelSitio: "Mais do voteRanking",
     navegacion: {
       tendencias: "Tendências",
       topics: "Temas",
@@ -345,6 +348,8 @@ export const PT: Textos = {
   },
 
   topic: {
+    /** La puerta que guarda las gráficas y las temporadas (docs/PUERTAS.md). */
+    puerta: { titulo: "Gráficos e temporadas", nota: "A ordem de hoje em gráficos, como ela mudou e as temporadas passadas" },
     /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
     empujones: {
       titulo: "Empurrões",
@@ -823,7 +828,6 @@ export const PT: Textos = {
         pagadoTope: (tope: number) => `Você já usou seus ${tope} Empurrões desta temporada neste tema.`,
       },
       acciones: {
-        compartir: "Compartilhar",
         otraVez: "Votar de novo",
         volver: "Voltar",
       },

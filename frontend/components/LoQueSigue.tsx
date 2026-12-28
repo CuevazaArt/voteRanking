@@ -52,7 +52,7 @@ export default function LoQueSigue({ topic, candidate, nombre, destino, texto, a
         {toca("comentar") && <Chispa />}{porQue}
       </button>
       <CompartirYForo topic={topic} destino={destino} sobre={nombre} texto={texto} alSalir={alSalir}
-                      toca={toca("compartir")} alCompartir={() => avanzarGuia("compartir")} />
+                      prepararYa toca={toca("compartir")} alCompartir={() => avanzarGuia("compartir")} />
       <RetarAUnAmigo key={`${topic}/${candidate}`} topic={topic} candidate={candidate} nombre={nombre} />
       {siguiente && otro && (
         <button type="button" className={tocaElSiguiente ? "destello" : "secondary"}

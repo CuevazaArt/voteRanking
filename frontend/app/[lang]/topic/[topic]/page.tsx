@@ -11,6 +11,7 @@ import PanelDeIA from "@/components/PanelDeIA";
 import ParadigmNote from "@/components/ParadigmNote";
 import Podium from "@/components/Podium";
 import PositionsChart from "@/components/PositionsChart";
+import Puerta from "@/components/Puerta";
 import RadarChart from "@/components/RadarChart";
 import RankingBars from "@/components/RankingBars";
 import TablaDeEmpujones from "@/components/TablaDeEmpujones";
@@ -207,6 +208,20 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   // Un color por candidato para todo el tema: los cercanos no se repiten.
   const colores = coloresDeTema(withPlaces(rows.data).map((r) => r.candidate));
 
+  // Donde se vota, primero la mesa y luego el podio: votar es a lo que se viene (docs/PUERTAS.md).
+  const podio = rows.data.length > 0 && total > 0 && (
+    <Podium places={withPlaces(rows.data).slice(0, 3).map((r) => ({
+        candidate: r.candidate,
+        name: displayName(r),
+        position: r.position,
+        rank: r.rank,
+        tied: r.tied,
+        votes: r.votes,
+        color: colorEn(colores, r.candidate),
+        climbed: view === "today" ? moved.get(r.candidate) ?? 0 : 0,
+      }))} />
+  );
+
   return (
     <>
       <nav aria-label={t.migas.etiqueta} className="breadcrumb">
@@ -229,8 +244,9 @@ export default async function TopicPage({ params, searchParams }: { params: Para
         )}
         <ul className="facts">
           <li>{(t.estado as Record<string, string>)[info.status] ?? info.status}</li>
-          {season && <li><RangoDeTemporada inicio={season.starts_at} fin={season.ends_at} numero={season.number} /></li>}
-          {season?.ends_at && seasonState(season, now) === "current" && (
+          {/* Donde se vota, la mesa ya dice cuándo cierra: no se repite aquí. */}
+          {season && !(votable && open && !agrupa) && <li><RangoDeTemporada inicio={season.starts_at} fin={season.ends_at} numero={season.number} /></li>}
+          {season?.ends_at && seasonState(season, now) === "current" && !(votable && open && !agrupa) && (
             <li><CierreDeTemporada endsAt={season.ends_at} season={season.number} className="cierre-dato" principal={!votable || agrupa} /></li>
           )}
           <li>{view === "alltime" ? t.datos.votosEnTotal(total) : t.datos.votosEnTemporada(total)}</li>
@@ -250,36 +266,10 @@ export default async function TopicPage({ params, searchParams }: { params: Para
       </header>
 
       <DemoNotice show={demo} />
-      {!agrupa && <TopicCycle galaxy={galaxy} topic={topic} />}
-      <ViewTabs base={base} view={view} />
+      {/* Sin votación abierta, la ronda de postular es lo que hay que hacer aquí. */}
+      {!agrupa && !(votable && open) && <TopicCycle galaxy={galaxy} topic={topic} />}
 
-      {view === "today" && started.length > 1 && (
-        <nav aria-label={t.temporadasNav.etiqueta} className="seasons-nav">
-          <span>{t.temporadasNav.titulo}</span>
-          <ul className="chips">
-            {started.map((s) => (
-              <li key={s.number}>
-                <Enlace className="chip" href={s.number === current?.number ? base : `${base}?season=${s.number}`}
-                        aria-current={s.number === season?.number ? "page" : undefined}>{s.number}</Enlace>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
-      {rows.data.length > 0 && total > 0 && (
-        <Podium places={withPlaces(rows.data).slice(0, 3).map((r) => ({
-          candidate: r.candidate,
-          name: displayName(r),
-          position: r.position,
-          rank: r.rank,
-          tied: r.tied,
-          votes: r.votes,
-          color: colorEn(colores, r.candidate),
-          climbed: view === "today" ? moved.get(r.candidate) ?? 0 : 0,
-        }))} />
-      )}
-
+      {!votable && !agrupa && podio}
       {agrupa ? (
         <section className="card region-vote" aria-labelledby="vota-en-tu-region">
           <h2 id="vota-en-tu-region">{t.regiones.votar.titulo}</h2>
@@ -317,6 +307,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
           conCinta
           preparado={preparado}
           reportable={!demo}
+          podio={podio}
         />
         </>
       ) : current && (
@@ -325,6 +316,8 @@ export default async function TopicPage({ params, searchParams }: { params: Para
         </p>
       )}
 
+      {agrupa && podio}
+
       {conPanel && (
         <PanelDeIA
           galaxy={galaxy} topic={topic} modelos={info.ai_panel!} seVota={open}
@@ -332,105 +325,125 @@ export default async function TopicPage({ params, searchParams }: { params: Para
         />
       )}
 
-      <div className={hayEmpujones(rows.data) ? "ranking-y-empujones" : undefined}>
-      <ChartFigure
-        id="posiciones-hoy"
-        title={view === "alltime" ? t.grafica.tituloHistorico : t.grafica.tituloHoy}
-        summary={resumen}
-        table={agrupa ? {
-          caption: t.regiones.grafica.tabla,
-          headers: [col.candidato, col.lugar, t.regiones.grafica.total, ...series.map((g) => g.nombre), col.fans],
-          rows: rows.data.map((r, i) => [displayName(r), placeShown(r), r.votes, ...series.map((g) => g.votos[i] ?? 0), r.fans]),
-        } : {
-          caption: view === "alltime" ? t.grafica.posicionesHistorico : t.grafica.posicionesDeTemporada(season?.number ?? 0),
-          headers: view === "alltime"
-            ? [col.candidato, col.lugar, col.votos, col.fans, col.temporadasConVotos]
-            : [col.candidato, col.lugar, col.votos],
-          rows: rows.data.map((r) => view === "alltime"
-            ? [displayName(r), placeShown(r), r.votes, r.fans, r.seasons ?? 0]
-            : [displayName(r), placeShown(r), r.votes]),
-        }}
-      >
-        {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} colores={colores} />}
-      </ChartFigure>
-      <TablaDeEmpujones rows={rows.data} todos={todos} />
-      </div>
+      {/* Lo que explica el resultado, en una puerta. Abierta de entrada si a eso se vino: otra vista, otra temporada o un tema que no se vota. */}
+      <Puerta id="charts" titulo={t.puerta.titulo} nota={t.puerta.nota} abierta={!votable || agrupa}>
+        <ViewTabs base={base} view={view} />
 
-      {cuenta && (
-        <p className="note check-count">
-          <a href={cuenta} target="_blank" rel="noopener noreferrer">
-            {todos.cadena.contar}<span className="sr-only"> ({todos.compartir.nuevaPestana})</span>
-          </a>
-          <span>{todos.cadena.contarNota}</span>
-        </p>
-      )}
+        {view === "today" && started.length > 1 && (
+          <nav aria-label={t.temporadasNav.etiqueta} className="seasons-nav">
+            <span>{t.temporadasNav.titulo}</span>
+            <ul className="chips">
+              {started.map((s) => (
+                <li key={s.number}>
+                  <Enlace className="chip" href={`${s.number === current?.number ? base : `${base}?season=${s.number}`}#charts`}
+                          aria-current={s.number === season?.number ? "page" : undefined}>{s.number}</Enlace>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        <div className={hayEmpujones(rows.data) ? "ranking-y-empujones" : undefined}>
+        <ChartFigure
+          id="posiciones-hoy"
+          title={view === "alltime" ? t.grafica.tituloHistorico : t.grafica.tituloHoy}
+          summary={resumen}
+          table={agrupa ? {
+            caption: t.regiones.grafica.tabla,
+            headers: [col.candidato, col.lugar, t.regiones.grafica.total, ...series.map((g) => g.nombre), col.fans],
+            rows: rows.data.map((r, i) => [displayName(r), placeShown(r), r.votes, ...series.map((g) => g.votos[i] ?? 0), r.fans]),
+          } : {
+            caption: view === "alltime" ? t.grafica.posicionesHistorico : t.grafica.posicionesDeTemporada(season?.number ?? 0),
+            headers: view === "alltime"
+              ? [col.candidato, col.lugar, col.votos, col.fans, col.temporadasConVotos]
+              : [col.candidato, col.lugar, col.votos],
+            rows: rows.data.map((r) => view === "alltime"
+              ? [displayName(r), placeShown(r), r.votes, r.fans, r.seasons ?? 0]
+              : [displayName(r), placeShown(r), r.votes]),
+          }}
+        >
+          {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} colores={colores} />}
+        </ChartFigure>
+        <TablaDeEmpujones rows={rows.data} todos={todos} />
+        </div>
+
+        {cuenta && (
+          <p className="note check-count">
+            <a href={cuenta} target="_blank" rel="noopener noreferrer">
+              {todos.cadena.contar}<span className="sr-only"> ({todos.compartir.nuevaPestana})</span>
+            </a>
+            <span>{todos.cadena.contarNota}</span>
+          </p>
+        )}
+
+        {view === "today" && history.data.changes.length > 0 && (
+          <ChartFigure
+            id="historia"
+            title={t.historia.titulo}
+            summary={t.historia.resumen(history.data.season ?? 0)}
+            table={{
+              caption: t.historia.tabla(history.data.season ?? 0),
+              headers: [col.candidato, col.fecha, col.lugar, col.votos],
+              rows: history.data.changes.map((c) => {
+                const row = rows.data.find((r) => r.candidate === c.candidate);
+                return [row ? displayName(row) : pretty(c.candidate), <Fecha iso={new Date(c.at * 1000).toISOString()} hora estilo="corto" />, c.position, c.votes];
+              }),
+            }}
+          >
+            <PositionsChart history={history.data} rows={rows.data} until={until} colores={colores} />
+          </ChartFigure>
+        )}
+        {view === "alltime" && (
+          <p className="note">
+            <Rico frase={t.historia.enHoy} con={{ hoy: (texto) => <Enlace href={base}>{texto}</Enlace> }} />
+          </p>
+        )}
+
+        {radar.data && radar.data.axes.length >= 2 && (
+          <ChartFigure
+            id="dimensiones"
+            title={t.dimensiones.titulo}
+            summary={t.dimensiones.resumen(radar.data.axes.map((a) => a.label))}
+            table={{
+              caption: t.dimensiones.tabla,
+              headers: [col.candidato, ...radar.data.axes.map((a) => a.label)],
+              rows: radar.data.candidates.map((c) => [displayName(c), ...c.values.map((v) => `${v}%`)]),
+            }}
+          >
+            <RadarChart radar={radar.data} colores={colores} />
+          </ChartFigure>
+        )}
+
+        {info.seasons.length > 0 && <section className="card" aria-labelledby="temporadas-titulo">
+          <h2 id="temporadas-titulo">{t.temporadas.titulo}</h2>
+          <p className="summary">{t.temporadas.resumen}</p>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label={t.temporadas.tabla}>
+            <table>
+              <caption className="sr-only">{t.temporadas.tabla}</caption>
+              <thead><tr><th scope="col">{t.temporadas.columnas.temporada}</th><th scope="col">{t.temporadas.columnas.fechas}</th><th scope="col">{t.temporadas.columnas.estado}</th><th scope="col">{t.temporadas.columnas.huella}</th></tr></thead>
+              <tbody>
+                {info.seasons.map((s) => (
+                  <tr key={s.number}>
+                    <th scope="row">{s.number}</th>
+                    <td><RangoDeTemporada inicio={s.starts_at} fin={s.ends_at} /></td>
+                    <td>{t.estadoDeTemporada[seasonState(s, now)]}</td>
+                    <td>{s.snapshot_hash ? <code title={s.snapshot_hash}>{s.snapshot_hash.slice(0, 12)}…</code> : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p><Enlace href={pasadas}>{todos.historico.deEsteTema}</Enlace></p>
+        </section>}
+        <ParadigmNote paradigm={config.data.paradigm} />
+      </Puerta>
 
       {!demo && !agrupa && !archivado && <SenalDelTema topic={topic} titulo={info.title} />}
 
-      {view === "today" && history.data.changes.length > 0 && (
-        <ChartFigure
-          id="historia"
-          title={t.historia.titulo}
-          summary={t.historia.resumen(history.data.season ?? 0)}
-          table={{
-            caption: t.historia.tabla(history.data.season ?? 0),
-            headers: [col.candidato, col.fecha, col.lugar, col.votos],
-            rows: history.data.changes.map((c) => {
-              const row = rows.data.find((r) => r.candidate === c.candidate);
-              return [row ? displayName(row) : pretty(c.candidate), <Fecha iso={new Date(c.at * 1000).toISOString()} hora estilo="corto" />, c.position, c.votes];
-            }),
-          }}
-        >
-          <PositionsChart history={history.data} rows={rows.data} until={until} colores={colores} />
-        </ChartFigure>
-      )}
-      {view === "alltime" && (
-        <p className="note">
-          <Rico frase={t.historia.enHoy} con={{ hoy: (texto) => <Enlace href={base}>{texto}</Enlace> }} />
-        </p>
-      )}
-
-      {radar.data && radar.data.axes.length >= 2 && (
-        <ChartFigure
-          id="dimensiones"
-          title={t.dimensiones.titulo}
-          summary={t.dimensiones.resumen(radar.data.axes.map((a) => a.label))}
-          table={{
-            caption: t.dimensiones.tabla,
-            headers: [col.candidato, ...radar.data.axes.map((a) => a.label)],
-            rows: radar.data.candidates.map((c) => [displayName(c), ...c.values.map((v) => `${v}%`)]),
-          }}
-        >
-          <RadarChart radar={radar.data} colores={colores} />
-        </ChartFigure>
-      )}
+      {!agrupa && votable && open && <TopicCycle galaxy={galaxy} topic={topic} />}
 
       <TopicComments galaxy={galaxy} topic={topic} titulo={info.title} />
       <TopicTalk galaxy={galaxy} topic={topic} />
-
-      {info.seasons.length > 0 && <section className="card" aria-labelledby="temporadas-titulo">
-        <h2 id="temporadas-titulo">{t.temporadas.titulo}</h2>
-        <p className="summary">{t.temporadas.resumen}</p>
-        <div className="table-scroll">
-          <table>
-            <caption className="sr-only">{t.temporadas.tabla}</caption>
-            <thead><tr><th scope="col">{t.temporadas.columnas.temporada}</th><th scope="col">{t.temporadas.columnas.fechas}</th><th scope="col">{t.temporadas.columnas.estado}</th><th scope="col">{t.temporadas.columnas.huella}</th></tr></thead>
-            <tbody>
-              {info.seasons.map((s) => (
-                <tr key={s.number}>
-                  <th scope="row">{s.number}</th>
-                  <td><RangoDeTemporada inicio={s.starts_at} fin={s.ends_at} /></td>
-                  <td>{t.estadoDeTemporada[seasonState(s, now)]}</td>
-                  <td>{s.snapshot_hash ? <code title={s.snapshot_hash}>{s.snapshot_hash.slice(0, 12)}…</code> : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p><Enlace href={pasadas}>{todos.historico.deEsteTema}</Enlace></p>
-      </section>}
-
-      <ParadigmNote paradigm={config.data.paradigm} />
     </>
   );
 }

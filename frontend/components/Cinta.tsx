@@ -77,9 +77,7 @@ export default function Cinta({ galaxy, topic, rows, status, statusKnown, now, c
   if (total < 2) return null;
 
   return (
-    <section className="card cinta" id="my-ribbon" aria-labelledby="cinta-titulo" style={{ "--paso": `${PASO}px`, "--pieza": `${PIEZA}px` } as CSSProperties}>
-      <h2 id="cinta-titulo">{t.titulo}</h2>
-      <p className="summary">{t.entrada}</p>
+    <div className="cinta" style={{ "--paso": `${PASO}px`, "--pieza": `${PIEZA}px` } as CSSProperties}>
 
       {c.dos && (
         <div className="cinta-dos" role="group" aria-labelledby="cinta-dos">
@@ -135,7 +133,7 @@ export default function Cinta({ galaxy, topic, rows, status, statusKnown, now, c
       <VotoDeLaCinta
         primero={c.suya ? orden[0] : null} status={status} statusKnown={statusKnown} now={now} nombreDe={nombreDe} onVote={onVote}
       />
-    </section>
+    </div>
   );
 }
 

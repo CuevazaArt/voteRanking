@@ -97,6 +97,9 @@ export const JA: Textos = {
     saltar: "本文へスキップ",
     inicio: "voteRankingのホーム",
     principal: "メインメニュー",
+    /** El botón del celular y, adentro y en el pie, la lista de lo demás (docs/PUERTAS.md). */
+    menu: "メニュー",
+    masDelSitio: "voteRankingのその他",
     navegacion: {
       tendencias: "トレンド",
       topics: "テーマ",
@@ -342,6 +345,8 @@ export const JA: Textos = {
   },
 
   topic: {
+    /** La puerta que guarda las gráficas y las temporadas (docs/PUERTAS.md). */
+    puerta: { titulo: "グラフとシーズン", nota: "今日の順位のグラフ、これまでの動き、過去のシーズン" },
     /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
     empujones: {
       titulo: "ひと押し",
@@ -813,7 +818,6 @@ export const JA: Textos = {
         pagadoTope: (tope: number) => `このテーマの今シーズンのひと押し${tope}回は使い切りました。`,
       },
       acciones: {
-        compartir: "シェアする",
         otraVez: "もう一度投票する",
         volver: "戻る",
       },

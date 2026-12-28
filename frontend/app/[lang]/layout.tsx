@@ -13,6 +13,8 @@ import "../estados.css";
 import "../social.css";
 // La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md).
 import "../barra.css";
+// Las puertas y el menú (docs/PUERTAS.md).
+import "../puertas.css";
 // El panel de IA de cada tema (docs/PANEL_DE_IA.md).
 import "../panel.css";
 // Clean Count: la galería, los casos y la señal (docs/CLEAN_COUNT.md).
@@ -28,13 +30,12 @@ import Ambiente from "@/components/Ambiente";
 import BarraRapida from "@/components/BarraRapida";
 import { AccountChip } from "@/components/Cuenta";
 import EnlaceATrove from "@/components/EnlaceATrove";
-import EnlaceALaLiga from "@/components/EnlaceALaLiga";
+import EnlacesDelSitio from "@/components/EnlacesDelSitio";
 import { Enlace } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
 import Marca from "@/components/Marca";
 import { MedicionProvider } from "@/components/Medicion";
-import { EnlaceACleanCount } from "@/components/PiezasDeCleanCount";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
@@ -45,7 +46,6 @@ import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
 import { GUION_DEL_PRIMER_TOQUE } from "@/lib/toqueGuardado";
-import { AGENTES, MISIONES, TROVE } from "@/lib/rutas";
 import { VERBENA } from "@/lib/verbena";
 
 // Las dos letras de la identidad (docs/IDENTIDAD.md), con licencia libre (OFL).
@@ -148,25 +148,10 @@ export default async function RootLayout({ children, params }: Props) {
             <strong>{t.pie.prototipoFuerte}</strong> {t.pie.prototipo}
           </p>
           <p>{t.pie.marcas}</p>
-          <p>
-            <Enlace href={TROVE}>{t.trove.nombre}</Enlace>
-            {" · "}
-            <Enlace href={MISIONES}>{t.misiones.enlace}</Enlace>
-            {" · "}
-            <Enlace href="/fans">{t.fans.enlace}</Enlace>
-            {" · "}
-            <EnlaceACleanCount antes=" · " />
-            <EnlaceALaLiga antes=" · " />
-            <Enlace href="/archive">{t.historico.enlace}</Enlace>
-            {" · "}
-            <Enlace href="/contribute">{t.apoyo.enlaceDelPie}</Enlace>
-            {" · "}
-            <Enlace href="/identity">{t.pie.identidad}</Enlace>
-            {" · "}
-            <Enlace href="/contact">{t.pie.contacto}</Enlace>
-            {" · "}
-            <Enlace href={AGENTES}>{t.pie.agentes}</Enlace>
-          </p>
+          <details className="pie-mas">
+            <summary>{t.cabecera.masDelSitio}</summary>
+            <EnlacesDelSitio t={t} />
+          </details>
           <p className="pie-legales">
             <Enlace href={RUTAS_LEGALES.soporte}>{legales.soporte}</Enlace>
             {" · "}

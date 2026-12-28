@@ -93,6 +93,9 @@ export const KO: Textos = {
     saltar: "본문으로 건너뛰기",
     inicio: "voteRanking 홈",
     principal: "주 메뉴",
+    /** El botón del celular y, adentro y en el pie, la lista de lo demás (docs/PUERTAS.md). */
+    menu: "메뉴",
+    masDelSitio: "voteRanking 더 보기",
     /** Los enlaces principales, en el orden en que se muestran. */
     navegacion: {
       tendencias: "트렌드",
@@ -345,6 +348,8 @@ export const KO: Textos = {
   },
 
   topic: {
+    /** La puerta que guarda las gráficas y las temporadas (docs/PUERTAS.md). */
+    puerta: { titulo: "차트와 시즌", nota: "오늘 순위를 차트로, 지금까지의 움직임, 지난 시즌" },
     /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
     empujones: {
       titulo: "밀어주기",
@@ -821,7 +826,6 @@ export const KO: Textos = {
         pagadoTope: (tope: number) => `이 주제의 이번 시즌 밀어주기 ${tope}회를 모두 썼어요.`,
       },
       acciones: {
-        compartir: "공유하기",
         otraVez: "한 번 더 투표하기",
         volver: "돌아가기",
       },
