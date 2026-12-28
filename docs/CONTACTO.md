@@ -1,58 +1,58 @@
-# Contacto
+# Contact
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-El formulario de contacto de voteRanking: una página en vez de un correo público. Quien escribe recibe un **folio en pantalla** y el mensaje queda guardado para que lo lea el admin. Construido en diciembre de 2026. **No envía ningún correo**: la respuesta automática llegará cuando el proyecto tenga dominio y un servicio de envío, dos decisiones de Juan que siguen pendientes.
+The voteRanking contact form: a page instead of a public email address. Whoever writes gets a **reference number on screen** and the message is stored for the admin to read. Built in December 2026. **It sends no email**: the automatic reply will arrive when the project has a domain and a sending service, two decisions that are still pending.
 
-Juan lo pidió el 15 de diciembre de 2026: "un formulario suficientemente cauteloso para desinsentivar el spam, bromistas, otros que no tengan intereses o motivos legitimo, debe ser real y valido". Eligió arrancar ya con el folio en pantalla y, sobre el alcance, dijo: "el formulario como tal dejalo solamente suficiente". Por eso es un solo paso, sin cuentas, sin wallet y sin piezas nuevas.
+It was asked for on December 15, 2026: a real and valid form, cautious enough to discourage spam, pranksters and anyone without a legitimate reason. The choice was to start right away with the reference number on screen and, on scope, to keep the form to just what is needed. That is why it is a single step, with no accounts, no wallet and no new parts.
 
-Los tres borradores legales que pedían un contacto ya apuntan aquí: privacidad (acceso, corrección o eliminación de datos), contenido y retiro, y términos de uso (`docs/legal/`). Los fallos de seguridad **no** van por aquí: tienen su aviso privado en GitHub (`SECURITY.md`), y el formulario lo dice.
+The three legal drafts that asked for a contact already point here: privacy (access to, correction or deletion of data), content and takedown, and terms of use (`docs/legal/`). Security flaws do **not** go through here: they have their own private report on GitHub (`SECURITY.md`), and the form says so.
 
-## 1. Qué ve la persona
+## 1. What the person sees
 
-1. En el pie de todas las páginas hay un enlace, **Contacto**, que lleva a `/contacto` (en los seis idiomas).
-   La página dice arriba que no hace falta wallet ni cuenta (lo mismo dice Ayuda al mandar a este formulario).
-2. Elige sobre qué escribe: **Mis datos**, **Retirar un contenido**, **Prensa y colaboraciones**, **Algo no funciona** u **Otro asunto**. Cada motivo explica en una línea para qué sirve.
-3. Escribe su nombre, su correo (solo para responderle; no se publica) y el mensaje. Si pide un retiro, dice también qué contenido: su enlace, o el ranking y el candidato.
-4. Marca una casilla: confirma que lo que escribe es verdadero y que es un asunto real.
-5. Al enviar aparece el sello "Recibido" y su **folio**, con la forma `VR-7K2M-9QXD`, y un botón para copiarlo. La página dice que lo leerá una persona y que no hay plazos garantizados. **Ningún texto promete un tiempo de respuesta.**
+1. In the footer of every page there is a link, **Contact**, that leads to `/contacto` (in the six languages).
+   The page says at the top that no wallet or account is needed (Help says the same when it sends people to this form).
+2. They choose what they are writing about: **My data**, **Take content down**, **Press and partnerships**, **Something isn't working** or **Something else**. Each reason explains in one line what it is for.
+3. They write their name, their email (only to reply to them; it is not published) and the message. If they ask for a takedown, they also say which content: its link, or the ranking and the candidate.
+4. They tick a box: they confirm that what they write is true and that it is a real matter.
+5. On sending, the "Received" seal appears with their **reference number**, in the form `VR-7K2M-9QXD`, and a button to copy it. The page says that a person will read it and that there are no guaranteed deadlines. **No text promises a response time.**
 
-La página dice antes de enviar qué se guarda y que no hay rastreadores ni servicios de terceros. Debajo del formulario dice lo que no va por aquí: ideas y opiniones (al foro) y fallos de seguridad (al aviso privado).
+Before sending, the page says what is stored and that there are no trackers or third-party services. Below the form it says what does not go through here: ideas and opinions (to the forum) and security flaws (to the private report).
 
-## 2. Qué frena el abuso
+## 2. What holds abuse back
 
-Todo vive en el servidor (`indexer/voteranking_indexer/contact.py`), sin captcha, sin rastreadores y sin servicios de terceros. La página repite algunas reglas solo para avisar antes (`frontend/lib/contacto.ts`).
+Everything lives on the server (`indexer/voteranking_indexer/contact.py`), with no captcha, no trackers and no third-party services. The page repeats some rules only to warn earlier (`frontend/lib/contacto.ts`).
 
-| Freno | Qué hace |
+| Brake | What it does |
 |---|---|
-| **Boleto** | Al abrirse, el formulario pide un boleto firmado por el servidor. Sirve una sola vez, vence a las 2 horas y no vale antes de 8 segundos: nadie escribe un asunto serio tan rápido. Sin boleto no hay envío. |
-| **Campo trampa** | Un campo que las personas no ven ni alcanzan con el teclado. Quien lo llena no pasa. |
-| **Límites por día** | 3 mensajes por visitante, 3 por correo y 200 en total, cada 24 horas. |
-| **Detalle mínimo** | Motivo obligatorio, nombre de 2 a 80 caracteres, correo con forma de correo, mensaje con al menos 40 caracteres de detalle (el japonés, el coreano y el chino cuentan más por carácter) y máximo 4,000. |
-| **Casilla de confirmación** | Sin marcarla no se envía. |
-| **Duplicados** | Un mensaje idéntico a otro de las últimas 24 horas no se guarda dos veces. |
-| **Mismo sitio** | El envío solo se acepta desde las páginas de voteRanking (el puente `app/api/forum` ya lo exigía para el foro). |
+| **Ticket** | When it opens, the form asks for a ticket signed by the server. It works only once, expires after 2 hours and is not valid before 8 seconds: nobody writes about a serious matter that fast. Without a ticket nothing is sent. |
+| **Trap field** | A field that people do not see and cannot reach with the keyboard. Whoever fills it in does not get through. |
+| **Daily limits** | 3 messages per visitor, 3 per email address and 200 in total, every 24 hours. |
+| **Minimum detail** | Required reason, name of 2 to 80 characters, email shaped like an email address, message with at least 40 characters of detail (Japanese, Korean and Chinese count more per character) and at most 4,000. |
+| **Confirmation box** | Without ticking it, nothing is sent. |
+| **Duplicates** | A message identical to another one from the last 24 hours is not stored twice. |
+| **Same site** | Sending is only accepted from voteRanking's pages (the `app/api/forum` bridge already required this for the forum). |
 
-Todos los números son provisionales, como el resto del paradigma: están en `ContactRules` y se ajustan con la experiencia.
+All the numbers are provisional, like the rest of the paradigm: they are in `ContactRules` and are adjusted with experience.
 
-**Límites conocidos.** Esto desanima al spam automático y a los bromistas con prisa; no detiene a quien se tome el trabajo de escribir tres mensajes falsos al día a mano. El límite por visitante se apoya en la dirección que informa el servidor de la web; quien llame directo al lector con un programa, saltándose la web, puede fingir esa dirección y saltarse ese límite; a esa persona la detienen el boleto, el límite por correo y el tope total de 200 al día, que protege la base. Si algún día hace falta más, el siguiente paso es una llave compartida entre la web y el lector, o un servicio contra bots: las dos cosas son decisión de Juan.
+**Known limits.** This discourages automatic spam and pranksters in a hurry; it does not stop someone who takes the trouble to write three fake messages a day by hand. The per-visitor limit relies on the address reported by the site's server; someone who calls the reader directly with a program, skipping the site, can fake that address and skip that limit; that person is stopped by the ticket, the per-email limit and the total cap of 200 a day, which protects the database. If one day more is needed, the next step is a key shared between the site and the reader, or an anti-bot service: both are pending decisions.
 
-## 3. Qué se guarda y qué no
+## 3. What is stored and what is not
 
-En la tabla `contact_messages` (migración `0008_contacto.sql`): folio, motivo, nombre, correo, contenido señalado, mensaje, idioma de la página, fecha y estado.
+In the `contact_messages` table (migration `0008_contacto.sql`): reference number, reason, name, email, content in question, message, language of the page, date and status.
 
-- **No se guarda la dirección de internet.** Solo una huella que cambia cada día y que sirve para contar los envíos; con ella no se puede seguir a nadie de un día a otro.
-- **La huella no se puede deshacer.** Desde el 21 de diciembre de 2026 lleva una sal al azar de ese día (`huella.py`, tabla `daily_salts`), que se borra a los dos días como mucho. Antes, quien tuviera la llave del servidor podía probar todas las direcciones hasta dar con la buena; las huellas guardadas antes de ese cambio siguen teniendo ese límite.
-- Los mensajes **nunca** entran al registro público de moderación.
-- La tabla `contact_tickets` guarda los boletos ya usados durante un día, para que no sirvan dos veces.
-- **Pendiente con abogado:** cuánto tiempo se conservan los mensajes. Hoy no se borran solos.
+- **The internet address is not stored.** Only a fingerprint that changes every day and that serves to count the submissions; with it nobody can be followed from one day to the next.
+- **The fingerprint cannot be undone.** Since December 21, 2026 it carries a random salt for that day (`huella.py`, table `daily_salts`), which is deleted after two days at most. Before, whoever had the server's key could try all the addresses until hitting the right one; the fingerprints stored before that change still have that limit.
+- The messages **never** go into the public moderation log.
+- The `contact_tickets` table keeps the tickets already used for one day, so that they do not work twice.
+- **Pending with the lawyer:** how long the messages are kept. Today they are not deleted automatically.
 
-## 4. Cómo lee Juan los mensajes
+## 4. How the admin reads the messages
 
-**No hay aviso cuando llega un mensaje**: sin correo, hay que entrar a mirar.
+**There is no notification when a message arrives**: with no email, someone has to go in and look.
 
-1. **La bandeja**, en `/contacto/bandeja`. Solo la ve el admin (la wallet de `VR_ADMIN_WALLETS`), que entra firmando con Xaman igual que en la moderación del foro. Muestra los mensajes nuevos, atendidos y descartados; cada uno se puede marcar, y el botón "Responder por correo" abre el programa de correo con el folio en el asunto. Depende de que la web tenga su clave de Xaman (`NEXT_PUBLIC_XAMAN_API_KEY` en Vercel): **mientras falte, la bandeja no se puede abrir.**
-2. **Mientras tanto, en Neon**, con el editor SQL:
+1. **The inbox**, at `/contacto/bandeja`. Only the admin sees it (the wallet in `VR_ADMIN_WALLETS`), who signs in by signing with Xaman the same as in the forum's moderation. It shows the new, handled and discarded messages; each one can be marked, and the "Reply by email" button opens the mail program with the reference number in the subject. It depends on the site having its Xaman key (`NEXT_PUBLIC_XAMAN_API_KEY` in Vercel): **while it is missing, the inbox cannot be opened.**
+2. **Meanwhile, in Neon**, with the SQL editor:
 
 ```sql
 SELECT folio, reason, name, email, content_ref, body, created_at
@@ -61,21 +61,21 @@ WHERE status = 'new'
 ORDER BY created_at DESC;
 ```
 
-## 5. Dónde vive cada cosa
+## 5. Where each thing lives
 
-- Servidor: `indexer/voteranking_indexer/contact.py` y las rutas `/jury-room/contact...` en `api.py`. Viven bajo `/jury-room` para usar el puente que ya existe, sin piezas nuevas.
-- Web: `/contacto` (`components/ContactForm.tsx`), `/contacto/bandeja` (`components/ContactInbox.tsx`), el enlace del pie y la lógica en `lib/contacto.ts`.
-- Textos: sección `contacto` de cada diccionario (`frontend/lib/i18n/`). Las traducciones son borradores, como las demás.
-- Pruebas: `indexer/tests/test_contacto.py` y `frontend/lib/contacto.test.ts`.
+- Server: `indexer/voteranking_indexer/contact.py` and the `/jury-room/contact...` routes in `api.py`. They live under `/jury-room` to use the bridge that already exists, with no new parts.
+- Site: `/contacto` (`components/ContactForm.tsx`), `/contacto/bandeja` (`components/ContactInbox.tsx`), the footer link and the logic in `lib/contacto.ts`.
+- Texts: the `contacto` section of each dictionary (`frontend/lib/i18n/`). The translations are drafts, like the others.
+- Tests: `indexer/tests/test_contacto.py` and `frontend/lib/contacto.test.ts`.
 
-| Variable | Dónde | Para qué |
+| Variable | Where | What for |
 | --- | --- | --- |
-| `VR_CONTACT_SECRET` | Render (lector), opcional | La llave que firma los boletos. Si falta, se deriva de `DATABASE_URL`, que ya es secreta: no hace falta configurar nada. |
+| `VR_CONTACT_SECRET` | Render (reader), optional | The key that signs the tickets. If it is missing, it is derived from `DATABASE_URL`, which is already secret: nothing needs to be configured. |
 
-## 6. Lo que falta
+## 6. What is missing
 
-- **Verlo funcionar de verdad**: enviar un mensaje desde el sitio ya publicado y abrir la bandeja con la wallet del admin. Las pruebas automáticas cubren el servidor y la lógica de la página, no el recorrido en un navegador.
-- **Respuesta por correo**: cuando haya dominio y servicio de envío, el folio también puede llegar por correo, y el correo se puede confirmar antes de entregar el mensaje.
-- **Aviso al admin** de que llegó un mensaje nuevo.
-- **Tiempo de conservación** de los mensajes y texto legal definitivo (abogado).
-- **Revisión nativa** de los textos en los cinco idiomas traducidos.
+- **Seeing it really work**: sending a message from the published site and opening the inbox with the admin's wallet. The automated tests cover the server and the page's logic, not the path through a browser.
+- **Reply by email**: when there is a domain and a sending service, the reference number can also arrive by email, and the email address can be confirmed before the message is delivered.
+- **Notice to the admin** that a new message arrived.
+- **Retention time** of the messages and final legal text (lawyer).
+- **Native review** of the texts in the five translated languages.

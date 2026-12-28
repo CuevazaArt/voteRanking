@@ -1,29 +1,29 @@
-# El candidato y su ficha
+# The candidate and its card
 
-> Versión 0, 14 de diciembre de 2026. Lo marcado **[Decide Juan]** espera su respuesta.
+> Version 0, December 14, 2026. What is marked **[To be decided]** is waiting for an answer.
 
-> **Palabras:** las de [GLOSARIO.md](GLOSARIO.md). Lo que este documento llamaba "postulado" es un **candidato**, y su etiqueta, la **ficha**. En los archivos de catálogo la ficha se sigue escribiendo en `attrs.postulado`. Un postulado es hoy una propuesta que todavía no se vota.
+> **Words:** those in [GLOSARIO.md](GLOSARIO.md). What this document used to call a "postulado" is a **candidate**, and its label is the **card**. In the catalog files the card is still written in `attrs.postulado`. Today a "postulado" is a proposal that is not voted on yet.
 
-Un **candidato** es lo que compite en un tema, con su ficha completa. Juan lo definió así el 14 de diciembre de 2026: contiene o puede contener un título, un texto poético muy escogido que es parte de su ficha principal, una imagen representativa, y la animación y los sonidos que lo acompañan. Todo candidato empieza en 0 votos.
+A **candidate** is what competes in a topic, with its complete card. It was defined this way on December 14, 2026: it contains or can contain a title, a very carefully chosen poetic text that is part of its main card, a representative image, and the animation and the sounds that go with it. Every candidate starts at 0 votes.
 
-"Animación", dicho de forma genérica, quiere decir **enriquecer las gráficas y la celebración** del voto, a menos que se especifique otra cosa (palabras de Juan).
+"Animation", said in a generic way, means **enriching the charts and the celebration** of the vote, unless something else is specified (that is how it was defined).
 
-## 1. Sus partes
+## 1. Its parts
 
-| Parte | Qué es | Dónde vive hoy | Límite | ¿Obligatoria? |
+| Part | What it is | Where it lives today | Limit | Required? |
 |---|---|---|---|---|
-| Slug | El nombre corto que viaja en el memo de cada voto (`python`, `ajolote`) | `nodes.slug` | minúsculas, números y guiones, hasta 64 | Sí. **Permanente** desde el primer voto |
-| Título oficial | Lo que se lee primero ("Ajolote", "La función hash") | `candidate_cards.title` (y `nodes.name` lo sigue) | 48 caracteres, para que quepa en una tarjeta de celular | Sí |
-| Lema | El texto poético que define al candidato y forma parte de su ficha | `candidate_cards.motto` | 140 caracteres | Sí, para mostrarse |
-| Lugar en el glosario | Dónde cae dentro de la organización (sección 2) | relaciones de la red y temas | — | Sí |
-| Imagen | Una sola imagen representativa, por ahora. Puede ser animada, pero no tiene que serlo | `candidate_cards.image` | — | Su descripción sí; el archivo llega después |
-| Animación | Su acento de color en las gráficas y en la fiesta; puede pedir una animación propia | `candidate_cards.animation` | — | No: hereda la del tema |
-| Sonido | Su motivo: unas notas propias que suenan en la fiesta | `candidate_cards.sound` | de 1 a 8 notas | No: hereda el timbre del tema |
-| Avisos | Lo que el staff debe revisar antes de mostrarlo (marcas, cultura viva, imágenes con reglas propias) | `candidate_cards.notices` | lista cerrada | No |
-| Estado | `borrador` (draft) mientras falten textos o haya avisos; `listo` (ready) cuando se puede mostrar | `candidate_cards.status` | — | Sí |
-| Votos | No se guardan en el candidato: salen de la cadena. Empiezan en 0 | lo calculado | — | — |
+| Slug | The short name that travels in the memo of each vote (`python`, `ajolote`) | `nodes.slug` | lowercase letters, numbers and hyphens, up to 64 | Yes. **Permanent** from the first vote |
+| Official title | What is read first ("Axolotl", "The hash function") | `candidate_cards.title` (and `nodes.name` follows it) | 48 characters, so that it fits on a phone card | Yes |
+| Motto | The poetic text that defines the candidate and is part of its card | `candidate_cards.motto` | 140 characters | Yes, in order to be shown |
+| Place in the glossary | Where it falls within the organization (section 2) | relations of the network and topics | — | Yes |
+| Image | A single representative image, for now. It can be animated, but it does not have to be | `candidate_cards.image` | — | Its description, yes; the file comes later |
+| Animation | Its color accent in the charts and in the party; it can ask for an animation of its own | `candidate_cards.animation` | — | No: it inherits the topic's |
+| Sound | Its motif: a few notes of its own that play in the party | `candidate_cards.sound` | from 1 to 8 notes | No: it inherits the topic's timbre |
+| Notices | What the staff must review before showing it (trademarks, living culture, images with their own rules) | `candidate_cards.notices` | closed list | No |
+| Status | `borrador` (draft) while texts are missing or there are notices; `listo` (ready) when it can be shown | `candidate_cards.status` | — | Yes |
+| Votes | They are not stored in the candidate: they come from the chain. They start at 0 | derived data | — | — |
 
-### La imagen
+### The image
 
 ```json
 "imagen": {
@@ -35,29 +35,29 @@ Un **candidato** es lo que compite en un tema, con su ficha completa. Juan lo de
 }
 ```
 
-- Ningún logotipo, mascota, póster o foto oficial (ver [contenido y retiro](legal/contenido-y-retiro.md)).
-- Sin texto alternativo no se muestra: es parte de la prioridad número uno, la accesibilidad.
-- Mientras no haya archivo, la web muestra el nombre con un diseño genérico de voteRanking, como ya dice la política de contenido.
+- No official logo, mascot, poster or photo (see [content and takedown](legal/contenido-y-retiro.md)).
+- Without alternative text it is not shown: this is part of priority number one, accessibility.
+- While there is no file, the site shows the name with a generic voteRanking design, as the content policy already says.
 
-### La animación y el sonido
+### The animation and the sound
 
-- **Del tema** viene la base: un *preset* de animación (la forma de la fiesta: `codigo-que-cae`, `constelacion`, `vapor`…) y un timbre de sonido (`sine`, `triangle`, `square`, `sawtooth`, los cuatro de Web Audio).
-- **Del candidato** viene su acento: un color (`#RRGGBB`) para sus barras, su confeti y su sello, y un motivo de 1 a 8 notas, escrito como grados (del 1 al 8) de la misma escala mayor de do que ya usa la fanfarria en `frontend/lib/sound.ts`. Así cada candidato suena distinto sin un solo archivo de audio que licenciar.
-- Un candidato puede pedir su propio preset en `animacion.preset`; si no, usa el del tema.
-- Las reglas de siempre siguen: el sonido empieza encendido (por ahora) y se apaga con el botón de la cabecera, la pausa de animaciones (o "reducir movimiento") quita la animación, y el color nunca es la única señal.
-- El acento y el motivo iniciales se generaron a partir del slug, para que cada uno tenga los suyos desde el principio; el staff los puede cambiar.
+- **From the topic** comes the base: an animation *preset* (the shape of the party: `codigo-que-cae`, `constelacion`, `vapor`…) and a sound timbre (`sine`, `triangle`, `square`, `sawtooth`, the four of Web Audio).
+- **From the candidate** comes its accent: a color (`#RRGGBB`) for its bars, its confetti and its seal, and a motif of 1 to 8 notes, written as degrees (from 1 to 8) of the same C major scale that the fanfare in `frontend/lib/sound.ts` already uses. That way each candidate sounds different without a single audio file to license.
+- A candidate can ask for its own preset in `animacion.preset`; if it does not, it uses the topic's.
+- The usual rules still apply: the sound starts switched on (for now) and is switched off with the button in the header, pausing animations (or "reduce motion") removes the animation, and color is never the only signal.
+- The initial accent and motif were generated from the slug, so that each candidate has its own from the start; the staff can change them.
 
-## 2. Su lugar en el glosario
+## 2. Its place in the glossary
 
-El título no se clasifica a mano en un campo: cae en su lugar por sus relaciones en la red ([DATOS_EN_RED.md](DATOS_EN_RED.md)), y eso le da matices en las votaciones.
+The title is not classified by hand in a field: it falls into its place through its relations in the network ([DATOS_EN_RED.md](DATOS_EN_RED.md)), and that gives it nuances in the votes.
 
-1. **Taxonomía:** el candidato *pertenece a* una categoría, una clase o un tipo, y esa a su vez a una galaxia. Puede colgar de varios padres. Ejemplo: Lisp pertenece a "Lenguajes funcionales" y también a "Lenguajes veteranos".
-2. **Temas donde compite:** el tema principal y sus **dimensiones hermanas**. Python compite en "¿Cuál es el mejor lenguaje?" y también en "más elegante", "más veloz", "más legible" y "más temido"; cada dimensión es un tema completo con sus propios votos, y de ahí sale su radar.
-3. **Vínculos libres:** *se relaciona con*, sin jerarquía. Mercurio (el elemento) se relaciona con Mercurio (el planeta); la función hash, con la tabla hash. Así la red cruza galaxias.
+1. **Taxonomy:** the candidate *belongs to* a category, a class or a type, and that one in turn belongs to a galaxy. It can hang from several parents. Example: Lisp belongs to "Functional languages" and also to "Veteran languages".
+2. **Topics where it competes:** the main topic and its **sibling dimensions**. Python competes in "What is the best language?" and also in "most elegant", "fastest", "most readable" and "most dreaded"; each dimension is a complete topic with its own votes, and its radar comes from there.
+3. **Free links:** *is related to*, with no hierarchy. Mercury (the element) is related to Mercury (the planet); the hash function, to the hash table. That way the network crosses galaxies.
 
-Los niveles del glosario de Juan que todavía no tienen uso en los catálogos (grado, nivel) quedan para cuando se definan los subvalores del voto.
+The levels of the project's glossary that are not yet used in the catalogs (grade, level) are left for when the subvalues of the vote are defined.
 
-## 3. Ejemplo
+## 3. Example
 
 ```json
 {
@@ -72,30 +72,30 @@ Los niveles del glosario de Juan que todavía no tienen uso en los catálogos (g
 }
 ```
 
-El lema (`description`) y el texto alternativo ya están escritos (`"textos": "listos"`); el candidato sigue en `borrador` hasta que el staff lo apruebe. Los criterios de redacción están en [CATALOGOS.md](CATALOGOS.md), sección 6.
+The motto (`description`) and the alternative text are already written (`"textos": "listos"`); the candidate stays in `borrador` until the staff approves it. The writing criteria are in [CATALOGOS.md](CATALOGOS.md), section 6.
 
-## 4. Revisión automática
+## 4. Automatic check
 
-`indexer/voteranking_indexer/postulado.py` revisa un catálogo antes de cargarlo: slugs, clases, relaciones sin ciclos, dimensiones bien atadas a su tema principal, al menos 2 candidatos por tema, límites de título y lema, y que un candidato `listo` tenga lema, texto alternativo y ningún aviso pendiente.
+`indexer/voteranking_indexer/postulado.py` checks a catalog before loading it: slugs, classes, relations without cycles, dimensions properly tied to their main topic, at least 2 candidates per topic, title and motto limits, and that a `listo` candidate has a motto, alternative text and no pending notice.
 
 ```
 python -m voteranking_indexer check voteranking_indexer/fundacion/cripto-y-codigo.json voteranking_indexer/fundacion/opinion-general.json
 ```
 
-`check` no necesita base. `seed` corre la misma revisión y no carga nada si encuentra problemas.
+`check` does not need a database. `seed` runs the same check and loads nothing if it finds problems.
 
-## 5. Dónde se guarda: con historia
+## 5. Where it is stored: with history
 
-Juan eligió la ficha **con historia** el 14 de diciembre de 2026 ("la etiqueta con historia como todo por ahora"). La migración `0006_etiquetas_con_historia.sql` agrega:
+On December 14, 2026 the card **with history** was chosen, like everything else for now. The migration `0006_etiquetas_con_historia.sql` adds:
 
-- **`candidate_cards`:** una fila por versión de la ficha de cada candidato (título, lema, imagen, animación, sonido, avisos, estado), con de dónde salió (catálogo, foro o staff), quién la propuso, quién la decidió, el motivo y sus fechas `valid_from` y `valid_to`. Solo una versión vigente por candidato.
-- **`topic_presentations`:** lo mismo para la presentación de cada tema (preset de animación, timbre e imagen).
-- Las versiones no se editan ni se borran: solo se cierran, una vez. Una ficha `ready` no puede tener avisos ni lema vacío.
-- La vista `current_candidate_cards` da la ficha vigente de cada candidato.
+- **`candidate_cards`:** one row per version of each candidate's card (title, motto, image, animation, sound, notices, status), with where it came from (catalog, forum or staff), who proposed it, who decided it, the reason and its dates `valid_from` and `valid_to`. Only one version in force per candidate.
+- **`topic_presentations`:** the same for the presentation of each topic (animation preset, timbre and image).
+- Versions are not edited or deleted: they are only closed, once. A `ready` card cannot have notices or an empty motto.
+- The view `current_candidate_cards` gives the card in force for each candidate.
 
-En los catálogos la ficha sigue escrita en `attrs.postulado`, porque es cómodo de editar. Al cargarlo, `catalog.load` lo pasa a `candidate_cards` y no lo deja en el nodo; si nada cambió, no crea otra versión. Las funciones son `set_card`, `current_card`, `retire_card` y `set_presentation`, en `catalog.py`.
+In the catalogs the card is still written in `attrs.postulado`, because it is convenient to edit. On loading, `catalog.load` moves it to `candidate_cards` and does not leave it in the node; if nothing changed, it does not create another version. The functions are `set_card`, `current_card`, `retire_card` and `set_presentation`, in `catalog.py`.
 
-## 6. Otras decisiones que esperan [Decide Juan]
+## 6. Other decisions that are waiting [To be decided]
 
-- **Ronda fundadora del catálogo.** Hoy `catalog.load` no anota rondas. Propongo que, cuando un tema llega con `ronda_fundadora`, el cargador anote la ronda 1 ya cerrada por el staff y guarde el texto y la huella de su lista, igual que el foro al cerrar una lista. Así la huella del catálogo precurado también se puede publicar en XRPL. Es código, no migración: la tabla `topic_rounds` ya existe.
-- **Mostrar la ficha en la web.** La API todavía no entrega el lema, la imagen ni el sonido de cada candidato. Es el siguiente paso, ya sobre `candidate_cards`.
+- **Founding round of the catalog.** Today `catalog.load` does not record rounds. The proposal is that, when a topic arrives with `ronda_fundadora`, the loader records round 1 as already closed by the staff and stores the text and the fingerprint of its list, the same as the forum does when it closes a list. That way the fingerprint of the pre-curated catalog can also be published on XRPL. It is code, not a migration: the table `topic_rounds` already exists.
+- **Showing the card on the site.** The API does not yet deliver the motto, the image or the sound of each candidate. It is the next step, now on top of `candidate_cards`.

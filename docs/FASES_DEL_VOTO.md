@@ -1,102 +1,102 @@
-# En qué va el voto
+# Where the vote stands
 
-Un voto pasa por doce fases y por cuatro manos: la del fan, la del sitio, la de Xaman y la de la red. Este documento dice cuáles son, qué se le muestra al fan en cada una y cómo se comprueba. Juan eligió el 24 de diciembre de 2026 que el comprobador viva en el sitio.
+A vote goes through twelve phases and through four hands: the fan's, the site's, Xaman's and the network's. This document says which they are, what the fan is shown in each one and how it is checked. On December 24, 2026 it was chosen that the checker lives in the site.
 
-## 1. Las fases
+## 1. The phases
 
-La lista está en `frontend/lib/fases.ts` y de ahí salen los textos, las pruebas y los detalles que el fan puede copiar.
+The list is in `frontend/lib/fases.ts`, and the texts, the tests and the details that the fan can copy come from there.
 
-| # | Fase | Quién la termina | Qué se ve |
+| # | Phase | Who finishes it | What is seen |
 |---|---|---|---|
-| 1 | Elegir | El fan | La hoja del voto con sus opciones |
-| 2 | Preparar la conexión | El sitio | "Connecting with Xaman" |
-| 3 | Aprobar en Xaman | El fan | "Your turn: approve in Xaman. Nothing is charged." |
-| 4 | Abrir la sesión | El lector | "Connecting with Xaman. Almost there." |
-| 5 | Decir la edad | El fan | La pregunta, y que su elección está guardada |
-| 6 | Revisar si hay otro voto en camino | El sitio | "Preparing your vote in Xaman" |
-| 7 | Pedir la firma | El sitio | "Preparing your vote in Xaman" |
-| 8 | Firmar | El fan | "Your turn: open Xaman", y al abrirla "It's open in Xaman" |
-| 9 | Enviar el pago | Xaman | "Signed! Writing your vote on the chain." |
-| 10 | Entrar en la cadena | La red | Lo mismo, o que está en la fila |
-| 11 | Contar | El lector | Lo mismo, o que el contador va atrasado |
-| 12 | Celebrar | El sitio | La fiesta |
+| 1 | Choosing | The fan | The vote sheet with its options |
+| 2 | Preparing the connection | The site | "Connecting with Xaman" |
+| 3 | Approving in Xaman | The fan | "Your turn: approve in Xaman. Nothing is charged." |
+| 4 | Opening the session | The reader | "Connecting with Xaman. Almost there." |
+| 5 | Stating the age | The fan | The question, and that their choice is saved |
+| 6 | Checking whether another vote is on its way | The site | "Preparing your vote in Xaman" |
+| 7 | Requesting the signature | The site | "Preparing your vote in Xaman" |
+| 8 | Signing | The fan | "Your turn: open Xaman", and once it is opened "It's open in Xaman" |
+| 9 | Sending the payment | Xaman | "Signed! Writing your vote on the chain." |
+| 10 | Getting into the chain | The network | The same, or that it is in the queue |
+| 11 | Counting | The reader | The same, or that the counter is running behind |
+| 12 | Celebrating | The site | The party |
 
-Quien vota y entra con una sola firma ([CUENTA.md](CUENTA.md), sección 2) pasa por las mismas fases en otro orden: elegir, decir la edad, pedir la firma y firmar. La sesión se abre al firmar, mientras el pago va en camino. Si el lector lee el pago antes de que la cuenta esté abierta, contesta que el voto espera (`waiting`); la hoja sigue preguntando hasta 30 segundos antes de decir que no contó (`RITMO.cuenta`). La conexión aparte (2 y 3) no ocurre. `frontend/lib/wallets/unaFirma.test.ts` recorre ese camino.
+Whoever votes and signs in with one signature ([CUENTA.md](CUENTA.md), section 2) goes through the same phases in another order: choosing, stating the age, requesting the signature and signing. The session opens on signing, while the payment is on its way. If the reader reads the payment before the account is open, it answers that the vote is waiting (`waiting`); the sheet keeps asking for up to 30 seconds before saying that it did not count (`RITMO.cuenta`). The separate connection (2 and 3) does not happen. `frontend/lib/wallets/unaFirma.test.ts` walks through that path.
 
-## 2. Los estados
+## 2. The states
 
-Cada estado tiene un número, que es también el de su dibujo y su vibración (sección 5). Se dice con un texto y una línea de color, y el color nunca es la única señal.
+Each state has a number, which is also the number of its drawing and its vibration (section 5). It is conveyed with a text and a colored line, and color is never the only signal.
 
-| # | Estado | Cuándo |
+| # | State | When |
 |---|---|---|
-| 1 | `cargando` | Se prepara la solicitud, o la persona volvió de Xaman y se está preguntando qué pasó |
-| 2 | `conectando` | El sitio o el lector están abriendo la conexión |
-| 3 | `te_toca` | Falta que el fan haga algo en Xaman |
-| 4 | `abierto` | El fan ya abrió la solicitud (`meta.app_opened`) |
-| 5 | `conectado` | Acaba de entrar |
-| 6 | `escribiendo` | Firmado: la red lo está recibiendo |
-| 7 | `en_fila` | La red contestó `terQUEUED`: hay fila |
-| 8 | `tarda` | Pasó un minuto, o el lector no avanza |
-| 9 | `exito` | El voto cuenta |
-| 10 | `cancelado` | El fan dijo que no, o la solicitud venció |
-| 11 | `no_entro` | El pago ya no puede entrar. No se cobró nada |
-| 12 | `falla` | Algo se rompió, o no hay internet |
-| 13 | `no_conto` | El pago entró, pero las reglas no lo cuentan como voto |
+| 1 | `cargando` | The request is being prepared, or the person came back from Xaman and the page is asking what happened |
+| 2 | `conectando` | The site or the reader is opening the connection |
+| 3 | `te_toca` | The fan still has to do something in Xaman |
+| 4 | `abierto` | The fan already opened the request (`meta.app_opened`) |
+| 5 | `conectado` | The fan has just signed in |
+| 6 | `escribiendo` | Signed: the network is receiving it |
+| 7 | `en_fila` | The network answered `terQUEUED`: there is a queue |
+| 8 | `tarda` | One minute passed, or the reader is not advancing |
+| 9 | `exito` | The vote counts |
+| 10 | `cancelado` | The fan said no, or the request expired |
+| 11 | `no_entro` | The payment can no longer get in. Nothing was charged |
+| 12 | `falla` | Something broke, or there is no internet |
+| 13 | `no_conto` | The payment got in, but the rules do not count it as a vote |
 
-Los estados 11, 12 y 13 interrumpen al lector de pantalla (`role="alert"`). Los demás esperan su turno.
+States 11, 12 and 13 interrupt the screen reader (`role="alert"`). The others wait their turn.
 
-## 3. Las reglas
+## 3. The rules
 
-1. **Se dice quién tiene la pelota.** "Your turn" solo sale cuando de verdad le toca al fan.
-2. **Un voto se da por perdido solo cuando el lector lo sabe**, por el último ledger del pago ([FIRMA_EN_XAMAN.md](FIRMA_EN_XAMAN.md)). Lo que conteste Xaman o la red solo cambia el texto de la espera.
-3. **Mientras no se sepa, se pide no firmar otra vez.**
-4. **La red y el lector se distinguen.** Si el lector lleva 30 segundos sin avanzar, se dice que el que va atrasado es nuestro contador.
-5. **Cerrar la hoja no deja al fan a ciegas.** Con el voto firmado, la barra de abajo lo sigue ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), también al ir a otra página del sitio, y dice en qué terminó. Al tocarla abre el recorrido completo. Al recargar, la hoja retoma el voto.
-6. **Los tiempos que se prometen son los que se conocen:** unos segundos cuando va normal, unos 5 minutos en la fila, que es lo que vive el pago.
+1. **The site says who has the ball.** "Your turn" appears only when it really is the fan's turn.
+2. **A vote is given up as lost only when the reader knows it**, from the last ledger of the payment ([FIRMA_EN_XAMAN.md](FIRMA_EN_XAMAN.md)). Whatever Xaman or the network answers only changes the text of the wait.
+3. **While that is not known, the fan is asked not to sign again.**
+4. **The network and the reader are told apart.** If the reader has gone 30 seconds without advancing, the site says that the one running behind is our counter.
+5. **Closing the sheet does not leave the fan in the dark.** With the vote signed, the bottom bar follows it ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), also when the fan goes to another page of the site, and says how it ended. Tapping it opens the full journey. On reload, the sheet resumes the vote.
+6. **The times that are promised are the ones that are known:** a few seconds when it goes normally, about 5 minutes in the queue, which is how long the payment lives.
 
 ## 4. "Copy details"
 
-Cuando algo no va como siempre, el fan puede copiar las fases, sus horas (en UTC) y el número del pago para pedir ayuda. Va en inglés y **no lleva la wallet**; el número del pago es público en la cadena.
+When something does not go as usual, the fan can copy the phases, their times (in UTC) and the payment number to ask for help. It is in English and **does not include the wallet**; the payment number is public on the chain.
 
-Lleva también lo que explica por qué la red no tomó un pago: el código con que contestó, el nombre del servidor al que Xaman se lo mandó, y la secuencia, la comisión y el último ledger con que se firmó. El 24 de diciembre de 2026 dos votos quedaron en "Transaction queued" y no entraron, con la red casi vacía: Xaman solo dice eso cuando su servidor contesta `terQUEUED`, y ninguno de los dos llegó a un ledger. Con estos datos, el siguiente dirá si es ese servidor.
+It also includes what explains why the network did not take a payment: the code it answered with, the name of the server that Xaman sent it to, and the sequence, the fee and the last ledger it was signed with. On December 24, 2026 two votes stayed at "Transaction queued" and did not get in, with the network almost empty: Xaman only says that when its server answers `terQUEUED`, and neither of the two reached a ledger. With this data, the next one will tell whether it is that server.
 
-Vive en la memoria de la página: no se guarda, no se manda a ningún lado y se borra al salir de la cuenta. Por eso no cambia lo que se mide ([MEDICION.md](MEDICION.md)).
+It lives in the page's memory: it is not saved, it is not sent anywhere and it is deleted on signing out of the account. That is why it does not change what is measured ([MEDICION.md](MEDICION.md)).
 
-## 5. El dibujo y la vibración
+## 5. The drawing and the vibration
 
-Juan aprobó la muestra el 24 de diciembre de 2026 ("Sí, la muestra está bien") y así entró, sin cambiar el dibujo ni los patrones. Es **una sola escena** con tres lugares (esta página, Xaman y la cadena) y una papeleta, el voto, que viaja entre ellos: `components/EscenaDelVoto.tsx` la pinta y `app/estados.css` la mueve.
+The sample was approved on December 24, 2026 and it went in that way, without changing the drawing or the patterns. It is **a single scene** with three places (this page, Xaman and the chain) and a ballot, the vote, that travels between them: `components/EscenaDelVoto.tsx` draws it and `app/estados.css` moves it.
 
-| # | Estado | La papeleta | Vibración (ms: vibra, calla, vibra) |
+| # | State | The ballot | Vibration (ms: vibrates, pauses, vibrates) |
 |---|---|---|---|
-| 1 | `cargando` | Espera con un reloj y una luz recorre el camino | No vibra |
-| 2 | `conectando` | Se acerca al teléfono, y el teléfono a ella | 12 |
-| 3 | `te_toca` | Espera; el teléfono brinca con un aviso | 20, 60, 20 |
-| 4 | `abierto` | Está dentro del teléfono, sobre una línea sin firmar | No vibra |
-| 5 | `conectado` | Queda unida al teléfono por un camino encendido | 20 |
-| 6 | `escribiendo` | Ya firmada, llega a la cadena y un lápiz escribe | 20 |
-| 7 | `en_fila` | Es la última de tres frente a la cadena | 10 |
-| 8 | `tarda` | Igual que al escribir, a la mitad del paso y con el reloj avanzado | No vibra |
-| 9 | `exito` | Entra al bloque y cae el sello | 30, 50, 60 |
-| 10 | `cancelado` | Vuelve a su lugar y se apaga | 8, 44, 8 |
-| 11 | `no_entro` | Regresa entera, con una flecha circular | 60, 80, 60 |
-| 12 | `falla` | Sigue entera; lo que se corta es el camino | 60, 80, 60 |
-| 13 | `no_conto` | Se queda a un lado del bloque, con un aviso | 60, 80, 60 |
+| 1 | `cargando` | It waits with a clock and a light runs along the path | No vibration |
+| 2 | `conectando` | It moves toward the phone, and the phone toward it | 12 |
+| 3 | `te_toca` | It waits; the phone jumps with a notice | 20, 60, 20 |
+| 4 | `abierto` | It is inside the phone, above an unsigned line | No vibration |
+| 5 | `conectado` | It stays joined to the phone by a lit path | 20 |
+| 6 | `escribiendo` | Already signed, it reaches the chain and a pencil writes | 20 |
+| 7 | `en_fila` | It is the last of three in front of the chain | 10 |
+| 8 | `tarda` | The same as when writing, halfway through the step and with the clock advanced | No vibration |
+| 9 | `exito` | It enters the block and the seal lands | 30, 50, 60 |
+| 10 | `cancelado` | It returns to its place and goes dark | 8, 44, 8 |
+| 11 | `no_entro` | It comes back whole, with a circular arrow | 60, 80, 60 |
+| 12 | `falla` | It stays whole; what is cut is the path | 60, 80, 60 |
+| 13 | `no_conto` | It stays to one side of the block, with a notice | 60, 80, 60 |
 
-- **Dónde sale.** Grande y con letreros en la hoja del voto, donde es la misma escena de principio a fin. También en el recorrido que abre la barra. Pequeña y sin letreros junto a los demás botones de conectar. En la práctica sin wallet no sale.
-- **El texto dice las cosas.** El dibujo va siempre junto al texto del estado, y el lector de pantalla no lo oye.
-- **Con las animaciones en pausa** queda la pose quieta de cada estado, que se entiende sola, y no vibra.
-- **Vibra una sola vez al entrar a un estado** (`lib/tactoDelVoto.ts`), aunque la hoja y la barra digan lo mismo una tras otra. En la hoja, los estados 6 y 9 vibran con la fiesta, que ya lo hacía.
-- **Mientras el fan está en Xaman la página no puede vibrar.** El toque lo espera, y al volver siente el del estado que encuentra.
-- Safari en iPhone no deja vibrar a las páginas: ahí quedan el dibujo y el texto.
+- **Where it appears.** Large and with labels in the vote sheet, where it is the same scene from beginning to end. Also in the journey that the bar opens. Small and without labels next to the other connect buttons. In practice mode without a wallet it does not appear.
+- **The text says things.** The drawing always goes next to the text of the state, and the screen reader does not hear it.
+- **With animations paused** the still pose of each state remains, which is understood on its own, and it does not vibrate.
+- **It vibrates only once on entering a state** (`lib/tactoDelVoto.ts`), even if the sheet and the bar say the same thing one after the other. In the sheet, states 6 and 9 vibrate with the party, which already did so.
+- **While the fan is in Xaman the page cannot vibrate.** The haptic tap waits for the fan, who on coming back feels the one of the state they find.
+- Safari on iPhone does not let pages vibrate: there the drawing and the text remain.
 
-## 6. Cómo se comprueba
+## 6. How it is checked
 
-`frontend/lib/wallets/recorrido.test.ts` recorre un voto entero con un Xaman, una red y un lector de mentira. Hay una prueba por cada fase y una por cada falla, y la última prueba falla si a la lista se le suma una fase que nadie prueba. `frontend/navegador-cuenta/atasco.test.ts` lo repite en un navegador de verdad, con la barra y la revisión de accesibilidad. `frontend/lib/escenaDelVoto.test.ts` cuida el dibujo y la vibración: que cada estado tenga su pose, que solo se muevan transform y opacity, y que nada vibre dos veces ni en pausa.
+`frontend/lib/wallets/recorrido.test.ts` walks through a whole vote with a fake Xaman, a fake network and a fake reader. There is one test for each phase and one for each failure, and the last test fails if a phase that nobody tests is added to the list. `frontend/navegador-cuenta/atasco.test.ts` repeats it in a real browser, with the bar and the accessibility check. `frontend/lib/escenaDelVoto.test.ts` guards the drawing and the vibration: that each state has its pose, that only transform and opacity move, and that nothing vibrates twice or while paused.
 
-Las fallas probadas: la fila de la red, el pago que venció sin entrar, la hoja cerrada a medio voto, el lector parado, sin internet, el pago que no cuenta, cancelar, un voto anterior en camino y la sesión que se abrió en otra pestaña.
+The failures tested: the network queue, the payment that expired without getting in, the sheet closed in the middle of a vote, the reader stopped, no internet, the payment that does not count, canceling, an earlier vote on its way and the session that was opened in another tab.
 
-## 7. Lo que falta
+## 7. What is missing
 
-- **Verlo con Xaman y un teléfono de verdad.** Que Xaman avise que se abrió la solicitud y que diga `terQUEUED` sale de su documentación. Si no lo dice, el fan ve el texto normal de la espera y, al minuto, el de que tarda.
-- Sentir la vibración en un Android de verdad: cada motor es distinto, y los patrones se cambian en `lib/fases.ts`.
-- El apoyo (`SupportPanel`) y la firma de la Sala del jurado siguen con sus textos de espera de antes.
+- **Seeing it with Xaman and a real phone.** That Xaman reports that the request was opened and that it says `terQUEUED` comes from its documentation. If it does not say so, the fan sees the normal text of the wait and, after one minute, the text that says it is taking long.
+- Feeling the vibration on a real Android phone: each motor is different, and the patterns are changed in `lib/fases.ts`.
+- Support (`SupportPanel`) and the Jury Room signature still have their earlier waiting texts.
