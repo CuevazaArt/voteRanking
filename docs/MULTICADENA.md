@@ -1,54 +1,54 @@
-# voteRanking en varias cadenas
+# voteRanking on several chains
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-> Decisión del fundador (13 de diciembre de 2026): **núcleo listo para varias cadenas, lanzando solo en XRPL.** [Decidido]
+> Decision of the founder (December 13, 2026): **a core ready for several chains, launching only on XRPL.** [Decided]
 >
-> Este documento explica qué quedó preparado, qué falta y qué riesgos trae sumar cadenas. Comparación previa en `COMPARACION-CADENAS.md`.
+> This document explains what was prepared, what is missing and what risks adding chains brings. Earlier comparison in `COMPARACION-CADENAS.md`.
 
-## 1. Qué significa "núcleo listo para varias"
+## 1. What "a core ready for several" means
 
-- **Hoy solo funciona XRPL** (Testnet y Devnet). No se activa ninguna otra cadena ni la red principal.
-- El código ya no da por hecho que existe una sola cadena. Sumar una nueva es escribir un adaptador y una wallet, no rehacer el sistema.
-- El formato del voto es el mismo en todas: comunidad, ranking y candidato (`{"c", "r", "k"}`), ver `DISENO.md` §3.
+- **Today only XRPL works** (Testnet and Devnet). No other chain is activated, and neither is Mainnet.
+- The code no longer assumes that there is only one chain. Adding a new one means writing an adapter and a wallet, not rebuilding the system.
+- The vote format is the same on all of them: community, ranking and candidate (`{"c", "r", "k"}`), see `DISENO.md` §3.
 
-## 2. Qué quedó preparado en el código
+## 2. What was prepared in the code
 
-| Pieza | Dónde | Qué hace |
+| Piece | Where | What it does |
 |---|---|---|
-| Voto común | `indexer/voteranking_indexer/chains/__init__.py` (`ChainVote`) | Formato único de un voto leído de cualquier cadena |
-| Adaptadores | `chains/__init__.py` (`ChainAdapter`, `REGISTRY`) | Un lector por cadena; el registro solo tiene redes de prueba |
-| XRPL | `chains/xrpl.py` | Lee los pagos con memo a la cuenta del proyecto, y dice cuál es el último ledger validado (`latest_block`) |
-| Reinicios de la red de prueba | `ingest.py` (`RestartWatch`) | Si la red quedó por detrás del cursor varias vueltas seguidas, se reinició: el lector archiva los votos leídos y se resincroniza solo, igual que `resync`, y lo anota en el log ([DATOS_EN_RED.md](DATOS_EN_RED.md), sección 7). Un adaptador nuevo debe implementar `latest_block` para tenerlo |
-| Copia completa | `ChainCopy`, tabla `chain_transactions` | Guarda entera cada transacción nuestra ([DATOS_EN_RED.md](DATOS_EN_RED.md), sección 1 bis). `fetch_since` devuelve los votos y las copias |
-| Almacén | `store.py` | Cada voto guarda su cadena; un cursor de lectura por cadena |
-| Configuración | `VR_CHAINS` en `.env` | Qué cadenas leer; rechaza las que no están registradas. Hoy hay un solo nodo (`VR_XRPL_URL`), así que el lector acepta una sola cadena y exige que el nodo sea de su red |
-| API | `/config` y `?chain=` en `/topics/.../wallet/...` | Dice qué cadenas hay y cuenta los votos de una wallet en su cadena |
-| Cadenas en la web | `frontend/lib/chains.ts` | Nombre, familia y unidad mínima de cada cadena |
-| Wallets | `frontend/lib/wallets/` | Un conector por familia; hoy solo Xaman para XRPL |
+| Common vote | `indexer/voteranking_indexer/chains/__init__.py` (`ChainVote`) | A single format for a vote read from any chain |
+| Adapters | `chains/__init__.py` (`ChainAdapter`, `REGISTRY`) | One reader per chain; the registry only has Testnets |
+| XRPL | `chains/xrpl.py` | Reads the payments with a memo to the project's account, and says which is the last validated ledger (`latest_block`) |
+| Testnet resets | `ingest.py` (`RestartWatch`) | If the network stayed behind the cursor for several rounds in a row, it was reset: the reader archives the votes it had read and resynchronizes by itself, the same as `resync`, and notes it in the log ([DATOS_EN_RED.md](DATOS_EN_RED.md), section 7). A new adapter must implement `latest_block` to have this |
+| Whole copy | `ChainCopy`, table `chain_transactions` | Stores each of our transactions whole ([DATOS_EN_RED.md](DATOS_EN_RED.md), section 1 bis). `fetch_since` returns the votes and the copies |
+| Store | `store.py` | Each vote stores its chain; one read cursor per chain |
+| Configuration | `VR_CHAINS` in `.env` | Which chains to read; it rejects those that are not registered. Today there is a single node (`VR_XRPL_URL`), so the reader accepts a single chain and requires the node to belong to its network |
+| API | `/config` and `?chain=` in `/topics/.../wallet/...` | Says which chains there are and counts the votes of a wallet on its chain |
+| Chains on the site | `frontend/lib/chains.ts` | Name, family and smallest unit of each chain |
+| Wallets | `frontend/lib/wallets/` | One connector per family; today only Xaman for XRPL |
 
-Las [tres reglas de uso del ledger](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger) valen también para cualquier cadena que se sume.
+The [three rules for using the ledger](DATOS_EN_RED.md#1-bis-the-three-rules-for-using-the-ledger) also apply to any chain that is added.
 
-## 3. Cómo se sumaría una cadena
+## 3. How a chain would be added
 
-1. Escribir su adaptador en `indexer/voteranking_indexer/chains/` y agregarlo a `REGISTRY`, solo con su red de prueba. Antes de leer dos cadenas a la vez, darle a cada una su propio nodo (hoy `config.py` lo impide a propósito).
-2. Agregarla en `frontend/lib/chains.ts` y, si es de otra familia, su conector en `frontend/lib/wallets/`.
-3. En cadenas tipo Ethereum (Base, XRPL EVM, Ethereum y otras), escribir un contrato que reciba los votos y **auditarlo** antes de usarlo con dinero real.
-4. Resolver antes los puntos abiertos de la sección 4.
+1. Write its adapter in `indexer/voteranking_indexer/chains/` and add it to `REGISTRY`, only with its Testnet. Before reading two chains at once, give each one its own node (today `config.py` prevents it on purpose).
+2. Add it in `frontend/lib/chains.ts` and, if it is from another family, its connector in `frontend/lib/wallets/`.
+3. On Ethereum-type chains (Base, XRPL EVM, Ethereum and others), write a contract that receives the votes and **audit it** before using it with real money.
+4. First resolve the open points of section 4.
 
-Un solo adaptador de la familia Ethereum serviría para varias cadenas a la vez. Cadenas de otras familias, como Solana, requieren su propio adaptador y wallet.
+A single adapter of the Ethereum family would serve several chains at once. Chains of other families, such as Solana, require their own adapter and wallet.
 
-## 4. Riesgos y puntos abiertos [Abierto]
+## 4. Risks and open points [Open]
 
-- **Antispam entre cadenas.** Una persona puede tener wallets en varias cadenas. Hoy el voto gratis y el costo cuadrático se cuentan por wallet **dentro de su cadena**, así que con varias cadenas podría votar gratis varias veces. Es lo más difícil de resolver antes de sumar otra cadena. Ideas a evaluar: limitar el voto gratis a una cadena, vincular wallets de distintas cadenas a una misma cuenta, o aceptar el riesgo con un costo mayor fuera de XRPL.
-- **Reserva de XRPL.** La reserva de 1 XRP por cuenta frena la creación masiva de wallets en XRPL. Las demás cadenas no tienen ese freno.
-- **Costo justo.** El voto costaría distinto según la cadena. Habría que fijar el costo en una medida común, no en la unidad de cada cadena.
-- **Tesorería.** Habría fondos en cada cadena, con más contabilidad y más temas legales.
-- **Objetivo del proyecto.** Sumar cadenas diluye la meta de hacer crecer el ecosistema XRPL.
-- **Seguridad.** Cada cadena y cada contrato agregan puntos de ataque.
+- **Antispam across chains.** A person can have wallets on several chains. Today the free vote and the quadratic cost are counted per wallet **within its chain**, so with several chains a person could vote for free several times. It is the hardest thing to resolve before adding another chain. Ideas to evaluate: limit the free vote to one chain, link wallets from different chains to one same account, or accept the risk with a higher cost outside XRPL.
+- **XRPL reserve.** The reserve of 1 XRP per account slows down the mass creation of wallets on XRPL. The other chains do not have that brake.
+- **Fair cost.** The vote would cost a different amount depending on the chain. The cost would have to be set in a common measure, not in the unit of each chain.
+- **Treasury.** There would be funds on each chain, with more accounting and more legal matters.
+- **Goal of the project.** Adding chains dilutes the aim of growing the XRPL ecosystem.
+- **Security.** Each chain and each contract adds points of attack.
 
-## 5. Lo que no cambia
+## 5. What does not change
 
-- Solo redes de prueba. El lector y la web rechazan la red principal.
-- Sin custodia de fondos y sin claves en el repositorio.
-- Las decisiones grandes de arquitectura se consultan con el fundador antes de construirlas.
+- Testnets only. The reader and the site reject Mainnet.
+- No custody of funds and no keys in the repository.
+- Big architecture decisions are consulted with the founder before they are built.

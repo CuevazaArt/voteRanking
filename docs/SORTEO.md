@@ -1,40 +1,40 @@
-# El Lucky Draw: sorteos de piezas únicas
+# The Lucky Draw: draws for one-of-a-kind pieces
 
-> Escrito el 27 de diciembre de 2026. **Apagado por omisión, y solo en Testnet.** Encenderlo, crear la wallet de las actas y cualquier cosa que se escriba en la red son decisiones de Juan, cada una con su propio sí.
+> Written on December 27, 2026. **Switched off by default, and only on Testnet.** Switching it on, creating the records wallet and anything that is written to the network are decisions for whoever administers the project, each one separately.
 
-Juan pidió el 26 de diciembre un sorteo cuyos premios fueran *"assets únicos dentro de la web"*, eligió sus 18 puntos sobre el diseño (`sorteo-de-piezas-unicas.html`, en los archivos del proyecto) y dijo *"constrúyelo ya"*. El 27 eligió tres cosas más: el acta lleva *"lo necesario y en sí mismo una imagen para celebrarlo"*, valen *"solo las del sitio"* y el cierre de temporada son *"dos transacciones"*.
+On December 26 a draw was asked for whose prizes would be one-of-a-kind pieces inside the site, its 18 design points were chosen (`sorteo-de-piezas-unicas.html`, in the project files) and it was asked to be built right away. On December 27 three more things were chosen: the record carries the necessary data and is itself an image to celebrate it, only entries from the site are valid, and the season close goes in two transactions.
 
-En una frase: cada 3 semanas de seguir algún tema dan un boleto; con una firma en Xaman el fan entra a un sorteo; la huella de un ledger que todavía no existe elige el boleto ganador, y de esa misma huella sale un **Treasure**: un dibujo y una tonada que nadie más tiene.
+In one sentence: every 3 weeks of following some topic give one ticket; with one signature in Xaman the fan enters a draw; the fingerprint of a ledger that does not exist yet picks the winning ticket, and from that same fingerprint comes a **Treasure**: a drawing and a tune that nobody else has.
 
-**El premio no tiene valor económico** (no es dinero, XRP, un token ni un NFT; no se transfiere, no se vende, no se canjea) **y entrar no cuesta nada más que lo que pide la red** (un pago de 1 drop y la comisión). Lo dicen el boleto que firma el fan, el texto que lee en Xaman, la página y los términos.
+**The prize has no economic value** (it is not money, XRP, a token or an NFT; it is not transferred, sold or redeemed) **and entering costs nothing more than what the network asks for** (a payment of 1 drop and the fee). This is stated by the ticket the fan signs, the text the fan reads in Xaman, the page and the terms.
 
-## 1. Las reglas
+## 1. The rules
 
-| Regla | Valor | De dónde sale |
+| Rule | Value | Where it comes from |
 |---|---|---|
-| Boleto | 1 por cada 3 semanas de la temporada en las que siguió algún tema ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)), al cerrar la lista. Seguir uno o tres temas en una semana cuenta igual. Los Boosts no dan boletos | Elección de Juan, 27 de diciembre ("Cada tres semanas"). Antes eran 10 votos propios, y con 8 temas al frente nadie juntaba ni uno |
-| Entrar | Una firma por sorteo: un pago de 1 drop a la cuenta del proyecto, con dos notas | Elección de Juan |
-| Qué entradas valen | Solo las que nacen de una solicitud del sitio (sección 3) | Elección de Juan, 27 de diciembre |
-| Antigüedad | El primer voto contado debe tener 7 días al cerrar la lista | Elección de Juan |
-| Mínimo | 5 personas. Con menos, no hay sorteo y nada se acumula | Elección de Juan |
-| Una persona | Las wallets con el mismo origen cuentan como una: entra la que firmó primero | Elección de Juan |
-| Sancionadas | La wallet expulsada no entra; si ya ganó, su Treasure se retira | Elección de Juan |
-| Semanal | Cierra cada lunes a las 00:00 UTC. Cada persona gana, como mucho, uno por temporada | Elección de Juan |
-| Cierre de temporada | Un sorteo por tema (un boleto por persona, entre quienes votaron ahí) y la Season Crown (todos los boletos). Se anuncian 14 días antes. Ese lunes no hay semanal | Elección de Juan; los 14 días son de quien lo construyó |
-| Ledger de la suerte | El ledger de cierre más 1,000 | Elección de Juan |
-| Edad | Desde el sitio solo entran cuentas que dijeron tener 18 o más | **Cautela de quien lo construyó: falta que Juan la confirme** |
+| Ticket | 1 for every 3 weeks of the season in which the fan followed some topic ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)), when the list closes. Following one topic or three in a week counts the same. Boosts give no tickets | Decided on December 27. Before, it was 10 own votes, and with 8 topics at the front nobody collected even one |
+| Entering | One signature per draw: a payment of 1 drop to the project account, with two notes | Decided |
+| Which entries are valid | Only the ones that come from a request by the site (section 3) | Decided on December 27 |
+| Seniority | The first counted vote must be 7 days old when the list closes | Decided |
+| Minimum | 5 people. With fewer, there is no draw and nothing accumulates | Decided |
+| One person | Wallets with the same origin count as one: the one that signed first enters | Decided |
+| Sanctioned | A banned wallet does not enter; if it already won, its Treasure is withdrawn | Decided |
+| Weekly | It closes every Monday at 00:00 UTC. Each person wins, at most, one per season | Decided |
+| Season close | One draw per topic (one ticket per person, among those who voted there) and the Season Crown (all the tickets). They are announced 14 days before. That Monday there is no weekly draw | Decided; the 14 days come from whoever built it |
+| Lucky ledger | The closing ledger plus 1,000 | Decided |
+| Age | From the site, only accounts that said they are 18 or older enter | **A precaution by whoever built it: it is still to be confirmed** |
 
-Los números viven en `DrawRules` (`indexer/voteranking_indexer/draws.py`). Cada sorteo guarda los suyos al anunciarse y ya no cambian: van escritos en el boleto que firma cada fan.
+The numbers live in `DrawRules` (`indexer/voteranking_indexer/draws.py`). Each draw stores its own when it is announced and they no longer change: they are written on the ticket each fan signs.
 
-**Dos supuestos** que conviene que Juan confirme: las semanas que cuentan son las de la temporada en curso, y en el sorteo de un tema cada persona lleva un solo boleto.
+**Two assumptions** that should be confirmed: the weeks that count are those of the current season, and in a topic's draw each person carries a single ticket.
 
-## 2. Lo que se escribe en la red
+## 2. What is written to the network
 
-Sigue las tres reglas de uso del ledger ([DATOS_EN_RED.md](DATOS_EN_RED.md), sección 1 bis): cada transacción existe porque alguien hizo algo que vale la pena comprobar, se llena con calidad, no lleva datos personales ni texto libre, y el sitio guarda copia completa.
+It follows the three rules for using the ledger ([DATOS_EN_RED.md](DATOS_EN_RED.md), section 1 bis): each transaction exists because someone did something worth checking, it is filled with quality, it carries no personal data or free text, and the site keeps a whole copy.
 
-### La entrada, que firma el fan
+### The entry, which the fan signs
 
-Un pago de 1 drop a la cuenta del proyecto con dos notas. La primera es el boleto, lo que se lee al firmar; la segunda dice a qué sorteo entra, y es la que lee el lector.
+A payment of 1 drop to the project account with two notes. The first one is the ticket, which is what is read when signing; the second one says which draw it enters, and it is the one the reader reads.
 
 ```
 .--------------------------------------.
@@ -65,13 +65,13 @@ Un pago de 1 drop a la cuenta del proyecto con dos notas. La primera es el bolet
 {"d":"weekly-2027-01-11","s":"8e73b9f5f7cc3b13"}
 ```
 
-Tipos: `voteRanking/ticket/v1` y `voteRanking/draw/v1`. Este ejemplo llena casi por completo los 1,024 bytes que admite la red. El talón del centro sale de la wallet y del sorteo; si el boleto no cabe, se le quitan renglones al talón, nunca a las reglas.
+Types: `voteRanking/ticket/v1` and `voteRanking/draw/v1`. This example fills almost completely the 1,024 bytes the network allows. The stub in the middle comes from the wallet and the draw; if the ticket does not fit, lines are taken away from the stub, never from the rules.
 
-### El acta del cierre de temporada, que firma el servidor
+### The season-close record, which the server signs
 
-Una por cierre, **sola en su transacción y sin pago** (`AccountSet` de la wallet de actas, tipo `voteRanking/record/v1`). La huella del resultado final de la temporada irá en otra transacción, que construye la misión del testigo con la misma pieza de firma (`actas.RecordSigner.prepare`).
+One per close, **alone in its transaction and with no payment** (an `AccountSet` from the records wallet, type `voteRanking/record/v1`). The fingerprint of the season's final result will go in another transaction, which the witness mission builds with the same signing piece (`actas.RecordSigner.prepare`).
 
-Primero van los datos, completos y comprobables; la imagen llena lo que sobra. Si no cabe todo, se achica la imagen y nunca el dato.
+The data goes first, complete and checkable; the image fills what is left over. If not everything fits, the image is made smaller and never the data.
 
 ```
 voteRanking  *  SEASON 1 RECORD
@@ -99,86 +99,86 @@ oo     o  '+' *        * '+'  o     oo
        *.*'o              o'*.*
 ```
 
-| Parte | Bytes |
+| Part | Bytes |
 |---|---|
-| Los datos (10 renglones) | 549 |
-| La imagen: la corona, su letrero y el confeti (13 renglones) | 447 |
-| El tipo de la nota | 21 |
-| La envoltura que le pone la red | 7 |
-| **Total** | **1024 de 1024** |
+| The data (10 lines) | 549 |
+| The image: the crown, its sign and the confetti (13 lines) | 447 |
+| The note type | 21 |
+| The wrapper the network puts on it | 7 |
+| **Total** | **1024 of 1024** |
 
-La corona es un dibujo propio hecho con letras. Sus joyas y su confeti salen de la huella del acta, así que cada cierre tiene el suyo. `Record SHA-256` es la huella del texto del acta: un renglón por sorteo, con la huella de su lista, su ledger y su boleto ganador. El sitio publica ese texto, así que cualquiera rehace la huella.
+The crown is a drawing of our own made with letters. Its jewels and its confetti come from the record's fingerprint, so each close has its own. `Record SHA-256` is the fingerprint of the record's text: one line per draw, with the fingerprint of its list, its ledger and its winning ticket. The site publishes that text, so anyone can redo the fingerprint.
 
-### La copia
+### The copy
 
-Cada entrada queda copiada entera en `chain_transactions` (migración 0040), **esté el sorteo encendido o no**: lleva una nota del proyecto y llega a su cuenta. El acta no pasa por esa cuenta, así que su copia se guarda al confirmarla.
+Each entry is copied whole into `chain_transactions` (migration 0040), **whether the draw is switched on or not**: it carries a project note and reaches the project's account. The record does not pass through that account, so its copy is stored when it is confirmed.
 
-## 3. Solo valen las entradas del sitio
+## 3. Only the entries from the site are valid
 
-Un pago con la nota del sorteo mandado directo a la red **no participa. No se borra ni se sanciona**: queda en el ledger, queda en la copia y sale en la lista pública marcado como "no se hizo en el sitio".
+A payment with the draw's note sent directly to the network **does not take part. It is not deleted or sanctioned**: it stays on the ledger, it stays in the copy and it appears on the public list marked as "wasn't made on the site".
 
-Cómo se distingue, sin que nadie tenga que creerle al sitio:
+How it is told apart, without anyone having to take the site's word for it:
 
-1. Al anunciar un sorteo, el servidor deriva una llave propia de ese sorteo y **publica su huella** (`seal_commit`).
-2. Cada entrada que arma el sitio lleva un **sello**: los primeros 16 caracteres del HMAC-SHA256 de la wallet con esa llave. Va en la nota, a la vista.
-3. Al cerrar la lista, el servidor **publica la llave** (`seal_key`). Desde ahí cualquiera comprueba que la llave es la anunciada, recalcula el sello de cada wallet y ve qué entradas lo traían. El botón "Check it yourself" lo hace en el navegador.
+1. When a draw is announced, the server derives a key of its own for that draw and **publishes its fingerprint** (`seal_commit`).
+2. Each entry the site builds carries a **seal**: the first 16 characters of the HMAC-SHA256 of the wallet with that key. It goes in the note, in plain view.
+3. When the list closes, the server **publishes the key** (`seal_key`). From then on anyone can check that the key is the announced one, recalculate each wallet's seal and see which entries carried it. The "Check it yourself" button does it in the browser.
 
-**El límite, dicho sin adornos.** El sello demuestra que la entrada pasó por una solicitud del sitio, con sesión abierta. No impide que alguien pida su solicitud al sitio y la firme con otra herramienta: sube la vara, no la vuelve absoluta. Después del cierre la llave es pública, pero la lista ya está cerrada.
+**The limit, stated plainly.** The seal proves that the entry went through a request from the site, with an open session. It does not prevent someone from asking the site for their request and signing it with another tool: it raises the bar, it does not make it absolute. After the close the key is public, but the list is already closed.
 
-Con `VR_SORTEO_SOLO_DEL_SITIO=0` valdría cualquier pago con la nota. Es decisión de Juan; lo construido deja la regla encendida.
+With `VR_SORTEO_SOLO_DEL_SITIO=0` any payment with the note would be valid. It is a decision for whoever administers the project; what was built leaves the rule switched on.
 
-## 4. Cómo se elige al ganador
+## 4. How the winner is chosen
 
-1. **Cierre.** El ledger de cierre es el primero cuya hora es igual o posterior al cierre de la lista. Entran las entradas leídas hasta ahí.
-2. **Lista.** Un renglón por boleto, `<transacción de la entrada>:<número>`, en orden. La primera línea dice `voteRanking/draw/v1|<sorteo>|<cierre>|<boletos>`. Se publica con su huella SHA-256.
-3. **Suerte.** Cuando existe el ledger de cierre más 1,000, se toma su huella.
-4. **Cuenta.** La huella SHA-256 de `voteRanking/draw/v1|<sorteo>|<huella de la lista>|<HUELLA DEL LEDGER>|<intento>`, leída como número, entre el número de boletos: el resto es el lugar del boleto ganador.
-5. **Pieza.** Esa misma huella es la del Treasure. Su nombre (dos palabras en inglés, como "Midnight Kite"), su dibujo y sus nueve notas salen de ella.
+1. **Close.** The closing ledger is the first one whose time is equal to or later than the close of the list. The entries read up to that point go in.
+2. **List.** One line per ticket, `<entry transaction>:<number>`, in order. The first line says `voteRanking/draw/v1|<draw>|<close>|<tickets>`. It is published with its SHA-256 fingerprint.
+3. **Luck.** When the closing ledger plus 1,000 exists, its fingerprint is taken.
+4. **Calculation.** The SHA-256 fingerprint of `voteRanking/draw/v1|<draw>|<list fingerprint>|<LEDGER FINGERPRINT>|<attempt>`, read as a number, divided by the number of tickets: the remainder is the position of the winning ticket.
+5. **Piece.** That same fingerprint is the Treasure's fingerprint. Its name (two words in English, such as "Midnight Kite"), its drawing and its nine notes come from it.
 
-Si el ganador ya ganó un semanal en la temporada, se repite la cuenta con el intento siguiente. Si la red ya no guarda el ledger necesario pasados 3 días, o la red de pruebas se reinicia, el sorteo se anula.
+If the winner already won a weekly draw in the season, the calculation is repeated with the next attempt. If the network no longer keeps the needed ledger after 3 days, or the Testnet is reset, the draw is voided.
 
-**Los boletos de cada quien también se comprueban.** La lista pública dice, de cada wallet, cuántas semanas lleva y cuántos boletos le tocaron. "Check it yourself" repite la división (semanas entre 3) y revisa que en la lista esté justo ese número de boletos de cada entrada. **Lo que no se puede comprobar desde fuera es cuántas semanas siguió cada wallet:** las cuenta el sitio, porque el toque "Sigo con…" y los mensajes no están en la red. Antes, con votos, cualquiera podía contarlos en el ledger. La página lo dice con esas palabras.
+**Each person's tickets are also checked.** The public list says, for each wallet, how many weeks it has and how many tickets it got. "Check it yourself" repeats the division (weeks divided by 3) and checks that the list has exactly that number of tickets for each entry. **What cannot be checked from outside is how many weeks each wallet followed:** the site counts them, because the "I'm staying with…" tap and the messages are not on the network. Before, with votes, anyone could count them on the ledger. The page says so in those words.
 
-La misma cuenta está escrita dos veces, en el lector (`draws.py`) y en el navegador (`frontend/lib/sorteo.ts`), y las pruebas usan los mismos ejemplos en los dos lados.
+The same calculation is written twice, in the reader (`draws.py`) and in the browser (`frontend/lib/sorteo.ts`), and the tests use the same examples on both sides.
 
-## 5. Dónde vive
+## 5. Where it lives
 
-- **Lector:** `draws.py` (reglas, lista, sorteo, acta), `actas.py` (la wallet de actas), `memo.py` y `chains/xrpl.py` (leer la entrada), `firma.py` (lo que se lee en Xaman), `xaman.py` (la solicitud), `api.py` (`GET /draws`, `GET /draws/<sorteo>`, `GET /jury-room/account/draws`).
-- **Base:** migración 0110 (las semanas en lugar de los votos) y migración 0041, cinco tablas nuevas: `draws`, `chain_draw_entries`, `draw_entrants`, `treasures` y `draw_records`. No toca ninguna tabla que ya exista.
-- **Sitio:** `/lucky-draw` y `/lucky-draw/<sorteo>` (`components/Sorteo.tsx`, `SorteoDetalle.tsx`, `Treasure.tsx`), el estante en Trophies (`components/Tesoros.tsx`) y la tercera parte de `/terms`.
-- **Términos:** [legal/sorteo.md](legal/sorteo.md), en seis idiomas en `frontend/lib/legales/`.
+- **Reader:** `draws.py` (rules, list, draw, record), `actas.py` (the records wallet), `memo.py` and `chains/xrpl.py` (reading the entry), `firma.py` (what is read in Xaman), `xaman.py` (the request), `api.py` (`GET /draws`, `GET /draws/<draw>`, `GET /jury-room/account/draws`).
+- **Database:** migration 0110 (the weeks instead of the votes) and migration 0041, five new tables: `draws`, `chain_draw_entries`, `draw_entrants`, `treasures` and `draw_records`. It does not touch any table that already exists.
+- **Site:** `/lucky-draw` and `/lucky-draw/<draw>` (`components/Sorteo.tsx`, `SorteoDetalle.tsx`, `Treasure.tsx`), the shelf in Trophies (`components/Tesoros.tsx`) and the third part of `/terms`.
+- **Terms:** [legal/sorteo.md](legal/sorteo.md), in six languages in `frontend/lib/legales/`.
 
-Lo público a propósito: la wallet de quien entra, cuántas semanas y boletos lleva, y la wallet que ganó. **Por quién votó y qué temas sigue nunca se dice** ([VOTO_OCULTO.md](VOTO_OCULTO.md)); quien oculta sus votos lo lee antes de firmar. Las páginas no salen en buscadores.
+What is public on purpose: the wallet of whoever enters, how many weeks and tickets it has, and the wallet that won. **Whom the fan voted for and which topics the fan follows is never said** ([VOTO_OCULTO.md](VOTO_OCULTO.md)); whoever hides their votes reads this before signing. The pages do not appear in search engines.
 
-## 6. Apagado, y cómo se enciende
+## 6. Switched off, and how it is switched on
 
-Sin `VR_SORTEO=1` no se anuncia ningún sorteo, no se leen entradas, las rutas contestan que no existe, las páginas dan 404, el estante no sale y los términos no enseñan su parte. La migración sí corre al publicar: crea las cinco tablas, vacías.
+Without `VR_SORTEO=1` no draw is announced, no entries are read, the routes answer that it does not exist, the pages give 404, the shelf does not appear and the terms do not show their part. The migration does run on publishing: it creates the five tables, empty.
 
-| Variable (Render) | Para qué | Secreto |
+| Variable (Render) | What for | Secret |
 |---|---|---|
-| `VR_SORTEO` | `1` enciende el sorteo | No |
-| `VR_SORTEO_SOLO_DEL_SITIO` | `0` dejaría valer cualquier pago con la nota. Sin ponerla, solo las del sitio | No |
-| `VR_ACTAS_SEMILLA` | La semilla de la wallet de actas. Sin ella, las actas se escriben y se publican en el sitio, pero no se firman | **Sí: primero a Bitwarden** |
-| `VR_ACTAS_CUENTA` | La dirección de esa wallet. Si se da, la semilla tiene que ser la suya | No |
+| `VR_SORTEO` | `1` switches the draw on | No |
+| `VR_SORTEO_SOLO_DEL_SITIO` | `0` would let any payment with the note be valid. If it is not set, only the ones from the site | No |
+| `VR_ACTAS_SEMILLA` | The seed of the records wallet. Without it, the records are written and published on the site, but they are not signed | **Yes: Bitwarden first** |
+| `VR_ACTAS_CUENTA` | The address of that wallet. If it is given, the seed has to be that wallet's | No |
 
-**Pasos de Juan, cada uno con su sí:**
+**Steps for whoever administers the project, each one with its own approval:**
 
-1. Unir el PR a main.
-2. Crear la wallet de actas en Testnet, fondearla con el grifo y guardar su semilla en Bitwarden. Nunca en el chat, el repositorio ni el PR.
-3. Poner las variables en Render.
-4. Confirmar o cambiar la regla de edad y los dos supuestos de la sección 1.
+1. Merge the PR into main.
+2. Create the records wallet on Testnet, fund it with the faucet and store its seed in Bitwarden. Never in the chat, the repository or the PR.
+3. Set the variables in Render.
+4. Confirm or change the age rule and the two assumptions of section 1.
 
-La wallet de actas solo firma `AccountSet` con notas: el código que la usa no sabe armar un pago, solo trabaja en la red de pruebas, no paga más de 1,000 drops por acta y nunca escribe la semilla en un registro.
+The records wallet only signs `AccountSet` with notes: the code that uses it does not know how to build a payment, only works on the Testnet, does not pay more than 1,000 drops per record and never writes the seed to a log.
 
-## 7. Pruebas
+## 7. Tests
 
-- **Lector:** `tests/test_sorteo.py` y `tests/test_actas.py`: las reglas, la lista, la cuenta, los sellos, el reinicio de la red, el acta con su imagen, la firma sin red y las rutas.
-- **Sitio:** `lib/sorteo.test.ts` (la misma cuenta, con los mismos ejemplos), `lib/legales/legales.test.ts` (los términos), `compilado/sorteo.test.ts` (las páginas contra un lector de mentira, apagado y encendido) y `navegador/sorteo.test.ts` (sesión, "Check it yourself", estante, accesibilidad y celular).
+- **Reader:** `tests/test_sorteo.py` and `tests/test_actas.py`: the rules, the list, the calculation, the seals, the reset of the network, the record with its image, the signature without a network and the routes.
+- **Site:** `lib/sorteo.test.ts` (the same calculation, with the same examples), `lib/legales/legales.test.ts` (the terms), `compilado/sorteo.test.ts` (the pages against a fake reader, switched off and switched on) and `navegador/sorteo.test.ts` (session, "Check it yourself", shelf, accessibility and mobile).
 
-## 8. Lo que nadie ha visto todavía
+## 8. What nobody has seen yet
 
-- **Xaman de verdad.** Nunca se firmó una entrada en un teléfono. La solicitud fija la wallet que firma (`Account`); falta ver que Xaman lo respete y cómo enseña el boleto.
-- **La wallet de actas en la red.** Firmar y mandar se probó con una red de mentira.
-- **Pantalla y oído.** Las páginas se revisaron por su HTML y, en GitHub, en un navegador de prueba. La tonada no se ha oído.
-- **Las traducciones** son borradores, como las del resto del sitio.
-- **Los términos** son un borrador sin abogado. El apartado 0 dice que nada en la plataforma es un juego de azar; aquí decide la suerte, sin apuesta y sin premio de valor. Se dejó como está.
+- **Real Xaman.** An entry was never signed on a phone. The request fixes the wallet that signs (`Account`); it still has to be seen that Xaman respects it and how it shows the ticket.
+- **The records wallet on the network.** Signing and sending were tested with a fake network.
+- **Screen and ear.** The pages were reviewed through their HTML and, on GitHub, in a test browser. The tune has not been heard.
+- **The translations** are drafts, like those of the rest of the site.
+- **The terms** are a draft without a lawyer. Section 0 says that nothing on the platform is a game of chance; here luck decides, with no bet and no prize of value. It was left as it is.

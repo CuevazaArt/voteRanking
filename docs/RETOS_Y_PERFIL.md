@@ -1,127 +1,127 @@
-# Retos entre fans y perfil público
+# Challenges between fans and public profile
 
-**Apagado.** Sin `VR_SOCIAL` en el lector, la web no enseña ningún botón, las páginas dan 404 y no se pide ni se guarda nada.
+**Switched off.** Without `VR_SOCIAL` in the reader, the site shows no button, the pages return 404 and nothing is requested or stored.
 
-Juan eligió construirlos juntos el 27 de diciembre de 2026 ("Constrúyelo, sin unir").
+On December 27, 2026 it was chosen to build them together, without merging the PR.
 
-## Los nombres
+## The names
 
-Los eligió Juan el 27 de diciembre de 2026.
+They were chosen on December 27, 2026.
 
-- **voterTrove** es el perfil público. Una palabra, con esa mayúscula, igual en los seis idiomas.
-- **"Who's with me?"**, **"You in?"** y **"Same pick?"** son las tres frases de los retos. Cada reto lleva una y no cambia: quien reta y su amigo leen la misma en la página, en el título, en el texto que se manda y en la imagen al compartir. Nada gira en la pantalla.
+- **voterTrove** is the public profile. One word, with that capital letter, the same in the six languages.
+- **"Who's with me?"**, **"You in?"** and **"Same pick?"** are the three phrases of the challenges. Each challenge carries one and it does not change: the challenger and their friend read the same one on the page, in the title, in the text that is sent and in the image when it is shared. Nothing rotates on the screen.
 
-| Idioma | 1 | 2 | 3 |
+| Language | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| Inglés | Who's with me? | You in? | Same pick? |
-| Español | ¿Quién está conmigo? | ¿Te sumas? | ¿Coincidimos? |
-| Portugués | Quem está comigo? | Você topa? | Mesma escolha? |
-| Alemán | Wer hält zu mir? | Bist du dabei? | Gleiche Wahl? |
-| Japonés | 味方はだれ？ | 一緒にどう？ | 推しは同じ？ |
-| Coreano | 나랑 같은 편은 누구? | 너도 함께할래? | 우리 같은 선택? |
+| English | Who's with me? | You in? | Same pick? |
+| Spanish | ¿Quién está conmigo? | ¿Te sumas? | ¿Coincidimos? |
+| Portuguese | Quem está comigo? | Você topa? | Mesma escolha? |
+| German | Wer hält zu mir? | Bist du dabei? | Gleiche Wahl? |
+| Japanese | 味方はだれ？ | 一緒にどう？ | 推しは同じ？ |
+| Korean | 나랑 같은 편은 누구? | 너도 함께할래? | 우리 같은 선택? |
 
-Fuera del inglés son borradores ([IDIOMAS.md](IDIOMAS.md)).
+Outside English they are drafts ([IDIOMAS.md](IDIOMAS.md)).
 
-**Qué frase toca** sale del código del reto (`fraseDelReto`, `lib/social.ts`): el código ya es al azar, así que no se guarda nada y las tres salen parejo. Antes de crear el enlace todavía no hay código, y la caja dice "Reta a un amigo". La imagen es la tarjeta del voto con `?ask=1`, `2` o `3`: lleva el número de la frase, no el código.
+**Which phrase a challenge gets** comes from the challenge's code (`fraseDelReto`, `lib/social.ts`): the code is already random, so nothing is stored and the three come up evenly. Before the link is created there is no code yet, and the box says "Challenge a friend". The image is the vote card with `?ask=1`, `2` or `3`: it carries the number of the phrase, not the code.
 
-Los textos están en `nombres`, en cada archivo de `frontend/lib/i18n/social/`. No van en ninguna dirección, tabla ni otra frase, y una prueba lo cuida (`lib/social.test.ts`). Sumar o quitar una frase, o cambiar su orden, cambia la de los retos que ya existen.
+The texts are in `nombres`, in each file of `frontend/lib/i18n/social/`. They do not go in any address, table or other phrase, and a test guards this (`lib/social.test.ts`). Adding or removing a phrase, or changing their order, changes the phrase of the challenges that already exist.
 
-## Qué es
+## What it is
 
-- **Perfil:** la página de un fan, en `/fan/{código}`. Nace cerrada. Se abre en la hoja de la cuenta y enseña hasta cuatro partes, cada una con su interruptor, todas apagadas al empezar.
-- **Reto:** "yo voté por esto, ¿y tú?". Después de votar se crea un enlace, `/challenge/{código}`, y la persona lo manda por donde quiera. Quien lo abre vota como siempre y, si quiere, le manda su respuesta.
+- **Profile:** a fan's page, at `/fan/{code}`. It is born closed. It is opened in the account sheet and shows up to four parts, each with its own switch, all switched off at the start.
+- **Challenge:** "I voted for this, what about you?". After voting a link is created, `/challenge/{code}`, and the person sends it however they like. Whoever opens it votes as usual and, if they want, sends their answer back.
 
-## Lo que decidió Juan
+## What was decided
 
-| Tema | Decisión |
+| Subject | Decision |
 | --- | --- |
-| Partes del perfil | Las cuatro: Sala del jurado, sellos de temporada, estantería y votos |
-| Estantería | "Según quien mira": cada quien ve solo las formas a las que ya llegó. Sin sesión, todo en sombra |
-| Dirección | Un código al azar. Ni el apodo ni la wallet |
-| Retos | Con aviso para quien retó, y 30 días de vida |
-| Votos ocultos | Puede retar, avisándole antes qué se verá |
-| Después | Rincones, actividad, seguir y noche de duelos esperan a unos 50 fans activos por semana. No están construidos |
+| Parts of the profile | All four: Jury Room, season seals, shelf and votes |
+| Shelf | It changes depending on who is looking: each person sees only the forms they have already reached. Without a session, everything is in shadow |
+| Address | A random code. Neither the nickname nor the wallet |
+| Challenges | With a notice for the challenger, and 30 days of life |
+| Hidden votes | The fan can challenge, after being told beforehand what will be seen |
+| Later | Corners, activity, following and duel night wait for about 50 active fans per week. They are not built |
 
-## Lo que se decidió al construir
+## What was decided while building
 
-Son la opción más cautelosa. Juan puede cambiarlas.
+They are the most cautious option. They can be changed with a new decision.
 
-1. **Con los votos ocultos, el perfil solo enseña la Sala del jurado.** La estantería, los sellos y los votos salen de los votos.
-2. **De 13 a 17 años** no se abre perfil, no se reta y no se manda respuesta con nombre. Sí se puede abrir el enlace, votar y ver si coinciden. No se eligió "visible solo con sesión" porque esa diferencia diría la edad.
-3. **La respuesta se manda con un toque**, nunca sola al votar.
-4. Hasta 10 retos nuevos al día, 40 respuestas al día y las 100 respuestas más nuevas de cada reto.
+1. **With hidden votes, the profile only shows the Jury Room.** The shelf, the seals and the votes come from the votes.
+2. **Ages 13 to 17** cannot open a profile, cannot challenge and cannot send an answer with their name. They can open the link, vote and see whether they match. "Visible only with a session" was not chosen because that difference would reveal the age.
+3. **The answer is sent with a tap**, never by itself when voting.
+4. Up to 10 new challenges a day, 40 answers a day and the 100 newest answers of each challenge.
 
-## El voto oculto manda
+## The hidden vote takes precedence
 
-| Momento | Qué pasa |
+| Moment | What happens |
 | --- | --- |
-| Prender una parte que sale de los votos, con ellos ocultos | El lector contesta `votes_hidden` y no la prende |
-| Ocultar los votos | Se apagan esas tres partes, y se borran sus retos y las respuestas que mandó. El interruptor lo dice antes |
-| Volver a mostrarlos | Nada se prende solo |
-| Retar o contestar con los votos ocultos | Hace falta `show_anyway`: la web lo manda solo después de leer qué se verá y tocar "Enseñar solo este voto" |
-| Cada lectura | Se vuelve a mirar `votes_hidden`. Un reto sin ese sí deja de leerse aunque quedara en la base |
+| Switching on a part that comes from the votes, with the votes hidden | The reader answers `votes_hidden` and does not switch it on |
+| Hiding the votes | Those three parts are switched off, and the fan's challenges and the answers the fan sent are deleted. The switch says so beforehand |
+| Showing them again | Nothing switches on by itself |
+| Challenging or answering with hidden votes | `show_anyway` is needed: the site sends it only after the fan reads what will be seen and taps "Show just this vote" |
+| Each read | `votes_hidden` is checked again. A challenge without that yes stops being read even if it stayed in the database |
 
-Una parte apagada llega vacía y no dice por qué: quien oculta sus votos y quien solo no quiso enseñarlos se ven igual. Los retos y las respuestas creados con ese sí enseñan **un** voto, y nada más.
+A part that is switched off arrives empty and does not say why: someone who hides their votes and someone who simply did not want to show them look the same. Challenges and answers created with that yes show **one** vote, and nothing more.
 
-## Qué no sale nunca
+## What never appears
 
-- La **wallet** y la **edad**. El avatar se dibuja con un número que sale de la dirección (`avatar_seed`, `numeroDe`), no con ella. Quien ya tiene una dirección puede comprobar si es la suya, igual que con el apodo. Que alguien tenga perfil o rete dice que contestó 18 o más.
-- Los **Empujones** y lo gastado. El sello de temporada tampoco dice cuántos votos dio.
-- **Hasta dónde llegó** una pieza en sombra. La sombra usa siempre la primera forma.
-- **Cuántos contestaron** un reto. Eso solo lo ve quien retó.
-- El **apodo en la vista previa** de un enlace. Las dos páginas piden no salir en buscadores y no se guardan en la CDN.
-- La **medición** apunta `/fan/:code` y `/challenge/:code`, para no saber a quién visitó cada quien.
+- The **wallet** and the **age**. The avatar is drawn with a number that comes from the address (`avatar_seed`, `numeroDe`), not with the address itself. Someone who already has an address can check whether it is that fan's, the same as with the nickname. That someone has a profile or challenges says that they answered 18 or older.
+- **Boosts** and money spent. The season seal does not say how many votes the fan cast either.
+- **How far** a piece in shadow got. The shadow always uses the first form.
+- **How many answered** a challenge. Only the challenger sees that.
+- The **nickname in the preview** of a link. Both pages ask not to appear in search engines and are not kept in the CDN.
+- **Measurement** records `/fan/:code` and `/challenge/:code`, so as not to know who visited whom.
 
-Un código que no existe, una página cerrada, una cuenta expulsada o sin permiso de escribir y la función apagada contestan el mismo 404. El equipo sí recibe la dirección en `wallet`, para atender un aviso.
+A code that does not exist, a closed page, an account that is banned or has no permission to write, and the feature switched off all answer the same 404. The team does receive the address in `wallet`, to handle a report.
 
-No hay mensajes ni texto libre: un reto es un tema y un candidato, y el lector los lee del voto propio de quien reta. Tampoco le cree a la página por quién votó quien contesta.
+There are no messages and no free text: a challenge is a topic and a candidate, and the reader reads them from the challenger's own vote. It does not take the page's word either for who the person answering voted for.
 
-## Lo que se guarda
+## What is stored
 
-Migración `0090`: `fan_profiles`, `fan_challenges` y `fan_challenge_answers`.
+Migration `0090`: `fan_profiles`, `fan_challenges` and `fan_challenge_answers`.
 
-| Qué | Cuándo se borra |
+| What | When it is deleted |
 | --- | --- |
-| El perfil | Al cerrarlo. Si se abre otra vez, tiene otro código y todo apagado |
-| Un reto y sus respuestas | Al cancelarlo, y a los 30 días (`Forum.forget_expired`, cada hora). Vencido deja de leerse en ese momento |
-| Una respuesta | Cuando quien la mandó la quita |
-| Todo | Al borrar la cuenta o si la edad cambia a 13 a 17 |
+| The profile | When it is closed. If it is opened again, it has another code and everything switched off |
+| A challenge and its answers | When it is canceled, and after 30 days (`Forum.forget_expired`, every hour). Once expired it stops being read at that moment |
+| An answer | When whoever sent it removes it |
+| Everything | When the account is deleted or if the age changes to 13 to 17 |
 
-En el navegador quedan dos cosas: `vr-reto-abierto`, el reto que alguien abrió y no ha contestado, y `vr-retos-vistos`, hasta dónde vio sus respuestas quien retó. El servidor no sabe ninguna de las dos.
+Two things stay in the browser: `vr-reto-abierto`, the challenge that someone opened and has not answered, and `vr-retos-vistos`, how far the challenger has seen their answers. The server knows neither of them.
 
-## Las piezas
+## The pieces
 
-| Dónde | Qué hace |
+| Where | What it does |
 | --- | --- |
-| `indexer/voteranking_indexer/profiles.py` | El interruptor (`Social`), quién puede, el perfil y sus partes |
-| `indexer/voteranking_indexer/challenges.py` | Crear, leer, contestar y cancelar retos |
-| `Forum._forget_social` | Lo que se borra al ocultar los votos, cambiar la edad o borrar la cuenta |
-| `frontend/lib/social.ts` | Los datos y lo que recuerda el navegador |
-| `components/MiPerfil.tsx` | Los interruptores de la cuenta |
-| `components/PerfilPublico.tsx` | La página de un fan |
-| `components/RetoAbierto.tsx` | La página que abre el amigo. "Estoy con X" es el voto preparado de siempre ([AGENTES.md](AGENTES.md)) |
-| `components/Retos.tsx`, `useMisRetos.ts` | Retar, mandar la respuesta, el aviso y la lista en Trove |
+| `indexer/voteranking_indexer/profiles.py` | The switch (`Social`), who is allowed, the profile and its parts |
+| `indexer/voteranking_indexer/challenges.py` | Creating, reading, answering and canceling challenges |
+| `Forum._forget_social` | What is deleted when the votes are hidden, the age changes or the account is deleted |
+| `frontend/lib/social.ts` | The data and what the browser remembers |
+| `components/MiPerfil.tsx` | The switches in the account |
+| `components/PerfilPublico.tsx` | A fan's page |
+| `components/RetoAbierto.tsx` | The page the friend opens. "I'm with X" is the usual prepared vote ([AGENTES.md](AGENTES.md)) |
+| `components/Retos.tsx`, `useMisRetos.ts` | Challenging, sending the answer, the notice and the list in Trove |
 
-| Ruta del lector | Quién |
+| Reader route | Who |
 | --- | --- |
-| `GET /jury-room/profiles/{código}` | Cualquiera. Con sesión, la estantería según quien mira |
-| `GET` y `POST /jury-room/account/profile` | Su dueño |
-| `GET /jury-room/challenges/{código}` | Cualquiera |
-| `POST` y `DELETE /jury-room/challenges/{código}/answer` | Quien contesta |
-| `GET` y `POST /jury-room/account/challenges`, `DELETE …/{código}` | Quien retó |
+| `GET /jury-room/profiles/{code}` | Anyone. With a session, the shelf depends on who is looking |
+| `GET` and `POST /jury-room/account/profile` | Its owner |
+| `GET /jury-room/challenges/{code}` | Anyone |
+| `POST` and `DELETE /jury-room/challenges/{code}/answer` | Whoever answers |
+| `GET` and `POST /jury-room/account/challenges`, `DELETE …/{code}` | The challenger |
 
-El nombre de quien abrió su página es un enlace en la Sala del jurado, los comentarios y el ranking de fans.
+The name of someone who opened their page is a link in the Jury Room, the comments and the Fan Ranking.
 
-## Encenderlo
+## Switching it on
 
-1. En Render, `VR_SOCIAL=<tu wallet>`: solo esa wallet abre perfil y reta, y sus enlaces los lee cualquiera. Con varias, separadas por comas.
-2. Probarlo en un celular con Xaman: retar, abrir el enlace desde otra cuenta, votar y contestar.
-3. `VR_SOCIAL=1` lo abre a todos. Vacía, todo se apaga al reiniciar y lo guardado se queda donde estaba.
+1. In Render, `VR_SOCIAL=<your wallet>`: only that wallet opens a profile and challenges, and anyone can read its links. With several wallets, separate them with commas.
+2. Try it on a phone with Xaman: challenge, open the link from another account, vote and answer.
+3. `VR_SOCIAL=1` opens it to everyone. Empty, everything switches off on restart and what was stored stays where it was.
 
-Falta para encenderlo a todos: revisión nativa del japonés, coreano, portugués y alemán, y que el aviso de privacidad nombre estos datos. Todavía nada cuenta los fans activos por semana.
+Still missing before switching it on for everyone: native review of the Japanese, Korean, Portuguese and German, and the privacy notice naming this data. Nothing counts the active fans per week yet.
 
-## Pruebas
+## Tests
 
-- `indexer/tests/test_perfil_y_retos.py`: cada regla de aquí, contra PostgreSQL. `test_voto_oculto.py` recorre además todas las lecturas públicas.
-- `frontend/lib/social.test.ts` y `frontend/compilado/retos.test.ts`: la lógica y las páginas compiladas, en los seis idiomas.
-- `frontend/navegador/retos.test.ts`: el recorrido completo en Chromium, con accesibilidad y capturas.
+- `indexer/tests/test_perfil_y_retos.py`: every rule here, against PostgreSQL. `test_voto_oculto.py` also goes through all the public reads.
+- `frontend/lib/social.test.ts` and `frontend/compilado/retos.test.ts`: the logic and the compiled pages, in the six languages.
+- `frontend/navegador/retos.test.ts`: the full journey in Chromium, with accessibility and screenshots.

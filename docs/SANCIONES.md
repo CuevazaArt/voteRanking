@@ -1,59 +1,59 @@
-# Sanciones: fingir ser muchos y la escalera de alcance
+# Sanctions: pretending to be many people, and the reach ladder
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Decidido por Juan el 19 de diciembre de 2026, en la revisión de ataques y debilidades ("Sí, apruebo ambos"; "sujeta a ajustes sobre revisiones subsecuentes, seguimos en alpha"). Todo es un punto de partida: los números se ajustan con la experiencia.
+Decided on December 19, 2026, in the review of attacks and weaknesses: both points were approved, subject to adjustment in later reviews; the project is still in alpha. Everything here is a starting point: the numbers get adjusted with experience.
 
-**Estas reglas pueden cambiar en cualquier momento.** Vale la versión publicada. Un cambio cuenta desde el día en que se publica y no castiga lo que alguien hizo antes ([AGENTES.md](AGENTES.md), sección 9). Versión del 28 de diciembre de 2026.
+**These rules can change at any time.** The published version is the one in force. A change counts from the day it is published and does not punish what someone did before ([AGENTES.md](AGENTES.md), section 9). Version of December 28, 2026.
 
-## 1. La línea pública
+## 1. The public line
 
-- **Permitido:** gastar mucho desde tu propia wallet. El precio sube con cada voto pagado (freno por wallet y freno por candidato, ver `DATOS_EN_RED.md`).
-- **Prohibido:** fingir ser muchos. Granjas de wallets, bots, cuentas falsas y votos repartidos entre wallets que controla una misma persona o grupo. También los ataques a la plataforma y la explotación de fallos.
+- **Allowed:** spending a lot from your own wallet. The price rises with each paid vote (a brake per wallet and a brake per candidate, see `DATOS_EN_RED.md`).
+- **Forbidden:** pretending to be many people. Wallet farms, bots, fake accounts and votes spread across wallets controlled by the same person or group. Also attacks on the platform and exploiting flaws.
 
-Los términos de uso (sección 4) lo dicen en los seis idiomas del sitio.
+The terms of use (section 4) say so in the site's six languages.
 
-**Cada wallet abre su cuenta con una firma a mano** antes de que su voto cuente (26 de diciembre de 2026, [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). No prueba que detrás haya una persona distinta: hace más lenta y más cara una granja, y no reemplaza lo que sigue.
+**Each wallet opens its account with a signature made by hand** before its vote counts (December 26, 2026, [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). That does not prove there is a different person behind each one: it makes a farm slower and more expensive, and it does not replace what follows.
 
-## 2. Pena por fingir ser muchos (`sanciones.py`, migración 0017)
+## 2. The penalty for pretending to be many people (`sanciones.py`, migration 0017)
 
-> **Regla nueva del 27 de diciembre de 2026, apagada hasta que se encienda `VR_CLEAN_COUNT`** ([CLEAN_COUNT.md](CLEAN_COUNT.md)). La advertencia pasa a ser **una sola invitación privada a dejarlo, que vale hasta el cierre de la temporada** y dice cómo seguir bien y cómo explicar un error. Si el grupo se detiene, no se publica nada y le queda **un voto por tema entre todos**. Si lo repite antes del cierre: expulsión, registro y su página pública, sin direcciones. La marca pública de la wallet y el motivo `sanctioned_wallet` dejan de verse en público: solo los leen el equipo y su dueño. Los puntos 2 y 3 de abajo describen lo que rige mientras siga apagado.
+> **New rule of December 27, 2026, switched off until `VR_CLEAN_COUNT` is turned on** ([CLEAN_COUNT.md](CLEAN_COUNT.md)). The warning becomes **a single private invitation to stop, good until the season closes**, which says how to carry on properly and how to explain a mistake. If the group stops, nothing is published and it keeps **one vote per topic among all its wallets**. If it does it again before the close: a ban, the log entry and its public page, with no addresses. The wallet's public mark and the reason `sanctioned_wallet` are no longer shown in public: only the team and the wallet's owner read them. Points 2 and 3 below describe what applies while it stays off.
 
-1. **Detección (señal, no prueba).** El equipo abre *Moderación → Granjas de wallets*. El botón "Leer de la cadena quién las fondeó" pregunta a XRPL qué cuenta activó cada wallet que votó (o que usó el reporte de un toque, `REPORTE_RAPIDO.md`) (es público: en XRPL toda cuenta nace de un pago de otra). Las wallets con la misma cuenta de origen forman un grupo. Desde cuántas se muestra lo dice el servidor (`VR_GRUPO_MINIMO`, en Render), no esta guía: así nadie se queda justo por debajo. Decidido por Juan el 27 de diciembre de 2026.
-   - El grifo de Testnet y los exchanges fondean a miles de fans reales. Sus direcciones van en `VR_FONDEADORES_COMUNES` (Render, separadas por comas): no forman grupo ni pueden ir a la lista negra. **Antes de abrir la alfa hay que poner ahí la dirección del grifo de Testnet**; si no, todas las wallets de prueba aparecen como un solo grupo.
-   - Un nodo de Testnet guarda poca historia: si ya no tiene la transacción que creó la cuenta, el origen queda vacío y esa wallet no forma grupo.
-2. **Advertencia (una sola).** Un moderador advierte al grupo con un motivo. Cada wallet lo ve al entrar al foro, con la regla que rompió. Sus votos siguen contando. **En público no se dice a quién se advirtió**, porque todavía no hay nada probado: el registro público (`GET /jury-room/moderation/log`) cuenta cuántas wallets fueron, sin direcciones, sin la cuenta que las fondeó y sin el motivo ni el nombre del caso. Quitar una advertencia se lee igual. El equipo ve todo completo.
-3. **Expulsión, sin segunda oportunidad.** Solo el admin. Pide que cada wallet ya tenga su advertencia (salvo que el admin marque un caso evidente por la API, `skip_warning`). Al expulsar:
-   - Sus votos gratis y pagados dejan de contar **desde siempre**: el lector recalcula todo desde la bitácora (`rebuild`). El motivo en el veredicto es `sanctioned_wallet`.
-   - No puede entrar ni escribir en el foro; sus sesiones abiertas se cierran.
-   - Su dirección lleva una marca pública ("Sancionada") junto a sus comentarios y en su Trove.
-   - La cuenta que fondeó al grupo puede ir a la **lista negra**: los votos de toda wallet fondeada por ella dejan de contar, también los de wallets que lleguen después (al leer su origen, se recalcula).
-4. **Errores del equipo.** El admin puede quitar una sanción o sacar una cuenta de la lista negra, con motivo, y queda en el registro público. Es para equivocaciones (un grupo mal armado), no para perdonar a quien sí la merece. Los términos invitan a avisar por el formulario de contacto si alguien cree que lo marcaron por error.
+1. **Detection (a signal, not proof).** The team opens *Moderation → Wallet farms*. The button "Read funding accounts from the chain" asks XRPL which account activated each wallet that voted (or that used the one-tap report, `REPORTE_RAPIDO.md`). This is public: on XRPL every account is born from a payment by another one. Wallets with the same funding account form a group. From how many wallets a group is shown is set on the server (`VR_GRUPO_MINIMO`, on Render), not in this guide, so nobody can stay just under it. Decided on December 27, 2026.
+   - The Testnet faucet and the exchanges fund thousands of real fans. Their addresses go in `VR_FONDEADORES_COMUNES` (Render, separated by commas): they form no group and cannot go on the blacklist. **Before the alpha opens, the Testnet faucet's address has to be put there**; otherwise every test wallet shows up as one single group.
+   - A Testnet node keeps little history: if it no longer has the transaction that created the account, the origin stays empty and that wallet forms no group.
+2. **Warning (only one).** A moderator warns the group, with a reason. Each wallet sees it when it enters the forum, with the rule it broke. Its votes keep counting. **In public nobody is told who was warned**, because nothing is proven yet: the public log (`GET /jury-room/moderation/log`) says how many wallets there were, with no addresses, no funding account, no reason and no case name. Removing a warning reads the same way. The team sees everything in full.
+3. **Ban, with no second chance.** Only the admin. It requires that each wallet already has its warning (unless the admin marks an obvious case through the API, `skip_warning`). On a ban:
+   - Its free and paid votes stop counting **from the very start**: the reader recomputes everything from the chain log (`rebuild`). The reason in the verdict is `sanctioned_wallet`.
+   - It cannot sign in or write in the forum; its open sessions are closed.
+   - Its address carries a public mark ("Sanctioned") next to its comments and in its Trove.
+   - The account that funded the group can go on the **blacklist**: the votes of every wallet funded by it stop counting, including wallets that arrive later (when their origin is read, everything is recomputed).
+4. **Mistakes by the team.** The admin can lift a sanction or take an account off the blacklist, with a reason, and it stays in the public log. This is for errors (a group put together wrongly), not for pardoning someone who does deserve it. The terms invite anyone who believes they were marked by mistake to say so through the contact form.
 
-**Lo que no se guarda:** ni IP ni huella del navegador. La decisión vigente (17 de diciembre de 2026) es medir sin IP; usar IP para la lista negra es decisión de Juan y necesita abogado.
+**What is not stored:** no IP address and no browser fingerprint. The decision in force (December 17, 2026) is to measure without IP addresses; using them for the blacklist is a pending decision and needs a lawyer.
 
-**El dinero de los votos pagados de una wallet expulsada se queda en la cuenta del proyecto** (decidido por el fundador el 26 de diciembre de 2026: "Se queda, con aviso"; [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). Se vuelve a decidir antes de usar dinero real.
+**The money from the paid votes of a banned wallet stays in the project account** (decided by the founder on December 26, 2026: it stays, and the site says so beforehand; [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). It will be decided again before real money is used.
 
-## 3. Escalera de alcance para el odio (`forum.py`, migración 0018)
+## 3. The reach ladder for hate (`forum.py`, migration 0018)
 
-Postura de Juan: cada quien publica en su nombre; el sitio se deslinda en los términos y reduce al máximo el alcance de quien incurre en odio.
+The project's position: everyone publishes in their own name; the site disclaims responsibility in its terms and cuts the reach of anyone who engages in hate as far as it can.
 
-| Falta confirmada | Qué pasa |
+| Confirmed strike | What happens |
 | --- | --- |
-| 1ª | El mensaje se pliega (se lee si uno lo abre) y pierde su tarjeta para compartir. |
-| 2ª | Lo nuevo que escriba solo lo ven él y el equipo hasta que alguien lo apruebe. No puede abrir hilos ni postulaciones. |
-| 3ª | Ya no escribe en el foro. |
+| 1st | The message is folded (it can be read by opening it) and loses its share card. |
+| 2nd | Anything new they write is seen only by them and the team until someone approves it. They cannot open threads or proposals. |
+| 3rd | They no longer write in the forum. |
 
-- El equipo confirma una falta con **"Confirmar una falta"** en el mensaje (solo mensajes de fans).
-- **Retiro inmediato:** amenazas, datos personales, abuso infantil u otro contenido ilegal se retiran con **"Retirar ya"** al recibir el aviso: el texto se borra de verdad (ni el equipo lo conserva) y cuenta como falta. En casi todos los países es obligación legal; deslindarse no basta.
-- Restaurar un mensaje lo despliega, pero la falta queda contada.
+- The team confirms a strike with **"Confirm a strike"** on the message (fans' messages only).
+- **Immediate removal:** threats, personal data, child abuse or other illegal content are removed with **"Remove now"** as soon as the report comes in: the text is truly erased (not even the team keeps it) and it counts as a strike. In almost every country this is a legal obligation; a disclaimer is not enough.
+- Restoring a message unfolds it, but the strike stays counted.
 
-## 4. Reportes más firmes (hallazgo A1)
+## 4. Firmer reports (finding A1)
 
-- Para que un reporte sume al ocultamiento automático, la wallet necesita **7 días en el foro y al menos un voto contado** (antes bastaba una de las dos).
-- Las wallets fondeadas por la misma cuenta cuentan como **un solo** reportero.
-- Los reportes ocultan solos **a lo sumo 10 mensajes al día** (`ForumRules.auto_hide_per_day`). Pasado el tope, lo reportado espera en la cola sin ocultarse.
+- For a report to count toward automatic hiding, the wallet needs **7 days in the forum and at least one counted vote** (before, one of the two was enough).
+- Wallets funded by the same account count as **one single** reporter.
+- Reports hide by themselves **at most 10 messages a day** (`ForumRules.auto_hide_per_day`). Past that cap, what was reported waits in the queue without being hidden.
 
-## 5. Transparencia del voto
+## 5. Transparency of the vote
 
-El orden sale solo de los votos gratis, uno por fan, y la gráfica enseña solo esos. Los Empujones van en **su propia tabla, al lado del ranking**, sin lugares ni medallas y en el orden del ranking, no por cuántos tiene cada quien (decidido el 27 de diciembre de 2026; antes la barra los sumaba, rayados). La tabla solo sale si el tema tiene alguno. Se etiqueta el tipo de voto, nunca a la persona.
+The order comes only from the free votes, one per fan, and the chart shows only those. Boosts go in **a table of their own, next to the ranking**, with no places or medals and in the ranking's order, not by how many each candidate has (decided on December 27, 2026; before, the bar added them in, striped). The table appears only if the topic has any. The kind of vote is labeled, never the person.

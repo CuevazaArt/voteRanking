@@ -1,150 +1,150 @@
-# La portada
+# The home page
 
-La página principal de voteRanking. Construida el 14 de diciembre de 2026. Todo lo que dice "provisional" se ajusta con la experiencia, como pidió Juan ("sí, iniciemos así").
+The main page of voteRanking. Built on December 14, 2026. Everything marked "provisional" is adjusted with experience: that was the agreement for starting.
 
-## 0. Con qué abre: un tema de verdad y ocho al frente
+## 0. What it opens with: a real topic and eight at the front
 
-Se decidió el 26 de diciembre de 2026: la portada abre con un tema real, en vez del concurso de muestra que abría cuando ningún tema tenía pelea; y van ocho temas al frente, para que los primeros invitados, que son gente de XRPL, encuentren ocho temas y no 43. Los demás siguen abiertos, más abajo, en "More topics".
+Decided on December 26, 2026: it opens with a real topic, instead of the sample contest that used to open the home page when no topic had a close race; and with eight topics up front, so that the first guests, who are XRPL people, find eight topics and not 43. The others stay open, further down, under "More topics".
 
-El 28 de diciembre de 2026 se decidió que el tema de frases cripto no va al frente y que el frente lleva los temas más afines a las comunidades donde empieza la difusión, que es gente técnica de XRPL. Los ocho de hoy, en su orden:
+On December 28, 2026 it was decided that the crypto phrases topic does not go at the front, and that the front carries the topics closest to the communities where the outreach starts, which are technical XRPL people. Today's eight, in their order:
 
-| # | Tema | Por qué va |
+| # | Topic | Why it goes |
 |---|---|---|
-| 1 | `best-consensus` | Es la discusión propia de quien construye en una red; entre sus candidatos está el consenso por lista de validadores |
-| 2 | `most-elegant-crypto-idea` | Firmas, multifirma y árboles de Merkle son el trabajo diario de ese público |
-| 3 | `worst-crypto-nightmare` | Sustos que conoce quien usa una wallet, como olvidar la etiqueta de destino |
-| 4 | `most-fearsome-bug` | Le habla a quien busca fallas |
-| 5 | `best-programming-language` | La discusión más larga del oficio |
-| 6 | `best-data-structure` | Fundamentos que todo programador defiende |
-| 7 | `most-beautiful-algorithm` | Lo mismo, con algoritmos clásicos |
-| 8 | `tabs-or-spaces` | Cuatro opciones: el primer voto más rápido |
+| 1 | `best-consensus` | It is the debate of anyone who builds on a network; validator-list consensus is among its candidates |
+| 2 | `most-elegant-crypto-idea` | Signatures, multisignature and Merkle trees are that audience's daily work |
+| 3 | `worst-crypto-nightmare` | Scares known to anyone who uses a wallet, like forgetting the destination tag |
+| 4 | `most-fearsome-bug` | It speaks to people who hunt for flaws |
+| 5 | `best-programming-language` | The longest argument of the trade |
+| 6 | `best-data-structure` | Fundamentals every programmer defends |
+| 7 | `most-beautiful-algorithm` | The same, with classic algorithms |
+| 8 | `tabs-or-spaces` | Four options: the quickest first vote |
 
-Salieron del frente las frases cripto, los planetas y los postres. Siguen en el catálogo y en "More topics", con sus votos.
+The crypto phrases, the planets and the desserts left the front. They stay in the catalog and under "More topics", with their votes.
 
-**La lista se cambia en un solo lugar:** `TEMAS_AL_FRENTE`, en `frontend/lib/frente.ts`. Son los nombres cortos de los temas y el orden cuenta. De ahí salen la portada, su teatro, la bienvenida de la alpha y la hoja de elegir tema. No hace falta tocar datos.
+**The list is changed in one place only:** `TEMAS_AL_FRENTE`, in `frontend/lib/frente.ts`. They are the short names of the topics and the order matters. The home page, its theater, the alpha welcome and the sheet for choosing a topic all come from there. There is no need to touch data.
 
-**Cuál abre** (`temaQueAbre`, provisional): de los ocho que se pueden votar, el que lleva más votos en la temporada; si empatan, el primero de la lista. Si ninguno de la lista está abierto, el más votado de los demás.
+**Which one opens** (`temaQueAbre`, provisional): of the eight that can be voted on, the one with the most votes in the season; if they tie, the first in the list. If none in the list is open, the most voted of the others.
 
-**Qué cuenta el teatro**, siempre con los votos de hoy (`lib/teatro/disputa.ts`):
+**What the theater tells**, always with today's votes (`lib/teatro/disputa.ts`):
 
-| Cómo va el tema | Escena | Qué pasa |
+| How the topic stands | Scene | What happens |
 |---|---|---|
-| Dos arriba, muy cerca o empatados, con votos en la semana | El duelo | Los dos chocan y la corona se la lleva quien va arriba. Con empate, queda en medio |
-| Nadie ha votado | El desfile (`lib/teatro/desfile.ts`) | Pasan todos por orden de nombre, la corona baja a buscar dueño, y se queda libre |
-| Solo uno tiene votos, o el primero va lejos | El desfile | La corona cae en quien va arriba |
-| Tres o más empatados | El desfile | Sale una corona para cada quien |
-| El lector no contesta | No hay función | Lo dice y ofrece volver a intentar (`components/TeatroSinDatos.tsx`). En el teatro no se enseña ningún voto |
+| Two at the top, very close or tied, with votes in the week | The duel | The two clash and the crown goes to whoever is ahead. With a tie, it stays in the middle |
+| Nobody has voted | The parade (`lib/teatro/desfile.ts`) | Everyone passes by in order of name, the crown comes down to look for an owner, and it stays free |
+| Only one has votes, or the first is far ahead | The parade | The crown lands on whoever is ahead |
+| Three or more tied | The parade | A crown comes out for each one |
+| The reader does not answer | There is no show | It says so and offers to try again (`components/TeatroSinDatos.tsx`). No vote is shown in the theater |
 
-- Ningún voto del teatro es inventado. La muestra vive solo en la página de prueba, `/theater`, con su letrero; `?view=calm`, `none`, `one` y `tie` enseñan los demás momentos.
-- "Se rebasaron dos veces" se cuenta voto por voto con la historia del tema, no por días.
-- Hasta que termina la función no se ve quién gana. El lector de pantalla y quien tiene las animaciones en pausa lo leen desde el principio.
-- **La tira de candidatos** (`components/EligeFavorito.tsx`) va arriba del escenario: cada uno abre la hoja de votar con él ya elegido. Van por nombre y no por votos, para no adelantar el resultado ni darle ventaja a quien ya va arriba.
-- En el celular, el tema y la tira caben en la primera pantalla: la cabecera y el lema ocupan un renglón cada uno.
+- No vote in the theater is made up. The sample lives only on the test page, `/theater`, with its sign; `?view=calm`, `none`, `one` and `tie` show the other moments.
+- "They overtook each other twice" is counted vote by vote with the topic's history, not by days.
+- Who wins is not seen until the show ends. A screen reader and anyone who has animations paused read it from the start.
+- **The candidate strip** (`components/EligeFavorito.tsx`) goes above the stage: each candidate opens the vote sheet with that candidate already chosen. They go by name and not by votes, so as not to give away the result or give an advantage to whoever is already ahead.
+- On a phone, the topic and the strip fit on the first screen: the header and the tagline take one line each.
 
-**Lo demás espera detrás de puertas con su nombre**, desde el 28 de diciembre de 2026: los demás temas, las tendencias, el Gran Ranking, el pulso y la prueba de la fiesta ([PUERTAS.md](PUERTAS.md)).
+**Everything else waits behind doors with their names**, since December 28, 2026: the other topics, the trends, the Grand Ranking, the pulse and the party test ([PUERTAS.md](PUERTAS.md)).
 
-## 1. Qué ordena el Gran Ranking
+## 1. What the Grand Ranking orders
 
-Juan eligió la forma **B** el 14 de diciembre de 2026: **los fans votan qué categoría les importa más.**
+Form **B** was chosen on December 14, 2026: **fans vote on which category matters most to them.**
 
-- Compiten las **categorías** de las que cuelga algún tema que no es dimensión: Astronomía, Postres, Lenguajes de programación. Nada más: la base rechaza en el Gran Ranking cualquier nodo que no sea una categoría (migración 0034).
-- El Gran Ranking es un tema como cualquier otro: vive en la galaxia `voteranking` con el slug `grand-ranking`, tiene temporadas, voto gratis movible y votos pagados con el mismo memo de siempre. Su orden, como en todos, sale solo de los votos gratis. No hay reglas nuevas.
-- Junto a cada categoría, la portada muestra su tema más votado de la temporada y quién va primero en él, con un enlace.
-- **Quién entra:** toda categoría empieza en 0 votos. Las categorías fundadoras entran juntas al inicio de la temporada; una categoría nueva entra después, desde abajo. Entra solo: cada vez que se carga cualquier catálogo (`seed`), o cuando un tema del foro abre su votación (al cerrar su lista fundadora), el lector suma al Gran Ranking las categorías que le falten (`catalog.sync_grand_ranking`). Un tema del foro que todavía recibe postulaciones o se cura no suma su categoría, para que la portada no muestre categorías sin candidatos (decisión de Juan, 14 de diciembre de 2026).
-- **Quién sale:** cuando todos los temas de una categoría se archivan, empieza su **cuenta atrás de despedida** (decisión de Juan, 15 de diciembre de 2026: "que salga solo despues de una cuenta atras, tal vez una fiesta de despedida"). La cuenta atrás **empieza en el instante del archivo**: se guarda en `archived_at` y la salida se calcula desde ahí en ese mismo momento (`catalog.archive_topic`, o el catálogo con `"status": "archived"`), no cuando se recalcula el Gran Ranking. Si por algo se calculara tarde, la categoría sale en ese momento, nunca en el pasado. Mientras corre, la categoría sigue en la portada, se le puede votar y su fila trae `leaves_at` (cuándo sale); el tema archivado, en cambio, ya no recibe votos desde que se archivó (motivo `archived_ranking`). Al terminar, la categoría sale sola del Gran Ranking, ya no recibe votos, y en ese instante se recalculan las posiciones del Gran Ranking y queda en su historia que los de abajo subieron, sin esperar al siguiente voto. `GET /home` lo recuerda en `departed` durante 24 horas (con su último lugar y sus votos) para la fiesta de despedida. Si uno de sus temas vuelve antes de que termine, la despedida se cancela; una categoría que ya salió no vuelve sola. La duración es provisional (72 horas) y se cambia con `VR_DESPEDIDA_HORAS`; vive en `paradigma.FAREWELL_HOURS`. La parte visual y sonora de la despedida es de la identidad visual y sonora.
-- **Empates:** con los mismos votos, el mismo lugar. Cada fila trae `rank` (el número que se muestra: 1, 1, 3) y `tied`; `position` sigue siendo el orden único, que rompe los empates por quién llegó primero. Con todos en 0 votos, todos van en el primer lugar y sin medallas.
-- Los nombres de la galaxia y del tema están en `indexer/voteranking_indexer/paradigma.py` (`SITE_GALAXY`, `GRAND_RANKING`). Los slugs quedan en la cadena con cada voto: no se cambian.
+- The competitors are the **categories** that have at least one topic hanging from them that is not a dimension: Astronomy, Desserts, Programming languages. Nothing else: the database rejects in the Grand Ranking any node that is not a category (migration 0034).
+- The Grand Ranking is a topic like any other: it lives in the `voteranking` galaxy with the slug `grand-ranking`, and it has seasons, a movable free vote and paid votes with the same memo as always. Its order, as in every topic, comes only from the free votes. There are no new rules.
+- Next to each category, the home page shows its most voted topic of the season and who is first in it, with a link.
+- **Who enters:** every category starts at 0 votes. The founding categories enter together at the start of the season; a new category enters later, from the bottom. It enters automatically: every time any catalog is loaded (`seed`), or when a forum topic opens its voting (on closing its founding list), the reader adds to the Grand Ranking the categories it is missing (`catalog.sync_grand_ranking`). A forum topic that is still receiving proposals or being curated does not add its category, so that the home page does not show categories without candidates (decision of December 14, 2026).
+- **Who leaves:** when all the topics of a category are archived, its **farewell countdown** begins (decision of December 15, 2026: the category leaves by itself when a countdown ends, perhaps with a farewell party). The countdown **starts at the instant of archiving**: it is stored in `archived_at` and the exit is calculated from there at that same moment (`catalog.archive_topic`, or the catalog with `"status": "archived"`), not when the Grand Ranking is recalculated. If for some reason it were calculated late, the category leaves at that moment, never in the past. While it runs, the category stays on the home page, it can be voted for and its row carries `leaves_at` (when it leaves); the archived topic, on the other hand, no longer receives votes from the moment it was archived (reason `archived_ranking`). When it ends, the category leaves the Grand Ranking automatically, no longer receives votes, and at that instant the positions of the Grand Ranking are recalculated and its history records that those below moved up, without waiting for the next vote. `GET /home` remembers it in `departed` for 24 hours (with its last place and its votes) for the farewell party. If one of its topics comes back before it ends, the farewell is canceled; a category that already left does not come back automatically. The duration is provisional (72 hours) and is changed with `VR_DESPEDIDA_HORAS`; it lives in `paradigma.FAREWELL_HOURS`. The visual and sound part of the farewell belongs to the visual and sound identity.
+- **Ties:** with the same votes, the same place. Each row carries `rank` (the number that is shown: 1, 1, 3) and `tied`; `position` is still the unique order, which breaks ties by who arrived first. With everyone at 0 votes, everyone is in first place and without medals.
+- The names of the galaxy and of the topic are in `indexer/voteranking_indexer/paradigma.py` (`SITE_GALAXY`, `GRAND_RANKING`). The slugs stay on the chain with every vote: they are not changed.
 
-## 2. De B a C, temporada por temporada (propuesta)
+## 2. From B to C, season by season (proposal)
 
-Juan pidió empezar con B y avanzar por etapas hasta algo como **C, "campeón de campeones"**: compiten los primeros lugares de cada tema, como el gran premio de los Óscar. Cada paso necesita su visto bueno y se decide con lo que enseñe la temporada anterior.
+The request was to start with B and move forward in stages toward something like **C, champion of champions**: the first places of each topic compete. Each step needs approval and is decided with what the previous season shows.
 
-| Temporada | Qué hay en la portada | Qué hace falta |
+| Season | What is on the home page | What is needed |
 |---|---|---|
-| 1 (dic 2026 a feb 2027) | **B**: el ranking de categorías, cada una con su líder. | Hecho en esta versión. |
-| 2 (mar a may 2027) | B, más una galería de **campeones de la temporada 1**: el primer lugar de cada tema al cierre, tomado de la foto de temporada. Solo se muestra, no se vota. | Leer las fotos de temporada (DATOS_EN_RED.md, 4.7) y mostrarlas. |
-| 3 (jun a ago 2027) | **C en paralelo**: un tema hermano en la galaxia `voteranking` cuyos candidatos son los campeones de la temporada anterior, uno por categoría. Se vota igual. B sigue arriba. | Un tema cuyos miembros salen de las fotos; decidir qué pasa si una categoría tiene varios temas. |
-| 4 en adelante | **C arriba** al inicio de cada temporada, con B como entrada para descubrir categorías. | Que haya suficientes categorías y votos para que C signifique algo (por ejemplo, ocho categorías o más). |
+| 1 (Dec 2026 to Feb 2027) | **B**: the ranking of categories, each one with its leader. | Done in this version. |
+| 2 (Mar to May 2027) | B, plus a gallery of **season 1 champions**: the first place of each topic at the close, taken from the season snapshot. It is only shown, not voted on. | Read the season snapshots (DATOS_EN_RED.md, 4.7) and show them. |
+| 3 (Jun to Aug 2027) | **C in parallel**: a sibling topic in the `voteranking` galaxy whose candidates are the champions of the previous season, one per category. It is voted on the same way. B stays on top. | A topic whose members come from the snapshots; decide what happens if a category has several topics. |
+| 4 onward | **C on top** at the start of each season, with B as the entry point for discovering categories. | Enough categories and votes for C to mean something (for example, eight categories or more). |
 
-Abierto: si C mezcla cosas muy distintas (un mago contra un kaiju), quizá conviene agrupar por familias de categorías antes del gran premio.
+Open: if C mixes very different things (a wizard against a kaiju), it may be better to group by families of categories before the grand prize.
 
-## 3. Reposo y niveles de fiesta (provisional)
+## 3. Rest and party levels (provisional)
 
-| Estado | Cuándo | Qué se ve y se oye |
+| State | When | What is seen and heard |
 |---|---|---|
-| Reposo | Sin votos en ningún tema en 10 minutos. | Las barras respiran despacio y el líder brilla un poco. Sin sonido. |
-| Animado | Hubo votos en los últimos 10 minutos. | La franja de colores de arriba corre. |
-| 1 · Chispa | Llega un voto al Gran Ranking. | Destella la fila que lo recibió. Un sonido corto, si los sonidos de la interfaz están encendidos. |
-| 2 · Ola | Una categoría adelanta a otra que ya tenía votos, o llegan 10 votos o más en 10 minutos. | Las filas se encienden una tras otra, un destello de confeti y dos notas. |
-| 3 · Fiesta | Una categoría nueva toma el primer lugar, o el tema llega a 100 votos, a 1,000 o a cada 1,000 más. | El tema se viste de oro, papel picado, confeti y fanfarria. |
-| 4 · Gran fiesta | Cierre de temporada. | Reservada: la lógica la conoce, falta decidir cuándo se muestra. |
+| Rest | No votes in any topic in 10 minutes. | The bars breathe slowly and the leader glows a little. No sound. |
+| Lively | There were votes in the last 10 minutes. | The color band at the top runs. |
+| 1 · Spark | A vote arrives at the Grand Ranking. | The row that received it flashes. A short sound, if the interface sounds are switched on. |
+| 2 · Wave | A category overtakes another that already had votes, or 10 votes or more arrive in 10 minutes. | The rows light up one after another, a burst of confetti and two notes. |
+| 3 · Party | A new category takes first place, or the topic reaches 100 votes, 1,000 or every 1,000 more. | The topic dresses in gold, with cut-paper banners, confetti and a fanfare. |
+| 4 · Grand party | Season close. | Reserved: the logic knows it, and when it is shown is still to be decided. |
 
-- Como mucho **una fiesta de nivel 2 o más por minuto**: si llega otra antes, baja a chispa.
-- El voto propio ya tiene su fiesta en la hoja del voto (VOTO_Y_FIESTA.md); la portada no lo celebra dos veces.
-- Los datos se vuelven a pedir cada 15 segundos mientras la pestaña está a la vista (igual que la caché de la página).
-- Los sonidos de la fiesta siguen el botón de sonido de la cabecera, que por ahora empieza encendido: nada suena hasta el primer toque ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)).
-- Lo que pasa en los niveles 2 a 4 se anuncia en voz baja al lector de pantalla ("Kaiju pasó al primer lugar").
+- At most **one party of level 2 or higher per minute**: if another arrives sooner, it drops to a spark.
+- Your own vote already has its party in the vote sheet (VOTO_Y_FIESTA.md); the home page does not celebrate it twice.
+- The data is requested again every 15 seconds while the tab is in view (the same as the page cache).
+- The party sounds follow the sound button in the header, which for now starts switched on: nothing sounds until the first tap ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)).
+- What happens at levels 2 to 4 is announced quietly to the screen reader ("Kaiju took 1st place").
 
-## 4. Tendencias y carrusel (provisional)
+## 4. Trends and carousel (provisional)
 
-**Puntaje de tendencia** de cada tema (el lector lo calcula en `store.trends`; la web tiene una copia para los datos de ejemplo en `lib/portada.ts`, con pruebas). Los votos y los fans son los del voto gratis: un Empujón no calienta un tema.
+**Trend score** of each topic (the reader calculates it in `store.trends`; the site has a copy for the sample data in `lib/portada.ts`, with tests). The votes and the fans are those of the free vote: a Boost does not heat up a topic.
 
 ```
 calor   = Σ votos × 0.5^(horas desde el voto / 24)
         + 2 × Σ fans distintos × 0.5^(horas desde su último voto / 24)
 puntaje = calor × (1.5 si cambió el primer lugar en las últimas 24 horas)
-        + 3 × (1 − días desde que se creó el ranking / 7)   ← solo la primera semana
+        + 3 × (1 − días desde que se creó el ranking / 7)   ← first week only
 ```
 
-El Gran Ranking no entra en las tendencias: tiene su lugar arriba.
+The Grand Ranking does not enter the trends: it has its place at the top.
 
-**Carrusel:** las 6 tendencias con más puntaje. Cada lámina dura 4 segundos más una parte de 40 segundos proporcional a su puntaje, con tope de 12 segundos. Así lo más fuerte se queda unos 12 y lo demás pasa más breve. Los puntos de abajo son más anchos para las láminas que se quedan más.
+**Carousel:** the 6 trends with the highest score. Each slide lasts 4 seconds plus a share of 40 seconds proportional to its score, with a cap of 12 seconds. That way the strongest stays about 12 and the rest passes more briefly. The dots below are wider for the slides that stay longer.
 
-### La cuenta regresiva al cierre
+### The countdown to the close
 
-`components/CierreDeTemporada.tsx` y `lib/cierre.ts`. Dice cuánto falta para que cierre la votación, con la fecha que manda el lector (`season_ends_at` o `ends_at`). Un tema sin fecha no muestra cuenta. Está pegada al teatro de la portada, en el Gran Ranking, en cada tema, en la hoja del voto y en Trove. Sus etapas se ven en `/parties`.
+`components/CierreDeTemporada.tsx` and `lib/cierre.ts`. It says how much time is left until voting closes, with the date the reader sends (`season_ends_at` or `ends_at`). A topic without a date shows no countdown. It is attached to the home page theater, in the Grand Ranking, in each topic, in the vote sheet and in Trove. Its stages can be seen at `/parties`.
 
-| Falta | Qué dice |
+| Time left | What it says |
 |---|---|
-| Más de 7 días | Los días, discreta |
-| 7 días o menos | Días y horas, con color; si no se ha usado, "Tu voto gratis todavía te espera" |
-| Un día o menos | Horas y minutos, en grande |
-| Una hora o menos | Minutos y segundos, y que el voto cuenta a la hora en que la red lo confirma |
-| Los últimos 10 segundos | Un golpe de marimba por segundo, si el sonido está encendido |
-| Cero | "La temporada ya cerró" y la fiesta del cierre, para quien la vio llegar |
+| More than 7 days | The days, discreetly |
+| 7 days or less | Days and hours, with color; if it has not been used, "Your free vote is still waiting for you" |
+| One day or less | Hours and minutes, in large type |
+| One hour or less | Minutes and seconds, and that the vote counts at the time the network confirms it |
+| The last 10 seconds | One marimba stroke per second, if the sound is switched on |
+| Zero | "The season is closed" and the closing party, for whoever watched it arrive |
 
-- La fecha exacta va en UTC y, al lado, en la hora de quien visita. La temporada 1 cierra el 1 de marzo de 2027 a las 0:00 UTC: el 28 de febrero a las 18:00 en la Ciudad de México.
-- En los últimos dos días se corrige con la hora del servidor (`/api/clock`), por si el reloj del equipo anda mal.
-- El lector de pantalla solo la oye al cruzar un día, una hora, diez minutos, un minuto y el cierre.
-- Trove dice además en cuántos temas sigue sin usarse el voto gratis.
+- The exact date is shown in UTC and, next to it, in the visitor's own time. Season 1 closes on March 1, 2027 at 0:00 UTC: February 28 at 6:00 PM US Central time.
+- In the last two days it is corrected with the server's time (`/api/clock`), in case the device's clock is wrong.
+- The screen reader only hears it when crossing one day, one hour, ten minutes, one minute and the close.
+- Trove also says in how many topics the free vote is still unused.
 
-## 5. Accesibilidad
+## 5. Accessibility
 
-- El carrusel tiene botones de anterior, siguiente y pausa, y puntos para saltar a cada lámina; todos miden al menos 44 píxeles.
-- Se pausa al pasar el puntero o el foco del teclado por encima, y cuando la pestaña no se ve. Las flechas izquierda y derecha cambian de lámina.
-- Mientras avanza solo, no se anuncia cada cambio; en pausa, el lector de pantalla anuncia la lámina nueva.
-- Con las animaciones en pausa (por el botón de la cabecera o por "reducir movimiento" del sistema) el carrusel no avanza solo, no hay barras que respiren, ni confeti ni vibración; el líder se marca con su color, su corona y su borde.
-- Nada depende solo del color: el líder lleva corona y el lugar en número.
+- The carousel has previous, next and pause buttons, and dots to jump to each slide; all of them measure at least 44 pixels.
+- It pauses when the pointer or the keyboard focus is over it, and when the tab is not visible. The left and right arrows change the slide.
+- While it advances automatically, each change is not announced; when paused, the screen reader announces the new slide.
+- With animations paused (by the header button or by the system's "reduce motion" setting) the carousel does not advance automatically, and there are no breathing bars, no confetti and no vibration; the leader is marked with its color, its crown and its border.
+- Nothing depends on color alone: the leader has a crown and the place as a number.
 
-Falta la revisión con navegador, lector de pantalla y Axe, prevista para la alpha cerrada.
+The review with a browser, a screen reader and Axe is still missing; it is planned for the closed alpha.
 
-## 6. Dónde está cada cosa
+## 6. Where each thing is
 
-| Qué | Dónde |
+| What | Where |
 |---|---|
-| Valores provisionales (Gran Ranking y tendencia) | `indexer/voteranking_indexer/paradigma.py` |
-| Categorías del Gran Ranking | `catalog.sync_grand_ranking` (al cargar catálogos y cuando un tema del foro abre su votación), `catalog.sync_categories`, `"members_from": "categories"` en el catálogo |
-| Despedida de categorías | `catalog.archive_topic` y `catalog.add_topic` (empiezan la cuenta atrás al archivar), `catalog.farewell_categories`, `engine.settle_retirements` (anota la salida en su momento), migración `0007_despedida_de_temas.sql`; pruebas en `indexer/tests/test_despedida.py` |
-| Portada y tendencias en la API | `store.home`, `store.trends`; `GET /home`, `GET /trends`; pruebas en `indexer/tests/test_portada.py` |
-| Reposo, fiesta, puntaje y tiempos del carrusel | `frontend/lib/portada.ts`, `portada.test.ts` |
-| Gran Ranking en la web | `frontend/components/GrandRanking.tsx` (usa `VoteArena`), detrás de `PuertaDelGranRanking.tsx` |
-| Pedir los datos cada 15 segundos | `frontend/components/PortadaAlDia.tsx` |
-| Carrusel | `frontend/components/TrendCarousel.tsx` |
-| Los temas del frente y cuál abre | `frontend/lib/frente.ts`, `frente.test.ts`; se ven en `frontend/components/AlFrente.tsx`; con el catálogo de verdad, `frontend/navegador/frente.test.ts` |
-| Teatro | `frontend/components/Teatro.tsx`, `EligeFavorito.tsx`, `TeatroSinDatos.tsx`; `frontend/lib/teatro/`, con `disputa.test.ts`; en un navegador, `frontend/navegador/teatro.test.ts` |
+| Provisional values (Grand Ranking and trend) | `indexer/voteranking_indexer/paradigma.py` |
+| Grand Ranking categories | `catalog.sync_grand_ranking` (when loading catalogs and when a forum topic opens its voting), `catalog.sync_categories`, `"members_from": "categories"` in the catalog |
+| Farewell of categories | `catalog.archive_topic` and `catalog.add_topic` (they start the countdown on archiving), `catalog.farewell_categories`, `engine.settle_retirements` (records the exit at its moment), migration `0007_despedida_de_temas.sql`; tests in `indexer/tests/test_despedida.py` |
+| Home page and trends in the API | `store.home`, `store.trends`; `GET /home`, `GET /trends`; tests in `indexer/tests/test_portada.py` |
+| Rest, party, score and carousel timings | `frontend/lib/portada.ts`, `portada.test.ts` |
+| Grand Ranking in the site | `frontend/components/GrandRanking.tsx` (uses `VoteArena`), behind `PuertaDelGranRanking.tsx` |
+| Requesting the data every 15 seconds | `frontend/components/PortadaAlDia.tsx` |
+| Carousel | `frontend/components/TrendCarousel.tsx` |
+| The topics at the front and which one opens | `frontend/lib/frente.ts`, `frente.test.ts`; they are shown in `frontend/components/AlFrente.tsx`; with the real catalog, `frontend/navegador/frente.test.ts` |
+| Theater | `frontend/components/Teatro.tsx`, `EligeFavorito.tsx`, `TeatroSinDatos.tsx`; `frontend/lib/teatro/`, with `disputa.test.ts`; in a browser, `frontend/navegador/teatro.test.ts` |
 
-## 7. Pendiente
+## 7. Pending
 
-- **Textos y títulos:** escritos para la alpha el 14 de diciembre de 2026, a revisión de Juan. Viven en `frontend/lib/i18n/es.ts` y, traducidos, en los demás diccionarios de esa carpeta ([IDIOMAS.md](IDIOMAS.md)), con pruebas en `diccionarios.test.ts`. El título de la portada ya no dice "Óscar": es marca registrada de la Academia de Hollywood, y los textos propios del sitio no usan marcas de otros.
-- Los catálogos (otra tarea): cuando existan, sus temas suman sus categorías con `seed`.
-- La gran fiesta de cierre de temporada (nivel 4): cuándo y cómo se muestra.
+- **Texts and titles:** written for the alpha on December 14, 2026, pending review. They live in `frontend/lib/i18n/es.ts` and, translated, in the other dictionaries in that folder ([IDIOMAS.md](IDIOMAS.md)), with tests in `diccionarios.test.ts`. The home page title no longer uses a name that is another party's registered trademark: the site's own texts do not use other parties' trademarks.
+- The catalogs (another task): when they exist, their topics add their categories with `seed`.
+- The grand party of the season close (level 4): when and how it is shown.

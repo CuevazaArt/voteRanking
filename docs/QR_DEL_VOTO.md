@@ -1,22 +1,22 @@
-# El QR dentro de cada voto
+# The QR code inside each vote
 
-> Escrito el 26 de diciembre de 2026 como una prueba de dos formas. **El 28 de diciembre Juan eligió una: el QR en bits.** Sigue **apagado por omisión, y solo en Testnet**. Va encima del [arte de cada voto](ARTE_DEL_VOTO.md). Encenderlo y abrirlo a más wallets son decisiones de Juan.
+> Written on December 26, 2026 as a trial of two forms. **On December 28 one was chosen: the QR in bits.** It is still **switched off by default, and Testnet only**. It sits on top of the [art of each vote](ARTE_DEL_VOTO.md). Switching it on and opening it to more wallets are decisions for whoever administers the project.
 
-Juan pidió el 26 de diciembre un QR hacia la web del proyecto dentro de cada voto: *"si un qr incluido donde quepa hacia la web de nuestro proyecto"*, para *"darle entidad a los enlaces hacia la red de forma manifiesta"*. Había dos formas de escribirlo y propuso probarlas: *"si probamos los 2 un tiempo telemetramos y con datos nos decantamos con lo mas funcional?"*. Para el QR pintado eligió el color: *"usa el fondo cempasuchil"*.
+On December 26 the request was for a QR pointing to the project's site inside each vote, wherever it fits, so that the links to the network can be seen at a glance. There were two ways to write it, and it was decided to try both for a while, measure them and keep the one that worked best. For the painted QR the marigold background was chosen.
 
-**Cómo terminó la prueba.** El 28 de diciembre Juan votó con la prueba encendida para su wallet (best-fruit, Banana) y le tocó el QR en letras. En su Xaman, en Android, salió deforme: los medios bloques y los espacios no miden lo mismo, y un lector de programa (OpenCV) no pudo leerlo en la captura. Ese mismo día eligió quedarse con una sola forma, la del retrato grande y el QR chico sobre cempasúchil: *"Sí, solo esa"*. Es la forma en bits.
+**How the trial ended.** On December 28, a vote with the trial switched on (best-fruit, Banana) carried the QR in letters. In Xaman, on Android, it came out distorted: the half blocks and the spaces do not have the same width, and a software decoder (OpenCV) could not read it in the screenshot. That same day a single form was chosen, the one with the large portrait and the small QR on marigold. That is the form in bits.
 
-Desde entonces **todo voto con QR lo lleva en bits**. La forma en letras ya no se escribe, pero no se puede borrar lo que quedó en la red: ese voto se sigue leyendo y Trove lo sigue enseñando (sección 7).
+Since then **every vote with a QR carries it in bits**. The form in letters is no longer written, but what was left on the network cannot be erased: that vote is still read and Trove still shows it (section 7).
 
-## 1. Cómo va el QR
+## 1. How the QR is carried
 
-El QR mide 21 x 21 cuadritos, el tamaño más chico que existe, y lleva a `voteranking.app/B`.
+The QR measures 21 x 21 small squares, the smallest size there is, and leads to `voteranking.app/B`.
 
-- **Viaja en una tercera nota del pago**, `voteRanking/qr/v1`: sus 441 cuadritos, un bit cada uno, renglón por renglón (56 bytes; con su envoltura, 79).
-- **El arte es el de siempre**, en su nota `voteRanking/art/v1`, de puro texto: el retrato casi entero, con dos renglones menos que sin QR, y su lema.
-- **Se ve como QR donde alguien lo pinta**: en Trove. En la wallet, al firmar, la tercera nota son letras y números.
+- **It travels in a third note (memo) of the payment**, `voteRanking/qr/v1`: its 441 squares, one bit each, row by row (56 bytes; with its wrapper, 79).
+- **The art is the usual one**, in its note `voteRanking/art/v1`, plain text only: the portrait almost whole, with two fewer lines than without a QR, and its tagline.
+- **It looks like a QR where someone paints it**: in Trove. In the wallet, when signing, the third note is letters and digits.
 
-Así va la nota del arte (Banana), y aparte la del QR:
+This is the art note (Banana); the QR note goes separately:
 
 ```
           I voted for Banana
@@ -36,66 +36,66 @@ It comes in its own wrapper and never
 voteRanking.app  season 1  2026-12-28
 ```
 
-**Por qué la dirección va en mayúsculas.** Un QR tiene un alfabeto corto, de mayúsculas, números y unos signos, que ocupa menos. `HTTPS://VOTERANKING.APP/B` mide 25 letras, justo lo que cabe en un QR de 21 x 21. Con una letra más, o en minúsculas, el QR crece a 25 x 25.
+**Why the address is in capital letters.** A QR has a short alphabet of capital letters, digits and a few symbols, which takes less space. `HTTPS://VOTERANKING.APP/B` is 25 characters long, exactly what fits in a 21 x 21 QR. With one more character, or in lowercase, the QR grows to 25 x 25.
 
-**Por qué lleva a `/B` y no a la portada.** Para saber qué visitas trajo el QR (sección 5). `/B` no es una página: manda a la portada.
+**Why it leads to `/B` and not to the home page.** To know which visits the QR brought (section 5). `/B` is not a page: it sends the visitor to the home page.
 
-## 2. Las reglas
+## 2. The rules
 
-Las del arte siguen igual, y hay una más:
+The rules of the art stay the same, and there is one more:
 
-1. **El conteo no cambia.** El lector solo lee la nota `voteRanking/v2`, que va primero y no se toca.
-2. **El voto nunca falla por esto.** Si la pieza no existe, no cabe o algo se rompe, el voto se pide con el arte de siempre si esa wallet lo tiene encendido, y si no, solo (`WalletRequests._art`).
-3. **Solo piezas nuestras**, hechas de antemano. Nada escrito por fans.
-4. **Solo Testnet.**
-5. **El QR solo puede llevar a voteranking.app.** Al arrancar, el lector lee el QR del archivo (`qr_del_voto.read_url`) y, si no dice `HTTPS://VOTERANKING.APP/...`, no se usa. Al leer un voto de la cadena para Trove, solo devuelve un QR idéntico al nuestro: Trove nunca pinta un QR que lleve a otro lado, aunque alguien lo escriba en su propio pago.
-6. **Apagado hasta que alguien lo encienda** (sección 4).
+1. **The count does not change.** The reader only reads the note `voteRanking/v2`, which goes first and is not touched.
+2. **The vote never fails because of this.** If the piece does not exist, does not fit or something breaks, the vote is requested with the usual art if that wallet has it switched on, and otherwise on its own (`WalletRequests._art`).
+3. **Only our own pieces**, made in advance. Nothing written by fans.
+4. **Testnet only.**
+5. **The QR can only lead to voteranking.app.** On startup, the reader reads the QR from the file (`qr_del_voto.read_url`) and, if it does not say `HTTPS://VOTERANKING.APP/...`, it is not used. When it reads a vote from the chain for Trove, it only returns a QR identical to ours: Trove never paints a QR that leads anywhere else, even if someone writes one in their own payment.
+6. **Switched off until someone switches it on** (section 4).
 
-## 3. Cuánto cabe y cuánto llena
+## 3. How much fits and how much it fills
 
-Las notas de un pago no pasan de 1,024 bytes entre todas ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md), sección 4). Hay una pieza para cada uno de los 393 votos posibles (`indexer/voteranking_indexer/arte_del_voto_qr.json`):
+The notes of a payment cannot exceed 1,024 bytes in total ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md), section 4). There is one piece for each of the 393 possible votes (`indexer/voteranking_indexer/arte_del_voto_qr.json`):
 
-| | Notas juntas, de 1,024 | El texto del arte |
+| | Notes together, out of 1,024 | The art text |
 | --- | --- | --- |
-| Arte sin QR | de 961 a 1,024; en promedio 1,011 | de 907 a 952 bytes libres |
-| Arte con QR | de 953 a 1,024; en promedio 1,012 | de 786 a 873 bytes, más los 79 de la nota del QR |
+| Art without QR | from 961 to 1,024; 1,011 on average | from 907 to 952 bytes free |
+| Art with QR | from 953 to 1,024; 1,012 on average | from 786 to 873 bytes, plus the 79 of the QR note |
 
-- El retrato bueno baja de 17 renglones a 15 como mínimo. Siete nombres largos sin dibujo propio (Visual Studio Code y seis categorías) ya no caben en letras grandes: van en mayúsculas espaciadas dentro del mismo marco.
-- El QR usa el dibujo que elige la librería: en bits todos pesan lo mismo, 56 bytes.
+- The proper portrait drops from 17 lines to no fewer than 15. Seven long names without a drawing of their own (Visual Studio Code and six categories) no longer fit in large letters: they go in spaced capital letters inside the same frame.
+- The QR uses the pattern that the library chooses: in bits they all weigh the same, 56 bytes.
 
-`indexer/tests/test_qr_del_voto.py` revisa que cada voto tenga su pieza, que quepa también al mover el voto, cuánto llena y que el tamaño sea el que da el codificador oficial de la red.
+`indexer/tests/test_qr_del_voto.py` checks that each vote has its piece, that it also fits when the vote is moved, how much it fills, and that the size is the one given by the network's official encoder.
 
-## 4. Cómo se enciende
+## 4. How it is switched on
 
-Con la variable `VR_QR_DEL_VOTO` del lector, en Render. No está en `render.yaml`, igual que la del arte. **A quién le toca no cambió** al elegir la forma: hoy es solo la wallet de prueba de Juan, y abrirlo a los demás es otra decisión suya.
+With the reader's variable `VR_QR_DEL_VOTO`, in Render. It is not in `render.yaml`, the same as the art's variable. **Who gets it did not change** when the form was chosen: today it is only one test wallet, and opening it to everyone else is another decision.
 
-| Valor | Qué pasa |
+| Value | What happens |
 | --- | --- |
-| vacía o sin poner | Apagado: nada cambia. |
-| una o varias wallets, separadas por comas | Los votos de esas wallets llevan el arte con su QR en bits. |
-| `1` | Todos los votos lo llevan. |
+| empty or not set | Switched off: nothing changes. |
+| one or more wallets, separated by commas | The votes of those wallets carry the art with its QR in bits. |
+| `1` | All votes carry it. |
 
-- **No hace falta encender también el arte.** Una wallet con QR lleva su arte aunque `VR_ARTE_DEL_VOTO` esté vacía. Si las dos la nombran, gana el QR.
-- Como el arte, solo va cuando el servidor pide las firmas (`VR_XAMAN_API_SECRET`).
-- **Quien entra votando** (su primer voto, con una sola firma, [CUENTA.md](CUENTA.md)) no está en ninguna lista: su wallet no se conoce hasta que firma. Ese voto lleva QR solo cuando va para todos.
+- **There is no need to switch on the art as well.** A wallet with QR carries its art even if `VR_ARTE_DEL_VOTO` is empty. If both variables name the wallet, the QR wins.
+- Like the art, it only goes when the server requests the signatures (`VR_XAMAN_API_SECRET`).
+- **Whoever signs in by voting** (their first vote, with one signature, [CUENTA.md](CUENTA.md)) is not on any list: their wallet is not known until they sign. That vote carries a QR only when it is on for everyone.
 
-## 5. Qué se mide
+## 5. What is measured
 
-Con la [medición propia](MEDICION.md) de siempre: solo de quien dijo que sí, sin IP ni wallet, borrada a los 90 días. **No hay eventos propios ni cambios en la base**: los mismos eventos llevan la forma del QR al final de su detalle. Con una sola forma, ese final ya no compara dos: distingue los votos con QR de los demás.
+With our usual [own measurement](MEDICION.md): only from those who said yes, with no IP address and no wallet, deleted after 90 days. **There are no events of its own and no changes in the database**: the same events carry the form of the QR at the end of their detail. With a single form, that ending no longer compares two: it tells the votes with a QR apart from the rest.
 
-| Evento | Detalle en un voto con QR | Qué dice |
+| Event | Detail in a vote with QR | What it says |
 | --- | --- | --- |
-| `vote_open` | `qr-bits` | La solicitud de firma quedó lista, con QR. (Sin detalle sigue siendo "se abrió la hoja de voto".) |
-| `vote_signed` | `free-bits`, `move-bits`, `paid-bits` | Se firmó. |
-| `vote_failed` | `cancelled-bits`, `late-bits`, `rejected-bits`, `error-bits` | No llegó, y en qué paso. |
-| `vote_free` / `vote_paid` | `free-bits`, `paid-bits` | La cadena lo confirmó. |
-| `page_view` | ruta `/B` | Alguien llegó por el QR de un voto. |
+| `vote_open` | `qr-bits` | The signature request is ready, with QR. (Without a detail it still means "the vote sheet was opened".) |
+| `vote_signed` | `free-bits`, `move-bits`, `paid-bits` | It was signed. |
+| `vote_failed` | `cancelled-bits`, `late-bits`, `rejected-bits`, `error-bits` | It did not arrive, and at which step. |
+| `vote_free` / `vote_paid` | `free-bits`, `paid-bits` | The chain confirmed it. |
+| `page_view` | path `/B` | Someone arrived through the QR of a vote. |
 
-Los votos sin QR se miden como siempre, sin ese final. Una consulta que busque `detail = 'free'` no ve los votos con QR: hay que usar `detail LIKE 'free%'`. Lo que se midió con las letras mientras duró la prueba (`-letters`, ruta `/A`) sigue en la base hasta que cumpla sus 90 días.
+Votes without a QR are measured as always, without that ending. A query that looks for `detail = 'free'` does not see the votes with a QR: use `detail LIKE 'free%'` instead. What was measured with the letters while the trial lasted (`-letters`, path `/A`) stays in the database until it reaches its 90 days.
 
-**La visita por QR.** `voteranking.app/B` manda a la portada, en el idioma de quien llega ([IDIOMAS.md](IDIOMAS.md)), con una marca (`?qr=b`, `middleware.ts`). La página la aparta en memoria, limpia la dirección y, si la persona ya aceptó la medición o la acepta en esa visita, cuenta una vista de la página `/B`. Si no acepta, no se cuenta ni se guarda nada. **`/A` sigue funcionando igual**: es la dirección del QR en letras que quedó escrito en la red.
+**The visit through the QR.** `voteranking.app/B` sends the visitor to the home page, in the language of the person arriving ([IDIOMAS.md](IDIOMAS.md)), with a mark (`?qr=b`, `middleware.ts`). The page sets the mark aside in memory, cleans the address and, if the person already accepted the measurement or accepts it during that visit, counts one view of the page `/B`. If the person does not accept, nothing is counted and nothing is stored. **`/A` keeps working the same way**: it is the address of the QR in letters that was left written on the network.
 
-Para leerlo en Neon:
+To read it in Neon:
 
 ```sql
 -- Votos con QR: cuántas solicitudes quedaron listas, cuántas se firmaron y cuántas se cancelaron
@@ -112,58 +112,58 @@ SELECT path, count(*) AS vistas, count(DISTINCT visitor_hash) AS visitantes
 FROM measure_events WHERE name = 'page_view' AND path IN ('/A', '/B') GROUP BY path;
 ```
 
-Que un voto lleva QR también queda en la cadena, con o sin permiso de medición: el pago trae una nota `voteRanking/qr/v1`.
+The fact that a vote carries a QR is also recorded on the chain, with or without permission to measure: the payment has a note `voteRanking/qr/v1`.
 
-### Lo que estos datos no dicen
+### What this data does not say
 
-- **Quién escanea al firmar.** En ese momento el QR está en el mismo teléfono que lo escanearía, y en la wallet ni siquiera se ve como QR.
-- **Mucho, con pocos fans.** Con los primeros invitados los números serán chicos, y solo cuentan quienes aceptaron la medición.
-- **Una ventaja por la visita.** El QR se ve pintado en Trove, que solo enseña los votos propios. Mientras no salga en algo que se comparta, casi nadie más lo verá: las visitas por `/B` serán pocas.
+- **Who scans when signing.** At that moment the QR is on the same phone that would scan it, and in the wallet it does not even look like a QR.
+- **Much, with few fans.** With the first guests the numbers will be small, and only those who accepted the measurement count.
+- **An advantage from the visit.** The QR is seen painted in Trove, which only shows a person's own votes. Until it appears in something that gets shared, almost nobody else will see it: the visits through `/B` will be few.
 
-## 6. Dónde se ve
+## 6. Where it is seen
 
-- **En Xaman, al firmar.** La segunda nota es el arte, de puro texto. La tercera, el QR, sale como renglones de letras y números. No se ha visto en un teléfono (sección 9).
-- **En Trove**, en "See the art in this vote" (`components/ArteDelVoto.tsx`): el dibujo grande y, debajo, **el QR chico pintado con cuadritos de verdad, del color de la tinta sobre fondo cempasúchil**, con un letrero a su lado: "Scan to open", "voteRanking.app" y "Painted from the QR note written with this vote." El QR lleva dos cuadritos de aire a cada lado y no baja de 132 px de lado, que son cuadritos de más de 5 px; en un celular de 360 px de ancho el QR y su letrero caben lado a lado. El lector le dice que el voto trae QR y le pasa sus bytes (`GET /votes/{chain}/{tx}/art`, campo `qr`).
-- **En un explorador**, como cualquier nota.
+- **In Xaman, when signing.** The second note is the art, plain text only. The third, the QR, comes out as lines of letters and digits. It has not been seen on a phone (section 9).
+- **In Trove**, under "See the art in this vote" (`components/ArteDelVoto.tsx`): the large drawing and, below it, **the small QR painted with real squares, in the ink color on a marigold background**, with a label beside it: "Scan to open", "voteRanking.app" and "Painted from the QR note written with this vote." The QR has two squares of empty margin on each side and is never smaller than 132 px per side, which makes squares of more than 5 px; on a phone 360 px wide the QR and its label fit side by side. The reader tells Trove that the vote has a QR and passes it the bytes (`GET /votes/{chain}/{tx}/art`, field `qr`).
+- **In an explorer**, like any note.
 
-## 7. La forma en letras, que ya no se escribe
+## 7. The form in letters, which is no longer written
 
-Mientras duró la prueba, los votos de la wallet de Juan alternaban dos formas. La otra era `letters`:
+While the trial lasted, the votes of the test wallet alternated between two forms. The other one was `letters`:
 
-- El QR iba **dentro del texto del arte**, dibujado con medios bloques (`▀ ▄ █`): once renglones de 21 letras, a la derecha de un retrato chico de 15 x 11, sin lema. Ocupaba 549 bytes.
-- El arte dejaba de ser solo ASCII, así que viajaba en otra nota: `voteRanking/art/v2`.
-- Llevaba a `voteranking.app/A`.
+- The QR went **inside the art text**, drawn with half blocks (`▀ ▄ █`): eleven lines of 21 characters, to the right of a small 15 x 11 portrait, with no tagline. It took 549 bytes.
+- The art was no longer ASCII only, so it traveled in a different note: `voteRanking/art/v2`.
+- It led to `voteranking.app/A`.
 
-**Por qué se descartó.** Se veía como QR en la wallet solo si la wallet dibuja los medios bloques del mismo ancho que las demás letras. La letra de Xaman (Ubuntu Mono Bold) trae el bloque lleno `█` y no los medios bloques: los pone otra letra del teléfono. En el Xaman de Juan salieron de otro ancho y el QR quedó deforme.
+**Why it was dropped.** It looked like a QR in the wallet only if the wallet draws the half blocks with the same width as the other characters. Xaman's font (Ubuntu Mono Bold) includes the full block `█` but not the half blocks: another font on the phone supplies them. On the test phone they came out with a different width and the QR ended up distorted.
 
-**Lo que se conserva, y por qué.** Hay un voto escrito así en Testnet (28 de diciembre de 2026, best-fruit, Banana), y lo escrito en la red no se cambia:
+**What is kept, and why.** There is one vote written this way on Testnet (December 28, 2026, best-fruit, Banana), and what is written on the network is not changed:
 
-- El lector **lo sigue leyendo**: reconoce la nota `voteRanking/art/v2` por los renglones de ese QR, que siguen en el archivo de piezas (`letters.rows`), y le dice a Trove dónde está el QR.
-- **Trove lo sigue pintando** en el lugar exacto que ocupan sus letras, con cuadritos de verdad sobre cempasúchil, sin depender de cómo dibuje cada letra los medios bloques.
-- **`voteranking.app/A` sigue abriendo la portada.**
-- Sus pruebas usan el texto de ese voto tal como quedó (`indexer/tests/test_qr_del_voto.py`, `frontend/lib/pruebas/votoEnLetras.ts`).
+- The reader **still reads it**: it recognizes the note `voteRanking/art/v2` by the lines of that QR, which are still in the pieces file (`letters.rows`), and tells Trove where the QR is.
+- **Trove still paints it** in the exact place that its characters occupy, with real squares on marigold, without depending on how each font draws the half blocks.
+- **`voteranking.app/A` still opens the home page.**
+- Its tests use the text of that vote exactly as it was written (`indexer/tests/test_qr_del_voto.py`, `frontend/lib/pruebas/votoEnLetras.ts`).
 
-Lo que se quitó: armar notas con esa forma, alternar entre las dos y las 393 piezas en letras, que ya no hacían falta. Testnet se reinicia de vez en cuando y borra lo escrito; cuando ese voto ya no exista, la lectura de `letters` se puede quitar también.
+What was removed: building notes in that form, alternating between the two, and the 393 pieces in letters, which were no longer needed. Testnet is reset from time to time and erases what was written; when that vote no longer exists, the reading of `letters` can be removed too.
 
-## 8. Cómo se rehacen las piezas
+## 8. How the pieces are rebuilt
 
-Con `herramientas/arte/arma_qr.py` (su [README](../herramientas/arte/README.md)), a mano, cuando cambie el catálogo, un dibujo o la dirección del QR. Necesita lo mismo que el taller del arte y además `qrcode`. Un candidato nuevo sin pieza vota con el arte de siempre, o sin arte.
+With `herramientas/arte/arma_qr.py` (its [README](../herramientas/arte/README.md)), by hand, when the catalog, a drawing or the address of the QR changes. It needs the same as the art workshop, plus `qrcode`. A new candidate without a piece gets its votes with the usual art, or without art.
 
-## 9. Lo que falta comprobar
+## 9. What is still to be checked
 
-- **Un voto de verdad con el QR en bits.** El único voto con QR que se ha firmado llevaba letras. Falta ver en Xaman cómo sale la tercera nota y cuánto crece la pantalla de la firma, y en Trove, el QR pintado de un voto real.
-- **Una cámara de verdad.** Las lecturas se hicieron con dos lectores de programa (ZXing y OpenCV) sobre 24 fotos simuladas del QR pintado como en Trove: 24 y 23 de 24.
-- **Un pago con tres notas en cada explorador.**
-- **Trove en un navegador.** Sus pruebas de navegador corren solo en GitHub (`navegador-cuenta/estado.test.ts`, `navegador/qr.test.ts`) y guardan capturas.
+- **A real vote with the QR in bits.** The only vote with a QR that has been signed carried letters. Still to be seen: in Xaman, how the third note comes out and how much the signing screen grows, and in Trove, the painted QR of a real vote.
+- **A real camera.** The readings were made with two software decoders (ZXing and OpenCV) on 24 simulated photos of the QR painted as in Trove: 24 and 23 out of 24.
+- **A payment with three notes in each explorer.**
+- **Trove in a browser.** Its browser tests run only on GitHub (`navegador-cuenta/estado.test.ts`, `navegador/qr.test.ts`) and save screenshots.
 
-## 10. Lo que no se hizo, y lo que decide Juan
+## 10. What was not done, and what is still to be decided
 
-- **Abrirlo a más wallets o a todos.** Hoy es solo su wallet de prueba.
-- **La tarjeta del voto con su QR.** Es donde otros lo verían. No está hecha.
-- **Los nombres** `voteRanking/qr/v1` y la dirección `/B` nacieron para la prueba. En Testnet nada queda para siempre: la red se reinicia y lo borra. Lo que se escriba en Mainnet sí, y un QR escrito ahí obliga a mantener viva la dirección a la que lleva. Antes de Mainnet conviene decidir si el QR lleva a `/B` o a otra dirección.
+- **Opening it to more wallets or to everyone.** Today it is only one test wallet.
+- **The vote card with its QR.** That is where others would see it. It is not built.
+- **The names** `voteRanking/qr/v1` and the address `/B` were created for the trial. On Testnet nothing stays forever: the network is reset and erases it. What is written on Mainnet does stay, and a QR written there makes it necessary to keep alive the address it leads to. Before Mainnet it is worth deciding whether the QR leads to `/B` or to another address.
 
-## 11. Código
+## 11. Code
 
-- Lector: `indexer/voteranking_indexer/qr_del_voto.py`, las piezas en `arte_del_voto_qr.json`, la forma en `xaman.py` (`_art`, `vote_qr` en la respuesta), la lectura en `api.py`, el interruptor en `config.py`. Pruebas: `tests/test_qr_del_voto.py`.
-- Sitio: `frontend/lib/qrDelVoto.ts` (con pruebas), `components/ArteDelVoto.tsx`, `components/VoteSheet.tsx` (la forma en lo que se mide), `components/Medicion.tsx` y `middleware.ts` (la llegada por QR).
-- Taller: `herramientas/arte/qr.py` y `arma_qr.py`.
+- Reader: `indexer/voteranking_indexer/qr_del_voto.py`, the pieces in `arte_del_voto_qr.json`, the form in `xaman.py` (`_art`, `vote_qr` in the response), the reading in `api.py`, the switch in `config.py`. Tests: `tests/test_qr_del_voto.py`.
+- Site: `frontend/lib/qrDelVoto.ts` (with tests), `components/ArteDelVoto.tsx`, `components/VoteSheet.tsx` (the form in what is measured), `components/Medicion.tsx` and `middleware.ts` (the arrival through the QR).
+- Workshop: `herramientas/arte/qr.py` and `arma_qr.py`.

@@ -1,61 +1,61 @@
-# Abrir al toque: que cada enlace responda en el acto
+# Opening at a tap: every link responds right away
 
-La página de un tema se arma en el servidor en cada visita (el 24 de diciembre de 2026, 1.4 segundos con buena red). Mientras tanto no pasaba nada: parecía que el toque no había servido.
+A topic page is built on the server on each visit (on December 24, 2026, 1.4 seconds on a good network). Meanwhile nothing happened: it looked as if the tap had not worked.
 
-Pedido de Juan (24 de diciembre de 2026): "Como podríamos hacer más rápida la app y todo el ciclo?", y después: "la velocidad y fiabilidad es prioritaria para mejorar la experiencia de usuario".
+Request of December 24, 2026: find how to make the app and the whole cycle faster. Afterwards it was set that speed and reliability come first, because they improve the experience of whoever uses the site.
 
-## Qué se ve
+## What is seen
 
-| Cuándo | Qué pasa |
+| When | What happens |
 | --- | --- |
-| Al tocar | El enlace late, en el siguiente cuadro (`a:has(> .en-camino)`) |
-| A las 12 centésimas | Si la página todavía no llega, sale su silueta. Un tema tiene la suya; las demás páginas comparten otra |
-| Al llegar | La silueta se va en el mismo cuadro en que aparece la página |
-| A los 8 segundos sin llegar | La silueta se quita y la página de antes vuelve a servir. El enlace sigue marcado |
+| On the tap | The link pulses, on the next frame (`a:has(> .en-camino)`) |
+| At 12 hundredths of a second | If the page has not arrived yet, its silhouette appears. A topic has its own; the other pages share another one |
+| On arrival | The silhouette goes away on the same frame in which the page appears |
+| After 8 seconds without arriving | The silhouette is removed and the previous page can be used again. The link stays marked |
 
-- **Una página que ya estaba lista no enseña silueta**: llega antes.
-- **Otra vista, otra temporada o un ancla de la misma página** solo marcan el enlace. Lo que ya se ve no se tapa.
-- La silueta va encima y no mueve nada: quien se arrepiente y vuelve encuentra la página donde estaba. La cabecera, la barra de abajo y las hojas quedan por delante.
-- El lector de pantalla oye "Cargando…". Con las animaciones en pausa, nada late.
+- **A page that was already ready shows no silhouette**: it arrives sooner.
+- **Another view, another season or an anchor of the same page** only mark the link. What is already visible is not covered.
+- The silhouette goes on top and moves nothing: whoever changes their mind and goes back finds the page where it was. The header, the bottom bar and the sheets stay in front.
+- The screen reader hears "Loading…". With animations paused, nothing pulses.
 
-**Por qué no `loading.tsx`.** Es lo que ofrece Next para esto, pero contesta la página a pedazos: un tema que no existe diría 200 en vez de 404, y quien llega sin JavaScript vería la silueta y no el tema.
+**Why not `loading.tsx`.** It is what Next offers for this, but it answers the page in pieces: a topic that does not exist would say 200 instead of 404, and whoever arrives without JavaScript would see the silhouette and not the topic.
 
-## El primer toque
+## The first tap
 
-En un teléfono lento la página se ve antes de que cargue su programa, y un toque en ese rato se perdía. Decidido por Juan el 27 de diciembre de 2026: **se guarda y se responde al terminar de cargar**. Vale para "Connect wallet" y para "Vote" en la mesa.
+On a slow phone the page is visible before its program loads, and a tap during that time was lost. Decided on December 27, 2026: **the tap is saved and answered when loading finishes**. It applies to "Connect wallet" and to "Vote" on the table.
 
-- Un guion mínimo en `<head>` apunta el toque; cada parte, al cargar, repite el suyo (`lib/toqueGuardado.ts`, `components/useToqueGuardado.ts`).
-- **Se guarda uno solo, el último.** Tocar tres veces es pedirlo una, y si el botón ya respondió, el guardado se borra: nunca salen dos firmas.
-- "Connect wallet" espera a saber quién está dentro. Quien ya había entrado no conecta otra vez.
-- "Vote" solo abre su hoja. Si había un voto a medio firmar, ese va primero.
-- A los 30 segundos se olvida: la persona ya está en otra cosa.
-- Mientras carga, el botón no cambia de aspecto.
+- A minimal script in `<head>` notes the tap; each part, on loading, replays its own (`lib/toqueGuardado.ts`, `components/useToqueGuardado.ts`).
+- **Only one is saved, the last one.** Tapping three times is asking for it once, and if the button already responded, the saved tap is deleted: two signatures never come up.
+- "Connect wallet" waits to know who is signed in. Whoever had already signed in does not connect again.
+- "Vote" only opens its sheet. If there was a vote halfway through signing, that one goes first.
+- After 30 seconds it is forgotten: the person has already moved on to something else.
+- While it loads, the button does not change its appearance.
 
-## El tema que sigue, listo durante la fiesta
+## The next topic, ready during the party
 
-Con el voto contado, la hoja invita a otros temas. Mientras dura la fiesta, el primero de esa lista se pide por adelantado (`components/Precarga.tsx`), y al tocarlo ya está.
+With the vote counted, the sheet invites the fan to other topics. While the party lasts, the first one on that list is requested in advance (`components/Precarga.tsx`), and when it is tapped it is already there.
 
-- Se pide 2.5 segundos después de confirmar. Antes no: la página se refresca con el voto nuevo, y ese refresco vacía lo que Next tenía listo. Hay un segundo refresco a los 17 segundos, así que se repasa cada 5 hasta los 45; si sigue listo, no se pide nada.
-- **Nunca se queda un conteo viejo.** Si al llegar la copia tiene más de 15 segundos, la página se pide otra vez en silencio.
-- Con ahorro de datos, o con una red 2G, no se adelanta nada.
-- Cuesta una página más por voto. No cuenta ningún voto ni pregunta por la wallet.
+- It is requested 2.5 seconds after confirming. Not before: the page refreshes with the new vote, and that refresh empties what Next had ready. There is a second refresh at 17 seconds, so it is checked again every 5 until 45; if it is still ready, nothing is requested.
+- **An old count never stays.** If on arrival the copy is more than 15 seconds old, the page is requested again silently.
+- With data saver on, or on a 2G network, nothing is requested in advance.
+- It costs one more page per vote. It counts no vote and does not ask about the wallet.
 
-**Desde la barra** ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), "Siguiente tema" abre la hoja del voto sin cambiar de página. Lo que esa hoja necesita se pide durante la fiesta, otra vez cuando la guía lo señala y otra al acercarse el dedo (`components/useAdelantarVoto.ts`): vale 15 segundos. Antes, al acercar el dedo se pedía el tema que se acababa de votar y no el siguiente.
+**From the bar** ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), "Next topic" opens the vote sheet without changing pages. What that sheet needs is requested during the party, again when the guide points to it and again when the finger comes close (`components/useAdelantarVoto.ts`): it is valid for 15 seconds. Before, when the finger came close the topic that had just been voted on was requested and not the next one.
 
-## La página de un tema pide todo a la vez
+## A topic page requests everything at once
 
-Antes esperaba la ficha del tema y luego pedía lo demás. Ahora sale todo junto. Solo una temporada pedida en la dirección (`?season=`) espera a la ficha, que dice si existe.
+Before, it waited for the topic's details and then requested the rest. Now everything goes out together. Only a season requested in the address (`?season=`) waits for the details, which say whether it exists.
 
-## Dónde está
+## Where it is
 
-| Archivo | Qué hace |
+| File | What it does |
 | --- | --- |
-| `lib/abrir.ts` | Los tiempos, qué silueta toca y cuándo una copia es vieja. Se prueba en `abrir.test.ts` |
-| `components/AbrirAlToque.tsx` | La marca del enlace y la silueta |
-| `lib/toqueGuardado.ts`, `components/useToqueGuardado.ts` | El primer toque: guardarlo y responderlo |
-| `components/Idioma.tsx` | `Enlace` lleva la marca: todos los enlaces internos la tienen |
-| `components/Precarga.tsx` | La página del tema que sigue |
-| `components/useAdelantarVoto.ts` | La hoja para votar en el tema que sigue |
-| `navegador/abrir.test.ts` | En un navegador de verdad: responde en el acto, no atrapa, 404 sigue siendo 404 |
+| `lib/abrir.ts` | The timings, which silhouette applies and when a copy is old. It is tested in `abrir.test.ts` |
+| `components/AbrirAlToque.tsx` | The link's mark and the silhouette |
+| `lib/toqueGuardado.ts`, `components/useToqueGuardado.ts` | The first tap: saving it and answering it |
+| `components/Idioma.tsx` | `Enlace` carries the mark: all internal links have it |
+| `components/Precarga.tsx` | The page of the next topic |
+| `components/useAdelantarVoto.ts` | The sheet for voting in the next topic |
+| `navegador/abrir.test.ts` | In a real browser: it responds right away, it does not trap, 404 is still 404 |
 
-Los botones que navegan sin ser enlaces (el buscador, La Galaxia) no llevan la marca todavía.
+The buttons that navigate without being links (the search box, The Galaxy) do not carry the mark yet.

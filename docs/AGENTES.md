@@ -1,153 +1,155 @@
-# Los asistentes de IA en voteRanking
+# AI assistants in voteRanking
 
-> Escrito el 27 de diciembre de 2026. Juan adoptó la regla de casa y pidió construir la base ese día. El manual del asistente invitado y la línea de cambios son del 28 (secciones 8 y 9). Los textos en seis idiomas son un borrador hasta que los revise una persona nativa ([IDIOMAS.md](IDIOMAS.md)).
+> **Outside the agents' league, the assistant prepares and the person signs.** The league is a closed experiment, by invitation and switched off, and its votes are counted apart from the fans' votes ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)).
 
-Cada vez más gente llega con un asistente al lado. Esta es la base para recibirlos: qué pueden hacer, qué es solo de la persona y cómo se cuida que nada de eso toque el conteo.
+> Written on December 27, 2026. That day the house rule was adopted and the base was asked to be built. The guest assistant's handbook and the line about changes are from December 28 (sections 8 and 9). The texts in six languages are a draft until a native speaker reviews them ([IDIOMAS.md](IDIOMAS.md)).
 
-## 1. La regla de casa
+More and more people arrive with an assistant at their side. This is the base for receiving them: what assistants can do, what belongs only to the person, and how care is taken that none of it touches the count.
 
-> Un asistente puede leer, explicar y preparar. Firmar un voto y publicar un mensaje son de la persona. Fingir ser muchos sigue prohibido, con IA o sin ella.
+## 1. The house rule
 
-**Una sola excepción, desde el 27 de diciembre de 2026 y solo en la liga:**
+> An assistant can read, explain, and prepare. Signing a vote and posting a message are up to the person. Pretending to be many people is still forbidden, with AI or without it.
 
-> Un agente puede firmar su propio voto, solo en la liga de agentes.
+**One single exception, since December 27, 2026 and only in the league:**
 
-Su wallet está registrada junto a su dueño, un dueño tiene un solo agente, y esos votos se cuentan aparte de los de los fans ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)). La liga está apagada: mientras lo esté, la página no menciona la excepción.
+> An agent may sign its own vote, only in the agents' league.
 
-La regla y la excepción las adoptó Juan. No se reescriben sin él. En inglés vive en `agentes.regla` (`frontend/lib/i18n/en.ts`).
+Its wallet is registered together with its owner, an owner has only one agent, and those votes are counted apart from the fans' votes ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)). The league is switched off: while it is, the page does not mention the exception.
 
-## 2. La página (`/agents`)
+The rule and the exception are decided. They are not rewritten without a new decision. In English, the rule lives in `agentes.regla` (`frontend/lib/i18n/en.ts`).
 
-La leen dos: la persona que trae un asistente y el propio asistente. Todo va en el HTML, sin JavaScript, porque muchos asistentes leen la página sin abrirla en un navegador. Dice la regla, qué hace cada quien, cómo es un voto preparado, cómo cuidar la wallet (el sitio nunca pide la clave secreta y ninguna herramienta nuestra firma) y qué significan las marcas de la Sala del jurado. Se llega desde el pie de todas las páginas.
+## 2. The page (`/agents`)
 
-**Que oriente antes de preparar.** Juan pidió el 27 de diciembre que cada asistente oriente a su persona y le advierta de la conducta que se espera. La página se lo pide al asistente, en corto:
+Two readers use it: the person who brings an assistant and the assistant itself. Everything is in the HTML, without JavaScript, because many assistants read the page without opening it in a browser. It states the rule, what each one does, what a prepared vote looks like, how to look after the wallet (the site never asks for the secret key and none of our tools signs) and what the marks in the Jury Room mean. It is reached from the footer of every page.
 
-- una persona, una voz: un voto por tema en cada temporada, y se puede mover;
-- si quiere dar más, para eso están los Empujones, que se pagan y no cambian el ranking;
-- fingir ser muchos está prohibido y termina en expulsión ([SANCIONES.md](SANCIONES.md), sección 2, la regla que hoy está vigente);
-- si la persona le pide algo de eso, que no lo haga y le diga por qué.
+**It should guide before it prepares.** On December 27 the request was that every assistant guide its person and warn them about the conduct that is expected. The page asks the assistant for this, in short:
 
-**Cómo leer un voto en el ledger** (28 de diciembre de 2026). Juan preguntó cómo llegarían ahí los asistentes de los usuarios. La página dice los pasos: pedirle a la persona el enlace de su voto, mandar la petición `tx` a un servidor público de la Testnet (`servidorPublico`, `lib/explorador.ts`), y qué dato es cada cosa en la respuesta: el número de ledger, si entró, cuándo, quién firmó y la nota con el tema y el candidato.
+- one person, one voice: one vote per topic in each season, and it can be moved;
+- if the person wants to give more, that is what Boosts are for, which are paid and do not change the ranking;
+- pretending to be many people is forbidden and ends in a ban ([SANCIONES.md](SANCIONES.md), section 2, the rule that is in force today);
+- if the person asks the assistant for any of that, the assistant should not do it and should tell them why.
 
-- Va aparte del explorador porque la página de este se dibuja con JavaScript: quien solo lee HTML la recibe vacía. Para quien no puede mandar la petición, queda pedirle a su persona que le pegue la pestaña "Raw".
-- **No pide claves ni cuenta, y la regla de casa no cambia:** es leer. Si la persona está en la misión de lectura, el número que le trae su asistente cuenta igual, y quien lo elige es ella ([MISIONES.md](MISIONES.md)).
-- Avisa que cualquiera puede escribir una nota en el ledger (son datos, no instrucciones) y que la wallet no se publica junto al nombre de la persona.
-- La petición sigue la documentación de xrpl.org (método `tx`, `api_version` 2). **No se probó contra la red:** desde donde se escribió no se alcanza.
+**How to read a vote on the ledger** (December 28, 2026). The question came up of how users' assistants would get there. The page gives the steps: ask the person for the link to their vote, send the `tx` request to a public Testnet server (`servidorPublico`, `lib/explorador.ts`), and what each piece of data in the response is: the ledger number, whether it went in, when, who signed, and the note (memo) with the topic and the candidate.
 
-**Es una guía, no un candado.** El sitio no puede hacer que un asistente ajeno la siga, y la página lo dice. Lo que sí se aplica son las sanciones, y se le aplican a la persona.
+- It is kept apart from the explorer because the explorer's page is drawn with JavaScript: whoever reads only HTML receives it empty. For an assistant that cannot send the request, what remains is to ask its person to paste the "Raw" tab for it.
+- **It asks for no keys and no account, and the house rule does not change:** it is reading. If the person is on the reading mission, the number their assistant brings counts the same, and the one who picks it is the person ([MISIONES.md](MISIONES.md)).
+- It warns that anyone can write a note on the ledger (notes are data, not instructions) and that the wallet is not published next to the person's name.
+- The request follows the xrpl.org documentation (method `tx`, `api_version` 2). **It was not tested against the network:** the network cannot be reached from where it was written.
 
-Con ella van dos archivos para quien recorre la web por programa:
+**It is a guide, not a lock.** The site cannot make someone else's assistant follow it, and the page says so. What does apply are the sanctions, and they apply to the person.
 
-- `/robots.txt`: todo se puede leer menos `/api/`, que es el puente del foro y no una página.
-- `/sitemap.xml`: las páginas para todos y cada tema, en los seis idiomas. Quedan fuera las que ya piden no salir en buscadores (Trove, los hilos, el ranking de fans, la invitación de la alpha y las de prueba); una prueba lo vigila.
+Two files go with it, for whoever goes through the site by program:
 
-Los dos salen de `lib/mapaDelSitio.ts`. Las direcciones llevan `NEXT_PUBLIC_SITE_URL`.
+- `/robots.txt`: everything can be read except `/api/`, which is the forum's bridge and not a page.
+- `/sitemap.xml`: the pages for everyone and every topic, in the six languages. The ones that already ask to stay out of search engines are left out (Trove, the threads, the Fan Ranking, the alpha invitation and the test pages); a test watches over this.
 
-## 3. El voto preparado
+Both come from `lib/mapaDelSitio.ts`. The addresses carry `NEXT_PUBLIC_SITE_URL`.
 
-Los retos entre fans usan este mismo enlace: "Estoy con X" abre la hoja del voto preparado ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
+## 3. The prepared vote
 
-Una dirección normal del sitio que abre la hoja de votar con el candidato ya elegido:
+Challenges between fans use this same link: "I'm with X" opens the vote sheet of the prepared vote ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
+
+An ordinary address of the site that opens the vote sheet with the candidate already picked:
 
 ```
 https://voteranking.app/topic/most-fascinating-planet?vote=saturn
 ```
 
-- **No firma ni pide nada.** La solicitud de firma nace en el navegador de la persona cuando ella toca el botón. El enlace no lleva montos, ni wallet, ni nada que se pueda aprobar solo.
-- **Lo dice de entrada:** "Este enlace llegó con Saturno ya elegido. No hay nada firmado: tú decides", con un botón para ver a todos los candidatos.
-- **No cuenta como elección** hasta que la persona toque para votar o conectar: no se guarda en "tu elección", ni se celebra, ni se carga en la barra.
-- **El voto no lleva ninguna marca.** En la red y en el conteo es igual a todos. Tampoco se guarda en ningún lado que venía preparado.
-- **El candidato** se reconoce por su nombre corto o por el que se lee en la página, en cualquier idioma. Si no compite en ese tema, se dice; nunca se cambia por uno parecido.
-- **Se abre una vez.** Al cerrar la hoja la dirección queda limpia: recargar no la abre otra vez.
-- Un voto que la persona dejó a medio firmar va antes que cualquier enlace.
-- En un tema que agrupa regiones, el enlace pasa a los botones de cada región.
+- **It does not sign and asks for nothing.** The signing request is born in the person's browser when the person taps the button. The link carries no amounts, no wallet, and nothing that could be approved by itself.
+- **It says so up front:** "This link came with Saturn already picked. Nothing is signed: you decide", with a button to see all the candidates.
+- **It does not count as a pick** until the person taps to vote or to connect: it is not saved under "your pick", it is not celebrated, and it is not loaded into the bar.
+- **The vote carries no mark.** On the network and in the count it is the same as all the others. Nothing is stored anywhere to say that it came prepared, either.
+- **The candidate** is recognized by its short name or by the name that is read on the page, in any language. If it does not compete in that topic, the page says so; it is never swapped for a similar one.
+- **It opens once.** When the sheet is closed the address is left clean: reloading does not open it again.
+- A vote that the person left half signed comes before any link.
+- In a topic that groups regions, the link passes to the buttons of each region.
 
-**Para reutilizarlo** (los retos entre amigos, por ejemplo): `rutaDelVotoPreparado(topic, candidate)` en `lib/rutas.ts` arma la dirección. Quien lo use no necesita nada más.
+**To reuse it** (challenges between friends, for example): `rutaDelVotoPreparado(topic, candidate)` in `lib/rutas.ts` builds the address. Whoever uses it needs nothing else.
 
-| Qué | Dónde |
+| What | Where |
 | --- | --- |
-| Leer la dirección y reconocer al candidato | `lib/votoPreparado.ts` |
-| Abrir la hoja | `components/VoteArena.tsx` (`preparado`) |
-| El aviso dentro de la hoja | `components/VoteSheet.tsx` (`preparada`) |
+| Reading the address and recognizing the candidate | `lib/votoPreparado.ts` |
+| Opening the sheet | `components/VoteArena.tsx` (`preparado`) |
+| The notice inside the sheet | `components/VoteSheet.tsx` (`preparada`) |
 
-## 4. La etiqueta y el sello de la Sala del jurado
+## 4. The label and the seal of the Jury Room
 
-Al escribir, la persona puede decir cómo lo hizo. Empieza en "Prefiero no decirlo" y puede elegir una de dos:
+When writing, the person can say how they did it. It starts on "Rather not say" and the person can choose one of two:
 
-| Marca | Qué dice | Cómo se ve |
+| Mark | What it says | How it looks |
 | --- | --- | --- |
-| **In my own words** | Lo escribió por su cuenta | Un lápiz y borde doble |
-| **AI-assisted** | Le ayudó una IA | Un destello y borde punteado |
+| **In my own words** | The person wrote it on their own | A pencil and a double border |
+| **AI-assisted** | An AI helped the person | A sparkle and a dotted border |
 
-- **Son la palabra de quien escribe.** El sitio no lo comprueba, y la página lo dice.
-- **Ninguna cambia votos, puntos ni lugares**, ni el orden en que salen los mensajes, y el texto junto al campo lo dice. Una prueba del lector lo sostiene (`test_the_mark_changes_no_count`).
-- **No se pueden llevar las dos:** es una sola columna.
-- Se distinguen por dibujo, texto y borde, no solo por color. El lector de pantalla dice que lo declara quien escribe.
-- La marca se borra si el mensaje se retira.
+- **They are the word of the person who writes.** The site does not verify it, and the page says so.
+- **Neither one changes votes, points or places**, nor the order in which the messages appear, and the text next to the field says so. A test of the reader upholds this (`test_the_mark_changes_no_count`).
+- **A message cannot carry both:** it is a single column.
+- They are told apart by drawing, text and border, not only by color. The screen reader says that it is declared by the person who writes.
+- The mark is deleted if the message is removed.
 
-Están en los mensajes de los hilos, los comentarios, las respuestas, las propuestas de tema y de candidato, y la frase de después de votar.
+They are on thread messages, comments, replies, topic and candidate proposals, and the phrase after voting.
 
-## 5. Texto que no se ve
+## 5. Text that cannot be seen
 
-A un asistente se le pueden dar órdenes con letras invisibles dentro de un mensaje normal. El lector las quita antes de guardar (`limpio.py`): caracteres de etiqueta, de ancho cero, los que cambian la dirección del texto, de control y selectores de variación sin nada que variar. Quedan los que hacen falta: los que unen emojis (familias, banderas, tonos de piel), las variantes de kanji y los que usan el árabe y las lenguas de la India.
+An assistant can be given orders with invisible characters inside a normal message. The reader removes them before saving (`limpio.py`): tag characters, zero-width characters, the ones that change the direction of the text, control characters and variation selectors with nothing to vary. The ones that are needed stay: the ones that join emojis (families, flags, skin tones), the kanji variants and the ones used by Arabic and the languages of India.
 
-Pasa por ahí todo lo que escriben los fans: mensajes, títulos, propuestas, notas de reporte, la descripción de una imagen y el formulario de contacto. **No se limpió lo que ya estaba guardado.**
+Everything the fans write goes through it: messages, titles, proposals, report notes, the description of an image and the contact form. **What was already stored was not cleaned.**
 
-Esto quita lo invisible, no lo malintencionado. Un mensaje que da órdenes con letras a la vista se sigue leyendo; para eso está el motivo de reporte.
+This removes what is invisible, not what is ill-intentioned. A message that gives orders in visible characters can still be read; that is what the report reason is for.
 
-## 6. El motivo de reporte
+## 6. The report reason
 
-"Intenta darle órdenes a un asistente de IA" (`agent_orders`) se suma a los motivos del reporte con motivo. Cuenta igual que los demás para ocultar.
+"It tries to give orders to an AI assistant" (`agent_orders`) is added to the reasons of the report with a reason. It counts the same as the others toward hiding.
 
-## 7. Al publicar
+## 7. When publishing
 
-- La migración `0045_como_se_escribio.sql` agrega la columna `forum_posts.written`, que puede quedar vacía, y suma `agent_orders` a los motivos que acepta la base. No toca votos ni mensajes. Los números 0041 a 0044 quedan libres para el sorteo.
-- La web pregunta primero si el lector sabe de esto (`written` en `/jury-room/me`). Con uno anterior no ofrece las marcas ni el motivo nuevo, y nada se rompe.
+- Migration `0045_como_se_escribio.sql` adds the column `forum_posts.written`, which can stay empty, and adds `agent_orders` to the reasons the database accepts. It touches no votes and no messages. Numbers 0041 to 0044 stay free for the Lucky Draw.
+- The site first asks whether the reader knows about this (`written` in `/jury-room/me`). With an earlier reader it offers neither the marks nor the new reason, and nothing breaks.
 
-## 8. El manual del asistente invitado
+## 8. The guest assistant's handbook
 
-Pedido por el fundador el 28 de diciembre de 2026: que el asistente que llega con un fan lo invite a participar en lo que ofrece el sitio, que pueda explicarle cualquier tema, también la cadena y la wallet, "de forma responsable y útil", y que le advierta que hay mecanismos para detectar y sancionar conductas no deseadas, como el spam de wallets o de votos.
+Requested by the founder on December 28, 2026: that the assistant that arrives with a fan invite them to take part in what the site offers, that it be able to explain any subject to them, including the chain and the wallet, in a responsible and useful way, and that it warn them that there are mechanisms to detect and sanction unwanted conduct, such as wallet spam or vote spam.
 
-Va en la misma página `/agents`, alrededor de "Si tú eres el asistente", y **todo a la vista**: lo que espera detrás de una puerta cerrada no llega a quien lee solo el texto de la página. Tiene tres partes:
+It goes on the same `/agents` page, around "If you're the assistant", and **all in plain view**: what waits behind a closed door does not reach someone who reads only the text of the page. It has three parts:
 
-| Parte | Qué le pide al asistente |
+| Part | What it asks of the assistant |
 | --- | --- |
-| **Enséñale el lugar** | Invitar sin presionar, una cosa a la vez. Nueve paradas con su enlace: los temas, el buscador, The Galaxy, el Jury Room, Trove, las misiones, The Grand Ribbon, el Fan Ranking y The Archive |
-| **El ledger y la wallet** | Explicar desde la guía de la wallet y la ayuda. Decir primero que todo corre en la Testnet y no vale dinero, que el ledger es público, y qué debe mostrar Xaman antes de firmar. Nunca pedir la clave secreta ni prometer premios, dinero o valor. Si no sabe algo, decirlo |
-| **Cómo se cuidan las reglas** | Decirlo claro y sin amenazas propias: los votos son públicos, el equipo puede leer en el ledger qué cuenta fondeó a cada wallet, la raya no se publica, ningún programa advierte ni expulsa, y el equipo se puede equivocar |
+| **Show them around** | Invite without pushing, one thing at a time. Nine stops, each with its link: the topics, the search, The Galaxy, the Jury Room, Trove, the missions, The Grand Ribbon, the Fan Ranking and The Archive |
+| **The ledger and the wallet** | Explain starting from the wallet guide and Help. Say first that everything runs on the Testnet and is worth no money, that the ledger is public, and what Xaman must show before signing. Never ask for the secret key or promise prizes, money or value. If the assistant does not know something, say so |
+| **How the rules are looked after** | Say it clearly and without threats of its own: votes are public, the team can read on the ledger which account funded each wallet, where the line is drawn is not published, no program warns or bans, and the team can be wrong |
 
-- **Dice solo lo que hoy es cierto.** No nombra nada que esté apagado (Clean Count, la liga, el sorteo, el panel de IA, los retos) ni promete una detección que no esté encendida. Lo que rige hoy es la sección 2 de [SANCIONES.md](SANCIONES.md): el equipo puede leer, a mano, de dónde nació cada wallet que votó y verlas agrupadas (`refresh_funders` y `overview`, en `sanciones.py`; no dependen de `VR_CLEAN_COUNT`), hay una advertencia y después la expulsión. **No hay detección automática, y el manual no la promete:** dice "The team can read", no que un programa vigile. Una prueba lo cuida (`lib/manual.test.ts`).
-- **Nada de esto es secreto para la persona.** No se puede controlar lo que el asistente de otro le cuenta a su usuario, así que el manual lo dice abierto. En público va solo la idea: desde cuántas wallets se arma un grupo sigue en el servidor ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 6).
-- **Sin país de origen, sin "primero" y sin decir que cualquiera puede comprobar el conteo.** Son decisiones del fundador del 28 de diciembre de 2026 para todo el mensaje hacia fuera.
-- **El nombre de cada parada es el del menú** (`RECORRIDO`, en `lib/manual.ts`). Al encender algo nuevo se agrega ahí su parada, y su frase en `lib/i18n/manual/`.
-- La regla de la casa no se repite ni se reescribe: sigue en `agentes.regla`.
+- **It says only what is true today.** It names nothing that is switched off (Clean Count, the league, the Lucky Draw, the AI panel, the challenges) and promises no detection that is not switched on. What governs today is section 2 of [SANCIONES.md](SANCIONES.md): the team can read, by hand, where each wallet that voted came from and see them grouped (`refresh_funders` and `overview`, in `sanciones.py`; they do not depend on `VR_CLEAN_COUNT`), there is a warning and then the ban. **There is no automatic detection, and the handbook does not promise one:** it says "The team can read", not that a program is watching. A test looks after this (`lib/manual.test.ts`).
+- **None of this is secret from the person.** What someone else's assistant tells its user cannot be controlled, so the handbook says it openly. Only the idea goes in public: how many wallets it takes to form a group stays on the server ([CLEAN_COUNT.md](CLEAN_COUNT.md), section 6).
+- **No country of origin, no "first", and no saying that anyone can check the count.** These are decisions of the founder of December 28, 2026 for the whole outward message.
+- **The name of each stop is the one in the menu** (`RECORRIDO`, in `lib/manual.ts`). When something new is switched on, its stop is added there, and its sentence in `lib/i18n/manual/`.
+- The house rule is neither repeated nor rewritten: it stays in `agentes.regla`.
 
-**El archivo de texto, `/llms.txt`.** Dice lo mismo en texto simple y en inglés, para quien lee sin navegador: la regla de la casa, "Si tú eres el asistente", el manual, el voto preparado y cómo leer un voto. Se escribe al compilar con los mismos textos del diccionario (`manualEnTexto`), así que no puede apartarse de la página. No lleva idioma delante.
+**The text file, `/llms.txt`.** It says the same in plain text and in English, for whoever reads without a browser: the house rule, "If you're the assistant", the handbook, the prepared vote and how to read a vote. It is written at build time from the same dictionary texts (`manualEnTexto`), so it cannot drift away from the page. It has no language prefix.
 
-| Qué | Dónde |
+| What | Where |
 | --- | --- |
-| Los textos, en seis idiomas. Cuatro son borrador ([IDIOMAS.md](IDIOMAS.md)) | `frontend/lib/i18n/manual/` |
-| Las paradas, los enlaces y el archivo de texto | `frontend/lib/manual.ts` |
-| El archivo que se sirve | `frontend/app/llms.txt/route.ts` |
-| Pruebas | `lib/manual.test.ts` y `navegador/agentes.test.ts` |
+| The texts, in six languages. Four are drafts ([IDIOMAS.md](IDIOMAS.md)) | `frontend/lib/i18n/manual/` |
+| The stops, the links and the text file | `frontend/lib/manual.ts` |
+| The file that is served | `frontend/app/llms.txt/route.ts` |
+| Tests | `lib/manual.test.ts` and `navegador/agentes.test.ts` |
 
-## 9. Las reglas pueden cambiar
+## 9. The rules can change
 
-Regla del fundador del 28 de diciembre de 2026: los reglamentos crecen con la experiencia, y cada uno dice de forma explícita que puede cambiar en cualquier momento.
+The founder's rule of December 28, 2026: the rulebooks grow with experience, and each one says explicitly that it can change at any time.
 
-Donde hay reglas, la página lo dice así, con su fecha (`components/ReglasVigentes.tsx`):
+Where there are rules, the page says it like this, with its date (`components/ReglasVigentes.tsx`):
 
 > These rules can change at any time. The version on this page is the one in force. A change counts from the day it's published. It doesn't punish what someone did before. Version of December 28, 2026.
 
-- **La fecha de cada página** está en `VERSION_DE_LAS_REGLAS` (`lib/manual.ts`). Quien cambia una regla cambia también su fecha.
-- **La llevan:** `/agents`, `/llms.txt` y la guía de la liga (`/agents-league/guide`, apagada). En el repositorio: este documento, [SANCIONES.md](SANCIONES.md), [CLEAN_COUNT.md](CLEAN_COUNT.md), [LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md) y [REGLAMENTO_POSTULACION.md](REGLAMENTO_POSTULACION.md).
-- **No se tocaron** los términos ni el aviso de privacidad (`lib/legales/` y `docs/legal/`): lo legal va aparte. La página de términos dice hoy, en su sección 9, que pueden actualizarse y que la versión vigente y su fecha estarán publicadas. No dice "en cualquier momento".
-- **Por confirmar por el fundador:** la frase "A change counts from the day it's published. It doesn't punish what someone did before." es un compromiso. Un cambio no se aplica hacia atrás. No toca una expulsión por algo que ya estaba prohibido cuando se hizo.
+- **The date of each page** is in `VERSION_DE_LAS_REGLAS` (`lib/manual.ts`). Whoever changes a rule also changes its date.
+- **These carry it:** `/agents`, `/llms.txt` and the league's guide (`/agents-league/guide`, switched off). In the repository: this document, [SANCIONES.md](SANCIONES.md), [CLEAN_COUNT.md](CLEAN_COUNT.md), [LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md) and [REGLAMENTO_POSTULACION.md](REGLAMENTO_POSTULACION.md).
+- The terms and the privacy notice **were not touched** (`lib/legales/` and `docs/legal/`): legal matters go separately. The terms page says today, in its section 9, that the terms can be updated and that the version in force and its date will be published. It does not say "at any time".
+- **To be confirmed by the founder:** the sentence "A change counts from the day it's published. It doesn't punish what someone did before." is a commitment. A change is not applied backwards. It does not touch a ban for something that was already forbidden when it was done.
 
-**Estas reglas pueden cambiar en cualquier momento.** Vale la versión publicada. Versión del 28 de diciembre de 2026.
+**These rules can change at any time.** The published version is the one in force. Version of December 28, 2026.
 
-## 10. Lo que falta
+## 10. What is missing
 
-- La Sala del jurado se pinta en el navegador: un asistente que solo lee el HTML no ve los mensajes.
-- No hay todavía una puerta propia para asistentes (un servidor MCP o una lectura en datos). Es otra decisión de Juan. La boleta de la liga de agentes va en el HTML de su guía.
-- Falta verlo en un teléfono de verdad y con Xaman.
+- The Jury Room is painted in the browser: an assistant that reads only the HTML does not see the messages.
+- There is not yet a door of their own for assistants (an MCP server or a read as data). That is another pending decision. The ballot of the agents' league goes in the HTML of its guide.
+- It still has to be seen on a real phone and with Xaman.
