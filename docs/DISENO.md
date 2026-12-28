@@ -1,244 +1,244 @@
-# voteRanking: documento de diseño
+# voteRanking: design document
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**. A "proposal" that already competes is a **candidate**, and its "label" is the **card**.
 
-> Versión 0.7, 13 de diciembre de 2026. Nombre provisional del proyecto.
+> Version 0.7, December 13, 2026. Provisional name of the project.
 >
-> Convención: **[Decidido]** lo acordó el fundador; **[Propuesta]** está sugerido y falta confirmarlo; **[Abierto]** está por decidir.
+> Convention: **[Decided]** was agreed by the founder; **[Proposal]** is suggested and still has to be confirmed; **[Open]** is yet to be decided.
 
-## 1. Visión
+## 1. Vision
 
-voteRanking es una plataforma de **clasificación y ordenación colectiva**: los fans votan el orden de las cosas y cada voto es una transacción pública en el XRP Ledger. [Decidido] Su frase de entrada es "Vote on the order of things. Open every vote on the XRP Ledger.", elegida el 28 de diciembre de 2026. Ese día se retiró la comparación con un mercado de predicciones que abría este documento: aquí nadie gana dinero por acertar.
+voteRanking is a platform for **collective classification and ordering**: fans vote on the order of things and each vote is a public transaction on the XRP Ledger. [Decided] Its opening line is "Vote on the order of things. Open every vote on the XRP Ledger.", chosen on December 28, 2026. That day the comparison with a prediction market that used to open this document was removed: here nobody wins money for guessing right.
 
-- Las **comunidades de fans** crean rankings sobre lo que les importa. El tema puede ser trivial ("¿qué mago de la memorabilia es más poderoso?"): la relevancia la pone el fan.
-- Los fans **postulan** candidatos en el foro de la web durante un periodo, se **curan y discuten**, y después se **votan** en la cadena (sección 3 bis). [Decidido el 13 de diciembre de 2026; reemplaza la regla anterior de "cualquiera postula en cualquier momento"]
-- A diferencia de un mercado de predicción, **no se paga dinero a nadie por acertar**. El único premio es **posicionar tu elemento por encima de otro** y, para el fan, **ganar su propia posición en otro ranking** (sección 6).
+- **Fan communities** create rankings about what matters to them. The subject can be trivial ("which memorabilia wizard is more powerful?"): the fan provides the relevance.
+- Fans **propose** candidates in the site's forum during a period, they are **curated and discussed**, and afterwards they are **voted on** on the chain (section 3 bis). [Decided on December 13, 2026; it replaces the earlier rule of "anyone proposes at any time"]
+- Unlike a prediction market, **no money is paid to anyone for guessing right**. The only prize is **placing your element above another** and, for the fan, **earning their own position in another ranking** (section 6).
 
-## 1 bis. Prioridades
+## 1 bis. Priorities
 
-El éxito del proyecto depende, en este orden: [Decidido]
+The project's success depends on, in this order: [Decided]
 
-1. **La accesibilidad y la experiencia de votar.** Es lo primero. Ideas para lograrlo [Propuesta]: votar en pocos toques, diseño pensado primero para celular, guía para crear una wallet, el primer voto gratis bien visible y accesibilidad según las pautas WCAG (contraste, teclado, lectores de pantalla).
-2. **Adornos y recompensas** (celebración, papel picado, respuesta háptica): secundarios, pero también importantes.
-3. **La integración de cada ranking al ecosistema** y la **publicidad** alrededor del proyecto (sección 8).
+1. **Accessibility and the voting experience.** This comes first. Ideas to achieve it [Proposal]: voting in a few taps, a design thought out first for phones, a guide to create a wallet, the first free vote clearly visible and accessibility according to the WCAG guidelines (contrast, keyboard, screen readers).
+2. **Decorations and rewards** (celebration, cut paper, haptic feedback): secondary, but also important.
+3. **The integration of each ranking into the ecosystem** and the **publicity** around the project (section 8).
 
-## 2. Por qué XRPL
+## 2. Why XRPL
 
-Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Decidido]
+It is built on the **XRP Ledger** to boost the use of its ecosystem. [Decided]
 
-**Varias cadenas:** el núcleo queda listo para sumar otras cadenas después, pero se lanza solo en XRPL. [Decidido el 13 de diciembre de 2026; detalle y riesgos en `MULTICADENA.md`]
+**Several chains:** the core is left ready to add other chains later, but it launches only on XRPL. [Decided on December 13, 2026; detail and risks in `MULTICADENA.md`]
 
-- Se participa con **wallets** de XRPL. No ponemos barreras de entrada: queremos **fomentar la creación de wallets**.
-- Los votos se pagan en **drops** de XRP (1 XRP = 1 000 000 drops).
-- Arrancamos en la **Testnet** para que nadie gaste XRP real mientras se construye. El código **solo acepta Testnet o Devnet**; no hay camino a la red principal habilitado. [Decidido]
-- Los contratos inteligentes pueden llegar más adelante; la primera versión no los necesita.
+- Participation is with XRPL **wallets**. We put up no barriers to entry: we want to **encourage the creation of wallets**.
+- Votes are paid in **drops** of XRP (1 XRP = 1 000 000 drops).
+- We start on the **Testnet** so that nobody spends real XRP while it is being built. The code **only accepts Testnet or Devnet**; there is no path to Mainnet enabled. [Decided]
+- Smart contracts may come later; the first version does not need them.
 
-**Sin token propio.** [Decidido el 13 de diciembre de 2026] No se crea un token: se usa el de XRP. Los votos se pagan en XRP; si algún día se usa la XRPL EVM Sidechain, también con su XRP. Las recompensas al fan siguen siendo cosas no negociables (posición en el ranking de fans, insignias), no un token.
+**No token of its own.** [Decided on December 13, 2026] No token is created: XRP's is used. Votes are paid in XRP; if the XRPL EVM Sidechain is used some day, also with its XRP. The rewards to the fan remain non-tradable things (position in the Fan Ranking, badges), not a token.
 
-## 3. Cómo funciona un voto
+## 3. How a vote works
 
-1. El fan conecta su wallet (primero **Xaman**; después GemWallet, Crossmark u otras).
-2. Elige un candidato (y, cuando existan, la dimensión que vota; sección 5).
-3. Firma un **pago de XRPL** a la cuenta del proyecto con un **memo** que identifica el voto.
-4. El **lector de la cadena** (Python) ve el pago, lo valida y recalcula los rankings.
+1. The fan connects their wallet (first **Xaman**; later GemWallet, Crossmark or others).
+2. They choose a candidate (and, when they exist, the dimension being voted on; section 5).
+3. They sign an **XRPL payment** to the project's account with a **memo** that identifies the vote.
+4. The **chain reader** (Python) sees the payment, validates it and recalculates the rankings.
 
-**Qué se escribe en la cadena y cuándo** lo dicen las [tres reglas de uso del ledger](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger). [Decidido el 26 de diciembre de 2026]
+**What is written to the chain and when** is stated by the [three rules for using the ledger](DATOS_EN_RED.md#1-bis-the-three-rules-for-using-the-ledger). [Decided on December 26, 2026]
 
-### Formato del memo
+### Format of the memo
 
-`MemoType` = `voteRanking/v2` (en hexadecimal) y `MemoData` = JSON:
+`MemoType` = `voteRanking/v2` (in hexadecimal) and `MemoData` = JSON:
 
 ```json
 {"t": "most-fascinating-planet", "c": "saturn"}
 ```
 
-`t` tema, `c` candidato. **La nota no nombra la galaxia ni la categoría** [Decidido el 24 de diciembre de 2026]: así un tema puede cambiar de categoría, y una categoría de galaxia, sin tocar un voto. Por eso el nombre corto de un tema es único en todo el sitio, y es permanente desde su primer voto (migración 0035).
+`t` topic, `c` candidate. **The note does not name the galaxy or the category** [Decided on December 24, 2026]: this way a topic can change category, and a category can change galaxy, without touching a vote. That is why a topic's short name is unique across the whole site, and is permanent from its first vote (migration 0035).
 
-**Mover el voto gratis.** [Decidido el 13 de diciembre de 2026] Para cambiar de candidato el voto gratis, la nota lo pide de forma explícita: lleva además `"a": "m"`. Sin esa marca, un segundo voto siempre es un voto pagado.
+**Moving the free vote.** [Decided on December 13, 2026] To change the free vote to another candidate, the note asks for it explicitly: it also carries `"a": "m"`. Without that mark, a second vote is always a paid vote.
 
 ```json
 {"t": "most-fascinating-planet", "c": "mars", "a": "m"}
 ```
 
-**Las notas anteriores ya no cuentan.** [Decidido el 24 de diciembre de 2026] `voteRanking/v0` y `v1` nombraban también la comunidad. Siguen en la cadena, donde nadie puede borrarlas, y el lector las ignora.
+**Earlier notes no longer count.** [Decided on December 24, 2026] `voteRanking/v0` and `v1` also named the community. They are still on the chain, where nobody can erase them, and the reader ignores them.
 
-**Las dimensiones no cambian el memo.** [Decidido el 13 de diciembre de 2026] Cada dimensión (voz, baile) es un ranking hermano del general, con su propio nombre; se vota igual que cualquier ranking. Detalle y ejemplos en `DATOS_EN_RED.md`.
+**Dimensions do not change the memo.** [Decided on December 13, 2026] Each dimension (voice, dance) is a sibling ranking of the general one, with its own name; it is voted on like any ranking. Detail and examples in `DATOS_EN_RED.md`.
 
-### Costo y reglas del voto
+### Cost and rules of the vote
 
-- **Un voto gratis por wallet, por ranking y por temporada.** [Decidido] Sin requisito de antigüedad de la wallet por ahora, porque todavía hay pocas wallets. [Decidido]
-- **Revotar cuesta de forma cuadrática** en drops, lo que frena el spam. [Decidido] En el código de prueba el voto *n* cuesta `UNIDAD × (n-1)²` drops; la fórmula real está [Abierto].
-- **Contra las multicarteras** no ponemos barreras propias. Las desincentivan tres cosas que ya existen: la **reserva de XRP** que XRPL bloquea al activar cada cuenta, el **costo cuadrático** y el **peso ganado** del fan (sección 6). [Decidido]
-  - Nota técnica: el voto cuadrático por sí solo premia repartir votos entre varias wallets; el contrapeso real es la reserva de cada cuenta. Conviene medirlo cuando haya datos.
-  - Actualización (19 de diciembre de 2026, revisión de ataques): se aprobó el **freno por candidato** (el precio sube también con los votos pagados que el candidato ya tiene, de cualquier wallet) y la línea pública: prohibido fingir ser muchos (granjas, bots, cuentas falsas), permitido gastar mucho desde la propia wallet a precio creciente. Pena: una advertencia y luego expulsión con lista negra. Ver DATOS_EN_RED.md y SANCIONES.md.
-- **El voto gratis es movible.** [Decidido el 13 de diciembre de 2026] Es como una ficha que el fan puede cambiar de candidato. Al moverlo, el candidato anterior baja exactamente lo que valía ese voto y el nuevo sube lo mismo. En XRPL un voto nunca se borra: moverlo es un voto nuevo que el conteo toma como el vigente, y el anterior queda en la historia. Entre un cambio y otro hay un **tiempo de espera** para evitar abusos (duración [Abierto]).
-- **Los votos pagados (revotos) son fijos por temporada.** [Decidido el 13 de diciembre de 2026]
-- **El orden oficial sale solo de los votos gratis, uno por fan; los pagados van en una tabla al lado.** [Decidido el 27 de diciembre de 2026] Ver DATOS_EN_RED.md, 4.2.
-- **Dos vistas de cada ranking:** el **de hoy** (votos vigentes) y el **histórico de todos los tiempos**. [Decidido el 13 de diciembre de 2026]
-- Quién paga la comisión de red del voto gratis: [Abierto].
-- Duración de una temporada: [Abierto].
+- **One free vote per wallet, per ranking and per season.** [Decided] No requirement of wallet age for now, because there are still few wallets. [Decided]
+- **Voting again costs quadratically** in drops, which holds back spam. [Decided] In the test code vote *n* costs `UNIDAD × (n-1)²` drops; the real formula is [Open].
+- **Against multi-wallets** we put up no barriers of our own. Three things that already exist discourage them: the **XRP reserve** that XRPL locks when each account is activated, the **quadratic cost** and the fan's **earned weight** (section 6). [Decided]
+  - Technical note: quadratic voting by itself rewards spreading votes over several wallets; the real counterweight is each account's reserve. It is worth measuring when there is data.
+  - Update (December 19, 2026, attack review): the **brake per candidate** was approved (the price also rises with the paid votes the candidate already has, from any wallet) and the public line: pretending to be many people is forbidden (farms, bots, fake accounts), spending a lot from one's own wallet at a rising price is allowed. Penalty: a warning and then a ban with a blacklist. See DATOS_EN_RED.md and SANCIONES.md.
+- **The free vote is movable.** [Decided on December 13, 2026] It is like a chip that the fan can change from one candidate to another. On moving it, the previous candidate drops exactly what that vote was worth and the new one rises the same. On XRPL a vote is never erased: moving it is a new vote that the count takes as the one in force, and the previous one stays in the history. Between one change and the next there is a **waiting time** to prevent abuse (duration [Open]).
+- **Paid votes (re-votes) are fixed per season.** [Decided on December 13, 2026]
+- **The official order comes only from the free votes, one per fan; the paid ones go in a table beside it.** [Decided on December 27, 2026] See DATOS_EN_RED.md, 4.2.
+- **Two views of each ranking:** **today's** (votes in force) and the **all-time historical** one. [Decided on December 13, 2026]
+- Who pays the network fee of the free vote: [Open].
+- Length of a season: [Open].
 
-## 3 bis. Ciclo de vida de un ranking
+## 3 bis. Life cycle of a ranking
 
-[Decidido el 13 de diciembre de 2026] La discusión fluye gratis en la web y en la cadena queda solo lo que vale la pena pagar.
+[Decided on December 13, 2026] Discussion flows for free on the site and only what is worth paying for stays on the chain.
 
-1. **Postulación:** en el foro de la web convencional (fuera de la cadena), abierta por un periodo de tiempo.
-2. **Curado y discusión:** también en el foro; se juntan duplicados, se filtra el spam y se discute cada propuesta.
-3. **Votación de apertura:** en su momento, ya en la cadena, con las wallets.
-4. **Ranking consolidado:** se vota sin fecha de fin, según las reglas. Sus miembros suben o bajan de posición con el tiempo, y esa historia queda registrada.
+1. **Proposal:** in the forum of the conventional website (off the chain), open for a period of time.
+2. **Curation and discussion:** also in the forum; duplicates are merged, spam is filtered and each proposal is discussed.
+3. **Opening vote:** in due course, now on the chain, with the wallets.
+4. **Consolidated ranking:** it is voted on with no end date, according to the rules. Its members go up or down in position over time, and that history is recorded.
 
-Propuestas de Claude, sin decidir todavía: [Propuesta]
-- **Huella de la lista final:** guardar en XRPL un hash de la lista final de postulados antes de votar, para que nadie pueda decir que se cambió.
-- **Fotos por temporada:** cada voto ya queda en la cadena; además, guardar una foto del ranking al cierre de cada temporada, que se lee y se grafica más fácil.
+Proposals from the AI assistant, not decided yet: [Proposal]
+- **Fingerprint of the final list:** store on XRPL a hash of the final list of proposals before voting, so that nobody can say it was changed.
+- **Season snapshots:** each vote already stays on the chain; in addition, store a snapshot of the ranking at the close of each season, which is easier to read and to chart.
 
-**Miembros nuevos en rankings consolidados:** [Decidido el 13 de diciembre de 2026] sí, por **rondas periódicas de postulación**. El nuevo miembro **entra desde abajo** del ranking, sin votos heredados; su historia empieza ese día y la de los demás no se toca. Puede subir con votos nuevos o con votos gratis que los fans muevan hacia él (sección 3).
+**New members in consolidated rankings:** [Decided on December 13, 2026] yes, by **periodic proposal rounds**. The new member **enters from the bottom** of the ranking, with no inherited votes; their history starts that day and that of the others is not touched. They can rise with new votes or with free votes that fans move toward them (section 3).
 
-Abierto: [Abierto]
-- Cada cuánto hay rondas de miembros nuevos.
-- Quién cura al inicio (se asume el equipo del proyecto, ver sección 10 bis) y duración de cada fase.
+Open: [Open]
+- How often there are rounds of new members.
+- Who curates at the start (the project's team is assumed, see section 10 bis) and the length of each phase.
 
-## 4. Retroalimentación del voto: se celebra votar
+## 4. Feedback on the vote: voting is celebrated
 
-Además del FOMO, la recompensa inmediata es **celebrar el acto de votar**: fanfarrias y explosiones de **papel picado** volando por la pantalla. [Decidido]
+Besides the FOMO, the immediate reward is **celebrating the act of voting**: fanfares and bursts of **cut paper** flying across the screen. [Decided]
 
-- **Dos tiempos:** una celebración al firmar y otra mayor cuando el voto queda confirmado en el ledger. [Propuesta]
-- **Más grande cuanto más pesa el voto** (revotos más caros, rachas). [Propuesta]
-- Debe poder desactivarse el sonido y respetar la preferencia de "reducir movimiento" del sistema.
+- **Two beats:** one celebration on signing and a bigger one when the vote is confirmed on the ledger. [Proposal]
+- **Bigger the more the vote weighs** (more expensive re-votes, streaks). [Proposal]
+- It must be possible to turn off the sound, and the system's "reduce motion" preference must be respected.
 
-## 5. Clasificación multidimensional
+## 5. Multidimensional classification
 
-Basada en el glosario de organización del fundador (orden, categoría, clase, tipo, grado, nivel, ranking).
+Based on the founder's organization glossary (order, category, class, type, degree, level, ranking).
 
-### 5.1 Dónde vive un candidato (taxonomía)
+### 5.1 Where a candidate lives (taxonomy)
 
-`Comunidad → Categoría → Clase → Tipo → Candidato (individuo)`
+`Community → Category → Class → Type → Candidate (individual)`
 
-Ejemplo: Fantasía → Personajes → Magos → Magos de memorabilia → Merlín.
+Example: Fantasy → Characters → Wizards → Memorabilia wizards → Merlin.
 
-### 5.2 Qué se vota (dimensiones)
+### 5.2 What is voted on (dimensions)
 
-- **Modelo híbrido que la comunidad va llevando.** [Decidido]
-- Cada ranking arranca con **unas pocas dimensiones mínimas fijas** propuestas (por ejemplo: poder, carisma, impacto cultural).
-- Las dimensiones pueden **mutar o evolucionar** y **subdividirse**, aumentando los matices de cada participante.
-- De todas las dimensiones se saca un **ranking general**.
-- Cada candidato muestra un **gráfico de radar** con sus dimensiones.
-- Crear, renombrar o dividir una dimensión se decide **también por votación** de la comunidad. [Propuesta]
-- Cómo se agregan las dimensiones en el ranking general (promedio, pesos votados, etc.): [Abierto].
+- **A hybrid model that the community carries forward.** [Decided]
+- Each ranking starts with **a few fixed minimum dimensions** proposed (for example: power, charisma, cultural impact).
+- Dimensions can **mutate or evolve** and **subdivide**, increasing the nuances of each participant.
+- From all the dimensions a **general ranking** is drawn.
+- Each candidate shows a **radar chart** with its dimensions.
+- Creating, renaming or splitting a dimension is decided **also by a vote** of the community. [Proposal]
+- How the dimensions are aggregated in the general ranking (average, voted weights, etc.): [Open].
 
-### 5.3 Vocabulario
+### 5.3 Vocabulary
 
-| Término | Significado en voteRanking |
+| Term | Meaning in voteRanking |
 |---|---|
-| Orden | Disposición según una regla: el resultado de un ranking. |
-| Categoría, clase, tipo | Niveles de agrupación de la taxonomía. |
-| Grado | Intensidad de un candidato en una dimensión. |
-| Nivel | Escalón dentro de un ranking (top 10, top 100). |
-| Ranking | Ordenamiento producido por los votos. |
-| Temporada | Periodo tras el cual se renueva el voto gratis. |
+| Order | Arrangement according to a rule: the result of a ranking. |
+| Category, class, type | Grouping levels of the taxonomy. |
+| Degree | Intensity of a candidate in a dimension. |
+| Level | A step within a ranking (top 10, top 100). |
+| Ranking | Ordering produced by the votes. |
+| Season | Period after which the free vote is renewed. |
 
-## 6. El fan también se rankea
+## 6. The fan is ranked too
 
-Lo que gana el fan es **su propia posición en un ranking de fans**. [Decidido]
+What the fan earns is **their own position in a ranking of fans**. [Decided]
 
-- Es **opcional** para cada fan, **no cuenta el dinero** y **nunca da más peso al voto**: un fan sigue siendo un voto. [Decidido, 21 de diciembre de 2026. Cierra la idea anterior de que el lugar ganado diera más alcance a los votos futuros]
-- Dimensiones del fan: **visionario** (apoyó antes a quien después subió), **constante** (vuelve semana tras semana) y **buen jurado** (sus mensajes ayudaron). "Buen jurado" reemplaza a "influyente", porque medir a quién sigue la gente obligaría a rastrearla. [Construido con números de partida: [RANKING_DE_FANS.md](RANKING_DE_FANS.md)]
+- It is **optional** for each fan, **money does not count** and it **never gives more weight to the vote**: a fan is still one vote. [Decided, December 21, 2026. It closes the earlier idea that the place earned would give more reach to future votes]
+- The fan's dimensions: **visionary** (supported early someone who later rose), **steady** (comes back week after week) and **good juror** (their messages helped). "Good juror" replaces "influential", because measuring whom people follow would force tracking them. [Built with starting numbers: [RANKING_DE_FANS.md](RANKING_DE_FANS.md)]
 
-## 7. Interfaz
+## 7. Interface
 
-**La web es la página insignia y el explorador de voteRanking.** [Decidido el 13 de diciembre de 2026] Es la forma más accesible de explorar voteRanking: ahí ocurre casi toda la interacción y se hace comunidad, con un buscador y las tendencias de lo más popular.
+**The website is voteRanking's flagship page and explorer.** [Decided on December 13, 2026] It is the most accessible way to explore voteRanking: almost all the interaction happens there and community is built there, with a search and the trends of what is most popular.
 
-- **Se navega sin wallet:** buscar, leer y discutir no pide conectar nada; la wallet aparece solo al momento de votar. Cuida la prioridad de accesibilidad (sección 1 bis). [Decidido]
-- **Buscador y tendencias** de lo más popular. [Decidido]
-- **Índice fuera de la cadena:** el buscador y las tendencias necesitan una base de datos rápida, alimentada por el lector en Python leyendo XRPL; cualquiera podría comprobar los datos contra la cadena. [Propuesta; detalle en `RECURSOS_Y_STACK.md`]
-- Interactiva, **colorida y llena de gráficas**.
-- **Paradigma visual: "Verbena"**, una noche de feria con papel picado, banderines y marimba. [Decidido el 15 de diciembre de 2026, entre tres direcciones; reemplaza a la paleta tipo Darcula del 14 de diciembre] Fondo de noche morada; texto color papel; cempasúchil, turquesa y rosa para los tres primeros lugares. Todo texto cumple contraste AA. El detalle está en `IDENTIDAD.md`.
-- Pantalla principal: **línea de tiempo** con todos los participantes votados y su ranking mundial.
-- Por ranking: barras con el orden actual, evolución de votos y radar por candidato.
-- Celebración con papel picado al votar (sección 4).
+- **Browsing needs no wallet:** searching, reading and discussing do not ask to connect anything; the wallet appears only at the moment of voting. It looks after the accessibility priority (section 1 bis). [Decided]
+- **Search and trends** of what is most popular. [Decided]
+- **Index off the chain:** the search and the trends need a fast database, fed by the Python reader reading XRPL; anyone could check the data against the chain. [Proposal; detail in `RECURSOS_Y_STACK.md`]
+- Interactive, **colorful and full of charts**.
+- **Visual paradigm: "Verbena"**, a fair night with cut-paper banners, bunting and marimba. [Decided on December 15, 2026, among three directions; it replaces the Darcula-style palette of December 14] A purple night background; paper-colored text; cempasúchil gold, turquoise and pink for the first three places. All text meets AA contrast. The detail is in `IDENTIDAD.md`.
+- Main screen: a **timeline** with all the participants voted on and their world ranking.
+- Per ranking: bars with the current order, the evolution of votes and a radar per candidate.
+- Celebration with cut paper on voting (section 4).
 
-## 8. Comunidad y difusión
+## 8. Community and outreach
 
-- **Foro de discusión general**, financiado con los mismos recursos del proyecto. [Decidido] Vive en la web convencional, fuera de la cadena, y ahí ocurren las postulaciones, el curado y la discusión (sección 3 bis). [Decidido el 13 de diciembre de 2026]
-- **Redes sociales de difusión sin fines de lucro**, creadas y mantenidas con los recursos que se consigan. [Decidido]
-- **Publicidad en dos etapas** [Decidido]:
-  1. Al principio, redes sociales con enfoque gratuito.
-  2. Después, si es viable, campañas más sofisticadas y dirigidas a la comunidad de cada ranking.
-- **Cada ranking se comparte solo** [Propuesta]:
-  - Enlace propio por ranking, con imagen para redes sociales que muestre el orden actual.
-  - Después de votar, una imagen lista para publicar con la posición y un "voté por X".
-  - Rankings que se puedan insertar en otros sitios del ecosistema XRPL.
-- **Iniciativa de donación voluntaria y gratuita de material** [Decidido]:
-  - **Material oficial donado:** por ejemplo, una imagen que el titular de los derechos dona al proyecto con fines de desarrollo o beneficencia, con permiso por escrito.
-  - **Fan art donado:** siempre con crédito al autor y **nunca presentado como oficial**.
-  - Cada donación se registra con el crédito del autor. [Propuesta; la idea era hacerlo en la cadena, pero la regla 2 de uso del ledger no deja escribir ahí nombres ni alias ([DATOS_EN_RED.md](DATOS_EN_RED.md))]
-  - Términos en `docs/legal/licencia-donaciones.md`.
+- **A general discussion forum**, financed with the project's own resources. [Decided] It lives on the conventional website, off the chain, and that is where proposals, curation and discussion happen (section 3 bis). [Decided on December 13, 2026]
+- **Non-profit social networks for outreach**, created and maintained with whatever resources are obtained. [Decided]
+- **Publicity in two stages** [Decided]:
+  1. At first, social networks with a free approach.
+  2. Later, if it is viable, more sophisticated campaigns aimed at each ranking's community.
+- **Each ranking shares itself** [Proposal]:
+  - Its own link per ranking, with an image for social networks that shows the current order.
+  - After voting, an image ready to publish with the position and an "I voted for X".
+  - Rankings that can be embedded in other sites of the XRPL ecosystem.
+- **Initiative for the voluntary and free donation of material** [Decided]:
+  - **Donated official material:** for example, an image that the rights holder donates to the project for development or charity purposes, with written permission.
+  - **Donated fan art:** always with credit to the author and **never presented as official**.
+  - Each donation is recorded with the author's credit. [Proposal; the idea was to do it on the chain, but rule 2 for using the ledger does not allow writing names or aliases there ([DATOS_EN_RED.md](DATOS_EN_RED.md))]
+  - Terms in `docs/legal/licencia-donaciones.md`.
 
-## 9. Economía (se diseña poco a poco)
+## 9. Economy (designed little by little)
 
-Notas, no código. Los drops llegan a una cuenta del proyecto y se destinan, en este orden:
+Notes, not code. The drops arrive at an account of the project and are allocated, in this order:
 
-1. Mantener y desarrollar el proyecto y pagar un sueldo modesto al equipo.
-2. Si hay excedentes: publicidad, redes sociales sin fines de lucro, el foro y pequeñas licencias de propiedad intelectual para mostrar arte oficial.
-3. Si aún sobra: beneficencia o desarrollo de nuevas tecnologías.
+1. Maintaining and developing the project and paying a modest salary to the team.
+2. If there is a surplus: publicity, non-profit social networks, the forum and small intellectual property licenses to show official art.
+3. If there is still some left: charity or the development of new technologies.
 
-## 10. Andamiaje legal
+## 10. Legal scaffolding
 
-Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `docs/legal/` son **borradores** para revisión de un abogado:
+It must be **self-protective but at the same time permissive**. [Decided] The texts in `docs/legal/` are **drafts** for a lawyer's review:
 
-- `terminos-de-uso.md`: votar no es apostar; el premio es solo la posición.
-- `licencia-donaciones.md`: cómo se dona material oficial y fan art.
-- `contenido-y-retiro.md`: qué contenido se permite y cómo pedir que se retire.
-- `privacidad.md`: qué datos se tratan (las wallets y los votos son públicos en XRPL).
+- `terminos-de-uso.md`: voting is not betting; the prize is only the position.
+- `licencia-donaciones.md`: how official material and fan art are donated.
+- `contenido-y-retiro.md`: what content is allowed and how to ask for it to be taken down.
+- `privacidad.md`: what data is processed (wallets and votes are public on XRPL).
 
-**Licencia del código:** GNU AGPL-3.0, de forma **provisional y pendiente de revisión con un abogado**; ver `docs/LICENCIA-CODIGO.md`. [Decidido, provisional]
+**Code license:** GNU AGPL-3.0, on a **provisional basis and pending review with a lawyer**; see `docs/LICENCIA-CODIGO.md`. [Decided, provisional]
 
-## 10 bis. Gobernanza: descentralización progresiva (idea anotada)
+## 10 bis. Governance: progressive decentralization (noted idea)
 
-[Idea anotada el 13 de diciembre de 2026, sin implementar] Queda registrada para retomarla cuando llegue su momento.
+[Idea noted on December 13, 2026, not implemented] It is recorded to be taken up again when its time comes.
 
-- **Al inicio todo es centralizado**, hasta que se entiendan los efectos de segundo y tercer orden del proyecto y cómo suele comportarse la comunidad. Cada voto es una transacción pública que cualquiera puede abrir en la cadena desde el primer día; el conteo lo hace el servidor ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
-- **Eventualmente**, la moderación pasa al fandom, que cuida que los temas y las propuestas se discutan con civilidad.
-- **El modelo de recompensas para esos moderadores queda pendiente.** [Abierto]
-- Ideas de la conversación, para cuando se retome: el primer poder de la comunidad podría ser proponer y aprobar rankings nuevos; la tesorería y las decisiones del proyecto siguen con el fundador hasta madurar. Riesgos a revisar entonces: forma legal, que un token de gobernanza cuente como valor, captura por grandes tenedores, lentitud, accesibilidad, y que XRPL no tiene contratos inteligentes como Ethereum.
+- **At the start everything is centralized**, until the second- and third-order effects of the project and how the community tends to behave are understood. Each vote is a public transaction that anyone can open on the chain from day one; the count is done by the server ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
+- **Eventually**, moderation passes to the fandom, which sees to it that topics and proposals are discussed with civility.
+- **The reward model for those moderators is pending.** [Open]
+- Ideas from the conversation, for when it is taken up again: the community's first power could be proposing and approving new rankings; the treasury and the project's decisions stay with the founder until it matures. Risks to review then: legal form, that a governance token counts as a security, capture by large holders, slowness, accessibility, and that XRPL does not have smart contracts like Ethereum.
 
-## 11. Arquitectura
+## 11. Architecture
 
 ```
-[Navegador: Next.js + React + ECharts]
-        |  conecta wallet (Xaman) y firma el pago
+[Browser: Next.js + React + ECharts]
+        |  connects the wallet (Xaman) and signs the payment
         v
-[XRP Ledger (Testnet al inicio); otras cadenas después]
-        |  pagos con memo a la cuenta del proyecto
+[XRP Ledger (Testnet at the start); other chains later]
+        |  payments with a memo to the project's account
         v
-[Lector en Python: un adaptador por cadena]  -->  [PostgreSQL: bitácora de la cadena, red y rankings]
-        |  API HTTP (FastAPI)
+[Reader in Python: one adapter per chain]  -->  [PostgreSQL: chain log, network and rankings]
+        |  HTTP API (FastAPI)
         v
-[Navegador: rankings, línea de tiempo, celebración]
+[Browser: rankings, timeline, celebration]
 ```
 
-| Pieza | Tecnología | Carpeta |
+| Piece | Technology | Folder |
 |---|---|---|
-| Interfaz | Next.js, React, TypeScript, ECharts | `frontend/` |
-| Wallet | Un conector por familia de cadenas; hoy Xaman | `frontend/lib/wallets/` |
-| Adaptadores de cadena | Python; hoy XRPL | `indexer/voteranking_indexer/chains/` |
-| Lector y ranking | Python, xrpl-py, FastAPI, PostgreSQL | `indexer/` |
-| Diseño y legal | Markdown | `docs/` |
+| Interface | Next.js, React, TypeScript, ECharts | `frontend/` |
+| Wallet | One connector per family of chains; today Xaman | `frontend/lib/wallets/` |
+| Chain adapters | Python; today XRPL | `indexer/voteranking_indexer/chains/` |
+| Reader and ranking | Python, xrpl-py, FastAPI, PostgreSQL | `indexer/` |
+| Design and legal | Markdown | `docs/` |
 
-Recursos y tecnologías para crecer: `RECURSOS_Y_STACK.md`. Stack de la alpha y decisiones del 13 de diciembre de 2026 (foro propio, lector en Render, PostgreSQL desde el inicio, foro solo con wallet hasta madurar): `PLAN_ALPHA.md`. Base de datos: Neon; datos voluntarios ligados a la wallet con consentimiento, correo después. [Decidido]
+Resources and technologies to grow: `RECURSOS_Y_STACK.md`. Stack of the alpha and decisions of December 13, 2026 (own forum, reader on Render, PostgreSQL from the start, forum only with a wallet until it matures): `PLAN_ALPHA.md`. Database: Neon; voluntary data tied to the wallet with consent, email later. [Decided]
 
-El modelo de datos (red de nodos y relaciones, dimensiones como rankings hermanos, temporadas, voto vigente contra histórico, historia de posiciones y fotos por temporada) **ya está en el código** y se explica en `DATOS_EN_RED.md`. Es un punto de partida: las reglas se pueden ajustar con la experiencia y todo se recalcula desde la cadena. El ranking de fans (`RANKING_DE_FANS.md`) y la Sala del jurado (`FORO_Y_CICLO.md`) también están en el código.
+The data model (network of nodes and relations, dimensions as sibling rankings, seasons, vote in force versus historical, history of positions and season snapshots) **is already in the code** and is explained in `DATOS_EN_RED.md`. It is a starting point: the rules can be adjusted with experience and everything is recalculated from the chain. The Fan Ranking (`RANKING_DE_FANS.md`) and the Jury Room (`FORO_Y_CICLO.md`) are also in the code.
 
-## 12. Puntos abiertos
+## 12. Open points
 
-- Fórmula cuadrática exacta y su unidad en drops.
-- Duración de la temporada y quién paga la comisión del voto gratis.
-- Cómo se agregan las dimensiones en el ranking general.
-- Si las dimensiones se crean y dividen por votación.
-- Moderación de postulaciones y del foro: centralizada al inicio; cuándo y cómo pasa al fandom, y cómo se recompensa a sus moderadores (sección 10 bis).
-- Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto gratis (secciones 3 y 3 bis).
-- La huella en XRPL de la lista final de postulados (sección 3 bis) ya está en el código ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)). Las fotos por temporada ya se toman en la base, con una huella que cualquiera puede recalcular; publicar esa en XRPL sigue abierto.
-- Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
-- Jurisdicción y forma legal del proyecto.
-- Cuándo entran los contratos inteligentes.
-- **Antispam entre cadenas** antes de sumar otra cadena: cómo evitar que una persona vote gratis con wallets de varias cadenas. Ver `MULTICADENA.md` §4.
-- Qué cadena se suma primero después de XRPL, si se suma alguna (comparación en `COMPARACION-CADENAS.md`).
+- Exact quadratic formula and its unit in drops.
+- Length of the season and who pays the fee of the free vote.
+- How the dimensions are aggregated in the general ranking.
+- Whether dimensions are created and split by a vote.
+- Moderation of proposals and of the forum: centralized at the start; when and how it passes to the fandom, and how its moderators are rewarded (section 10 bis).
+- How often there are rounds of new members and how long the waiting time to move the free vote lasts (sections 3 and 3 bis).
+- The fingerprint on XRPL of the final list of proposals (section 3 bis) is already in the code ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)). The season snapshots are already taken in the database, with a fingerprint that anyone can recalculate; publishing that one on XRPL is still open.
+- Legal review of the AGPL-3.0 license and of whether the content carries another license (for example Creative Commons).
+- Jurisdiction and legal form of the project.
+- When smart contracts come in.
+- **Antispam between chains** before adding another chain: how to prevent one person from voting for free with wallets of several chains. See `MULTICADENA.md` §4.
+- Which chain is added first after XRPL, if any is added (comparison in `COMPARACION-CADENAS.md`).
