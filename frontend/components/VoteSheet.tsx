@@ -39,7 +39,7 @@ import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
 import LoQueSigue from "./LoQueSigue";
-import { seComento } from "./Voces";
+import { seComento, useYaDefendio } from "./Voces";
 import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { medir, MedicionTrasElVoto } from "./Medicion";
@@ -144,6 +144,9 @@ export default function VoteSheet({
   const esSuya = !preparada || aceptada;
 
   const candidate = row?.candidate ?? null;
+  // Para la guía de después: a quien ya dijo por qué no se le vuelve a preguntar. Se lee al confirmarse el voto.
+  const yaLoDijo = useRef<boolean | null>(null);
+  yaLoDijo.current = useYaDefendio(candidate && wallet.available ? topic : null, candidate ?? "");
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
@@ -360,7 +363,7 @@ export default function VoteSheet({
       if (outcome && outcome.accepted) {
         olvidarEleccion(galaxy, topic); // el voto ya cuenta: la elección en espera se cumple
         // Qué hacer después, paso por paso (lib/guiaDelVoto.ts). Con la hoja abierta, espera a que acabe la fiesta.
-        empezarGuia({ galaxy, topic, title, candidate: row.candidate, name, cercanos: siguientes }, { quieta: live(), sinForo: !wallet.available });
+        empezarGuia({ galaxy, topic, title, candidate: row.candidate, name, cercanos: siguientes }, { quieta: live(), sinComentar: !wallet.available || yaLoDijo.current === true });
       }
       if (!live()) return;
       if (!outcome) { medir("vote_failed", paso("late")); return setStep("late"); }

@@ -59,6 +59,7 @@ La cara de quien habla, de qué se trata y el arranque del mensaje. Al tocarla s
 Al confirmarse el voto, y cuando acaba la fiesta, un destello señala **un solo paso a la vez**: decir por qué votó, compartir y el siguiente tema donde aún no vota. Sale en la hoja del voto ("Lo que sigue") y, al cerrarla, en la barra.
 
 - **Todo es opcional.** Cada paso se puede saltar o hacer en otro orden.
+- A quien ya dijo por qué ese es su favorito no se le vuelve a preguntar: la guía empieza en compartir.
 - Señalar es un brillo que cruza tres veces y una chispa que se queda. Con las animaciones en pausa queda solo la chispa.
 - Cada paso suena con dos teclas de marimba, un poco más arriba cada vez (`guideNotes` en `lib/sound.ts`). Sigue a los interruptores de sonido que ya había. No vibra: el voto ya lo hizo.
 - El voto sin costo es uno por tema, así que votar otra vez es en otro tema: primero los cercanos y luego el que más se mueve.
