@@ -54,7 +54,7 @@ export default function ArteDelVoto({ cadena, tx, de }: { cadena: string; tx: st
             </pre>
             {qr?.forma === "bits" && (
               <div className="arte-qr-aparte">
-                <QrPintado cuadritos={qr.cuadritos} aire={4} className="arte-qr-chico" nombre={t.arteQrAlt} />
+                <QrPintado cuadritos={qr.cuadritos} aire={2} className="arte-qr-chico" nombre={t.arteQrAlt} />
                 <p className="arte-qr-dice">
                   <span className="arte-qr-abre">{t.arteQrAbre}</span>
                   <strong className="arte-qr-sitio">{SITIO}</strong>

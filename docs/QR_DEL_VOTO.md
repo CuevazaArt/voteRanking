@@ -123,7 +123,7 @@ Que un voto lleva QR también queda en la cadena, con o sin permiso de medición
 ## 6. Dónde se ve
 
 - **En Xaman, al firmar.** La segunda nota es el arte, de puro texto. La tercera, el QR, sale como renglones de letras y números. No se ha visto en un teléfono (sección 9).
-- **En Trove**, en "See the art in this vote" (`components/ArteDelVoto.tsx`): el dibujo grande y, debajo, **el QR chico pintado con cuadritos de verdad, del color de la tinta sobre fondo cempasúchil**, con un letrero a su lado: "Scan to open", "voteRanking.app" y "Painted from the QR note written with this vote." El QR no baja de 145 px de lado, que son cuadritos de 5 px. El lector le dice que el voto trae QR y le pasa sus bytes (`GET /votes/{chain}/{tx}/art`, campo `qr`).
+- **En Trove**, en "See the art in this vote" (`components/ArteDelVoto.tsx`): el dibujo grande y, debajo, **el QR chico pintado con cuadritos de verdad, del color de la tinta sobre fondo cempasúchil**, con un letrero a su lado: "Scan to open", "voteRanking.app" y "Painted from the QR note written with this vote." El QR lleva dos cuadritos de aire a cada lado y no baja de 132 px de lado, que son cuadritos de más de 5 px; en un celular de 360 px de ancho el QR y su letrero caben lado a lado. El lector le dice que el voto trae QR y le pasa sus bytes (`GET /votes/{chain}/{tx}/art`, campo `qr`).
 - **En un explorador**, como cualquier nota.
 
 ## 7. La forma en letras, que ya no se escribe

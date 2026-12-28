@@ -410,7 +410,7 @@ test("Trove pinta el QR del voto debajo del dibujo: chico, sobre fondo cempasúc
     const [caja, marco, letrero] = await Promise.all([qr.boundingBox(), dibujo.boundingBox(), dice.boundingBox()]);
     assert.ok(caja && marco && letrero);
     // Cuadrado, debajo del dibujo y de un tamaño que una cámara lea: cuadritos de 5 px o más.
-    assert.ok(Math.abs(caja.width - caja.height) <= 1 && caja.width / 29 >= 5, JSON.stringify(caja));
+    assert.ok(Math.abs(caja.width - caja.height) <= 1 && caja.width / 25 >= 5, JSON.stringify(caja));
     assert.ok(caja.y >= marco.y + marco.height, "el QR va debajo del dibujo");
     // El dibujo es lo grande y el QR lo chico; el letrero va a su derecha, sin salirse de la tarjeta.
     assert.ok(caja.width < marco.width * 0.7, `el QR no queda chico junto al dibujo: ${caja.width} y ${marco.width}`);

@@ -1249,15 +1249,19 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .arte-qr-bloque { display: flex; align-items: flex-start; }
 .arte-qr-lado { white-space: pre; }
 .arte-qr-en-letras { flex: none; }
-/* En bits: el dibujo grande y, debajo, el QR chico con a dónde lleva escrito al lado. El QR no baja de
-   145 px: cuadritos de 5 px, que una cámara lee a un brazo de distancia. Donde no caben los dos, el
-   texto pasa abajo. */
-.arte-qr-aparte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
-.arte-qr-chico { flex: none; width: clamp(145px, 34cqi, 190px); height: auto; aspect-ratio: 1; border-radius: 12px; }
-.arte-qr-dice { flex: 1 1 118px; min-width: 0; margin: 0; display: grid; gap: 4px; }
-.arte-qr-abre { color: var(--muted); }
-.arte-qr-sitio { font-size: clamp(1.02rem, 5.4cqi, 1.3rem); line-height: 1.15; overflow-wrap: anywhere; }
-.arte-figura .arte-qr-dice .note { margin: 0; }
+/* En bits: el dibujo grande y, debajo, el QR chico con a dónde lleva escrito al lado. El QR lleva dos
+   cuadritos de aire cempasúchil a cada lado y no baja de 132 px: cuadritos de más de 5 px, que una
+   cámara lee a un brazo de distancia. En un celular de 360 px caben los dos lado a lado; donde no, el
+   letrero pasa abajo. */
+.arte-qr-aparte { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.arte-qr-chico { flex: none; width: clamp(132px, 34cqi, 190px); height: auto; aspect-ratio: 1; border-radius: 12px; }
+.arte-qr-dice { flex: 1 1 110px; min-width: 0; margin: 0; display: grid; gap: 3px; }
+.arte-qr-abre { color: var(--muted); font-size: clamp(0.86rem, 5.4cqi, 1rem); }
+.arte-qr-sitio {
+  font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: clamp(1rem, 6.2cqi, 1.35rem);
+  line-height: 1.15; overflow-wrap: anywhere;
+}
+.arte-figura .arte-qr-dice .note { margin: 0; font-size: clamp(0.8rem, 4.9cqi, 0.9rem); }
 .check-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .xaman-enlaces ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
 
