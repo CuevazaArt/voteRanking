@@ -720,7 +720,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     def found(value):
         if value is None:
-            raise HTTPException(404, "Ese tema no existe")
+            raise HTTPException(404, "That topic doesn't exist")
         return value
 
     @app.get("/health")

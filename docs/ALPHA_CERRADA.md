@@ -4,7 +4,7 @@
 
 El plan de la alpha (docs/PLAN_ALPHA.md, sección 5) cierra con la **alpha cerrada**: revisión de accesibilidad, avisos legales en borrador, medición con consentimiento y una prueba con un grupo pequeño de fans. Está lista cuando "hay aprendizajes medidos para decidir la beta".
 
-Este documento dice qué ya está, qué falta y qué decide el fundador. Revisado el 17 de diciembre de 2026.
+Este documento dice qué ya está, qué falta y qué decide el fundador. Revisado el 17 de diciembre de 2026 y puesto al día el 28 de diciembre con lo que cambió desde entonces.
 
 ## 1. Dónde estamos
 
@@ -12,11 +12,11 @@ El 17 de diciembre de 2026 se hizo en el sitio publicado el primer voto gratis y
 
 | Lo que pide el plan | Estado |
 |---|---|
-| Revisión de accesibilidad | **Automática en cada cambio:** axe sobre el HTML del servidor y, cuando se fusione su PR de este hito, axe en Chromium de verdad (contraste pintado, gráficas, hoja de voto, menú de idioma, celular y teclado). Ver docs/ACCESIBILIDAD.md. **Falta a mano:** lector de pantalla real y teléfono real. |
+| Revisión de accesibilidad | **Automática en cada cambio:** axe sobre el HTML del servidor y axe en Chromium de verdad (contraste pintado, gráficas, hoja de voto, menú de idioma, celular y teclado). Ver docs/ACCESIBILIDAD.md. **Falta a mano:** lector de pantalla real y teléfono real. |
 | Avisos legales en borrador | **Hecho:** términos, privacidad y ayuda en /en/terms, /en/privacy y /en/help (y en los otros idiomas), aviso de prototipo en Testnet en el sitio. Pendiente la revisión de un abogado antes de la beta. |
 | Medición con consentimiento | **Hecho:** solo de quien acepta el aviso, sin wallet ni dirección IP, y se borra a los 90 días. Ver [MEDICION.md](MEDICION.md). |
 | Datos voluntarios del fan | **Hecho en parte:** hasta tres gustos, idioma, apodo y avatar, todos opcionales. Del rango de edad se guarda solo el rango. País no se pide. Ver [CUENTA.md](CUENTA.md). |
-| Prueba con un grupo pequeño de fans | **Lista para empezar** en cuanto se decida quién entra y cómo se le invita (decisión 1). |
+| Prueba con un grupo pequeño de fans | **Lista para empezar:** el enlace de invitación lleva a la bienvenida de `/alpha` (`/en/alpha` o en su idioma). No cierra nada: cualquiera con el enlace entra y el sitio entero sigue abierto, como en la opción 1 de la decisión 1. A quién se invita y cuándo lo decide el fundador. |
 
 ## 2. Lo que decide el fundador
 
@@ -62,13 +62,13 @@ Propuesta de lo que se mira al final de la alpha (el fundador ajusta las cifras)
 
 ### Otras decisiones pendientes que no frenan la alpha
 
-Siguen abiertas y no hace falta resolverlas para empezar, porque en la Testnet no hay dinero real: valor de la unidad de precio, antispam entre wallets, curva de precios, dominio propio y el ranking de estreno por región.
+Siguen abiertas y no hace falta resolverlas para empezar, porque en la Testnet no hay dinero real: valor de la unidad de precio, antispam entre wallets, curva de precios y el ranking de estreno por región. El dominio propio ya está: `voteranking.app` se compró el 23 de diciembre de 2026 ([DOMINIO.md](DOMINIO.md)).
 
 ## 3. Para los invitados
 
 Lo que necesita cada invitado:
 
-1. El enlace del sitio y la guía de la wallet (/en/guide/wallet o en su idioma).
+1. El enlace de invitación, `voteranking.app/en/alpha` (o en su idioma), y la guía de la wallet (/en/guide/wallet o en su idioma).
 2. Xaman en su teléfono con una cuenta de Testnet y XRP de prueba del faucet.
 3. Un lugar para contar lo que vio: por ahora, Contact con el motivo "Something isn't working" (en español, "Algo no funciona"), o la encuesta que se decida.
 

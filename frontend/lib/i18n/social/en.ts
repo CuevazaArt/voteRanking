@@ -3,39 +3,42 @@ import type { SOCIAL_ES } from "./es.ts";
 
 const cuenta = (n: number, uno: string, varios: string) => `${n.toLocaleString("en-US")} ${n === 1 ? uno : varios}`;
 
+/** El nombre del perfil público. Se escribe aquí una sola vez: las frases lo toman de esta constante. */
+const PERFIL = "voterTrove";
+
 export const SOCIAL_EN: typeof SOCIAL_ES = {
-  nombres: { perfil: "voterTrove", retos: ["Who's with me?", "You in?", "Same pick?"] },
+  nombres: { perfil: PERFIL, retos: ["Who's with me?", "You in?", "Same pick?"] },
   cuenta: {
-    titulo: "Open my page to others",
-    que: "Anyone with the link, or who taps your nickname, sees your nickname, your avatar, and only the parts you turn on. Never your wallet, your age, or your Boosts.",
+    titulo: `Open my ${PERFIL} to others`,
+    que: "Anyone with the link, or anyone who taps your nickname, sees your nickname, your avatar, and only the parts you turn on. Never your wallet, your age, or your Boosts.",
     abierta: "Open. Turn on what you want to show below.",
-    cerrada: "Closed. That link no longer works. If you open your page again, it gets a new one.",
+    cerrada: `Closed. That link no longer works. If you open your ${PERFIL} again, it gets a new one.`,
     partes: {
-      jury: { titulo: "My Jury Room posts", que: "Your public posts with the most support." },
+      jury: { titulo: "My Jury Room posts", que: "Your public posts with the most reactions." },
       seasons: { titulo: "My season seals", que: "Which seasons you voted in, and in how many topics." },
       shelf: { titulo: "My shelf", que: "Each person sees only the forms they've already reached. The rest stay in shadow." },
       votes: { titulo: "My votes this season", que: "Who you gave your vote to in each topic." },
     },
-    prendida: "It now shows on your page.",
-    apagada: "It no longer shows on your page.",
+    prendida: `It now shows on your ${PERFIL}.`,
+    apagada: `It no longer shows on your ${PERFIL}.`,
     conOculto: "It isn't available while your votes are hidden.",
-    ver: "See my page",
-    compartir: "Share my page",
-    texto: "This is my page on voteRanking.",
+    ver: `See my ${PERFIL}`,
+    compartir: `Share my ${PERFIL}`,
+    texto: `This is my ${PERFIL} on voteRanking.`,
     fallo: "It couldn't be changed",
-    alOcultar: "Turning this on also deletes your challenges and turns off what your page shows about your votes.",
-    alBorrar: "Your public page and your challenges are deleted too, along with their answers.",
+    alOcultar: `Turning this on also deletes your challenges and turns off what your ${PERFIL} shows about your votes.`,
+    alBorrar: `Your ${PERFIL} and your challenges are deleted too, along with their answers.`,
   },
   pagina: {
     descripcion: "What this fan chose to show on voteRanking.",
-    titulo: (apodo) => `${apodo}'s page`,
-    tuya: "This is how others see your page. You can change what it shows in your account.",
+    titulo: (apodo) => `${apodo}'s ${PERFIL}`,
+    tuya: `This is how others see your ${PERFIL}. You can change what it shows in your account.`,
     tuyaEstanteria: "Here you see all your forms. Others see only the ones they've already reached.",
     nada: "Nothing to show here yet.",
     jurado: {
       titulo: "In the Jury Room",
       vacio: "No posts yet.",
-      apoyos: (n) => `Supported by ${cuenta(n, "person", "people")}`,
+      apoyos: (n) => `${cuenta(n, "person", "people")} reacted`,
       defiende: "Stands up for {nombre}",
       leer: "Read it all",
     },
@@ -94,7 +97,7 @@ export const SOCIAL_EN: typeof SOCIAL_ES = {
     oculto: (apodo) => `Your votes are hidden. If you send it, ${apodo} will see your nickname and that you voted for {nombre}. Your other votes stay hidden.`,
     enviar: "Send my answer",
     enviarOculto: "Show them just this vote",
-    no: "No, thanks",
+    no: "No thanks",
     enviada: (apodo) => `Done. ${apodo} can see your answer now.`,
     fallo: "Your answer couldn't be sent",
   },

@@ -302,6 +302,14 @@ test("una reacción se pone, se cuenta y se quita; lo propio no se reacciona", a
     await mia.waitFor();
     assert.equal(await mia.getAttribute("aria-label"), "You convinced me: 1 person");
     await pagina.waitForFunction(() => !document.querySelector("#m3 .reaction-menu:not([hidden])"));
+    // El foco no se queda en un botón escondido: vuelve a "React". Y Escape cierra el menú.
+    const reaccionar = de.locator(".link-button");
+    assert.ok(await reaccionar.evaluate((b) => b === document.activeElement), "el foco no volvió a React");
+    await reaccionar.click();
+    await de.locator(".reaction-menu .reaction").first().focus();
+    await pagina.keyboard.press("Escape");
+    await pagina.waitForFunction(() => !document.querySelector("#m3 .reaction-menu:not([hidden])"));
+    assert.ok(await reaccionar.evaluate((b) => b === document.activeElement), "Escape no devolvió el foco a React");
     await mia.click();
     await mia.waitFor({ state: "detached" });
     assert.deepEqual(mandados, [{ kind: "convinced", on: true }, { kind: "convinced", on: false }]);

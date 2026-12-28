@@ -41,7 +41,7 @@ export const PT: TextosLegales = {
         puntos: [
           "Instale o Xaman no seu celular e crie uma conta nova, só para brincar. Ative o {b:Developer mode} e mude para {b:XRPL Testnet}.",
           "Consiga XRP de teste pelo próprio Xaman ou na {grifo:torneira oficial}. É grátis e não vale dinheiro.",
-          "Abra um tema no voteRanking, toque no botão de votar ao lado do seu favorito e conecte o Xaman: "
+          "Abra um tema no voteRanking, toque em {b:Votar} ao lado do seu favorito e depois em {b:Votar com o Xaman}. Perguntamos sua idade uma única vez. Depois, "
           + "no computador, você escaneia um QR code; no celular, o Xaman abre a partir da página.",
           "Confira no Xaman se aparece {b:XRPL Testnet} e deslize para assinar. O voto é confirmado alguns segundos depois.",
         ],
@@ -53,7 +53,7 @@ export const PT: TextosLegales = {
           "{b:O pedido de assinatura não serve mais.} Os pedidos do Xaman expiram depois de um tempo. Vote de novo pelo site e um novo será criado.",
           "{b:O Xaman diz que a conta não existe.} Na Testnet, uma conta só passa a existir quando recebe XRP de teste. Peça na torneira e tente outra vez.",
           "{b:O Xaman está na rede errada.} Para votar hoje, a conta precisa ser da Testnet. O {guia:guia} mostra como conferir.",
-          "{b:Meu voto não aparece.} Espere alguns segundos e recarregue. Você pode conferir seus votos em {misVotos:Trove}.",
+          "{b:Meu voto não aparece.} Espere alguns segundos e recarregue. Um voto só conta quando a carteira dele já tem conta aqui: se você pagou por outro app, conecte essa carteira no voteRanking antes do fim da temporada. Você pode conferir seus votos em {misVotos:Trove}.",
           "{b:O app do Xaman não abre ou trava.} Para problemas do app, a {ayudaXaman:ajuda oficial do Xaman} é o melhor lugar.",
         ],
       },

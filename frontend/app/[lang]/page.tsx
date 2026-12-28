@@ -20,7 +20,7 @@ import TeatroSinDatos from "@/components/TeatroSinDatos";
 import TimelineChart from "@/components/TimelineChart";
 import TrendCarousel from "@/components/TrendCarousel";
 import { fetchConfig, fetchEveryone, fetchHome, fetchTopics, fetchTimeline, fetchTrends } from "@/lib/api";
-import { displayName, pretty } from "@/lib/explorer";
+import { displayName, nombresDeLosVotos, pretty } from "@/lib/explorer";
 import { candidatosDe, frentePrimero, TEMAS_AL_FRENTE } from "@/lib/frente";
 import { textos, type Textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
@@ -79,6 +79,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const disputa = await disputaParaEscenario(topics, todos, lang);
   // Los del frente van arriba; los demás, en la lista de más abajo. Si el lector no contesta, se nombran sin decir nada de sus votos.
   const { frente, resto } = frentePrimero(listed, (r) => r.topic);
+  // El pulso llama a los temas y a los candidatos como el resto de la página, no por su nombre corto.
+  const delPulso = nombresDeLosVotos(
+    timeline.data, [...topics.data, general], [...(todos?.topics.flatMap((r) => r.candidates) ?? []), ...general.rows],
+  );
   const alFrente = topics.demo
     ? TEMAS_AL_FRENTE.map((topic) => ({ topic, candidatos: null }))
     : frente.map((r) => ({ topic: r.topic, title: r.title, titleLang: r.lang_of?.title, candidatos: candidatosDe(todos, r.topic) }));
@@ -168,7 +172,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
         <Puerta id="pulse" titulo={PORTADA.pulso.titulo}>
           <p className="summary">{PORTADA.pulso.resumen}</p>
-          <TimelineChart votes={timeline.data} />
+          <TimelineChart votes={timeline.data} {...delPulso} />
         </Puerta>
 
         <Puerta id="party" titulo={PORTADA.fiesta.titulo}>

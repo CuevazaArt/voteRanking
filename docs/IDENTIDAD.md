@@ -94,7 +94,7 @@ El 17 de diciembre se sumaron los dibujos de los candidatos fundadores, hechos e
 ### Cómo sumar una imagen
 
 1. Escribe su figura como una función en `herramientas/imagenes/dibujar.py` y regístrala en `IMAGENES`, con el color de su hoja. Para un candidato fundador, escríbela en el módulo de su tema con `registrar(...)` y añade su slug a `PUBLICADAS` en `candidatos.py`.
-2. Desde la raíz del repo: `python herramientas/imagenes/dibujar.py`. Escribe los SVG en `frontend/public/postulados/`. Con `--vista lamina.png` guarda además una lámina para revisar todas juntas (necesita Pillow).
+2. Desde la raíz del repo: `python herramientas/imagenes/dibujar.py`. Escribe los SVG en `frontend/public/candidates/`. Con `--vista lamina.png` guarda además una lámina para revisar todas juntas (necesita Pillow).
 3. Añade su nombre y su texto alternativo en `frontend/lib/imagenes.ts`, y sus textos en los seis diccionarios de `frontend/lib/i18n/`.
 4. Corre las pruebas: `npm test` en `frontend` y `python -m unittest discover -s herramientas/imagenes`.
 

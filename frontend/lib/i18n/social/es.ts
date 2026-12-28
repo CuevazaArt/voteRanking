@@ -3,44 +3,47 @@
 // función que se enciende aparte. Cada idioma tiene aquí su archivo.
 const cuenta = (n: number, uno: string, varios: string) => `${n.toLocaleString("es-MX")} ${n === 1 ? uno : varios}`;
 
+/** El nombre del perfil público. Se escribe aquí una sola vez: las frases lo toman de esta constante. */
+const PERFIL = "voterTrove";
+
 export const SOCIAL_ES = {
   /** Los eligió Juan (27 de diciembre de 2026). `perfil` es un nombre propio: igual en todos los
    * idiomas. Cada reto lleva siempre una de las tres frases, la que toca a su código
    * (`fraseDelReto`, lib/social.ts). Ninguna otra frase ni dirección los repite. */
-  nombres: { perfil: "voterTrove", retos: ["¿Quién está conmigo?", "¿Te sumas?", "¿Coincidimos?"] as [string, string, string] },
+  nombres: { perfil: PERFIL, retos: ["¿Quién está conmigo?", "¿Te sumas?", "¿Coincidimos?"] as [string, string, string] },
   /** Los interruptores, en la hoja de la cuenta. */
   cuenta: {
-    titulo: "Abrir mi página a los demás",
+    titulo: `Abrir mi ${PERFIL} a los demás`,
     que: "Quien tenga el enlace, o toque tu apodo, ve tu apodo, tu avatar y solo las partes que prendas. Nunca tu wallet, tu edad ni tus Empujones.",
-    abierta: "Abierta. Prende abajo lo que quieras enseñar.",
-    cerrada: "Cerrada. Ese enlace ya no sirve; si la vuelves a abrir, tendrá otro.",
+    abierta: "Abierto. Prende abajo lo que quieras enseñar.",
+    cerrada: `Cerrado. Ese enlace ya no sirve; si vuelves a abrir tu ${PERFIL}, tendrá otro.`,
     partes: {
-      jury: { titulo: "Mis mensajes de la Sala del jurado", que: "Tus mensajes públicos con más apoyo." },
+      jury: { titulo: "Mis mensajes de la Sala del jurado", que: "Tus mensajes públicos con más reacciones." },
       seasons: { titulo: "Mis sellos de temporada", que: "En qué temporadas votaste y en cuántos temas." },
       shelf: { titulo: "Mi estantería", que: "Cada quien ve solo las formas a las que ya llegó. Las demás salen en sombra." },
       votes: { titulo: "Mis votos de esta temporada", que: "A quién le diste tu voto en cada tema." },
     },
-    prendida: "Ya se ve en tu página.",
-    apagada: "Ya no se ve en tu página.",
+    prendida: `Ya se ve en tu ${PERFIL}.`,
+    apagada: `Ya no se ve en tu ${PERFIL}.`,
     conOculto: "No está disponible mientras tus votos estén ocultos.",
-    ver: "Ver mi página",
-    compartir: "Compartir mi página",
-    texto: "Esta es mi página en voteRanking.",
+    ver: `Ver mi ${PERFIL}`,
+    compartir: `Compartir mi ${PERFIL}`,
+    texto: `Este es mi ${PERFIL} en voteRanking.`,
     fallo: "No se pudo cambiar",
-    alOcultar: "Prenderlo también borra tus retos y apaga lo que tu página enseña de tus votos.",
-    alBorrar: "También se borran tu página pública y tus retos, con sus respuestas.",
+    alOcultar: `Prenderlo también borra tus retos y apaga lo que tu ${PERFIL} enseña de tus votos.`,
+    alBorrar: `También se borran tu ${PERFIL} y tus retos, con sus respuestas.`,
   },
   /** La página de un fan. */
   pagina: {
     descripcion: "Lo que este fan quiso enseñar en voteRanking.",
-    titulo: (apodo: string) => `La página de ${apodo}`,
-    tuya: "Así ven tu página los demás. Lo que se enseña lo cambias en tu cuenta.",
+    titulo: (apodo: string) => `El ${PERFIL} de ${apodo}`,
+    tuya: `Así ven tu ${PERFIL} los demás. Lo que se enseña lo cambias en tu cuenta.`,
     tuyaEstanteria: "Aquí ves todas tus formas. Los demás ven solo aquellas a las que ya llegaron.",
     nada: "Todavía no enseña nada aquí.",
     jurado: {
       titulo: "En la Sala del jurado",
       vacio: "Todavía no hay mensajes.",
-      apoyos: (n: number) => (n === 1 ? "Lo apoya 1 persona" : `Lo apoyan ${n.toLocaleString("es-MX")} personas`),
+      apoyos: (n: number) => (n === 1 ? "Reaccionó 1 persona" : `Reaccionaron ${n.toLocaleString("es-MX")} personas`),
       defiende: "Defiende a {nombre}",
       leer: "Leer completo",
     },
@@ -75,13 +78,13 @@ export const SOCIAL_ES = {
     listo: "Tu reto está listo. Mándaselo a quien quieras.",
     compartir: "Mandar el reto",
     /** `frase` es la del reto: quien lo manda y quien lo abre leen la misma. */
-    texto: (nombre: string, titulo: string, frase: string) => `Yo voté por ${nombre} en “${titulo}”. ${frase}`,
+    texto: (nombre: string, titulo: string, frase: string) => `Yo voté por ${nombre} en «${titulo}». ${frase}`,
     espera: "Tu voto todavía se está contando. Inténtalo en un momento.",
     fallo: "No se pudo crear el reto",
   },
   /** La página que abre el amigo. */
   enlace: {
-    descripcion: (nombre: string, titulo: string) => `Un amigo votó por ${nombre} en “${titulo}”. ¿Estás de acuerdo?`,
+    descripcion: (nombre: string, titulo: string) => `Un amigo votó por ${nombre} en «${titulo}». ¿Estás de acuerdo?`,
     voto: (apodo: string) => `${apodo} votó por`,
     pregunta: "¿Y tú?",
     contigo: (nombre: string) => `Estoy con ${nombre}`,

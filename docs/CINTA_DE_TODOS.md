@@ -56,5 +56,5 @@ Con más de 24 piezas (`CABEN`, en `lib/mapaDeCinta.ts`) la cinta se vuelve un m
 
 - Probarla en teléfonos de verdad.
 - Los textos en japonés, coreano, portugués y alemán son borradores sin revisión nativa.
-- Los datos de verdad salen hasta que se publique el lector con `/everyone`.
+- El lector ya tiene `/everyone`: con votos, la cinta sale con los datos de verdad. Si el lector no contesta o todavía no hay votos, se ve la muestra, con su nota.
 - Con miles de candidatos de verdad convendrá que el lector mande la lista por partes: hoy va entera en la página (unos 200 KB con 1,000).

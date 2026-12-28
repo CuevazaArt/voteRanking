@@ -448,7 +448,10 @@ export default function VoteSheet({
         corte.current?.abort(); // la solicitud sin firmar se cancela, aunque esta hoja se quite de la página al cerrarla
         onClose();
       }}
-      onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
+      // A medio firmar, ni Escape ni un toque en el fondo cierran: cancelarían la solicitud que se está
+      // aprobando en el teléfono. Quedan la ✕ y "Cancelar esta solicitud", que dicen lo que hacen.
+      onCancel={(e) => { if (e.target === dialog.current && step === "sign") e.preventDefault(); }}
+      onClick={(e) => { if (e.target === dialog.current && step !== "sign") dialog.current?.close(); }}
     >
       {row && (
         <div className="sheet-body">
@@ -499,33 +502,13 @@ export default function VoteSheet({
               <p>{t.firma.practica}</p>
             ) : !prompt ? (
               <EstadoDelRecorrido estado="cargando" texto={t.recorrido.preparando} />
-            ) : (
-              <>
-                {volvio ? <EstadoDelRecorrido estado="cargando" texto={t.recorrido.volviste} />
-                  : abierta ? <EstadoDelRecorrido estado="abierto" texto={t.recorrido.abierto} />
-                    : (
-                      <EstadoDelRecorrido estado="te_toca" texto={t.recorrido.teToca}>
-                        <p>{prompt.pushed ? t.firma.enviada : t.firma.abre}</p>
-                      </EstadoDelRecorrido>
-                    )}
-                <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">
-                  {t.firma.abrir}
-                </a>
-                <p className="note firma-vuelta">{t.firma.vuelta}</p>
-                {prompt.qr && (
-                  <figure className="qr">
-                    <img src={prompt.qr} width={220} height={220} alt={t.firma.qrAlt} />
-                    <figcaption>{t.firma.qrPie}</figcaption>
-                  </figure>
-                )}
-              </>
-            ))}
-            {step === "sign" && !practice && (
-              <button type="button" className="secondary" disabled={cancelando}
-                      onClick={() => { setCancelando(true); corte.current?.abort(); }}>
-                {cancelando ? todos.wallet.cancelando : t.firma.cancelar}
-              </button>
-            )}
+            ) : volvio ? <EstadoDelRecorrido estado="cargando" texto={t.recorrido.volviste} />
+              : abierta ? <EstadoDelRecorrido estado="abierto" texto={t.recorrido.abierto} />
+                : (
+                  <EstadoDelRecorrido estado="te_toca" texto={t.recorrido.teToca}>
+                    <p>{prompt.pushed ? t.firma.enviada : t.firma.abre}</p>
+                  </EstadoDelRecorrido>
+                ))}
             {step === "earlier" && (
               <EstadoDelRecorrido estado="tarda" texto={t.anterior.buscando}>
                 <p>{t.anterior.espera}</p>
@@ -585,6 +568,30 @@ export default function VoteSheet({
             {aviso && !ESTADOS[aviso.estado].interrumpe && <EstadoDelRecorrido estado={aviso.estado} texto={aviso.texto} />}
             {sinSesion && !wallet.account && <p className="note">{sinSesion}</p>}
           </div>
+          {/* El enlace, el código y el botón van fuera de la región viva, como en EsperaDeXaman:
+              dentro, el lector de pantalla los repetía cada vez que cambiaba el estado. */}
+          {step === "sign" && !practice && (
+            <div className="sheet-status sheet-firma">
+              {prompt && (
+                <>
+                  <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">
+                    {t.firma.abrir}
+                  </a>
+                  <p className="note firma-vuelta">{t.firma.vuelta}</p>
+                  {prompt.qr && (
+                    <figure className="qr">
+                      <img src={prompt.qr} width={220} height={220} alt={t.firma.qrAlt} />
+                      <figcaption>{t.firma.qrPie}</figcaption>
+                    </figure>
+                  )}
+                </>
+              )}
+              <button type="button" className="secondary" disabled={cancelando}
+                      onClick={() => { setCancelando(true); corte.current?.abort(); }}>
+                {cancelando ? todos.wallet.cancelando : t.firma.cancelar}
+              </button>
+            </div>
+          )}
           {/* Lo que salió mal se dice en el momento, fuera de la región que espera su turno. */}
           <div role="alert" className="sheet-status">
             {aviso && ESTADOS[aviso.estado].interrumpe && <EstadoDelRecorrido estado={aviso.estado} texto={aviso.texto} />}
@@ -752,6 +759,12 @@ export default function VoteSheet({
             </div>
           )}
           {step === "signed" && !practice && <p className="note">{t.recorrido.puedesCerrar}</p>}
+          {/* Las dos esperas también se cierran con un botón, no solo con la ✕: lo firmado sigue su camino. */}
+          {(step === "signed" || step === "earlier") && (
+            <div className="sheet-actions">
+              <button type="button" className="secondary" onClick={() => dialog.current?.close()}>{t.cerrar}</button>
+            </div>
+          )}
           </div>
         </div>
       )}

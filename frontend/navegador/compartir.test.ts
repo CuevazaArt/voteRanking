@@ -176,7 +176,7 @@ test("en la computadora, copia el enlace, lo dice y ofrece las redes", async () 
     await pagina.keyboard.press("Enter");
     const hoja = pagina.locator("dialog[open]");
     await hoja.waitFor({ state: "visible" });
-    await hoja.getByText("Link copied.").waitFor({ state: "visible", timeout: 5000 });
+    await hoja.getByText("Link copied").waitFor({ state: "visible", timeout: 5000 });
     assert.equal(await pagina.evaluate(() => navigator.clipboard.readText()), `${SITIO}${RANKING}?via=enlace`);
     // La imagen se puede guardar para publicarla desde otra aplicación.
     const guardar = hoja.locator("a[download]");

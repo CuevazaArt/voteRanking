@@ -14,7 +14,7 @@ import { useWallet } from "./WalletProvider";
 export type EstadoDeMisiones =
   | { fase: "visita" }
   | { fase: "cargando" }
-  | { fase: "falla" }
+  | { fase: "falla"; /** La pide otra vez. */ reintentar(): void }
   | { fase: "listo"; de: string; datos: Misiones; nuevas: IdDePieza[] };
 
 /** Las etapas de la visita anterior. Dentro de la misma visita se conservan,
@@ -64,7 +64,9 @@ export function useMisiones(): EstadoDeMisiones {
       setEstado({ fase: "listo", de: quien, datos, nuevas: nuevas.map((p) => p.piece) });
       // Una fiesta por visita: chica al subir de etapa, más grande al completar una pieza.
       if (primeraVez && nuevas.length) celebrate(nuevas.some(terminada) ? 4 : 1);
-    }).catch(() => { if (vivo) setEstado((antes) => (antes.fase === "listo" ? antes : { fase: "falla" })); });
+    }).catch(() => {
+      if (vivo) setEstado((antes) => (antes.fase === "listo" ? antes : { fase: "falla", reintentar: () => setPulso((n) => n + 1) }));
+    });
     return () => { vivo = false; };
   }, [ready, quien, idioma, pulso]);
 
