@@ -25,8 +25,8 @@ Cómo leerlo:
 | P8 | Página que no existe | La pestaña dice "No existe" sin el nombre del sitio. | En main (PR 51) |
 | P9 | Buscar y 404 en teléfono | El texto de ejemplo del buscador se corta. | En main (PR 51) |
 | P10 | Pie de página | El pie queda unos 8 px desalineado del contenido en escritorio. | En main (PR 51) |
-| P11 | Apoyar | Si escribes un monto fuera de rango (por ejemplo 5000) no aparece aviso mientras escribes; solo la pista "Entre 0.1 XRP y 1,000 XRP". El aviso tras pulsar no se pudo probar porque pulsar paga. Seguía el 23 de diciembre. Ahora avisa al escribir, sin regañar a medio número ("0" camino de "0.5"), y al salir del campo. | Arreglado en el PR del repaso |
-| P12 | Portada en inglés | Un texto corto de la portada se parte en dos líneas. El registro no decía cuál; en el repaso apareció uno: a 1440 y 1280 px "on-chain" quedaba como "on-" y "chain" en dos renglones de la entrada. Las palabras cortas con guion ya no se parten ahí. | Arreglado en el PR del repaso |
+| P11 | Apoyar | Si escribes un monto fuera de rango (por ejemplo 5000) no aparece aviso mientras escribes; solo la pista "Entre 0.1 XRP y 1,000 XRP". El aviso tras pulsar no se pudo probar porque pulsar paga. Seguía el 23 de diciembre. Ahora avisa al escribir, sin regañar a medio número ("0" camino de "0.5"), y al salir del campo. | En main (PR 118) |
+| P12 | Portada en inglés | Un texto corto de la portada se parte en dos líneas. El registro no decía cuál; en el repaso apareció uno: a 1440 y 1280 px "on-chain" quedaba como "on-" y "chain" en dos renglones de la entrada. Las palabras cortas con guion ya no se parten ahí. | En main (PR 118) |
 | P13 | Catálogo de magos | "Merlín" con tilde en Carisma y "Merlin" sin tilde en Más poderoso. | Ya no pasa: el nombre es uno solo ("Merlin", y "Merlín" en español) y los magos no están en el catálogo publicado |
 | P14 | Ranking, después de votar | Recién votado, el panel decía "lo podrás mover en 8 días" y la hoja "en 7 días": el reloj de la página iba hasta 30 segundos atrasado. | En main (PR 55) |
 | P15 | Portada | Con lector de pantalla había dos regiones llamadas "Tendencias": la sección y su carrusel. El carrusel pasa a ser un grupo dentro de la sección. Lo encontró la prueba de accesibilidad (docs/ACCESIBILIDAD.md). | En main (PR 64) |
@@ -40,12 +40,12 @@ Cómo leerlo:
 | # | Página | Qué pasa | Estado |
 |---|--------|----------|--------|
 | M1 | Rankings, Buscar, voto para compartir, imagen del voto, confirmación | Con empates se mostraba el orden interno (1º, 2º, 3º, 4º) en vez del lugar compartido. | En main (PR 50) |
-| M2 | Buscar | La categoría "Fórmula 1" dice "0 rankings" aunque hay rankings de pilotos. Hay que ver cómo cuenta el lector. Causa: la web y el lector solo sumaban los rankings que cuelgan del grupo, no aquellos donde compite lo que tiene dentro. En el catálogo publicado les pasaba a 15 grupos (Flores, Árboles, Planetas, Aves, Lenguajes web…). Ahora suman los dos, sin repetir y sin los archivados. Una comunidad sigue contando los suyos. En el catálogo de ejemplo, los pilotos y los kaiju no estaban dentro de Fórmula 1 ni de Películas de monstruos: ya están. | Arreglado en el PR del repaso |
+| M2 | Buscar | La categoría "Fórmula 1" dice "0 rankings" aunque hay rankings de pilotos. Hay que ver cómo cuenta el lector. Causa: la web y el lector solo sumaban los rankings que cuelgan del grupo, no aquellos donde compite lo que tiene dentro. En el catálogo publicado les pasaba a 15 grupos (Flores, Árboles, Planetas, Aves, Lenguajes web…). Ahora suman los dos, sin repetir y sin los archivados. Una comunidad sigue contando los suyos. En el catálogo de ejemplo, los pilotos y los kaiju no estaban dentro de Fórmula 1 ni de Películas de monstruos: ya están. | En main (PR 118) |
 | M3 | Identidad | "Ver la despedida" no mostró nada visible en la captura; las otras dos muestras sí. | No se repite: el 23 de diciembre baja la guirnalda y cae el papel, en computadora y en teléfono. Con las animaciones en pausa ninguna de las tres muestra nada, a propósito |
 | M4 | Rankings (modo práctica) | Al pulsar Salir y volver a conectar, la wallet de práctica es otra, pero los votos de práctica siguen ahí porque se guardan por navegador y no por wallet. Sigue igual. | Decisión tuya (¿por navegador o por wallet?) |
 | M5 | Contacto | La política de seguridad enlazada pide pulsar "Report a vulnerability", pero ese botón no aparecía porque el aviso privado de vulnerabilidades estaba apagado en GitHub. | Resuelto el 24 de diciembre: ya está encendido |
 | M6 | Página que no existe | Next 15 la manda como un cascarón vacío, sin idioma ni contenido, y la pinta el navegador al cargar. Con JavaScript se ve bien; sin él, o para un lector que llega antes de que cargue, la página está en blanco y sin idioma. Hay que probar a mano en un navegador antes de cambiar cómo se arma el 404. Probado el 23 de diciembre: con JavaScript se ve completa y en su idioma; sin él, en blanco. Es de Next, no del sitio: Next 16 hace lo mismo, así que G1 no lo cierra. Ver "M6, a detalle". | Decisión tuya |
-| M7 | Conectar, en un aparato lento | Con el procesador frenado 4 veces y varias páginas a la vez, 5 de 30 toques en "Connect wallet" no hicieron nada. Parece que el botón ya se ve antes de que la página conteste; falta confirmarlo. | Por confirmar |
+| M7 | Conectar, en un aparato lento | Con el procesador frenado 4 veces y varias páginas a la vez, 5 de 30 toques en "Connect wallet" no hicieron nada. Era eso: el botón ya se veía antes de que la página cargara su programa. Ahora el toque se guarda y se responde al terminar de cargar, en "Connect wallet" y en "Vote" ([ABRIR_AL_TOQUE.md](ABRIR_AL_TOQUE.md), "El primer toque"). Lo vigila `frontend/navegador-cuenta/unaFirma.test.ts`. | Arreglado (27 de diciembre de 2026) |
 
 ### M6, a detalle
 
@@ -71,7 +71,7 @@ En esta revisión no apareció ningún defecto grande nuevo.
 
 ## No se pudo probar
 
-- Voto real con Xaman, foro con sesión y bandeja con la wallet del admin: falta la clave de Xaman.
+- Voto real con Xaman, foro con sesión y bandeja con la wallet del admin: en esa revisión faltaba la clave de Xaman. El 17 de diciembre de 2026 se hicieron en el sitio publicado los primeros votos reales con Xaman ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)). La bandeja sigue sin verse de punta a punta ([CONTACTO.md](CONTACTO.md), sección 6).
 - Envío real de Contacto y del apoyo: mandarían datos o pagarían.
 - Sonido: el navegador de prueba no se oye.
 - Teléfono físico y lector de pantalla.

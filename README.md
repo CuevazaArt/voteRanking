@@ -6,13 +6,16 @@
 
 **The Polymarket of ranking:** a platform for collective ranking where fan communities vote on the order of the things they care about. Nobody wins money for being right: the prize is putting your pick above another and earning your own standing as a fan.
 
+**Site:** [voteranking.app](https://voteranking.app), on the XRPL Testnet.
+
 ## Key ideas
 
-- **Votes on XRPL:** each vote is a payment with a memo from your wallet. One free vote per wallet, topic and season; voting again costs drops on a quadratic curve.
-- **Voting is a celebration:** fanfare and papel picado flying across the screen.
-- **Multidimensional ranking:** a taxonomy (category, class, type) and dimensions the community grows over time, with a Grand Ranking of categories.
-- **Fans get ranked too:** visionary, steady, influential.
-- **Community:** a general forum, non-profit social channels and voluntary donation of official art and fan art.
+- **Votes on XRPL:** each vote is a payment with a memo from your wallet. Each wallet has one vote at no price per topic and season, and the official order comes only from those votes.
+- **Boosts are counted apart:** a Boost is support for a candidate, paid with test XRP. Boosts show in a table of their own and don't change the ranking.
+- **Voting is a celebration:** fanfare and confetti flying across the screen.
+- **Topics, candidates and categories:** a topic is the question fans vote on, candidates compete in it, and categories group topics. On the home page, the Grand Ranking ranks the categories themselves. Each word has one meaning: see [docs/GLOSARIO.md](docs/GLOSARIO.md).
+- **Fans get ranked too:** the Fan Ranking is optional, and money never counts in it. It has three standings (Visionary, Steady and Good juror) and adds them up as All-around.
+- **The Jury Room:** where fans propose candidates and new topics, talk them over and defend their favorites. Fan images (profile photos and fan art) are switched off for now.
 
 ## What's in the repository
 
@@ -28,26 +31,44 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/MULTICADENA.md](docs/MULTICADENA.md) | A core ready for several chains, launching only on XRPL. |
 | [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Proposed resources, technologies and costs for each stage of growth. |
 | [docs/PLAN_ALPHA.md](docs/PLAN_ALPHA.md) | The alpha plan: stack, milestones and costs. |
+| [docs/ALPHA_CERRADA.md](docs/ALPHA_CERRADA.md) | The closed alpha, last milestone of the plan: what is done, what is missing, what the founder decides and what each guest needs. |
+| [docs/DEFECTOS.md](docs/DEFECTOS.md) | The defect log from the review of the published site: what was fixed and what waits for a decision. |
+| [docs/ACCESIBILIDAD.md](docs/ACCESIBILIDAD.md) | Accessibility: what the automated checks cover on every change, what was reviewed by hand and what is still missing. |
+| [docs/MEDICION.md](docs/MEDICION.md) | The site's own usage measurement: only with permission, no IP address, no third parties, deleted after 90 days. |
 | [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | The data model: the three rules for using the ledger, the network, voting rules with examples, seasons and history. |
 | [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md) | In English: every transaction the site writes on the XRP Ledger, what only looks like one, and a glossary of the ledger's words. |
+| [docs/ARTE_DEL_VOTO.md](docs/ARTE_DEL_VOTO.md) | Off: vote art. A second note inside the vote, with the candidate drawn in text. |
+| [docs/QR_DEL_VOTO.md](docs/QR_DEL_VOTO.md) | Off: a test of two ways to carry a QR code to the site inside a vote. |
 | [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | How voting works on the site, practice mode and the vote celebration. |
 | [docs/FASES_DEL_VOTO.md](docs/FASES_DEL_VOTO.md) | The twelve phases of a vote, what the fan sees in each one and how they are checked. |
+| [docs/FIRMA_EN_XAMAN.md](docs/FIRMA_EN_XAMAN.md) | Waiting for Xaman without getting stuck: how the site waits for a signature made in another app and avoids paying twice. |
+| [docs/VOTO_OCULTO.md](docs/VOTO_OCULTO.md) | "Hidden on voteRanking": an account switch, off by default. The vote counts the same, but the site doesn't say whose it is. |
 | [docs/PORTADA.md](docs/PORTADA.md) | The home page: the Grand Ranking of categories, the calm state, the party and the trends carousel. |
+| [docs/BIENVENIDA.md](docs/BIENVENIDA.md) | The welcome section on the home page: why vote, how to get in, and its two drawings. |
+| [docs/GALAXIA.md](docs/GALAXIA.md) | The Galaxy: the map for exploring everything that is voted on, one level at a time. |
+| [docs/BUSQUEDA.md](docs/BUSQUEDA.md) | Search: finds topics and candidates by name in any of the six languages, suggests while you type and forgives typos. |
 | [docs/APOYO.md](docs/APOYO.md) | The Contribute button: a voluntary contribution in test XRP, why it doesn't count as a vote and how to add other ways. |
 | [docs/COMPARTIR.md](docs/COMPARTIR.md) | The share buttons: which work, which are coming, brand rules and the preview image. |
+| [docs/CONTACTO.md](docs/CONTACTO.md) | The contact form: one page instead of a public email address, with a reference number on screen. It sends no email. |
 | [docs/IDIOMAS.md](docs/IDIOMAS.md) | The site's six languages, the language button and how to add another. |
+| [docs/TRADUCCION.md](docs/TRADUCCION.md) | Translating the content: English is the base, with on-demand translation of Jury Room messages and its caps. |
 | [docs/DOMINIO.md](docs/DOMINIO.md) | Moving the site to voteranking.app: what is tied to the address, in which order to change it, and what happens to the old one. |
 | [docs/REGIONES.md](docs/REGIONES.md) | Sibling topics by region and the one that groups them: the five choices, how it adds up and what's missing. |
 | [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Step by step to open Vercel, Render and Neon and publish. |
 | [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | The Jury Room and each topic's cycle, from proposal to the final list with its fingerprint on XRPL. |
+| [docs/COMENTARIOS.md](docs/COMENTARIOS.md) | Comments on each topic: each one is a Jury Room message with its own page and share image. |
 | [docs/IMAGENES.md](docs/IMAGENES.md) | Fan images: profile photos and fan art, reviewed before publishing. Off for now; [how to turn them on](docs/GUIA_IMAGENES.md). |
 | [docs/HISTORICO.md](docs/HISTORICO.md) | The Archive: how every closed season ended, archived topics and what isn't kept. |
 | [docs/CATALOGOS.md](docs/CATALOGOS.md) | The founding catalogs, with their titles and texts. |
 | [docs/POSTULADO_TIPO.md](docs/POSTULADO_TIPO.md) | What a candidate is, with its full card. |
 | [docs/REGLAMENTO_POSTULACION.md](docs/REGLAMENTO_POSTULACION.md) | First nomination rules, pending a lawyer. |
 | [docs/IDENTIDAD.md](docs/IDENTIDAD.md) | The "Verbena" visual and sound identity. |
+| [docs/DISFRACES.md](docs/DISFRACES.md) | The neutral base and the seasonal costumes that go on top of it. Verbena is now one of the costumes. |
 | [docs/SONIDO_Y_ANIMACION.md](docs/SONIDO_Y_ANIMACION.md) | Charts, animation and the party's synthesized sound. |
+| [docs/MOMENTO_DEL_FAN.md](docs/MOMENTO_DEL_FAN.md) | The fan's moment after voting: their avatar joins the party, then what they won, then their Ribbon. |
 | [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next topic, Jury Room and each fan's Trove. |
+| [docs/CINTA.md](docs/CINTA.md) | Your Ribbon: each fan puts a topic's candidates in their own order. It doesn't count as a vote. Provisional. |
+| [docs/CINTA_DE_TODOS.md](docs/CINTA_DE_TODOS.md) | The Grand Ribbon: every candidate on the site on one ribbon, and the ribbon as a map when there are many. Provisional. |
 | [docs/ACCESO_RAPIDO.md](docs/ACCESO_RAPIDO.md) | The quick bar on every page: vote on the last thing you touched, answer in the Jury Room, and what to do after voting. |
 | [docs/EN_EL_CELULAR.md](docs/EN_EL_CELULAR.md) | voteRanking as an icon on the phone's home screen: what the phone reads, what each device sees, the one-time invitation, and the Settings sheet behind the gear. |
 | [docs/ABRIR_AL_TOQUE.md](docs/ABRIR_AL_TOQUE.md) | Links that answer the tap at once, and the next topic made ready during the vote party. |
@@ -59,6 +80,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
 | [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |
 | [docs/REPORTE_RAPIDO.md](docs/REPORTE_RAPIDO.md) | Draft: the one-tap report, what it stores, the daily fingerprint and the questions for a lawyer. |
+| [docs/SANCIONES.md](docs/SANCIONES.md) | Sanctions: the rule against pretending to be many people, the warning and the ban, and the steps for limiting the reach of hate in the Jury Room. |
 | [docs/ASISTENTE.md](docs/ASISTENTE.md) | Off and provisional: the AI proposal assistant, its reasons, what it sends and stores, its caps and how to turn it on. |
 | [docs/PANEL_DE_IA.md](docs/PANEL_DE_IA.md) | Off: the AI Panel. The favorite three AI models each gave once per topic, shown after voting and never counted; its spending cap, cost and how to turn it on. |
 | [docs/AI_PANEL_ON_NEBIUS.md](docs/AI_PANEL_ON_NEBIUS.md) | In English: the AI Panel with three open models served by Nebius Token Factory. What it calls, how it keeps a spending cap, and how to run and test it. |

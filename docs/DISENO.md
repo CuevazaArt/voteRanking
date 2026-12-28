@@ -236,7 +236,7 @@ El modelo de datos (red de nodos y relaciones, dimensiones como rankings hermano
 - Si las dimensiones se crean y dividen por votación.
 - Moderación de postulaciones y del foro: centralizada al inicio; cuándo y cómo pasa al fandom, y cómo se recompensa a sus moderadores (sección 10 bis).
 - Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto gratis (secciones 3 y 3 bis).
-- Si se adopta la huella en XRPL de la lista final de postulados (sección 3 bis). Las fotos por temporada ya se toman en la base, con una huella que cualquiera puede recalcular; publicarla en XRPL sigue abierto.
+- La huella en XRPL de la lista final de postulados (sección 3 bis) ya está en el código ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)). Las fotos por temporada ya se toman en la base, con una huella que cualquiera puede recalcular; publicar esa en XRPL sigue abierto.
 - Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
 - Jurisdicción y forma legal del proyecto.
 - Cuándo entran los contratos inteligentes.
