@@ -21,6 +21,8 @@ import "../panel.css";
 import "../cleanCount.css";
 // La liga de agentes (docs/LIGA_DE_AGENTES.md).
 import "../liga.css";
+// La guía dibujada del explorador y la ayuda del ledger (docs/MISIONES.md).
+import "../ledger.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";

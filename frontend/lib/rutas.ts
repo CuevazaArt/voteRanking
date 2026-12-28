@@ -12,6 +12,9 @@ const parte = (s: string) => encodeURIComponent(s);
 export const SALA = "/jury-room";
 /** La página de los asistentes de IA (docs/AGENTES.md). */
 export const AGENTES = "/agents";
+/** El ancla del apartado de la ayuda sobre el ledger, y su dirección: para qué sirve saber leer un voto ahí. */
+export const ANCLA_DEL_LEDGER = "read-the-ledger";
+export const AYUDA_DEL_LEDGER = `/help#${ANCLA_DEL_LEDGER}-section`;
 /** La cinta de todos los candidatos, The Grand Ribbon. */
 export const GRAN_CINTA = "/grand-ribbon";
 

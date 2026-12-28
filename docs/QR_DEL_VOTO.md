@@ -106,7 +106,7 @@ Con la [medición propia](MEDICION.md) de siempre: solo de quien dijo que sí, s
 
 Los votos fuera de la prueba se miden como siempre, sin sufijo. Una consulta que busque `detail = 'free'` no ve los votos de la prueba: hay que usar `detail LIKE 'free%'`.
 
-**La visita por QR.** `voteranking.app/A` manda a la portada con una marca (`?qr=a`, `middleware.ts`). La página la aparta en memoria, limpia la dirección y, si la persona ya aceptó la medición o la acepta en esa visita, cuenta una vista de la página `/A`. Si no acepta, no se cuenta ni se guarda nada.
+**La visita por QR.** `voteranking.app/A` manda a la portada, en el idioma de quien llega ([IDIOMAS.md](IDIOMAS.md)), con una marca (`?qr=a`, `middleware.ts`). La página la aparta en memoria, limpia la dirección y, si la persona ya aceptó la medición o la acepta en esa visita, cuenta una vista de la página `/A`. Si no acepta, no se cuenta ni se guarda nada.
 
 Para leerlo en Neon:
 

@@ -32,7 +32,16 @@ export type PaginaDeComentarios = {
   replies?: boolean;
   /** De quiénes se puede ser favorito aquí (migración 0022). */
   candidates?: Candidato[];
+  /** A quiénes de este tema ya defendió quien pregunta. Falta sin sesión o con un lector anterior. */
+  defended?: string[];
 };
+
+/**
+ * ¿Ya dijo por qué este es su favorito? Entonces no se le vuelve a preguntar. Con
+ * un lector anterior se mira en los comentarios que llegaron.
+ */
+export const yaDefendio = (pagina: Pick<PaginaDeComentarios, "defended" | "comments">, candidate: string): boolean =>
+  pagina.defended?.includes(candidate) ?? pagina.comments.some((c) => c.mine && !c.deleted && c.backs === candidate);
 
 /** Un comentario público, para su página de compartir y su imagen. */
 export type ComentarioCompartido = {

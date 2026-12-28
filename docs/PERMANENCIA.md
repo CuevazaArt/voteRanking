@@ -43,7 +43,7 @@ Pedido de Juan (24 de diciembre de 2026). Al votar por un segundo candidato crey
 - **Mientras el lector no contesta cómo vas, la hoja no ofrece nada que firmar.** Antes, en ese instante ofrecía el voto a quien ya lo había usado, y ese pago no habría contado.
 - **Los votos en Trove son dos listas** con su número y una barra de avance: donde ya votaste y donde te falta (`PorVotar.tsx`), en el orden del lector. Los rankings que agrupan a sus hermanos por región no cuentan: ahí no se vota.
 - **Un voto cuyo candidato se retiró sigue en la lista.** Antes ese ranking desaparecía y se contaba como pendiente.
-- **La invitación a la Sala del jurado** (`InvitacionAlJurado.tsx`) pide una razón por el favorito de tu último voto, con tres consejos. Si ya tiene una mejor defensa, la enseña para apoyarla o superarla; si no, dice que la tuya puede salir junto a él. Lleva a los comentarios del ranking con el favorito ya elegido (`?defend=…#comments`). También sale en la hoja, a quien ya tiene ahí su voto.
+- **La invitación a la Sala del jurado** (`InvitacionAlJurado.tsx`) pide una razón por el favorito de tu último voto, con tres consejos. Si ya tiene una mejor defensa, la enseña para apoyarla o superarla; si no, dice que la tuya puede salir junto a él. Lleva a los comentarios del ranking con el favorito ya elegido (`?defend=…#comments`). También sale en la hoja, a quien ya tiene ahí su voto. **A quien ya dio su razón no se le vuelve a pedir**, ni aquí, ni en la hoja, ni en la guía de después de votar: el lector dice a quiénes de ese tema ya defendió (`defended`, [COMENTARIOS.md](COMENTARIOS.md)). Si mueve su voto a otro candidato, o retira lo que escribió, la invitación vuelve.
 - Se corrigió el tope de 30, que estaba en la web y en el lector: con 43 rankings abiertos, quien votaba en más de 30 veía la lista cortada y nadie le decía cuántos le faltaban.
 
 No guarda datos nuevos: todo sale de los votos que ya están en la cadena y del catálogo. Pruebas: `lib/misVotos.test.ts`, `lib/vote.test.ts`, `indexer/tests/test_mis_votos.py` y `navegador-cuenta/estado.test.ts`, que también saca las capturas.
@@ -54,7 +54,7 @@ Pedido de Juan (21 de diciembre de 2026, punto 32 de la revisión de la alpha): 
 
 - **"Mira tu voto en la cadena"**, al confirmarse el voto y en cada favorito de Trove: el pago del voto en el explorador público de la red. En Trove sale el pago vigente más reciente (`last_tx`, que manda el lector en `by_candidate`). Un voto de práctica no tiene pago y no lo muestra. Mientras le falte leer un voto ahí, en su lugar va "Leerlo en el ledger", que lleva al mismo pago y pide su número ([MISIONES.md](MISIONES.md), "La prueba de lectura").
 - **"Comprueba el conteo"**, en cada ranking: la cuenta que recibe los votos. No sale con datos de ejemplo.
-- **"¿Te dio curiosidad?"**, en la guía de wallet: el glosario y el curso básico de XRPL, y el explorador.
+- **"¿Te dio curiosidad?"**, en la guía de wallet: el glosario y el curso básico de XRPL, y el explorador. Desde el 28 de diciembre de 2026 lleva también a la ayuda para leer ahí el propio voto ([MISIONES.md](MISIONES.md), "La guía dibujada").
 
 El explorador enseña la dirección de la wallet y todo lo que ha firmado: se avisa en una línea antes de abrirlo. Hay que volver a pensarlo junto con ocultar la wallet y con el voto oculto (puntos 24 y 28 de la revisión).
 

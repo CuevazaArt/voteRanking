@@ -131,7 +131,10 @@ for (const [nombre, opciones] of PANTALLAS) {
       assert.equal(await p.locator(".regla-de-casa p").innerText(), EN.agentes.regla.texto);
       assert.equal(await p.locator(".agentes-marcas .escrito").count(), 2);
       assert.equal(await p.locator("#asistente-titulo ~ h3").innerText(), EN.agentes.asistente.antes.titulo);
+      assert.match(await p.locator(".agentes-leer pre").innerText(), /^POST https:\/\/\S+\n[^]*\{"method": "tx", "params": \[\{"transaction": "TRANSACTION_ID", "api_version": 2\}\]\}$/);
       await cumple(p, `los asistentes (${nombre})`);
+      await p.locator(".agentes-leer").scrollIntoViewIfNeeded();
+      if (CAPTURAS) await p.locator(".agentes-leer").screenshot({ path: `${CAPTURAS}/agentes-1b-leer-${nombre}.png` });
       await captura(p, `1-pagina-${nombre}`, true);
     });
   });
@@ -140,6 +143,46 @@ for (const [nombre, opciones] of PANTALLAS) {
 test("la página cabe en un celular en los seis idiomas", async () => {
   for (const idioma of Object.keys(DICCIONARIOS)) {
     await visita(`/${idioma}/agents`, CELULAR, (p) => cumple(p, `los asistentes en ${idioma}`));
+  }
+});
+
+test("cómo leer un voto va en el HTML, sin JavaScript, en los seis idiomas", async () => {
+  for (const idioma of Object.keys(DICCIONARIOS)) {
+    const html = await (await fetch(`${SITIO}/${idioma}/agents`)).text();
+    assert.match(html, /<h2 id="leer-titulo">/, idioma);
+    assert.match(html, /<code>ledger_index<\/code>/, idioma);
+    assert.match(html, /<pre><code>POST https:/, idioma);
+  }
+});
+
+// ---- La ayuda del ledger, para la persona (docs/MISIONES.md, "La guía dibujada") ----
+
+for (const [nombre, opciones] of PANTALLAS) {
+  test(`la ayuda explica cómo leer un voto en el ledger y para qué sirve, en ${nombre}`, async () => {
+    await visita("/en/help", opciones, async (p) => {
+      const parte = p.locator("#read-the-ledger-section");
+      assert.equal(await parte.locator("h2").innerText(), "Read your vote on the ledger");
+      await parte.getByRole("img", { name: /has its number circled/ }).waitFor();
+      // Va antes de "Escríbenos" y no le corre el ancla a nadie.
+      assert.equal(await p.locator("#support-5").innerText(), "Write to us");
+      assert.equal(await p.locator("#read-the-ledger-section + #support-5-section").count(), 1);
+      assert.equal(await p.locator('.legal-indice a[href="#read-the-ledger-section"]').count(), 1);
+      await cumple(p, `la ayuda (${nombre})`);
+      await parte.scrollIntoViewIfNeeded();
+      if (CAPTURAS) await parte.screenshot({ path: `${CAPTURAS}/ledger-1-ayuda-${nombre}.png` });
+    });
+  });
+}
+
+test("la ayuda del ledger cabe en un celular angosto en los seis idiomas, y la guía de la wallet lleva a ella", async () => {
+  for (const idioma of Object.keys(DICCIONARIOS)) {
+    await visita(`/${idioma}/guide/wallet`, { ...CELULAR, viewport: { width: 320, height: 720 } }, async (p) => {
+      await p.locator('a[href$="/help#read-the-ledger-section"]').click();
+      const parte = p.locator("#read-the-ledger-section");
+      await parte.waitFor();
+      await cumple(p, `la ayuda en ${idioma}`);
+      if (CAPTURAS && (idioma === "es" || idioma === "ja")) await parte.screenshot({ path: `${CAPTURAS}/ledger-2-ayuda-${idioma}-angosta.png` });
+    });
   }
 });
 

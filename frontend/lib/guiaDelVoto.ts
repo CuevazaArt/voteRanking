@@ -32,9 +32,9 @@ function conElQueToca(guia: Omit<Guia, "paso">): Guia | null {
   return paso ? { ...guia, paso } : null;
 }
 
-/** La guía de un voto recién contado. `sinForo`: no hay dónde comentar, y empieza en compartir. */
-export const guiaDe = (voto: Votado, { quieta = false, sinForo = false } = {}): Guia =>
-  conElQueToca({ voto, hechos: sinForo ? ["comentar"] : [], quieta })!;
+/** La guía de un voto recién contado. `sinComentar`: no hay dónde, o ya dijo por qué, y empieza en compartir. */
+export const guiaDe = (voto: Votado, { quieta = false, sinComentar = false } = {}): Guia =>
+  conElQueToca({ voto, hechos: sinComentar ? ["comentar"] : [], quieta })!;
 
 /** La guía después de hacer, o de saltar, un paso. Se pueden hacer en cualquier orden; ir al siguiente tema la termina. */
 export function trasElPaso(guia: Guia | null, hecho: Paso): Guia | null {

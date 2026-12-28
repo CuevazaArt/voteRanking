@@ -73,6 +73,32 @@ export const EN: TextosLegales = {
         ],
       },
     ],
+    ledger: {
+      titulo: "Read your vote on the ledger",
+      entrada:
+        "The ledger is the public notebook where every vote is written. It isn't ours: many computers keep the same copy. So you don't have to take our word for it. You can go and look.",
+      como: {
+        titulo: "How to find your vote",
+        pasos: [
+          "In {misVotos:Trove}, tap {botonLeer} next to one of your votes. If you've already read it, tap {botonVer}.",
+          "The explorer opens: a public page that shows your payment exactly as it was written.",
+          "Want to see who the vote is for? Open the second tab, {b:Detailed}, and look at the note. It says the topic and the candidate.",
+        ],
+      },
+      para: {
+        titulo: "What you get out of it",
+        puntos: [
+          "{b:You check it yourself.} You see when your vote went in and which wallet signed it, without depending on us.",
+          "{b:You're harder to fool.} A screenshot of a payment can be faked. Look for the payment in an explorer you opened yourself, not in a link someone sent you.",
+          "{b:It works beyond voteRanking.} Every payment on the XRP Ledger is read the same way, whatever app it came from.",
+          "{b:It's a skill with a future.} We believe this technology is here to stay, and that knowing how to read it will be more and more useful.",
+        ],
+      },
+      otros:
+        "The XRP Ledger isn't the only one. Bitcoin and Ethereum have their own ledgers, with their own explorers. The XRP Ledger has several explorers too: {exploradores:xrpl.org keeps a list}. For your votes, use the one we link to, because today they're on the Testnet, the practice network.",
+      cuidado:
+        "Reading is free, and you don't need to connect your wallet or type any key. If an explorer asks for your secret key, it's a trap. The ledger is public for everyone: whoever knows your address can see your votes. And the Testnet is reset from time to time. After a reset, older votes no longer show up there.",
+    },
     relacionadas: "You can also read the {terminos:terms of use} and the {privacidad:privacy notice}.",
   },
 

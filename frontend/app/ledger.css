@@ -1,0 +1,58 @@
+/* La guía dibujada de dónde está el número en el explorador (components/GuiaDelLedger.tsx,
+   docs/MISIONES.md). Imita el acomodo de la página del explorador, no su aspecto: en
+   pantallas de menos de 900 px, un renglón bajo otro; desde ahí, los datos a la derecha. */
+.gled { display: grid; gap: 10px; width: 100%; min-width: 0; }
+.gled > p { margin: 0; }
+.gled-pagina {
+  max-width: 420px; width: 100%; padding: 12px 14px 10px; border: 1px solid var(--line-campo); border-radius: 14px;
+  background: var(--bg); overflow: hidden; font-size: 0.86rem; line-height: 1.25;
+}
+.gled-cabeza { display: flex; align-items: center; gap: 8px; }
+.gled-cabeza b { font-size: 1.15rem; }
+.gled-cabeza svg { width: 28px; height: 18px; fill: var(--lima); }
+.gled-cabeza path { fill: none; stroke: var(--tinta); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.gled-pestanas { display: flex; gap: 14px; margin: 10px 0 2px; border-top: 1px solid var(--line); }
+.gled-pestanas i { width: 44px; height: 7px; margin-top: 10px; border-radius: 4px; background: var(--line); }
+.gled-pestanas i:first-child { position: relative; background: var(--muted); }
+.gled-pestanas i:first-child::before { content: ""; position: absolute; left: 0; right: 0; top: -11px; height: 2px; background: var(--text); }
+.gled-renglon {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; padding: 5px 0;
+  border-bottom: 1px solid var(--line); color: var(--muted);
+}
+.gled-datos > div:last-child .gled-renglon:last-child { border-bottom: 0; }
+.gled-renglon span { min-width: 0; overflow-wrap: anywhere; }
+.gled-renglon i { flex: none; height: 8px; border-radius: 4px; background: var(--line); }
+.gled-este {
+  margin: 0 -14px; padding: 13px 14px; color: var(--text); font-weight: 700; border-bottom-color: transparent;
+  background: color-mix(in srgb, var(--cempasuchil) 17%, var(--bg));
+}
+.gled-este b { position: relative; flex: none; margin-right: 10px; font-size: 1.1rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.gled-este svg { position: absolute; inset: -9px -13px; width: calc(100% + 26px); height: calc(100% + 18px); overflow: visible; }
+.gled-este path { fill: none; stroke: var(--cempasuchil); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* La hoja sale dentro de una guía (.guide ol), que mete las listas hacia adentro. */
+.guide .lectura-pasos { padding: 0; }
+/* En la hoja de lectura, el dibujo usa también el margen del número del paso. */
+.lectura-pasos .gled-pagina { width: calc(100% + 42px); margin-left: -42px; }
+
+@media (min-width: 900px) {
+  .gled-pagina, .lectura-pasos .gled-pagina { max-width: 520px; }
+  .gled-datos { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); margin-top: 6px; }
+  .gled-datos > div + div { border-left: 1px solid var(--line); }
+  .gled-datos > div + div .gled-renglon {
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; min-height: 0; margin: 0; padding: 9px 14px;
+    border-bottom: 0; font-size: 0.78rem;
+  }
+  .gled-datos > div + div span { text-transform: uppercase; }
+  .gled-datos > div:first-child { padding-right: 14px; }
+  .gled-datos > div + div .gled-este { padding: 11px 14px 17px; gap: 13px; }
+  .gled-este b { margin: 0 0 0 13px; }
+}
+
+/* La ayuda del ledger (app/[lang]/help) y la petición de ejemplo de la página de los asistentes. */
+.legal-seccion h3, .agentes-leer h3 { margin: 18px 0 8px; font-size: 1.1rem; }
+.legal-seccion .gled { margin: 10px 0 4px; }
+.agentes-leer pre {
+  margin: 8px 0 0; padding: 12px 14px; border: 1px dashed var(--line-campo); border-radius: 12px; background: var(--bg);
+  white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88rem; line-height: 1.55;
+}
+.agentes-leer code { overflow-wrap: anywhere; }

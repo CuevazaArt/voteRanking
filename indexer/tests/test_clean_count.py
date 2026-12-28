@@ -302,34 +302,60 @@ def client(store, forum, sanctions):
     return TestClient(create_app(store, forum=forum, sanctions=sanctions))
 
 
-def test_the_public_verdict_never_tells_who_was_only_warned(client, store, farm, sanctions, team, pool, forum, monkeypatch):
-    """Un aviso, una expulsión, una cuenta sin abrir y un Boost que no puede contar se leen igual."""
+def test_only_its_owner_reads_whether_a_vote_counted(client, store, farm, sanctions, team, pool, forum):
+    """Decidido por el fundador el 28 de diciembre de 2026: "Solo su dueño"."""
     admin, _ = team
     make_teen(pool, REAL[0])
-    with monkeypatch.context() as m:  # LATE todavía no abre su cuenta
-        m.setattr(engine, "account_opened_at", lambda conn, wallet_id: None)
-        store.ingest("xrpl-testnet", [cup("W0", LATE, "tea", "2026-12-19 09:00")], None, read_at=NOW)
-        assert verdicts(pool)["W0"][1] == engine.NO_ACCOUNT
-    store.ingest("xrpl-testnet", [cup("T1", REAL[0], "tea", "2026-12-19 10:00", 1000)], None, read_at=NOW)
+    store.ingest("xrpl-testnet", [cup("T1", REAL[0], "tea", "2026-12-19 10:00", 1000),
+                                  cup("U1", REAL[1], "tea", "2026-12-19 11:00", 1)], None, read_at=NOW)
     sanctions.decide(admin, farm, "one_vote", "They stopped", now=NOW)
     sanctions.ban(admin, [FARM[3]], "again", now=NOW)
     v = verdicts(pool)
-    assert [v[t][1] for t in ("G1", "G3", "T1", "W0")] == [
-        engine.GROUP_ONE_VOTE, engine.SANCTIONED, engine.BOOST_AGE, engine.NO_ACCOUNT]
-    said = {t: client.get(f"/votes/xrpl-testnet/{t}").json() for t in ("G1", "G3", "T1", "W0")}
-    alike = ("accepted", "reason", "waiting", "kind", "vote_number", "cost_drops", "moved", "moved_from", "counts_from", "position", "rank", "candidate_votes", "season")
-    assert len({json.dumps([s[k] for k in alike]) for s in said.values()}) == 1
-    assert said["G1"]["reason"] == engine.NOT_COUNTED and said["G1"]["waiting"] is True
-    # Lo que sí depende del pago se sigue diciendo: cualquiera lo calcula desde la cadena.
-    store.ingest("xrpl-testnet", [cup("U1", REAL[1], "tea", "2026-12-19 11:00", 1)], None, read_at=NOW)
-    assert client.get("/votes/xrpl-testnet/U1").json()["reason"] == engine.UNDERPAID
-    # Tampoco preguntando por la wallet, ni en sus mensajes: sin marca, no hay a quién descartar.
-    assert {str(client.get(f"/wallets/{w}/votes").json()["sanction"]) for w in FARM} == {"None"}
-    # Y el dueño lee el suyo, exacto, con su sesión.
-    signals = CleanSignals(pool, forum, sanctions.cases)
-    mine = signals.standing(enter(forum, FARM[1], NOW), sanctions.mine(FARM[1], NOW), NOW)
-    assert mine["votes"]["not_counted"] == [{"reason": engine.GROUP_ONE_VOTE, "votes": 2}]
-    assert sanctions.mine(FARM[3], NOW)["status"] == "banned"
+    assert [v[t][1] for t in ("G0", "G1", "G3", "T1", "U1", "R0")] == [
+        None, engine.GROUP_ONE_VOTE, engine.SANCTIONED, engine.BOOST_AGE, engine.UNDERPAID, None]
+    # Cuente o no, y sea por lo que sea, desde fuera se lee lo mismo.
+    for tx in ("G0", "G1", "G3", "T1", "U1", "R0"):
+        assert client.get(f"/votes/xrpl-testnet/{tx}").json() == {"found": True, "private": True}
+    assert client.get("/votes/xrpl-testnet/ZZ").json()["found"] is False
+    for w in [*FARM, *REAL]:
+        assert client.get(f"/wallets/{w}/votes").json()["sanction"] is None
+        seen = client.get(f"/topics/hot-drink/wallet/{w}").json()
+        assert (seen["hidden"], seen["votes"], seen["by_candidate"], seen["free_vote"]) == (True, 0, [], None)
+
+    def as_(address):
+        with pool.connection() as conn:
+            return {"Authorization": f"Bearer {forum._open_session(conn, address, 'wallet', NOW)['token']}"}
+
+    # Su dueño lee el suyo, exacto. El de otra wallet, no.
+    own = lambda tx, who: client.get(f"/jury-room/account/payments/{tx}", headers=as_(who)).json()  # noqa: E731
+    enter(forum, FARM[1]), enter(forum, REAL[1])
+    assert (own("G1", FARM[1])["accepted"], own("G1", FARM[1])["reason"]) == (False, engine.GROUP_ONE_VOTE)
+    assert (own("U1", REAL[1])["reason"], own("R1", REAL[1])["accepted"], own("R1", REAL[1])["candidate_votes"]) == (engine.UNDERPAID, True, 3)
+    assert own("G0", REAL[1]) == own("G3", REAL[1]) == {"found": True, "private": True}
+    assert own("ZZ", REAL[1]) == {"found": False}
+    assert client.get("/jury-room/account/payments/G1").status_code == 401
+
+
+def test_the_public_story_does_not_tell_which_payment_counted(client, store, farm, team):
+    """El ledger dice la hora de cada pago: con la hora de cada cambio se sabría cuál contó."""
+    day = lambda text: ts(f"{text} 00:00")  # noqa: E731
+    story = client.get("/topics/hot-drink/history").json()["changes"]
+    assert {c["tx_hash"] for c in story} == {None} and all(c["at"] % 86400 == 0 for c in story)
+    assert len({(c["candidate"], c["at"]) for c in story}) == len(story)  # una fila por día
+    # Cada día queda como terminó.
+    assert [(c["at"], c["votes"]) for c in story if c["candidate"] == "coffee" and c["votes"]] == [(day("2026-12-10"), 4)]
+    assert [(c["at"], c["votes"]) for c in story if c["candidate"] == "tea" and c["votes"]] == [(day("2026-12-11"), 3)]
+    pulse = client.get("/timeline").json()
+    assert {v["wallet"] for v in pulse} == {None} and {v["close_time"] for v in pulse} == {day("2026-12-10"), day("2026-12-11")}
+    # Lo último que se dice es el último pago, haya contado o no: eso ya es público en el ledger.
+    store.ingest("xrpl-testnet", [cup("U2", REAL[1], "tea", "2026-12-19 11:00", 1)], None, read_at=NOW)
+    assert not store.vote_verdict("U2")["accepted"]
+    assert [t["last_vote"] for t in store.trends(days=3650)["topics"] if t["topic"] == "hot-drink"] == [ts("2026-12-19 11:00")]
+    # Apagado, todo como siempre.
+    store.only_owner = False
+    assert store.vote_verdict("G0")["accepted"] and client.get("/votes/xrpl-testnet/G0").json()["accepted"] is True
+    assert {c["tx_hash"] for c in store.history("hot-drink")["changes"]} > {"G0", "R0"}
+    assert FARM[0] in {v["wallet"] for v in store.timeline()}
 
 
 def test_the_public_mark_is_only_for_the_team(store, farm, sanctions, team, forum):
