@@ -8,7 +8,7 @@
 
 ## 1. Conclusiones de la etapa conceptual
 
-1. **Qué es:** unos "Óscar públicos y perpetuos". Las comunidades de fans postulan, discuten y votan rankings de lo que les importa; los rankings consolidados se siguen votando para siempre y guardan su historia.
+1. **Qué es:** rankings públicos y permanentes, votados por los fans. Las comunidades de fans postulan, discuten y votan rankings de lo que les importa; los rankings consolidados se siguen votando para siempre y guardan su historia.
 2. **Cómo se siente:** la "fiesta de los gráficos coloridos". Gráficas animadas e interactivas, celebración con papel picado y fanfarrias al votar. La accesibilidad y la experiencia de votar van primero.
 3. **Cómo se organiza:** una **red multidimensional** de clasificaciones, no un árbol fijo. El "bosque" (rubro, árboles, ramas, hojas, subcategorías como voz o baile) es solo un ejemplo; caben muchas formas de organizar y graficar.
 4. **Ciclo de un ranking:** postulación en el foro web, curado y discusión, votación en la cadena, ranking consolidado votable para siempre.
@@ -62,7 +62,7 @@ Caché dedicada (Redis), buscador dedicado, colas de trabajos, nodo propio de XR
 | Decisión | Estado | Detalle |
 |---|---|---|
 | Neon o Supabase | **[Decidido] Neon** | El fundador preguntó por la cuenta clásica con correo para captar datos voluntarios. Se decidió: en la alpha, los datos voluntarios (edad, país, gustos) se ligan a la wallet con consentimiento, y la base queda lista para sumar cuentas con correo después. |
-| Foro propio o Discourse | **[Decidido] Foro propio** | En palabras del fundador, "para mayor potencia y control". |
+| Foro propio o Discourse | **[Decidido] Foro propio** | Para tener más potencia y control. |
 | Dónde vive el lector | **[Decidido] Render** | Le quita trabajo a un equipo pequeño. Servicio de $7 al mes en la alpha. |
 | Escribir en el foro | **[Decidido] Solo con wallet hasta alcanzar madurez** | Leer y explorar siguen sin wallet. |
 | Cuándo pasar a PostgreSQL | **[Decidido] Desde el inicio** | Facilita transiciones y costos después, y deja experiencia en su uso. En el hito 1 se retiró SQLite por completo: también las pruebas corren contra PostgreSQL. |
@@ -97,7 +97,7 @@ Implicaciones para la alpha: el esquema guarda cada voto con su momento y marca 
 - Revisión de accesibilidad (pautas WCAG 2.1 AA) y diseño pensado primero para celular.
 - Aviso de privacidad y términos en borrador visibles en el sitio, con aviso claro de prototipo.
 - Medición básica y respetuosa de uso, con consentimiento, para aprender (sin vender ni compartir datos).
-- Datos voluntarios del fan (edad, país, gustos) ligados a su wallet, solo con consentimiento; la base queda lista para sumar cuentas con correo después.
+- Datos voluntarios del fan (edad, país, gustos) ligados a su wallet, solo con consentimiento; la base queda lista para sumar cuentas con correo después. **Cambió con la cuenta:** hoy se guarda solo un rango de edad y tres gustos, sin país ni edad exacta ([CUENTA.md](CUENTA.md)).
 
 **No entra:**
 - Red principal de XRPL ni dinero real; otras cadenas; contratos inteligentes.

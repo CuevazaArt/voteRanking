@@ -21,7 +21,7 @@ type Props = {
 
 /**
  * Una puerta (docs/PUERTAS.md): una parte de la página que se guarda detrás de su
- * nombre. Juan, 28 de diciembre de 2026: "Plegar para todos". Nada se borra: es un
+ * nombre. Decisión del 28 de diciembre de 2026: se pliega para todos. Nada se borra: es un
  * <details> del navegador, así que funciona con teclado, con lector de pantalla y sin
  * JavaScript, y lo que guarda viaja en la página para los buscadores.
  */

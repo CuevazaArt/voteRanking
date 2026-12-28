@@ -51,7 +51,7 @@ def test_the_rules_make_sense():
         if p["after"] is not None:
             assert seen[p["after"]] in ("root", p["branch"])
         seen[p["id"]] = p["branch"]
-    # Cada pieza crece a su manera: no todas tienen las mismas etapas (22 dic 2026: "debe ser misterioso").
+    # Cada pieza crece a su manera: no todas tienen las mismas etapas (decisión del 22 dic 2026: debe ser un misterio).
     assert len({len(p["stages"]) for p in pieces}) >= 5
     # Cinco ramas que se abren a la vez, y el Ribbon todavía no existe.
     assert len([p for p in pieces if p["after"] == "evolve"]) == 5
@@ -68,7 +68,7 @@ BEFORE = {
 
 
 def test_the_new_numbers_keep_every_form():
-    """Los números que aprobó Juan el 27 de diciembre de 2026 ("Tres por semana"). Ninguna
+    """Los números aprobados el 27 de diciembre de 2026 (tres temas por semana). Ninguna
     pieza cambia de número de formas ni pide más que antes, y ningún Boost aparece en ellas."""
     stages_of = {p["id"]: p["stages"] for p in RULES["pieces"]}
     assert (RULES["topics_per_week"], RULES["changes_per_week"]) == (3, 2)
@@ -158,7 +158,7 @@ def test_a_vote_opens_every_branch(store, magos, misiones):
     before = by_piece(misiones(ME, "2026-07-01 09:00"))
     assert before["evolve"]["state"] == "open" and before["evolve"]["next"] == {"stage": 1, "at": 1, "missing": 1}
     assert before["arrive"]["state"] == "locked" and before["arrive"]["next"] is None
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
     after = misiones(ME, "2026-07-02 11:00")
     pieces = by_piece(after)
     assert {k for k, p in pieces.items() if p["state"] == "open"} == {"evolve", "arrive", "climb", "distill", "fill", "read"}
@@ -167,15 +167,15 @@ def test_a_vote_opens_every_branch(store, magos, misiones):
     assert pieces["climb"]["steps"] == 0
     # La tarjeta sabe qué ranking hizo crecer la pieza, y nunca por quién votó.
     grew = pieces["evolve"]["reached"][0]
-    assert (grew["stage"], grew["topic"]["topic"]) == (1, "most-powerful") and "gandalf" not in str(after["pieces"])
-    assert after["stamps"][0]["candidate"] == "gandalf" and after["stamps"][0]["votes"] == 1
+    assert (grew["stage"], grew["topic"]["topic"]) == (1, "most-powerful") and "faust" not in str(after["pieces"])
+    assert after["stamps"][0]["candidate"] == "faust" and after["stamps"][0]["votes"] == 1
 
 
 def test_a_boost_moves_no_piece(store, magos, misiones):
-    """Palabras de Juan (27 dic 2026) sobre los Boosts en las piezas: "Ya no suman"."""
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    """Decisión del 27 dic 2026 sobre los Boosts en las piezas: ya no suman."""
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
     alone = {p["piece"]: (p["steps"], p["stage"], p["waiting"]) for p in misiones(ME, "2026-07-20 12:00")["pieces"]}
-    store.ingest(XRPL, [vote(f"P{n}", ME, "gandalf", f"2026-07-{n + 3:02d} 10:00", amount=1_000_000) for n in range(10)], None)
+    store.ingest(XRPL, [vote(f"P{n}", ME, "faust", f"2026-07-{n + 3:02d} 10:00", amount=1_000_000) for n in range(10)], None)
     shelf = misiones(ME, "2026-07-20 12:00")
     assert {p["piece"]: (p["steps"], p["stage"], p["waiting"]) for p in shelf["pieces"]} == alone
     # El sello del tema cuenta votos, y un Boost no es un voto.
@@ -183,14 +183,14 @@ def test_a_boost_moves_no_piece(store, magos, misiones):
 
 
 def test_moving_your_vote_is_following_like_staying(store, magos, misiones, forum):  # noqa: F811
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00"),
-                        vote("O", "rOtro", "gandalf", "2026-07-02 10:00"),
-                        vote("B", ME, "dumbledore", "2026-07-10 10:00", move=True),
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00"),
+                        vote("O", "rOtro", "faust", "2026-07-02 10:00"),
+                        vote("B", ME, "circe", "2026-07-10 10:00", move=True),
                         vote("P", "rOtro", "merlin", "2026-07-10 10:00", move=True)], None)
     other = enter(forum, "rOtro", at("2026-07-02 00:00"))
     moved = misiones(ME, "2026-07-10 12:00")
     assert (step(moved, "evolve"), step(moved, "arrive"), step(moved, "fill")) == (2, 1, 2)
-    assert moved["stamps"][0]["candidate"] == "dumbledore" and moved["stamps"][0]["votes"] == 1
+    assert moved["stamps"][0]["candidate"] == "circe" and moved["stamps"][0]["votes"] == 1
     assert step(Missions(store.pool, XRPL).shelf(other, at("2026-07-10 12:00")), "evolve") == 2
 
 
@@ -198,21 +198,21 @@ def test_climbing_is_thanks_to_the_others(store, magos, misiones):
     store.ingest(XRPL, [
         vote("O", "rOtro", "merlin", "2026-07-02 08:00"),
         vote("Q", "rOtra", "merlin", "2026-07-02 09:00"),
-        vote("A", ME, "gandalf", "2026-07-02 10:00"),
-        vote("B", "rUna", "gandalf", "2026-07-03 10:00"),
+        vote("A", ME, "faust", "2026-07-02 10:00"),
+        vote("B", "rUna", "faust", "2026-07-03 10:00"),
     ], None)
     assert step(misiones(ME, "2026-07-02 12:00"), "climb") == 0
     # Con los votos de otros pasa a merlin: sube, una vez por tema y temporada.
-    store.ingest(XRPL, [vote("C", "rDos", "gandalf", "2026-07-04 10:00")], None)
+    store.ingest(XRPL, [vote("C", "rDos", "faust", "2026-07-04 10:00")], None)
     assert step(misiones(ME, "2026-07-04 12:00"), "climb") == 1
     store.ingest(XRPL, [vote("D", "rTres", "merlin", "2026-07-05 10:00"), vote("E", "rSeis", "merlin", "2026-07-05 11:00"),
-                        vote("F", "rSiete", "gandalf", "2026-07-06 10:00"), vote("G", "rOcho", "gandalf", "2026-07-06 11:00")], None)
+                        vote("F", "rSiete", "faust", "2026-07-06 10:00"), vote("G", "rOcho", "faust", "2026-07-06 11:00")], None)
     assert step(misiones(ME, "2026-07-07 12:00"), "climb") == 1
 
 
 def test_repairing_is_staying_with_one_that_is_not_first(store, magos, misiones, forum):  # noqa: F811
     store.ingest(XRPL, [vote("O", "rOtro", "merlin", "2026-07-02 08:00"), vote("Q", "rOtra", "merlin", "2026-07-02 09:00"),
-                        vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+                        vote("A", ME, "faust", "2026-07-02 10:00")], None)
     me, them = enter(forum, ME, at("2026-07-02 00:00")), enter(forum, "rOtro", at("2026-07-02 00:00"))
     follows, missions = Follows(store.pool, XRPL, 3), Missions(store.pool, XRPL)
     assert step(misiones(ME, "2026-07-03 00:00"), "repair") == 0  # la semana del voto no es quedarse
@@ -221,15 +221,15 @@ def test_repairing_is_staying_with_one_that_is_not_first(store, magos, misiones,
     assert step(misiones(ME, "2026-07-08 12:00"), "repair") == 1
     assert step(missions.shelf(them, at("2026-07-08 12:00")), "repair") == 0  # el suyo va primero
     # La semana en que se cambia a otro no se queda con nadie.
-    store.ingest(XRPL, [vote("B", ME, "dumbledore", "2026-07-15 10:00", move=True)], None)
+    store.ingest(XRPL, [vote("B", ME, "circe", "2026-07-15 10:00", move=True)], None)
     assert step(misiones(ME, "2026-07-15 12:00"), "repair") == 1
 
 
 def test_a_party_day_is_near_the_start_or_the_end_of_a_season(store, magos, misiones, forum):  # noqa: F811
     store.ingest(XRPL, [
-        vote("A", ME, "gandalf", "2026-06-10 10:00"),            # a media temporada
-        vote("B", ME, "gandalf", "2026-06-25 10:00", amount=1_000_000),  # un Boost no es venir
-        vote("D", ME, "gandalf", "2026-07-02 10:00"),            # primera semana de la siguiente
+        vote("A", ME, "faust", "2026-06-10 10:00"),            # a media temporada
+        vote("B", ME, "faust", "2026-06-25 10:00", amount=1_000_000),  # un Boost no es venir
+        vote("D", ME, "faust", "2026-07-02 10:00"),            # primera semana de la siguiente
     ], None)
     # Decir "sigo" en la última semana sí es venir a la fiesta.
     assert Follows(store.pool, XRPL, 3).follow(enter(forum, ME, at("2026-06-01 00:00")), "most-powerful", at("2026-06-24 18:00"))["added"]
@@ -292,7 +292,7 @@ def test_supported_posts_and_welcomed_people(store, magos, forum, misiones):  # 
     fans = [enter(forum, f, t0) for f in FANS]
     store.ingest(XRPL, [vote(f"v{n}", f, "merlin", f"2026-07-02 1{n}:00") for n, f in enumerate(FANS)], None)
     me = fans[0]
-    post = forum.comment(me, magos[1], "Gandalf vuelve cuando más falta hace", now=t0)["id"]
+    post = forum.comment(me, magos[1], "Faust vuelve cuando más falta hace", now=t0)["id"]
     for n, fan in enumerate(fans[1:3]):
         forum.react(fan, post, "good_point", now=t0 + timedelta(hours=n))
     distill = lambda when: by_piece(misiones(ME, when))["distill"]["steps"]  # noqa: E731
@@ -313,7 +313,7 @@ def test_what_was_earned_is_never_taken_back(store, magos, forum, misiones):  # 
     t0 = at("2026-07-06 12:00")
     fans = [enter(forum, f, t0) for f in FANS]
     store.ingest(XRPL, [vote(f"v{n}", f, "merlin", f"2026-07-02 1{n}:00") for n, f in enumerate(FANS)], None)
-    post = forum.comment(fans[0], magos[1], "Gandalf vuelve cuando más falta hace", now=t0)["id"]
+    post = forum.comment(fans[0], magos[1], "Faust vuelve cuando más falta hace", now=t0)["id"]
     for fan in fans[1:4]:
         forum.react(fan, post, "applause", now=t0)
     assert by_piece(misiones(ME, "2026-07-09 12:00"))["distill"]["stage"] == 1
@@ -388,8 +388,8 @@ def test_an_approved_proposal_draws_the_table(store, magos, forum, misiones):  #
 
 def test_a_season_that_closes_leaves_its_seal(store, magos, misiones):
     store.ingest(XRPL, [
-        vote("A", ME, "gandalf", "2026-06-10 10:00"),
-        vote("B", ME, "gandalf", "2026-06-10 11:00", amount=1_000_000),
+        vote("A", ME, "faust", "2026-06-10 10:00"),
+        vote("B", ME, "faust", "2026-06-10 11:00", amount=1_000_000),
         vote("C", ME, "merlin", "2026-07-20 10:00"),
         *[vote(f"D{n}", ME, "merlin", f"2026-07-20 11:{n:02d}", amount=1_000_000) for n in range(4)],
     ], None)
@@ -404,19 +404,19 @@ def test_a_season_that_closes_leaves_its_seal(store, magos, misiones):
 
 
 def test_only_the_owner_sees_the_shelf(store, magos, forum):  # noqa: F811
-    store.ingest(XRPL, [vote("A", PRACTICE, "gandalf", "2026-07-02 10:00")], None)
+    store.ingest(XRPL, [vote("A", PRACTICE, "faust", "2026-07-02 10:00")], None)
     client = TestClient(create_app(store, forum=forum))
     assert client.get("/jury-room/account/missions").status_code == 401
     token = client.post("/jury-room/sign-in/practice", json={"address": PRACTICE}).json()["token"]
     mine = client.get("/jury-room/account/missions?lang=es", headers={"Authorization": f"Bearer {token}"}).json()
-    assert mine["stamps"][0]["candidate"] == "gandalf"
+    assert mine["stamps"][0]["candidate"] == "faust"
     # Las reglas son de todos y no dicen nada de nadie.
     rules = client.get("/missions?v=2").json()
     assert len(rules["pieces"]) == 14 and "_nota" not in rules
 
 
 def test_a_banned_wallet_loses_its_missions(store, magos, forum):  # noqa: F811
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
     missions, me = Missions(store.pool, XRPL), enter(forum, ME, at("2026-07-03 00:00"))
     assert stages(missions.shelf(me, at("2026-07-03 00:00")))
     with store.pool.connection() as conn:
@@ -427,7 +427,7 @@ def test_a_banned_wallet_loses_its_missions(store, magos, forum):  # noqa: F811
 
 
 def test_deleting_the_account_erases_the_saved_stages(store, magos, forum):  # noqa: F811
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
     missions, me = Missions(store.pool, XRPL), enter(forum, ME, at("2026-07-03 00:00"))
     missions.shelf(me, at("2026-07-03 00:00"))
     with store.pool.connection() as conn:
@@ -440,7 +440,7 @@ def test_deleting_the_account_erases_the_saved_stages(store, magos, forum):  # n
 
 
 def test_a_testnet_restart_takes_nothing_from_the_shelf(store, magos, misiones):
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-06-10 10:00")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-06-10 10:00")], None)
     before = misiones(ME, "2026-08-01 00:00")
     store.forget_chain()
     after = misiones(ME, "2026-08-01 01:00")
@@ -456,8 +456,8 @@ def test_a_testnet_restart_takes_nothing_from_the_shelf(store, magos, misiones):
 def test_a_boost_lifts_nobody(store, magos, misiones):
     """Subir y Reparar leen el orden oficial, que sale solo de los votos gratis."""
     store.ingest(XRPL, [vote("O", "rOtro", "merlin", "2026-07-02 08:00"), vote("Q", "rOtra", "merlin", "2026-07-02 09:00"),
-                        vote("A", ME, "gandalf", "2026-07-02 10:00"), vote("U", "rUna", "gandalf", "2026-07-02 11:00"),
-                        vote("K", "rUna", "gandalf", "2026-07-03 10:00", amount=1000), vote("L", "rUna", "gandalf", "2026-07-03 11:00", amount=4000)], None)
+                        vote("A", ME, "faust", "2026-07-02 10:00"), vote("U", "rUna", "faust", "2026-07-02 11:00"),
+                        vote("K", "rUna", "faust", "2026-07-03 10:00", amount=1000), vote("L", "rUna", "faust", "2026-07-03 11:00", amount=4000)], None)
     assert step(misiones(ME, "2026-07-04 12:00"), "climb") == 0
-    store.ingest(XRPL, [vote("C", "rDos", "gandalf", "2026-07-05 10:00")], None)
+    store.ingest(XRPL, [vote("C", "rDos", "faust", "2026-07-05 10:00")], None)
     assert step(misiones(ME, "2026-07-05 12:00"), "climb") == 1

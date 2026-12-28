@@ -272,7 +272,7 @@ class League:
 
     def _owner(self, member: dict | None, now: datetime) -> dict:
         """Quién puede tener un agente: una cuenta completa, abierta con firma y sin expulsión.
-        Desde los 13, como el resto del sitio (Juan, 27 de diciembre de 2026)."""
+        Desde los 13, como el resto del sitio (decisión del 27 de diciembre de 2026)."""
         self._on()
         member = self.forum._writer(member, now)
         if member.get("method") == "practice":

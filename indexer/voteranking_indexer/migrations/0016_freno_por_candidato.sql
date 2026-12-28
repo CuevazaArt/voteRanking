@@ -1,8 +1,8 @@
 -- 0016: el freno de precio por candidato.
 --
--- Decidido por el fundador el 19 de diciembre de 2026 ("Sí, apruebo ambos"),
--- como punto de partida "sujeta a ajustes sobre revisiones subsecuentes,
--- seguimos en alpha": el precio del voto pagado sube también con los votos
+-- Decidido por el fundador el 19 de diciembre de 2026,
+-- como punto de partida que se ajusta en las revisiones siguientes de la
+-- alpha: el precio del voto pagado sube también con los votos
 -- pagados que el candidato ya juntó en la temporada, vengan de la wallet que
 -- vengan (cost.py). Así una granja de wallets deja de abaratar el empujón.
 --

@@ -57,12 +57,12 @@ def test_topic_comments_share_the_square(magos, forum, pool):  # noqa: F811
     ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
     tid = forum.create_thread(ana, "discussion", "El mejor dragón", "¿Cuál y por qué?", now=NOW)["id"]
     first = forum.comment(ana, topic, "Merlín inventó todo", now=later(1))["id"]
-    second = forum.comment(ana, topic, "Y Gandalf lo sabe", now=later(2))["id"]
+    second = forum.comment(ana, topic, "Y Faust lo sabe", now=later(2))["id"]
     # La web de antes no los pide y no los recibe.
     assert [t["id"] for t in forum.threads(now=later(3))] == [tid]
 
     card, talk = forum.threads(comments=True, now=later(3))
-    assert (card["kind"], card["comment"], card["excerpt"], card["post_count"]) == ("comments", second, "Y Gandalf lo sabe", 2)
+    assert (card["kind"], card["comment"], card["excerpt"], card["post_count"]) == ("comments", second, "Y Faust lo sabe", 2)
     assert card["topic"]["slug"] == topic and talk["comment"] is None and card["waiting"] is True
     assert [t["kind"] for t in forum.threads(kind="comments", now=later(3))] == ["comments"]
     assert [t["kind"] for t in forum.threads(galaxy=galaxy, topic=topic, comments=True, now=later(3))] == ["comments"]
@@ -111,11 +111,11 @@ def test_the_card_of_a_shared_thread_shows_only_what_anyone_can_read(magos, foru
         t = forum.create_thread(ana, "discussion", title, "Merlín, y punto", topic, now=NOW)
         return t["id"], t["posts"][0]["id"]
 
-    tid, _ = opened("¿Merlín o Gandalf?")
+    tid, _ = opened("¿Merlín o Faust?")
     card = forum.shared_thread(tid)
-    assert (card["title"], card["body"], card["topic"]["slug"]) == ("¿Merlín o Gandalf?", "Merlín, y punto", topic)
+    assert (card["title"], card["body"], card["topic"]["slug"]) == ("¿Merlín o Faust?", "Merlín, y punto", topic)
     assert "posts" not in card
-    comment = forum.comment(ana, topic, "Gandalf", now=NOW)
+    comment = forum.comment(ana, topic, "Faust", now=NOW)
     with_comments = forum.comments(topic)["thread_id"]
 
     hidden, _ = opened("Oculto")

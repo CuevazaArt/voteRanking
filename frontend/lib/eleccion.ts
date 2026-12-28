@@ -4,7 +4,7 @@
 // wallet. Nunca entra al conteo: no va al lector ni a la cadena.
 //
 // PROVISIONAL (punto 2 de la revisión de la alpha): celebrar una elección que
-// todavía no cuenta es decisión de Juan. Con esta constante en `false` el
+// todavía no cuenta es una decisión pendiente. Con esta constante en `false` el
 // sitio vuelve a pedir la wallet sin guardar ni mostrar ninguna elección.
 export const ELECCION_SIN_WALLET = true;
 

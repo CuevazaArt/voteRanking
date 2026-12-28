@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { ponerPagina, respiro } from "./pruebas/pagina.ts";
 
 const publicados: { ruta: string; cuerpo: Record<string, unknown> }[] = [];
-const defensas = [{ id: 31, thread_id: 4, kind: "comments", candidate: "gandalf", support: 5, author: "rDefensora", excerpt: "He stood his ground", lang: "en" }];
+const defensas = [{ id: 31, thread_id: 4, kind: "comments", candidate: "faust", support: 5, author: "rDefensora", excerpt: "He stood his ground", lang: "en" }];
 let comentarios: Record<string, unknown>[] = [];
 let respuestas: Record<string, unknown>[] = [];
 let miembro: Record<string, unknown> | null = null;
@@ -22,7 +22,7 @@ const p = ponerPagina(async (url, init) => {
     }
     return {
       topic: { galaxy: "wizards", slug: "most-powerful", title: "x" }, thread_id: 4, hidden: false, locked: false, open: true,
-      count: comentarios.length, comments: comentarios, more: false, max_length: 2000, replies: true, candidates: [{ candidate: "gandalf", name: "Gandalf" }],
+      count: comentarios.length, comments: comentarios, more: false, max_length: 2000, replies: true, candidates: [{ candidate: "faust", name: "Faust" }],
     };
   }
   return null; // sin lector, los temas son los de ejemplo
@@ -96,11 +96,11 @@ test("primera visita: invita a elegir un tema, y la mitad del Jury Room lleva al
 
 test("al tocar un candidato queda cargado, sin wallet no dice si ya votó, y sale la mejor defensa", async () => {
   await act(async () => {
-    anotarToque({ galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", candidate: "gandalf", name: "Gandalf", lang: "en" });
+    anotarToque({ galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", candidate: "faust", name: "Faust", lang: "en" });
     await respiro(150);
   });
   assert.equal(voto().dataset.ev, "neutro");
-  assert.match(visible(voto()), /Vote for Gandalf/);
+  assert.match(visible(voto()), /Vote for Faust/);
   assert.match(texto(voto()), /Connect your wallet to see whether you already voted here/);
   assert.match(texto(jurado()), /Best defense.*He stood his ground/);
 });
@@ -115,8 +115,8 @@ test("el botón de Trove dice si ya se está ahí", async () => {
 
 test("sigue cargado al cambiar de página", async () => {
   await act(async () => { irA("/en/fans"); await respiro(120); });
-  assert.match(visible(voto()), /Vote for Gandalf/);
-  assert.equal(ultimo()?.candidate, "gandalf");
+  assert.match(visible(voto()), /Vote for Faust/);
+  assert.equal(ultimo()?.candidate, "faust");
 });
 
 test("con la wallet y sin votar ahí, el voto es el llamado principal", async () => {
@@ -135,8 +135,8 @@ test("se vota desde la barra, y la guía señala un paso a la vez: comentar, com
   // Mientras dura la fiesta no se señala nada; al cerrarla, sí.
   await act(async () => { abierta().at(-1)!.close(); await respiro(200); });
   assert.deepEqual(destellos(), ["jurado"]);
-  assert.equal(visible(jurado()), "Next step | Why Gandalf?");
-  assert.match(dicho(), /Next step: Say why you voted for Gandalf/);
+  assert.equal(visible(jurado()), "Next step | Why Faust?");
+  assert.match(dicho(), /Next step: Say why you voted for Faust/);
 
   await tocar(jurado(), 700);
   await tocar(boton(abierta()[0], /^Not now$/), 250);
@@ -146,7 +146,7 @@ test("se vota desde la barra, y la guía señala un paso a la vez: comentar, com
 
   await tocar(voto(), 2_900); // sin tarjeta que mandar, el menú abre con el enlace
   assert.equal(compartido.length, 1);
-  assert.match(`${compartido[0].text} ${compartido[0].url ?? ""}`, /\/en\/vote\/most-powerful\/gandalf/);
+  assert.match(`${compartido[0].text} ${compartido[0].url ?? ""}`, /\/en\/vote\/most-powerful\/faust/);
   assert.deepEqual(destellos(), ["voto"]);
   assert.match(visible(voto()), /^Next topic \| \S/);
   assert.doesNotMatch(visible(voto()), /powerful/i);
@@ -165,7 +165,7 @@ test("si su voto está con otro candidato, lo dice", async () => {
     await respiro(200);
   });
   assert.equal(voto().dataset.ev, "otro");
-  assert.match(visible(voto()), /Your vote is with Gandalf/);
+  assert.match(visible(voto()), /Your vote is with Faust/);
 });
 
 test("irse a otro tema corta la guía", async () => {
@@ -196,7 +196,7 @@ test("al salir de la cuenta, lo tocado se borra del teléfono", async () => {
 
 test("abrir la página de un tema lo carga una vez: que cambien sus votos no suelta lo que se tocó después", async () => {
   const { default: VoteArena } = await import("../components/VoteArena.tsx");
-  const tabla = (votes: number) => ["merlin", "gandalf"].map((candidate, i) => ({ candidate, name: candidate, votes, position: i + 1, fans: 1, first_vote: 1 })) as never;
+  const tabla = (votes: number) => ["merlin", "faust"].map((candidate, i) => ({ candidate, name: candidate, votes, position: i + 1, fans: 1, first_vote: 1 })) as never;
   const otra = p.window.document.createElement("div");
   p.window.document.body.append(otra);
   const pagina = createRoot(otra);

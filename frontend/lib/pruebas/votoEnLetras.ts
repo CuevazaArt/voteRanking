@@ -1,4 +1,4 @@
-// El arte del voto que Juan firmó el 28 de diciembre de 2026 con el QR en letras (best-fruit, Banana),
+// El arte de un voto firmado el 28 de diciembre de 2026 con el QR en letras (best-fruit, Banana),
 // tal como quedó escrito en la red, en una nota `voteRanking/art/v2`. Desde ese día el QR ya solo se
 // escribe en bits (docs/QR_DEL_VOTO.md), pero lo escrito no se borra: las pruebas lo usan para cuidar
 // que Trove lo siga enseñando.

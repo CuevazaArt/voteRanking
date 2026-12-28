@@ -153,7 +153,7 @@ test("las gracias por un apoyo: sube, descansa en un acorde y aplaude más con u
 });
 
 test("el sitio empieza con la música y los sonidos encendidos, por ahora", () => {
-  // Lo pidió Juan el 24 de diciembre de 2026. Si vuelve el silencio, cambian SOUND_DEFAULTS y estas dos líneas.
+  // Pedido el 24 de diciembre de 2026. Si vuelve el silencio, cambian SOUND_DEFAULTS y estas dos líneas.
   assert.equal(SOUND_DEFAULTS.sound, true);
   assert.equal(SOUND_DEFAULTS.ui, true);
 });

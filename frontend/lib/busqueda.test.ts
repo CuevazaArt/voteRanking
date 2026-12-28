@@ -10,7 +10,7 @@ const ENTRADAS: Entrada[] = [
   { id: "node:1", kind: "galaxy", slug: "flavors", topics: ["topic:1"], nombres: ["Flavors", "Sabores", "味", "맛", "Sabores", "Genuss"] },
   { id: "node:2", kind: "candidate", slug: "cat", topics: ["topic:1"], nombres: ["Cat", "Gato", "ネコ", "고양이", "Gato", "Katze"] },
   { id: "node:3", kind: "candidate", slug: "cheese", topics: ["topic:1"], nombres: ["Cheese", "Queso", "チーズ", "치즈", "Queijo", "Käse"] },
-  { id: "node:4", kind: "candidate", slug: "harry-potter", topics: [], nombres: ["Harry Potter", "", "ハリー・ポッター", "해리 포터", "", ""] },
+  { id: "node:4", kind: "candidate", slug: "sherlock-holmes", topics: [], nombres: ["Sherlock Holmes", "", "シャーロック・ホームズ", "셜록 홈즈", "", ""] },
   { id: "node:5", kind: "candidate", slug: "strawberry", topics: ["topic:1"], nombres: ["Strawberry", "Fresa", "いちご", "딸기", "Morango", "Erdbeere"] },
   { id: "node:6", kind: "candidate", slug: "c-plus-plus", topics: [], nombres: ["C++", "", "", "", "", ""] },
   { id: "node:7", kind: "candidate", slug: "greatness", topics: [], nombres: ["Greatness", "", "", "", "", "Größe"] },
@@ -35,8 +35,8 @@ test("dice con qué nombre coincidió solo cuando no es el que se ve", () => {
 
 test("japonés: hiragana y katakana, letras anchas y angostas, y a medio escribir", () => {
   for (const q of ["ねこ", "ネコ", "ﾈｺ", "ね"]) assert.equal(primero(q, "ja"), "cat", q);
-  assert.equal(primero("はりー ぽったー"), "harry-potter");
-  assert.equal(primero("ハリーポッター"), "harry-potter");
+  assert.equal(primero("しゃーろっく ほーむず"), "sherlock-holmes");
+  assert.equal(primero("シャーロックホームズ"), "sherlock-holmes");
   assert.equal(primero("デザート", "ja"), "best-dessert"); // en medio de la frase, sin espacios
   assert.equal(primero("ＣＡＴ"), "cat");
   // La marca que cambia la letra no se pierde: "ば" no es "は".
@@ -45,9 +45,9 @@ test("japonés: hiragana y katakana, letras anchas y angostas, y a medio escribi
 
 test("coreano: por letras, a media sílaba, sin espacios y por iniciales", () => {
   for (const q of ["고양이", "고양", "고야", "공"]) assert.equal(primero(q, "ko"), "cat", q);
-  assert.equal(primero("해리포터"), "harry-potter");
-  assert.equal(primero("ㅎㄹㅍㅌ"), "harry-potter");
-  assert.equal(iniciales("해리 포터"), "ㅎㄹㅍㅌ");
+  assert.equal(primero("셜록홈즈"), "sherlock-holmes");
+  assert.equal(primero("ㅅㄹㅎㅈ"), "sherlock-holmes");
+  assert.equal(iniciales("셜록 홈즈"), "ㅅㄹㅎㅈ");
   assert.equal(plegar("과"), plegar("고") + "ㅏ"); // la vocal compuesta empieza como se teclea
 });
 
@@ -65,7 +65,7 @@ test("acentos y signos no estorban, y C++ no es C", () => {
 
 test("varias palabras en cualquier orden, y un tema también por su comunidad", () => {
   assert.equal(primero("postre mejor", "es"), "best-dessert");
-  assert.equal(primero("potter harry"), "harry-potter");
+  assert.equal(primero("holmes sherlock"), "sherlock-holmes");
   assert.deepEqual(slugs("flavors"), ["flavors", "best-dessert"]);
   assert.equal(primero("sabores postre", "es"), "best-dessert");
 });
@@ -78,8 +78,8 @@ test("en medio de una palabra sí, a caballo entre dos no", () => {
 
 test("perdona errores de dedo solo si no hay nada tal cual, y lo avisa", () => {
   const casos: [string, string][] = [
-    ["strawbery", "strawberry"], ["starwberry", "strawberry"], ["harry poter", "harry-potter"], ["hary", "harry-potter"],
-    ["desert", "best-dessert"], ["katxe", "cat"], ["ハリーポタ", "harry-potter"],
+    ["strawbery", "strawberry"], ["starwberry", "strawberry"], ["sherlock holms", "sherlock-holmes"], ["sherlok", "sherlock-holmes"],
+    ["desert", "best-dessert"], ["katxe", "cat"], ["シャーロクホームズ", "sherlock-holmes"],
   ];
   for (const [q, slug] of casos) {
     const r = buscar(indice, q, "en");

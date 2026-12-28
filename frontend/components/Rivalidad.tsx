@@ -8,7 +8,7 @@ type T = Textos["permanencia"]["rivalidad"];
 // que tiene enfrente. Los textos llegan de quien la usa, así sirve igual en
 // las páginas del servidor y en los componentes del navegador.
 
-/** La frase completa: "Gandalf está a 3 votos de alcanzar a Merlín, que va en el 1º lugar." */
+/** La frase completa: "Faust está a 3 votos de alcanzar a Merlín, que va en el 1º lugar." */
 export function FraseDeRivalidad({ de, nombre, nombreDe, t }: {
   de: Rivalidad; nombre: string; nombreDe: (slug: string) => string; t: T;
 }) {

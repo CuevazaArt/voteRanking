@@ -27,11 +27,11 @@ def cielos(pool, magos):
     with pool.connection() as conn:
         load(conn, {
             "nodes": [{"kind": "galaxy", "slug": "wizards"}, {"kind": "candidate", "slug": "merlin"},
-                      {"kind": "candidate", "slug": "gandalf"}],
+                      {"kind": "candidate", "slug": "faust"}],
             "topics": [{
                 "galaxy": "wizards", "slug": slug, "title": slug, "status": "consolidated",
                 "joined_at": "2026-05-01T00:00:00Z", "seasons": [{"number": 1, "starts_at": "2026-07-01T00:00:00Z"}],
-                "candidates": ["merlin", "gandalf"],
+                "candidates": ["merlin", "faust"],
             } for slug in slugs],
         })
     return slugs
@@ -69,7 +69,7 @@ def test_nothing_in_the_three_numbers_tells_which_one_it_is():
 
 def test_reading_a_vote_grows_the_piece_once(store, fan):
     missions, me = fan
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00", block=14203517)], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00", block=14203517)], None)
     now = at("2026-07-02 11:00")
     # La pieza ya está abierta con el primer voto, y espera su primera lectura.
     assert (key(missions, me, now)["state"], key(missions, me, now)["stage"]) == ("open", 0)
@@ -86,16 +86,16 @@ def test_reading_a_vote_grows_the_piece_once(store, fan):
     assert reads(store.pool) == 1 and key(missions, me, now + DAY)["steps"] == 1
     assert reads(store.pool, "fan_ledger_misses") == 0
     # Votar no lee: un voto nuevo no hace crecer esta pieza por sí solo.
-    store.ingest(XRPL, [vote("B", ME, "gandalf", "2026-07-03 10:00", amount=1_000_000)], None)
+    store.ingest(XRPL, [vote("B", ME, "faust", "2026-07-03 10:00", amount=1_000_000)], None)
     assert key(missions, me, now + 2 * DAY)["steps"] == 1
 
 
 def test_a_miss_takes_nothing_but_the_question_rests(store, fan, cielos):
     missions, me = fan
     store.ingest(XRPL, [
-        vote("A", ME, "gandalf", "2026-07-02 10:00", block=14203517),
-        vote("B", ME, "gandalf", "2026-07-02 10:30", topic="r00", block=14203999),
-        vote("C", ME, "gandalf", "2026-07-02 10:40", topic="r01", block=14204200),
+        vote("A", ME, "faust", "2026-07-02 10:00", block=14203517),
+        vote("B", ME, "faust", "2026-07-02 10:30", topic="r00", block=14203999),
+        vote("C", ME, "faust", "2026-07-02 10:40", topic="r01", block=14204200),
     ], None)
     now, rest = at("2026-07-02 11:00"), int(READING_REST.total_seconds())
     missions.read_vote(me, "A", 14203517, now)
@@ -122,7 +122,7 @@ def test_a_miss_takes_nothing_but_the_question_rests(store, fan, cielos):
 
 def test_three_answers_at_once_are_one_try(store, fan):
     missions, me = fan
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00", block=14203517)], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00", block=14203517)], None)
     now = at("2026-07-02 11:00")
     numbers = missions.ledger_choices(me, "A", now)["choices"]
     with ThreadPoolExecutor(3) as at_once:
@@ -135,11 +135,11 @@ def test_three_answers_at_once_are_one_try(store, fan):
 def test_moving_the_vote_is_not_another_reading_and_a_boost_is_not_read(store, fan):
     missions, me = fan
     now = at("2026-07-11 11:00")
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00", block=11111)], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00", block=11111)], None)
     missions.read_vote(me, "A", 11111, at("2026-07-02 11:00"))
     store.ingest(XRPL, [
-        vote("B", ME, "dumbledore", "2026-07-10 10:00", move=True, block=22222),
-        vote("C", ME, "dumbledore", "2026-07-10 11:00", amount=1_000_000, block=33333),
+        vote("B", ME, "circe", "2026-07-10 10:00", move=True, block=22222),
+        vote("C", ME, "circe", "2026-07-10 11:00", amount=1_000_000, block=33333),
     ], None)
     # Su voto ya está leído, aunque ahora viva en otro pago.
     assert missions.read_vote(me, "B", 22222, now)["again"] is True
@@ -153,7 +153,7 @@ def test_moving_the_vote_is_not_another_reading_and_a_boost_is_not_read(store, f
 def test_only_your_own_counted_votes(store, fan):
     missions, me = fan
     store.ingest(XRPL, [
-        vote("A", ME, "gandalf", "2026-07-02 10:00", block=11111),
+        vote("A", ME, "faust", "2026-07-02 10:00", block=11111),
         vote("O", OTHER, "merlin", "2026-07-02 10:00", block=22222),
         vote("X", ME, "nadie-con-este-nombre", "2026-07-02 10:30", block=33333),  # no contó
     ], None)
@@ -187,9 +187,9 @@ def test_the_piece_can_be_finished_with_ten_votes(store, pool, cielos, forum):  
 
 def test_my_votes_says_which_one_is_left_to_read(store, cielos, forum):  # noqa: F811
     store.ingest(XRPL, [
-        vote("A", PRACTICE, "gandalf", "2026-07-02 10:00", block=11111),
-        vote("P", PRACTICE, "gandalf", "2026-07-02 11:00", amount=1_000_000, block=22222),
-        vote("B", PRACTICE, "gandalf", "2026-07-02 11:30", topic="r00", block=22223),
+        vote("A", PRACTICE, "faust", "2026-07-02 10:00", block=11111),
+        vote("P", PRACTICE, "faust", "2026-07-02 11:00", amount=1_000_000, block=22222),
+        vote("B", PRACTICE, "faust", "2026-07-02 11:30", topic="r00", block=22223),
     ], None)
     client = TestClient(create_app(store, forum=forum))
     token = client.post("/jury-room/sign-in/practice", json={"address": PRACTICE}).json()["token"]
@@ -213,7 +213,7 @@ def test_my_votes_says_which_one_is_left_to_read(store, cielos, forum):  # noqa:
     assert client.post(path, json={"tx": "Z", "ledger": 1111}, headers=mine).status_code == 404
     assert client.get(path, params={"tx": "Z"}, headers=mine).status_code == 404
     # Un fallo también se dice por aquí, y la pregunta queda cerrada.
-    store.ingest(XRPL, [vote("D", PRACTICE, "gandalf", "2026-07-02 12:00", topic="r01", block=33333)], None)
+    store.ingest(XRPL, [vote("D", PRACTICE, "faust", "2026-07-02 12:00", topic="r01", block=33333)], None)
     missed = client.post(path, json={"tx": "D", "ledger": 1}, headers=mine).json()
     assert missed["match"] is False and missed["wait"] > 3500
     assert client.get(path, params={"tx": "D"}, headers=mine).json()["choices"] == []
@@ -223,9 +223,9 @@ def test_my_votes_says_which_one_is_left_to_read(store, cielos, forum):  # noqa:
 
 def test_deleting_the_account_erases_what_was_read(store, fan, forum, cielos):  # noqa: F811
     missions, me = fan
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00", block=11111)], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00", block=11111)], None)
     missions.read_vote(me, "A", 11111, at("2026-07-02 11:00"))
-    store.ingest(XRPL, [vote("B", ME, "gandalf", "2026-07-02 11:30", topic="r00", block=22222)], None)
+    store.ingest(XRPL, [vote("B", ME, "faust", "2026-07-02 11:30", topic="r00", block=22222)], None)
     missions.read_vote(me, "B", 1, at("2026-07-02 12:00"))
     assert reads(store.pool) == reads(store.pool, "fan_ledger_misses") == 1
     forum.delete_account(me, at("2026-07-03 00:00"))
@@ -234,10 +234,10 @@ def test_deleting_the_account_erases_what_was_read(store, fan, forum, cielos):  
 
 def test_a_testnet_restart_keeps_the_form_it_had(store, fan):
     missions, me = fan
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00", block=11111)], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00", block=11111)], None)
     missions.read_vote(me, "A", 11111, at("2026-07-02 11:00"))
     store.forget_chain()
     assert key(missions, me, at("2026-07-03 00:00"))["stage"] == 1
     # Si solo fue releer la misma red, sus lecturas siguen contando.
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00", block=11111)], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00", block=11111)], None)
     assert missions.read_vote(me, "A", 11111, at("2026-07-04 00:00"))["again"] is True

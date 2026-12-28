@@ -1,6 +1,6 @@
 -- 0061: no cuentan los votos pagados (Boosts) de una cuenta que dijo tener de 13 a 17 años.
 --
--- Decidido por Juan el 26 de diciembre de 2026 ("No cuentan"). Desde el sitio esa cuenta no
+-- Decidido el 26 de diciembre de 2026. Desde el sitio esa cuenta no
 -- puede pagar; esto es para los pagos que llegan directo por XRPL (docs/CUENTA.md, 6). Su
 -- voto gratis cuenta igual. El de una cuenta que no ha contestado su edad espera a que la
 -- conteste: la pregunta sale después de entrar, y sin esa espera la regla no serviría.

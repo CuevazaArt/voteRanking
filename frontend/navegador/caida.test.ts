@@ -1,7 +1,7 @@
 // Lo que ve un visitante del sitio publicado cuando el lector no contesta y no
 // hay copia guardada (lib/lectorCaido.ts): la página lo dice en su idioma, con
 // la cabecera en su lugar y un botón para reintentar. Nunca el catálogo de
-// ejemplo, que trae personajes que no son del proyecto, ni un "no existe".
+// ejemplo, que no es el contenido del sitio, ni un "no existe".
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -61,7 +61,7 @@ test("un tema con el lector caído dice que no se pudo cargar, no que no existe 
     await pagina.getByRole("heading", { level: 1, name: "We couldn't load this page" }).waitFor();
     assert.equal(await pagina.getByText("We couldn't find that page").count(), 0, "no es una página que no existe");
     const todo = await pagina.locator("body").innerText();
-    assert.doesNotMatch(todo, /Gandalf|Merlin|Godzilla|Dumbledore/, "ningún personaje del catálogo de ejemplo");
+    assert.doesNotMatch(todo, /Faust|Merlin|Grendel|Circe/, "ningún personaje del catálogo de ejemplo");
     // La página sigue siendo el sitio: cabecera con su menú, y dos salidas.
     assert.ok(await pagina.getByRole("banner").count(), "la cabecera sigue en su lugar");
     await pagina.getByRole("button", { name: "Try again" }).waitFor();

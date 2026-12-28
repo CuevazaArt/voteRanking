@@ -2,7 +2,7 @@
 
 Xaman lo enseña arriba de todo, bajo el nombre voteRanking (`custom_meta.instruction`,
 hasta 280 letras). Sin esto solo dice "Payment" y la nota `{"t":"best-dessert","c":"baklava"}`,
-que un fan no entiende (visto en las capturas de Juan del 25 de diciembre de 2026).
+que un fan no entiende (visto en las capturas del 25 de diciembre de 2026).
 
 Los textos van en los idiomas del sitio (idiomas.py). Solo hay solicitudes en redes de
 prueba (receipts.py): por eso todos dicen que el dinero es de prueba. **Antes de la red
@@ -97,7 +97,7 @@ _VOTE_SIGN_IN = {
 
 # La entrada al sorteo (draws.py, docs/SORTEO.md). Dice a qué sorteo entra y con cuántos
 # boletos, que su wallet queda en la lista pública, que el sitio no cobra y que el premio
-# no tiene valor en dinero: lo que Juan pidió dejar claro (26 de diciembre de 2026).
+# no tiene valor en dinero: lo que se pidió dejar claro (26 de diciembre de 2026).
 # Lucky Draw, Treasure y Season Crown son nombres propios: no se traducen.
 _DRAW = {
     "en": "You enter the Lucky Draw: {draw}. Tickets: {n}. Your wallet shows on the public list. voteRanking charges "

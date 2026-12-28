@@ -82,7 +82,7 @@ def test_every_possible_vote_has_its_piece_and_it_is_plain_text_that_fits_xaman(
 
 
 def test_every_vote_fits_and_fills_what_the_network_leaves_free():
-    """La regla de Juan (25 de diciembre de 2026): usar cada recurso hasta su límite. Todas
+    """La regla del proyecto (25 de diciembre de 2026): usar cada recurso hasta su límite. Todas
     las piezas caben junto a su voto, también al mover el voto, y llenan al menos el 92%."""
     art = VoteArt("1")
     fill = []
@@ -193,7 +193,7 @@ def test_the_vote_request_carries_the_art_after_the_vote_note(forum, x, magos):
     # Mover el voto y el Empujón llevan la misma pieza; un candidato sin pieza va sin arte.
     moved = asked_tx(x, requests.create(ana, "vote", topic="most-powerful", candidate="merlin", move=True, amount=1, now=when))
     assert parse_memos(moved["Memos"]).move is True and read_art(moved["Memos"]).startswith(PIECE)
-    assert len(asked_tx(x, requests.create(ana, "vote", topic="most-powerful", candidate="gandalf", amount=1))["Memos"]) == 1
+    assert len(asked_tx(x, requests.create(ana, "vote", topic="most-powerful", candidate="faust", amount=1))["Memos"]) == 1
     # El apoyo no es un voto: no lleva este arte, sino su dibujo de gracias (gracias.py).
     support = asked_tx(x, requests.create(ana, "support", amount=2_000_000))["Memos"]
     assert len(support) == 1 and read_art(support) is None

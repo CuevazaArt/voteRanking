@@ -18,8 +18,8 @@ import { useAlAcercarse } from "./WalletProvider";
 
 // La pestaña de comentarios de Trove (docs/ACCESO_RAPIDO.md): lo que le
 // contestaron y lo que dijo en la Sala del jurado, cada cosa con el enlace a su
-// lugar en la conversación. Juan, 24 de diciembre de 2026: "acceso a sus
-// comentarios y respuestas en el foro JuryRoom". Todo sale de lo que el lector ya
+// lugar en la conversación. Decisión del 24 de diciembre de 2026: cada quien llega
+// a sus comentarios y respuestas de la Sala del jurado. Todo sale de lo que el lector ya
 // entrega; cómo se junta lo suyo está en lib/misComentarios.ts.
 
 export default function MisComentarios() {

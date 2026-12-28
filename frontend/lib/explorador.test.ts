@@ -76,7 +76,7 @@ for (const { codigo } of IDIOMAS) {
     assert.deepEqual(pasos.flatMap(partes).flatMap((p) => ("clave" in p ? [p.texto] : [])).sort(), [
       "c", "close_time_iso", "ledger_index", "meta.TransactionResult", "t", "tesSUCCESS", "true", "tx_json.Account", "tx_json.Memos", "validated", "voteRanking/v2",
     ]);
-    // El aviso de otras wallets espera la decisión de Juan: ningún texto las anuncia.
+    // El aviso de otras wallets es una decisión pendiente: ningún texto las anuncia.
     assert.doesNotMatch(JSON.stringify(t.wallet.xaman) + t.guia.mas.texto, /Crossmark|GemWallet|Girin|Bifrost|WalletConnect|Ledger Nano/i);
   });
 }

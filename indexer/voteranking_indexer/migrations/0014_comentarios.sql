@@ -1,7 +1,7 @@
 -- 0014: comentarios en cada ranking.
 --
--- Pedido por Juan el 16 de diciembre de 2026 ("si a Comentarios en cada
--- ranking"), sobre sus decisiones de comunidad del 15 de diciembre: comunidad
+-- Pedido el 16 de diciembre de 2026 (sí a los comentarios en cada
+-- ranking), sobre las decisiones de comunidad del 15 de diciembre: comunidad
 -- chica, el staff modera al principio, sin mensajes privados y comentarios en
 -- cada ranking que se puedan compartir en redes (docs/COMENTARIOS.md).
 --

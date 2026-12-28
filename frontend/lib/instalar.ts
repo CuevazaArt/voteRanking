@@ -1,6 +1,6 @@
 // voteRanking como ícono en la pantalla de inicio del teléfono (docs/EN_EL_CELULAR.md).
-// Juan, 28 de diciembre de 2026: "podemos crear un popup que cree esto con un boton
-// para el usuario y lo tenga como icono en su movil?".
+// Pedido del 28 de diciembre de 2026: un aviso con un botón para que la persona
+// lo ponga como ícono en su teléfono.
 //
 // Aquí vive lo que se decide sin React: qué lee el teléfono para poner el ícono
 // (el manifiesto), de qué forma puede ponerlo cada navegador y cuándo sale la

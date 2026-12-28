@@ -17,11 +17,11 @@ def test_roundtrip():
 
 
 def test_the_free_vote_moves_only_when_asked():
-    memo = VoteMemo("most-powerful", "gandalf", move=True)
+    memo = VoteMemo("most-powerful", "faust", move=True)
     built = build_memo(memo)
     assert bytes.fromhex(built["Memo"]["MemoType"]).decode() == MEMO_TYPE == "voteRanking/v2"
     assert parse_memos([built]) == memo
-    assert memo.as_json() == {"t": "most-powerful", "c": "gandalf", "a": "m"}
+    assert memo.as_json() == {"t": "most-powerful", "c": "faust", "a": "m"}
 
 
 def test_unknown_action_is_not_guessed():

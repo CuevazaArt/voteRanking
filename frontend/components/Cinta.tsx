@@ -14,7 +14,7 @@ import Rico from "./Rico";
 import { useWallet } from "./WalletProvider";
 import { rutaDeLaSala } from "@/lib/rutas";
 
-// Your Ribbon (docs/CINTA.md, boceto de Juan del 21 de diciembre de
+// Your Ribbon (docs/CINTA.md, boceto del 21 de diciembre de
 // 2026): una cinta horizontal con las piezas de un ranking, lo mejor a la
 // izquierda, que cada fan acomoda a su manera. PROVISIONAL: es solo suya y no
 // cuenta como voto; votar sigue siendo la hoja de siempre.

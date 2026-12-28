@@ -2,7 +2,9 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
-Juan eligió el 14 de diciembre de 2026 esta base: **ECharts** para las gráficas, **Motion** para animar la interfaz y **sonido propio**, sintetizado en el navegador. Así las gráficas que ya existen se enriquecen sin rehacerlas y no hay archivos de audio que licenciar.
+El 14 de diciembre de 2026 se eligió esta base: **ECharts** para las gráficas, **Motion** para animar la interfaz y **sonido propio**, sintetizado en el navegador. Así las gráficas que ya existen se enriquecen sin rehacerlas y no hay archivos de audio que licenciar.
+
+**Un solo archivo de audio.** La pieza del veredicto del teatro (`frontend/public/music/teatro-veredicto.ogg` y `.mp3`, desde el 17 de diciembre de 2026) es la única música grabada del sitio. Es propia: se compuso para voteRanking y se sintetizó desde cero con código, sin muestras ni melodías ajenas. Todo lo demás suena en el navegador.
 
 ## Qué hace cada pieza
 
@@ -19,7 +21,7 @@ Juan eligió el 14 de diciembre de 2026 esta base: **ECharts** para las gráfica
 
 ## Reglas
 
-- **La música y los sonidos empiezan encendidos, por ahora.** Juan lo pidió el 24 de diciembre de 2026 ("deja on la musica y sonidos por defecto por ahora"). Antes el sitio empezaba en silencio (decisión 8 de la revisión general, 15 de diciembre de 2026). Para volver a eso basta con poner en `false` los dos valores de `SOUND_DEFAULTS` (`frontend/lib/sound.ts`) y las dos líneas de su prueba.
+- **La música y los sonidos empiezan encendidos, por ahora.** Se pidió el 24 de diciembre de 2026. Antes el sitio empezaba en silencio (decisión 8 de la revisión general, 15 de diciembre de 2026). Para volver a eso basta con poner en `false` los dos valores de `SOUND_DEFAULTS` (`frontend/lib/sound.ts`) y las dos líneas de su prueba.
 - **Quien ya eligió, encender o apagar, conserva su elección** en ese navegador. Se apaga con un toque en el botón de la cabecera, en todas las páginas y también con el teclado; lo que esté sonando se calla en ese momento. Al encenderlo suena un saludo corto de marimba. Los sonidos cortos de la interfaz son un segundo ajuste (la casilla de "Prueba la fiesta", en la portada) y solo suenan si el sonido del sitio está encendido.
 - **Nada suena antes del primer toque.** Ningún navegador lo permite. Hasta entonces el sitio no pide audio, el botón sale encendido pero con las ondas tenues, y su letrero dice que el sonido empieza con el primer toque o tecla. Lo que quiso sonar antes se pierde: no se acumula. Si el toque llega a media función del teatro, la música entra ahí mismo, a tiempo con lo que se ve. Si lo primero que se toca es el botón de sonido, se apaga sin que suene nada.
 - **Qué suena solo:** la música del teatro (en la portada, en cada visita con función), la fiesta del ranking general cuando llegan votos, la cuenta atrás de los últimos 10 segundos y las fiestas de cierre y despedida. Con las animaciones en pausa el teatro no tiene función ni música. En otra pestaña, la música del teatro se calla.

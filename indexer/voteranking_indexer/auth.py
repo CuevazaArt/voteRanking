@@ -26,9 +26,9 @@ Lo que se comprueba:
    todavía: haría falta leer la cuenta en la cadena.
 3. El memo trae exactamente el reto emitido para esa wallet, sin vencer.
 
-Sin verificar todavía con Xaman real (no hay cuenta de desarrollador): que
-Xaman firme sin enviar y devuelva la transacción firmada (`hex`). Ver
-docs/FORO_Y_CICLO.md.
+Falta verificar con Xaman de verdad que firme sin enviar y devuelva la
+transacción firmada (`hex`): docs/FORO_Y_CICLO.md, sección 7. Con Xaman, el
+camino de todos los días es el de una firma y su comprobante (receipts.py).
 """
 
 from __future__ import annotations

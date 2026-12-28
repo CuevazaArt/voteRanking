@@ -1,9 +1,9 @@
 """El QR dentro de cada voto (docs/QR_DEL_VOTO.md).
 
-Juan pidió el 26 de diciembre de 2026 un QR hacia la web del proyecto dentro de cada voto, y
-probar un tiempo sus dos formas para elegir con datos. El 28 de diciembre votó con la prueba
-encendida: en su Xaman el QR en letras salió deforme, y eligió quedarse con una sola forma
-("Sí, solo esa"): **los bits**.
+El 26 de diciembre de 2026 se pidió un QR hacia la web del proyecto dentro de cada voto, y
+probar un tiempo sus dos formas para elegir con datos. El 28 de diciembre, en un voto con la
+prueba encendida, el QR en letras salió deforme en Xaman, y se eligió una sola forma:
+**los bits**.
 
 - **bits**, la que se escribe: el QR va en una tercera nota, `voteRanking/qr/v1`: sus 441
   cuadritos, un bit cada uno (56 bytes). El arte queda casi entero (`voteRanking/art/v1`). Se ve

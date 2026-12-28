@@ -10,7 +10,7 @@ const c = (id: number, body = `c${id}`): Comentario => ({
 });
 
 test("la wallet se abrevia como en el foro", () => {
-  assert.equal(abreviar("rFundadorJuanAdminXXXXXXXXXXX"), "rFunda…XXXX");
+  assert.equal(abreviar("rFundadorAdminXXXXXXXXXXXXXXX"), "rFunda…XXXX");
   assert.equal(abreviar("rCorta"), "rCorta");
 });
 

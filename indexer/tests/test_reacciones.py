@@ -78,10 +78,10 @@ def test_the_favorite_is_chosen_never_guessed(magos, forum):  # noqa: F811
     tid = forum.create_thread(ana, "discussion", "¿Quién?", "Merlín, siempre", topic, now=NOW,
                               backs="merlin")["id"]
     plain = forum.reply(beto, tid, "No digo por quién voy", now=later(1))["id"]
-    gone = forum.reply(beto, tid, "Gandalf", now=later(2), backs="gandalf")["id"]
+    gone = forum.reply(beto, tid, "Faust", now=later(2), backs="faust")["id"]
     thread = forum.thread(tid)
-    assert [p["backs"] for p in thread["posts"]] == ["merlin", None, "gandalf"]
-    assert {"merlin", "gandalf"} <= {c["candidate"] for c in thread["candidates"]}
+    assert [p["backs"] for p in thread["posts"]] == ["merlin", None, "faust"]
+    assert {"merlin", "faust"} <= {c["candidate"] for c in thread["candidates"]}
     with pytest.raises(ForumError) as bad:
         forum.reply(beto, tid, "Otro", now=later(3), backs="no-existe")
     assert code(bad) == "bad_favorite"
@@ -89,8 +89,8 @@ def test_the_favorite_is_chosen_never_guessed(magos, forum):  # noqa: F811
     forum.delete_own_post(beto, gone, now=later(4))
     assert {p["id"]: p["backs"] for p in forum.thread(tid)["posts"]}[gone] is None
     assert {p["id"]: p["backs"] for p in forum.thread(tid)["posts"]}[plain] is None
-    c = forum.comment(beto, topic, "Aquí sí", now=later(5), backs="gandalf")
-    assert c["backs"] == "gandalf" and forum.comments(topic)["comments"][0]["backs"] == "gandalf"
+    c = forum.comment(beto, topic, "Aquí sí", now=later(5), backs="faust")
+    assert c["backs"] == "faust" and forum.comments(topic)["comments"][0]["backs"] == "faust"
     # Un hilo sin ranking no tiene favoritos.
     loose = forum.create_thread(ana, "discussion", "Suelto", "Hola", now=later(6))
     assert loose["candidates"] == []

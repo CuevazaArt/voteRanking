@@ -63,7 +63,7 @@ El archivado está en la sección 7. Archivar no cambia el conteo: tras un reini
 
 - **Nodos:** cualquier cosa con nombre. Cada nodo tiene un tipo: galaxia, categoría, clase, tipo, cohorte, candidato, dimensión o región. Se pueden crear tipos nuevos sin tocar las tablas.
 - **Relaciones:** flechas con tipo entre dos nodos: "pertenece a" y "está relacionado con". También se pueden crear tipos nuevos.
-- **Es una red, no un árbol:** un nodo puede colgar de varios padres. Zatanna pertenece a "magos" y también a "cómics".
+- **Es una red, no un árbol:** un nodo puede colgar de varios padres. Prospero pertenece a "magos" y también a "teatro clásico".
 - **Una clase agrupa solo por naturaleza** (Planetas, Lenguajes de sistemas). Lo que agrupa por época o por ronda, como los lenguajes veteranos, es una **cohorte**: existe por dentro (`node_kinds.internal`) y no se le enseña al fan. Decidido por Juan el 24 de diciembre de 2026.
 - **Con historia:** una relación no se borra. Cuando termina, se le pone fecha de fin y queda guardada. Así se puede dibujar cómo era la red en cualquier momento.
 - **Sin vueltas en las jerarquías:** la base rechaza un ciclo del tipo "A pertenece a B, B pertenece a A". Las relaciones que no son jerarquía ("relacionado con") sí pueden ir en los dos sentidos.
@@ -80,7 +80,7 @@ El bosque (rubro, árboles, ramas, hojas) es una forma de usar esta red, no la �
 - **Etapa del tema:** propuesta, curado, votación, consolidado o archivado. Hoy es una etiqueta informativa; lo que de verdad abre y cierra la votación son las temporadas.
 - **Rondas de miembros nuevos:** cada ronda queda registrada, con espacio para guardar la huella de la lista final si se decide publicarla en XRPL.
 
-Mientras no exista el foro, el catálogo se carga desde un archivo. El lector trae uno de ejemplo (`indexer/voteranking_indexer/catalogo_ejemplo.json`) con magos, kaiju y pilotos. Es solo para probar en local: en Render va apagado (`VR_SEED_EXAMPLE` en `0`).
+Mientras no exista el foro, el catálogo se carga desde un archivo. El lector trae uno de ejemplo (`indexer/voteranking_indexer/catalogo_ejemplo.json`) con magos, monstruos y aurigas de mitos y leyendas de dominio público. Es solo para probar en local: en Render va apagado (`VR_SEED_EXAMPLE` en `0`).
 
 ## 4. Las reglas del voto, con ejemplos
 
@@ -159,7 +159,7 @@ Qué garantiza y qué no:
 - Mover el voto gratis no afecta a los pagados ni abarata el siguiente.
 - La base misma garantiza que una wallet tenga **un solo voto gratis vigente** por temporada, aunque el código fallara.
 
-> **Ejemplo.** Lunes 10:00: Ana da su voto gratis a Merlín (Merlín 2, Gandalf 1). Lunes 10:30: pide moverlo a Gandalf; no ha pasado el tiempo de espera, no cuenta y nada cambia. Martes 10:05: lo pide otra vez; ahora sí: Merlín 1, Gandalf 2. La historia guarda los dos momentos.
+> **Ejemplo.** Lunes 10:00: Ana da su voto gratis a Merlín (Merlín 2, Faust 1). Lunes 10:30: pide moverlo a Faust; no ha pasado el tiempo de espera, no cuenta y nada cambia. Martes 10:05: lo pide otra vez; ahora sí: Merlín 1, Faust 2. La historia guarda los dos momentos.
 
 **Efectos a tener presentes** (para ajustar con la experiencia):
 
@@ -176,7 +176,7 @@ Qué garantiza y qué no:
 - **Ranking de hoy:** los votos gratis vigentes de la temporada que corre.
 - **Ranking histórico:** la suma de los votos gratis que quedaron vigentes en cada temporada. Uno que se movió cuenta una sola vez, donde terminó.
 
-> **Ejemplo.** Temporada 1: Merlín 2, Gandalf 2. Temporada 2 (en curso): Gandalf 2, Dumbledore 1. Hoy: Gandalf 2, Dumbledore 1, Merlín 0. Histórico: Gandalf 4, Merlín 2, Dumbledore 1.
+> **Ejemplo.** Temporada 1: Merlín 2, Faust 2. Temporada 2 (en curso): Faust 2, Circe 1. Hoy: Faust 2, Circe 1, Merlín 0. Histórico: Faust 4, Merlín 2, Circe 1.
 
 ### 4.5 Empates y miembros nuevos
 
@@ -193,9 +193,9 @@ Cuando una temporada termina y el lector ya leyó la cadena más allá de ese mo
 
 ```
 voteRanking/foto/v3|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00
-1|gandalf|2|0
+1|faust|2|0
 2|merlin|1|1
-3|dumbledore|0|0
+3|circe|0|0
 ```
 
 La primera línea identifica la temporada; cada línea siguiente es `posición|candidato|votos|pagados`, con los votos gratis que dan el lugar y los Empujones aparte. La versión 2 los sumaba; ninguna temporada había cerrado con ella. Si un voto de esa temporada se lee tarde, la foto se rehace. Publicar la huella en XRPL sigue abierto.
