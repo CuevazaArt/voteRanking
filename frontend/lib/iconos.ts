@@ -6,6 +6,9 @@
 //     para que se lea en una pestaña.
 //   - icon-192.png, icon-512.png y apple-touch-icon.png (180 px): el dibujo
 //     completo, con su margen, porque el teléfono le recorta las esquinas.
+//   - icon-maskable-192.png e icon-maskable-512.png: el mismo dibujo más chico,
+//     para la pantalla de inicio de Android, que lo recorta con la forma de cada
+//     teléfono (docs/EN_EL_CELULAR.md). Solo los nombra app/manifest.ts.
 // public/icons/ también está en el matcher de middleware.ts y en
 // lib/i18n/idiomas.ts: sin eso, la dirección se mandaría a una página con
 // idioma y el ícono no cargaría.
@@ -16,6 +19,8 @@ export const ARCHIVOS_DE_ICONO = {
   "icons/icon-32.png": 32,
   "icons/icon-192.png": 192,
   "icons/icon-512.png": 512,
+  "icons/icon-maskable-192.png": 192,
+  "icons/icon-maskable-512.png": 512,
   "icons/apple-touch-icon.png": 180,
 } as const;
 

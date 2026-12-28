@@ -21,11 +21,14 @@ import "../cleanCount.css";
 import "../liga.css";
 // La guía dibujada del explorador y la ayuda del ledger (docs/MISIONES.md).
 import "../ledger.css";
+// El engranaje, la hoja de Ajustes y la invitación a poner el ícono en el teléfono (docs/EN_EL_CELULAR.md).
+import "../ajustes.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import Silueta from "@/components/AbrirAlToque";
+import Ajustes from "@/components/Ajustes";
 import Ambiente from "@/components/Ambiente";
 import BarraRapida from "@/components/BarraRapida";
 import { AccountChip } from "@/components/Cuenta";
@@ -34,6 +37,7 @@ import EnlaceALaLiga from "@/components/EnlaceALaLiga";
 import { Enlace } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
+import InvitacionAInstalar from "@/components/Instalar";
 import Marca from "@/components/Marca";
 import { MedicionProvider } from "@/components/Medicion";
 import { EnlaceACleanCount } from "@/components/PiezasDeCleanCount";
@@ -45,6 +49,7 @@ import { GUION_DE_ANIMACIONES } from "@/lib/animaciones";
 import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
+import { GUION_DE_INSTALAR } from "@/lib/instalar";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
 import { GUION_DEL_PRIMER_TOQUE } from "@/lib/toqueGuardado";
 import { AGENTES, MISIONES, TROVE } from "@/lib/rutas";
@@ -89,6 +94,9 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
     twitter: { card: "summary_large_image", images: [imagen.url] },
     // El ícono del sitio: el podio con gemas (lib/iconos.ts).
     icons: ICONOS,
+    // En la pantalla de inicio de un iPhone, el nombre bajo el ícono y la barra de arriba en
+    // negro (docs/EN_EL_CELULAR.md). Lo demás lo dice el manifiesto (app/manifest.ts).
+    appleWebApp: { capable: true, title: t.sitio.nombre, statusBarStyle: "black" },
   };
 }
 
@@ -106,11 +114,13 @@ export default async function RootLayout({ children, params }: Props) {
     // guardó (lib/animaciones.ts), antes de pintar: por eso React no debe
     // extrañarse de ese atributo. El otro guion le pone el disfraz de la
     // temporada (lib/disfraces.ts), también antes de pintar. El tercero guarda el
-    // toque de quien no esperó a que cargara la página (lib/toqueGuardado.ts).
+    // aviso del navegador de que puede poner el ícono (lib/instalar.ts). El último
+    // guarda el toque de quien no esperó a que cargara la página (lib/toqueGuardado.ts).
     <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTexto.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_ANIMACIONES }} />
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_DISFRAZ }} />
+        <script dangerouslySetInnerHTML={{ __html: GUION_DE_INSTALAR }} />
         <script dangerouslySetInnerHTML={{ __html: GUION_DEL_PRIMER_TOQUE }} />
       </head>
       <body>
@@ -138,6 +148,7 @@ export default async function RootLayout({ children, params }: Props) {
               <span aria-hidden="true">♥</span> <span className="corto-en-celular">{t.apoyo.boton}</span>
             </Enlace>
             <SelectorDeIdioma />
+            <Ajustes />
             <EnlaceATrove />
             <AccountChip />
             <Ambiente />
@@ -177,6 +188,7 @@ export default async function RootLayout({ children, params }: Props) {
             <Enlace href={RUTAS_LEGALES.privacidad}>{legales.privacidad}</Enlace>
           </p>
         </footer>
+        <InvitacionAInstalar />
         <BarraRapida />
         </ForumSessionProvider>
         </WalletProvider>

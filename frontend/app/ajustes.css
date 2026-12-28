@@ -1,0 +1,99 @@
+/* El engranaje de la cabecera, la hoja de Ajustes y la invitación a poner
+   voteRanking como ícono en el teléfono (docs/EN_EL_CELULAR.md,
+   components/Ajustes.tsx, HojaDeAjustes.tsx, PonerElIcono.tsx e Instalar.tsx). */
+
+/* ---- El engranaje ---- */
+/* Redondo y del mismo alto que sus vecinos: el idioma y el botón de apoyar. */
+.ajustes-boton {
+  flex: none; width: 44px; min-height: 44px; padding: 0; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 50%; box-shadow: none;
+  transition: border-color 0.15s var(--ease), transform 0.12s var(--ease);
+}
+.ajustes-boton:hover { border-color: var(--turquesa); filter: none; }
+.ajustes-boton:active { transform: scale(0.94); box-shadow: none; }
+.engranaje { color: var(--turquesa); transition: transform 0.5s var(--ease); }
+/* Da un sexto de vuelta al acercarse y se queda girado con la hoja abierta. */
+.ajustes-boton:hover .engranaje, .ajustes-boton:focus-visible .engranaje,
+body:has(dialog .ajustes) .ajustes-boton .engranaje { transform: rotate(60deg); }
+@media (forced-colors: active) { .ajustes-boton { border-color: ButtonText; } .engranaje { color: ButtonText; } }
+
+/* ---- La hoja ---- */
+.ajustes { display: grid; gap: 18px; }
+.ajustes section { display: grid; gap: 8px; }
+.ajustes h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.1rem; }
+.ajustes h3 img { flex: none; border-radius: 10px; }
+.ajustes h4 { margin: 4px 0 0; font-size: 1rem; }
+.ajustes section + section { padding-top: 16px; border-top: 1px solid var(--line); }
+/* Lo nuevo va primero y en su propia tarjeta, con el listón de la temporada. */
+.ajustes-icono {
+  position: relative; overflow: hidden; padding: 16px 14px 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.ajustes-icono::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--liston); }
+.ajustes .ajustes-icono + section { padding-top: 0; border-top: 0; }
+.ajustes-listo { font-weight: 700; color: var(--lima); }
+.ajustes-listo:empty { display: none; }
+.ajustes-ambiente { gap: 12px; }
+
+/* Los dos pasos de iPhone: el dibujo a un lado y, junto, lo que hay que tocar. */
+.pasos-del-icono { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+.pasos-del-icono li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; counter-increment: paso;
+  padding: 8px 12px 8px 8px; background: rgba(0, 0, 0, 0.25); border: 1px dashed var(--line-campo); border-radius: 14px;
+}
+.pasos-del-icono li span::before {
+  content: counter(paso); display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: 8px;
+  font-weight: 700; color: var(--tinta); background: var(--gold); border-radius: 50%;
+}
+.paso-dibujo { display: block; width: 120px; max-width: 34vw; height: auto; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.paso-pantalla { fill: var(--bg-3); stroke: var(--line-campo); stroke-width: 1.5; }
+.paso-orilla { stroke: var(--line-campo); stroke-width: 1.5; }
+.paso-tenue { stroke: var(--muted); stroke-width: 2; opacity: 0.7; }
+.paso-puntos { stroke: var(--muted); stroke-width: 3; }
+.paso-fuerte { stroke: var(--text); stroke-width: 2; }
+/* Lo que hay que tocar lleva el aro dorado. */
+.paso-aro { fill: rgba(255, 181, 46, 0.16); stroke: var(--gold); stroke-width: 2; }
+@media (forced-colors: active) {
+  .paso-pantalla, .paso-orilla, .paso-tenue, .paso-puntos, .paso-fuerte { stroke: CanvasText; }
+  .paso-aro { stroke: Highlight; }
+}
+
+/* Los idiomas: la misma lista de la cabecera, aquí quieta y en dos columnas. */
+.idioma-lista.ajustes-idiomas {
+  position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  min-width: 0; max-width: none; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; animation: none;
+}
+.idioma-lista.ajustes-idiomas::before { display: none; }
+.idioma-lista.ajustes-idiomas li { animation: none; }
+.idioma-lista.ajustes-idiomas a { background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line); }
+.idioma-lista.ajustes-idiomas a:hover { transform: none; border-color: var(--turquesa); }
+.idioma-lista.ajustes-idiomas a[aria-current] { border-color: var(--cempasuchil); }
+
+/* ---- La invitación ---- */
+/* Encima de la barra de acceso rápido (app/barra.css), al alcance del pulgar. No es una hoja:
+   no oscurece la página ni se lleva el foco. */
+.invitacion-icono {
+  position: fixed; z-index: 34; inset: auto 10px calc(var(--barra) + 10px); max-width: 540px; margin: 0 auto;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; padding: 14px;
+  color: var(--text); background: var(--bg-2); border: 1px solid var(--line-campo); border-radius: 18px;
+  box-shadow: 0 14px 34px rgba(10, 6, 24, 0.6); overflow: hidden;
+  animation: invitacion-sube 0.36s var(--ease);
+}
+.invitacion-icono::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--liston); }
+.invitacion-icono img { border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
+.invitacion-texto { display: grid; gap: 2px; }
+.invitacion-texto h2 { margin: 0; font-size: 1.05rem; line-height: 1.25; }
+.invitacion-texto p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.invitacion-texto p[role="status"] { color: var(--lima); font-weight: 700; }
+.invitacion-botones { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.invitacion-botones button { flex: 1 1 auto; }
+@keyframes invitacion-sube { from { opacity: 0; transform: translateY(18px); } }
+@media (forced-colors: active) { .invitacion-icono { border-color: CanvasText; } }
+
+/* En un celular angosto el engranaje sigue en el primer renglón, junto al idioma: el botón de
+   idioma suelta su globo y los vecinos se juntan un poco (app/globals.css, "Cabecera"). */
+@media (max-width: 359px) {
+  .site-header { column-gap: 6px; }
+  .site-header .idioma summary svg { display: none; }
+  .site-header .support-link { padding-inline: 12px; }
+}

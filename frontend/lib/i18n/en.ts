@@ -6,6 +6,7 @@
 // La voz: de fiesta y de tú ("you"), con frases cortas y palabras de todos los
 // días. Cada texto dice una sola cosa. Un botón dice lo que pasa al tocarlo.
 import type { Textos } from "./es.ts";
+import { AJUSTES_EN } from "./ajustes/en.ts";
 import { LIGA_EN } from "./liga/en.ts";
 import { SOCIAL_EN } from "./social/en.ts";
 
@@ -3606,6 +3607,8 @@ export const EN: Textos = {
   },
   /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/en.ts. */
   social: SOCIAL_EN,
+  /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/en.ts. */
+  ajustes: AJUSTES_EN,
   cinta: {
     titulo: "Your Ribbon",
     entrada:
