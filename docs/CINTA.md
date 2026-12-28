@@ -1,148 +1,148 @@
-# Tu cinta (Your Ribbon): la cinta de cada fan
+# Your Ribbon: each fan's ribbon
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-> **PROVISIONAL.** Juan pidió la cinta el 21 de diciembre de 2026 (puntos 3, 4 y 42 de su revisión de la alpha). Sobre qué significa el orden dijo: "dejalo provicional como creas mejor pero a discutir mas a fondo despues". Lo de abajo es una elección de Claude para que la pueda probar.
+> **PROVISIONAL.** The ribbon was asked for on December 21, 2026 (points 3, 4 and 42 of the alpha review). What the order means was left provisional, to be discussed in more depth later. What follows is a choice made by the AI assistant that built it, so that it can be tried.
 
-## 1. Qué pidió
+## 1. What was asked for
 
-- "se trata de una cinta horizontal que expone el orden de las posiciones sobre una cinta; a la izquierda se ubican los mejores y a la derecha los menos mejores en orden descendente."
-- "se puede arrastrar en ambos sentidos, asi se le puede dar un lugar en especifico si un usuario tiene varios favoritos pero el mismo sabe que tienen diferentes lugares".
-- Después de votar: "luego precentar el rankingribbon, de cerca donde estn los candidato(s) del usuario de "cerca" y luego alejarlo para ver su ubucacion en el contexto general".
+- A horizontal ribbon that shows the order of the places: the best on the left and, toward the right, the rest in descending order.
+- That it can be dragged in both directions, to give each piece a precise place: whoever has several favorites knows that they do not all go in the same place.
+- After voting: show the ribbon up close, where the person's candidates are, and then zoom out to see their place in the overall context.
 
-## 2. Lo provisional
+## 2. What is provisional
 
-1. Cada fan acomoda y guarda **su propia cinta**, una por ranking. No se firma, no se paga y **no cuenta como voto**.
-2. La comunidad se sigue contando con los votos de siempre. No cambian el memo, el conteo, el precio ni las reglas.
-3. La cinta es **solo de su dueño**: ninguna lectura del lector la enseña a otra persona, ni sumada con las demás.
-4. El primer lugar de la cinta ofrece **"Make this my vote"**, que abre la hoja del voto normal. Junto al botón va el precio que tendría ese voto. Si su voto ya está ahí, ofrece un Boost.
+1. Each fan arranges and saves **their own ribbon**, one per ranking. It is not signed, it is not paid for and **it does not count as a vote**.
+2. The community is still counted with the same votes as always. The memo, the count, the price and the rules do not change.
+3. The ribbon belongs **only to its owner**: no read from the reader shows it to another person, not even added together with the others.
+4. The first place of the ribbon offers **"Make this my vote"**, which opens the normal vote sheet. Next to the button is the price that vote would have. If the fan's vote is already there, it offers a Boost.
 
-**Lo que decide Juan, cuando la haya probado:** si el orden completo cuenta como voto y cómo, y si habrá una posición general para todos los elementos del sitio. Las opciones están en el punto 4 del documento "Revisión de la alpha: observaciones y propuestas".
+**What is still to be decided, once it has been tried:** whether the full order counts as a vote and how, and whether there will be an overall position for all the items on the site. The options are in point 4 of the document "Alpha review: observations and proposals".
 
-## 3. Cómo se usa
+## 3. How it is used
 
-Está en la página de cada ranking con temporada abierta, detrás de su puerta, debajo del podio (`#my-ribbon`, [PUERTAS.md](PUERTAS.md)).
+It is on the page of every ranking with an open season, behind its door, below the podium (`#my-ribbon`, [PUERTAS.md](PUERTAS.md)).
 
-| Con | Se hace |
+| With | What to do |
 | --- | --- |
-| Ratón | Arrastrar la pieza, o un clic para levantarla |
-| Dedo | Dejarla presionada un cuarto de segundo y arrastrar. Deslizar sin esperar recorre la cinta. La que ya está levantada se arrastra de una vez |
-| Botones | Con una pieza levantada: al principio, un lugar arriba, un lugar abajo, al final |
-| Teclado | Flechas para recorrer, Enter para levantar, flechas, Inicio y Fin para mover, Enter para soltar, Escape para regresarla |
-| Buscador | Lleva la cinta hasta la pieza y la enciende; Enter la levanta |
+| Mouse | Drag the piece, or click once to pick it up |
+| Finger | Press and hold it for a quarter of a second, then drag. Swiping without waiting scrolls the ribbon. A piece that is already picked up can be dragged right away |
+| Buttons | With a piece picked up: to the start, one place up, one place down, to the end |
+| Keyboard | Arrow keys to move along, Enter to pick up, arrow keys, Home and End to move, Enter to drop, Escape to put it back |
+| Search box | Takes the ribbon to the piece and lights it up; Enter picks it up |
 
-Arrastrar nunca es la única manera (WCAG 2.5.7). Cada movimiento se anuncia al lector de pantalla y se puede deshacer.
+Dragging is never the only way (WCAG 2.5.7). Every move is announced to the screen reader and can be undone.
 
-- **Sonido:** cada lugar es una tecla; entre más arriba, más aguda. El primer lugar suena con un acorde. Obedece al botón de sonido de la cabecera.
-- **Animaciones en pausa:** las piezas llegan a su lugar sin volar, sin chispas, y no vibra.
+- **Sound:** each place is a key; the higher the place, the higher the note. First place sounds with a chord. It follows the sound button in the header.
+- **Animations paused:** the pieces reach their place without flying and without sparks, and nothing vibrates.
 
-### El aspecto, el tacto y el jugo (punto 3, 22 de diciembre de 2026)
+### The look, the touch and the juice (point 3, December 22, 2026)
 
-Su boceto pide "Diseño con haptico y jugo". Esto es lo que se ve, se oye y se siente; no cambia qué significa soltar, el conteo ni el precio.
+The sketch asks for a design with haptics and juice. This is what is seen, heard and felt; it does not change what dropping a piece means, the count or the price.
 
-| Momento | Qué pasa |
+| Moment | What happens |
 | --- | --- |
-| En reposo | El listón es de raso tejido, con pespunte en las orillas y un destello que lo recorre. Sale de una **roseta de premio** del lado de lo mejor y termina cortado en pico. Sus colores cambian con el disfraz de la temporada ([DISFRACES.md](DISFRACES.md)) |
-| Cada pieza | Lleva un brillo de esmalte. Los tres primeros lugares llevan medalla; los demás, su número en una pastilla del color de la pieza |
-| Al levantarla | Sube, crece y la rodea un resplandor de su color. En el listón queda su hueco, que respira |
-| Al llevarla | Se inclina hacia donde va, las vecinas le abren lugar y el número de cada una salta al cambiar: la fila hace la ola |
-| Al soltarla | Cae con peso y se aplasta contra el listón, saltan chispas de detrás de ella, una onda corre por el listón y las dos vecinas se hacen a un lado |
-| En el primer lugar | Más chispas, doradas, y la roseta gira |
-| En la orilla | Si se le pide ir más allá, la pieza dice que no con una sacudida |
-| Al buscar | La cinta baja la luz y la pieza hallada queda bajo el reflector |
+| At rest | The band is woven satin, with topstitching along the edges and a glint that runs along it. It comes out of a **prize rosette** on the side of the best and ends in a pointed cut. Its colors change with the season's costume ([DISFRACES.md](DISFRACES.md)) |
+| Each piece | Has an enamel shine. The top three places wear a medal; the others show their number in a pill of the piece's color |
+| When it is picked up | It rises, grows and is surrounded by a glow of its color. Its gap stays in the band, and the gap breathes |
+| While it is carried | It tilts toward where it is going, its neighbors make room for it and each one's number jumps when it changes: the row does the wave |
+| When it is dropped | It falls with weight and squashes against the band, sparks fly out from behind it, a wave runs along the band and the two neighbors move aside |
+| In first place | More sparks, golden ones, and the rosette spins |
+| At the edge | If it is asked to go further, the piece says no with a shake |
+| When searching | The ribbon dims its light and the piece that was found stays under the spotlight |
 
-**El tacto** (`lib/tacto.ts`): cada gesto tiene su vibración, corta y distinta, para saber qué pasó sin mirar.
+**The touch** (`lib/tacto.ts`): each gesture has its own vibration, short and distinct, so that the fan knows what happened without looking.
 
-| Gesto | Vibración (milisegundos: vibra, calla, vibra) |
+| Gesture | Vibration (milliseconds: vibrate, pause, vibrate) |
 | --- | --- |
-| Levantar | 12 |
-| Pasar sobre otro lugar | 5 |
-| Soltar | 18, 28, 8 |
-| Caer en el primer lugar | 20, 36, 26, 36, 44 |
-| Topar con la orilla | 34 |
-| Regresar a donde estaba | 8, 44, 8 |
+| Pick up | 12 |
+| Pass over another place | 5 |
+| Drop | 18, 28, 8 |
+| Land in first place | 20, 36, 26, 36, 44 |
+| Hit the edge | 34 |
+| Go back to where it was | 8, 44, 8 |
 
-- Ninguna dura más de 200 ms ni tiene un pulso de más de 60 ms; una prueba lo vigila.
-- Solo vibra donde el navegador la tiene. **Safari en iPhone no la ofrece**: ahí el tacto es movimiento y sonido.
-- Son **provisionales**: el proyecto de háptica de todo el sitio sigue esperando la evaluación de Juan (15 de diciembre: "dejemos pendiente el haptico para despues pero documenta su proyecto"). Estos son solo los de la cinta.
+- None lasts more than 200 ms or has a pulse longer than 60 ms; a test watches this.
+- It only vibrates where the browser supports it. **Safari on iPhone does not offer it**: there the touch is movement and sound.
+- They are **provisional**: the haptics project for the whole site is still waiting for evaluation (December 15: it was decided to leave haptics for later and to document the project). These are only the ones for the ribbon.
 
-**Después de votar** (punto 42): la cámara lleva una viñeta de reflector, el favorito late y su marca rebota al quedar la cinta entera.
-- Una pieza que entró al ranking después de guardar la cinta va al final, con la marca "New". Quien salió ya no se dibuja.
+**After voting** (point 42): the camera has a spotlight vignette, the favorite pulses and its marker bounces once the whole ribbon is in view.
+- A piece that entered the ranking after the ribbon was saved goes to the end, with the "New" mark. One that left is no longer drawn.
 
-## 4. Dónde se guarda
+## 4. Where it is saved
 
-- **Con la cuenta abierta**, en la cuenta, sola, un momento después de cada movimiento.
-- **Sin cuenta**, en ese navegador (`localStorage`, `vr-cintas`). Al abrir la cuenta pasa a ella y se quita del navegador.
-- Si había una distinta en cada lado, la página pregunta con cuál quedarse y no pisa ninguna antes.
-- Si la cuenta no contesta, lo que se acomode queda en el navegador.
+- **With an open account**, in the account, by itself, a moment after each move.
+- **Without an account**, in that browser (`localStorage`, `vr-cintas`). When the account is opened it moves to the account and is removed from the browser.
+- If there was a different one on each side, the page asks which one to keep and overwrites neither before that.
+- If the account does not answer, whatever is arranged stays in the browser.
 
-"Start over" la borra de verdad. Cerrar la cuenta borra todas.
+"Start over" really deletes it. Closing the account deletes all of them.
 
-En el lector: tabla `fan_ribbons` (migración `0025`), `cintas.py` y las rutas `GET`, `POST` y `DELETE /jury-room/account/ribbons/{tema}`. La web pregunta primero si el lector las tiene (`ribbons` en `/jury-room/me`); con uno anterior, la cinta vive en el navegador y nada se rompe. Guardar una cinta no vacía el caché de lecturas, y tiene su propio cupo para no gastar el del foro.
+In the reader: the table `fan_ribbons` (migration `0025`), `cintas.py` and the routes `GET`, `POST` and `DELETE /jury-room/account/ribbons/{topic}`. The site first asks whether the reader has them (`ribbons` in `/jury-room/me`); with an earlier reader, the ribbon lives in the browser and nothing breaks. Saving a ribbon does not empty the read cache, and it has its own quota so that it does not use up the forum's.
 
-**Para las misiones (Esculpir):** `cintas.complete_count(conn, member_id)`, o en SQL `SELECT count(*) FROM fan_ribbons WHERE member_id = … AND complete`. `complete` dice que la cinta traía a todos los que competían al guardarla.
+**For the missions (Sculpt):** `cintas.complete_count(conn, member_id)`, or in SQL `SELECT count(*) FROM fan_ribbons WHERE member_id = … AND complete`. `complete` says that the ribbon held everyone who was competing when it was saved.
 
-## 5. Después de votar
+## 5. After voting
 
-Al confirmarse el voto, la hoja enseña la cinta **de la comunidad** (`components/CintaTrasVotar.tsx`), detenida de cerca en el candidato del voto. Cuando termina la fiesta empieza la cámara:
+When the vote is confirmed, the sheet shows the **community's** ribbon (`components/CintaTrasVotar.tsx`), held in close-up on the candidate that was voted for. When the party ends the camera starts:
 
-1. Se detiene en cada favorito del fan, del mejor colocado al último, hasta tres.
-2. Se aleja hasta que cabe el ranking entero, con una marca (su avatar y el lugar) sobre cada favorito.
-3. Debajo queda escrito, por ejemplo: "Tea is 2nd of 10, 1 vote from the top."
+1. It stops on each of the fan's favorites, from the best placed to the last, up to three.
+2. It zooms out until the whole ranking fits, with a marker (the fan's avatar and the place) over each favorite.
+3. Below it there is a line of text, for example: "Tea is 2nd of 10, 1 vote from the top."
 
-Dura menos de cinco segundos. Un toque la termina, y otro la repite. Con menos movimiento son dos imágenes fijas: la de cerca y la completa. Se aleja hasta el ranking votado, no hasta todo el sitio: eso depende de la posición general.
+It lasts less than five seconds. One tap ends it, and another repeats it. With reduced motion it is two still images: the close one and the full one. It zooms out to the ranking that was voted on, not to the whole site: that depends on the overall position.
 
-## 6. La cinta en el teatro de la portada
+## 6. The ribbon in the theater on the home page
 
-> **PROVISIONAL.** Juan la pidió el 23 de diciembre de 2026 para ver la idea: "por lo pronto construyelo para ver su paradigma y lo revisamos a posteriori".
+> **PROVISIONAL.** It was asked for on December 23, 2026 to see the idea: build it for now and review it afterwards.
 
-Sus palabras: "en el espacio de esa imagen me imagino el ribbon interactivo, donde tomarian su lugar los competidores anteriores y donde se colocan en sus respectivos lugares de la cinta y hay la oportunidad de reordenar a gusto del usuario y calculando lo que implicaria moverlo en votos... aqui podemos colocar sugerencias u otros comentarios de utilidad".
+The idea: in the space of that image, an interactive ribbon where the earlier competitors take their place, which the person can reorder as they like while what that move would take in votes is calculated. Suggestions and other useful comments fit there too.
 
-**Los tres momentos** (`components/Teatro.tsx`). Juan, el mismo día: "la cinta integrada en la animacion de la marimba, la marimba mas pequeña y en una esquina", y luego: "propongo que el 2do sea el primero, el 1ro y 3ro se fucionen en uno solo con la info y la marimba y el ribbon [...] sea el momento final, quedando 3 momento principales".
+**The three moments** (`components/Teatro.tsx`). Requested the same day: the ribbon built into the marimba animation, with the marimba smaller and in a corner. Afterwards another order was proposed: that the second moment come first, that the first and the third merge into a single one with the data and the marimba, and that the ribbon be the final moment, to end up with three main moments.
 
-| Momento | Qué se ve | Dura (completa) |
+| Moment | What is seen | Lasts (full) |
 | --- | --- | --- |
-| 1 · El duelo, o el desfile si no hay pelea ([PORTADA.md](PORTADA.md), sección 0) | Los dos rivales, sin votos ni corona hasta que chocan. Lo que dice quién va ganando (la frase y los datos debajo del escenario) todavía no se ve | 10 s |
-| 2 · El marcador | Las barras de todos con los votos de hoy, del último al primero, y la marimba chica en su esquina. Salen la frase y los datos | 5 s |
-| 3 · La cinta | La marimba sigue, los rivales vuelan a su lugar y cada pieza cae con una nota de la melodía (`lib/teatro/compas.ts`). Cierra con papel y cohetes, y ahí se queda | 12 s |
+| 1 · The duel, or the parade if there is no fight ([PORTADA.md](PORTADA.md), section 0) | The two rivals, with no votes and no crown until they clash. What tells who is winning (the phrase and the data below the stage) is not visible yet | 10 s |
+| 2 · The scoreboard | Everyone's bars with today's votes, from last to first, and the small marimba in its corner. The phrase and the data appear | 5 s |
+| 3 · The ribbon | The marimba keeps playing, the rivals fly to their place and each piece lands with a note of the melody (`lib/teatro/compas.ts`). It closes with confetti and fireworks, and stays there | 12 s |
 
-- La frase y los datos están en la página desde el principio para el lector de pantalla. También se ven de inmediato sin JavaScript, con las animaciones en pausa, con la fiesta en "Still" y al saltar la función.
-- La fiesta "Light" lleva los mismos tres momentos, más corta y sin papel ni cohetes del motor.
-- Con más de 24 candidatos la cinta se vuelve un mapa: [CINTA_DE_TODOS.md](CINTA_DE_TODOS.md), sección 3.
-- Con muchos candidatos la entrada no se alarga: todos caen antes de que acabe la melodía.
-- La fiesta 4 de `/parties` sigue con la marimba grande y su cartel.
+- The phrase and the data are in the page from the start for the screen reader. They are also visible right away without JavaScript, with animations paused, with the party set to "Still" and when the show is skipped.
+- The "Light" party has the same three moments, shorter and without the engine's confetti and fireworks.
+- With more than 24 candidates the ribbon becomes a map: [CINTA_DE_TODOS.md](CINTA_DE_TODOS.md), section 3.
+- With many candidates the entrance does not get longer: they all land before the melody ends.
+- Party 4 of `/parties` keeps the big marimba and its poster.
 
-**Qué se puede hacer** (`components/CintaDelTeatro.tsx`):
+**What can be done** (`components/CintaDelTeatro.tsx`):
 
-1. La cinta se usa desde que caen las piezas, aunque la marimba siga tocando.
-2. Es la misma cinta de la página del ranking (`components/CintaRiel.tsx` es el riel que comparten): ratón, dedo, botones y teclado.
-3. Al mover una pieza, y mientras va en la mano, la frase de abajo dice qué haría falta. Cada pieza que necesita votos lleva cuántos, por ejemplo "+5".
-4. Debajo va lo que la persona puede hacer: su voto de hoy, a cuántos fans invitar, y los botones de votar, compartir e ir a la Sala del jurado.
-5. "Back to the stage" regresa al escenario y "See the ribbon" vuelve a la cinta. Con las animaciones en pausa o con la fiesta en "Still" no hay vuelo: se llega con ese botón.
+1. The ribbon can be used as soon as the pieces land, even if the marimba is still playing.
+2. It is the same ribbon as on the ranking page (`components/CintaRiel.tsx` is the rail they share): mouse, finger, buttons and keyboard.
+3. When a piece is moved, and while it is in the hand, the phrase below says what it would take. Each piece that needs votes shows how many, for example "+5".
+4. Below is what the person can do: their vote today, how many fans to invite, and the buttons to vote, share and go to the Jury Room.
+5. "Back to the stage" returns to the stage and "See the ribbon" goes back to the ribbon. With animations paused or with the party set to "Still" there is no flight: that button is the way to get there.
 
-**La cuenta** (`lib/cintaVotos.ts`, con pruebas):
+**The calculation** (`lib/cintaVotos.ts`, with tests):
 
-- Con los mismos votos se comparte el lugar, así que pasar a alguien pide la diferencia **más uno**: con 4 de diferencia, 5.
-- No hay votos en contra. Bajar a una pieza se cuenta como los votos que las otras necesitan para rebasarla.
-- Es lo menos que pediría ese orden, contado de abajo hacia arriba.
-- Si la persona ya votó por otro y puede mover su voto, moverlo cuenta doble contra ese otro: uno que llega y uno que se va.
-- "Invita a 4 fans" supone un voto por fan.
+- With the same votes the place is shared, so passing someone takes the difference **plus one**: with a difference of 4, 5.
+- There are no votes against. Moving a piece down is counted as the votes the others need to overtake it.
+- It is the least that order would take, counted from the bottom up.
+- If the person already voted for someone else and can move their vote, moving it counts double against that other one: one vote that arrives and one that leaves.
+- "Invite 4 fans" assumes one vote per fan.
 
-**Lo que no hace:** no cuenta como voto, no se guarda (tampoco en la cinta propia) y no manda nada. No cambian el memo, el conteo ni el precio.
+**What it does not do:** it does not count as a vote, it is not saved (not in the fan's own ribbon either) and it sends nothing. The memo, the count and the price do not change.
 
-**Abierto, para discutir con Juan.** Sus palabras: "a discusion mayor despues ya que generara sesgos y comportamientos que podriamos no desear". Nada de esto está decidido:
+**Open, to be discussed.** It is left for a longer discussion, because it can create biases and unwanted behaviors. None of this is decided:
 
-- Cómo se dice que bajar a alguien es que otros lo rebasen, y si conviene ofrecerlo.
-- Los votos frente al precio: hoy la cinta solo habla de votos y no enseña ningún precio ni menciona los Empujones.
-- Los sesgos: poner una meta de votos puede empujar a votar contra alguien, a pagar por un lugar o a sumarse al que va ganando.
-- Si lo que se acomoda aquí debe pasar a la cinta propia.
+- How to say that moving someone down means that others overtake them, and whether it is a good idea to offer it.
+- Votes versus price: today the ribbon only talks about votes; it shows no price and does not mention Boosts.
+- The biases: setting a vote target can push people to vote against someone, to pay for a place or to join whoever is winning.
+- Whether what is arranged here should pass to the fan's own ribbon.
 
-Para quitarla sin tocar lo demás: en `Teatro.tsx`, que `vista` sea siempre "duelo".
+To remove it without touching the rest: in `Teatro.tsx`, make `vista` always "duelo".
 
-**Compartir y conversar, juntos** (`components/CompartirYForo.tsx`). Juan, el mismo día: "acerca botones al foro y compartir en redes cercanos en esa interface". Van en el teatro, en su cinta y en la hoja del voto, antes y después de votar. Llevan al ranking de esa contienda. En la página de prueba no salen.
+**Sharing and talking, together** (`components/CompartirYForo.tsx`). Requested the same day: put the buttons to go to the forum and to share on social networks close by, in that interface. They go in the theater, in its ribbon and in the vote sheet, before and after voting. They lead to the ranking of that contest. They do not appear on the test page.
 
-## 7. Lo que falta
+## 7. What is missing
 
-- Probarla en teléfonos de verdad: la vibración en Android, y arrastrar en Safari de iPhone.
-- Sentir el jugo y la vibración en un teléfono: se revisó en capturas y con pruebas en Chromium, no con la mano.
-- Los textos en japonés, coreano, portugués y alemán son borradores sin revisión nativa.
+- Trying it on real phones: vibration on Android, and dragging in Safari on iPhone.
+- Feeling the juice and the vibration on a phone: it was reviewed in screenshots and with tests in Chromium, not by hand.
+- The texts in Japanese, Korean, Portuguese and German are drafts without native review.

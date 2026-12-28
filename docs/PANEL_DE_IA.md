@@ -1,100 +1,100 @@
-# El panel de IA de cada tema
+# The AI Panel of each topic
 
-> **APAGADO.** Se enciende en Render con `VR_PANEL=1` y un tope de gasto (`VR_PANEL_MES_USD`), después de poner su frase en el aviso de privacidad (sección 7). Sin las dos cosas, o sin clave, no aparece en ningún tema y nada más cambia. Encenderlo gasta, así que lo decide Juan.
+> **SWITCHED OFF.** It is switched on in Render with `VR_PANEL=1` and a spending cap (`VR_PANEL_MES_USD`), after its sentence is added to the privacy notice (section 7). Without both, or without a key, it does not appear in any topic and nothing else changes. Switching it on costs money, so it is a pending decision.
 
-En cada tema, el favorito que dio cada uno de tres modelos de IA, aparte de lo que votaron los fans. Lo decidió Juan el 27 de diciembre de 2026: construirlo directo, con tres modelos del mismo proveedor que ya usa la traducción ("Tres del mismo"), y que cada uno dé su favorito una sola vez ("Favorito, una vez").
+In each topic, the favorite that each of three AI models gave, apart from what the fans voted. Decided on December 27, 2026: build it directly, with three models from the same provider that the translation already uses, and with each one giving its favorite only once.
 
-Desde el 28 de diciembre de 2026 los tres modelos pueden ser, en su lugar, **modelos abiertos servidos por Nebius Token Factory** (sección 11). Se elige con una variable; sin tocarla, todo sigue como se decidió. En inglés, para quien llega de fuera: [AI_PANEL_ON_NEBIUS.md](AI_PANEL_ON_NEBIUS.md).
+Since December 28, 2026 the three models can instead be **open models served by Nebius Token Factory** (section 11). It is chosen with one variable; if the variable is not touched, everything stays as it was decided. A shorter page, for readers who arrive from outside: [AI_PANEL_ON_NEBIUS.md](AI_PANEL_ON_NEBIUS.md).
 
-**No son votos.** No suman votos ni puntos, no tocan el ranking, las misiones ni el sorteo, y no llegan a la red.
+**They are not votes.** They add no votes or points, they do not touch the ranking, the missions or the Lucky Draw, and they do not reach the network.
 
-## 1. Qué ve el fan
+## 1. What the fan sees
 
-| Momento | Qué ve en la página del tema |
+| Moment | What the fan sees on the topic page |
 | --- | --- |
-| Antes de votar | *We asked 3 AI models for their favorite here. Vote first, then see if they agree with you.* Sin botón y sin favoritos |
-| Después de votar | El botón *See their picks* aparece solo, sin volver a cargar |
-| Al tocarlo | Los tres favoritos con el nombre de cada modelo y, debajo, quién lo hizo; cuántos coinciden con su voto gratis y quién va primero entre los fans |
-| *How we asked* | Quién sirve los modelos, la pregunta y las instrucciones tal como se mandaron, el modelo exacto, la fecha y el orden en que cada uno vio a los candidatos |
+| Before voting | *We asked 3 AI models for their favorite here. Vote first, then see if they agree with you.* No button and no favorites |
+| After voting | The *See their picks* button appears by itself, without reloading |
+| On tapping it | The three favorites with the name of each model and, below it, who made it; how many match the fan's free vote and who is first among the fans |
+| *How we asked* | Who serves the models, the question and the instructions exactly as they were sent, the exact model, the date and the order in which each one saw the candidates |
 
-- Va entre la lista para votar y la gráfica de posiciones, en la vista de hoy de la temporada que corre.
-- No lleva números, barras ni podio, para que nadie lo lea como un conteo. Los tres robots son dibujos del sitio, no el logo de nadie.
-- Un tema archivado que todavía tiene panel se abre sin votar: ahí ya no hay en qué influir.
-- Si un modelo no quiso contestar o no contestó, lo dice. Si ninguno dio un favorito, el panel no sale.
-- Los favoritos se piden al tocar el botón. La página nunca los espera, y si fallan lo dice y deja intentar otra vez.
+- It goes between the voting list and the positions chart, in today's view of the current season.
+- It has no numbers, bars or podium, so that nobody reads it as a count. The three robots are drawings of the site, not anyone's logo.
+- An archived topic that still has a panel opens without voting: there is nothing left to influence there.
+- If a model chose not to answer or did not answer, the panel says so. If none gave a favorite, the panel is not shown.
+- The favorites are requested when the button is tapped. The page never waits for them, and if they fail it says so and lets the fan try again.
 
-### Por qué después de votar
+### Why after voting
 
-La gracia es comparar lo que elige la gente con lo que elige una IA. Si alguien vota lo que dijo la IA, esa comparación ya no dice nada, y además el sitio habría movido votos. Por eso se enseña después.
+The point is to compare what people choose with what an AI chooses. If someone votes for what the AI said, that comparison no longer says anything, and the site would also have moved votes. That is why it is shown afterwards.
 
-Es un velo, no un candado: el lector contesta los favoritos a quien los pida en su dirección pública, igual que el resto de los datos del tema.
+It is a veil, not a lock: the reader answers with the favorites to anyone who asks for them at its public address, the same as the rest of the topic's data.
 
-## 2. Qué quiere decir, y qué no
+## 2. What it means, and what it does not
 
-Es **lo que cada modelo contestó una vez**, ese día y con ese orden. No es un ranking de la IA ni una opinión estable. En la simulación del 26 de diciembre de 2026, al repetir la pregunta el primer lugar cambió en unos 3 de cada 10 temas. El sitio lo dice en el panel, en los seis idiomas.
+It is **what each model answered once**, on that day and with that order. It is not a ranking by the AI or a stable opinion. In the simulation of December 26, 2026, when the question was repeated the first place changed in about 3 of every 10 topics. The site says so in the panel, in the six languages.
 
-Si el equipo vuelve a preguntar, el sitio dice cuántas veces se ha preguntado en la temporada. Así no se puede repetir en silencio hasta que salga lo que uno quiere.
+If the team asks again, the site says how many times the question has been asked in the season. That way it cannot be repeated silently until the wanted result comes out.
 
-## 3. Cómo se pregunta
+## 3. How the question is asked
 
-- Una pregunta por tema, modelo y temporada. Al abrir una temporada nueva se pregunta otra vez. Lo revisa el lector cada hora, en su propio hilo.
-- Los candidatos van **barajados**, con otro orden para cada modelo, y se guarda el orden.
-- El modelo contesta **un número** de la lista. La forma de la respuesta no deja otra cosa, y el lector revisa que ese número exista: solo se guarda un candidato que está en el tema.
-- Las instrucciones son las mismas para todos, con cualquier proveedor. Desde el 28 de diciembre de 2026 su última línea dice también la forma de la respuesta (`{"number": N}`), para el modelo que no la reciba aparte. Cada respuesta guarda con qué instrucciones se pidió.
-- Si contesta algo que no sirve, se intenta hasta tres veces, con una hora entre una y otra; después queda *No answer*. Si no quiere contestar, queda *Chose not to answer* y no se insiste.
-- Nunca contesta otro modelo en su lugar.
-- No se pregunta en un tema que agrupa regiones (no recibe votos), ni con menos de 2 o más de 60 candidatos.
-- Un candidato que entra después no provoca otra pregunta. El sitio dice que los modelos no lo vieron.
+- One question per topic, model and season. When a new season opens, the question is asked again. The reader checks this every hour, in its own thread.
+- The candidates are **shuffled**, with a different order for each model, and the order is stored.
+- The model answers with **a number** from the list. The shape of the answer allows nothing else, and the reader checks that the number exists: only a candidate that is in the topic is stored.
+- The instructions are the same for all models, with any provider. Since December 28, 2026 their last line also states the shape of the answer (`{"number": N}`), for a model that does not receive it separately. Each answer stores which instructions it was requested with.
+- If it answers something unusable, it is tried up to three times, with one hour between attempts; after that it stays as *No answer*. If it chooses not to answer, it stays as *Chose not to answer* and no further attempt is made.
+- Another model never answers in its place.
+- The question is not asked in a topic that groups regions (it receives no votes), or with fewer than 2 or more than 60 candidates.
+- A candidate that enters later does not trigger another question. The site says that the models did not see it.
 
-### Lo que escriben los fans es un dato
+### What the fans write is data
 
-A la IA van la pregunta del tema y **los nombres** de los candidatos, en JSON y aparte de las instrucciones, que dicen que nada de ahí es una orden. **Las descripciones no se mandan.** Los signos que podrían cerrar ese bloque y los caracteres invisibles se cambian o se quitan. Aunque un nombre lograra convencer al modelo, lo único que puede salir es el número de un candidato.
+The AI receives the topic's question and **the names** of the candidates, in JSON and separate from the instructions, which say that nothing in there is an order. **The descriptions are not sent.** The symbols that could close that block and the invisible characters are replaced or removed. Even if a name managed to convince the model, the only thing that can come out is the number of a candidate.
 
-No se manda nada de los fans: ni votos, ni wallets, ni comentarios.
+Nothing about the fans is sent: no votes, no wallets, no comments.
 
-## 4. Modelos y costo
+## 4. Models and cost
 
-| Modelo | Por millón de tokens, entrada / salida |
+| Model | Per million tokens, input / output |
 | --- | --- |
 | `claude-opus-5-6` | 4 / 20 USD |
 | `claude-sonnet-5-6` | 2 / 10 USD |
 | `claude-haiku-5-5` | 0.10 / 0.50 USD |
 
-Precios de lista de la documentación del proveedor, leídos el 27 de diciembre de 2026. Están en `KNOWN`, en `ai_panel.py`; con un modelo que no está ahí el panel no enciende, porque no sabría cuánto gasta. Los modelos y precios de Nebius están en la sección 11.
+List prices from the provider's documentation, read on December 27, 2026. They are in `KNOWN`, in `ai_panel.py`; with a model that is not there the panel does not switch on, because it would not know how much it spends. The Nebius models and prices are in section 11.
 
-Con los 43 temas del catálogo fundador, una vuelta son **129 preguntas por temporada**:
+With the 43 topics of the founding catalog, one round is **129 questions per season**:
 
-| Si cada respuesta usa | La temporada cuesta |
+| If each answer uses | The season costs |
 | --- | --- |
-| 100 tokens | unos 0.28 USD |
-| 500 tokens | unos 0.81 USD |
-| 2,000 tokens, el límite que se les deja | unos 2.78 USD |
+| 100 tokens | about 0.28 USD |
+| 500 tokens | about 0.81 USD |
+| 2,000 tokens, the limit they are allowed | about 2.78 USD |
 
-Es un cálculo con precios de lista, sin una factura que lo confirme. `python -m voteranking_indexer panel` lo vuelve a sacar con los temas de hoy, y no gasta nada.
+It is a calculation with list prices, without an invoice to confirm it. `python -m voteranking_indexer panel` works it out again with today's topics, and it spends nothing.
 
-## 5. Los topes
+## 5. The caps
 
-Antes de cada pregunta se aparta **lo más que podría costar**; al llegar la respuesta se deja lo que costó. Si lo apartado no cabe en el tope del mes, no se pregunta. Una respuesta que se pierde se queda contada con lo apartado, así que el gasto no pasa del tope aunque el servicio se reinicie a media pregunta. El mes es el de UTC.
+Before each question, **the most it could cost** is set aside; when the answer arrives, what it actually cost is kept. If the amount set aside does not fit in the month's cap, the question is not asked. An answer that is lost stays counted at the amount set aside, so the spending does not go over the cap even if the service restarts in the middle of a question. The month is the UTC month.
 
-Con un tope de 1 USD es posible que la primera vuelta no se complete ese mes y siga en el siguiente. Con 2 USD cabe, si las respuestas son cortas o medianas.
+With a cap of 1 USD the first round may not be completed that month and may continue in the next one. With 2 USD it fits, if the answers are short or medium.
 
 ## 6. Variables
 
-| Variable | Si falta | Para qué |
+| Variable | If it is missing | What it is for |
 | --- | --- | --- |
-| `VR_PANEL` | apagado | `1` lo enciende |
-| `VR_PANEL_MES_USD` | **apagado** | Tope de gasto al mes, en dólares. No tiene valor de fábrica: hay que escribirlo |
-| `VR_PANEL_CLAVE` | usa `VR_TRADUCIR_CLAVE` | La clave de Anthropic. Secreta: primero a Bitwarden. Con Nebius no se usa |
-| `VR_PANEL_MES_PREGUNTAS` | 200 | Tope de preguntas al mes |
-| `VR_PANEL_MODELOS` | los tres del proveedor | Los modelos, separados por comas |
-| `VR_PANEL_PROVEEDOR` | `anthropic` | Quién sirve los modelos: `anthropic` o `nebius`. Con otra palabra el panel se queda apagado |
-| `VR_NEBIUS_CLAVE` | **apagado** con Nebius | La clave de Nebius Token Factory. Secreta: primero a Bitwarden. Es la única que se le manda a Nebius |
+| `VR_PANEL` | off | `1` switches it on |
+| `VR_PANEL_MES_USD` | **off** | Spending cap per month, in dollars. It has no default value: it has to be written |
+| `VR_PANEL_CLAVE` | uses `VR_TRADUCIR_CLAVE` | The Anthropic key. Secret: Bitwarden first. Not used with Nebius |
+| `VR_PANEL_MES_PREGUNTAS` | 200 | Cap on questions per month |
+| `VR_PANEL_MODELOS` | the provider's three | The models, separated by commas |
+| `VR_PANEL_PROVEEDOR` | `anthropic` | Who serves the models: `anthropic` or `nebius`. With any other word the panel stays off |
+| `VR_NEBIUS_CLAVE` | **off** with Nebius | The Nebius Token Factory key. Secret: Bitwarden first. It is the only one that is sent to Nebius |
 
-## 7. Encender, preguntar otra vez y apagar
+## 7. Switching on, asking again and switching off
 
-1. **Antes, el aviso de privacidad.** Encenderlo incluye publicar en su apartado 5 que se cuenta quién abre el panel, en `frontend/lib/legales/` (seis idiomas) y en `docs/legal/privacidad.md`. No está puesta mientras el panel siga apagado, para que el aviso no hable de algo que no existe. En la lista de lo que se cuenta, después de "compartes":
+1. **First, the privacy notice.** Switching it on includes publishing in its section 5 that the site counts who opens the panel, in `frontend/lib/legales/` (six languages) and in `docs/legal/privacidad.md`. The sentence is not there while the panel stays off, so that the notice does not talk about something that does not exist. In the list of what is counted, after "share":
 
-   | Idioma | Qué se agrega |
+   | Language | What is added |
    | --- | --- |
    | en | open a topic's AI Panel |
    | es | abres el Panel de IA de un tema |
@@ -103,18 +103,18 @@ Con un tope de 1 USD es posible que la primera vuelta no se complete ese mes y s
    | ja | テーマのAIパネルを開く操作 |
    | ko | 주제의 AI 패널 열기 |
 
-2. En Render, en el lector, agregar `VR_PANEL=1` y `VR_PANEL_MES_USD=2`. Con la clave de la traducción ya puesta no hace falta otra. Con Nebius son además `VR_PANEL_PROVEEDOR=nebius` y `VR_NEBIUS_CLAVE` (sección 11).
-3. El lector empieza solo, tema por tema. Cada panel aparece cuando sus tres modelos terminaron.
-4. Para volver a preguntar por un tema: `python -m voteranking_indexer panel otra-vez <tema>`. Gasta tres preguntas. Se siguen viendo las respuestas de antes hasta que las tres nuevas estén.
-5. Para apagarlo, quitar `VR_PANEL`. Desaparece de los temas y lo contestado se queda guardado.
+2. In Render, in the reader, add `VR_PANEL=1` and `VR_PANEL_MES_USD=2`. With the translation key already set, no other key is needed. With Nebius, also add `VR_PANEL_PROVEEDOR=nebius` and `VR_NEBIUS_CLAVE` (section 11).
+3. The reader starts by itself, topic by topic. Each panel appears when its three models have finished.
+4. To ask again for one topic: `python -m voteranking_indexer panel otra-vez <topic>`. It spends three questions. The earlier answers stay visible until the three new ones are in.
+5. To switch it off, remove `VR_PANEL`. It disappears from the topics and what was answered stays stored.
 
-Si está encendido y le falta algo, el lector lo dice en su registro al arrancar.
+If it is switched on and something is missing, the reader says so in its log at startup.
 
-## 8. Saber si gusta
+## 8. Knowing whether people like it
 
-Con el permiso de medición ([MEDICION.md](MEDICION.md)), abrir el panel cuenta como `ai_panel_open`. El detalle dice solo `voted` o `closed`: no lleva a quién votó ni qué salió. El aviso de privacidad todavía no lo nombra: su frase se publica al encender (sección 7, paso 1). El resumen del equipo trae `ai_panel` con cuántos visitantes votaron y cuántos de ellos lo abrieron.
+With the measurement permission ([MEDICION.md](MEDICION.md)), opening the panel counts as `ai_panel_open`. The detail says only `voted` or `closed`: it does not carry who the fan voted for or what came out. The privacy notice does not name it yet: its sentence is published at switch-on (section 7, step 1). The team's summary includes `ai_panel` with how many visitors voted and how many of them opened it.
 
-Juan adoptó estas señales el 27 de diciembre de 2026, para revisarlas al cerrar la primera temporada de la beta: si lo abre **1 de cada 4** de quienes votan, sigue; si lo abre **menos de 1 de cada 10**, se quita. Son números de partida, sin un dato detrás.
+These signals were adopted on December 27, 2026, to review them when the first season of the beta closes: if **1 of every 4** of those who vote opens it, it stays; if **fewer than 1 of every 10** opens it, it is removed. They are starting numbers, with no data behind them.
 
 ```sql
 SELECT count(*) AS votaron, count(*) FILTER (WHERE abrio) AS lo_abrieron FROM (
@@ -123,73 +123,73 @@ SELECT count(*) AS votaron, count(*) FILTER (WHERE abrio) AS lo_abrieron FROM (
   GROUP BY visitor_hash HAVING bool_or(name IN ('vote_free', 'vote_paid'))) v;
 ```
 
-## 9. Código
+## 9. Code
 
-- Lector: `ai_panel.py`, `nebius.py` (la llamada a Nebius Token Factory), la tabla `ai_panel_asks` (migración 0080), `GET /topics/{tema}/ai-panel`, y `ai_panel` en `/topics/{tema}/info` cuando hay algo que enseñar.
-- Sitio: `components/PanelDeIA.tsx`, `lib/panel.ts`, `app/panel.css` y las frases `panel` de `lib/i18n/`.
-- Pruebas: `indexer/tests/test_panel_de_ia.py`, `indexer/tests/test_nebius.py`, `frontend/lib/panel.test.ts` y `frontend/navegador/panel.test.ts`. Usan respuestas inventadas y nunca llaman al proveedor.
+- Reader: `ai_panel.py`, `nebius.py` (the call to Nebius Token Factory), the table `ai_panel_asks` (migration 0080), `GET /topics/{topic}/ai-panel`, and `ai_panel` in `/topics/{topic}/info` when there is something to show.
+- Site: `components/PanelDeIA.tsx`, `lib/panel.ts`, `app/panel.css` and the `panel` phrases of `lib/i18n/`.
+- Tests: `indexer/tests/test_panel_de_ia.py`, `indexer/tests/test_nebius.py`, `frontend/lib/panel.test.ts` and `frontend/navegador/panel.test.ts`. They use made-up answers and never call the provider.
 
-## 10. Límites
+## 10. Limits
 
-- Nadie ha visto todavía una respuesta real de los modelos a estas preguntas.
-- Tres modelos del mismo proveedor pueden parecerse entre sí: no son tres opiniones independientes. Con Nebius son de tres casas distintas, y aun así no son tres personas.
-- El orden en que se enseñan los candidatos influye. Barajar reparte ese efecto, no lo quita, y con una sola pregunta no se puede medir.
-- Cuando el proveedor retire un modelo, sus preguntas dejan de contestarse hasta que se cambie `VR_PANEL_MODELOS`. Al cambiar un modelo, los temas de la temporada se completan con el nuevo.
-- Las frases en japonés, coreano, portugués y alemán son borradores sin revisión nativa.
+- Nobody has yet seen a real answer from the models to these questions.
+- Three models from the same provider can resemble each other: they are not three independent opinions. With Nebius they come from three different makers, and even so they are not three people.
+- The order in which the candidates are shown has an influence. Shuffling spreads that effect, it does not remove it, and with a single question it cannot be measured.
+- When the provider retires a model, its questions stop being answered until `VR_PANEL_MODELOS` is changed. When a model is changed, the season's topics are completed with the new one.
+- The phrases in Japanese, Korean, Portuguese and German are drafts without native review.
 
-## 11. Con modelos abiertos, por Nebius Token Factory
+## 11. With open models, through Nebius Token Factory
 
-Juan aceptó el 28 de diciembre de 2026 sumar un segundo proveedor de IA, para presentar el panel en el Nebius AI Builder Hackathon. Sus reglas piden que el proyecto llame a la API de Nebius Token Factory **directo, sin pasar por un intermediario**.
+On December 28, 2026 it was agreed to add a second AI provider, in order to present the panel at the Nebius AI Builder Hackathon. Its rules require the project to call the Nebius Token Factory API **directly, without going through an intermediary**.
 
-Sigue siendo "tres del mismo": tres modelos servidos por un solo proveedor. Cambia que ese proveedor sirve modelos abiertos de varias casas, así que el panel puede juntar tres que no hizo la misma empresa.
+It is still what was decided: three models served by a single provider. What changes is that this provider serves open models from several makers, so the panel can bring together three that were not made by the same company.
 
-### Qué cambia para el fan
+### What changes for the fan
 
-- Debajo del nombre de cada modelo dice quién lo hizo.
-- En *How we asked* dice quién los sirve: *The models are served by Nebius Token Factory.*
-- Nada más. Se sigue viendo después de votar, y siguen sin ser votos.
+- Below the name of each model it says who made it.
+- In *How we asked* it says who serves them: *The models are served by Nebius Token Factory.*
+- Nothing else. It is still shown after voting, and they are still not votes.
 
-### Los tres modelos
+### The three models
 
-| Modelo | Quién lo hizo |
+| Model | Who made it |
 | --- | --- |
 | `openai/gpt-oss-120b` | OpenAI |
 | `zai-org/GLM-5.3-Flash` | Z.ai |
 | `nvidia/Nemotron-3.5-Super-VL` | NVIDIA |
 
-Sus identificadores salen de la documentación de Nebius, leída el 28 de diciembre de 2026. Se cambian con `VR_PANEL_MODELOS`, sin tocar el código. Nebius retira modelos cada mes y no desvía las peticiones al que lo reemplaza: cuando retire uno, hay que poner otro ahí.
+Their identifiers come from the Nebius documentation, read on December 28, 2026. They are changed with `VR_PANEL_MODELOS`, without touching the code. Nebius retires models every month and does not redirect requests to the replacement: when it retires one, another has to be put there.
 
-### El precio se lee de Nebius, no se copia aquí
+### The price is read from Nebius, it is not copied here
 
-Antes de preguntar, el lector lee la lista de modelos de Nebius, que trae el precio de cada uno. Leerla no cuesta. Con ese precio aparta lo más que puede costar la pregunta, igual que con los otros modelos (sección 5).
+Before asking, the reader reads the Nebius model list, which includes the price of each one. Reading it costs nothing. With that price it sets aside the most the question can cost, the same as with the other models (section 5).
 
-- Un modelo que **no está en la lista**, o que está **sin precio**, no se usa. A los otros dos sí se les pregunta, y el tema no enseña el panel hasta que estén los tres.
-- Si la lista no se puede leer, no se pregunta nada y se vuelve a intentar en 15 minutos.
-- La lista se vuelve a leer cada 6 horas.
+- A model that **is not in the list**, or that is listed **without a price**, is not used. The other two are still asked, and the topic does not show the panel until all three are in.
+- If the list cannot be read, nothing is asked and it is tried again in 15 minutes.
+- The list is read again every 6 hours.
 
-En un sitio que compara proveedores, el 21 de diciembre de 2026 los tres costaban entre 0.15 y 0.30 USD por millón de tokens de entrada y entre 0.50 y 0.90 de salida. Con esos precios, una vuelta por los 43 temas costaría **menos de 0.25 USD** aunque todas las respuestas llegaran al límite. Es un cálculo con precios de terceros, sin una factura que lo confirme.
+On a site that compares providers, on December 21, 2026 the three cost between 0.15 and 0.30 USD per million input tokens and between 0.50 and 0.90 for output. With those prices, one round through the 43 topics would cost **less than 0.25 USD** even if every answer reached the limit. It is a calculation with third-party prices, without an invoice to confirm it.
 
-### Cómo se le pregunta
+### How it is asked
 
-- Una petición por pregunta a `https://api.tokenfactory.nebius.com/v1/chat/completions`, sin librerías, sin pasar por ningún proxy y sin seguir redirecciones. La clave solo va a ese sitio.
-- Lleva las mismas instrucciones y la misma pregunta que con cualquier modelo, y pide la respuesta con la forma que solo deja un número de la lista.
-- No todos los modelos abiertos aceptan esa forma. El que no la acepta rechaza la petición sin cobrarla, y se le pide de un modo más simple: primero sin pedirle que piense poco, luego sin la forma. En ese último caso solo vale una respuesta que sea el número y nada más.
-- Si la respuesta dice que contestó otro modelo, no se le atribuye a este.
-- Si Nebius no manda la cuenta de tokens, se anota lo más que pudo gastar.
+- One request per question to `https://api.tokenfactory.nebius.com/v1/chat/completions`, with no libraries, without going through any proxy and without following redirects. The key goes only to that address.
+- It carries the same instructions and the same question as with any model, and asks for the answer in the shape that allows only a number from the list.
+- Not all open models accept that shape. One that does not accept it rejects the request without charging for it, and it is asked in a simpler way: first without asking it to think little, then without the shape. In that last case only an answer that is the number and nothing else is valid.
+- If the answer says that another model answered, it is not attributed to this one.
+- If Nebius does not send the token count, the most it could have spent is recorded.
 
-### Encenderlo con Nebius
+### Switching it on with Nebius
 
-1. Abrir la cuenta en Nebius Token Factory y crear una clave. La cuenta es de Juan.
-2. Guardar la clave en Bitwarden (proyecto `vr-produccion`) como `VR_NEBIUS_CLAVE`, y de ahí a Render. Nunca en el chat ni en el repositorio.
-3. Antes de gastar nada, en el lector: `python -m voteranking_indexer panel`. Dice si los tres modelos están en la lista de Nebius, con su precio, y cuánto costaría una vuelta.
-4. Si falta alguno, poner otro en `VR_PANEL_MODELOS`.
-5. Los pasos de la sección 7, con `VR_PANEL_PROVEEDOR=nebius`.
+1. Open the account at Nebius Token Factory and create a key. Whoever administers the project opens the account.
+2. Store the key in Bitwarden (project `vr-produccion`) as `VR_NEBIUS_CLAVE`, and from there take it to Render. Never in the chat or in the repository.
+3. Before spending anything, in the reader: `python -m voteranking_indexer panel`. It says whether the three models are in the Nebius list, with their price, and how much one round would cost.
+4. If one is missing, put another in `VR_PANEL_MODELOS`.
+5. The steps of section 7, with `VR_PANEL_PROVEEDOR=nebius`.
 
-Para volver a los modelos de antes, quitar `VR_PANEL_PROVEEDOR`. Lo que contestaron los de Nebius se queda guardado y deja de enseñarse.
+To go back to the earlier models, remove `VR_PANEL_PROVEEDOR`. What the Nebius models answered stays stored and stops being shown.
 
-### Lo que falta ver
+### What remains to be seen
 
-- **Nadie ha llamado a Nebius con este código.** Está escrito con su documentación y probado contra un servidor de ensayo que contesta como ella dice. La primera llamada de verdad es el paso 3, que no gasta.
-- No se ha visto si estos tres modelos aceptan la forma de la respuesta, ni cuánto escriben antes de contestar.
-- Los precios de arriba no vienen de Nebius.
-- A Nebius van la pregunta del tema y los nombres de los candidatos, igual que a cualquier modelo del panel (sección 3). No va nada de los fans.
+- **Nobody has called Nebius with this code.** It is written from its documentation and tested against a stand-in server that answers as the documentation says. The first real call is step 3, which spends nothing.
+- It has not been seen whether these three models accept the shape of the answer, or how much they write before answering.
+- The prices above do not come from Nebius.
+- Nebius receives the topic's question and the names of the candidates, the same as any model of the panel (section 3). Nothing about the fans is sent.

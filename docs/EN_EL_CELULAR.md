@@ -1,101 +1,101 @@
-# voteRanking en la pantalla de inicio, y el engranaje de Ajustes
+# voteRanking on the home screen, and the Settings gear
 
-El sitio se puede dejar como ícono en el teléfono, junto a las apps, y abrirlo con un toque en su propia ventana. La opción vive en **Ajustes**, la hoja que abre el engranaje de la cabecera, y se ofrece una sola vez por su cuenta, después de un voto.
+The site can be kept as an icon on the phone, next to the apps, and opened with one tap in its own window. The option lives in **Settings**, the sheet that the gear in the header opens, and it is offered only once on its own, after a vote.
 
-Pedido de Juan (28 de diciembre de 2026): "como podemos hacer un acceso directo a la app desde el movil?, podemos crear un popup que cree esto con un boton para el usuario y lo tenga como icono en su movil?". Y después: "crea esos recursos ...; crea el icono de engranaje comunmente usado en settings para enlazar a esas configuraciones".
+Request of December 28, 2026: a shortcut to the site from the phone, offered in a notice with a button that leaves it as an icon on the phone. Afterwards the request was to build it, with the gear that is commonly used for settings as the way into those options.
 
-Entró como excepción a la pausa de funciones nuevas (27 de diciembre). Ese mismo día Juan dijo que la cantidad de cosas que se pueden tocar ya abruma: por eso la invitación sale una vez y no vuelve.
+It went in as an exception to the pause on new features (December 27). That same day it was pointed out that the number of things that can be tapped is already overwhelming: that is why the invitation appears once and does not come back.
 
-## 1. Qué lee el teléfono
+## 1. What the phone reads
 
-Un archivo, el manifiesto (`frontend/app/manifest.ts`, que arma `lib/instalar.ts`). Next lo entrega en `/manifest.webmanifest` y lo anuncia en cada página.
+One file, the manifest (`frontend/app/manifest.ts`, built by `lib/instalar.ts`). Next serves it at `/manifest.webmanifest` and announces it on every page.
 
-| Qué dice | Valor | Por qué |
+| What it says | Value | Why |
 | --- | --- | --- |
-| Nombre | voteRanking | El que queda bajo el ícono. |
-| Dónde abre | `/` | De ahí cada quien llega a su idioma, como siempre (`middleware.ts`). |
-| Qué es suyo | Todo el sitio (`scope: "/"`) | En Android, un enlace del sitio tocado en otra app abre en el ícono. Así vuelve Xaman después de firmar. |
-| Cómo abre | En su propia ventana (`standalone`) | Sin la barra del navegador. |
-| Colores | La noche (`VERBENA.noche`) | La pantalla de arranque y la barra de arriba. |
-| Íconos | 192 y 512 px, en dos cortes | Ver abajo. |
+| Name | voteRanking | The one that stays under the icon. |
+| Where it opens | `/` | From there each person reaches their language, as always (`middleware.ts`). |
+| What belongs to it | The whole site (`scope: "/"`) | On Android, a link to the site tapped in another app opens in the icon. That is how Xaman returns after signing. |
+| How it opens | In its own window (`standalone`) | Without the browser bar. |
+| Colors | The night (`VERBENA.noche`) | The splash screen and the top bar. |
+| Icons | 192 and 512 px, in two crops | See below. |
 
-El manifiesto va sin idioma, como `robots.txt`: está en el `matcher` de `middleware.ts` y en `SIN_IDIOMA` (`lib/i18n/idiomas.ts`). Es uno solo, en inglés.
+The manifest has no language, like `robots.txt`: it is in the `matcher` of `middleware.ts` and in `SIN_IDIOMA` (`lib/i18n/idiomas.ts`). There is only one, in English.
 
-**No hay service worker.** Chrome, Edge y Samsung Internet ya no lo piden para dejar instalar. Sin él, el ícono abre el sitio de siempre, con internet. Guardar páginas para verlas sin conexión, o avisos del teléfono, serían otra función y una decisión de arquitectura de Juan.
+**There is no service worker.** Chrome, Edge and Samsung Internet no longer require it to allow installing. Without it, the icon opens the usual site, with internet. Saving pages to view them offline, or phone notifications, would be another feature and a pending architecture decision.
 
-### Los íconos
+### The icons
 
-Son el podio con gemas de siempre (`lib/iconos.ts`). Android recorta el ícono con la forma de cada teléfono, a veces en círculo, y solo promete respetar el círculo del centro que mide el 80 % del ancho. Con el dibujo normal, las orillas del podio quedaban fuera. Por eso hay dos archivos más, `icon-maskable-192.png` e `icon-maskable-512.png`: el mismo dibujo al 80 %, sobre la misma noche. Los rehace `herramientas/iconos.py` junto con los demás.
+They are the usual podium with gems (`lib/iconos.ts`). Android crops the icon to the shape of each phone, sometimes a circle, and only promises to respect the circle at the center that measures 80% of the width. With the normal drawing, the edges of the podium were left out. That is why there are two more files, `icon-maskable-192.png` and `icon-maskable-512.png`: the same drawing at 80%, on the same night. `herramientas/iconos.py` rebuilds them together with the others.
 
-En iPhone el ícono es `apple-touch-icon.png`, que ya existía, y el nombre sale de `appleWebApp` en `app/[lang]/layout.tsx`.
+On iPhone the icon is `apple-touch-icon.png`, which already existed, and the name comes from `appleWebApp` in `app/[lang]/layout.tsx`.
 
-## 2. Cada aparato lo pone a su manera
+## 2. Each device adds it in its own way
 
-`formaDeInstalar` (`lib/instalar.ts`) decide qué se enseña. La pieza es `components/PonerElIcono.tsx`.
+`formaDeInstalar` (`lib/instalar.ts`) decides what is shown. The component is `components/PonerElIcono.tsx`.
 
-| Forma | Dónde | Qué se ve |
+| Form | Where | What is seen |
 | --- | --- | --- |
-| `boton` | Chrome, Edge y Samsung Internet, en Android y en la computadora | El botón **Add the icon**. Un toque, y el teléfono pregunta si lo agrega. |
-| `iphone` | iPhone y iPad, con cualquier navegador | Los dos pasos dibujados: tocar Compartir y elegir "Add to Home Screen". Ningún sitio puede hacerlo por la persona. |
-| `menu` | Un celular cuyo navegador no avisa (Firefox) | Una frase: está en el menú del navegador. |
-| `otroAparato` | Una computadora sin esa opción | Que esto es para el teléfono. |
-| `puesta` | La página ya corre desde su ícono | Que ya lo está usando así. No se ofrece nada. |
+| `boton` | Chrome, Edge and Samsung Internet, on Android and on a computer | The **Add the icon** button. One tap, and the phone asks whether to add it. |
+| `iphone` | iPhone and iPad, with any browser | The two steps drawn: tap Share and choose "Add to Home Screen". No site can do it for the person. |
+| `menu` | A phone whose browser gives no signal (Firefox) | One sentence: it is in the browser's menu. |
+| `otroAparato` | A computer without that option | That this is for the phone. |
+| `puesta` | The page already runs from its icon | That the person is already using it that way. Nothing is offered. |
 
-El botón depende de un aviso del navegador (`beforeinstallprompt`), que puede llegar antes de que cargue el resto de la página. Lo guarda un guion mínimo en `<head>` (`GUION_DE_INSTALAR`), igual que el de la pausa de animaciones. Guardarlo también evita que Chrome enseñe su propia tira cuando él quiera. El aviso sirve una sola vez: si la persona le dice que no al teléfono, queda la frase del menú hasta que el navegador avise de nuevo.
+The button depends on a signal from the browser (`beforeinstallprompt`), which can arrive before the rest of the page loads. A minimal script in `<head>` (`GUION_DE_INSTALAR`) saves it, like the one for the animation pause. Saving it also prevents Chrome from showing its own strip whenever it wants. The signal works only once: if the person says no to the phone, the menu sentence remains until the browser signals again.
 
-En iPhone, desde iOS 26, Compartir puede estar dentro del menú de tres puntos de Safari. El texto lo dice.
+On iPhone, since iOS 26, Share can be inside Safari's three-dot menu. The text says so.
 
-## 3. La invitación
+## 3. The invitation
 
-`components/Instalar.tsx`. Una tarjeta chica encima de la barra de acceso rápido, con el ícono, una frase y dos botones: **Add the icon** y **Not now**. No es una hoja: no oscurece la página ni se lleva el foco. Un lector de pantalla la oye llegar.
+`components/Instalar.tsx`. A small card above the quick access bar, with the icon, one sentence and two buttons: **Add the icon** and **Not now**. It is not a sheet: it does not darken the page or take the focus. A screen reader hears it arrive.
 
-Sale **una sola vez**, y solo si se cumple todo esto (`tocaInvitar`):
+It appears **only once**, and only if all of this is true (`tocaInvitar`):
 
-- Un voto de la persona ya cuenta. Queda apuntado en el navegador (`vr-instalar` = `toca`) cuando nace la guía de después de votar.
-- Está en un celular.
-- El navegador deja ponerlo con un toque (la forma `boton`).
-- Nada más le está pidiendo algo: ni una hoja abierta, ni una firma en camino, ni el paso que señala la guía de después de votar. En la práctica sale en la siguiente página, o cuando la guía termina.
+- A vote of the person already counts. It is noted in the browser (`vr-instalar` = `toca`) when the after-voting guide starts.
+- The person is on a phone.
+- The browser allows adding it with one tap (the `boton` form).
+- Nothing else is asking the person for something: no open sheet, no signature on its way, and not the step that the after-voting guide points to. In practice it appears on the next page, or when the guide ends.
 
-Al salir se apunta `vista` y no vuelve, ni con otro voto. También se apunta `vista` si la persona pone el ícono desde Ajustes o desde el menú del navegador. Lo mismo queda siempre en Ajustes, y la tarjeta lo dice.
+When it appears, `vista` is noted and it does not come back, not even with another vote. `vista` is also noted if the person adds the icon from Settings or from the browser's menu. The same option always stays in Settings, and the card says so.
 
-**En iPhone no se invita.** Los pasos están en Ajustes para quien los busque, pero la tarjeta no sale por su cuenta: falta ver con un iPhone de verdad cómo regresa Xaman (sección 5). Se cambia en una línea, `FORMAS_QUE_INVITAN`.
+**On iPhone there is no invitation.** The steps are in Settings for whoever looks for them, but the card does not appear on its own: it still has to be seen with a real iPhone how Xaman returns (section 5). It is changed in one line, `FORMAS_QUE_INVITAN`.
 
-Sin almacenamiento en el navegador no se invita: no habría cómo saber que ya se hizo.
+Without browser storage there is no invitation: there would be no way to know that it was already done.
 
-## 4. El engranaje y la hoja de Ajustes
+## 4. The gear and the Settings sheet
 
-El engranaje va en la cabecera, junto al botón de idioma, en todas las páginas (`components/Ajustes.tsx`). En el celular va en el renglón del nombre, con el sonido, la pausa y el menú ([PUERTAS.md](PUERTAS.md)); en uno de menos de 360 px, el nombre suelta su dibujo para hacerle sitio (`app/ajustes.css`).
+The gear goes in the header, next to the language button, on every page (`components/Ajustes.tsx`). On a phone it goes in the row with the name, with the sound, the pause and the menu ([PUERTAS.md](PUERTAS.md)); on one narrower than 360 px, the name drops its drawing to make room for it (`app/ajustes.css`).
 
-Abre una hoja como la del voto (`components/HojaDeAjustes.tsx`), que llega al tocarlo y no viaja con la página. Reúne lo que cada quien acomoda en su aparato:
+It opens a sheet like the vote sheet (`components/HojaDeAjustes.tsx`), which arrives when the gear is tapped and does not travel with the page. It gathers what each person arranges on their device:
 
-| Parte | Qué hace |
+| Part | What it does |
 | --- | --- |
-| voteRanking en tu pantalla de inicio | Lo de la sección 2. Va primero. |
-| Sonido y Animaciones | Dos interruptores. Dicen y hacen lo mismo que los dos botones de la cabecera (`docs/SONIDO_Y_ANIMACION.md`). |
-| Idioma | La misma lista del botón de idioma (`ListaDeIdiomas`, `components/SelectorDeIdioma.tsx`), en dos columnas. |
-| Tu cuenta | Solo con la cuenta abierta: un botón que abre la hoja de la cuenta, la de siempre (`docs/CUENTA.md`). |
-| Guardar y salir | El botón del pie, siempre a la vista. Cierra la hoja y el engranaje lo confirma. |
+| voteRanking on your home screen | What section 2 describes. It goes first. |
+| Sound and Animations | Two switches. They say and do the same as the two buttons in the header (`docs/SONIDO_Y_ANIMACION.md`). |
+| Language | The same list as the language button (`ListaDeIdiomas`, `components/SelectorDeIdioma.tsx`), in two columns. |
+| Your account | Only with the account open: a button that opens the account sheet, the usual one (`docs/CUENTA.md`). |
+| Save and close | The button at the foot, always in view. It closes the sheet and the gear confirms it. |
 
-La hoja no guarda nada por su cuenta: cada ajuste sigue viviendo donde vivía. Los botones de la cabecera se quedaron como estaban; si un día se quiere una cabecera más corta, ya tienen aquí su lugar.
+The sheet saves nothing on its own: each setting keeps living where it lived. The buttons in the header stayed as they were; if one day a shorter header is wanted, they already have their place here.
 
-**Guardar y salir.** Juan lo pidió el 28 de diciembre de 2026: "agrega el boton guardar y salir dentro de la pagina de configuracion del engrane". Cada ajuste ya se guarda en el aparato al tocarlo, así que el botón no tiene nada pendiente que guardar: es la salida clara. Va pegado al pie de la hoja (`.ajustes-pie`, `position: sticky`), al alcance del pulgar aunque la hoja no quepa entera, y lo que tiene el foco nunca queda tapado por él (`scroll-padding-bottom`). Al tocarlo la hoja se cierra, el foco vuelve al engranaje, sale un momento una palomita sobre él y se dice "Ajustes guardados" a quien usa lector de pantalla (`guardarYSalir`, en `lib/instalar.ts`, junto a lo que abre y cierra la hoja: así el engranaje y la hoja siguen siendo piezas aparte). La ✕ y Escape siguen cerrando igual, sin palomita: tampoco se pierde nada.
+**Save and close.** On December 28, 2026 this button was asked for, inside the Settings sheet. Each setting is already saved on the device when it is tapped, so the button has nothing pending to save: it is the clear way out. It is fixed to the foot of the sheet (`.ajustes-pie`, `position: sticky`), within reach of the thumb even if the whole sheet does not fit, and whatever has the focus is never covered by it (`scroll-padding-bottom`). When it is tapped the sheet closes, the focus returns to the gear, a check mark appears over it for a moment and "Settings saved" is said to whoever uses a screen reader (`guardarYSalir`, in `lib/instalar.ts`, next to what opens and closes the sheet: that way the gear and the sheet remain separate pieces). The ✕ and Escape still close it the same way, without the check mark: nothing is lost that way either.
 
-## 5. El regreso desde Xaman
+## 5. The return from Xaman
 
-No se tocó nada de la firma (`docs/FIRMA_EN_XAMAN.md`). Lo que se espera, y lo que falta ver:
+Nothing about the signature was touched (`docs/FIRMA_EN_XAMAN.md`). What is expected, and what is still to be seen:
 
-- **Android.** Xaman vuelve a la dirección de la página donde se pidió la firma. Con el ícono puesto, Android abre los enlaces del sitio en el ícono y no en Chrome (web.dev, "WebAPKs on Android"). El ícono y Chrome comparten lo guardado, así que si abriera en Chrome, esa pestaña retomaría el voto igual, como hoy. **Falta verlo en un teléfono de verdad.**
-- **iPhone.** El ícono es una ventana aparte de Safari, sin nada compartido (WebKit, error 181849: "Home Screen apps are created as isolated entities without shared state with the browser"). Dos cosas siguen de ahí: en el ícono hay que conectar la wallet otra vez, y es probable que Xaman, al volver, abra Safari y no el ícono. El voto contaría igual, y el ícono lo enseña al regresar a él, porque pregunta cada vez que vuelve a verse. **Nadie lo ha probado**, y por eso en iPhone no se invita.
+- **Android.** Xaman returns to the address of the page where the signature was requested. With the icon added, Android opens the site's links in the icon and not in Chrome (web.dev, "WebAPKs on Android"). The icon and Chrome share what is saved, so if it opened in Chrome, that tab would resume the vote all the same, as it does today. **It still has to be seen on a real phone.**
+- **iPhone.** The icon is a window separate from Safari, with nothing shared (WebKit, bug 181849: "Home Screen apps are created as isolated entities without shared state with the browser"). Two things follow from that: in the icon the wallet has to be connected again, and it is likely that Xaman, on returning, opens Safari and not the icon. The vote would count all the same, and the icon shows it when the person goes back to it, because it asks every time it becomes visible again. **Nobody has tried it**, and that is why on iPhone there is no invitation.
 
-## 6. Qué se prueba
+## 6. What is tested
 
-- `lib/instalar.test.ts`: el manifiesto trae lo que piden los navegadores, sus íconos existen, cada aparato recibe su forma, cuándo sale la invitación, y el guion de `<head>`.
-- `navegador/ajustes.test.ts`, en Chromium: el manifiesto se entrega sin pasar por el idioma, el engranaje cabe a 390, 360 y 320 px, la hoja en celular y computadora, los interruptores, el idioma, los pasos de iPhone, la invitación de punta a punta con un voto de práctica, y «Guardar y salir» en un celular bajito: a la vista sin deslizar, cierra, lo confirma y lo elegido sigue al recargar. El aviso del navegador ahí es de mentira: ese Chromium no instala nada.
+- `lib/instalar.test.ts`: the manifest carries what the browsers require, its icons exist, each device gets its form, when the invitation appears, and the script in `<head>`.
+- `navegador/ajustes.test.ts`, in Chromium: the manifest is served without going through the language, the gear fits at 390, 360 and 320 px, the sheet on a phone and on a computer, the switches, the language, the iPhone steps, the invitation from end to end with a practice vote, and "Save and close" on a short phone: in view without scrolling, it closes, it confirms it and what was chosen is still there on reload. The browser's signal there is fake: that Chromium installs nothing.
 
-Falta con un teléfono de verdad: que Chrome ofrezca instalar, cómo se ve el ícono recortado, la pantalla de arranque, el regreso desde Xaman y todo lo de iPhone.
+Still missing with a real phone: that Chrome offers to install, how the cropped icon looks, the splash screen, the return from Xaman and everything about iPhone.
 
-## 7. Por decidir
+## 7. To be decided
 
-- Si en iPhone también sale la invitación, cuando alguien lo pruebe.
-- Si el engranaje reemplaza en el celular a los botones de idioma, sonido y pausa, que ya están dentro de Ajustes.
-- Guardar páginas para abrir sin conexión (service worker): arquitectura.
+- Whether the invitation also appears on iPhone, once someone tries it.
+- Whether on a phone the gear replaces the language, sound and pause buttons, which are already inside Settings.
+- Saving pages to open offline (service worker): architecture.

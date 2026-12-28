@@ -1,87 +1,87 @@
-# Las imágenes de los fans: foto de avatar y fan art
+# Fan images: avatar photo and fan art
 
-**Hoy están apagadas.** El código está listo, pero no se ve ni se puede subir nada hasta que Juan siga la [guía para encenderlas](GUIA_IMAGENES.md).
+**Today they are switched off.** The code is ready, but nothing can be seen or uploaded until the [guide to switch them on](GUIA_IMAGENES.md) is followed.
 
-## 1. Lo que decidió Juan (21 de diciembre de 2026)
+## 1. What was decided (December 21, 2026)
 
-1. **"Cloudflare R2":** ahí se guardan las fotos (punto 10) y el fan art (punto 16). La cuenta la abre él.
-2. La foto es **opcional y se puede borrar**, vive en nuestro servidor y nunca va a XRPL. Sin foto, cada quien conserva su criatura dibujada.
-3. **"Decidirlo después"** para el dominio propio. El filtro contra material de abuso infantil lo necesita, así que todo queda apagado mientras tanto.
-4. **"Yo solo por ahora":** él revisa solo durante la alpha.
+1. **Cloudflare R2:** the photos (point 10) and the fan art (point 16) are stored there. Whoever administers the project opens the account.
+2. The photo is **optional and can be deleted**, lives on our server and never goes to XRPL. Without a photo, everyone keeps their drawn creature.
+3. **The project's own domain is decided later.** The filter against child abuse material needs it, so everything stays switched off in the meantime.
+4. **A single reviewer for now:** during the alpha one person reviews.
 
-## 2. Los números (provisionales, propuestos por Claude)
+## 2. The numbers (provisional, proposed by Claude)
 
-Viven juntos en `ImageRules` (`indexer/voteranking_indexer/images.py`).
+They live together in `ImageRules` (`indexer/voteranking_indexer/images.py`).
 
-| Regla | Valor |
+| Rule | Value |
 | --- | --- |
-| Quién puede subir | Cuenta con 7 días y un voto contado |
-| Qué | JPG, PNG o WebP de hasta 4 MB, 128 px por lado como mínimo y 25 millones de puntos como máximo |
-| Cuántas | Una por mensaje y 3 al día por fan, sumando fotos y fan art |
-| Revisión | **Todas** esperan. Para después: que quien ya tenga 3 aprobadas publique sin espera (`VR_IMAGENES_SIN_ESPERA_DESDE=3`) |
-| Fila máxima | 200 en espera |
-| Tamaño guardado | Foto de 256 × 256; fan art de hasta 1600 px |
+| Who can upload | An account with 7 days and one counted vote |
+| What | JPG, PNG or WebP of up to 4 MB, at least 128 px per side and at most 25 million pixels |
+| How many | One per post and 3 a day per fan, adding photos and fan art together |
+| Review | **All** of them wait. For later: let whoever already has 3 approved publish without waiting (`VR_IMAGENES_SIN_ESPERA_DESDE=3`) |
+| Longest queue | 200 waiting |
+| Stored size | Photo of 256 × 256; fan art of up to 1600 px |
 
-No se aceptan fotos de otras personas, contenido sexual, logos ni copias de arte oficial. Tampoco video ni audio.
+Photos of other people, sexual content, logos and copies of official art are not accepted. Neither are video or audio.
 
-## 3. El recorrido de una imagen
+## 3. The path of an image
 
-1. El fan elige el archivo, describe el fan art para quien no lo puede ver y marca que la imagen es suya. Esa casilla solo la marca él; se guarda la fecha y la versión del texto que leyó.
-2. El mensaje se publica al instante y la imagen se cuelga de él. Si la imagen falla, el mensaje ya está a salvo y se puede intentar otra vez desde ahí.
-3. El servidor mira qué archivo es de verdad, sin creerle al nombre. Lo recorta (foto) o lo achica (fan art) y **dibuja un archivo nuevo**, un WebP sin datos ocultos: ni cámara, ni fecha, ni ubicación. El original no se guarda.
-4. Espera en el cubo de **revisión**, que no tiene dirección pública. La ven su autor y Juan, con su sesión.
-5. Juan la ve en **Moderación → Fan images**. Llega tapada, y no se puede aprobar sin abrirla.
-   - **Aprobar:** pasa al cubo **público**, con su etiqueta "Fan art" y el nombre de su autor.
-   - **Rechazar:** el archivo se borra y el fan ve el motivo.
-6. Lo publicado se puede quitar después desde la misma bandeja. Queda en el registro público, sin decir de quién era.
+1. The fan chooses the file, describes the fan art for those who cannot see it and ticks that the image is theirs. Only the fan ticks that box; the date and the version of the text they read are saved.
+2. The post is published at once and the image is attached to it. If the image fails, the post is already safe and the upload can be tried again from there.
+3. The server looks at what the file really is, without trusting the name. It crops it (photo) or shrinks it (fan art) and **draws a new file**, a WebP with no hidden data: no camera, no date, no location. The original is not kept.
+4. It waits in the **review** bucket, which has no public address. Its author and the team see it, with their session.
+5. The team sees it in **Moderation → Fan images**. It arrives covered, and it cannot be approved without opening it.
+   - **Approve:** it moves to the **public** bucket, with its "Fan art" label and the name of its author.
+   - **Reject:** the file is deleted and the fan sees the reason.
+6. What is published can be taken down later from the same tray. It stays in the public log, without saying whose it was.
 
-## 4. Cuándo se borra de verdad
+## 4. When it is really deleted
 
-| Pasa esto | Con el archivo |
+| This happens | With the file |
 | --- | --- |
-| El fan borra su foto o su imagen, o pone otra foto y se aprueba | Se borra |
-| El fan retira el mensaje, o el equipo lo retira | Se borra con él |
-| La cuenta se cierra o se borra | Se borran todas sus imágenes |
-| Juan la rechaza o la quita | Se borra |
-| Se marca como posible abuso infantil | **Se sella** (sección 5) |
+| The fan deletes their photo or their image, or sets another photo and it is approved | It is deleted |
+| The fan withdraws the post, or the team withdraws it | It is deleted with it |
+| The account is closed or deleted | All its images are deleted |
+| The team rejects it or takes it down | It is deleted |
+| It is marked as possible child abuse | **It is sealed** (section 5) |
 
-Una copia puede seguir viéndose hasta 10 minutos en la red de Cloudflare y en los navegadores que ya la abrieron. Si alguien la descargó, no hay forma de quitársela.
+A copy can remain visible for up to 10 minutes on Cloudflare's network and in the browsers that already opened it. If someone downloaded it, there is no way to take it from them.
 
-Si el almacén no contesta, el borrado queda anotado (`image_trash`) y se repite en el siguiente cambio o al arrancar.
+If the storage does not answer, the deletion is noted (`image_trash`) and is repeated at the next change or at startup.
 
-Un mensaje **oculto** deja de mostrar su imagen, pero el archivo sigue ahí por si se restaura: quien tenga su dirección directa todavía la abre.
+A **hidden** post stops showing its image, but the file is still there in case it is restored: whoever has its direct address can still open it.
 
-## 5. Posible abuso infantil
+## 5. Possible child abuse
 
-Al elegir ese motivo, la imagen deja de verse, sale del cubo público y se queda **sellada** en el de revisión. Nadie la vuelve a ver desde el sitio, tampoco Juan, y esa wallet ya no puede subir más. Al fan solo se le dice que no sigue las reglas.
+When that reason is chosen, the image stops being shown, leaves the public bucket and stays **sealed** in the review bucket. Nobody sees it again from the site, not even the team, and that wallet can no longer upload. The fan is only told that it does not follow the rules.
 
-No se borra porque, en Estados Unidos, [la ley](https://www.law.cornell.edu/uscode/text/18/2258A) obliga a los proveedores a denunciarlo a NCMEC y a conservar lo denunciado un año. Si eso aplica a este proyecto, y qué pide México, lo dice el abogado. Los pasos están en la [guía](GUIA_IMAGENES.md).
+It is not deleted because, in the United States, [the law](https://www.law.cornell.edu/uscode/text/18/2258A) requires providers to report it to NCMEC and to keep what was reported for one year. Whether that applies to this project, and what other jurisdictions require, is for the lawyer to say. The steps are in the [guide](GUIA_IMAGENES.md).
 
-**El filtro no reemplaza la revisión.** [Cloudflare compara](https://developers.cloudflare.com/changelog/2025-02-04-easier-onboarding-for-csam-scanning-tool) las imágenes con listas de material ya conocido cuando entran a su caché, o sea después de publicarse. Lo que espera en la bandeja todavía no pasó por él, y lo nuevo o desconocido no lo detecta.
+**The filter does not replace the review.** [Cloudflare compares](https://developers.cloudflare.com/changelog/2025-02-04-easier-onboarding-for-csam-scanning-tool) the images with lists of already known material when they enter its cache, that is, after they are published. What waits in the tray has not gone through it yet, and it does not detect what is new or unknown.
 
-## 6. Cómo está hecho
+## 6. How it is built
 
-| Pieza | Dónde |
+| Part | Where |
 | --- | --- |
-| Reglas, revisión y limpieza | `indexer/voteranking_indexer/images.py` |
-| Almacén (R2, con dos cubos) | `indexer/voteranking_indexer/storage.py` |
-| Tablas `fan_images` e `image_trash` | la migración `imagenes_de_fans` |
-| Qué falta para encender | `Settings.images_missing()` en `config.py` |
-| Foto, fan art y bandeja | `frontend/components/Fotos.tsx`, `ImageTray.tsx` |
+| Rules, review and cleanup | `indexer/voteranking_indexer/images.py` |
+| Storage (R2, with two buckets) | `indexer/voteranking_indexer/storage.py` |
+| Tables `fan_images` and `image_trash` | the `imagenes_de_fans` migration |
+| What is missing to switch on | `Settings.images_missing()` in `config.py` |
+| Photo, fan art and tray | `frontend/components/Fotos.tsx`, `ImageTray.tsx` |
 
-- **Bibliotecas nuevas en el lector:** Pillow, para abrir y volver a dibujar imágenes, y boto3, para hablar con R2. boto3 solo se carga si hay claves.
-- La web las muestra solo si el lector las ofrece en `/me`. Con el lector apagado no aparece ningún botón.
-- El archivo pasa por el puente de la web (`/api/forum`), igual que los mensajes. Vercel corta en 4.5 MB, y por eso el tope es 4.
-- La foto **no** entra en las imágenes para compartir en redes: esas copias ya no se podrían borrar. Ahí sigue la criatura dibujada.
-- Se abre una imagen a la vez, porque el servidor es chico.
+- **New libraries in the reader:** Pillow, to open and redraw images, and boto3, to talk to R2. boto3 is only loaded if there are keys.
+- The site shows them only if the reader offers them in `/me`. With the reader switched off no button appears.
+- The file goes through the site's bridge (`/api/forum`), the same as posts. Vercel cuts off at 4.5 MB, and that is why the cap is 4.
+- The photo does **not** go into the images for sharing on social networks: those copies could no longer be deleted. The drawn creature stays there.
+- One image is opened at a time, because the server is small.
 
-**Apagarlas de urgencia:** vaciar `VR_IMAGENES` en Render. Dejan de mostrarse y de recibirse en todo el sitio. Para que tampoco abran sus direcciones directas, hay que desactivar el dominio en el cubo público.
+**Switching them off in an emergency:** empty `VR_IMAGENES` in Render. They stop being shown and received across the whole site. So that their direct addresses stop opening too, the domain has to be disabled on the public bucket.
 
-## 7. Lo que falta verificar
+## 7. What is left to verify
 
-- **Con R2 de verdad:** las pruebas usan un almacén en memoria y un servidor S3 de mentira.
-- El filtro de Cloudflare sobre el dominio, cuando exista.
-- La memoria en Render (512 MB) con fotos grandes.
-- En un teléfono real: elegir desde la cámara y desde la galería.
-- Los textos en japonés, coreano, portugués y alemán, con una persona nativa.
-- El abogado: [legal/borrador-imagenes.md](legal/borrador-imagenes.md).
+- **With real R2:** the tests use an in-memory storage and a fake S3 server.
+- The Cloudflare filter on the domain, when it exists.
+- The memory on Render (512 MB) with large photos.
+- On a real phone: choosing from the camera and from the gallery.
+- The texts in Japanese, Korean, Portuguese and German, with a native speaker.
+- The lawyer: [legal/borrador-imagenes.md](legal/borrador-imagenes.md).

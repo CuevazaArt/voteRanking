@@ -2,7 +2,7 @@
 
 > **Off.** The AI Panel is built and tested, and it is switched off on the live site. Nobody has called the real Nebius API with this code yet: it follows the Token Factory documentation as read on December 28, 2026, and it is tested against a stand-in server. Turning it on spends money, so the founder decides when.
 
-The full guide, in Spanish, is [PANEL_DE_IA.md](PANEL_DE_IA.md). This page covers the part that runs on Nebius.
+The full guide is [PANEL_DE_IA.md](PANEL_DE_IA.md). This page covers the part that runs on Nebius.
 
 ## What the AI Panel is
 

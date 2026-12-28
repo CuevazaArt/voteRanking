@@ -1,49 +1,49 @@
-# Temas hermanos por región
+# Sibling topics by region
 
-> Versión 1, 16 de diciembre de 2026. Construido en el lector y en la web; todavía no hay ninguna familia cargada en el catálogo real.
+> Version 1, December 16, 2026. Built in the reader and in the site; no family has been loaded into the real catalog yet.
 
-Un mismo tema puede tener **un hermano por región** y **un tema que los agrupa**. Cada región vota entre sus propios candidatos, y el que agrupa muestra la suma de todas. Todo sigue disponible para todos: la región solo decide qué se muestra primero.
+One topic can have **one sibling per region** and **one topic that groups them**. Each region votes among its own candidates, and the grouping topic shows the sum of all of them. Everything stays available to everyone: the region only decides what is shown first.
 
-La idea es de Juan (15 de diciembre de 2026): "ranking hermanos y uno que los agrupe". El 16 de diciembre aceptó las cinco elecciones de abajo ("Sí, con tus elecciones").
+The idea dates from December 15, 2026: sibling topics and one topic that groups them. On December 16 the five choices below were accepted, as they were proposed.
 
-## 1. Las cinco elecciones
+## 1. The five choices
 
-| # | Elección | Qué significa |
+| # | Choice | What it means |
 |---|---|---|
-| 1 | El tema que agrupa **suma** a sus hermanos | No recibe votos propios ni tiene temporadas. Su tabla es la suma de las tablas de sus hermanos. |
-| 2 | Suma **voto por voto** | Cada voto pesa lo mismo, venga de la región que venga. Una región con más votos pesa más; no se promedia por región. |
-| 3 | **Una región por idioma** del sitio | Las regiones son `region-en`, `region-es`, `region-ja`, `region-ko`, `region-pt` y `region-de`. El idioma de la dirección (`/es`, `/ja`…) decide cuál va primero. |
-| 4 | Lo que ya existe **no cambia** | Los temas y los votos de antes quedan igual. Una familia por región se crea nueva en el catálogo. |
-| 5 | **Un voto gratis por región** | Cada hermano es un tema completo, con sus temporadas y sus reglas. Una wallet tiene su voto gratis en cada uno, y todos suman en el que agrupa. |
+| 1 | The grouping topic **adds up** its siblings | It receives no votes of its own and has no seasons. Its table is the sum of its siblings' tables. |
+| 2 | It adds up **vote by vote** | Every vote weighs the same, whatever region it comes from. A region with more votes weighs more; there is no averaging by region. |
+| 3 | **One region per language** of the site | The regions are `region-en`, `region-es`, `region-ja`, `region-ko`, `region-pt` and `region-de`. The language in the address (`/es`, `/ja`…) decides which one goes first. |
+| 4 | What already exists **does not change** | The earlier topics and votes stay the same. A family by region is created new in the catalog. |
+| 5 | **One free vote per region** | Each sibling is a complete topic, with its seasons and its rules. A wallet has its free vote in each one, and all of them add up in the grouping topic. |
 
-## 2. Cómo funciona
+## 2. How it works
 
-**En la base (migraciones 0011 y 0036).** Un tema puede decir de qué región es (`region_id`) y cuál es el tema principal que lo agrupa (`main_topic_id`). La base cuida la forma:
+**In the database (migrations 0011 and 0036).** A topic can say which region it belongs to (`region_id`) and which main topic groups it (`main_topic_id`). The database guards the shape:
 
-- Un hermano tiene región, su catálogo es el de la misma galaxia que el que agrupa y solo hay uno por región.
-- El que agrupa no tiene región, no es hermano de otro y no es una dimensión. Las regiones y las dimensiones no se mezclan.
-- El que agrupa **no tiene temporadas**: la base rechaza abrirle una. Y un tema que ya tiene temporadas no puede volverse el que agrupa, así que ningún tema de antes cambia de papel por accidente.
+- A sibling has a region, its catalog is the one of the same galaxy as the grouping topic, and there is only one per region.
+- The grouping topic has no region, is not a sibling of another topic and is not a dimension. Regions and dimensions do not mix.
+- The grouping topic **has no seasons**: the database refuses to open one for it. And a topic that already has seasons cannot become the grouping topic, so no earlier topic changes role by accident.
 
-**En el lector.**
+**In the reader.**
 
-- Un pago de voto dirigido al que agrupa no cuenta. Queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_topic`, y la web le dice al fan que se vota en el tema de cada región.
-- La tabla de hoy del que agrupa suma la temporada que corre de cada hermano que no está archivado. La tabla histórica suma el histórico de todos, también el de los archivados.
-- Un candidato que está en varias regiones sale una sola vez, con la suma y con el desglose por región.
-- Los fans se cuentan una sola vez: una wallet que votó por el mismo candidato en dos regiones es un fan, no dos.
-- Un empate se decide igual que en cada hermano: quien entró antes al tema y luego quien recibió antes su primer voto.
-- En la lista de temas, los votos del que agrupa son la suma de sus hermanos. La búsqueda dice de qué región es cada tema y cuál agrupa. En las tendencias el que agrupa no sale (ahí salen sus hermanos, que es donde se vota).
-- En el foro no se le pueden abrir rondas de candidatos nuevos: se abren en cada hermano.
+- A vote payment addressed to the grouping topic does not count. It stays in the chain log with the verdict *rejected* and the reason `grouping_topic`, and the site tells the fan that voting happens in each region's topic.
+- The grouping topic's table for today adds up the current season of each sibling that is not archived. The all-time table adds up the all-time totals of all of them, including the archived ones.
+- A candidate that is in several regions appears only once, with the sum and with the breakdown by region.
+- Fans are counted only once: a wallet that voted for the same candidate in two regions is one fan, not two.
+- A tie is decided the same way as in each sibling: whoever entered the topic first, and then whoever received its first vote earlier.
+- In the list of topics, the grouping topic's votes are the sum of its siblings. The search says which region each topic belongs to and which topic groups it. The grouping topic does not appear in the trends (its siblings appear there, which is where voting happens).
+- In the forum, rounds of new candidates cannot be opened for it: they are opened in each sibling.
 
-**En la web.**
+**In the site.**
 
-- En la página de cualquier tema de la familia hay fichas para saltar entre regiones: primero tu región (marcada "tu región"), después "Todas las regiones" y al final las demás.
-- La página del que agrupa no tiene botón de voto. En su lugar invita a votar en cada región, la tuya primero. Su gráfica parte cada barra por región, con un color fijo por región y una leyenda; la tabla de datos trae una columna por región.
-- La página de un hermano es un tema normal, con una línea que dice de qué región es y enlaza al que agrupa. Después de votar, "Sigue votando" propone el mismo tema en otras regiones, donde la wallet tiene otro voto gratis.
-- La búsqueda pone primero los temas de tu región, después los que son para todos y al final los de las demás regiones. Junto a cada uno dice su región.
+- On the page of any topic in the family there are chips to jump between regions: first your region (marked "your region"), then "All regions" and finally the others.
+- The grouping topic's page has no vote button. Instead it invites people to vote in each region, yours first. Its chart splits each bar by region, with a fixed color per region and a legend; the data table has one column per region.
+- A sibling's page is a normal topic, with a line that says which region it belongs to and links to the grouping topic. After voting, "Keep voting" suggests the same topic in other regions, where the wallet has another free vote.
+- The search puts the topics of your region first, then the ones that are for everyone and finally those of the other regions. Next to each one it says its region.
 
-## 3. Cómo se escribe en un catálogo
+## 3. How it is written in a catalog
 
-El que agrupa va primero y no lleva candidatos ni temporadas. Cada hermano dice su región y a quién pertenece:
+The grouping topic goes first and has no candidates or seasons. Each sibling says its region and which topic it belongs to:
 
 ```json
 {
@@ -57,17 +57,17 @@ El que agrupa va primero y no lleva candidatos ni temporadas. Cada hermano dice 
 }
 ```
 
-`python -m voteranking_indexer check archivo.json` avisa si falta la región, si la región no existe, si dos hermanos comparten región, si el que agrupa lleva candidatos o temporadas, o si se mezclan regiones con dimensiones.
+`python -m voteranking_indexer check archivo.json` warns if the region is missing, if the region does not exist, if two siblings share a region, if the grouping topic has candidates or seasons, or if regions are mixed with dimensions.
 
-## 4. Lo que falta y lo que le toca decidir a Juan
+## 4. What is missing and what is still to be decided
 
-- **Cargar la primera familia en el catálogo real.** Hoy no hay ninguna, así que las pantallas de una familia solo se pueden ver con los datos de ejemplo (la familia "postres" de `frontend/lib/demo.ts`, que aparece en una copia local sin lector; el sitio publicado no enseña esos datos). Qué tema estrena la familia y qué candidatos lleva cada región es decisión de Juan.
-- **La portada no se tocó.** Sigue en espera por decisión de Juan. Cuando exista una familia, la lista "Todos los rankings" de la portada mostrará a los hermanos y al que agrupa como temas sueltos, sin el orden "primero tu región", y la cuenta de temas de su categoría subirá. Ordenar la portada por región queda para cuando Juan cierre la discusión de la portada.
-- **Elegir la región a mano.** Hoy la decide el idioma de la dirección. Si se quiere un selector propio de región, solo cambia `regionDeIdioma` en `frontend/lib/regiones.ts`.
-- **Los nombres de las regiones** son los de los idiomas (English, Español, 日本語, 한국어, Português, Deutsch). Las traducciones de los textos nuevos son borradores, como las demás.
+- **Loading the first family into the real catalog.** Today there is none, so the screens of a family can only be seen with the sample data (the "desserts" family in `frontend/lib/demo.ts`, which appears in a local copy without a reader; the published site does not show that data). Which topic debuts the family and which candidates each region has is a pending decision.
+- **The home page was not touched.** It was decided to leave it on hold. When a family exists, the "All rankings" list on the home page will show the siblings and the grouping topic as separate topics, without the "your region first" order, and the topic count of its category will go up. Ordering the home page by region is left for when the discussion about the home page is closed.
+- **Choosing the region by hand.** Today the language in the address decides it. If a dedicated region selector is wanted, only `regionDeIdioma` in `frontend/lib/regiones.ts` changes.
+- **The names of the regions** are the names of the languages (English, Español, 日本語, 한국어, Português, Deutsch). The translations of the new texts are drafts, like the others.
 
-## 5. Pruebas
+## 5. Tests
 
-- Lector: `indexer/tests/test_regiones.py` (la forma en la base, la suma voto por voto, el candidato repetido, el voto rechazado en el que agrupa, el hermano archivado, las listas y el revisor de catálogos). Corren en GitHub contra un PostgreSQL real.
-- Web, lógica: `frontend/lib/regiones.test.ts` y `frontend/lib/familia.test.ts` (el orden de las fichas, las series de la gráfica y la suma).
-- Web, sitio compilado: `frontend/compilado/regiones.test.ts` levanta el sitio ya compilado y revisa las páginas de la familia de ejemplo en español, japonés y portugués.
+- Reader: `indexer/tests/test_regiones.py` (the shape in the database, the vote-by-vote sum, the repeated candidate, the vote rejected in the grouping topic, the archived sibling, the lists and the catalog checker). They run on GitHub against a real PostgreSQL.
+- Site, logic: `frontend/lib/regiones.test.ts` and `frontend/lib/familia.test.ts` (the order of the chips, the chart series and the sum).
+- Site, compiled site: `frontend/compilado/regiones.test.ts` starts the already compiled site and checks the pages of the sample family in Spanish, Japanese and Portuguese.

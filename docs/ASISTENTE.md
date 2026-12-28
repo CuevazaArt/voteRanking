@@ -1,99 +1,99 @@
-# El asistente de propuestas
+# The proposal assistant
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-> **APAGADO y PROVISIONAL.** Se enciende con `VR_ASISTENTE=1` y una clave en Render. Los motivos, las frases, los topes y el modelo son valores para empezar: los decide Juan (sección 8). Las frases en los seis idiomas son borradores y no son consejo legal.
+> **SWITCHED OFF and PROVISIONAL.** It is switched on with `VR_ASISTENTE=1` and a key in Render. The reasons, the phrases, the caps and the model are starting values and are still to be decided (section 8). The phrases in the six languages are drafts and are not legal advice.
 
-Aprobado por Juan el 22 de diciembre de 2026 como etapa 1: orientar a quien propone algo, sin que tenga que saber de leyes. Corre en el lector, con el mismo proveedor de IA que la traducción (`TRADUCCION.md`). **No decide nada:** lo verde sigue pasando por la curación de siempre y lo rojo siempre puede verlo una persona.
+Approved on December 22, 2026 as stage 1: to guide whoever proposes something, without them having to know about laws. It runs in the reader, with the same AI provider as the translation (`TRADUCCION.md`). **It decides nothing:** what is green still goes through the usual curation, and what is red can always be seen by a person.
 
-## 1. Qué ve el fan
+## 1. What the fan sees
 
-Escribe su propuesta (un ranking nuevo en la Jury Room, o un candidato en un ranking) y la manda como siempre. Antes de publicarse, el asistente la lee:
+The fan writes a proposal (a new ranking in the Jury Room, or a candidate in a ranking) and sends it as always. Before it is published, the assistant reads it:
 
-| Luz | Qué le dice | Qué puede hacer |
+| Light | What it tells the fan | What the fan can do |
 | --- | --- | --- |
-| Verde | *You're all set, your proposal is in!* | Nada más: ya se publicó |
-| Amarilla, con versión corregida | *This version works*, y la versión | Usarla, publicar la suya como está, o cambiar su texto |
-| Amarilla, sin versión | *The team will look at this one* | Publicarla, o cambiar su texto |
-| Roja | *This one can't go in*, una línea de por qué y otra de cómo sí | Pedir que la vea una persona, usar la alternativa si la hay, o cambiar su texto |
+| Green | *You're all set, your proposal is in!* | Nothing more: it is already published |
+| Yellow, with a corrected version | *This version works*, and the version | Use it, publish their own as it is, or change their text |
+| Yellow, without a version | *The team will look at this one* | Publish it, or change their text |
+| Red | *This one can't go in*, one line of why and another of how it could go in | Ask for a person to look at it, use the alternative if there is one, or change their text |
 
-- Lo amarillo se publica por el camino de siempre y el equipo recibe una nota. Nunca se queda atorado.
-- Lo que el fan pidió que viera una persona aparece debajo del formulario con su respuesta. El sitio no manda avisos: hay que volver a mirar.
-- Si el asistente está apagado, sin cupo o no contesta, la propuesta **se publica como antes** y se le dice.
-- El enlace *Why?* no aparece hasta que exista la página pública de reglas (`PAGINA_DE_REGLAS` en `frontend/lib/asistente.ts`).
+- What is yellow is published through the usual path and the team receives a note. It never gets stuck.
+- What the fan asked a person to look at appears below the form with its answer. The site sends no notifications: the fan has to come back and look.
+- If the assistant is switched off, out of quota or does not answer, the proposal **is published as before** and the fan is told.
+- The *Why?* link does not appear until the public rules page exists (`PAGINA_DE_REGLAS` in `frontend/lib/asistente.ts`).
 
-## 2. Qué ve el equipo
+## 2. What the team sees
 
-En **Moderación → Asistente de propuestas**, solo moderadores y admin:
+In **Moderation → Proposal assistant**, moderators and admin only:
 
-- **Esperan a una persona:** lo rojo que un fan pidió revisar. *Dejar entrar* lo publica **a nombre de quien lo escribió**; *No entra* no. Los dos piden un motivo, que lee esa persona y queda en el registro público. El registro no dice qué se proponía.
-- **Notas sobre lo publicado:** lo amarillo que ya está en el foro, con la nota del asistente, lo que la persona había escrito si aceptó la corrección, y la marca sugerida *Sensitive*. La marca es una sugerencia escrita; no cambia nada por sí sola.
-- Cuántas revisiones van en el mes.
+- **Waiting for a person:** what is red that a fan asked to have reviewed. *Let it in* publishes it **under the name of whoever wrote it**; *Keep it out* does not. Both ask for a reason, which that person reads and which stays in the public log. The log does not say what was being proposed.
+- **Notes on what's posted:** what is yellow that is already in the forum, with the assistant's note, what the person had written if they accepted the correction, and the suggested label *Sensitive*. The label is a written suggestion; it changes nothing by itself.
+- How many reviews there have been in the month.
 
-## 3. Los motivos
+## 3. The reasons
 
-La IA solo elige un motivo de esta lista. **La luz la pone la tabla, no la IA** (`indexer/voteranking_indexer/proposal_rules.py`), y las frases salen de los diccionarios del sitio. Así nunca escribe explicaciones legales por su cuenta.
+The AI only picks one reason from this list. **The table sets the light, not the AI** (`indexer/voteranking_indexer/proposal_rules.py`), and the phrases come from the site's dictionaries. That way it never writes legal explanations on its own.
 
-| Luz | Motivos |
+| Light | Reasons |
 | --- | --- |
-| Verde | `idea` (ideas, hechos, naturaleza, cosas de todos), `public_domain` (obras de dominio público y cuentos populares) |
-| Amarilla | `owned_work` (obra, personaje, equipo o marca con dueño), `brand_name` (nombre que también es marca), `fan_work`, `living_culture`, `historical_person`, `sensitive_topic`, `off_topic`, `unclear`, `unsure` (no lo reconoce; también alcohol, tabaco y apuestas) |
-| Roja | `copied_work`, `fake_official`, `living_person`, `private_person`, `investment`, `party_politics`, `living_religion`, `people_group`, `ongoing_tragedy`, `health_advice`, `self_harm`, `prohibited` |
+| Green | `idea` (ideas, facts, nature, things that belong to everyone), `public_domain` (public-domain works and folk tales) |
+| Yellow | `owned_work` (a work, character, team or brand that someone owns), `brand_name` (a name that is also a trademark), `fan_work`, `living_culture`, `historical_person`, `sensitive_topic`, `off_topic`, `unclear`, `unsure` (it does not recognize it; also alcohol, tobacco and betting) |
+| Red | `copied_work`, `fake_official`, `living_person`, `private_person`, `investment`, `party_politics`, `living_religion`, `people_group`, `ongoing_tragedy`, `health_advice`, `self_harm`, `prohibited` |
 
-Para cambiar una luz o un motivo: la tabla `REASONS`, la lista `MOTIVOS` de la web y las frases en `frontend/lib/i18n/`. Una prueba falla si dejan de coincidir. Al cambiar las reglas se sube `RULES_VERSION`, para que no se reusen respuestas viejas.
+To change a light or a reason: the table `REASONS`, the list `MOTIVOS` of the site and the phrases in `frontend/lib/i18n/`. A test fails if they stop matching. When the rules change, `RULES_VERSION` is raised, so that old answers are not reused.
 
-`self_harm` no se trata como una falta: la frase le habla a la persona y la invita a buscar ayuda hoy.
+`self_harm` is not treated as a strike: the phrase speaks to the person and invites them to seek help today.
 
-## 4. Seguridad
+## 4. Security
 
-- El texto del fan es un dato: va aparte de las instrucciones, y la respuesta tiene una forma fija. Dos de los casos de prueba intentan darle órdenes.
-- El navegador no manda la luz. Al publicar, el lector busca la revisión por la huella del texto y detiene lo rojo aunque alguien salte la página. Lo que nunca se revisó pasa: el asistente orienta, no es una puerta.
-- Una corrección se descarta si no cumple los largos del foro.
+- The fan's text is data: it goes separately from the instructions, and the answer has a fixed shape. Two of the test cases try to give it orders.
+- The browser does not send the light. On publishing, the reader looks up the review by the fingerprint of the text and stops what is red even if someone skips the page. What was never reviewed goes through: the assistant gives guidance, it is not a gate.
+- A correction is discarded if it does not meet the forum's length limits.
 
-## 5. Qué se manda y qué se guarda
+## 5. What is sent and what is stored
 
-A la IA va el título, el texto, el idioma y, si es un candidato, la pregunta de su ranking. **Nunca la wallet:** si el texto trae direcciones, llaves o correos, se borran antes.
+The AI receives the title, the text, the language and, if it is a candidate, the question of its ranking. **Never the wallet:** if the text contains addresses, keys or email addresses, they are deleted first.
 
-| Qué se guarda | Plazo provisional |
+| What is stored | Provisional period |
 | --- | --- |
-| Lo revisado que nunca se publicó | 30 días |
-| Lo publicado y lo que decidió el equipo | 180 días |
-| La cuenta de revisiones, para los topes | 62 días |
+| What was reviewed and never published | 30 days |
+| What was published and what the team decided | 180 days |
+| The count of reviews, for the caps | 62 days |
 
-Lo que espera a una persona no vence. Quien borra su cuenta borra también sus revisiones.
+What is waiting for a person does not expire. Whoever deletes their account also deletes their reviews.
 
-**Aviso de privacidad.** Hoy no lo menciona. Antes de encender hace falta una línea; esta es una propuesta para Juan y el abogado, **no aplicada**: *"When you propose something, an AI provider (Anthropic) reads the text to tell you whether it fits. It doesn't receive your wallet. We keep the result for up to 180 days."*
+**Privacy notice.** Today it does not mention this. Before switching on, one line is needed; this is a proposal, pending a decision and the lawyer's review, **not applied**: *"When you propose something, an AI provider (Anthropic) reads the text to tell you whether it fits. It doesn't receive your wallet. We keep the result for up to 180 days."*
 
 ## 6. Variables
 
-| Variable | Provisional | Para qué |
+| Variable | Provisional | What it is for |
 | --- | --- | --- |
-| `VR_ASISTENTE` | vacía | `1` lo enciende |
-| `VR_ASISTENTE_CLAVE` | vacía | La clave; vacía, usa `VR_TRADUCIR_CLAVE` |
-| `VR_ASISTENTE_MODELO` | `claude-haiku-5-5` | El modelo |
-| `VR_ASISTENTE_POR_DIA` | 10 | Revisiones por wallet cada 24 horas |
-| `VR_ASISTENTE_MES` | 3000 | Revisiones entre todos al mes |
+| `VR_ASISTENTE` | empty | `1` switches it on |
+| `VR_ASISTENTE_CLAVE` | empty | The key; if empty, it uses `VR_TRADUCIR_CLAVE` |
+| `VR_ASISTENTE_MODELO` | `claude-haiku-5-5` | The model |
+| `VR_ASISTENTE_POR_DIA` | 10 | Reviews per wallet every 24 hours |
+| `VR_ASISTENTE_MES` | 3000 | Reviews among everyone per month |
 
-Una revisión cuesta unos 0.0004 USD con ese modelo: 3,000 son alrededor de 1 USD al mes. Una misma propuesta no se paga dos veces. Es un cálculo con precios de lista, todavía sin una factura que lo confirme.
+One review costs about 0.0004 USD with that model: 3,000 are around 1 USD per month. The same proposal is not paid for twice. It is a calculation with list prices, still without an invoice to confirm it.
 
-## 7. Encender, medir y apagar
+## 7. Switching on, measuring and switching off
 
-1. **Medir primero.** Con la clave puesta: `python -m voteranking_indexer asistente probar`. Pasa los 38 casos de `asistente_casos.json` por el modelo de verdad, dice en cuáles se equivocó y cuesta un par de centavos.
-2. Publicar la línea del aviso de privacidad.
-3. Poner `VR_ASISTENTE=1` en Render. La web se entera sola.
-4. Para apagarlo, quitar la variable. Lo que espera a una persona sigue en Moderación.
+1. **Measure first.** With the key set: `python -m voteranking_indexer asistente probar`. It runs the 38 cases of `asistente_casos.json` through the real model, says which ones it got wrong and costs a couple of cents.
+2. Publish the line of the privacy notice.
+3. Set `VR_ASISTENTE=1` in Render. The site finds out by itself.
+4. To switch it off, remove the variable. What is waiting for a person stays in Moderation.
 
-Las pruebas (`indexer/tests/test_asistente.py`, `frontend/lib/asistente.test.ts`, `frontend/navegador/asistente.test.ts`) usan un revisor de mentira y nunca llaman al proveedor.
+The tests (`indexer/tests/test_asistente.py`, `frontend/lib/asistente.test.ts`, `frontend/navegador/asistente.test.ts`) use a fake reviewer and never call the provider.
 
-## 8. Lo que decide Juan
+## 8. Pending decisions
 
-El modelo y la clave; los topes; la lista de motivos y sus frases; cuándo se enciende y para quién; los plazos de la sección 5; la página pública de reglas y la línea del aviso de privacidad.
+The model and the key; the caps; the list of reasons and their phrases; when it is switched on and for whom; the periods of section 5; the public rules page and the line of the privacy notice.
 
-## 9. Límites
+## 9. Limits
 
-- Se equivoca en los dos sentidos: deja pasar cosas con dueño que no conoce y frena cosas libres.
-- Reconoce lo famoso; no consulta registros de marcas.
-- Solo lee el texto de la propuesta. No ve imágenes, ni comentarios, ni lo que se edita después de publicar.
-- Si el equipo deja entrar una propuesta que llevaba una imagen, se publica sin ella.
-- Un filtro automático es una forma de revisión previa: qué efecto tiene en la responsabilidad del sitio es pregunta para el abogado.
-- El supervisor periódico no está aquí. El clasificador (`review()` en `proposal_rules.py`) no depende del foro, para poder reusarlo.
+- It gets things wrong in both directions: it lets through owned things that it does not know, and it holds back free things.
+- It recognizes what is famous; it does not consult trademark registries.
+- It only reads the text of the proposal. It does not see images, comments, or what is edited after publishing.
+- If the team lets in a proposal that had an image, it is published without the image.
+- An automatic filter is a form of prior review: what effect it has on the site's liability is a question for the lawyer.
+- The periodic supervisor is not here. The classifier (`review()` in `proposal_rules.py`) does not depend on the forum, so that it can be reused.
