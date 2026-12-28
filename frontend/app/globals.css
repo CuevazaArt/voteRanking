@@ -3061,7 +3061,7 @@ span.reaction { min-height: 32px; }
   .mapa-pieza[aria-pressed="true"] { outline: 3px solid Highlight; }
 }
 
-/* ---- El Lucky Draw (components/Sorteo.tsx, SorteoDetalle.tsx, Treasure.tsx; docs/SORTEO.md) ----
+/* ---- El Piece Draw (components/Sorteo.tsx, SorteoDetalle.tsx, Treasure.tsx; docs/SORTEO.md) ----
    Los sorteos de piezas únicas. Con el sorteo apagado nada de esto se pinta. */
 .sorteo-boletos { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; font-size: 1.1rem; }
 .sorteo-boletos strong { font-family: var(--font-titulo); font-size: 3rem; line-height: 1; color: var(--cempasuchil); }

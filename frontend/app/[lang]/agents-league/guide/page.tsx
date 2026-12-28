@@ -8,7 +8,7 @@ import { alternativas, textos } from "@/lib/i18n";
 import { GUIA_DE_LIGA, HERRAMIENTA, LIGA, MI_AGENTE } from "@/lib/liga";
 import { VERSION_DE_LAS_REGLAS } from "@/lib/manual";
 
-/** Se arma en cada visita: encenderla o apagarla se nota al momento (como app/[lang]/lucky-draw). */
+/** Se arma en cada visita: encenderla o apagarla se nota al momento (como app/[lang]/piece-draw). */
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ lang: string }>;

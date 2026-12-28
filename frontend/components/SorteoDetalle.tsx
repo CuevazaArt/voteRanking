@@ -79,7 +79,7 @@ export default function SorteoDetalle({ sorteo: s, cadena }: { sorteo: DetalleDe
             <dl className="sorteo-datos">
               <dt>{t.detalle.huellaLista}</dt><dd><code className="huella">{s.list_hash}</code></dd>
               {s.closing_ledger !== null && <><dt>{t.detalle.ledgerCierre}</dt><dd>{s.closing_ledger}</dd></>}
-              {s.lucky_ledger !== null && <><dt>{t.detalle.ledgerSuerte}</dt><dd>{s.lucky_ledger}</dd></>}
+              {s.draw_ledger !== null && <><dt>{t.detalle.ledgerSuerte}</dt><dd>{s.draw_ledger}</dd></>}
               {s.ledger_hash && <><dt>{t.detalle.huellaLedger}</dt><dd><code className="huella">{s.ledger_hash}</code></dd></>}
               {s.seed && <><dt>{t.detalle.semilla}</dt><dd><code className="huella">{s.seed}</code></dd></>}
             </dl>

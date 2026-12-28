@@ -1,10 +1,13 @@
-xrpl-py>=5.2.1
-fastapi>=0.110
-uvicorn>=0.29
-psycopg[binary,pool]>=3.2
-PyJWT[crypto]>=2.10
-anthropic>=0.75
+# Lo que usa el lector. La versión exacta de cada paquete, y la de los que estos traen
+# consigo, está en requirements-constraints.txt: instalar este archivo ya las respeta.
+-c requirements-constraints.txt
+xrpl-py
+fastapi
+uvicorn
+psycopg[binary,pool]
+PyJWT[crypto]
+anthropic
 # Las imágenes de los fans (docs/IMAGENES.md): Pillow las revisa y las vuelve a dibujar;
 # boto3 habla con Cloudflare R2, y solo se carga si están encendidas.
-Pillow>=12.0
-boto3>=1.40
+Pillow
+boto3

@@ -1,4 +1,4 @@
-// El Lucky Draw en un navegador de verdad (docs/SORTEO.md): lo que ve cada fan con su
+// El Piece Draw en un navegador de verdad (docs/SORTEO.md): lo que ve cada fan con su
 // sesión (sus boletos, a qué sorteos entró, el botón para entrar), la cuenta que el
 // navegador repite solo ("Check it yourself"), el estante de Treasures en Trophies y que
 // todo cumple accesibilidad y cabe en el celular. Corre contra el sitio compilado, con un
@@ -105,7 +105,7 @@ after(async () => { await navegador?.close(); servidor?.kill(); lector?.close();
 
 for (const [donde, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
   test(`con la cuenta abierta (${donde}): sus boletos, a qué sorteos ya entró y el botón para entrar`, async () => {
-    const { contexto, pagina, errores } = await visita("/en/lucky-draw", opciones);
+    const { contexto, pagina, errores } = await visita("/en/piece-draw", opciones);
     const t = EN.sorteo;
     try {
       await pagina.locator(".sorteo-boletos").waitFor();
@@ -139,8 +139,8 @@ for (const [donde, opciones] of [["computadora", ESCRITORIO], ["celular", CELULA
       // La nota trae renglones de 95 letras: se desliza dentro de su caja y no ensancha la página.
       const caja = await pagina.locator(".sorteo-nota").evaluate((e) => ({ ancho: e.clientWidth, texto: e.scrollWidth, pagina: document.documentElement.clientWidth }));
       assert.ok(caja.ancho <= caja.pagina && caja.texto >= caja.ancho, JSON.stringify(caja));
-      await captura(pagina, `1-lucky-draw-${donde}`);
-      await cumple(pagina, `el Lucky Draw en ${donde}`);
+      await captura(pagina, `1-piece-draw-${donde}`);
+      await cumple(pagina, `el Piece Draw en ${donde}`);
       assert.deepEqual(errores, []);
     } finally {
       await contexto.close();
@@ -149,15 +149,15 @@ for (const [donde, opciones] of [["computadora", ESCRITORIO], ["celular", CELULA
 }
 
 test("sin entrar: se ven los sorteos y los resultados, y se invita a conectar la wallet", async () => {
-  const { contexto, pagina, errores } = await visita("/es/lucky-draw", CELULAR, { dentro: false, idioma: "es-MX" });
+  const { contexto, pagina, errores } = await visita("/es/piece-draw", CELULAR, { dentro: false, idioma: "es-MX" });
   const t = ES.sorteo;
   try {
     await pagina.getByText(t.mio.sinWallet).waitFor();
     assert.equal(await pagina.getByRole("button", { name: t.abiertos.entrar }).count(), 0);
     assert.equal(await pagina.locator('section[aria-labelledby="sorteo-abiertos-titulo"] .sorteos > li').count(), 3);
     assert.ok(await pagina.getByText(t.reglas.sitio).isVisible());
-    await captura(pagina, "2-lucky-draw-celular-sin-entrar");
-    await cumple(pagina, "el Lucky Draw en el celular, sin entrar");
+    await captura(pagina, "2-piece-draw-celular-sin-entrar");
+    await cumple(pagina, "el Piece Draw en el celular, sin entrar");
     assert.deepEqual(errores, []);
   } finally {
     await contexto.close();
@@ -166,7 +166,7 @@ test("sin entrar: se ven los sorteos y los resultados, y se invita a conectar la
 
 for (const [donde, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
   test(`un sorteo hecho (${donde}): la lista, quién quedó fuera y la cuenta que el navegador repite solo`, async () => {
-    const { contexto, pagina, errores } = await visita(`/en/lucky-draw/${datos.hecho.id}`, opciones);
+    const { contexto, pagina, errores } = await visita(`/en/piece-draw/${datos.hecho.id}`, opciones);
     const t = EN.sorteo;
     try {
       await pagina.getByRole("heading", { level: 1, name: t.nombres.weekly }).waitFor();
@@ -203,7 +203,7 @@ test("en Trophies, el estante enseña los Treasures de quien tiene la sesión ab
     assert.equal(await estante.getByRole("heading", { level: 2 }).innerText(), t.estante.titulo);
     assert.equal(await estante.locator(".tesoros > li").count(), 1);
     assert.equal(await estante.locator(".treasure-nombre").innerText(), datos.hecho.treasure!.name);
-    assert.equal(await estante.getByRole("link", { name: t.estante.ir }).getAttribute("href"), "/en/lucky-draw");
+    assert.equal(await estante.getByRole("link", { name: t.estante.ir }).getAttribute("href"), "/en/piece-draw");
     await captura(pagina, "4-estante-en-trophies-celular");
     await cumple(pagina, "el estante de Treasures en Trophies");
     assert.deepEqual(errores, []);
