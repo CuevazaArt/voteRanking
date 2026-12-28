@@ -17,7 +17,7 @@ from voteranking_indexer.sanciones import Sanctions
 ANA = "rFanAnaXXXXXXXXXXXXXXXXXXXXXXX"
 LEO = "rFanLeoXXXXXXXXXXXXXXXXXXXXXXX"
 PATH = "/jury-room/account/ribbons/most-powerful"
-ALL = ["dumbledore", "merlin", "gandalf"]
+ALL = ["circe", "merlin", "faust"]
 
 
 @pytest.fixture
@@ -84,7 +84,7 @@ def test_saving_does_not_empty_the_public_cache(site):
     assert site.get("/topics").headers["X-VR-Cache"] == "hit"
 
 
-@pytest.mark.parametrize("order", [[], ["merlin", "merlin"], ["merlin", "sauron"], ["zatanna"]])
+@pytest.mark.parametrize("order", [[], ["merlin", "merlin"], ["merlin", "sycorax"], ["prospero"]])
 def test_only_this_topics_candidates_and_once_each(site, order):
     answer = site.post(PATH, headers=enter(site, ANA), json={"order": order})
     assert (answer.status_code, answer.json()["error"]) == (409, "ribbon_changed")
@@ -99,7 +99,7 @@ def test_a_wrong_topic_and_a_huge_list(site):
 
 def test_partial_ribbons_and_candidates_that_come_and_go(site, pool):
     ana = enter(site, ANA)
-    assert site.post(PATH, headers=ana, json={"order": ["merlin", "gandalf"]}).json()["complete"] is False
+    assert site.post(PATH, headers=ana, json={"order": ["merlin", "faust"]}).json()["complete"] is False
     assert completed(site, ANA) == 0
     site.post(PATH, headers=ana, json={"order": ALL})
     with pool.connection() as conn:
@@ -109,7 +109,7 @@ def test_partial_ribbons_and_candidates_that_come_and_go(site, pool):
     # con él o sin él, la cinta está completa si trae a todos los que compiten.
     assert site.get(PATH, headers=ana).json()["order"] == ALL
     assert site.post(PATH, headers=ana, json={"order": ALL}).json()["complete"] is True
-    assert site.post(PATH, headers=ana, json={"order": ["dumbledore", "gandalf"]}).json()["complete"] is True
+    assert site.post(PATH, headers=ana, json={"order": ["circe", "faust"]}).json()["complete"] is True
 
 
 def test_closing_the_account_erases_the_ribbons(site, pool):

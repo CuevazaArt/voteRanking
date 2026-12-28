@@ -193,7 +193,7 @@ def test_the_vote_request_carries_the_art_after_the_vote_note(forum, x, magos):
     # Mover el voto y el Empujón llevan la misma pieza; un candidato sin pieza va sin arte.
     moved = asked_tx(x, requests.create(ana, "vote", topic="most-powerful", candidate="merlin", move=True, amount=1, now=when))
     assert parse_memos(moved["Memos"]).move is True and read_art(moved["Memos"]).startswith(PIECE)
-    assert len(asked_tx(x, requests.create(ana, "vote", topic="most-powerful", candidate="gandalf", amount=1))["Memos"]) == 1
+    assert len(asked_tx(x, requests.create(ana, "vote", topic="most-powerful", candidate="faust", amount=1))["Memos"]) == 1
     # El apoyo no es un voto: no lleva este arte, sino su dibujo de gracias (gracias.py).
     support = asked_tx(x, requests.create(ana, "support", amount=2_000_000))["Memos"]
     assert len(support) == 1 and read_art(support) is None

@@ -36,7 +36,7 @@ def test_only_the_free_vote_of_a_teen_counts(store, magos, pool, forum):  # noqa
     mine = store.wallet_status("w1", "most-powerful")
     assert mine["votes"] == 1 and mine["paid_votes"] == 0 and mine["next_cost_drops"] == 1000
     # Y su voto gratis se mueve como el de cualquiera.
-    read(store, vote("E", "w1", "gandalf", "2026-08-03 10:00", move=True), until="2026-08-04 00:00")
+    read(store, vote("E", "w1", "faust", "2026-08-03 10:00", move=True), until="2026-08-04 00:00")
     assert verdicts(pool)["E"] == (True, None, "free")
 
 
@@ -94,7 +94,7 @@ def test_the_public_never_reads_that_it_is_the_age(store, magos, pool, forum):  
     """El veredicto de una cuenta de 13 a 17 es idéntico al de una que no ha contestado."""
     sign_in(forum, "w1", years=15)
     sign_in(forum, "w2", years=None)
-    read(store, vote("A", "w1", "merlin", "2026-08-01 10:00"), vote("C", "w2", "gandalf", "2026-08-01 10:00"),
+    read(store, vote("A", "w1", "merlin", "2026-08-01 10:00"), vote("C", "w2", "faust", "2026-08-01 10:00"),
          vote("B", "w1", "merlin", "2026-08-01 11:00", amount=1000), vote("D", "w2", "merlin", "2026-08-01 11:00", amount=1000),
          until="2026-08-02 00:00")
     client = TestClient(create_app(store, forum=forum))

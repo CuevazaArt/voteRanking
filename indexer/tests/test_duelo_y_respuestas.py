@@ -25,7 +25,7 @@ def duels(pool, forum):  # noqa: F811
 
 
 def plan(duels, admin, **kwargs):
-    args = {"left": "merlin", "right": "gandalf", "title": "Merlin vs. Gandalf", "body": "Who wins this week?", "now": NOW}
+    args = {"left": "merlin", "right": "faust", "title": "Merlin vs. Faust", "body": "Who wins this week?", "now": NOW}
     return duels.plan(admin, "most-powerful", **{**args, **kwargs})
 
 
@@ -42,7 +42,7 @@ def test_next_monday_is_never_today():
 
 def test_a_duel_opens_counts_the_week_and_says_what_happened(magos, forum, store, duels, pool):  # noqa: F811
     admin, ana, beto = enter(forum, ADMIN, NOW), enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
-    store.record_vote(vote("old", "rViejo", "gandalf", "2027-01-06 10:00"))  # antes de la semana: no cuenta
+    store.record_vote(vote("old", "rViejo", "faust", "2027-01-06 10:00"))  # antes de la semana: no cuenta
     planned = plan(duels, admin)
     assert (planned["phase"], planned["thread_id"]) == ("planned", None)
     assert (planned["opens_at"], planned["closes_at"]) == ("2027-01-11T00:00:00Z", "2027-01-18T00:00:00Z")
@@ -53,33 +53,33 @@ def test_a_duel_opens_counts_the_week_and_says_what_happened(magos, forum, store
     assert first["phase"] == "open" and duels.board(OPEN)["current"]["thread_id"] == first["thread_id"]
     [thread] = forum.threads(now=OPEN)
     assert (thread["id"], thread["title"], thread["author"], thread["topic"]["slug"]) == (
-        first["thread_id"], "Merlin vs. Gandalf", ADMIN, "most-powerful")
+        first["thread_id"], "Merlin vs. Faust", ADMIN, "most-powerful")
 
     for tx, wallet, who, when in [("a", "rUno", "merlin", "2027-01-12 10:00"), ("b", "rDos", "merlin", "2027-01-12 11:00"),
-                                  ("c", "rTres", "gandalf", "2027-01-13 10:00"), ("d", "rCuatro", "dumbledore", "2027-01-13 10:00")]:
+                                  ("c", "rTres", "faust", "2027-01-13 10:00"), ("d", "rCuatro", "circe", "2027-01-13 10:00")]:
         store.record_vote(vote(tx, wallet, who, when))
     forum.reply(ana, first["thread_id"], "Merlín", now=OPEN + timedelta(days=1), backs="merlin")
-    forum.reply(beto, first["thread_id"], "Gandalf", now=OPEN + timedelta(days=1), backs="gandalf")
+    forum.reply(beto, first["thread_id"], "Faust", now=OPEN + timedelta(days=1), backs="faust")
     during = duels.board(at("2027-01-14 00:00"))["current"]
-    assert (votes(during), during["ahead"], during["people"]) == ([("merlin", 2), ("gandalf", 1)], "merlin", 3)
+    assert (votes(during), during["ahead"], during["people"]) == ([("merlin", 2), ("faust", 1)], "merlin", 3)
     # Un voto que se mueve deja de contar para el que lo pierde.
-    store.record_vote(vote("e", "rDos", "gandalf", "2027-01-15 10:00", move=True))
-    assert votes(duels.of_thread(first["thread_id"], at("2027-01-16 00:00"))) == [("merlin", 1), ("gandalf", 2)]
+    store.record_vote(vote("e", "rDos", "faust", "2027-01-15 10:00", move=True))
+    assert votes(duels.of_thread(first["thread_id"], at("2027-01-16 00:00"))) == [("merlin", 1), ("faust", 2)]
     # Lo que llega después del cierre ya no.
     store.record_vote(vote("f", "rCinco", "merlin", "2027-01-18 00:00"))
 
     just_over = duels.board(CLOSE)
     assert just_over["current"] is None and just_over["last"]["phase"] == "closed"
-    assert (votes(just_over["last"]), just_over["last"]["ahead"]) == ([("merlin", 1), ("gandalf", 2)], "gandalf")
+    assert (votes(just_over["last"]), just_over["last"]["ahead"]) == ([("merlin", 1), ("faust", 2)], "faust")
     with pool.connection() as conn:
         assert conn.execute("SELECT result FROM weekly_duels").fetchone()["result"] is None
     duels.board(CLOSE + timedelta(hours=2))
     # Ya guardada, la cuenta sobrevive a un reinicio de la Testnet.
     store.forget_chain()
-    assert votes(duels.board(CLOSE + timedelta(days=1))["last"]) == [("merlin", 1), ("gandalf", 2)]
+    assert votes(duels.board(CLOSE + timedelta(days=1))["last"]) == [("merlin", 1), ("faust", 2)]
     # Pasada otra semana la portada ya no lo enseña; su conversación sí.
     assert duels.board(CLOSE + timedelta(days=8))["last"] is None
-    assert duels.of_thread(first["thread_id"], CLOSE + timedelta(days=8))["ahead"] == "gandalf"
+    assert duels.of_thread(first["thread_id"], CLOSE + timedelta(days=8))["ahead"] == "faust"
 
 
 def test_a_tie_has_no_winner(magos, forum, duels):  # noqa: F811
@@ -95,7 +95,7 @@ def test_who_can_plan_and_what_a_duel_needs(magos, forum, duels, pool):  # noqa:
         with pytest.raises(ForumError):
             duels.planned(actor, NOW)
     for expected, kwargs in [
-        ("duel_same", {"right": "merlin"}), ("duel_same", {"right": ""}), ("bad_favorite", {"right": "zatanna"}),
+        ("duel_same", {"right": "merlin"}), ("duel_same", {"right": ""}), ("bad_favorite", {"right": "prospero"}),
         ("bad_duel_date", {"opens_at": NOW + timedelta(days=61)}), ("bad_duel_date", {"opens_at": NOW - timedelta(days=2)}),
         ("bad_length", {"title": "x"}),
     ]:
@@ -107,7 +107,7 @@ def test_who_can_plan_and_what_a_duel_needs(magos, forum, duels, pool):  # noqa:
     with pytest.raises(ForumError) as e:
         plan(duels, admin, opens_at=MONDAY + timedelta(days=6))
     assert code(e) == "duel_taken"
-    plan(duels, admin, right="dumbledore", opens_at=CLOSE)
+    plan(duels, admin, right="circe", opens_at=CLOSE)
     assert [d["opens_at"] for d in duels.planned(admin, NOW)] == ["2027-01-11T00:00:00Z", "2027-01-18T00:00:00Z"]
     with pool.connection() as conn:
         conn.execute("UPDATE topics SET status = 'proposal'")
@@ -137,7 +137,7 @@ def test_a_hidden_or_impossible_duel_is_not_shown(magos, forum, duels, pool):  #
     admin = enter(forum, ADMIN, NOW)
     plan(duels, admin)
     with pool.connection() as conn:
-        conn.execute("UPDATE topic_candidates SET retired_at = %s WHERE node_id = (SELECT id FROM nodes WHERE slug = 'gandalf')",
+        conn.execute("UPDATE topic_candidates SET retired_at = %s WHERE node_id = (SELECT id FROM nodes WHERE slug = 'faust')",
                      (NOW + timedelta(days=1),))
     # Uno se retiró antes de abrir: no abre, y quien lo preparó se entera.
     assert duels.board(OPEN)["current"] is None and forum.threads(now=OPEN) == []
@@ -157,13 +157,13 @@ def test_who_answered_me(magos, forum):  # noqa: F811
     ana, beto, admin = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW), enter(forum, ADMIN, NOW)
     tid = forum.create_thread(ana, "discussion", "El mejor dragón", "¿Cuál?", now=NOW)["id"]
     own = forum.reply(ana, tid, "Yo digo que Fafnir", now=NOW)["id"]
-    to_thread = forum.reply(beto, tid, "Smaug", now=NOW)["id"]
+    to_thread = forum.reply(beto, tid, "Scylla", now=NOW)["id"]
     to_post = forum.reply(beto, tid, "¿Fafnir?", now=NOW, reply_to=own)["id"]
     assert answers(forum, ana) == [(to_post, "post"), (to_thread, "thread")]
     assert answers(forum, beto) == []
     # En los comentarios de un ranking solo cuenta que te contesten a ti.
     mine = forum.comment(ana, magos[1], "Merlín", now=NOW)["id"]
-    forum.comment(beto, magos[1], "Gandalf", now=NOW)
+    forum.comment(beto, magos[1], "Faust", now=NOW)
     there = forum.comment(beto, magos[1], "¿Merlín?", now=NOW, reply_to=mine)["id"]
     assert answers(forum, ana)[0] == (there, "post") and len(answers(forum, ana)) == 3
     [latest, *_] = forum.answers_to(ana, NOW)
@@ -188,8 +188,8 @@ def test_the_api(magos, store, forum):  # noqa: F811
     with forum.pool.connection() as conn:
         admin = {"Authorization": f"Bearer {forum._open_session(conn, ADMIN, 'wallet', now)['token']}"}
     fan = {"Authorization": f"Bearer {api.post('/jury-room/sign-in/practice', json={'address': PRACTICE}).json()['token']}"}
-    body = {"galaxy": "wizards", "topic": "most-powerful", "left": "merlin", "right": "gandalf",
-            "title": "Merlin vs. Gandalf", "body": "Who wins?", "opens_at": now.isoformat()}
+    body = {"galaxy": "wizards", "topic": "most-powerful", "left": "merlin", "right": "faust",
+            "title": "Merlin vs. Faust", "body": "Who wins?", "opens_at": now.isoformat()}
     assert api.post("/jury-room/moderation/duels", json=body, headers=fan).status_code == 403
     made = api.post("/jury-room/moderation/duels", json=body, headers=admin)
     assert made.status_code == 200, made.text

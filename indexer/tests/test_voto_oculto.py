@@ -27,8 +27,8 @@ def site(store, pool, magos):
     forum = Forum(pool, admin_wallets=(ADMIN,))
     client = TestClient(create_app(store, forum=forum, sanctions=Sanctions(pool, forum, rebuild=store.rebuild)))
     store.ingest("xrpl-testnet", [
-        vote("AAA1", ANA, "gandalf", "2026-08-01 10:00"),
-        vote("AAA2", ANA, "gandalf", "2026-08-01 10:05", amount=1000),
+        vote("AAA1", ANA, "faust", "2026-08-01 10:00"),
+        vote("AAA2", ANA, "faust", "2026-08-01 10:05", amount=1000),
         vote("LLL1", LEO, "merlin", "2026-08-01 11:00"),
         vote("AAA3", ANA, "merlin", "2026-08-20 11:00", move=True),
     ], None)
@@ -54,7 +54,7 @@ def public_reads(site) -> dict[str, str]:
     values = {"galaxy": "wizards", "topic": "most-powerful", "chain": "xrpl-testnet", "wallet": LEO,
               "tx_hash": "AAA1", "thread_id": "1", "post_id": "1", "number": "1", "message_id": "1", "image_id": "1",
               "draw": "weekly-2026-08-03", "case_id": "1", "code": SIN_NADA, "agent_id": "1"}
-    queries = {"/search": "?q=gandalf", "/identities": f"?wallets={LEO}", "/timeline": "?limit=1000"}
+    queries = {"/search": "?q=faust", "/identities": f"?wallets={LEO}", "/timeline": "?limit=1000"}
     out = {}
     for route in site.app.routes:
         if "GET" not in (getattr(route, "methods", None) or ()):
@@ -103,9 +103,9 @@ def test_what_stays_in_each_place(site):
     # El pulso conserva los puntos: solo se borra de quién son.
     votes = site.get("/timeline?v=2").json()
     assert [(v["candidate"], v["wallet"]) for v in votes] == [
-        ("merlin", None), ("merlin", LEO), ("gandalf", None), ("gandalf", None)]
+        ("merlin", None), ("merlin", LEO), ("faust", None), ("faust", None)]
     verdict = site.get("/votes/xrpl-testnet/AAA1?v=2").json()
-    assert verdict["found"] and verdict["accepted"] and verdict["candidate"] == "gandalf" and verdict["wallet"] is None
+    assert verdict["found"] and verdict["accepted"] and verdict["candidate"] == "faust" and verdict["wallet"] is None
     changes = site.get("/topics/most-powerful/history").json()["changes"]
     assert {c["tx_hash"] for c in changes} == {None, "LLL1"}
 
@@ -125,14 +125,14 @@ def test_the_status_of_a_hidden_wallet_gives_nothing_away(site):
     # Su dueño lo ve completo, para poder seguir votando.
     own = site.get("/jury-room/account/votes/most-powerful", headers=ana).json()
     assert (own["votes"], own["paid_votes"], own["free_vote"]["candidate"]) == (2, 1, "merlin")
-    assert own["next_cost_by_candidate"]["gandalf"] > 0
+    assert own["next_cost_by_candidate"]["faust"] > 0
     assert len(site.get("/jury-room/account/votes", headers=ana).json()["topics"]) == 1
 
 
 def test_new_votes_are_hidden_too_and_switching_off_shows_them_again(site):
     ana = enter(site, ANA)
     hide(site, ana)
-    site.store.ingest("xrpl-testnet", [vote("AAA4", ANA, "gandalf", "2026-08-21 10:00", amount=4000)], None)
+    site.store.ingest("xrpl-testnet", [vote("AAA4", ANA, "faust", "2026-08-21 10:00", amount=4000)], None)
     assert ANA not in site.get("/timeline?v=2").text
     hide(site, ana, False)
     # El caché de lecturas no deja la respuesta de antes.

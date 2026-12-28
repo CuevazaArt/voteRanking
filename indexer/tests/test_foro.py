@@ -454,7 +454,7 @@ def test_hiding_a_proposal_thread_hides_its_name(forum):
     ana, fan = enter(forum, MOD, t0), enter(forum, FANS[0], t0)
     forum.create_topic(admin, cat("dragones"), "most-dreaded", "¿Cuál es el dragón más temido?", galaxy="dragones", now=t0)
     bad = forum.propose(fan, "most-dreaded", "Nombre Ofensivo", "Una postulación de mal gusto", now=t0)
-    forum.propose(fan, "most-dreaded", "Smaug", "El dragón de El Hobbit", now=t0)
+    forum.propose(fan, "most-dreaded", "Scylla", "El monstruo del estrecho", now=t0)
 
     forum.moderate(ana, "thread", bad["thread_id"], "hide", "Nombre ofensivo", t0)
     t1 = at("2027-01-19 09:00")
@@ -467,7 +467,7 @@ def test_hiding_a_proposal_thread_hides_its_name(forum):
         assert veiled["hidden"] is True and veiled["name"] == ""
         assert veiled["slug"] is None and veiled["reason"] is None
         assert "Nombre Ofensivo" not in str(noms)
-        assert any(n["name"] == "Smaug" and n["hidden"] is False for n in noms)
+        assert any(n["name"] == "Scylla" and n["hidden"] is False for n in noms)
     # El registro público conserva la decisión, sin el nombre ni el motivo.
     entry = next(e for e in forum.log() if e["target_kind"] == "proposal")
     assert entry["action"] == "proposal_rejected" and "Nombre Ofensivo" not in str(entry)
@@ -508,23 +508,23 @@ def test_a_topic_goes_through_the_whole_cycle(pool, store, forum, chain):
     assert cycle["current_round"]["closes_at"] == "2027-01-25T12:00:00Z"
 
     # 2. Los fans postulan; postular es apoyar. No se repite un nombre.
-    smaug = forum.propose(fans[0], "most-dreaded", "Smaug", "El dragón de El Hobbit", now=t0)
-    drogon = forum.propose(fans[1], "most-dreaded", "Drogon", "El más grande de los tres", now=t0)
-    alduin = forum.propose(fans[2], "most-dreaded", "Alduin", "Devorador de mundos", now=t0)
-    dup = forum.propose(fans[3], "most-dreaded", "Smaug el Dorado", "Es el mismo que Smaug", now=t0)
+    scylla = forum.propose(fans[0], "most-dreaded", "Scylla", "El monstruo del estrecho", now=t0)
+    hydra = forum.propose(fans[1], "most-dreaded", "Hydra", "El más grande de los tres", now=t0)
+    apep = forum.propose(fans[2], "most-dreaded", "Apep", "Devorador de mundos", now=t0)
+    dup = forum.propose(fans[3], "most-dreaded", "Scylla el Dorado", "Es el mismo que Scylla", now=t0)
     with pytest.raises(ForumError) as same:
-        forum.propose(fans[4], "most-dreaded", "SMAUG", "Repetido en mayúsculas", now=t0)
+        forum.propose(fans[4], "most-dreaded", "SCYLLA", "Repetido en mayúsculas", now=t0)
     assert code(same) == "duplicate"
-    forum.support(fans[3], smaug["id"], True, t0)
-    forum.support(fans[4], smaug["id"], True, t0)
-    forum.support(fans[4], drogon["id"], True, t0)
-    forum.support(fans[4], drogon["id"], False, t0)
+    forum.support(fans[3], scylla["id"], True, t0)
+    forum.support(fans[4], scylla["id"], True, t0)
+    forum.support(fans[4], hydra["id"], True, t0)
+    forum.support(fans[4], hydra["id"], False, t0)
 
     noms = {n["name"]: n for n in forum.cycle("most-dreaded", fans[4], t0)["proposals"]}
-    assert noms["Smaug"]["supports"] == 3 and noms["Smaug"]["supported"] is True
-    assert noms["Drogon"]["supports"] == 1 and noms["Drogon"]["supported"] is False
+    assert noms["Scylla"]["supports"] == 3 and noms["Scylla"]["supported"] is True
+    assert noms["Hydra"]["supports"] == 1 and noms["Hydra"]["supported"] is False
     # Cada postulación tiene su hilo para discutirla.
-    assert forum.thread(smaug["thread_id"])["proposal"] == {"id": smaug["id"], "status": "pending"}
+    assert forum.thread(scylla["thread_id"])["proposal"] == {"id": scylla["id"], "status": "pending"}
 
     # 3. Cierra la postulación: ya no se postula, empieza la curación.
     t1 = at("2027-01-19 09:00")
@@ -535,12 +535,12 @@ def test_a_topic_goes_through_the_whole_cycle(pool, store, forum, chain):
 
     # 4. El equipo cura, siempre con motivo. Un fan no puede.
     with pytest.raises(ForumError):
-        forum.decide(fans[0], smaug["id"], "approve", "Me gusta", slug="smaug", now=t1)
-    forum.decide(ana, smaug["id"], "approve", "Muy apoyado", slug="smaug", now=t1)
-    forum.decide(ana, dup["id"], "merge", "Es el mismo dragón", merge_into=smaug["id"], now=t1)
-    forum.decide(admin, drogon["id"], "approve", "Cumple las reglas", slug="drogon", now=t1)
+        forum.decide(fans[0], scylla["id"], "approve", "Me gusta", slug="scylla", now=t1)
+    forum.decide(ana, scylla["id"], "approve", "Muy apoyado", slug="scylla", now=t1)
+    forum.decide(ana, dup["id"], "merge", "Es el mismo dragón", merge_into=scylla["id"], now=t1)
+    forum.decide(admin, hydra["id"], "approve", "Cumple las reglas", slug="hydra", now=t1)
     with pytest.raises(ForumError) as taken:
-        forum.decide(ana, alduin["id"], "approve", "Bien", slug="drogon", now=t1)
+        forum.decide(ana, apep["id"], "approve", "Bien", slug="hydra", now=t1)
     assert code(taken) == "duplicate"
 
     # 5. La lista no se cierra antes de tiempo ni con postulaciones sin decidir.
@@ -553,13 +553,13 @@ def test_a_topic_goes_through_the_whole_cycle(pool, store, forum, chain):
     assert code(pending) == "pending"
     # Hasta que el admin cierra, la gente sigue viendo la curación.
     assert forum.cycle("most-dreaded", None, t2)["current_round"]["phase"] == "curation"
-    forum.decide(ana, alduin["id"], "reject", "Es de otro universo que este ranking no cubre", now=t2)
+    forum.decide(ana, apep["id"], "reject", "Es de otro universo que este ranking no cubre", now=t2)
     with pytest.raises(ForumError):
         forum.close_round(ana, "most-dreaded", t2)  # cerrar es del admin
 
     closed = forum.close_round(admin, "most-dreaded", t2)
-    assert closed["candidates"] == ["smaug", "drogon"]
-    assert closed["hash"] == ciclo.list_hash("most-dreaded", 1, t2, ["drogon", "smaug"])
+    assert closed["candidates"] == ["scylla", "hydra"]
+    assert closed["hash"] == ciclo.list_hash("most-dreaded", 1, t2, ["hydra", "scylla"])
     assert closed["memo"] == ciclo.list_memo_hex("most-dreaded", 1, closed["hash"])
 
     # La primera temporada va del cierre a la siguiente frontera trimestral.
@@ -574,9 +574,9 @@ def test_a_topic_goes_through_the_whole_cycle(pool, store, forum, chain):
     assert forum.cycle("most-dreaded", None, t2)["topic"]["stage"] == "voting"
 
     # 6. Ya se puede votar por la lista final.
-    assert store.record_vote(vote("v1", "rVotante1", "smaug", "2027-02-01 00:00",
+    assert store.record_vote(vote("v1", "rVotante1", "scylla", "2027-02-01 00:00",
                                   galaxy="dragones", topic="most-dreaded"))
-    assert not store.record_vote(vote("v2", "rVotante2", "alduin", "2027-02-01 00:00",
+    assert not store.record_vote(vote("v2", "rVotante2", "apep", "2027-02-01 00:00",
                                       galaxy="dragones", topic="most-dreaded"))
     # (Las posiciones se leen "hasta ahora" y estas fechas son futuras: se
     # comprueba el veredicto de cada voto.)
@@ -600,15 +600,15 @@ def test_a_topic_goes_through_the_whole_cycle(pool, store, forum, chain):
     assert cycle["current_round"]["number"] == 2
     assert cycle["current_round"]["kind"] == "new_members"
     assert cycle["current_round"]["opens_at"] == "2027-03-01T00:00:00Z"
-    viserion = forum.propose(fans[0], "most-dreaded", "Viserion", "Faltaba en la primera lista", now=t3)
+    ladon = forum.propose(fans[0], "most-dreaded", "Ladon", "Faltaba en la primera lista", now=t3)
     with pytest.raises(ForumError) as member:
-        forum.propose(fans[1], "most-dreaded", "smaug", "Otra vez, por si acaso", now=t3)
+        forum.propose(fans[1], "most-dreaded", "scylla", "Otra vez, por si acaso", now=t3)
     assert code(member) == "already_member"
     t4 = at("2027-03-23 00:00")
     # Antes de cerrar la lista, votarlo no cuenta.
-    assert not store.record_vote(vote("v3", "rVotante3", "viserion", "2027-03-10 00:00",
+    assert not store.record_vote(vote("v3", "rVotante3", "ladon", "2027-03-10 00:00",
                                       galaxy="dragones", topic="most-dreaded"))
-    forum.decide(ana, viserion["id"], "approve", "Bien argumentado", slug="viserion", now=t4)
+    forum.decide(ana, ladon["id"], "approve", "Bien argumentado", slug="ladon", now=t4)
     forum.close_round(admin, "most-dreaded", t4)
     # El nuevo entra desde abajo, sin votos: su historia en la temporada 2
     # empieza al cerrar la lista.
@@ -616,9 +616,9 @@ def test_a_topic_goes_through_the_whole_cycle(pool, store, forum, chain):
         joined = conn.execute(
             "SELECT rc.joined_at, rc.round_id IS NOT NULL AS from_round, "
             "(SELECT count(*) FROM standings st WHERE st.candidate_id = rc.id) AS history "
-            "FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id WHERE n.slug = 'viserion'").fetchone()
+            "FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id WHERE n.slug = 'ladon'").fetchone()
     assert joined["joined_at"] == t4 and joined["from_round"] and joined["history"] >= 1
-    assert store.record_vote(vote("v4", "rVotante3", "viserion", "2027-03-24 00:00",
+    assert store.record_vote(vote("v4", "rVotante3", "ladon", "2027-03-24 00:00",
                                   galaxy="dragones", topic="most-dreaded"))
 
     actions = [e["action"] for e in forum.log(limit=100)]
@@ -631,8 +631,8 @@ def test_the_founding_list_needs_enough_candidates(forum):
     t0 = at("2027-01-04 12:00")
     admin, fan = enter(forum, ADMIN, t0), enter(forum, FANS[0], t0)
     forum.create_topic(admin, cat("kaiju"), "mas-fuerte", "¿Qué kaiju es el más fuerte?", galaxy="kaiju", now=t0)
-    n = forum.propose(fan, "mas-fuerte", "Godzilla", "El rey de los monstruos", now=t0)
-    forum.decide(admin, n["id"], "approve", "Obvio", slug="godzilla", now=at("2027-01-20 00:00"))
+    n = forum.propose(fan, "mas-fuerte", "Grendel", "El rey de los monstruos", now=t0)
+    forum.decide(admin, n["id"], "approve", "Obvio", slug="grendel", now=at("2027-01-20 00:00"))
     with pytest.raises(ForumError) as few:
         forum.close_round(admin, "mas-fuerte", at("2027-01-26 00:00"))
     assert code(few) == "too_few"
@@ -648,28 +648,28 @@ def test_curation_and_closing_recheck_names(pool, forum):
     t0 = at("2027-01-04 12:00")
     admin, fan, otra = enter(forum, ADMIN, t0), enter(forum, FANS[0], t0), enter(forum, FANS[1], t0)
     forum.create_topic(admin, cat("kaiju"), "mas-fuerte", "¿Qué kaiju es el más fuerte?", galaxy="kaiju", now=t0)
-    rodan = forum.propose(fan, "mas-fuerte", "Rodan", "Vuela rapidísimo", now=t0)
-    forum.decide(admin, rodan["id"], "reject", "Faltan argumentos", now=t0)
-    forum.propose(otra, "mas-fuerte", "rodan", "Ahora sí con argumentos", now=t0)
+    orochi = forum.propose(fan, "mas-fuerte", "Orochi", "Vuela rapidísimo", now=t0)
+    forum.decide(admin, orochi["id"], "reject", "Faltan argumentos", now=t0)
+    forum.propose(otra, "mas-fuerte", "orochi", "Ahora sí con argumentos", now=t0)
     # Volver a aprobar la rechazada chocaría con la vigente del mismo nombre.
     with pytest.raises(ForumError) as again:
-        forum.decide(admin, rodan["id"], "approve", "Cambié de idea", slug="rodan", now=t0)
+        forum.decide(admin, orochi["id"], "approve", "Cambié de idea", slug="orochi", now=t0)
     assert code(again) == "duplicate"
 
-    for name in ("Godzilla", "Mothra"):
+    for name in ("Grendel", "Nidhogg"):
         n = forum.propose(fan, "mas-fuerte", name, "Una leyenda de los kaiju", now=t0)
         forum.decide(admin, n["id"], "approve", "Cumple", slug=name.lower(), now=t0)
     pending = [n for n in forum.cycle("mas-fuerte", None, t0)["proposals"] if n["status"] == "pending"]
     for n in pending:
         forum.decide(admin, n["id"], "reject", "Repetido", now=t0)
-    # Después de aprobar, alguien usó "godzilla" para otra cosa en la red.
+    # Después de aprobar, alguien usó "grendel" para otra cosa en la red.
     with pool.connection() as conn:
-        catalog.add_node(conn, "galaxy", "godzilla", "Fans de Godzilla")
+        catalog.add_node(conn, "galaxy", "grendel", "Fans de Grendel")
     with pytest.raises(ForumError) as clash:
         forum.close_round(admin, "mas-fuerte", at("2027-01-26 00:00"))
     assert code(clash) == "bad_slug"
     with pool.connection() as conn:
-        assert conn.execute("SELECT kind FROM nodes WHERE slug = 'godzilla'").fetchone()["kind"] == "galaxy"
+        assert conn.execute("SELECT kind FROM nodes WHERE slug = 'grendel'").fetchone()["kind"] == "galaxy"
 
 
 # ================= La API =================

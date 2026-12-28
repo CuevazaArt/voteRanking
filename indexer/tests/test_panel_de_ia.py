@@ -56,7 +56,7 @@ class FakeAsker:
 @pytest.fixture
 def fake():
     fake = FakeAsker()
-    fake.likes = {OPUS: "gandalf", SONNET: "merlin", HAIKU: "gandalf"}
+    fake.likes = {OPUS: "faust", SONNET: "merlin", HAIKU: "faust"}
     return fake
 
 
@@ -171,7 +171,7 @@ def test_each_model_is_asked_once(panel, pool, fake):
     assert panel.of(TOPIC, NOW) is None and not panel.ready(TOPIC, NOW)
     assert panel.tick(NOW) == {"picked": 3, "declined": 0, "failed": 0, "stopped": ""}
     assert [m for m, _ in fake.calls] == list(MODELS)
-    assert picks(panel) == {OPUS: "gandalf", SONNET: "merlin", HAIKU: "gandalf"}
+    assert picks(panel) == {OPUS: "faust", SONNET: "merlin", HAIKU: "faust"}
     # Ni al rato, ni al mes, ni al reiniciar el lector.
     for later in (NOW, NOW + timedelta(hours=2), NOW + timedelta(days=60)):
         assert not any(AiPanel(pool, fake, limits=panel.limits).tick(later).values())
@@ -191,7 +191,7 @@ def test_each_model_sees_its_own_order_and_it_is_kept(pool, magos, fake):
 
     AiPanel(pool, fake, limits=PanelLimits(1), shuffle=rotate).tick(NOW)
     asked = [[n.lower() for n in q.names] for _, q in fake.calls]
-    assert asked == [["gandalf", "merlin", "dumbledore"], ["merlin", "dumbledore", "gandalf"], ["dumbledore", "gandalf", "merlin"]]
+    assert asked == [["faust", "merlin", "circe"], ["merlin", "circe", "faust"], ["circe", "faust", "merlin"]]
     assert [r["shown"] for r in rows(pool)] == asked
 
 
@@ -209,9 +209,9 @@ def test_a_new_season_asks_again_and_an_old_answer_is_not_shown_in_it(panel, poo
         catalog.add_season(conn, topic, 3, "2027-01-01T00:00:00Z", None)
     january = datetime(2027, 1, 5, tzinfo=timezone.utc)
     assert panel.of(TOPIC, january) is None
-    fake.likes[OPUS] = "dumbledore"
+    fake.likes[OPUS] = "circe"
     assert panel.tick(january)["picked"] == 3
-    assert picks(panel, january)[OPUS] == "dumbledore" and panel.of(TOPIC, january)["season"] == 3
+    assert picks(panel, january)[OPUS] == "circe" and panel.of(TOPIC, january)["season"] == 3
 
 
 def test_only_topics_that_are_voted_today(panel, pool, fake):
@@ -220,16 +220,16 @@ def test_only_topics_that_are_voted_today(panel, pool, fake):
         lonely = add_topic(conn, "wizards", "one-candidate", "Only one?")
         catalog.add_season(conn, lonely, 1, "2026-12-01T00:00:00Z", None)
         catalog.add_candidate(conn, lonely, "merlin", "2026-12-01T00:00:00Z")
-        for node in ("merlin", "gandalf"):
+        for node in ("merlin", "faust"):
             catalog.add_candidate(conn, quiet, node, "2026-12-01T00:00:00Z")
         # Uno retirado y otro que entra mañana no están en la lista de hoy.
         topic = catalog.topic_id(conn, TOPIC)
         conn.execute("UPDATE topic_candidates SET retired_at = '2026-12-02T00:00:00Z' WHERE topic_id = %s AND node_id = "
-                     "(SELECT id FROM nodes WHERE slug = 'dumbledore')", (topic,))
-        catalog.add_candidate(conn, topic, "zatanna", "2026-12-28T00:00:00Z")
+                     "(SELECT id FROM nodes WHERE slug = 'circe')", (topic,))
+        catalog.add_candidate(conn, topic, "prospero", "2026-12-28T00:00:00Z")
     panel.tick(NOW)
     assert {q.text for _, q in fake.calls} == {"Which wizard is the most powerful?"}
-    assert all(set(q.names) == {"Merlin", "Gandalf"} for _, q in fake.calls)
+    assert all(set(q.names) == {"Merlin", "Faust"} for _, q in fake.calls)
     # Al día siguiente la web dice que hay uno que el panel no vio.
     assert panel.of(TOPIC, NOW)["newer"] == 0 and panel.of(TOPIC, NOW + timedelta(days=2))["newer"] == 1
     with pool.connection() as conn:
@@ -260,7 +260,7 @@ def test_a_model_that_never_answers_well_ends_as_no_answer(panel, pool, fake):
     assert not any(panel.tick(later).values())
     assert [m for m, _ in fake.calls].count(SONNET) == ATTEMPTS and len(rows(pool)) == 5
     shown = {p["model"]: (p["state"], p["candidate"]) for p in panel.of(TOPIC, later)["picks"]}
-    assert shown == {OPUS: ("picked", "gandalf"), SONNET: ("failed", None), HAIKU: ("picked", "gandalf")}
+    assert shown == {OPUS: ("picked", "faust"), SONNET: ("failed", None), HAIKU: ("picked", "faust")}
 
 
 def test_a_model_may_decline(panel, fake):
@@ -316,7 +316,7 @@ def test_the_month_has_a_cap_of_questions(pool, magos, fake):
 
 
 def test_the_most_it_can_cost_must_fit_before_asking(pool, magos, fake):
-    most = most_it_can_cost(OPUS, Question("Which wizard is the most powerful?", ("Dumbledore", "Gandalf", "Merlin"))) / 1e6
+    most = most_it_can_cost(OPUS, Question("Which wizard is the most powerful?", ("Circe", "Faust", "Merlin"))) / 1e6
     assert AiPanel(pool, fake, limits=PanelLimits(month_usd=most * 0.99)).tick(NOW)["stopped"] == "budget"
     assert fake.calls == []
     # Cabe una; al contestar queda lo que costó de verdad, y así caben las demás.
@@ -348,7 +348,7 @@ def test_the_team_can_ask_again_and_it_shows(panel, fake):
     fake.likes[OPUS] = "merlin"
     later = NOW + timedelta(days=1)
     assert panel.ask_again(TOPIC, later) == {OPUS: "picked", SONNET: "picked", HAIKU: "picked"}
-    assert picks(panel, later) == {OPUS: "merlin", SONNET: "merlin", HAIKU: "gandalf"}
+    assert picks(panel, later) == {OPUS: "merlin", SONNET: "merlin", HAIKU: "faust"}
     assert panel.of(TOPIC, later)["times"] == 2
     assert not any(panel.tick(later).values())
 
@@ -359,7 +359,7 @@ def test_until_the_new_round_is_complete_the_last_one_stays(panel, fake):
     with pytest.raises(NotAsked):
         panel.ask_again(TOPIC, NOW)
     out = panel.of(TOPIC, NOW)
-    assert picks(panel)[OPUS] == "gandalf" and out["times"] == 2  # la otra ya se pidió, y se dice
+    assert picks(panel)[OPUS] == "faust" and out["times"] == 2  # la otra ya se pidió, y se dice
     fake.likes[SONNET] = "merlin"
     assert panel.tick(NOW)["picked"] == 2  # la vuelta termina la que quedó a medias
     assert set(picks(panel).values()) == {"merlin"}
@@ -497,7 +497,7 @@ class FakeNebius(FakeAsker):
 @pytest.fixture
 def nebius():
     fake = FakeNebius()
-    fake.likes = {GPT: "gandalf", GLM: "merlin", NEMOTRON: "gandalf"}
+    fake.likes = {GPT: "faust", GLM: "merlin", NEMOTRON: "faust"}
     return fake
 
 
@@ -510,7 +510,7 @@ def test_with_nebius_the_cost_is_counted_at_the_providers_price(open_panel, pool
     assert set(NEBIUS_MODELS).isdisjoint(KNOWN)  # su precio no está escrito en el código
     assert open_panel.tick(NOW) == {"picked": 3, "declined": 0, "failed": 0, "stopped": ""}
     assert [m for m, _ in nebius.calls] == list(NEBIUS_MODELS)
-    assert picks(open_panel) == {GPT: "gandalf", GLM: "merlin", NEMOTRON: "gandalf"}
+    assert picks(open_panel) == {GPT: "faust", GLM: "merlin", NEMOTRON: "faust"}
     saved = {r["model"]: r for r in rows(pool)}
     # 400 tokens de entrada y 100 de salida, en millonésimas de dólar y hacia arriba.
     assert saved[GPT]["cost_microusd"] == 120 and saved[GLM]["cost_microusd"] == 110 and saved[NEMOTRON]["cost_microusd"] == 210
@@ -531,7 +531,7 @@ def test_the_web_is_told_who_serves_the_models_and_who_made_each(store, open_pan
 
 
 def test_the_most_it_can_cost_at_the_providers_price_must_fit(pool, magos, nebius):
-    question = Question("Which wizard is the most powerful?", ("Dumbledore", "Gandalf", "Merlin"))
+    question = Question("Which wizard is the most powerful?", ("Circe", "Faust", "Merlin"))
     most = most_it_can_cost(nebius.prices[NEMOTRON], question) / 1e6  # el más caro de los tres
     assert most == most_it_can_cost(ModelInfo("", 0.3, 0.9), question) / 1e6 > MAX_OUTPUT_TOKENS * 0.9 / 1e6
     tight = AiPanel(pool, nebius, (NEMOTRON,), PanelLimits(month_usd=most * 0.99))
@@ -555,13 +555,13 @@ def test_changing_one_model_keeps_what_the_other_two_answered(pool, magos, nebiu
     AiPanel(pool, nebius, NEBIUS_MODELS, PanelLimits(1)).tick(NOW)
     other = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
     nebius.prices[other] = ModelInfo("DeepSeek-V4.1-Flash-1017", 0.3, 1.2)
-    nebius.likes[other] = "dumbledore"
+    nebius.likes[other] = "circe"
     changed = AiPanel(pool, nebius, (GPT, other, NEMOTRON), PanelLimits(1))
     assert changed.tick(NOW)["picked"] == 1 and len(nebius.calls) == 4
     out = changed.of(TOPIC, NOW)
     assert [(p["model_name"], p["maker"], p["candidate"]) for p in out["picks"]] == [
-        ("gpt-oss-120b", "OpenAI", "gandalf"), ("DeepSeek-V4.1-Flash-1017", "DeepSeek", "dumbledore"),
-        ("Nemotron-3.5-Super-VL", "NVIDIA", "gandalf")]
+        ("gpt-oss-120b", "OpenAI", "faust"), ("DeepSeek-V4.1-Flash-1017", "DeepSeek", "circe"),
+        ("Nemotron-3.5-Super-VL", "NVIDIA", "faust")]
 
 
 def test_if_the_providers_list_can_not_be_read_nothing_is_asked_or_set_aside(open_panel, pool, nebius):

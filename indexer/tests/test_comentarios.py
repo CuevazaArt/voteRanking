@@ -39,11 +39,11 @@ def test_comments_are_born_with_the_first_one_and_read_without_wallet(magos, for
     ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
     first = forum.comment(ana, topic, "Merlín, sin duda", now=NOW, lang="es")
     assert first["mine"] is True and first["lang"] == "es" and first["body"] == "Merlín, sin duda"
-    forum.comment(beto, topic, "Gandalf the Grey", now=NOW + timedelta(minutes=1), lang="en")
+    forum.comment(beto, topic, "Faust the Scholar", now=NOW + timedelta(minutes=1), lang="en")
 
     page = forum.comments(topic)
     # Del más nuevo al más viejo, y un solo hilo por ranking.
-    assert [c["body"] for c in page["comments"]] == ["Gandalf the Grey", "Merlín, sin duda"]
+    assert [c["body"] for c in page["comments"]] == ["Faust the Scholar", "Merlín, sin duda"]
     assert page["count"] == 2 and page["more"] is False
     with forum.pool.connection() as conn:
         assert conn.execute("SELECT count(*) AS n FROM forum_threads WHERE kind = 'comments'").fetchone()["n"] == 1
@@ -147,9 +147,9 @@ def test_moderating_comments(magos, forum, store):
 def test_withdrawing_and_sharing_a_comment(magos, forum):
     galaxy, topic = magos
     fan = enter(forum, FANS[0], NOW)
-    c = forum.comment(fan, topic, "Zatanna merece entrar", now=NOW, lang="es")
+    c = forum.comment(fan, topic, "Prospero merece entrar", now=NOW, lang="es")
     shared = forum.shared_comment(c["id"])
-    assert shared["body"] == "Zatanna merece entrar" and shared["author"] == FANS[0]
+    assert shared["body"] == "Prospero merece entrar" and shared["author"] == FANS[0]
     assert shared["topic"] == {"galaxy": "wizards", "slug": "most-powerful",
                                "title": "Which wizard is the most powerful?"}
 
@@ -171,19 +171,19 @@ def test_the_reader_knows_whom_the_fan_already_defended(magos, forum):
     galaxy, topic = magos
     ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
     assert forum.comments(topic, ana)["defended"] == []
-    mine = forum.comment(ana, topic, "Porque nunca llegó tarde", now=NOW, backs="gandalf")
+    mine = forum.comment(ana, topic, "Porque nunca llegó tarde", now=NOW, backs="faust")
     forum.comment(ana, topic, "Hola a todos", now=NOW)
     for i in range(3):
         forum.comment(beto, topic, f"Merlín, van {i}", now=NOW, backs="merlin")
     page = forum.comments(topic, ana, limit=1)
-    assert not any(c["mine"] for c in page["comments"]) and page["defended"] == ["gandalf"]
+    assert not any(c["mine"] for c in page["comments"]) and page["defended"] == ["faust"]
     assert forum.comments(topic, beto)["defended"] == ["merlin"]
     # Es de cada quien: sin sesión no se dice.
     assert "defended" not in forum.comments(topic)
 
     # Un hilo sobre el tema también es haberlo dicho.
     forum.create_thread(ana, "discussion", "Sobre Merlín", "También lo defiendo", topic, now=NOW, backs="merlin")
-    assert forum.comments(topic, ana)["defended"] == ["gandalf", "merlin"]
+    assert forum.comments(topic, ana)["defended"] == ["faust", "merlin"]
     # Lo que ella retira ya no cuenta: puede volver a decirlo.
     forum.delete_own_post(ana, mine["id"], now=NOW)
     assert forum.comments(topic, ana)["defended"] == ["merlin"]

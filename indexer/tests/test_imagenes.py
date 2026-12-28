@@ -77,7 +77,7 @@ def storage():
 def forum(store, magos):
     # Ana y Leo votaron con un voto contado; así pueden subir imágenes.
     assert store.record_vote(vote("A1", ANA, "merlin", "2026-07-02 10:00"))
-    assert store.record_vote(vote("L1", LEO, "gandalf", "2026-07-02 11:00"))
+    assert store.record_vote(vote("L1", LEO, "faust", "2026-07-02 11:00"))
     return Forum(store.pool, admin_wallets=(ADMIN,))
 
 

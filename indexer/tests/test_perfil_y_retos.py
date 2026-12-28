@@ -38,10 +38,10 @@ def build(store, pool, mode="1"):
 @pytest.fixture
 def site(store, pool, magos):
     store.ingest(XRPL, [
-        vote("AAA1", ANA, "gandalf", "2026-08-01 10:00"),
+        vote("AAA1", ANA, "faust", "2026-08-01 10:00"),
         vote("AAA2", ANA, "merlin", "2026-08-01 10:05", amount=1000),  # un Boost, a otro
         vote("LLL1", LEO, "merlin", "2026-08-01 11:00"),
-        vote("EEE1", EVA, "gandalf", "2026-08-01 12:00"),
+        vote("EEE1", EVA, "faust", "2026-08-01 12:00"),
     ], None)
     return build(store, pool)
 
@@ -101,7 +101,7 @@ def seal(site, address):
 # ================= Apagado =================
 
 def test_off_it_does_not_exist(store, pool, magos):
-    store.ingest(XRPL, [vote("AAA1", ANA, "gandalf", "2026-08-01 10:00")], None)
+    store.ingest(XRPL, [vote("AAA1", ANA, "faust", "2026-08-01 10:00")], None)
     site = build(store, pool, "")
     ana = enter(site, ANA)
     assert site.get("/jury-room/me", headers=ana).json()["social"] is False
@@ -154,7 +154,7 @@ def test_everything_starts_off_and_closing_forgets_it(site):
 
 def test_each_part_shows_only_its_own(site):
     ana = enter(site, ANA)
-    site.post("/jury-room/topics/most-powerful/comments", headers=ana, json={"body": "Gandalf never backs down", "backs": "gandalf"})
+    site.post("/jury-room/topics/most-powerful/comments", headers=ana, json={"body": "Faust never backs down", "backs": "faust"})
     post = sql(site, "SELECT id FROM forum_posts")[0]["id"]
     assert site.post(f"/jury-room/posts/{post}/reactions", headers=enter(site, LEO), json={"kind": "applause", "on": True}).status_code == 200
     seal(site, ANA)
@@ -168,11 +168,11 @@ def test_each_part_shows_only_its_own(site):
     page = (open_profile(site, ana, *PARTS), site.get(path).json())[1]
     shown, = page["jury"]
     assert (shown["excerpt"], shown["support"], shown["backs"]["candidate"], shown["topic"]["topic"]) == (
-        "Gandalf never backs down", 1, "gandalf", "most-powerful")
+        "Faust never backs down", 1, "faust", "most-powerful")
     # El sello no dice cuántos votos dio: ahí van sus Boosts.
     assert page["seasons"] == [{"season": 3, "closed": "2026-07-01", "topics": 4}]
     # De sus votos, el propio. Del Boost a Merlin, nada.
-    assert page["votes"]["total"] == 1 and [v["candidate"] for v in page["votes"]["rows"]] == ["gandalf"]
+    assert page["votes"]["total"] == 1 and [v["candidate"] for v in page["votes"]["rows"]] == ["faust"]
     assert "merlin" not in site.get(path).text
 
 
@@ -227,7 +227,7 @@ def test_hidden_votes_leave_only_the_jury_room(site):
     hide(site, ana)
     page = site.get(f"/jury-room/profiles/{code}").json()
     assert page["jury"] == [] and [page[p] for p in ("seasons", "shelf", "votes")] == [None] * 3
-    assert "gandalf" not in json.dumps(page)
+    assert "faust" not in json.dumps(page)
     for part in ("seasons", "shelf", "votes"):
         assert error(site.post(PROFILE, headers=ana, json={"part": part, "on": True})) == (409, "votes_hidden")
     # Mostrarlos de nuevo no prende nada solo.
@@ -267,9 +267,9 @@ def test_a_hidden_vote_never_goes_into_a_challenge_without_a_yes(site):
     assert sql(site, "SELECT 1 FROM fan_challenges WHERE member_id = %s", member_id(site, ANA)) == []
     # Con su sí, después del aviso, puede.
     code = challenge(site, ana, show_anyway=True)["code"]
-    assert site.get(f"/jury-room/challenges/{code}").json()["candidate"] == "gandalf"
+    assert site.get(f"/jury-room/challenges/{code}").json()["candidate"] == "faust"
     assert site.post(f"/jury-room/challenges/{theirs}/answer", headers=ana, json={"show_anyway": True}).status_code == 200
-    assert site.get(MINE, headers=leo).json()["challenges"][0]["answers"][0]["candidate"] == "gandalf"
+    assert site.get(MINE, headers=leo).json()["challenges"][0]["answers"][0]["candidate"] == "faust"
     # Un reto sin ese sí no se lee con los votos ocultos, aunque se hubiera quedado en la base.
     sql(site, "UPDATE fan_challenges SET shown_anyway = false")
     sql(site, "UPDATE fan_challenge_answers SET shown_anyway = false")
@@ -284,7 +284,7 @@ def test_a_challenge_from_start_to_finish(site):
     ana, leo, eva = enter(site, ANA), enter(site, LEO), enter(site, EVA)
     made = challenge(site, ana)
     # Es su voto propio, no el Boost más nuevo a otro candidato.
-    assert (made["topic"], made["candidate"]) == ("most-powerful", "gandalf")
+    assert (made["topic"], made["candidate"]) == ("most-powerful", "faust")
     assert challenge(site, ana)["code"] == made["code"]
     path = f"/jury-room/challenges/{made['code']}"
     seen = site.get(path).json()
@@ -293,7 +293,7 @@ def test_a_challenge_from_start_to_finish(site):
     assert site.post(f"{path}/answer", json={}).status_code == 401
     assert error(site.post(f"{path}/answer", headers=ana, json={})) == (409, "own_challenge")
     assert site.post(f"{path}/answer", headers=leo, json={}).json()["answer"] == {
-        "candidate": "merlin", "name": seen["name"].replace("Gandalf", "Merlin"), "together": False}
+        "candidate": "merlin", "name": seen["name"].replace("Faust", "Merlin"), "together": False}
     assert site.post(f"{path}/answer", headers=eva, json={}).json()["answer"]["together"] is True
     got = site.get(MINE, headers=ana).json()
     answers = got["challenges"][0]["answers"]
@@ -319,7 +319,7 @@ def test_the_server_reads_the_vote_and_never_takes_your_word(site):
     dora = enter(site, "rFanDoraXXXXXXXXXXXXXXXXXXXXXX")
     code = challenge(site, enter(site, ANA))["code"]
     assert error(site.post(MINE, headers=dora, json={"topic": "most-powerful"})) == (409, "no_vote")
-    assert error(site.post(f"/jury-room/challenges/{code}/answer", headers=dora, json={"candidate": "gandalf"})) == (409, "no_vote")
+    assert error(site.post(f"/jury-room/challenges/{code}/answer", headers=dora, json={"candidate": "faust"})) == (409, "no_vote")
     assert error(site.post(MINE, headers=dora, json={"topic": "nope"})) == (409, "no_vote")
 
 

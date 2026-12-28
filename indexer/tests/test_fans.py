@@ -52,7 +52,7 @@ def fund(pool, funder, *addresses):
 # ================= Solo quien quiso =================
 
 def test_nobody_is_there_until_they_ask(store, magos, forum, fans):  # noqa: F811
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
     me = enter(forum, ME, at("2026-07-01 00:00"))
     assert me["fan_ranking_at"] is None and fans.board(now=at(NOW))["rows"] == []
     # Antes de entrar ya sabe sus puntos y el lugar que tendría, y nadie más.
@@ -66,7 +66,7 @@ def test_nobody_is_there_until_they_ask(store, magos, forum, fans):  # noqa: F81
 
 
 def test_hiding_your_votes_takes_you_out_and_showing_them_does_not_bring_you_back(store, magos, forum, fans, join):  # noqa: F811
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
     me = join(ME)
     assert fans.board(now=at(NOW))["total"] == 1
     out = forum.set_votes_hidden(me, True)
@@ -88,7 +88,7 @@ def test_hiding_your_votes_takes_you_out_and_showing_them_does_not_bring_you_bac
 
 def test_a_hidden_fan_leaves_no_trace_in_the_public_answer(store, magos, forum, fans, join):  # noqa: F811
     """Ni la dirección, ni el apodo, ni un hueco en los lugares."""
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00"), vote("A2", ME, "gandalf", "2026-07-12 10:00", move=True),
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00"), vote("A2", ME, "faust", "2026-07-12 10:00", move=True),
                         vote("B", LEO, "merlin", "2026-07-02 10:00")], None)
     client = TestClient(create_app(store, forum=forum))
     me = join(ME)
@@ -105,7 +105,7 @@ def test_a_hidden_fan_leaves_no_trace_in_the_public_answer(store, magos, forum, 
 
 
 def test_the_api_asks_for_a_session_and_forgets_the_old_answer(store, magos, forum):  # noqa: F811
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
     client = TestClient(create_app(store, forum=forum))
     path = "/jury-room/account/fan-ranking"
     assert client.get(path).status_code == 401 and client.post(path, json={"show": True}).status_code == 401
@@ -134,7 +134,7 @@ def test_you_need_a_finished_account(store, magos, forum, fans):  # noqa: F811
 
 
 def test_deleting_the_account_or_a_ban_takes_you_out(store, magos, forum, fans, join):  # noqa: F811
-    store.ingest(XRPL, [vote(f"V{n}", a, "gandalf", "2026-07-02 10:00") for n, a in enumerate((ME, LEO, EVA))], None)
+    store.ingest(XRPL, [vote(f"V{n}", a, "faust", "2026-07-02 10:00") for n, a in enumerate((ME, LEO, EVA))], None)
     me, leo, eva = join(ME), join(LEO), join(EVA)
     assert fans.board(now=at(NOW))["total"] == 3
     forum.delete_account(me, at(NOW))
@@ -153,32 +153,32 @@ def test_deleting_the_account_or_a_ban_takes_you_out(store, magos, forum, fans, 
 def test_you_were_there_before_the_others(store, magos, fans, join):
     store.ingest(XRPL, [
         vote("L", "rLider", "merlin", "2026-07-02 09:00"),
-        vote("A", ME, "gandalf", "2026-07-02 10:00"),
-        *crowd("gandalf", "2026-07-03 10"),
-        vote("B", LEO, "gandalf", "2026-07-04 10:00"),
+        vote("A", ME, "faust", "2026-07-02 10:00"),
+        *crowd("faust", "2026-07-03 10"),
+        vote("B", LEO, "faust", "2026-07-04 10:00"),
     ], None)
     me = join(ME)
     join(LEO)
     assert points(fans)["visionary"] == 1
     assert points(fans, LEO)["visionary"] == 0  # llegó al final
     hit, = fans.mine(me, now=at(NOW))["hits"]
-    assert (hit["candidate"], hit["topic"], hit["followers"]) == ("gandalf", "most-powerful", 4)
+    assert (hit["candidate"], hit["topic"], hit["followers"]) == ("faust", "most-powerful", 4)
     # En la tabla de todos no se dice por quién fue.
-    assert "gandalf" not in str(fans.board(now=at(NOW)))
+    assert "faust" not in str(fans.board(now=at(NOW)))
 
 
 def test_being_first_in_a_topic_nobody_had_touched_counts(store, magos, fans, join):
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00"), *crowd("gandalf", "2026-07-03 10")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00"), *crowd("faust", "2026-07-03 10")], None)
     join(ME)
     assert points(fans)["visionary"] == 1
 
 
 def test_two_followers_or_a_favorite_that_did_not_climb_do_not_count(store, magos, fans, join):
     store.ingest(XRPL, [
-        # Gandalf ya iba primero: seguir al que va ganando no es adelantarse.
-        *crowd("gandalf", "2026-07-02 09", tag="p"),
-        vote("A", ME, "gandalf", "2026-07-02 10:00"), *crowd("gandalf", "2026-07-03 10"),
-        vote("B", LEO, "dumbledore", "2026-07-02 10:00"), *crowd("dumbledore", "2026-07-04 10", n=2, tag="d"),
+        # Faust ya iba primero: seguir al que va ganando no es adelantarse.
+        *crowd("faust", "2026-07-02 09", tag="p"),
+        vote("A", ME, "faust", "2026-07-02 10:00"), *crowd("faust", "2026-07-03 10"),
+        vote("B", LEO, "circe", "2026-07-02 10:00"), *crowd("circe", "2026-07-04 10", n=2, tag="d"),
     ], None)
     join(ME), join(LEO)
     assert points(fans)["visionary"] == 0 and points(fans, LEO)["visionary"] == 0
@@ -188,15 +188,15 @@ def test_money_moves_nothing(store, magos, fans, join):
     """Ni los empujones propios, ni los ajenos, ni la semana en que solo se pagó."""
     store.ingest(XRPL, [
         vote("L", "rLider", "merlin", "2026-07-02 09:00"),
-        vote("A", ME, "gandalf", "2026-07-02 10:00"),
-        *crowd("gandalf", "2026-07-03 10", n=2),
+        vote("A", ME, "faust", "2026-07-02 10:00"),
+        *crowd("faust", "2026-07-03 10", n=2),
     ], None)
     join(ME)
     before = fans.board(now=at(NOW))["rows"]
     assert before[0]["visionary"] == 0 and before[0]["steady"] == 1
     store.ingest(XRPL, [
-        *[vote(f"P{n}", ME, "gandalf", f"2026-07-{14 + n} 10:00", amount=10_000_000) for n in range(5)],
-        *[vote(f"R{n}", "rGentec0", "gandalf", f"2026-07-15 11:{n:02d}", amount=10_000_000) for n in range(5)],
+        *[vote(f"P{n}", ME, "faust", f"2026-07-{14 + n} 10:00", amount=10_000_000) for n in range(5)],
+        *[vote(f"R{n}", "rGentec0", "faust", f"2026-07-15 11:{n:02d}", amount=10_000_000) for n in range(5)],
     ], None)
     with store.pool.connection() as conn:
         assert conn.execute("SELECT count(*) AS n FROM votes WHERE accepted AND kind = 'paid'").fetchone()["n"] == 10
@@ -206,8 +206,8 @@ def test_money_moves_nothing(store, magos, fans, join):
 def test_moving_your_vote_away_leaves_the_credit_behind(store, magos, fans, join):
     store.ingest(XRPL, [
         vote("L", "rLider", "merlin", "2026-07-02 09:00"),
-        vote("A", ME, "gandalf", "2026-07-02 10:00"), *crowd("gandalf", "2026-07-03 10"),
-        vote("B", ME, "dumbledore", "2026-07-10 10:00", move=True),
+        vote("A", ME, "faust", "2026-07-02 10:00"), *crowd("faust", "2026-07-03 10"),
+        vote("B", ME, "circe", "2026-07-10 10:00", move=True),
     ], None)
     join(ME)
     assert points(fans, when="2026-07-09 00:00")["visionary"] == 1
@@ -217,7 +217,7 @@ def test_moving_your_vote_away_leaves_the_credit_behind(store, magos, fans, join
 def test_many_wallets_of_one_person_are_one(store, magos, forum, join):  # noqa: F811
     store.ingest(XRPL, [
         vote("L", "rLider", "merlin", "2026-07-02 09:00"),
-        vote("A", ME, "gandalf", "2026-07-02 10:00"), *crowd("gandalf", "2026-07-03 10"),
+        vote("A", ME, "faust", "2026-07-02 10:00"), *crowd("faust", "2026-07-03 10"),
     ], None)
     join(ME)
     fund(store.pool, FAUCET, ME, *[f"rGentec{n}" for n in range(3)])
@@ -231,10 +231,10 @@ def test_many_wallets_of_one_person_are_one(store, magos, forum, join):  # noqa:
 
 def test_weeks_not_votes(store, magos, fans, join):
     store.ingest(XRPL, [
-        vote("Z", ME, "gandalf", "2026-06-10 10:00"),              # temporada pasada
-        vote("A", ME, "gandalf", "2026-07-06 10:00"),              # lunes
+        vote("Z", ME, "faust", "2026-06-10 10:00"),              # temporada pasada
+        vote("A", ME, "faust", "2026-07-06 10:00"),              # lunes
         vote("B", ME, "merlin", "2026-07-12 23:00", move=True),    # domingo de la misma semana
-        vote("C", ME, "gandalf", "2026-07-13 01:00", move=True),   # lunes siguiente
+        vote("C", ME, "faust", "2026-07-13 01:00", move=True),   # lunes siguiente
     ], None)
     join(ME)
     assert points(fans)["steady"] == 2
@@ -273,7 +273,7 @@ def test_the_jury_room_counts_like_the_missions_do(store, magos, forum, fans, jo
 
 
 def test_the_jury_room_has_a_daily_limit(store, magos, forum, join, monkeypatch):  # noqa: F811
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
     me = join(ME)
     fans = Fans(forum, FanRules(juror_per_day=3))
     monkeypatch.setattr(fans, "_supported", lambda *_: [(me["id"], at("2026-07-05 10:00"))] * 8)
@@ -307,8 +307,8 @@ def test_ties_share_the_place():
 
 def test_the_place_you_see_is_the_place_others_see(store, magos, fans, join):
     store.ingest(XRPL, [
-        vote("A", ME, "gandalf", "2026-07-02 10:00"), vote("B", ME, "merlin", "2026-07-20 10:00", move=True),
-        vote("C", LEO, "gandalf", "2026-07-02 10:00"), vote("D", EVA, "gandalf", "2026-07-02 10:00"),
+        vote("A", ME, "faust", "2026-07-02 10:00"), vote("B", ME, "merlin", "2026-07-20 10:00", move=True),
+        vote("C", LEO, "faust", "2026-07-02 10:00"), vote("D", EVA, "faust", "2026-07-02 10:00"),
     ], None)
     members = [join(a) for a in (ME, LEO, EVA)]
     shown = {r["address"]: (r["points"], r["place"], r["tied"]) for r in fans.board(now=at(NOW))["rows"]}
@@ -319,7 +319,7 @@ def test_the_place_you_see_is_the_place_others_see(store, magos, fans, join):
 
 
 def test_between_seasons_it_shows_all_time(store, magos, fans, join):
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-06-10 10:00")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-06-10 10:00")], None)
     join(ME, "2026-06-10 00:00")
     with store.pool.connection() as conn:
         conn.execute("DELETE FROM seasons WHERE number = 2")
@@ -328,8 +328,8 @@ def test_between_seasons_it_shows_all_time(store, magos, fans, join):
 
 
 def test_being_in_the_topic_changes_no_vote(store, magos, forum, fans, join):  # noqa: F811
-    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00"), vote("B", LEO, "merlin", "2026-07-02 10:00"),
-                        *crowd("gandalf", "2026-07-03 10")], None)
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00"), vote("B", LEO, "merlin", "2026-07-02 10:00"),
+                        *crowd("faust", "2026-07-03 10")], None)
     before = store.ranking("most-powerful")
     join(ME)
     store.rebuild()

@@ -65,7 +65,7 @@ async function visita(opciones: BrowserContextOptions, mundo: Mundo = {}) {
       const suyos = topic === "most-powerful" ? comentarios : [];
       return route.fulfill({ json: {
         topic: { galaxy: "wizards", slug: topic, title: "x" }, thread_id: 7, hidden: false, locked: false, open: true, count: suyos.length, more: false,
-        max_length: 1000, replies: true, candidates: ["merlin", "gandalf"].map((candidate) => ({ candidate })), comments: [...suyos].reverse(),
+        max_length: 1000, replies: true, candidates: ["merlin", "faust"].map((candidate) => ({ candidate })), comments: [...suyos].reverse(),
         ...(mundo.defendio && { defended: topic === "most-powerful" ? mundo.defendio : [] }),
       } });
     }
@@ -239,7 +239,7 @@ test("en el celular, de la primera visita al siguiente tema, sin salir de la pá
     await pagina.keyboard.press("Escape");
 
     // Y si vuelve al tema donde votó, tocando a otro, se lo recuerda.
-    await ir("/es/vote/most-powerful/gandalf");
+    await ir("/es/vote/most-powerful/faust");
     await estado(pagina, "otro");
     await quieta(pagina);
     await captura(pagina, "12-tu-voto-esta-con-otro");
@@ -308,7 +308,7 @@ test("comentar desde la barra se publica, y lo tuyo queda a la vista", async () 
 test("si te contestaron, sale primero, con la cuenta", async () => {
   const respuesta = (id: number) => ({
     id, thread_id: 7, kind: "comments", title: "x", lang: "es", created_at: "2026-12-24T20:00:00Z", author: "rBetoXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-    excerpt: "Pero Gandalf volvió de la muerte, eso cuenta doble.", to: "post", topic: { galaxy: "wizards", slug: "most-powerful", title: "Which wizard is the most powerful?" },
+    excerpt: "Pero Faust volvió de la muerte, eso cuenta doble.", to: "post", topic: { galaxy: "wizards", slug: "most-powerful", title: "Which wizard is the most powerful?" },
   });
   const { contexto, pagina, ir } = await visita(CELULAR, { dentro: true, defensas: [DEFENSA], comentarios: [comentario(8, "Mío", { mine: true })], respuestas: [respuesta(24), respuesta(22)] });
   try {

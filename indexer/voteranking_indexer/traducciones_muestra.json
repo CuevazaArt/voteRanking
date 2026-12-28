@@ -20,33 +20,33 @@
       "de": "Fahrer",
       "pt": "Pilotos"
     },
-    "Fantasy literature": {
-      "es": "Literatura fantástica",
-      "ja": "ファンタジー文学",
-      "ko": "판타지 문학",
-      "de": "Fantasyliteratur",
-      "pt": "Literatura fantástica"
+    "Epics and legends": {
+      "es": "Epopeyas y leyendas",
+      "ja": "叙事詩と伝説",
+      "ko": "서사시와 전설",
+      "de": "Epen und Legenden",
+      "pt": "Epopeias e lendas"
     },
-    "Comics": {
-      "es": "Cómics",
-      "ja": "コミック",
-      "ko": "코믹스",
-      "pt": "Quadrinhos",
-      "de": "Comics"
+    "Classic theater": {
+      "es": "Teatro clásico",
+      "ja": "古典演劇",
+      "ko": "고전 연극",
+      "pt": "Teatro clássico",
+      "de": "Klassisches Theater"
     },
-    "Monster movies": {
-      "es": "Cine de monstruos",
-      "ja": "怪獣映画",
-      "ko": "괴수 영화",
-      "pt": "Filmes de monstros",
-      "de": "Monsterfilme"
+    "Monsters of myth": {
+      "es": "Monstruos del mito",
+      "ja": "神話の怪物",
+      "ko": "신화 속 괴물",
+      "pt": "Monstros do mito",
+      "de": "Ungeheuer der Mythen"
     },
-    "Formula 1": {
-      "es": "Fórmula 1",
-      "ja": "フォーミュラ1",
-      "ko": "포뮬러 1",
-      "de": "Formel 1",
-      "pt": "Fórmula 1"
+    "Great chariot races": {
+      "es": "Grandes carreras de carros",
+      "ja": "名高い戦車競走",
+      "ko": "위대한 전차 경주",
+      "de": "Große Wagenrennen",
+      "pt": "Grandes corridas de bigas"
     },
     "Power": {
       "es": "Poder",
@@ -143,53 +143,53 @@
       "ja": "怪獣",
       "ko": "괴수"
     },
-    "Dumbledore": {
-      "ja": "ダンブルドア",
-      "ko": "덤블도어"
+    "Circe": {
+      "ja": "キルケー",
+      "ko": "키르케"
     },
-    "Gandalf": {
-      "ja": "ガンダルフ",
-      "ko": "간달프"
+    "Faust": {
+      "ja": "ファウスト",
+      "ko": "파우스트"
     },
-    "Rincewind": {
-      "ja": "リンスウィンド",
-      "ko": "린스윈드"
+    "Nimue": {
+      "ja": "ニムエ",
+      "ko": "니무에"
     },
-    "Zatanna": {
-      "ja": "ザターナ",
-      "ko": "자타나"
+    "Prospero": {
+      "ja": "プロスペロー",
+      "ko": "프로스페로"
     },
-    "Godzilla": {
-      "ja": "ゴジラ",
-      "ko": "고질라"
+    "Grendel": {
+      "ja": "グレンデル",
+      "ko": "그렌델"
     },
-    "Mothra": {
-      "ja": "モスラ",
-      "ko": "모스라"
+    "Nidhogg": {
+      "ja": "ニーズヘッグ",
+      "ko": "니드호그"
     },
-    "Ghidorah": {
-      "ja": "ギドラ",
-      "ko": "기도라"
+    "Fenrir": {
+      "ja": "フェンリル",
+      "ko": "펜리르"
     },
-    "Gamera": {
-      "ja": "ガメラ",
-      "ko": "가메라"
+    "Fafnir": {
+      "ja": "ファフニール",
+      "ko": "파프니르"
     },
-    "Fangio": {
-      "ja": "ファンジオ",
-      "ko": "판지오"
+    "Diomedes": {
+      "ja": "ディオメデス",
+      "ko": "디오메데스"
     },
-    "Senna": {
-      "ja": "セナ",
-      "ko": "세나"
+    "Phaethon": {
+      "ja": "パエトン",
+      "ko": "파에톤"
     },
-    "Schumacher": {
-      "ja": "シューマッハ",
-      "ko": "슈마허"
+    "Pelops": {
+      "ja": "ペロプス",
+      "ko": "펠롭스"
     },
-    "Hamilton": {
-      "ja": "ハミルトン",
-      "ko": "해밀턴"
+    "Helios": {
+      "ja": "ヘリオス",
+      "ko": "헬리오스"
     }
   }
 }

@@ -204,7 +204,7 @@ def test_a_vote_never_fails_because_of_its_code():
             broken = VoteQr("1", small(letters_piece=piece, bits_piece=piece))
             assert broken.memos(form, "most-powerful", "merlin", vote, season=1, day=DAY) is None, (why, form)
     test = VoteQr("1", small())
-    assert test.memos("letters", "most-powerful", "gandalf", vote, season=1, day=DAY) is None  # sin pieza
+    assert test.memos("letters", "most-powerful", "faust", vote, season=1, day=DAY) is None  # sin pieza
     assert test.memos("otra-forma", "most-powerful", "merlin", vote, season=1, day=DAY) is None
     # Con el archivo vacío no hay ninguna forma, y tampoco falla.
     assert VoteQr("1", {}).memos("bits", "most-powerful", "merlin", vote, season=1, day=DAY) is None
@@ -278,11 +278,11 @@ def test_only_the_wallets_of_the_test_get_it_and_the_site_knows(forum, x, magos)
 
 
 def test_if_the_code_cannot_go_the_vote_keeps_its_plain_art_or_goes_alone(forum, x, magos):
-    art = VoteArt("1", {"most-powerful/merlin": PIECE, "most-powerful/gandalf": PIECE})
+    art = VoteArt("1", {"most-powerful/merlin": PIECE, "most-powerful/faust": PIECE})
     requests = WalletRequests(forum, x, secret="el-secreto", art=art, qr=VoteQr(ANA, small()))
     ana = enter(requests, x)
     # Un candidato sin pieza con QR: va con el arte de siempre, y no dice ninguna forma.
-    asked = requests.create(ana, "vote", topic="most-powerful", candidate="gandalf", amount=1)
+    asked = requests.create(ana, "vote", topic="most-powerful", candidate="faust", amount=1)
     assert "vote_qr" not in asked and read_art_and_qr(asked_tx(x, asked)["Memos"], real()) == {
         "text": read_art(asked_tx(x, asked)["Memos"])}
 
@@ -295,7 +295,7 @@ def test_if_the_code_cannot_go_the_vote_keeps_its_plain_art_or_goes_alone(forum,
     assert parse_memos(tx["Memos"]) == VoteMemo("most-powerful", "merlin") and len(tx["Memos"]) == 1
     # Sin arte de respaldo y sin pieza: el voto va con su sola nota.
     alone = WalletRequests(forum, x, secret="el-secreto", qr=VoteQr(ANA, small()))
-    asked = alone.create(enter(alone, x), "vote", topic="most-powerful", candidate="gandalf", amount=1)
+    asked = alone.create(enter(alone, x), "vote", topic="most-powerful", candidate="faust", amount=1)
     assert "vote_qr" not in asked and len(asked_tx(x, asked)["Memos"]) == 1
 
 

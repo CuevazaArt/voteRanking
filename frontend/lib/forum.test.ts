@@ -37,7 +37,7 @@ test("los textos se revisan antes de mandarlos", () => {
 });
 
 test("el nombre corto sugerido quita acentos y espacios", () => {
-  assert.equal(suggestSlug("Smaug el Dorado"), "smaug-el-dorado");
+  assert.equal(suggestSlug("Scylla el Dorado"), "scylla-el-dorado");
   assert.equal(suggestSlug("  Ñandú  Ártico! "), "nandu-artico");
   assert.equal(suggestSlug("x".repeat(80)).length, 64);
 });
@@ -101,8 +101,8 @@ test("el registro de moderación se lee en una frase", () => {
   const base = { id: 1, at: "", target_id: 3, reason: "", actor: null, actor_role: null };
   assert.equal(describeLog({ ...base, action: "auto_hide", target_kind: "post", details: {} }, REGISTRO),
     "Se ocultó solo por reportes un mensaje");
-  assert.equal(describeLog({ ...base, action: "proposal_approved", target_kind: "proposal", details: { name: "Smaug" } }, REGISTRO),
-    "Aprobó el postulado “Smaug”");
+  assert.equal(describeLog({ ...base, action: "proposal_approved", target_kind: "proposal", details: { name: "Scylla" } }, REGISTRO),
+    "Aprobó el postulado “Scylla”");
   // Con el hilo del postulado oculto, el registro público llega sin nombre.
   assert.equal(describeLog({ ...base, action: "proposal_rejected", target_kind: "proposal", details: { hidden: true } }, REGISTRO),
     "Rechazó el postulado (oculto por moderación)");

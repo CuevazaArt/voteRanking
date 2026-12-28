@@ -80,9 +80,9 @@ test("P11: el monto fuera de rango avisa mientras se escribe, sin pulsar nada", 
   assert.equal(await aviso.count(), 0);
 }));
 
-test("M2: una categoría dice cuántos temas tiene lo que hay dentro", () => en("/en/search?q=formula", {}, async (pagina) => {
-  const fila = pagina.locator("section[aria-labelledby=res-red] li", { hasText: "Formula 1" });
-  assert.match(await fila.innerText(), /Formula 1.*3 topics/s);
+test("M2: una categoría dice cuántos temas tiene lo que hay dentro", () => en("/en/search?q=chariot", {}, async (pagina) => {
+  const fila = pagina.locator("section[aria-labelledby=res-red] li", { hasText: "Great chariot races" });
+  assert.match(await fila.innerText(), /Great chariot races.*3 topics/s);
 }));
 
 for (const width of [1440, 1280, 500, 390]) {
