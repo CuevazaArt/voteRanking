@@ -3658,8 +3658,9 @@ export const JA: Textos = {
       guarda: "その日、各テーマの最終ランキング、票数、参加したファンの数がここに残ります。",
       votar: "それまでは{topics:テーマで投票}しましょう。選んだものがその結果に反映されます。",
     },
-    enCurso: (n: number, topics: number, total: number) =>
-      `シーズン${n}が進行中です。テーマ${cuenta(topics, "件")}、これまでに${votos(total)}。`,
+    enCurso: (n: number, topics: number, total: number, gran?: number | null) =>
+      `シーズン${n}が進行中です。テーマ${cuenta(topics, "件")}、これまでに${votos(total)}。`
+      + (gran == null ? "" : `グランドランキングは別に数えます：${votos(gran)}。`),
     temporadas: "シーズン",
     temporada: (n: number) => `シーズン${n}`,
     tema: "表示",
@@ -3815,6 +3816,8 @@ export const JA: Textos = {
     podioVacio: (n: number) => `表彰台はまだ空いています。テーマの票が${numero(n)}票に届くと、候補に順位がつきます。`,
     noEsVoto: "見るだけのリボンです。投票ではなく、どのランキングも変わりません。",
     resumen: (n: number, r: number, v: number) => `${cuenta(r, "テーマ")}の${cuenta(n, "候補")}。合計${votos(v)}。`,
+    /** Por qué sus temas son menos que los de la portada: va junto al número. */
+    unaVez: "候補は1回ずつ並ぶため、テーマの観点別とグランドランキングはここでは数えません。",
     muestra: "サンプルです。リボンの動きを見せるための架空の票です。本物の票が入ると、ここに表示されます。",
     muestraGrande: (n: number) => `架空の${numero(n)}候補でのテストです。数が多いときのリボンの動きを確かめられます。`,
     candidatoDePrueba: (n: number) => `候補${numero(n)}`,

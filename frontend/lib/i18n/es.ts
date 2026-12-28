@@ -3808,8 +3808,9 @@ export const ES = {
       guarda: "Ese día, cada tema deja aquí su ranking final, sus votos y cuántos fans votaron.",
       votar: "Mientras tanto, {topics:vota en los temas}: lo que elijas cuenta para ese resultado.",
     },
-    enCurso: (n: number, topics: number, total: number) =>
-      `Temporada ${n} en curso: ${cuenta(topics, "tema", "temas")} y ${votos(total)} hasta ahora.`,
+    enCurso: (n: number, topics: number, total: number, gran?: number | null) =>
+      `Temporada ${n} en curso: ${cuenta(topics, "tema", "temas")} y ${votos(total)} hasta ahora.`
+      + (gran == null ? "" : ` El Gran Ranking se cuenta aparte: ${votos(gran)}.`),
     temporadas: "Temporada",
     temporada: (n: number) => `Temporada ${n}`,
     tema: "Mostrar",
@@ -3978,6 +3979,8 @@ export const ES = {
     podioVacio: (n: number) => `El podio está libre. Un candidato toma su lugar cuando su tema junta ${numero(n)} votos.`,
     noEsVoto: "Es solo para mirar: no es un voto y no cambia ningún ranking.",
     resumen: (n: number, r: number, v: number) => `${cuenta(n, "candidato", "candidatos")} de ${cuenta(r, "tema", "temas")}. ${votos(v)} en total.`,
+    /** Por qué sus temas son menos que los de la portada: va junto al número. */
+    unaVez: "Cada candidato sale una vez: aquí no se cuentan las dimensiones de un tema ni el Gran Ranking.",
     muestra: "Muestra: estos votos son inventados, para ver cómo funciona la cinta. Los de verdad saldrán aquí cuando los haya.",
     muestraGrande: (n: number) => `Prueba con ${numero(n)} candidatos inventados, para ver cómo se comporta la cinta cuando son muchos.`,
     candidatoDePrueba: (n: number) => `Candidato ${numero(n)}`,

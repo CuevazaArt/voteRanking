@@ -3698,8 +3698,9 @@ export const PT: Textos = {
       guarda: "Nesse dia, cada tema deixa aqui seu ranking final, seus votos e quantos fãs votaram.",
       votar: "Enquanto isso, {topics:vote nos temas}: sua escolha conta para esse resultado.",
     },
-    enCurso: (n: number, topics: number, total: number) =>
-      `Temporada ${n} em andamento: ${cuenta(topics, "tema", "temas")} e ${votos(total)} até agora.`,
+    enCurso: (n: number, topics: number, total: number, gran?: number | null) =>
+      `Temporada ${n} em andamento: ${cuenta(topics, "tema", "temas")} e ${votos(total)} até agora.`
+      + (gran == null ? "" : ` O Grande Ranking é contado à parte: ${votos(gran)}.`),
     temporadas: "Temporada",
     temporada: (n: number) => `Temporada ${n}`,
     tema: "Mostrar",
@@ -3855,6 +3856,8 @@ export const PT: Textos = {
     podioVacio: (n: number) => `O pódio está livre. Um candidato ocupa um lugar quando o tema dele chega a ${numero(n)} votos.`,
     noEsVoto: "É só para olhar: não é um voto e não muda nenhum ranking.",
     resumen: (n: number, r: number, v: number) => `${cuenta(n, "candidato", "candidatos")} de ${cuenta(r, "tema", "temas")}. ${votos(v)} no total.`,
+    /** Por qué sus temas son menos que los de la portada: va junto al número. */
+    unaVez: "Cada candidato aparece uma vez: as dimensões de um tema e o Grande Ranking não entram nesta conta.",
     muestra: "Exemplo: estes votos são inventados, para mostrar como a fita funciona. Os de verdade vão aparecer aqui quando houver.",
     muestraGrande: (n: number) => `Teste com ${numero(n)} candidatos inventados, para ver como a fita se comporta quando são muitos.`,
     candidatoDePrueba: (n: number) => `Candidato ${numero(n)}`,

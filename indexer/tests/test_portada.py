@@ -93,6 +93,29 @@ def test_home(store, portada):
     assert home["site_last_vote"] == now - 5 * 60
 
 
+def test_the_archive_counts_the_running_season_like_the_home_page(store, portada, pool):
+    """Un mismo conteo en todo el sitio (28 de diciembre de 2026): la temporada que corre cuenta
+    los temas abiertos sin el Gran Ranking, con sus dimensiones, y los votos gratis que hoy
+    cuentan en ellos. El Gran Ranking se dice aparte. Antes el histórico contaba 5 temas y 4
+    votos donde la portada y la galaxia mostraban 4 temas."""
+    from voteranking_indexer.pasadas import past_votes
+
+    now = portada
+    with pool.connection() as conn:
+        conn.execute("UPDATE seasons SET ends_at = now() + interval '40 days'")
+    store.record_vote(vote("A1", "w1", "merlin", now - HOUR))
+    store.record_vote(vote("A2", "w2", "phaethon", now - HOUR, galaxy="drivers", topic="fastest"))
+    store.record_vote(vote("A3", "w2", "grendel", now - HOUR, galaxy="kaiju", topic="most-fearsome"))
+    store.record_vote(general_vote("G1", "w1", cat("wizards"), now - HOUR))
+    running = past_votes(pool)["running"]
+    assert (running["topics"], running["votes"], running["grand_votes"]) == (4, 3, 1)
+    # Sin Gran Ranking en esa temporada no hay nada que decir aparte.
+    with pool.connection() as conn:
+        conn.execute("UPDATE seasons SET ends_at = now() - interval '1 day' WHERE topic_id = %s", (catalog.topic_id(conn, GR),))
+    running = past_votes(pool)["running"]
+    assert (running["topics"], running["votes"], running["grand_votes"]) == (4, 3, None)
+
+
 def test_home_without_general_topic(store, pool):
     with pool.connection() as conn:
         load(conn, {"nodes": [{"kind": "galaxy", "slug": "wizards"}],

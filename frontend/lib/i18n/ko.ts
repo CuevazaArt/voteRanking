@@ -3671,8 +3671,9 @@ export const KO: Textos = {
       guarda: "그날 각 주제의 최종 랭킹과 표 수, 참여한 팬 수가 여기에 남아요.",
       votar: "그동안 {topics:주제에서 투표}해 보세요. 고른 후보가 그 결과에 반영돼요.",
     },
-    enCurso: (n: number, topics: number, total: number) =>
-      `시즌 ${n} 진행 중: 주제 ${cuenta(topics, "개")}, 지금까지 ${votos(total)}.`,
+    enCurso: (n: number, topics: number, total: number, gran?: number | null) =>
+      `시즌 ${n} 진행 중: 주제 ${cuenta(topics, "개")}, 지금까지 ${votos(total)}.`
+      + (gran == null ? "" : ` 그랜드 랭킹은 따로 세요: ${votos(gran)}.`),
     temporadas: "시즌",
     temporada: (n: number) => `시즌 ${n}`,
     tema: "보기",
@@ -3828,6 +3829,8 @@ export const KO: Textos = {
     podioVacio: (n: number) => `시상대가 아직 비어 있어요. 주제에 표가 ${numero(n)}표 모이면 후보의 순위가 정해져요.`,
     noEsVoto: "보기만 하는 리본이에요. 투표가 아니고, 어떤 랭킹도 바뀌지 않아요.",
     resumen: (n: number, r: number, v: number) => `주제 ${numero(r)}개의 후보 ${numero(n)}개. 모두 ${votos(v)}.`,
+    /** Por qué sus temas son menos que los de la portada: va junto al número. */
+    unaVez: "후보는 한 번씩만 나와요. 그래서 주제의 부문별 순위와 그랜드 랭킹은 여기서 세지 않아요.",
     muestra: "예시예요. 리본이 어떻게 움직이는지 보여 주려고 지어낸 표예요. 진짜 표가 생기면 여기에 나와요.",
     muestraGrande: (n: number) => `지어낸 후보 ${numero(n)}개로 하는 테스트예요. 후보가 많을 때 리본이 어떻게 움직이는지 볼 수 있어요.`,
     candidatoDePrueba: (n: number) => `후보 ${numero(n)}`,

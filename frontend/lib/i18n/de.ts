@@ -3754,8 +3754,9 @@ export const DE: Textos = {
         + "haben.",
       votar: "Bis dahin: {topics:Stimm in den Themen ab}. Deine Wahl zählt für dieses Ergebnis.",
     },
-    enCurso: (n: number, topics: number, total: number) =>
-      `Saison ${n} läuft: ${cuenta(topics, "Thema", "Themen")} und bisher ${votos(total)}.`,
+    enCurso: (n: number, topics: number, total: number, gran?: number | null) =>
+      `Saison ${n} läuft: ${cuenta(topics, "Thema", "Themen")} und bisher ${votos(total)}.`
+      + (gran == null ? "" : ` Das Große Ranking wird getrennt gezählt: ${votos(gran)}.`),
     temporadas: "Saison",
     temporada: (n: number) => `Saison ${n}`,
     tema: "Anzeigen",
@@ -3911,6 +3912,8 @@ export const DE: Textos = {
     podioVacio: (n: number) => `Das Podium ist noch frei. Kandidaten bekommen einen Platz, sobald ihr Thema ${numero(n)} Stimmen hat.`,
     noEsVoto: "Nur zum Anschauen: Das ist keine Stimme und ändert kein Ranking.",
     resumen: (n: number, r: number, v: number) => `${cuenta(n, "Kandidat", "Kandidaten")} aus ${cuenta(r, "Thema", "Themen")}. Insgesamt ${votos(v)}.`,
+    /** Por qué sus temas son menos que los de la portada: va junto al número. */
+    unaVez: "Jeder Kandidat erscheint einmal: Die Dimensionen eines Themas und das Große Ranking zählen hier nicht mit.",
     muestra: "Beispiel: Diese Stimmen sind erfunden und zeigen, wie das Band funktioniert. Die echten erscheinen hier, sobald es welche gibt.",
     muestraGrande: (n: number) => `Test mit ${numero(n)} erfundenen Kandidaten: So verhält sich das Band, wenn es viele sind.`,
     candidatoDePrueba: (n: number) => `Kandidat ${numero(n)}`,

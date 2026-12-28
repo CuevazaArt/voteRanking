@@ -62,6 +62,8 @@ export default async function RibbonPage({ params, searchParams }: { params: Par
       {!deVerdad && <p className="demo" role="note">{prueba ? t.muestraGrande(prueba) : t.muestra}</p>}
       <section className="card todos" aria-labelledby="todos-resumen">
         <h2 id="todos-resumen">{t.resumen(fila.length, topics.length, fila.reduce((n, p) => n + p.votos, 0))}</h2>
+        {/* Un mismo conteo en todo el sitio: aquí los temas son menos que en la portada, y se dice por qué. */}
+        <p className="note">{t.unaVez}</p>
         <CintaDeTodos piezas={piezas} deVerdad={deVerdad} podioVacio={t.podioVacio(MINIMO)} />
         <p>{t.regla} {t.minimo(MINIMO)}</p>
         <p className="note">{t.noEsVoto}</p>

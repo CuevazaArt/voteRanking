@@ -3711,8 +3711,10 @@ export const EN: Textos = {
       guarda: "That day, each topic leaves its final ranking here, with its votes and how many fans took part.",
       votar: "Meanwhile, {topics:vote in the topics}: what you pick counts toward that result.",
     },
-    enCurso: (n: number, topics: number, total: number) =>
-      `Season ${n} in progress: ${cuenta(topics, "topic", "topics")} and ${votos(total)} so far.`,
+    /** `gran`: los votos del Gran Ranking, que se cuenta aparte de los temas. */
+    enCurso: (n: number, topics: number, total: number, gran?: number | null) =>
+      `Season ${n} in progress: ${cuenta(topics, "topic", "topics")} and ${votos(total)} so far.`
+      + (gran == null ? "" : ` The Grand Ranking is counted apart: ${votos(gran)}.`),
     temporadas: "Season",
     temporada: (n: number) => `Season ${n}`,
     tema: "Show",
@@ -3868,6 +3870,8 @@ export const EN: Textos = {
     podioVacio: (n: number) => `The podium is open. A candidate takes a place once its topic reaches ${numero(n)} votes.`,
     noEsVoto: "It's only for looking: it isn't a vote and it changes no ranking.",
     resumen: (n: number, r: number, v: number) => `${cuenta(n, "candidate", "candidates")} from ${cuenta(r, "topic", "topics")}. ${votos(v)} in all.`,
+    /** Por qué sus temas son menos que los de la portada: va junto al número. */
+    unaVez: "Each candidate shows once, so a topic's dimensions and the Grand Ranking aren't counted here.",
     muestra: "Sample: these votes are made up, to show how the ribbon works. The real ones will show here once there are some.",
     muestraGrande: (n: number) => `Test with ${numero(n)} made-up candidates, to see how the ribbon behaves when there are many.`,
     candidatoDePrueba: (n: number) => `Candidate ${numero(n)}`,
