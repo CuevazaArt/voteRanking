@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import RetoAbierto from "@/components/RetoAbierto";
 import { fetchReto } from "@/lib/api";
 import { conIdioma, idiomaDe, textos } from "@/lib/i18n";
-import { rutaDelVoto } from "@/lib/rutas";
+import { fraseDelReto, imagenDelReto } from "@/lib/social";
 
 type Params = Promise<{ lang: string; code: string }>;
 
@@ -14,11 +14,11 @@ export async function generateMetadata({ params }: { params: Params }) {
   const t = textos(lang).social;
   const robots = { index: false, follow: false };
   const reto = await fetchReto(code, lang);
-  if (!reto) return { title: t.nombres.reto, robots };
+  const title = t.nombres.retos[fraseDelReto(code)];
+  if (!reto) return { title, robots };
   // La vista previa dice el favorito y el tema, no el apodo de quien reta.
-  const title = t.nombres.reto;
   const description = t.enlace.descripcion(reto.name, reto.title);
-  const image = { url: conIdioma(idiomaDe(lang), `${rutaDelVoto(reto.topic, reto.candidate)}/image`), width: 1200, height: 630, alt: description };
+  const image = { url: conIdioma(idiomaDe(lang), imagenDelReto(reto)), width: 1200, height: 630, alt: description };
   return {
     title, description, robots,
     openGraph: { title, description, images: [image] },

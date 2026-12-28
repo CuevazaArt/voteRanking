@@ -144,7 +144,7 @@ Next compila las tarjetas aunque Satori (el que las dibuja) no entienda un estil
 
 **Lo que tarda.** Cada `<svg>` de una tarjeta se pinta aparte sobre el lienzo entero: los ocho banderines sueltos eran la mitad de la espera, y ahora van en un solo dibujo (`Banderines`). Medido en el sitio compilado: la del voto pasó de 0.49 a 0.36 segundos con el dibujo y la letra puestos, y la de un tema de 1.10 a 0.81.
 
-La página "Voté por X" tiene su propia imagen (`VOTO_Y_FIESTA.md`), con la letra del sitio y el dibujo del candidato, si tiene uno propio en `frontend/lib/imagenes.ts` (`TarjetaDeVoto`); sin dibujo, el nombre toma todo el ancho. Esa imagen escribe el nombre del candidato votado sea cual sea su catálogo; no se cambió aquí. Queda anotado para la revisión del abogado sobre cultura pop.
+La página "Voté por X" tiene su propia imagen (`VOTO_Y_FIESTA.md`), con la letra del sitio y el dibujo del candidato, si tiene uno propio en `frontend/lib/imagenes.ts` (`TarjetaDeVoto`); sin dibujo, el nombre toma todo el ancho. Con `?ask=1`, `2` o `3` lleva arriba la frase de un reto ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)). Esa imagen escribe el nombre del candidato votado sea cual sea su catálogo; no se cambió aquí. Queda anotado para la revisión del abogado sobre cultura pop.
 
 ## La marca de campaña
 

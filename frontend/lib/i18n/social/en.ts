@@ -4,7 +4,7 @@ import type { SOCIAL_ES } from "./es.ts";
 const cuenta = (n: number, uno: string, varios: string) => `${n.toLocaleString("en-US")} ${n === 1 ? uno : varios}`;
 
 export const SOCIAL_EN: typeof SOCIAL_ES = {
-  nombres: { perfil: "Open Trove", reto: "Who's with me?" },
+  nombres: { perfil: "voterTrove", retos: ["Who's with me?", "You in?", "Same pick?"] },
   cuenta: {
     titulo: "Open my page to others",
     que: "Anyone with the link, or who taps your nickname, sees your nickname, your avatar, and only the parts you turn on. Never your wallet, your age, or your Boosts.",
@@ -68,7 +68,7 @@ export const SOCIAL_EN: typeof SOCIAL_ES = {
     no: "Not now",
     listo: "Your challenge is ready. Send it to anyone you like.",
     compartir: "Send the challenge",
-    texto: (nombre, titulo) => `I voted for ${nombre} in “${titulo}”. Are you with me?`,
+    texto: (nombre, titulo, frase) => `I voted for ${nombre} in “${titulo}”. ${frase}`,
     espera: "Your vote is still being counted. Try again in a moment.",
     fallo: "The challenge couldn't be created",
   },

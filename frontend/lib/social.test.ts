@@ -6,9 +6,11 @@ import { criatura, numeroDe, trazos } from "./avatar.ts";
 import { DICCIONARIOS } from "./i18n/index.ts";
 import { rutaLimpia } from "./medicion.ts";
 import { PAGINAS_PARA_TODOS } from "./mapaDelSitio.ts";
+import { CODIGOS_POR_FRASE } from "./retosDePrueba.ts";
 import { rutaDelPerfil, rutaDelReto } from "./rutas.ts";
 import {
-  anotarVistos, conPendiente, DE_LOS_VOTOS, DIAS_DE_UN_RETO, diasQueQuedan, esCodigo, leerPendientes, leerVistos, PARTES, sinPendiente, sinVer,
+  anotarVistos, conPendiente, DE_LOS_VOTOS, DIAS_DE_UN_RETO, diasQueQuedan, esCodigo, fraseDeLaImagen, fraseDelReto, imagenDelReto, leerPendientes, leerVistos,
+  PARTES, sinPendiente, sinVer,
   type MiReto, type Pendiente,
 } from "./social.ts";
 
@@ -34,7 +36,7 @@ test("la criatura sale igual con la dirección que con su número", () => {
   assert.notDeepEqual(trazos(0), trazos(null));
 });
 
-test("la dirección no lleva apodo, wallet ni los nombres que todavía pueden cambiar", () => {
+test("la dirección no lleva apodo, wallet ni los nombres que se leen", () => {
   assert.equal(rutaDelPerfil(CODIGO), `/fan/${CODIGO}`);
   assert.equal(rutaDelReto(CODIGO), `/challenge/${CODIGO}`);
 });
@@ -49,11 +51,53 @@ test("ni el perfil ni los retos se ofrecen a los buscadores", () => {
   assert.ok(!PAGINAS_PARA_TODOS.some((p) => /fan|challenge/.test(p)));
 });
 
-test("los dos nombres provisionales viven en un solo lugar", () => {
+test("los nombres que eligió Juan: voterTrove en todos los idiomas y tres frases distintas por idioma", () => {
+  for (const [idioma, { social }] of Object.entries(DICCIONARIOS)) {
+    assert.equal(social.nombres.perfil, "voterTrove", idioma);
+    assert.equal(social.nombres.retos.length, 3, idioma);
+    assert.equal(new Set(social.nombres.retos).size, 3, idioma);
+  }
+  assert.deepEqual(DICCIONARIOS.en.social.nombres.retos, ["Who's with me?", "You in?", "Same pick?"]);
+});
+
+test("la frase de un reto sale de su código, y las tres salen parejo", () => {
+  assert.deepEqual(CODIGOS_POR_FRASE.map(fraseDelReto), [0, 1, 2]);
+  assert.equal(fraseDelReto(CODIGO), fraseDelReto(CODIGO));
+  // La probabilidad exacta de cada frase, con las letras y el largo que usa el lector.
+  const perfil = python("profiles.py");
+  const letras = [...perfil.match(/LETTERS = "([^"]+)"/)![1]];
+  let reparto = [1, 0, 0];
+  for (let i = 0; i < Number(perfil.match(/CODE_SIZE = (\d+)/)![1]); i++) {
+    const despues = [0, 0, 0];
+    for (const [resto, p] of reparto.entries()) for (const c of letras) despues[(resto + fraseDelReto(c)) % 3] += p / letras.length;
+    reparto = despues;
+  }
+  for (const p of reparto) assert.ok(Math.abs(p - 1 / 3) < 1e-6, String(reparto));
+});
+
+test("la imagen del reto pide su frase sin decir el código", () => {
+  for (const [i, code] of CODIGOS_POR_FRASE.entries()) {
+    const ruta = imagenDelReto({ code, topic: "most-powerful", candidate: "merlin" });
+    assert.equal(ruta, `/vote/most-powerful/merlin/image?ask=${i + 1}`);
+    assert.equal(fraseDeLaImagen(new URL(ruta, "http://x").searchParams.get("ask")), i);
+  }
+  for (const mal of [null, "", "0", "4", "1.0", " 1", "You in?"]) assert.equal(fraseDeLaImagen(mal), null, String(mal));
+});
+
+test("el texto que se manda termina con la frase del reto", () => {
+  for (const [idioma, { social: t }] of Object.entries(DICCIONARIOS)) {
+    for (const frase of t.nombres.retos) {
+      const texto = t.crear.texto("Merlin", "Wizards", frase);
+      assert.ok(texto.endsWith(frase) && texto.includes("Merlin") && texto.includes("Wizards"), `${idioma}: ${texto}`);
+    }
+  }
+});
+
+test("los nombres viven en un solo lugar", () => {
   for (const [idioma, t] of Object.entries(DICCIONARIOS)) {
     const { nombres, ...resto } = t.social;
     const textos = JSON.stringify(resto, (_, v) => (typeof v === "function" ? String(v) : v));
-    for (const nombre of Object.values(nombres)) assert.ok(!textos.includes(nombre), `${idioma}: "${nombre}" también está en otra frase`);
+    for (const nombre of [nombres.perfil, ...nombres.retos]) assert.ok(!textos.includes(nombre), `${idioma}: "${nombre}" también está en otra frase`);
   }
 });
 

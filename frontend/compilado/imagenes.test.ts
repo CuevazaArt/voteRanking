@@ -20,11 +20,12 @@ const SITIO = `http://127.0.0.1:${PUERTO}`;
 const PUERTO_SIN_GOOGLE = 3353;
 const SIN_GOOGLE = `http://127.0.0.1:${PUERTO_SIN_GOOGLE}`;
 
-/** Las tarjetas: la de la portada, la de un tema y la de un voto, en cada idioma. */
+/** Las tarjetas: la de la portada, la de un tema y la de un voto, sola y con cada frase de un reto, en cada idioma. */
 const IMAGENES: readonly string[] = CODIGOS.flatMap((idioma) => [
   `/${idioma}/image`,
   `/${idioma}/topic/most-powerful/imagen`,
   `/${idioma}/vote/most-powerful/merlin/image`,
+  ...[1, 2, 3].map((ask) => `/${idioma}/vote/most-powerful/merlin/image?ask=${ask}`),
 ]);
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -78,6 +79,13 @@ for (const ruta of IMAGENES) {
     assert.ok(cuerpo.length > 20_000, `la imagen pesa solo ${cuerpo.length} bytes:\n${salida}`);
   });
 }
+
+test("cada frase de un reto dibuja su propia tarjeta, y una que no existe, la de siempre", async () => {
+  const de = async (que: string) => Buffer.from(await (await pedir(`${SITIO}/en/vote/most-powerful/merlin/image${que}`)).arrayBuffer()).toString("base64");
+  const [sola, otra, ...frases] = await Promise.all(["", "?ask=9", "?ask=1", "?ask=2", "?ask=3"].map(de));
+  assert.equal(otra, sola);
+  assert.equal(new Set([sola, ...frases]).size, 4);
+});
 
 test("una tarjeta de un tema que no existe responde 404", async () => {
   const res = await fetch(`${SITIO}/es/topic/no-existe/imagen`);

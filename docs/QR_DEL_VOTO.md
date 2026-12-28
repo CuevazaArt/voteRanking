@@ -93,7 +93,7 @@ Con la [medición propia](MEDICION.md) de siempre: solo de quien dijo que sí, s
 
 Los votos sin QR se miden como siempre, sin ese final. Una consulta que busque `detail = 'free'` no ve los votos con QR: hay que usar `detail LIKE 'free%'`. Lo que se midió con las letras mientras duró la prueba (`-letters`, ruta `/A`) sigue en la base hasta que cumpla sus 90 días.
 
-**La visita por QR.** `voteranking.app/B` manda a la portada con una marca (`?qr=b`, `middleware.ts`). La página la aparta en memoria, limpia la dirección y, si la persona ya aceptó la medición o la acepta en esa visita, cuenta una vista de la página `/B`. Si no acepta, no se cuenta ni se guarda nada. **`/A` sigue funcionando igual**: es la dirección del QR en letras que quedó escrito en la red.
+**La visita por QR.** `voteranking.app/B` manda a la portada, en el idioma de quien llega ([IDIOMAS.md](IDIOMAS.md)), con una marca (`?qr=b`, `middleware.ts`). La página la aparta en memoria, limpia la dirección y, si la persona ya aceptó la medición o la acepta en esa visita, cuenta una vista de la página `/B`. Si no acepta, no se cuenta ni se guarda nada. **`/A` sigue funcionando igual**: es la dirección del QR en letras que quedó escrito en la red.
 
 Para leerlo en Neon:
 
