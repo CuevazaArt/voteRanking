@@ -168,7 +168,9 @@ for (const { codigo } of IDIOMAS) {
     }
     assert.deepEqual(marcas(t.en), ["red"]);
     assert.ok(rellenar(t.en, { red: "Telegram" }).includes("Telegram"));
-    assert.equal(t.proximamente, DICCIONARIOS[codigo].indicativos.estados.proximamente);
+    // Que una red en gris acepte enlaces no depende del sitio: no se anuncia como "próximamente",
+    // que es la palabra de los indicativos del pie.
+    assert.notEqual(t.proximamente, DICCIONARIOS[codigo].indicativos.estados.proximamente);
   });
 
   test(`${codigo}: el texto que viaja con el enlace lleva el título y el nombre`, () => {

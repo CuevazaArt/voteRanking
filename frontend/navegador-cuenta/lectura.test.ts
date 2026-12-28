@@ -378,7 +378,7 @@ test("un Empujón que no contó por la edad se lo dice solo a su dueño, en Trov
     const aviso = pagina.getByRole("region", { name: "Boosts that didn't count" });
     await aviso.getByText("1 XRP for Octopus in What is the most amazing animal?").waitFor();
     await aviso.getByText("Boosts don't count for the age you gave us.").waitFor();
-    await aviso.getByText("The XRP you paid stays with the project. Only you can see this.").waitFor();
+    await aviso.getByText("The test XRP you paid stays with the project. Only you can see this.").waitFor();
     assert.equal(await aviso.getByText("They're waiting for your age.").count(), 0);
     await captura(pagina, "9-empujon-fuera-celular");
     await cumple(pagina, "main", "Trove con un Empujón que no contó");

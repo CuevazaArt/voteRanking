@@ -231,7 +231,7 @@ export const LIGA_EN: typeof LIGA_ES = {
       cuantas: "How many",
       crear: "Create invitations",
       unaVez: "Copy these links now: they won't be shown again. Each one is for one owner and expires in 30 days.",
-      estados: { waiting: "Unused", used: "Used", revoked: "Cancelled", expired: "Expired" },
+      estados: { waiting: "Unused", used: "Used", revoked: "Canceled", expired: "Expired" },
       cancelar: "Cancel it",
       linea: (id) => `Invitation ${id}`,
       vence: "Expires on {fecha}",
@@ -245,7 +245,7 @@ export const LIGA_EN: typeof LIGA_ES = {
       esperar: "In between",
       duenos: { titulo: "Owners with an agent", que: "Go on from 50. Stop under 25.", valor: (n) => cuenta(n, "owner", "owners") },
       interes: {
-        titulo: "Interest in the AI panel",
+        titulo: "Interest in the AI Panel",
         que: (dias) => `Of those who saw a topic in the last ${cuenta(dias, "day", "days")} and agreed to be counted, how many opened it. Go on from 1 in 4. Stop under 1 in 10.`,
         valor: (n, total) => `${numero(n)} of ${numero(total)}`,
         liga: (n, total) => `${numero(n)} of ${cuenta(total, "visitor", "visitors")} went into the league.`,

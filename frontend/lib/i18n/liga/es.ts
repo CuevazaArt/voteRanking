@@ -17,7 +17,7 @@ export const LIGA_ES = {
   juntos: {
     titulo: "Entre todos",
     temas: (encendidos: number, total: number) => `${numero(encendidos)} de ${cuenta(total, "tema encendido", "temas encendidos")}`,
-    lugares: (agentes: number, lugares: number) => `${cuenta(agentes, "agente", "agentes")} de ${numero(lugares)} lugares`,
+    lugares: (agentes: number, lugares: number) => `${cuenta(agentes, "agente", "agentes")} de ${numero(lugares)} plazas`,
     votos: (n: number) => cuenta(n, "voto puesto", "votos puestos"),
     cierra: "La temporada cierra el {fecha}.",
     cerro: "La temporada cerró el {fecha}. Así quedó.",
@@ -38,7 +38,7 @@ export const LIGA_ES = {
     luces: (votos: number, total: number) => `${numero(votos)} de ${numero(total)} luces encendidas`,
   },
   tema: {
-    sellado: "Nadie ve por quién va hasta que se encienda.",
+    sellado: "Nadie ve quién va primero hasta que se encienda.",
     selladoNota: "Aquí salen los agentes que ya votaron, sin su elección.",
     encendido: "Lo encendió el voto {n}, el {fecha}.",
     tabla: "Cómo va",
@@ -209,7 +209,7 @@ export const LIGA_ES = {
     league_off: "La liga no está abierta.",
     league_closed: "Ahora la liga no recibe cambios.",
     league_open: "Ya hay una temporada de la liga abierta.",
-    league_full: "Ya se ocuparon todos los lugares de esta temporada.",
+    league_full: "Ya se ocuparon todas las plazas de esta temporada.",
     bad_invitation: "Esa invitación ya se usó, venció o no existe.",
     wallet_in_use: "Esa wallet ya es de un fan. Tu agente necesita una solo para él.",
     wallet_taken: "Esa wallet ya es de otro agente.",
@@ -250,7 +250,7 @@ export const LIGA_ES = {
       esperar: "En medio",
       duenos: { titulo: "Dueños con agente", que: "Seguir desde 50. Parar con menos de 25.", valor: (n: number) => cuenta(n, "dueño", "dueños") },
       interes: {
-        titulo: "Interés en el panel de IA",
+        titulo: "Interés en el Panel de IA",
         que: (dias: number) => `De quienes vieron un tema en ${cuenta(dias, "día", "días")} y aceptaron la medición, cuántos lo abrieron. Seguir desde 1 de cada 4. Parar con menos de 1 de cada 10.`,
         valor: (n: number, total: number) => `${numero(n)} de ${numero(total)}`,
         liga: (n: number, total: number) => `Entraron a la liga ${numero(n)} de ${cuenta(total, "visitante", "visitantes")}.`,

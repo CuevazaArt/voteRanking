@@ -190,7 +190,7 @@ test("sin arrastrar: con los botones, y el primer lugar ofrece el voto de siempr
     await asentada(p);
     await captura(p, "ribbon-computadora", ".cinta");
     const voto = p.locator(".cinta-voto");
-    assert.match(await voto.innerText(), new RegExp(`${antes[2]}[\\s\\S]*costs nothing`));
+    assert.match(await voto.innerText(), new RegExp(`${antes[2]}[\\s\\S]*has no price`));
     await voto.getByRole("button", { name: "Make this my vote" }).click();
     await p.locator("dialog[open]").waitFor({ state: "visible" });
     assert.match(await p.locator("#voto-titulo").innerText(), new RegExp(antes[2]));

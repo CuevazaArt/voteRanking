@@ -199,7 +199,7 @@ export const EN: Textos = {
         lista: [
           { titulo: "Pick", texto: "Choose your favorite in any topic." },
           { titulo: "Vote", texto: "Say “it was me” with an app on your phone." },
-          { titulo: "Watch", texto: "The bar grows and the whole list reorders." },
+          { titulo: "Watch", texto: "The bar grows, and the list can reorder." },
         ],
       },
       donde: {
@@ -211,7 +211,7 @@ export const EN: Textos = {
         lista: [
           { titulo: "It counts", texto: "One vote can flip a close race." },
           { titulo: "Anyone can check it", texto: "Every vote is written on the XRP Ledger. Today, on its test network." },
-          { titulo: "You keep something", texto: "Every vote builds a piece for your shelf." },
+          { titulo: "You keep something", texto: "Following your topics week by week builds pieces for your shelf." },
           { titulo: "It's a party", texto: "Every vote sets off lights and music." },
         ],
       },
@@ -363,7 +363,7 @@ export const EN: Textos = {
     /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
     empujones: {
       titulo: "Boosts",
-      nota: "Paid support, counted apart. Boosts don't change the ranking: it comes only from fan votes, one per fan.",
+      nota: "Support paid with test XRP, counted apart. Boosts don't change the ranking: it comes only from fan votes, one per fan.",
       tabla: "Boosts for each candidate",
     },
     podio: "Podium",
@@ -497,12 +497,12 @@ export const EN: Textos = {
     preparando: "Getting the image ready…",
     otraVez: "Ready. Tap again to share.",
     copiar: "Copy link",
-    copiado: "Link copied.",
+    copiado: "Link copied",
     sinCopiar: "Couldn't copy the link. Copy it from the address bar.",
     lista: "Social networks and messengers",
     en: "Share on {red}",
     nuevaPestana: "opens in a new tab",
-    proximamente: "Coming soon",
+    proximamente: "Not from the web yet",
     proximasNota: "The grayed-out ones can't take links from the web yet. Save the image and post it from their app.",
     aviso:
       "Network names and logos belong to their owners and appear only to say where each button takes you. "
@@ -669,7 +669,7 @@ export const EN: Textos = {
         ? "Your vote is with {nombre}, and you can move it now."
         : `Your vote is with {nombre}; you can move it in ${espera}.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `You have ${quedan} of ${tope} Boosts left; the next one starts at ${costo}.`
+        ? `You have ${quedan} of ${tope} Boosts left; the next one starts at ${costo} in test XRP.`
         : `You've used all ${tope} of your Boosts in this topic this season.`),
       practicaFuerte: "Practice mode.",
       practica:
@@ -689,7 +689,7 @@ export const EN: Textos = {
       votar: "Vote",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `Your vote: one per wallet in this topic each season, at no price, and you can move it every ${espera}. The ranking comes only from these votes. `
-        + `Boosts: up to ${tope} in this topic each season, each one pricier than the last (${precios.join(", ")}…), `
+        + `Boosts: up to ${tope} in this topic each season, paid with test XRP, each one pricier than the last (${precios.join(", ")}…), `
         + "and they're locked in. They show in a table of their own and don't change the ranking. These settings are provisional.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
@@ -785,7 +785,7 @@ export const EN: Textos = {
         firma: "The vote couldn't be signed.",
       },
       conectar: {
-        gratis: "Your vote has no price. Just the network's tiny fee.",
+        gratis: "Your vote has no price. It sends only the network's minimum payment and a tiny fee.",
         practica: "There's no connection to Xaman yet, so you vote with a practice wallet: nothing goes on-chain.",
         xaman: "To vote, connect your Xaman wallet on the Testnet.",
         conectando: "Connecting…",
@@ -813,7 +813,7 @@ export const EN: Textos = {
       estado: {
         titulo: "Your vote in this topic",
         sinUsar:
-          "You haven't used your vote here yet. It's the one that counts toward the ranking. Anything extra is a Boost: it's paid, and it doesn't change the ranking.",
+          "You haven't used your vote here yet. It's the one that counts toward the ranking. Anything extra is a Boost: it's paid with test XRP, and it doesn't change the ranking.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "You've already used your vote here: it's with {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
@@ -829,19 +829,19 @@ export const EN: Textos = {
       opciones: {
         sinLector: "We couldn't read your votes from the chain, so the cost shown may not be exact.",
         gratis: (nombre: string) => `Give my vote to ${nombre}`,
-        gratisNota: (espera: string) => `No price, just the network's tiny fee. You can move it in ${espera}.`,
+        gratisNota: (espera: string) => `No price: only the network's minimum payment and a tiny fee. You can move it in ${espera}.`,
         mover: "Move my vote here",
         pagado: (costo: string) => `Add a Boost for ${costo}`,
         pagadoNota: (cual: number, tope: number, nombre: string) =>
           `This would be your ${lugar(cual)} of ${tope} Boosts this season, and it's locked in with ${nombre}. `
           + "Each one costs more than the last. On the Testnet you pay with test XRP, which has no value.",
         /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
-        pagadoSinContar: "If a Boost doesn't count, for example because its price went up first, the XRP you paid stays with the project.",
+        pagadoSinContar: "If a Boost doesn't count, for example because its price went up first, the test XRP you paid stays with the project.",
         pagadoTope: (tope: number) => `You've used all ${tope} of your Boosts in this topic this season.`,
       },
       acciones: {
         compartir: "Share",
-        otraVez: "Vote again",
+        otraVez: "Back to the options",
         volver: "Back",
       },
       /** El texto que se comparte después de votar. */
@@ -854,7 +854,7 @@ export const EN: Textos = {
       unknown_candidate: "That candidate isn't competing in this topic.",
       not_yet_member: "That candidate hadn't joined the topic yet.",
       retired_candidate: "That candidate has been removed from the topic.",
-      underpaid: "The payment wasn't enough to cover the cost of that vote.",
+      underpaid: "That payment was too small for a Boost. Your vote in this topic was already used, so anything extra counts as a Boost.",
       same_candidate: "Your vote was already with that candidate.",
       cooldown: "The wait to move your vote isn't over yet.",
       paid_cap: "You've already used all your Boosts in this topic this season.",
@@ -977,9 +977,9 @@ export const EN: Textos = {
     borrar: {
       boton: "Delete my account",
       titulo: "Delete your account?",
-      seVa: "Your nickname, avatar, interests, language, reactions, ribbons, saved mission progress, and place in the Fan Ranking are deleted, and you're signed out on every device.",
+      seVa: "Your nickname, interests, language, reactions, ribbons, saved mission progress, season seals, and place in the Fan Ranking are deleted, and you're signed out on every device.",
       imagenes: "Your photo and the images you posted are deleted too.",
-      votos: "Your votes stay: they're written on the XRP Ledger and nobody can delete them. If they were hidden here, they stop being hidden.",
+      votos: "Your votes stay: they're written on the XRP Ledger, and we can't delete them there. If they were hidden here, they stop being hidden.",
       mensajes: "Your posts and comments stay without your nickname, next to your shortened wallet address. If you don't want that, remove them before you delete your account.",
       edad: "We keep your age range until 30 days after you answered. Then it's deleted too.",
       confirmar: "Delete my account",
@@ -1167,8 +1167,8 @@ export const EN: Textos = {
         `Warning from the team: ${motivo}. The rules forbid pretending to be many people (wallet farms, bots, fake accounts). `
         + "There's only one warning: next time, these wallets are banned.",
       expulsada: "This wallet was banned for pretending to be many people: its votes don't count and it can't write in the Jury Room.",
-      revision: "After two confirmed faults, what you write waits for the team's approval before others see it.",
-      fuera: "After three confirmed faults, this wallet can no longer write in the Jury Room.",
+      revision: "After two confirmed strikes, what you write waits for the team's approval before others see it.",
+      fuera: "After three confirmed strikes, this wallet can no longer write in the Jury Room.",
       plegado: "Folded by the team for breaking the rules.",
       mostrar: "Show it anyway",
       pendiente: "Waiting for the team's approval: only you and the team can see it.",
@@ -1191,7 +1191,7 @@ export const EN: Textos = {
       comments_hidden: "The team hid the comments on this topic while they review them.",
       banned: "This wallet was banned for pretending to be many people. If you think it's a mistake, write to us through the contact form.",
       team_sign_in: "Your vote is on its way. Team accounts sign in separately, with Connect wallet.",
-      forum_banned: "After three confirmed faults, this wallet can no longer write in the Jury Room.",
+      forum_banned: "After three confirmed strikes, this wallet can no longer write in the Jury Room.",
       under_review: "Your new posts wait for the team's approval, so you can't start threads or proposals for now.",
       single_off: "Signing in with one signature isn't ready on the server yet.",
       bad_receipt: "We couldn't confirm your signature with Xaman. Try again.",
@@ -1217,7 +1217,7 @@ export const EN: Textos = {
       ribbon_changed: "This topic's candidates changed. Reload the page and try again.",
       votes_hidden: "Your votes are hidden on voteRanking. Stop hiding them in your account to join the Fan Ranking.",
       social_age: "This isn't available for this account. Your vote still counts.",
-      profile_closed: "Open your page first.",
+      profile_closed: `Open your ${SOCIAL_EN.nombres.perfil} first.`,
       no_vote: "Vote in this topic first. If you just voted, wait until your vote counts.",
       own_challenge: "This is your own challenge.",
       image_missing: "Choose an image.",
@@ -1366,18 +1366,18 @@ export const EN: Textos = {
     compartir: {
       /** `ranking` llega vacío si no es de ninguno. */
       descripcion: (topic: string) =>
-        topic ? `A conversation about "${topic}" in the Jury Room, on voteRanking.` : "A conversation in the Jury Room, on voteRanking.",
-      alt: (titulo: string) => `Card with the conversation "${titulo}"`,
+        topic ? `A conversation about “${topic}” in the Jury Room, on voteRanking.` : "A conversation in the Jury Room, on voteRanking.",
+      alt: (titulo: string) => `Card with the conversation “${titulo}”`,
     },
     lista: {
       herramientas: "Sort and filter",
       orden: "Sort by",
-      ordenes: { active: "Latest activity", new: "Newest", replies: "Most posts", support: "Most liked" },
+      ordenes: { active: "Latest activity", new: "Newest", replies: "Most posts", support: "Most reactions" },
       tema: "Show",
       todos: "Everything",
       personas: (n: number) => cuenta(n, "person", "people"),
       hoy: (n: number) => `${numero(n)} today`,
-      apoyo: (n: number) => `${cuenta(n, "person", "people")} liked it`,
+      apoyo: (n: number) => `${cuenta(n, "person", "people")} reacted`,
       nuevos: (n: number) => `${numero(n)} new`,
       abrir: "Start a thread",
       cerrar: "Close the form",
@@ -1394,7 +1394,7 @@ export const EN: Textos = {
       herramientas: "Navigate the thread",
       mensajes: (n: number) => cuenta(n, "post", "posts"),
       orden: "Order",
-      ordenes: { viejas: "From the start", nuevas: "Latest first", respondidas: "Most replies", apoyadas: "Most liked" },
+      ordenes: { viejas: "From the start", nuevas: "Latest first", respondidas: "Most replies", apoyadas: "Most reactions" },
       ver: (n: number) => `Show ${cuenta(n, "reply", "replies")}`,
       plegar: (n: number) => `Hide ${cuenta(n, "reply", "replies")}`,
       verMas: (n: number) => `Show ${cuenta(n, "more reply", "more replies")}`,
@@ -1483,13 +1483,13 @@ export const EN: Textos = {
         elMensaje: "the post",
         motivo: "Reason (published in the log)",
         cancelar: "Cancel",
-        falta: "Confirm a fault",
+        falta: "Confirm a strike",
         retirar: "Remove now",
         aprobar: "Approve",
         categoria: "Why it's removed",
         categorias: { threat: "Threat", personal_data: "Personal data", child_abuse: "Child abuse", other_illegal: "Other illegal content" },
         /** Lo que pasó con el autor tras la falta. */
-        escalon: { folded: "Fault 1: the post is folded.", review_required: "Fault 2: their new posts wait for approval.", forum_banned: "Fault 3: they can no longer write in the Jury Room." },
+        escalon: { folded: "Strike 1: the post is folded.", review_required: "Strike 2: their new posts wait for approval.", forum_banned: "Strike 3: they can no longer write in the Jury Room." },
       },
       responder: { titulo: "Reply", publicando: "Posting…", publicar: "Post reply" },
     },
@@ -1693,8 +1693,8 @@ export const EN: Textos = {
     traducciones: {
       tituloDePagina: "Catalog translations",
       titulo: "Catalog translations",
-      entrada: "Topic questions and the names on the map are written in English. Here the staff reviews their translation into each language: anything not reviewed shows on the site marked as an automatic translation.",
-      soloStaff: "Only the staff reviews translations.",
+      entrada: "Topic questions and the names on the map are written in English. Here the team reviews their translation into each language: anything not reviewed shows on the site marked as an automatic translation.",
+      soloStaff: "Only the team reviews translations.",
       idioma: "Language",
       filtro: "Show",
       pendientes: "To review",
@@ -1744,7 +1744,7 @@ export const EN: Textos = {
         round_closed: "Closed the list for {que}",
         list_anchored: "Published the fingerprint of {que} on XRPL",
         translation_saved: "Reviewed {que}",
-        fault: "Confirmed a fault in {que}",
+        fault: "Confirmed a strike on {que}",
         remove: "Removed {que}",
         approve: "Approved {que}",
         warn_wallets: "Warned {que}",
@@ -2039,7 +2039,7 @@ export const EN: Textos = {
       claveNota: "stays with you, always",
       tuVoto: "your vote",
       cuaderno: "One public notebook",
-      noSeBorra: "can't be erased",
+      noSeBorra: "can't be quietly changed",
       computadoras: "Many computers",
       computadorasNota: "keep the same copy",
       trampa: "If anyone asks for your secret key, it's a trap. Even if they say they're us.",
@@ -2051,8 +2051,8 @@ export const EN: Textos = {
         {
           palabra: "Blockchain",
           explicacion:
-            "A giant notebook shared by thousands of computers. What gets written there can't be erased or changed, "
-            + "and anyone can read it. That's why nobody can cheat with the votes.",
+            "A giant notebook shared by thousands of computers. Nobody can quietly change what's written there, "
+            + "and anyone can read it. That's why anyone can check the votes.",
         },
         {
           palabra: "XRPL",
@@ -2061,7 +2061,8 @@ export const EN: Textos = {
         {
           palabra: "Testnet",
           explicacion:
-            "The practice copy of XRPL. It works the same way, but its XRP is play money: it's worth nothing and it's free.",
+            "The practice copy of XRPL. It works the same way, but its XRP is play money: it's worth nothing and it's free. "
+            + "It's reset from time to time, so what's written there doesn't last forever.",
         },
         {
           palabra: "Wallet",
@@ -2082,7 +2083,7 @@ export const EN: Textos = {
         {
           palabra: "Sign",
           explicacion:
-            "Saying \"yes, it was me\" from your phone. Every vote is signed in Xaman, and nobody can vote for you without your signature.",
+            "Saying “yes, it was me” from your phone. Every vote is signed in Xaman, and nobody can vote for you without your signature.",
         },
         {
           palabra: "Faucet",
@@ -2163,11 +2164,11 @@ export const EN: Textos = {
             + "to get it back: that's why they go on paper.",
         },
         {
-          pregunta: "I saw a key that starts with \"s\". Is it mine?",
+          pregunta: "I saw a key that starts with “s”. Is it mine?",
           respuesta:
             "A secret key can look three ways, depending on where the account was made. Xaman gives 8 rows of 6 digits. "
-            + "The xrpl.org faucet, if you ask it for a new account, shows a key that starts with \"s\". Other wallets "
-            + "give a phrase of 12 or 24 words. If you made your account in Xaman, your key is your numbers: an \"s\" key "
+            + "The xrpl.org faucet, if you ask it for a new account, shows a key that starts with “s”. Other wallets "
+            + "give a phrase of 12 or 24 words. If you made your account in Xaman, your key is your numbers: an “s” key "
             + "from the faucet belongs to a different account. All three need the same care, and you never show any of them to anyone.",
         },
         {
@@ -2190,7 +2191,7 @@ export const EN: Textos = {
       "How voteRanking looks and sounds: the colors, the type, the logo, the sounds, and our own artwork.",
     encabezado: "How voteRanking looks and sounds",
     entrada:
-      "A night sky, bright colors, and confetti all year. On top goes a costume that changes with the season. "
+      "A night sky, bright colors, and confetti all year. On top goes a costume that changes with the time of year. "
       + "This page is the showcase: what you see and hear here is exactly what the whole site uses.",
     marca: {
       titulo: "The logo",
@@ -2242,8 +2243,8 @@ export const EN: Textos = {
         baja: "Someone moves down",
         firmado: "Vote signed",
         confirmado: "Vote confirmed",
-        masPeso: "Heavier vote",
-        muchoPeso: "Much heavier vote",
+        masPeso: "Boost",
+        muchoPeso: "Later Boost",
         cuentaAtras: "Countdown",
         ultimoPaso: "Last tick of the countdown",
         despedida: "Farewell to a category",
@@ -2492,8 +2493,8 @@ export const EN: Textos = {
   disfraces: {
     titulo: "The wardrobe",
     entrada:
-      "All year long the site keeps its night sky, its bright colors, and its confetti. What changes with the season "
-      + "is the costume: the garland, the sky, the band of your Ribbon, and the frame around the drawings.",
+      "All year long the site keeps its night sky, its bright colors, and its confetti. What changes with the time of year "
+      + "is the costume: the garland, the sky, the band of your ribbon, and the frame around the drawings.",
     grupo: "Try on a costume",
     nombres: {
       base: "Confetti night",
@@ -2571,7 +2572,7 @@ export const EN: Textos = {
         renglon: (precio: string, nombre: string, tema: string) => `${precio} for ${nombre} in ${tema}`,
         edad: "Boosts don't count for the age you gave us. Your vote counts all the same.",
         sinEdad: "They're waiting for your age. Give it in your account and we'll check them again right then.",
-        dinero: "The XRP you paid stays with the project.",
+        dinero: "The test XRP you paid stays with the project.",
         soloTu: "Only you can see this.",
       },
       titulo: "Your votes",
@@ -2611,7 +2612,7 @@ export const EN: Textos = {
           "Compare it with its closest rival.",
           "Argue about ideas, never against people.",
         ],
-        supera: "This is the best defense right now. Back it, or write a better one:",
+        supera: "This is the best defense right now. React to it, or write a better one:",
         premio: (nombre: string) =>
           `If enough fans back yours, it shows up right next to ${nombre} in the ranking as the best defense.`,
         boton: (nombre: string) => `Make the case for ${nombre}`,
@@ -2752,20 +2753,20 @@ export const EN: Textos = {
   },
   alpha: {
     titulo: "Welcome to the voteRanking alpha",
-    descripcion: "You're invited to try voteRanking before it opens to everyone.",
-    entrada: "Thanks for coming! You're one of a few fans trying voteRanking before anyone else. Everything runs on the XRPL Testnet: your votes are real records, but the XRP is test money with no value.",
+    descripcion: "You're invited to try voteRanking early, while it's still an alpha.",
+    entrada: "Thanks for coming! You're one of the first fans trying voteRanking. Everything runs on the XRPL Testnet: your votes are real records, but the XRP is test money with no value.",
     probarTitulo: "What to try",
     probar: [
       "Pick a topic you care about and give it your vote. You can move it later.",
-      "Get test XRP for your wallet and add a Boost. Each one costs more than the last.",
+      "Get test XRP for your wallet and add a Boost: paid support that shows in its own table and doesn't change the ranking.",
       "Leave a comment on a topic, or start a conversation in the Jury Room.",
       "Share a topic you like with a friend.",
     ],
     avisarTitulo: "Tell us what breaks",
     avisar: "If something fails, confuses you or feels slow, write to us from {contacto:Contact} and choose “Something isn't working.” You'll get a reference number on screen.",
     medirTitulo: "Can we count your visits?",
-    medir: "It shows us what works and what doesn't. You decide, and you can change your mind any time on the {privacidad:privacy page}.",
-    empezar: "Go to the topics",
+    medir: "It shows us what works and what doesn't. You decide, and you can change your mind anytime on the {privacidad:privacy page}.",
+    empezar: "See the topics",
     guia: "Set up a wallet first",
   },
   contacto: {
@@ -2907,7 +2908,7 @@ export const EN: Textos = {
     enlace: "Link to this comment",
     moderar: "Moderate the whole section",
     /** El texto que viaja con el enlace del comentario. */
-    textoCompartido: (titulo: string) => `A comment on "${titulo}" on voteRanking.`,
+    textoCompartido: (titulo: string) => `A comment on “${titulo}” on voteRanking.`,
     /** El encabezado de la hoja de compartir. */
     sobre: (titulo: string) => `Comment on ${titulo}`,
     /** La página propia de cada comentario y su imagen de 1200 × 630. */
@@ -2939,7 +2940,7 @@ export const EN: Textos = {
       repair: { nombre: "Repair", objeto: "The plaque", como: "Stay with your favorite even when it isn't first." },
       build: { nombre: "Build", objeto: "The bridge", como: "Support other fans' proposals that end up getting in." },
       sculpt: { nombre: "Sculpt", objeto: "The block", como: "Coming later, with a tool we're still building." },
-      distill: { nombre: "Distill", objeto: "The perfume", como: "Write Jury Room posts that other fans support." },
+      distill: { nombre: "Distill", objeto: "The perfume", como: "Write Jury Room posts that other fans react to." },
       help: { nombre: "Help", objeto: "The cart", como: "Reply to someone new in the Jury Room." },
       design: { nombre: "Design", objeto: "The drawing table", como: "Propose a candidate and get it approved." },
       fill: { nombre: "Fill", objeto: "The barrel", como: "Come back in different weeks to vote, say you're staying, or talk." },
@@ -2967,7 +2968,7 @@ export const EN: Textos = {
     lectura: {
       boton: "Read it on the ledger",
       titulo: "Read your vote on the ledger",
-      entrada: (objeto: string) => `The XRP Ledger is the public book where your vote is written. Go read it and bring back its number: every vote you read moves ${minuscula(objeto)} one step.`,
+      entrada: (objeto: string) => `The XRP Ledger is the public notebook where your vote is written. Go read it and bring back its number: every vote you read moves ${minuscula(objeto)} one step.`,
       abrir: "Open my vote in the explorer",
       guia: {
         donde: "Look for the line right under the date and time: {nombre}. You may need to scroll down. That number is the page where your vote was written.",
@@ -3007,7 +3008,7 @@ export const EN: Textos = {
       cargando: "Looking for your shelf…",
       sinLector: "We couldn't read your shelf right now. Try again in a little while.",
       crecieron: (nombres: string) => `Since your last visit, this grew: ${nombres}.`,
-      soloTuya: "Only you see your shelf. Others see a piece when you share it.",
+      soloTuya: `Only you see your shelf, unless you turn it on in your ${SOCIAL_EN.nombres.perfil}. Others also see a piece when you share it.`,
       sancionada: "This wallet was banned for pretending to be many people: its missions no longer count.",
     },
     muestra: {
@@ -3020,8 +3021,8 @@ export const EN: Textos = {
       ritmo: (n: number) => `Each piece changes once a week at most, and up to ${numero(n)} change in the same week. The ones that wait lose nothing.`,
       empujones: "Boosts don't make any piece grow.",
       tope: (n: number) => `Each piece takes in up to ${pasos(n)} a day. Anything over that comes in on the following days.`,
-      nunca: "What you earn is never taken away, missing a day costs you nothing, and nothing depends on luck.",
-      jurado: (horas: number, fans: number) => `In the Jury Room, a post counts once it's still up after ${horas} hours and ${fans} different fans have supported it. Taking part never gives you votes.`,
+      nunca: "Being away never costs you anything: what you earn stays, missing a day changes nothing, and nothing depends on luck.",
+      jurado: (horas: number, fans: number) => `In the Jury Room, a post counts once it's still up after ${horas} hours and ${fans} different fans have reacted to it. Taking part never gives you votes.`,
       dibujos: "Every piece starts as a pencil sketch. What it turns into, and how many times it changes, is a secret: no two grow alike. Each one has its own tune, which grows with it.",
     },
     trofeos: {
@@ -3055,10 +3056,10 @@ export const EN: Textos = {
     desde: "Since your last time here:",
     igual: (a: number) => `{nombre} is still in ${lugar(a)} place.`,
     recibio: (n: number) => `{nombre} received ${votos(n)}.`,
-    mensajes: (n: number) => (n === 1 ? "There is 1 new message." : `There are ${numero(n)} new messages.`),
+    mensajes: (n: number) => (n === 1 ? "There is 1 new post." : `There are ${numero(n)} new posts.`),
     nada: "Nothing has moved here since your last time.",
     sigo: (n: string) => `I'm staying with ${n}`,
-    cambio: "Change my vote",
+    cambio: "Move my vote",
     digo: "I have something to say",
     guardando: "Saving…",
     listo: "Counts this week",
@@ -3157,7 +3158,7 @@ export const EN: Textos = {
     espera: {
       titulo: "Waiting for their lucky ledger",
       linea: (boletos: number, personas: number) => `List closed: ${boletos} ${boletos === 1 ? "ticket" : "tickets"} from ${personas} ${personas === 1 ? "person" : "people"}.`,
-      ledger: (n: number) => `The winner comes from the hash of ledger ${n}, which doesn't exist yet.`,
+      ledger: (n: number) => `The winner comes from the fingerprint of ledger ${n}, which doesn't exist yet.`,
     },
     resultados: {
       titulo: "Results",
@@ -3187,18 +3188,18 @@ export const EN: Textos = {
       persona: "Wallets with the same origin count as one person. Banned wallets can't enter, and if they already won, their piece is withdrawn.",
       semanal: "Every week there's a Weekly Treasure: the list closes on Monday at 00:00 UTC. Each person can win one per season.",
       cierre: "At the season close there's a Topic Treasure for every topic, with one ticket per person for those who voted in it, and a Season Crown, which you enter with all your tickets.",
-      suerte: (n: number) => `When it closes, the list is published with its hash. The winner comes from the hash of a ledger that doesn't exist yet: the closing ledger plus ${n}, about an hour later. Nobody can choose it.`,
-      premio: "The prize is a Treasure: a one-of-a-kind piece born from that hash that lives in your Trove. It isn't a token, it can't be transferred or sold, and it has no economic value.",
+      suerte: (n: number) => `When it closes, the list is published with its fingerprint (hash). The winner comes from the fingerprint of a ledger that doesn't exist yet: the closing ledger plus ${n}, about an hour later. Nobody can choose it.`,
+      premio: "The prize is a Treasure: a one-of-a-kind piece born from that fingerprint that lives in your Trove. It isn't a token, it can't be transferred or sold, and it has no economic value.",
       publico: "Each draw's list is public: the wallet, its weeks and its tickets. Which topics each fan followed, and who they voted for, aren't shown.",
       terminos: "The full rules are in the {terminos:Terms of use}.",
     },
     actas: {
       titulo: "Season close records",
-      entrada: "At each season close, the site writes the hash of the lists and the results on the network.",
+      entrada: "At each season close, the site writes the fingerprint of the lists and the results on the network.",
       cierre: "Close of {fecha}",
       enRed: "See the record on the network",
       sinFirmar: "Not written on the network yet.",
-      huella: "Record hash",
+      huella: "Record fingerprint",
       nota: "The record's note: its data and the picture that celebrates the close",
     },
     detalle: {
@@ -3211,26 +3212,26 @@ export const EN: Textos = {
       firmo: "Signed an entry",
       lista: "The published list",
       listaVacia: "The list is published when it closes.",
-      huellaLista: "List hash",
+      huellaLista: "List fingerprint",
       llave: "Seal key, published at the close",
-      huellaLlave: "Hash of the seal key, published at the announcement",
+      huellaLlave: "Fingerprint of the seal key, published at the announcement",
       sello: "Seal",
       ledgerCierre: "Closing ledger",
       ledgerSuerte: "Lucky ledger",
-      huellaLedger: "Lucky ledger hash",
+      huellaLedger: "Lucky ledger fingerprint",
       semilla: "The text the winner comes from",
-      intento: (n: number) => `Attempt ${n}: whoever came up before had already won this season and gave up the turn.`,
+      intento: (n: number) => `Attempt ${n}: the ticket that came up before belonged to someone who had already won this season, so the turn passed on.`,
     },
     comprobar: {
       titulo: "Check it yourself",
-      entrada: "Your browser does the same math with what's published here. You can read the ledger hash in any explorer of the network. The site counts the weeks: the network shows the votes, but not the messages or who said they're staying.",
+      entrada: "Your browser does the same math with what's published here. You can read the ledger's fingerprint (its hash) in any explorer of the network. The site counts the weeks: the network shows the votes, but not the messages or who said they're staying.",
       boton: "Do the math",
       haciendo: "Doing the math…",
-      lista: { bien: "The list has the hash announced when it closed.", mal: "The list doesn't have the announced hash." },
+      lista: { bien: "The list has the fingerprint announced when it closed.", mal: "The list doesn't have the announced fingerprint." },
       boletos: { bien: (n: number) => `Each wallet has the tickets its weeks earn: one for every ${n}.`, mal: "Some wallet's tickets don't match its weeks." },
-      sellos: { bien: "Exactly the entries without the site's seal were left out for it, with the key that was announced.", mal: "The seals don't match the announced key." },
+      sellos: { bien: "Only the entries without the site's seal were left out, checked with the key that was announced.", mal: "The seals don't match the announced key." },
       ganador: { bien: (lugar: number) => `The math points to ticket ${lugar}: the same one that was announced.`, mal: "The math points to a different ticket than the announced one." },
-      pieza: { bien: "The piece comes from that same hash.", mal: "The piece doesn't come from that hash." },
+      pieza: { bien: "The piece comes from that same fingerprint.", mal: "The piece doesn't come from that fingerprint." },
       sinGanador: "There's no winner yet: only the list was checked.",
       fallo: "This browser couldn't do the math.",
     },
@@ -3288,7 +3289,7 @@ export const EN: Textos = {
     /** La galería: la burla es a la maña, nunca a una persona, y no enseña a hacerla. */
     manas: {
       titulo: "We already know these tricks",
-      entrada: "They're the first ones we catch. They all end the same way: no audience, and not a single vote.",
+      entrada: "They're the first ones we look for. Caught, they all end the same way: no audience, and not a single vote.",
       acaba: "How it ends",
       crowd: {
         nombre: "The Crowd of One",
@@ -3495,7 +3496,7 @@ export const EN: Textos = {
       titulo: "Pick a topic to vote on",
       cargando: "Finding the open topics",
       falla: "We couldn't load the topics right now. Try again in a moment.",
-      todos: "See every topic",
+      todos: "See the topics",
     },
     elegir: {
       titulo: "Who gets your vote?",
@@ -3516,7 +3517,7 @@ export const EN: Textos = {
       ultimo: "Latest",
       hablaPrimero: (nombre: string) => `Speak up first for ${nombre}`,
       abreLaConversacion: "Start the conversation",
-      nadie: "No one has spoken here yet. Yours can be the first message.",
+      nadie: "No one has spoken here yet. Yours can be the first post.",
       diPorQue: (nombre: string) => `Say why you voted for ${nombre}`,
       escribeElTuyo: "Write my own comment",
       abrir: "Open the conversation",
@@ -3535,7 +3536,7 @@ export const EN: Textos = {
     etiqueta: (n: number, nombre: string) => `${cuenta(n, "fan speaks", "fans speak")} up for ${nombre}`,
     mas: (n: number) => `+${numero(n)}`,
     defensa: "Best defense",
-    apoyos: (n: number) => cuenta(n, "person backs it", "people back it"),
+    apoyos: (n: number) => cuenta(n, "person reacted", "people reacted"),
   },
   fans: {
     titulo: "Fan Ranking",
@@ -3589,10 +3590,10 @@ export const EN: Textos = {
     },
     reglas: {
       titulo: "How it works",
-      visionary: (n: number) => `One point when your vote goes to someone, at least ${n} more fans follow you, and your pick moves up.`,
+      visionary: (n: number) => `One point when you vote for a candidate, at least ${n} more fans vote for it after you, and it moves up.`,
       steady: "One point for every week you vote or post in the Jury Room. Missing a week takes nothing away.",
       juror: (fans: number, horas: number, dia: number) =>
-        `One point for each post that ${fans} fans support, and one for each newcomer you answer. They count after ${horas} hours, up to ${dia} a day.`,
+        `One point for each post that ${fans} fans react to, and one for each newcomer you answer. They count after ${horas} hours, up to ${dia} a day.`,
       dinero: "Boosts don't count here, not yours and not anyone else's.",
       peso: "Your place never makes your vote worth more.",
       libre: "You're here only if you ask to be, and you can leave whenever you want.",
@@ -3615,13 +3616,13 @@ export const EN: Textos = {
     entrada:
       "Put this topic's candidates in your own order, best on the left. Only you see your ribbon, it costs "
       + "nothing, and it doesn't count as a vote.",
-    buscar: "Find a piece",
-    noHay: "There's no piece with that name.",
+    buscar: "Find a candidate",
+    noHay: "There's no candidate with that name.",
     mejor: "Best",
-    como: "Tap a piece to pick it up, or press and hold to drag it.",
-    comoRaton: "Drag a piece to its place, or click it to pick it up.",
+    como: "Tap a candidate to pick it up, or press and hold to drag it.",
+    comoRaton: "Drag a candidate to its place, or click it to pick it up.",
     teclado:
-      "Arrow keys travel along the ribbon. Enter picks up a piece: then the arrow keys move it, Enter drops it, and "
+      "Arrow keys travel along the ribbon. Enter picks up a candidate: then the arrow keys move it, Enter drops it, and "
       + "Escape puts it back where it was.",
     pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} of ${total} on your ribbon`,
     todos: (lugar: string) => `Everyone: ${lugar}`,
@@ -3649,7 +3650,7 @@ export const EN: Textos = {
     deshacer: "Undo",
     empezar: "Start over",
     guardado: {
-      sola: "It saves itself as soon as you move a piece.",
+      sola: "It saves itself as soon as you move a candidate.",
       navegador: "Saved in this browser.",
       sinLugar: "This browser doesn't allow saving, so your ribbon lasts until you close the page.",
       conectar: "Connect your wallet to keep it in your account",
@@ -3670,9 +3671,9 @@ export const EN: Textos = {
       hacer: "Make this my vote",
       empujar: "Give it a Boost",
       yaEsta: "Your vote is already with {nombre}.",
-      sinCosto: "It's your vote for the season, and it costs nothing.",
-      mueve: (de: string) => `This moves your vote, which is with ${de}. It costs nothing.`,
-      costo: (precio: string) => `A Boost costs ${precio}.`,
+      sinCosto: "It's your vote for the season, and it has no price.",
+      mueve: (de: string) => `This moves your vote, which is with ${de}. It has no price.`,
+      costo: (precio: string) => `A Boost costs ${precio} in test XRP and doesn't change the ranking.`,
       espera: (de: string, tiempo: string) => `Your vote is with ${de}. You can move it in ${tiempo}.`,
       tope: "You've used all your Boosts in this topic this season.",
       luego: "You'll see the price before you sign.",
@@ -3792,19 +3793,19 @@ export const EN: Textos = {
       ver: "See the ribbon",
       duelo: "Back to the stage",
       titulo: "Where everyone stands today",
-      como: "Move a piece and see how many votes it would take. It isn't a vote, and only you see it.",
+      como: "Move a candidate and see how many votes it would take. It isn't a vote, and only you see it.",
       pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} of ${total} on this ribbon`,
       votos: (n: number) => votos(n),
       hoy: (a: string, b: string, n: number) => `Right now, ${a} is ${votos(n)} away from passing ${b}.`,
-      sinVotos: "There are no votes yet: the first one puts a piece on top.",
+      sinVotos: "There are no votes yet: the first one puts a candidate on top.",
       sube: (a: string, b: string, n: number) => `${a} needs ${cuenta(n, "more vote", "more votes")} to pass ${b}.`,
       enTotal: (n: number) => `The whole order would take ${votos(n)}.`,
       baja: (a: string, lugar: string, lista: string) => `There are no votes against. For ${a} to be in ${lugar}, others have to pass it: ${lista}.`,
       leFaltan: (a: string, n: number) => `${a} needs ${votos(n)}`,
-      masPiezas: (n: number) => cuenta(n, "more piece", "more pieces"),
+      masPiezas: (n: number) => cuenta(n, "more candidate", "more candidates"),
       lista: (partes: string[]) => enumerar(partes),
       varios: (lista: string, n: number) => `This order would take ${votos(n)}: ${lista}.`,
-      da: (_a: string, fans: number) => (fans > 0 ? `You can give it 1 today. Invite ${cuenta(fans, "more fan", "more fans")}.` : "Your vote would be enough."),
+      da: (_a: string, fans: number) => (fans > 0 ? `You can give it 1 vote today. Invite ${cuenta(fans, "more fan", "more fans")}.` : "Your vote would be enough."),
       mueve: (de: string, a: string, fans: number) =>
         `Your vote is with ${de}. If you move it to ${a}, ${fans > 0 ? `it takes ${cuenta(fans, "more fan", "more fans")}` : "that's enough"}.`,
       yaVotaste: (a: string, fans: number) => `Your vote is already with ${a}. Invite ${cuenta(fans, "more fan", "more fans")}.`,
@@ -3841,7 +3842,7 @@ export const EN: Textos = {
     pieza: (nombre: string, lugar: string) => `${nombre}: ${lugar}`,
     mover: "Move to place",
     moverBoton: "Move",
-    recorrer: "Swipe the ribbon or use the arrow keys to look around. Tap a piece to see its details.",
+    recorrer: "Swipe the ribbon or use the arrow keys to look around. Tap a candidate to see its details.",
     verTema: "See its ranking",
     volverAlMonton: "Back to the tie",
   },
@@ -3867,7 +3868,7 @@ export const EN: Textos = {
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   teatroPrueba: {
     titulo: "The theater, as a test",
-    entrada: "This is how the home page theater looks with a made-up contest, so you can see it before there are real votes. The names and votes are not real, and the buttons here don’t vote.",
+    entrada: "This is how the home page theater looks with a made-up contest, so you can see it before there are real votes. The names and votes are not real, and the buttons here don't vote.",
     verComo: "View as",
     fiesta: "Close race",
     calma: "Calm week",
@@ -3877,14 +3878,14 @@ export const EN: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "After the vote",
-      entrada: "Your avatar joins the party, then you see what you won, and then comes your Ribbon. Sample data: nothing here votes. Grown pieces show as shadows here, so their secret stays safe.",
+      entrada: "Your avatar joins the party, then you see what you won, and then comes your ribbon. Sample data: nothing here votes. Grown pieces show as shadows here, so their secret stays safe.",
       crece: "A piece grows",
       termina: "A piece is finished",
       cerca: "Almost there",
     },
     titulo: "The parties, as a test",
     entrada: "Every party on the site, so you can see each one before its moment comes. Nothing here votes, and the vote counts are examples.",
-    pausa: "Animations are paused in this browser: the milestone parties show a still frame, and the others don’t play. The animations button is in the header.",
+    pausa: "Animations are paused in this browser: the milestone parties show a still frame, and the others don't play. The animations button is in the header.",
     sonido: "Sound is off. Turn it on with the button in the header.",
     voto: {
       titulo: "When you vote",
@@ -3933,19 +3934,19 @@ export const EN: Textos = {
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {
     titulo: "The animations, as a test",
-    entrada: "Seven original scenes for the site’s big moments, drawn in the colors of the street fair. The candidates are sample trees and the votes are not real.",
+    entrada: "Seven original scenes for the site's big moments, drawn in the colors of the street fair. The candidates are sample trees and the votes are not real.",
     pausa: "Animations are paused in this browser, so each scene shows its final frame. Its button plays it once.",
     ver: "Play",
     verDeNuevo: "Play again",
     detener: "Stop",
     escenas: {
       telon: { titulo: "The show begins", texto: "The opening: spotlights and bunting, the logo grows column by column, the gems come out, the name drops in and fireworks burst." },
-      voto: { titulo: "Vote counted", texto: "The ballot folds into a diamond, flies to its candidate’s column, the column grows and the stamp lands." },
+      voto: { titulo: "Vote counted", texto: "The ballot folds into a diamond, flies to its candidate's column, the column grows and the stamp lands." },
       "voto-pagado": { titulo: "Boost", texto: "The same with a Boost: coins arrive, and the column stays just as tall." },
       relevo: { titulo: "New leader", texto: "Second place catches up and passes first, and the diamond jumps to the new top." },
       podio: { titulo: "On the podium", texto: "Third place drops off the podium and a new candidate climbs up in a burst of paper." },
-      nuevo: { titulo: "New candidate", texto: "A paper lantern comes down, opens into segments and reveals the candidate’s card with zero votes." },
-      carrera: { titulo: "The week’s race", texto: "A week of votes as bars that pass each other, ending with the podium and an invitation to vote." },
+      nuevo: { titulo: "New candidate", texto: "A paper lantern comes down, opens into segments and reveals the candidate's card with zero votes." },
+      carrera: { titulo: "The week's race", texto: "A week of votes as bars that pass each other, ending with the podium and an invitation to vote." },
     },
     lienzo: {
       nuevoPrimero: "NEW No. 1!",
@@ -3965,7 +3966,7 @@ export const EN: Textos = {
       baobab: "Baobab",
       sequoia: "Sequoia",
       jacaranda: "Jacaranda",
-      "montezuma-cypress": "Ahuehuete",
+      "montezuma-cypress": "Montezuma cypress",
       oak: "Oak",
       "weeping-willow": "Weeping willow",
       "olive-tree": "Olive tree",

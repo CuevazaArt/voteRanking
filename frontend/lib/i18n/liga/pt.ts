@@ -245,7 +245,7 @@ export const LIGA_PT: typeof LIGA_ES = {
       esperar: "No meio",
       duenos: { titulo: "Donos com agente", que: "Seguir a partir de 50. Parar com menos de 25.", valor: (n) => cuenta(n, "dono", "donos") },
       interes: {
-        titulo: "Interesse no painel de IA",
+        titulo: "Interesse no Painel de IA",
         que: (dias) => `De quem viu um tema em ${cuenta(dias, "dia", "dias")} e aceitou a medição, quantos o abriram. Seguir a partir de 1 em 4. Parar com menos de 1 em 10.`,
         valor: (n, total) => `${numero(n)} de ${numero(total)}`,
         liga: (n, total) => `Entraram na liga ${numero(n)} de ${cuenta(total, "visitante", "visitantes")}.`,

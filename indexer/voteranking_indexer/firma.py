@@ -52,12 +52,12 @@ _FIRST = {
         "ko": "“{topic}”의 표를 {name}(으)로 옮겨요.",
     },
     "boost": {
-        "en": "Your Boost for {name} in “{topic}”. It costs {cost} and can't be moved.",
-        "es": "Tu Empujón para {name} en «{topic}». Cuesta {cost} y no se puede mover.",
-        "pt": "Seu Empurrão para {name} em “{topic}”. Custa {cost} e não pode ser movido.",
-        "de": "Dein Schub für {name} bei „{topic}“. Er kostet {cost} und lässt sich nicht verschieben.",
-        "ja": "「{topic}」で{name}をひと押しします。{cost}かかり、あとから移せません。",
-        "ko": "“{topic}”에서 {name}을(를) 밀어줘요. {cost}가 들고, 나중에 옮길 수 없어요.",
+        "en": "Your Boost for {name} in “{topic}”. It costs {cost}, can't be moved, and doesn't change the ranking.",
+        "es": "Tu Empujón para {name} en «{topic}». Cuesta {cost}, no se puede mover y no cambia el ranking.",
+        "pt": "Seu Empurrão para {name} em “{topic}”. Custa {cost}, não pode ser movido e não muda o ranking.",
+        "de": "Dein Schub für {name} bei „{topic}“. Er kostet {cost}, lässt sich nicht verschieben und ändert das Ranking nicht.",
+        "ja": "「{topic}」で{name}をひと押しします。{cost}かかり、あとから移せず、順位は変わりません。",
+        "ko": "“{topic}”에서 {name}을(를) 밀어줘요. {cost}가 들고, 나중에 옮길 수 없으며 순위는 바뀌지 않아요.",
     },
     "support": {
         "en": "Your support for voteRanking: {cost}. It isn't a vote and changes no ranking.",
@@ -104,7 +104,7 @@ _DRAW = {
           "nothing: the network asks for a minimum payment of {cost}. The prize has no cash value.",
     "es": "Entras al Lucky Draw: {draw}. Boletos: {n}. Tu wallet sale en la lista pública. voteRanking no cobra "
           "nada: la red solo pide un pago mínimo de {cost}. El premio no tiene valor en dinero.",
-    "pt": "Você entra no Lucky Draw: {draw}. Bilhetes: {n}. Sua wallet aparece na lista pública. O voteRanking "
+    "pt": "Você entra no Lucky Draw: {draw}. Bilhetes: {n}. Sua carteira aparece na lista pública. O voteRanking "
           "não cobra nada: a rede só pede o mínimo de {cost}. O prêmio não tem valor em dinheiro.",
     "de": "Du nimmst am Lucky Draw teil: {draw}. Lose: {n}. Deine Wallet steht in der öffentlichen Liste. "
           "voteRanking verlangt nichts: nur die Mindestzahlung des Netzwerks von {cost}. Der Preis hat keinen Geldwert.",
