@@ -47,6 +47,7 @@ export default function MiLugarDeFan({ periodo = "season", breve = false }: { pe
   const acercarse = useAlAcercarse();
   const { member, ready, rules, setMember } = wallet;
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
+  const [intento, setIntento] = useState(0); // "Intentar de nuevo" vuelve a pedir su lugar
   const [ocupado, setOcupado] = useState(false);
   const [nota, setNota] = useState("");
   const [problema, setProblema] = useState("");
@@ -66,7 +67,7 @@ export default function MiLugarDeFan({ periodo = "season", breve = false }: { pe
       setEstado({ fase: "listo", mio, subio: periodo === "season" ? subio(visitaAnterior(quien, lugar), lugar) : 0 });
     }).catch(() => { if (vivo) setEstado({ fase: "falla" }); });
     return () => { vivo = false; };
-  }, [quien, periodo, idioma, dentro, oculto]);
+  }, [quien, periodo, idioma, dentro, oculto, intento]);
 
   // La tabla la pinta el servidor: si la persona entró o se salió desde su cuenta, se pide otra vez.
   const visto = useRef<boolean | undefined>(undefined);
@@ -117,7 +118,18 @@ export default function MiLugarDeFan({ periodo = "season", breve = false }: { pe
     <section className="card fan-mio" aria-labelledby="mi-lugar" data-dentro={mio?.joined || undefined}>
       <h2 id="mi-lugar" ref={titulo} tabIndex={-1}>{t.titulo}</h2>
       {estado.fase === "cargando" && <p className="note" aria-live="polite">{t.cargando}</p>}
-      {estado.fase === "falla" && <p className="note" role="status">{t.falla}</p>}
+      {estado.fase === "falla" && (
+        <>
+          <p className="note" role="status">{t.falla}</p>
+          <p className="my-actions">
+            {/* El botón se va al pedirlo otra vez: el foco se queda en la tarjeta. */}
+            <button type="button" className="secondary"
+                    onClick={() => { setEstado({ fase: "cargando" }); setIntento((n) => n + 1); titulo.current?.focus(); }}>
+              {todos.acceso.elegir.otraVez}
+            </button>
+          </p>
+        </>
+      )}
       {mio?.banned && <p className="sanction-notice" role="status">{t.sancionada}</p>}
       {mio && !mio.banned && (
         <>

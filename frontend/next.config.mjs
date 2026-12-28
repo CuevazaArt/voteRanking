@@ -47,8 +47,11 @@ export const PAGINAS_MUDADAS = [
   ["forum/translations", "jury-room/translations"],
   ["forum", "jury-room"],
   ["ribbon", "grand-ribbon"],
+  // La guía tiene una sola página: quien llega a /guia o recorta la dirección a
+  // /guide cae en ella, no en un 404.
   ["guia/wallet", "guide/wallet"],
-  ["guia", "guide"],
+  ["guia", "guide/wallet"],
+  ["guide", "guide/wallet"],
   ["identidad", "identity"],
   ["imagen", "image"],
   // La página de cada quien nació como "Mis votos" y desde el 24 de diciembre de

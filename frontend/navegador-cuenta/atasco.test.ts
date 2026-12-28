@@ -414,7 +414,13 @@ test("cancelar la firma, o cerrar la hoja, la cancela también en Xaman", async 
     assert.equal(m.solicitudes[0].cancelada, true);
     await votar(pagina);
     await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    // A medio firmar, Escape y un toque en el fondo no cierran la hoja ni cancelan nada: la cierra la ✕.
     await pagina.keyboard.press("Escape");
+    await pagina.mouse.click(8, 8);
+    await pagina.waitForTimeout(400);
+    assert.equal(await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).isVisible(), true, "la hoja se cerró a media firma");
+    assert.equal(m.solicitudes[1].cancelada, false, "la solicitud se canceló sin pedirlo");
+    await hoja(pagina).locator(".sheet-close").click();
     for (let i = 0; i < 50 && !m.solicitudes[1].cancelada; i += 1) await pagina.waitForTimeout(100);
     assert.equal(m.solicitudes[1].cancelada, true);
   } finally {

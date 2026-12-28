@@ -33,6 +33,24 @@ export const pretty = (slug: string) =>
 export const displayName = (item: { candidate?: string; slug?: string; name?: string | null }) =>
   item.name || pretty(item.candidate ?? item.slug ?? "");
 
+/**
+ * Cómo se llaman, en el idioma de la página, los temas y los candidatos de unos votos, por
+ * nombre corto. Solo los que salen en esos votos: al navegador no viaja el catálogo entero.
+ * Lo que la página no sabe se queda fuera, y quien pinta usa `pretty` de respaldo.
+ */
+export function nombresDeLosVotos(
+  votos: { topic: string; candidate: string }[],
+  temas: { topic: string | null; title?: string | null }[],
+  candidatos: { candidate: string; name?: string | null }[],
+): { titulos: Record<string, string>; nombres: Record<string, string> } {
+  const salen = { temas: new Set(votos.map((v) => v.topic)), candidatos: new Set(votos.map((v) => v.candidate)) };
+  const titulos: Record<string, string> = {};
+  for (const r of temas) if (r.topic && r.title && salen.temas.has(r.topic) && !(r.topic in titulos)) titulos[r.topic] = r.title;
+  const nombres: Record<string, string> = {};
+  for (const c of candidatos) if (c.name && salen.candidatos.has(c.candidate) && !(c.candidate in nombres)) nombres[c.candidate] = c.name;
+  return { titulos, nombres };
+}
+
 // ---- Textos ----
 // Las frases las pone el diccionario del idioma de la página (lib/i18n). Aquí
 // solo se describe la parte que cada función necesita, para no importar nada.

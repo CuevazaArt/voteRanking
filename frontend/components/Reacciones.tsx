@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { forumApi } from "@/components/ForumSession";
 import { useDecir, useTextos } from "@/components/Idioma";
 import { REACCIONES, type Post, type Reaccion } from "@/lib/forum";
@@ -60,6 +60,7 @@ export default function Reacciones({ post, puede }: {
   const id = useId();
   const [estado, setEstado] = useState<Pick<Post, "reactions" | "reacted" | "support">>(post);
   const [abierto, setAbierto] = useState(false);
+  const reaccionar = useRef<HTMLButtonElement>(null);
   const [ocupado, setOcupado] = useState(false);
   const [problema, setProblema] = useState("");
   // Al volver a leer el hilo llegan las cuentas del servidor.
@@ -90,8 +91,12 @@ export default function Reacciones({ post, puede }: {
   }
 
   const ficha = (r: Reaccion) => ({ "--accent": COLOR[r] }) as CSSProperties;
+  /** Cierra el menú y deja el foco en "Reaccionar": el botón que lo tenía queda escondido. */
+  const cerrar = () => { setAbierto(false); reaccionar.current?.focus(); };
   return (
-    <div className="reactions" role="group" aria-label={t.etiqueta}>
+    <div className="reactions" role="group" aria-label={t.etiqueta}
+         // Escape cierra solo el menú: dentro de una hoja, no se la lleva también.
+         onKeyDown={(e) => { if (e.key === "Escape" && abierto) { e.preventDefault(); e.stopPropagation(); cerrar(); } }}>
       {usadas.map((r) => {
         const n = estado.reactions?.[r] ?? 0;
         const dice = t.cuantas(t.tipos[r], n);
@@ -107,7 +112,7 @@ export default function Reacciones({ post, puede }: {
         );
       })}
       {puede && (
-        <button type="button" className="link-button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto(!abierto)}>
+        <button ref={reaccionar} type="button" className="link-button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto(!abierto)}>
           {t.poner}
         </button>
       )}
@@ -115,7 +120,7 @@ export default function Reacciones({ post, puede }: {
         <div id={id} className="reaction-menu" hidden={!abierto}>
           {REACCIONES.map((r) => (
             <button key={r} type="button" className="reaction" style={ficha(r)} aria-pressed={Boolean(estado.reacted?.includes(r))}
-                    onClick={() => { setAbierto(false); void tocar(r); }}>
+                    onClick={() => { cerrar(); void tocar(r); }}>
               <Dibujo cual={r} /> <span>{t.tipos[r]}</span>
             </button>
           ))}
