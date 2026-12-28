@@ -1,8 +1,8 @@
 // El ícono en el teléfono, el engranaje y la hoja de Ajustes en un navegador de
 // verdad (docs/EN_EL_CELULAR.md): que el teléfono encuentre el manifiesto, que el
 // engranaje quepa en la cabecera del celular y abra Ajustes, lo que ve cada
-// aparato para poner el ícono, y que la invitación salga una sola vez, después de
-// un voto que cuenta. Corre contra el sitio compilado, sin lector: los votos son
+// aparato para poner el ícono, que la invitación salga una sola vez, después de
+// un voto que cuenta, y que «Guardar y salir» cierre la hoja y lo confirme. Corre contra el sitio compilado, sin lector: los votos son
 // de práctica. El aviso del navegador de que puede instalar (`beforeinstallprompt`)
 // se hace aquí, de mentira: el Chromium de las pruebas no instala nada. La lógica
 // ya la revisa lib/instalar.test.ts. En GitHub guarda capturas (CAPTURAS).
@@ -421,6 +421,69 @@ test("sin la cuenta abierta, Ajustes no ofrece abrirla", async () => {
     assert.equal(await hoja(pagina).getByRole("button", { name: T.cuenta.abrir }).count(), 0);
     // En una computadora sin aviso, se dice que esto es para el teléfono.
     assert.ok(await hoja(pagina).getByText(T.icono.otroAparato).isVisible());
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("«Guardar y salir» está siempre a la vista, cierra la hoja, lo confirma y lo elegido sigue ahí", async () => {
+  // Un celular bajito: la hoja no cabe entera y hay que deslizarla.
+  const { contexto, pagina, errores, ir } = await visita({ ...CELULAR, viewport: { width: 390, height: 640 } });
+  try {
+    await ir("/en");
+    await abrirAjustes(pagina);
+    const h = hoja(pagina);
+    const guardar = h.getByRole("button", { name: T.guardar.boton });
+    const pie = h.locator(".ajustes-pie");
+    // Sin deslizar nada, el botón ya se ve entero, pegado al pie, y mide lo que pide un pulgar.
+    const sobra = await h.evaluate((d) => d.scrollHeight - d.clientHeight);
+    assert.ok(sobra > 0, "esta prueba necesita una hoja que no quepa entera");
+    const caja = (await guardar.boundingBox())!;
+    assert.ok(caja.y >= 0 && caja.y + caja.height <= 640.5 && caja.height >= 44 && caja.width >= 200, `el botón no se ve entero ${JSON.stringify(caja)}`);
+    assert.ok(await h.getByText(T.guardar.nota).isVisible());
+    // El pie no tapa lo que tiene el foco: el último idioma sube hasta quedar encima de él.
+    const ultimo = h.locator('.ajustes-idiomas a[hreflang="de"]');
+    await ultimo.focus();
+    await quieta(pagina);
+    const [u, p] = [(await ultimo.boundingBox())!, (await pie.boundingBox())!];
+    assert.ok(u.y + u.height <= p.y + 1, `el pie tapa el idioma con foco ${JSON.stringify({ u, p })}`);
+
+    // Cada ajuste se guarda al tocarlo; el botón es la salida.
+    await h.evaluate((d) => d.scrollTo(0, 0));
+    const sonido = h.getByRole("switch", { name: C.sonido });
+    await sonido.click();
+    await h.getByText(C.sonidoApagado).waitFor();
+    await captura(pagina, "11-guardar-y-salir");
+    await laHojaCumple(pagina, "Ajustes con su pie");
+    await guardar.click();
+    await hoja(pagina).waitFor({ state: "detached" });
+    assert.ok(await engranaje(pagina).evaluate((e) => document.activeElement === e), "el foco vuelve al engranaje");
+    // El engranaje lo confirma: una palomita a la vista y, para quien no ve, dicho en voz alta.
+    const palomita = pagina.locator(".site-header .ajustes-palomita");
+    await palomita.waitFor();
+    assert.equal(await pagina.locator('.site-header [role="status"]').filter({ hasText: T.guardar.dicho }).count(), 1);
+    const medidas = await pagina.evaluate(() => ({
+      cabecera: document.querySelector<HTMLElement>(".site-header")!.offsetHeight,
+      sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    assert.ok(medidas.cabecera <= 112 && medidas.sobra <= 0, `la palomita movió la cabecera ${JSON.stringify(medidas)}`);
+    await captura(pagina, "12-guardado");
+    await sinFallas(pagina, ".site-header", "la cabecera con la palomita");
+    // La palomita se va sola, y lo dicho también.
+    await palomita.waitFor({ state: "detached", timeout: 8_000 });
+    assert.equal(await pagina.locator('.site-header [role="status"]').filter({ hasText: T.guardar.dicho }).count(), 0);
+
+    // Al volver a cargar, lo elegido sigue: el sonido quedó apagado.
+    await pagina.reload({ waitUntil: "networkidle" });
+    await abrirAjustes(pagina);
+    assert.equal(await hoja(pagina).getByRole("switch", { name: C.sonido }).getAttribute("aria-checked"), "false");
+    // Y abrir otra vez la hoja quita la palomita si todavía estaba.
+    await hoja(pagina).getByRole("button", { name: T.guardar.boton }).click();
+    await palomita.waitFor();
+    await engranaje(pagina).click();
+    await hoja(pagina).getByRole("heading", { level: 2, name: T.titulo }).waitFor();
+    assert.equal(await palomita.count(), 0);
+    assert.deepEqual(errores, []);
   } finally {
     await contexto.close();
   }

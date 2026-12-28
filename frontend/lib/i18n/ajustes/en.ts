@@ -27,6 +27,11 @@ export const AJUSTES_EN: typeof AJUSTES_ES = {
     que: "Your nickname, your photo, your privacy, and your wallet.",
     abrir: "Open my account",
   },
+  guardar: {
+    boton: "Save and close",
+    nota: "Your choices are kept on this device.",
+    dicho: "Settings saved.",
+  },
   invitacion: {
     titulo: "Want voteRanking on your home screen?",
     que: "Come back and vote with one tap. You'll also find this in Settings, the gear up top.",

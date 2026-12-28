@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { abrirAjustes, ajustesAbiertos, cerrarAjustes, oirAjustes } from "@/lib/instalar";
 import { cue } from "@/lib/sound";
 import { useTextos } from "./Idioma";
@@ -17,6 +17,9 @@ import { useTextos } from "./Idioma";
 
 const traerHoja = () => import("./HojaDeAjustes");
 const HojaDeAjustes = dynamic(traerHoja, { ssr: false });
+
+/** Lo que dura la palomita del engranaje después de «Guardar y salir». */
+const RATO_DE_LA_PALOMITA = 2600;
 
 /** Ocho dientes y su eje. Trazo propio, del mismo grueso que los demás dibujos de la cabecera. */
 const DIENTES =
@@ -38,6 +41,13 @@ export default function Ajustes() {
   const t = useTextos().ajustes;
   const abierta = useSyncExternalStore(oirAjustes, ajustesAbiertos, () => false);
   const pagina = usePathname();
+  // Después de «Guardar y salir»: una palomita sobre el engranaje, y se dice en voz alta.
+  const [guardado, setGuardado] = useState(false);
+  useEffect(() => {
+    if (!guardado) return;
+    const reloj = setTimeout(() => setGuardado(false), RATO_DE_LA_PALOMITA);
+    return () => clearTimeout(reloj);
+  }, [guardado]);
 
   // Al irse a otra página, o a la misma en otro idioma, la hoja no se queda abierta encima.
   const estaba = useRef(pagina);
@@ -54,10 +64,17 @@ export default function Ajustes() {
   return (
     <>
       <button type="button" className="ajustes-boton" aria-haspopup="dialog" aria-label={t.abrir} title={t.abrir}
-              {...alAcercarse} onClick={() => { cue("tap"); abrirAjustes(); }}>
+              {...alAcercarse} onClick={() => { cue("tap"); setGuardado(false); abrirAjustes(); }}>
         <Engranaje />
+        {guardado && (
+          <svg className="ajustes-palomita" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16">
+            <circle cx="8" cy="8" r="8" />
+            <path d="m4.4 8.3 2.4 2.4 4.8-5.2" />
+          </svg>
+        )}
       </button>
-      {abierta && <HojaDeAjustes onClose={cerrarAjustes} />}
+      <span className="sr-only" role="status">{guardado ? t.guardar.dicho : ""}</span>
+      {abierta && <HojaDeAjustes onClose={cerrarAjustes} alGuardar={() => { cue("switch"); setGuardado(true); cerrarAjustes(); }} />}
     </>
   );
 }

@@ -16,7 +16,9 @@ import { useWallet } from "./WalletProvider";
 // en este aparato: voteRanking como ícono en el teléfono, que es lo nuevo, y lo
 // que ya vivía en la cabecera, el sonido, las animaciones y el idioma. No
 // guarda nada por su cuenta: cada ajuste sigue viviendo donde vivía, y los
-// botones de la cabecera dicen lo mismo que estos interruptores.
+// botones de la cabecera dicen lo mismo que estos interruptores. Por eso el
+// botón «Guardar y salir» del pie no tiene nada pendiente que guardar: cierra la
+// hoja y avisa al engranaje, que confirma que todo quedó guardado.
 //
 // Lo de la cuenta (apodo, foto, privacidad, wallet) no se repite aquí: se abre
 // su hoja, la de siempre.
@@ -28,7 +30,11 @@ function abrirLaCuenta() {
   setTimeout(() => document.querySelector<HTMLButtonElement>(".site-header .account-chip")?.click(), 60);
 }
 
-export default function HojaDeAjustes({ onClose }: { onClose(): void }) {
+export default function HojaDeAjustes({ onClose, alGuardar }: {
+  onClose(): void;
+  /** «Guardar y salir»: cierra la hoja y el engranaje dice que quedó guardado. */
+  alGuardar(): void;
+}) {
   const todos = useTextos();
   const t = todos.ajustes;
   const c = todos.cabecera;
@@ -80,6 +86,13 @@ export default function HojaDeAjustes({ onClose }: { onClose(): void }) {
             <p><button type="button" className="secondary" onClick={abrirLaCuenta}>{t.cuenta.abrir}</button></p>
           </section>
         )}
+
+        {/* Siempre a la vista, al pie de la hoja. No hay nada pendiente que guardar, porque cada
+            ajuste se guarda al tocarlo: es la salida clara, y al salir se dice que quedó guardado. */}
+        <div className="ajustes-pie">
+          <button type="button" onClick={alGuardar}>{t.guardar.boton}</button>
+          <p className="note">{t.guardar.nota}</p>
+        </div>
       </div>
     </Hoja>
   );

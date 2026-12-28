@@ -153,5 +153,11 @@ test("cada idioma dice lo mismo del ícono, con los dos pasos de iPhone", () => 
     assert.ok(a.invitacion.titulo.length <= 60, `${codigo}: ${a.invitacion.titulo}`);
     assert.notEqual(a.icono.iphone.compartir, a.icono.iphone.agregar);
     for (const texto of [a.icono.titulo, a.icono.puesta, a.invitacion.titulo]) assert.ok(texto.includes("voteRanking"), `${codigo}: ${texto}`);
+    // «Guardar y salir» cabe en un botón de celular, y lo que se dice al salir no repite el botón.
+    assert.ok(a.guardar.boton.length <= 26, `${codigo}: ${a.guardar.boton}`);
+    assert.ok(a.guardar.nota && a.guardar.dicho, codigo);
+    assert.notEqual(a.guardar.dicho, a.guardar.boton);
   }
+  // El botón lleva las palabras con que se pidió.
+  assert.equal(DICCIONARIOS.es.ajustes.guardar.boton, "Guardar y salir");
 });
