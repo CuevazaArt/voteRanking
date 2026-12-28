@@ -51,7 +51,7 @@ Solo estos eventos (lista cerrada en `measure.py` y en la última migración que
 | `contact_sent` | Al enviar el formulario de contacto |
 | `ai_panel_open` | Al abrir el panel de IA de un tema (detalle: `voted`, o `closed` si el tema ya no recibe votos; [PANEL_DE_IA.md](PANEL_DE_IA.md)) |
 
-En la prueba del QR dentro del voto ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) no hay eventos nuevos: los eventos de voto llevan la forma del QR al final de su detalle (`free-letters`, `cancelled-bits`), `vote_open` con detalle `qr-letters` o `qr-bits` dice que la solicitud de firma quedó lista, y quien llega por el QR de un voto cuenta como una `page_view` de `/A` o `/B`.
+Para el QR dentro del voto ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) no hay eventos propios: los eventos de un voto con QR llevan su forma al final del detalle (`free-bits`, `cancelled-bits`), `vote_open` con detalle `qr-bits` dice que la solicitud de firma quedó lista, y quien llega por el QR de un voto cuenta como una `page_view` de `/B`. Mientras se probaron dos formas hubo también `-letters` y `/A`; desde el 28 de diciembre de 2026 solo se escribe la de bits.
 
 Con cada evento van: la ruta limpia (sin `?` ni `#`; las direcciones XRPL
 salen como `:wallet` y los hashes como `:tx`), el idioma del sitio y el grupo

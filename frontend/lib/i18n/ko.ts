@@ -527,7 +527,8 @@ export const KO: Textos = {
     arteDe: (nombre: string) => `${nombre}에게 준 표에 적힌 아트`,
     arteNota: "결제 안의 두 번째 메모에 담겨 있어요. 집계에는 영향을 주지 않아요.",
     arteQrLetras: "QR 코드는 그림의 일부로, 블록 문자로 적혀 있어요. voteRanking.app으로 연결돼요.",
-    arteQrBits: "이 표에는 voteRanking.app으로 가는 QR 코드도 세 번째 메모(56바이트)에 담겨 있어요. 여기서는 그 바이트로 그려요.",
+    arteQrAbre: "스캔해서 열기",
+    arteQrPintado: "이 표와 함께 기록된 QR 메모로 그렸어요.",
     arteQrAlt: "voteRanking.app으로 연결되는 QR 코드",
   },
   red: {

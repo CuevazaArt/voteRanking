@@ -1,4 +1,4 @@
-"""Pruebas del QR de la prueba (sin instalar nada):
+"""Pruebas del QR del voto (sin instalar nada):
     python -m unittest discover -s herramientas/arte -v
 """
 import json, os, unittest
@@ -38,9 +38,10 @@ class Qr(unittest.TestCase):
         self.assertEqual(a_bits(m)[0], 0x81)
         self.assertEqual(medios(m)[0][0], "\u2580")
 
-    def test_hay_una_pieza_de_cada_forma_para_los_mismos_votos(self):
-        self.assertEqual(set(self.hecho["letters"]["pieces"]), set(self.hecho["bits"]["pieces"]))
+    def test_solo_los_bits_tienen_piezas_y_el_qr_en_letras_se_conserva_para_leerlo(self):
         self.assertGreater(len(self.hecho["bits"]["pieces"]), 300)
+        # Las letras ya no se escriben (28 de diciembre de 2026): quedan su QR y su dirección, sin piezas.
+        self.assertEqual(set(self.hecho["letters"]), {"url", "rows"})
 
 
 if __name__ == "__main__":
