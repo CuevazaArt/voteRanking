@@ -1,192 +1,192 @@
-# La cuenta del fan
+# The fan's account
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Conectar la wallet abre la cuenta. Mirar, buscar y leer nunca la piden.
+Connecting the wallet opens the account. Looking, searching and reading never ask for it.
 
-**Solo cuentan los votos de wallets con la cuenta abierta** (decidido por Juan el 26 de diciembre de 2026). El de una wallet que nunca ha entrado espera, y cuenta desde que la abre. Las reglas están en [DATOS_EN_RED.md](DATOS_EN_RED.md), sección 4.1.
+**Only votes from wallets with an open account count** (decided on December 26, 2026). The vote of a wallet that has never signed in waits, and counts from the moment the account is opened. The rules are in [DATOS_EN_RED.md](DATOS_EN_RED.md), section 4.1.
 
-## 1. Lo que decidió Juan (21 de diciembre de 2026)
+## 1. What was decided (December 21, 2026)
 
-1. **"Una sola firma".** La misma firma, sin pago, conecta la wallet y abre la sesión. Antes eran dos. Votar sigue pidiendo su propia firma de pago, menos el primer voto de quien todavía no ha entrado: desde el 25 de diciembre ("Sí, la firma única") esa firma vota y entra (sección 2).
-2. **"Xaman por ahora".** En la alpha, la firma la comprueba Xaman y nuestro servidor revisa el comprobante que emite. Que la compruebe nuestro servidor queda **para antes de la red principal**.
-3. **"Apodo y avatar"** en lugar de la dirección. La foto propia es opcional y está lista pero apagada: [IMAGENES.md](IMAGENES.md).
-4. **"13 y 18".** 13 años para tener cuenta y 18 para pagar, **sujeto a la revisión del abogado**.
-5. **"Tres gustos e idioma"** y **"Lo mínimo"** en el perfil. No se guardan correo, país, género, edad exacta, ubicación ni cómo se enteró, y nada se deduce de los votos.
+1. **One signature.** The same signature, with no payment, connects the wallet and opens the session. It used to be two. Voting still asks for its own payment signature, except for the first vote of someone who has not signed in yet: since December 25 that signature votes and signs in (section 2).
+2. **Xaman for now.** In the alpha, Xaman checks the signature and our server checks the receipt Xaman issues. Having our own server check the signature is left **for before Mainnet**.
+3. **Nickname and avatar** instead of the address. A photo of one's own is optional; it is ready but switched off: [IMAGENES.md](IMAGENES.md).
+4. **13 and 18.** 13 years old to have an account and 18 to pay, **subject to a lawyer's review**.
+5. **Three interests and language**, and **the minimum** in the profile. No email, country, gender, exact age, location or how they heard about the site is stored, and nothing is inferred from the votes.
 
-## 2. Quién le pide las firmas a Xaman
+## 2. Who asks Xaman for the signatures
 
-Hay dos caminos. Cuál se usa lo dice el servidor en `/me` (`server_requests`), y la web lo sigue sola.
+There are two paths. The server says which one is in use in `/me` (`server_requests`), and the site follows it by itself.
 
-### Nuestro servidor (desde el 24 de diciembre de 2026)
+### Our server (since December 24, 2026)
 
-Al conectar se abría un momento una página en blanco de Xaman. Juan pidió que el usuario **no la vea nunca**. Esa página era la que le daba permiso al navegador para pedir firmas, así que quitarla obliga a que el servidor pida la entrada **y también** los votos y los apoyos. Él lo decidió ese día.
+On connecting, a blank Xaman page used to open for a moment. The request was that the user **never see it**. That page was what gave the browser permission to ask for signatures, so removing it means the server has to request the sign-in **and also** the votes and the support payments. That was decided the same day.
 
-1. La persona toca "Connect wallet". El lector crea la solicitud con el "API Secret" de Xaman (`xaman.py`) y la web enseña el botón "Open Xaman", o el código QR en la computadora. No se abre ninguna ventana.
-2. La persona firma en su Xaman. Es gratis y no toca la cadena.
-3. La web pregunta cómo va. Cuando está firmada, el lector abre la sesión en esa misma respuesta. Que se firmó se lo avisa Xaman al lector ([AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md)); el aviso no abre nada por sí solo.
-4. Los votos y los apoyos van igual. La web dice qué quiere ("un voto por mango en este tema") y **el servidor arma la transacción**: destino, nota, red y plazo.
+1. The person taps "Connect wallet". The reader creates the request with Xaman's "API Secret" (`xaman.py`) and the site shows the "Open Xaman" button, or the QR code on a computer. No window opens.
+2. The person signs in their Xaman. It is free and does not touch the chain.
+3. The site asks how it is going. Once it is signed, the reader opens the session in that same response. Xaman tells the reader that it was signed ([AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md)); the notice opens nothing by itself.
+4. Votes and support payments go the same way. The site says what it wants ("a vote for mango in this topic") and **the server builds the transaction**: destination, note, network and deadline.
 
-**Qué puede pedir el servidor, y nada más:** entrar; entrar y votar con la misma firma; un pago a la cuenta del proyecto con la nota de un voto o de un apoyo; y la huella de una lista, si la pide el admin. Nunca puede firmar por nadie: eso solo pasa en la wallet.
+**What the server can request, and nothing more:** signing in; signing in and voting with the same signature; a payment to the project account with the note of a vote or of a support payment; and the fingerprint of a list, if the admin asks for it. It can never sign for anyone: that only happens in the wallet.
 
-| Riesgo | Qué lo frena |
+| Risk | What stops it |
 | --- | --- |
-| Que alguien vea el enlace o el código de otro y recoja su sesión | El número que la abre se queda en el navegador que pidió entrar. No va en el enlace, ni en el código, ni en la dirección de la página |
-| Que otro sitio cree solicitudes con nuestra clave pública y las haga pasar por nuestras | Cada solicitud lleva un sello hecho con el secreto |
-| Que alguien mire o cancele el voto de otra persona | El sello dice de qué wallet es. A los demás se les contesta que no existe |
-| Que Xaman mande a la persona a otro sitio al terminar | El dominio lo pone el servidor, de su lista |
-| Que un menor pague | El servidor no crea el pago si la cuenta no dijo tener 18 o más |
+| Someone sees another person's link or code and picks up their session | The number that opens it stays in the browser that asked to sign in. It is not in the link, in the code or in the page address |
+| Another site creates requests with our public key and passes them off as ours | Every request carries a seal made with the secret |
+| Someone looks at or cancels another person's vote | The seal says which wallet it belongs to. Everyone else is told it does not exist |
+| Xaman sends the person to another site when it finishes | The server sets the domain, from its list |
+| A minor pays | The server does not create the payment if the account did not say it is 18 or older |
 
-**Lo que no se puede cerrar del todo:** alguien puede pedir entrar en su navegador y mandarle ese enlace a otra persona. Si ella lo aprueba, quien lo mandó entra a su cuenta: puede escribir en su nombre, no votar ni mover fondos. Es el riesgo de cualquier entrada con código QR. Lo reducen que la solicitud vence a los 5 minutos y que Xaman enseña de qué sitio es y dice que solo se apruebe si uno mismo acaba de tocar "Connect". Para el equipo pesa más, porque su sesión modera: **nadie del equipo debe aprobar una entrada que no pidió.**
+**What cannot be closed completely:** someone can ask to sign in from their browser and send that link to another person. If that person approves it, the sender gets into their account: they can write in their name, but not vote or move funds. It is the risk of any sign-in by QR code. It is reduced by the request expiring after 5 minutes and by Xaman showing which site it is for and saying to approve only if you yourself just tapped "Connect". For the team it weighs more, because their session moderates: **nobody on the team should approve a sign-in they did not ask for.**
 
-#### Votar y entrar con una sola firma (desde el 25 de diciembre de 2026)
+#### Voting and signing in with one signature (since December 25, 2026)
 
-Un fan nuevo salía cuatro veces de una app a la otra en su primer voto: a Xaman para entrar, de vuelta, a Xaman para firmar el voto y de vuelta. Juan eligió ese día que sea **una sola firma**: el pago del voto sin precio también abre la cuenta. Quedan dos saltos, ir y volver.
+A new fan left one app for the other four times on their first vote: to Xaman to sign in, back, to Xaman to sign the vote, and back. That day the choice was to make it **one signature**: the payment of the vote with no price also opens the account. Two jumps remain, there and back.
 
-1. Sin haber entrado, la hoja del voto ofrece "Vote with Xaman". Al lado sigue "I already have an account", que entra primero, como antes.
-2. La hoja pregunta la edad ahí mismo, **antes** de abrir Xaman: después de firmar, el voto ya va en camino y no se puede deshacer.
-3. El servidor le pide a Xaman el pago del voto (`start_vote_sign_in`), por el mínimo de la red y sin decir de qué wallet es. Lo ata al número de un solo uso de ese navegador, igual que una entrada.
-4. La persona firma. Al saberlo, el servidor abre la sesión de la wallet que firmó, y el voto sigue por su número de pago como cualquier otro. "Vote confirmed!" sale solo cuando el lector ya lo contó.
+1. Without having signed in, the vote sheet offers "Vote with Xaman". Next to it "I already have an account" remains, which signs in first, as before.
+2. The sheet asks the age right there, **before** opening Xaman: after signing, the vote is already on its way and cannot be undone.
+3. The server asks Xaman for the vote's payment (`start_vote_sign_in`), for the network minimum and without saying which wallet it is for. It ties it to that browser's single-use number, the same as a sign-in.
+4. The person signs. On learning of it, the server opens the session of the wallet that signed, and the vote carries on by its payment number like any other. "Vote confirmed!" appears only when the reader has already counted it.
 
-| Qué puede pasar | Qué se hace |
+| What can happen | What is done |
 | --- | --- |
-| Tiene menos de 13 | No se pide ninguna firma y no queda anotado. Ese navegador no ofrece abrir cuenta durante un día, igual que en la sección 6 |
-| Esa wallet ya tenía cuenta | Entra a la suya. Su edad y su idioma no cambian |
-| Esa wallet ya había votado en el tema | El pago entra, pero no cuenta como voto. La hoja lo dice, y ya dentro puede ver su voto o moverlo |
-| Es del equipo (modera) | Su voto va, pero **su sesión no se abre por aquí**: se le pide entrar aparte |
-| Xaman vuelve en otra pestaña | Esa entra, abre la hoja sola y sigue el voto. La que esperaba hace lo mismo |
-| Se firmó, pero la sesión no se pudo abrir | El voto sigue y se dice cómo va. La respuesta trae las dos cosas (`refused`) |
-| La firmó una wallet y en ese navegador entró otra | No se le da por suyo: el servidor dice quién la firmó, y a la otra persona se le pide su propia firma |
-| Firma y no vuelve al navegador, o el lector lee el pago antes que el navegador la firma | El lector le pregunta a Xaman por las solicitudes de votar y entrar de esos minutos. Si una es la de ese pago, abre la cuenta (no la sesión) y el voto cuenta (`settle_votes`) |
-| El sitio contesta algo que no se entiende (una página de error) | Se sigue preguntando. Soltarla dejaría un pago vivo que nadie sigue |
+| They are under 13 | No signature is requested and nothing is recorded. That browser does not offer to open an account for one day, the same as in section 6 |
+| That wallet already had an account | They sign in to it. Their age and language do not change |
+| That wallet had already voted in the topic | The payment goes in, but does not count as a vote. The sheet says so, and once inside they can see their vote or move it |
+| They are on the team (they moderate) | Their vote goes through, but **their session is not opened this way**: they are asked to sign in separately |
+| Xaman comes back in another tab | That tab signs in, opens the sheet by itself and follows the vote. The one that was waiting does the same |
+| It was signed, but the session could not be opened | The vote carries on and the site says how it is going. The response brings both things (`refused`) |
+| One wallet signed it and another one signed in from that browser | It is not treated as theirs: the server says who signed it, and the other person is asked for their own signature |
+| They sign and do not come back to the browser, or the reader reads the payment before the browser reads the signature | The reader asks Xaman about the vote-and-sign-in requests of those minutes. If one is the request for that payment, it opens the account (not the session) and the vote counts (`settle_votes`) |
+| The site answers something that cannot be understood (an error page) | It keeps asking. Dropping it would leave a live payment that nobody follows |
 
-**El rango de edad no se guarda hasta que hay cuenta.** Va dentro del sello de la solicitud (`_vote_entry`), que se calcula con el secreto y con el número del navegador. A Xaman solo le llega ese sello, que no dice nada, y el navegador tampoco se lo queda.
+**The age range is not stored until there is an account.** It goes inside the request's seal (`_vote_entry`), which is computed with the secret and with the browser's number. Only that seal reaches Xaman, and it says nothing, and the browser does not keep it either.
 
-**El riesgo, dicho claro.** Es el mismo del cuadro de arriba, con un matiz: un enlace para votar se comparte y se aprueba con menos cuidado que uno para entrar. Si alguien pide votar en su navegador, le manda ese enlace a otra persona y ella lo firma, el voto sale de la wallet de ella y la cuenta se abre en el navegador de quien lo mandó. Podría escribir en su nombre; no votar otra vez ni mover fondos. Lo reducen que vence a los 5 minutos, que sirve una vez, que dentro de Xaman se lee que **también se entra** y en qué sitio, y que con la cuenta del equipo no funciona. Las 280 letras de Xaman no alcanzan para nombres muy largos: se recortan los nombres, nunca la advertencia (`firma.vote_sign_in`).
+**The risk, stated plainly.** It is the same as in the table above, with one difference: a link to vote gets shared and approved with less care than a link to sign in. If someone asks to vote from their browser, sends that link to another person and that person signs it, the vote comes from that person's wallet and the account opens in the sender's browser. The sender could write in their name; not vote again or move funds. It is reduced by the request expiring after 5 minutes, by working only once, by Xaman showing that it **also signs in** and on which site, and by not working with the team's account. Xaman's 280 characters are not enough for very long names: the names get trimmed, never the warning (`firma.vote_sign_in`).
 
-Se apaga con `VR_VOTAR_AL_ENTRAR=0` en Render, sin publicar nada: la web lo lee en `/me` (`vote_sign_in`) y vuelve sola a las dos firmas. Con un lector anterior, o sin el secreto, tampoco se ofrece.
+It is turned off with `VR_VOTAR_AL_ENTRAR=0` on Render, without publishing anything: the site reads it in `/me` (`vote_sign_in`) and goes back to the two signatures by itself. With an older reader, or without the secret, it is not offered either.
 
-El servidor guarda una sola cosa nueva: el número de la solicitud, junto al número de un solo uso, para poder preguntar por ella si la persona no vuelve. No dice de qué wallet es y se borra un día después de vencer. El dato con que Xaman avisa al teléfono se queda en el navegador de cada quien (`vr-xaman`) y se borra al salir.
+The server stores only one new thing: the request's number, next to the single-use number, so it can ask about the request if the person does not come back. It does not say which wallet it is for, and it is deleted one day after it expires. The data Xaman uses to notify the phone stays in each person's browser (`vr-xaman`) and is deleted on signing out.
 
-### Directo desde el navegador (como antes)
+### Straight from the browser (as before)
 
-Es el que se usa mientras falte el secreto, y con un lector anterior. En el navegador, Xaman solo acepta solicitudes nuestras después de que la persona ya firmó con ellos (su inicio de sesión OAuth2). Pedir además nuestro reto serían dos firmas.
+This is the path used while the secret is missing, and with an older reader. In the browser, Xaman only accepts our requests after the person has already signed with them (their OAuth2 sign-in). Asking for our challenge on top of that would be two signatures.
 
-1. La web pide un **reto** al lector: un número de un solo uso que vence en 10 minutos.
-2. Se abre la ventana de Xaman con el reto y la red de prueba en la solicitud. La persona firma una vez.
-3. Xaman entrega un **comprobante** (un JWT firmado con su llave privada). La web lo manda al lector.
-4. El lector lo revisa con las **llaves públicas** de Xaman y abre la sesión. El comprobante no se guarda: solo su huella, para que no sirva dos veces.
+1. The site asks the reader for a **challenge**: a single-use number that expires in 10 minutes.
+2. The Xaman window opens with the challenge and the test network in the request. The person signs once.
+3. Xaman hands over a **receipt** (a JWT signed with its private key). The site sends it to the reader.
+4. The reader checks it with Xaman's **public keys** and opens the session. The receipt is not stored: only its fingerprint, so it cannot be used twice.
 
-Cuando el camino del servidor esté probado con un teléfono de verdad, este se puede borrar, con las librerías `xumm` y `xumm-sdk`.
+Once the server path has been tried with a real phone, this one can be deleted, along with the `xumm` and `xumm-sdk` libraries.
 
-## 3. Qué se revisa en el comprobante (`receipts.py`)
+## 3. What is checked in the receipt (`receipts.py`)
 
-Esto es del camino directo. En el del servidor, quién firmó lo dice la API de Xaman, preguntada con el secreto.
+This belongs to the direct path. On the server path, who signed is what Xaman's API says, asked with the secret.
 
-| Se revisa | Qué frena |
+| What is checked | What it stops |
 | --- | --- |
-| La firma, solo RS256 y con las llaves públicas de Xaman | Un comprobante inventado, cambiado o firmado con otro método |
-| El emisor y la app para la que se emitió | Uno de otro sitio que también usa Xaman |
-| El vencimiento, y que sea **posterior** al reto | Uno viejo, o robado del navegador (duran 24 horas) |
-| El reto, si el comprobante lo trae | Uno de otro intento |
-| Uso único del reto y del comprobante | Repetir una firma |
-| La red | Uno de la red principal |
-| La cuenta: bien formada, confirmada por Xaman y que exista en la red | Una cuenta que la persona no controla |
+| The signature, RS256 only and with Xaman's public keys | A receipt that was made up, changed or signed with another method |
+| The issuer and the app it was issued for | One from another site that also uses Xaman |
+| The expiry, and that it is **later** than the challenge | An old one, or one stolen from the browser (they last 24 hours) |
+| The challenge, if the receipt carries it | One from another attempt |
+| Single use of the challenge and of the receipt | Repeating a signature |
+| The network | One from Mainnet |
+| The account: well formed, confirmed by Xaman and existing on the network | An account the person does not control |
 
-En la web, un enlace con el comprobante de otra persona no hace nada: solo se atiende la respuesta a una firma que pidió ese mismo navegador.
+On the site, a link with another person's receipt does nothing: only the response to a signature that this same browser asked for is handled.
 
-La **firma directa** (`auth.py`) sigue en pie para wallets que firman sin intermediario. Su texto va ahora en inglés y nombra el sitio y la red, así una firma hecha para otro dominio no entra.
+The **direct signature** (`auth.py`) is still in place for wallets that sign without an intermediary. Its text is now in English and names the site and the network, so a signature made for another domain does not get in.
 
-**Lo que se acepta al confiar en Xaman:** si alguien controlara el inicio de sesión de Xaman, podría entrar como cualquier wallet, la del admin incluida. No podría votar ni mover fondos: eso siempre lo firma la wallet.
+**What is accepted by trusting Xaman:** if someone controlled Xaman's sign-in, they could sign in as any wallet, the admin's included. They could not vote or move funds: the wallet always signs that.
 
-### Cambiar de comprobador
+### Changing the checker
 
-`Forum` solo conoce la forma `SignInProof` (una función `check`). Para que compruebe nuestro servidor: escribir otra clase con esa forma y devolverla en `Settings.sign_in_proof()`. Las rutas, la base y las pantallas no cambian. Del lado de la web, el conector cambia lo que hace `signInOnce`.
+`Forum` only knows the shape `SignInProof` (a `check` function). To have our own server do the checking: write another class with that shape and return it in `Settings.sign_in_proof()`. The routes, the database and the screens do not change. On the site's side, the connector changes what `signInOnce` does.
 
-## 4. La sesión
+## 4. The session
 
-- Dura 30 días (12 horas para el equipo). A quien se nombra moderador se le cierran las sesiones que tenía como fan: entra otra vez, con la corta. La cookie es del sitio y el código de la página no la puede leer.
-- Con el camino directo, Xaman olvida la firma a las **24 horas**. La cuenta sigue abierta para leer y escribir, y la cabecera dice "Sign in again": para votar se firma una vez más. Cuando el servidor pide las firmas ese límite no existe: la wallet dura lo que la sesión.
-- **Salir** es uno solo: cierra la sesión y desconecta la wallet en ese navegador. Los votos se quedan.
+- It lasts 30 days (12 hours for the team). Whoever is named a moderator has the sessions they had as a fan closed: they sign in again, with the short one. The cookie belongs to the site and the page's code cannot read it.
+- On the direct path, Xaman forgets the signature after **24 hours**. The account stays open for reading and writing, and the header says "Sign in again": to vote, they sign once more. When the server requests the signatures that limit does not exist: the wallet lasts as long as the session.
+- **Signing out** is a single action: it closes the session and disconnects the wallet in that browser. The votes stay.
 
-## 5. Avatar y apodo
+## 5. Avatar and nickname
 
-- **Avatar** (`frontend/lib/avatar.ts`): una criatura original que sale de la dirección. La misma wallet lleva siempre la misma. No se guarda en ningún lado. No muestra la dirección, pero quien ya la tiene puede calcular el dibujo: no es un disfraz.
-- **Apodo** (`account.py`): sale al azar ("Violet Axolotl"), es único y se puede cambiar una vez al día. Borrarlo se puede siempre: se borra de verdad y sale otro al azar.
-- Dos apodos que se leen igual cuentan como el mismo ("Ana Luz", "ana-luz", "4na Luz"). No se aceptan nombres del equipo ni de una lista corta de personas famosas, que **no puede ser completa**: lo que falte lo cambia el equipo en Moderación, "Reset a nickname".
-- Es comodidad, no anonimato. La hoja de la cuenta lo dice: los votos son públicos en XRPL.
+- **Avatar** (`frontend/lib/avatar.ts`): an original creature derived from the address. The same wallet always gets the same one. It is not stored anywhere. It does not show the address, but anyone who already has the address can compute the drawing: it is not a disguise.
+- **Nickname** (`account.py`): it comes out at random ("Violet Axolotl"), it is unique and it can be changed once a day. Deleting it is always possible: it is truly deleted and another random one comes out.
+- Two nicknames that read the same count as the same one ("Ana Luz", "ana-luz", "4na Luz"). Names of the team are not accepted, nor those on a short list of famous people, which **cannot be complete**: whatever is missing, the team changes in Moderation, "Reset a nickname".
+- It is convenience, not anonymity. The account sheet says so: the votes are public on XRPL.
 
-**Para mostrar a una persona en cualquier página:**
+**To show a person on any page:**
 
 ```tsx
-<Identidad address={post.author} />      // avatar y apodo, en línea
-<Avatar address={wallet} size={88} />    // solo el dibujo
-avatarSvg(wallet)                        // para imágenes de compartir
+<Identidad address={post.author} />      // avatar and nickname, inline
+<Avatar address={wallet} size={88} />    // the drawing only
+avatarSvg(wallet)                        // for share images
 ```
 
-`Identidad` junta las consultas de toda la página y, si alguien no tiene cuenta, muestra la dirección abreviada.
+`Identidad` gathers the lookups of the whole page and, if someone has no account, shows the shortened address.
 
-## 6. La edad
+## 6. Age
 
-- Se pregunta una vez, al abrir la cuenta, con un campo vacío: "How old are you, in years?". Ningún texto dice qué respuesta deja pasar.
-- Quien vota y entra con una sola firma la contesta en la hoja del voto, antes de abrir Xaman, y la pregunta es la misma (`components/EdadParaVotar.tsx`). Si su cuenta ya tenía un rango, el nuevo no lo cambia. A esa persona no se le ofrecen los temas al entrar, para no interrumpir su voto: están en la hoja de su cuenta.
-- Se guarda **el rango** (13 a 17, o 18 o más), nunca la edad ni la fecha. Se puede corregir a los 30 días.
-- Con menos de 13 no hay cuenta. No se guarda la respuesta: se cierra la sesión y se borra la cuenta recién creada. Ese navegador no ofrece abrir otra durante un día.
-- Con 13 a 17 se vota gratis y se escribe, pero no se paga: ni votos pagados ni apoyos.
+- It is asked once, when the account is opened, with an empty field: "How old are you, in years?". No text says which answer lets someone through.
+- Whoever votes and signs in with one signature answers it on the vote sheet, before opening Xaman, and the question is the same (`components/EdadParaVotar.tsx`). If their account already had a range, the new one does not change it. That person is not offered the topics on signing in, so as not to interrupt their vote: they are in their account sheet.
+- **The range** is stored (13 to 17, or 18 or older), never the age or the date. It can be corrected after 30 days.
+- Under 13 there is no account. The answer is not stored: the session is closed and the newly created account is deleted. That browser does not offer to open another one for one day.
+- From 13 to 17 they vote for free and write, but do not pay: no paid votes and no support payments.
 
-**Qué alcanza a frenar el sitio y qué no.** Antes de cada pago, la web le pide permiso al servidor, que lo niega si la cuenta no dijo tener 18 o más. Eso frena los pagos hechos **desde nuestra web**. No frena un pago enviado directo a la cuenta del proyecto desde cualquier wallet, porque ese va por XRPL y no pasa por nosotros. Tampoco comprueba que la edad sea cierta. Esos pagos directos llegan, pero el lector no los cuenta como votos si la cuenta dijo tener de 13 a 17 (decidido por Juan el 26 de diciembre de 2026):
+**What the site manages to stop and what it does not.** Before each payment, the site asks the server for permission, and the server refuses if the account did not say it is 18 or older. That stops payments made **from our site**. It does not stop a payment sent straight to the project account from any wallet, because that goes through XRPL and does not pass through us. It does not check that the age is true either. Those direct payments arrive, but the reader does not count them as votes if the account said it is 13 to 17 (decided on December 26, 2026):
 
-| Lo que dijo la cuenta | Su voto gratis | Un voto pagado directo en XRPL |
+| What the account said | Its free vote | A paid vote sent straight on XRPL |
 | --- | --- | --- |
-| 18 o más | Cuenta | Cuenta |
-| 13 a 17 | Cuenta | No cuenta |
-| Todavía no contesta | Cuenta | Espera: al contestar 18 o más, cuenta desde ese momento; con 13 a 17, no cuenta |
+| 18 or older | Counts | Counts |
+| 13 to 17 | Counts | Does not count |
+| Has not answered yet | Counts | Waits: on answering 18 or older, it counts from that moment; with 13 to 17, it does not count |
 
-- Se decide una vez por pago y se guarda con él (`vote_admissions.boost`). Corregir la edad a los 30 días vale para los pagos que vengan; borrar la cuenta tampoco cambia lo decidido.
-- **En público el motivo no habla de la edad.** `/votes/{cadena}/{tx}` contesta `boost_unavailable` igual para una cuenta de 13 a 17 que para una que no ha contestado, y tampoco dice que una de las dos espera. El motivo exacto sale solo en la sesión de su dueño, en Trove (`left_out_boosts` de `/jury-room/account/votes`). Con Clean Count encendido, en público no se dice ni si contó ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 2).
-- **Lo que no se puede evitar.** Las reglas y los pagos son públicos, así que quien haga la cuenta de un pago puede descartar los demás motivos y quedarse con dos: tiene de 13 a 17, o no ha contestado. Si esa cuenta además escribe en el Jury Room, que pide la edad, queda uno. El sitio no lo dice, pero no puede impedir esa deducción. Solo pasa con quien paga por fuera del sitio.
-- En nuestra base queda la marca de que ese pago no cuenta, también después de borrar la cuenta: sin ella el conteo cambiaría.
+- It is decided once per payment and stored with it (`vote_admissions.boost`). Correcting the age after 30 days applies to the payments that come later; deleting the account does not change what was decided either.
+- **In public the reason does not mention age.** `/votes/{chain}/{tx}` answers `boost_unavailable` the same for an account of 13 to 17 as for one that has not answered, and it does not say that one of the two is waiting either. The exact reason appears only in the owner's session, in Trove (`left_out_boosts` in `/jury-room/account/votes`). With Clean Count on, in public it does not even say whether it counted ([CLEAN_COUNT.md](CLEAN_COUNT.md), section 2).
+- **What cannot be avoided.** The rules and the payments are public, so whoever works through a payment can rule out the other reasons and be left with two: the account is 13 to 17, or it has not answered. If that account also writes in the Jury Room, which asks for the age, one is left. The site does not say it, but it cannot prevent that deduction. It only happens with someone who pays outside the site.
+- In our database the mark that this payment does not count stays, also after the account is deleted: without it the count would change.
 
-Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md](VOTO_OCULTO.md). La cuenta guarda también la cinta que cada fan acomoda, que solo ve él: [CINTA.md](CINTA.md).
+Hiding one's votes on the site is another switch of the account: [VOTO_OCULTO.md](VOTO_OCULTO.md). The account also stores the ribbon each fan arranges, which only they see: [CINTA.md](CINTA.md).
 
-Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKING_DE_FANS.md](RANKING_DE_FANS.md).
+Appearing in the Fan Ranking is a third switch, off by default: [RANKING_DE_FANS.md](RANKING_DE_FANS.md).
 
-Abrir una página pública y elegir qué enseña es un cuarto, solo para quien contestó 18 o más y hoy apagado en todo el sitio: [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
+Opening a public page and choosing what it shows is a fourth, only for those who answered 18 or older and switched off across the whole site today: [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
 
-## 7. Temas, idioma y borrar la cuenta
+## 7. Topics, language and deleting the account
 
-| Dato | Quién lo ve | Para qué | Cómo se borra |
+| Data | Who sees it | What it is for | How it is deleted |
 | --- | --- | --- | --- |
-| Hasta tres temas del catálogo | Solo la persona | Sus tendencias y sus rankings salen primero en el inicio | "Clear my topics", o tocando cada uno |
-| Idioma | Público, junto al apodo (`/identities`) | Abrir el sitio en él en un aparato donde no ha elegido otro | "Delete my language" |
+| Up to three topics from the catalog | Only the person | Their trends and their rankings come first on the home page | "Clear my topics", or by tapping each one |
+| Language | Public, next to the nickname (`/identities`) | Opening the site in it on a device where they have not chosen another | "Delete my language" |
 
-- Los temas se ofrecen una vez, al abrir la cuenta, sin nada marcado y con "Skip". Son las comunidades del catálogo con algún ranking abierto.
-- El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
-- La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). En su página pública sale solo si prende esa parte ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
+- The topics are offered once, when the account is opened, with nothing ticked and with "Skip". They are the catalog's communities with at least one open ranking.
+- The language comes from the one the site is already using, without asking. What is chosen with the header button rules in that browser and updates the account. If the person deleted it, it does not come back by itself.
+- The missions shelf belongs only to its owner ([MISIONES.md](MISIONES.md)). On their public page it appears only if they turn that part on ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
 
-**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, qué votos leyó en el ledger y cuándo falló por última vez, lugar en el ranking de fans, voto oculto, las señales y los sellos Keen Eye de Clean Count ([CLEAN_COUNT.md](CLEAN_COUNT.md)) y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
+**Deleting the account** removes the nickname, avatar, topics, language, reactions, ribbons, mission stages and seals, which votes they read on the ledger and when they last failed, their place in the Fan Ranking, the hidden vote, the signals and the Keen Eye seals of Clean Count ([CLEAN_COUNT.md](CLEAN_COUNT.md)) and the images (photo and fan art), and it closes the session on every device. Before confirming, the site says what stays:
 
-- Los **votos**, porque están en XRPL, y los que ya contaban siguen contando. Lo que esa wallet firme después espera hasta que vuelva a abrir la cuenta.
-- Los **mensajes**, sin apodo y con la dirección abreviada. Quien no tiene cuenta sale con una silueta igual para todos, no con su criatura.
-- El **rango de edad**, hasta 30 días después de contestarlo. Si no, borrar la cuenta serviría para contestar otra edad y pagar.
-- Las pausas y faltas de moderación: borrar la cuenta no las quita. Tampoco una sanción por fingir ser muchos.
+- The **votes**, because they are on XRPL, and the ones that already counted keep counting. What that wallet signs afterwards waits until it opens the account again.
+- The **messages**, with no nickname and with the shortened address. Whoever has no account appears with a silhouette that is the same for everyone, not with their creature.
+- The **age range**, for up to 30 days after answering it. Otherwise, deleting the account would be a way to answer another age and pay.
+- Moderation pauses and strikes: deleting the account does not remove them. Neither does it remove a sanction for pretending to be many people.
 
-Lo que otra función guarde por miembro debe borrarse aquí también: `ON DELETE CASCADE` hacia `forum_members` y una línea en `Forum._close_account`.
+Whatever another feature stores per member must be deleted here too: `ON DELETE CASCADE` toward `forum_members` and one line in `Forum._close_account`.
 
-## 8. Encenderlo
+## 8. Turning it on
 
-1. **Render**, servicio `voteranking-lector` → Environment → `VR_XAMAN_API_KEY`, con el mismo valor que `NEXT_PUBLIC_XAMAN_API_KEY` en Vercel. No es secreta.
-2. **Render**, el mismo lugar → `VR_XAMAN_API_SECRET`: el "API Secret" de esa app. **Es secreto**: primero en Bitwarden y de ahí a Render, nunca en un chat ni en el repositorio. Con él, el servidor pide las firmas (sección 2). Para volver al camino directo basta con borrarlo. No está en `render.yaml` a propósito: cada cambio de ese archivo hace que Render vuelva a aplicar sus valores.
-3. Publicar el lector (al fusionar a `main`). Las migraciones se aplican solas.
+1. **Render**, service `voteranking-lector` → Environment → `VR_XAMAN_API_KEY`, with the same value as `NEXT_PUBLIC_XAMAN_API_KEY` on Vercel. It is not secret.
+2. **Render**, the same place → `VR_XAMAN_API_SECRET`: that app's "API Secret". **It is secret**: first into Bitwarden and from there to Render, never in a chat or in the repository. With it, the server requests the signatures (section 2). To go back to the direct path it is enough to delete it. It is left out of `render.yaml` on purpose: every change to that file makes Render apply its values again.
+3. Publish the reader (by merging into `main`). The migrations apply themselves.
 
-Sin la primera, o con un lector anterior, la web usa el método de dos firmas: nada se rompe. El reto de ese método nombra el dominio donde está la persona, si está en la lista del lector: por omisión `voteranking.app` y `voteranking.vercel.app`, o la que diga `VR_SITE_DOMAIN`, separada por comas. La firma hecha en uno no abre sesión en el otro. Ver [DOMINIO.md](DOMINIO.md).
+Without the first one, or with an older reader, the site uses the two-signature method: nothing breaks. The challenge of that method names the domain where the person is, if it is on the reader's list: by default `voteranking.app` and `voteranking.vercel.app`, or the list in `VR_SITE_DOMAIN`, separated by commas. A signature made on one does not open a session on the other. See [DOMINIO.md](DOMINIO.md).
 
-## 9. Lo que falta verificar
+## 9. What is still to be verified
 
-- **Que un voto cuente sin volver al navegador**, con Xaman de verdad: que `response.txid` de la solicitud sea el del pago que llegó a la red. Las pruebas usan un Xaman de mentira.
-- **Votar y entrar con una sola firma, con Xaman de verdad**: que acepte el pago sin decir de qué wallet es, que `response.account` traiga la que firmó, que el texto se lea entero y cómo vuelve en iPhone. Sale de su documentación; las pruebas usan un Xaman de mentira.
-- **El camino del servidor con Xaman de verdad**, en un teléfono: que "Open Xaman" abra la app directo, que al firmar regrese a la página, que el aviso llegue al teléfono y que un voto cuente. Las pruebas usan un Xaman de mentira hecho con su documentación.
-- **Con Xaman de verdad**, en Testnet: que el comprobante traiga `state`, `client_id` y `network_type` como dice su documentación. Las pruebas usan llaves y un Xaman de mentira. Si falta algo, el lector lo escribe en su registro ("Comprobante de Xaman sin el dato…") y no deja entrar.
-- En el celular, la vuelta desde la app de Xaman a la página.
-- Los apodos y textos en japonés, coreano, portugués y alemán, con una persona nativa.
-- El abogado: edades, la pregunta, y el borrador [legal/borrador-cuenta-y-edad.md](legal/borrador-cuenta-y-edad.md).
+- **That a vote counts without coming back to the browser**, with the real Xaman: that the request's `response.txid` is that of the payment that reached the network. The tests use a fake Xaman.
+- **Voting and signing in with one signature, with the real Xaman**: that it accepts the payment without saying which wallet it is for, that `response.account` brings the one that signed, that the text can be read in full, and how it comes back on iPhone. This comes from its documentation; the tests use a fake Xaman.
+- **The server path with the real Xaman**, on a phone: that "Open Xaman" opens the app directly, that it returns to the page after signing, that the notice reaches the phone and that a vote counts. The tests use a fake Xaman built from its documentation.
+- **With the real Xaman**, on Testnet: that the receipt carries `state`, `client_id` and `network_type` as its documentation says. The tests use fake keys and a fake Xaman. If something is missing, the reader writes it in its log ("Comprobante de Xaman sin el dato…") and does not let the person in.
+- On a phone, the return from the Xaman app to the page.
+- The nicknames and texts in Japanese, Korean, Portuguese and German, with a native speaker.
+- The lawyer: ages, the question, and the draft [legal/borrador-cuenta-y-edad.md](legal/borrador-cuenta-y-edad.md).

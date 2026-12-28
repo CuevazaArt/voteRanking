@@ -1,103 +1,103 @@
-# Clean Count: los votos que se sacan, y quién decide
+# Clean Count: the votes taken out of the count, and who decides
 
-Decidido por el fundador el 27 de diciembre de 2026. **Está apagado** hasta que se ponga `VR_CLEAN_COUNT=1` en Render. Encenderlo y publicar un caso son decisiones aparte, y las dos son suyas.
+Decided by the founder on December 27, 2026. **It is switched off** until `VR_CLEAN_COUNT=1` is set on Render. Turning it on and publishing a case are separate decisions, and both are the founder's.
 
-La pena por fingir ser muchos sigue en [SANCIONES.md](SANCIONES.md). Aquí está lo que cambia con Clean Count.
+The penalty for pretending to be many people is still in [SANCIONES.md](SANCIONES.md). This document covers what changes with Clean Count.
 
-**Estas reglas pueden cambiar en cualquier momento.** Vale la versión publicada. Un cambio cuenta desde el día en que se publica y no castiga lo que alguien hizo antes ([AGENTES.md](AGENTES.md), sección 9). Versión del 28 de diciembre de 2026.
+**These rules can change at any time.** The published version is the one in force. A change counts from the day it is published and does not punish what someone did before ([AGENTES.md](AGENTES.md), section 9). Version of December 28, 2026.
 
-## 1. Del aviso a la página pública
+## 1. From the report to the public page
 
-| Paso | Quién lo da | Qué pasa |
+| Step | Who takes it | What happens |
 | --- | --- | --- |
-| 1. Un fan avisa | El fan, desde el tema | Nadie más lo ve. No cambia ningún voto |
-| 2. Una invitación a dejarlo | El equipo | Privada y **una sola vez**. Vale hasta el cierre de la temporada. Los votos siguen contando |
-| 3a. Se detuvo | El admin | Queda **un voto por tema para todo el grupo**. No se publica nada |
-| 3b. Lo volvió a hacer | El admin | Expulsión y registro, como dice SANCIONES.md |
-| 4. El caso se publica | El admin, en otro paso | Su página (Unmasked) queda a la vista hasta el cierre de la temporada |
-| En cualquier momento: fue un error | El admin | Los votos vuelven. Si ya era público, la corrección se lee en la misma dirección |
+| 1. A fan reports | The fan, from the topic | Nobody else sees it. It changes no vote |
+| 2. An invitation to stop | The team | Private and **only once**. Good until the season closes. The votes keep counting |
+| 3a. They stopped | The admin | The whole group is left with **one vote per topic**. Nothing is published |
+| 3b. They did it again | The admin | Ban and log entry, as SANCIONES.md says |
+| 4. The case is published | The admin, in a separate step | Its page (Unmasked) stays in view until the season closes |
+| At any time: it was a mistake | The admin | The votes come back. If it was already public, the correction is read at the same address |
 
-**Nada pasa solo.** Cada paso pide un motivo y una confirmación. Expulsar y publicar son dos botones a propósito.
+**Nothing happens by itself.** Every step asks for a reason and a confirmation. Banning and publishing are two buttons on purpose.
 
-La temporada siguiente empieza limpia: la invitación de la anterior ya no cuenta como aviso.
+The next season starts clean: the previous season's invitation no longer counts as a warning.
 
-## 2. Lo que se publica y lo que nunca
+## 2. What is published and what never is
 
-`/clean-count` tiene los totales, la galería de mañas, los casos y las correcciones. `/clean-count/<número>` es un caso.
+`/clean-count` has the totals, the gallery of tricks, the cases and the corrections. `/clean-count/<number>` is one case.
 
-- **La galería se burla de la maña, no de una persona.** Dice "ya las conocemos y así acaban". No dice cuánta gente hace trampa ni cómo se hace.
-- **Un caso no enseña ninguna dirección.** Dice la maña, los temas, los candidatos y cuántas wallets expulsadas fueron. El número se dice siempre, también en un caso chico. Las que solo recibieron la invitación no se cuentan. Decidido por el fundador el 27 de diciembre de 2026: se señala la maña, y la regla es la misma para todas las wallets del caso.
-- **Nombra el tema y el candidato**, con la línea "The candidate and its fans had nothing to do with it". Los votos van sumados por candidato: nunca se dice qué votó cada wallet ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
-- **No hay apodos, comentarios, reacciones ni botón para compartir**, y los buscadores no la guardan.
-- **Se retira al cerrar la temporada.** Una corrección dura por lo menos lo que duró el error.
+- **The gallery makes fun of the trick, not of a person.** It says "we already know these and this is how they end". It does not say how many people cheat or how it is done.
+- **A case shows no address.** It says the trick, the topics, the candidates and how many banned wallets there were. The number is always given, in a small case too. Wallets that only got the invitation are not counted. Decided by the founder on December 27, 2026: the trick is what gets pointed at, and the rule is the same for every wallet in the case.
+- **It names the topic and the candidate**, with the line "The candidate and its fans had nothing to do with it". Votes are added up per candidate: it never says what each wallet voted for ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
+- **There are no nicknames, comments, reactions or share button**, and search engines do not store it.
+- **It is taken down when the season closes.** A correction lasts at least as long as the mistake did.
 
-**Las demás rutas públicas tampoco dicen de quién se trata**, porque bastaría compararlas:
+**The other public routes do not say who it is either**, because comparing them would be enough:
 
-| Dónde | Con Clean Count encendido |
+| Where | With Clean Count on |
 | --- | --- |
-| El veredicto de un pago (`/votes/{cadena}/{tx}`) | Solo dice que ya se leyó (`private`), igual si contó que si no |
-| Una wallet en un tema (`/topics/{tema}/wallet/{wallet}`) | Contesta como si su dueño ocultara sus votos |
-| La historia de un tema y el pulso de votos (`/topics/{tema}/history`, `/timeline`) | Van por día, sin el pago ni la wallet. Con la hora exacta, el ledger diría cuál pago contó |
-| La hora del último voto (`/home`, `/trends`) | Es la del último pago que llegó, haya contado o no |
-| La wallet en `/wallets/{wallet}/votes` | No dice si está expulsada |
-| La marca junto a sus mensajes | Solo la ve el equipo |
-| El registro de moderación | Dice cuántas wallets, sin direcciones ni motivo. De una invitación o de un voto por tema no dice nada |
+| The verdict of a payment (`/votes/{chain}/{tx}`) | It only says the payment was already read (`private`), the same whether it counted or not |
+| A wallet in a topic (`/topics/{topic}/wallet/{wallet}`) | It answers as if the owner hid their votes |
+| A topic's history and the pulse of votes (`/topics/{topic}/history`, `/timeline`) | They go by day, without the payment or the wallet. With the exact time, the ledger would tell which payment counted |
+| The time of the last vote (`/home`, `/trends`) | It is that of the last payment that arrived, whether it counted or not |
+| The wallet in `/wallets/{wallet}/votes` | It does not say whether it is banned |
+| The mark next to its messages | Only the team sees it |
+| The moderation log | It says how many wallets, with no addresses or reason. It says nothing about an invitation or a one-vote-per-topic decision |
 
-**Si un voto contó, y por qué no, lo lee solo su dueño.** Decidido por el fundador el 28 de diciembre de 2026. Lo lee con su sesión: al votar (la hoja pregunta en `/jury-room/account/payments/{tx}`) y en Trove ("Your standing"). A quien vota y entra con la misma firma no le cambia nada, porque esa firma abre su sesión. Una wallet expulsada ya no puede entrar: lo lee al intentarlo. Quien publica su página de fan, un reto o su entrada a un sorteo enseña lo que él mismo decidió enseñar.
+**Whether a vote counted, and why not, is read only by its owner.** Decided by the founder on December 28, 2026. They read it with their session: when voting (the vote sheet asks `/jury-room/account/payments/{tx}`) and in Trove ("Your standing"). For someone who votes and signs in with the same signature nothing changes, because that signature opens their session. A banned wallet can no longer sign in: it reads it when it tries. Whoever publishes their fan page, a challenge or their entry to a draw shows what they themselves decided to show.
 
-**El precio:** alguien de fuera ya no puede rehacer el conteo completo ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). Volver a abrirlo es fácil; retirar lo que ya se vio, no.
+**The price:** someone from outside can no longer redo the whole count ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). Opening it again is easy; taking back what was already seen is not.
 
-**Lo que no se puede evitar:** los pagos están en el ledger y los totales de cada tema son públicos. Quien los compare puede ver que en un tema llegaron más pagos que los que cuentan. Cuando hay pocos votos, o mirando el total justo cuando llega un pago, puede saber cuál no contó. Nunca lee por qué. También puede buscar de dónde nació una wallet.
+**What cannot be avoided:** the payments are on the ledger and each topic's totals are public. Whoever compares them can see that more payments arrived in a topic than the ones that count. When there are few votes, or by watching the total just as a payment arrives, they can tell which one did not count. They never read why. They can also look up where a wallet was born.
 
-## 3. La señal de un fan
+## 3. A fan's signal
 
-"See something odd? Tell the team", en cada tema. Se escoge de cuatro opciones; no se escribe nada ni se nombra a nadie.
+"See something odd? Tell the team", on every topic. The fan picks one of four options; nothing is written and nobody is named.
 
-- Puede quien tiene **7 días de cuenta y un voto contado**, **3 veces por semana**, y una sola abierta por tema (`SignalRules`, en `clean_signals.py`).
-- El equipo lee cuántas personas avisaron y qué vieron, **nunca quiénes**. Las wallets de un mismo origen cuentan como una.
-- La respuesta sale en Trove: se está revisando, se confirmó o no se comprobó.
-- Quien acierta gana el sello **Keen Eye**: uno por temporada, sin puntos, votos ni boletos. Nadie lo gana señalando a su propio grupo.
-- Se guarda hasta 120 días, y se borra con la cuenta.
+- It is open to anyone with **an account 7 days old and one counted vote**, **3 times a week**, and only one open per topic (`SignalRules`, in `clean_signals.py`).
+- The team reads how many people reported and what they saw, **never who**. Wallets with the same origin count as one.
+- The answer shows in Trove: it is being reviewed, it was confirmed or it could not be verified.
+- Whoever gets it right earns the **Keen Eye** seal: one per season, with no points, votes or tickets. Nobody earns it by reporting their own group.
+- It is kept for up to 120 days, and it is deleted with the account.
 
-## 4. "Your standing", en Trove
+## 4. "Your standing", in Trove
 
-Solo la ve su dueño: si tiene una invitación, cuántos de sus votos cuentan, cuáles no y por qué, cómo se cuida el conteo y en qué acabaron sus señales. **No hay puntaje de confianza:** todos los votos pesan igual.
+Only its owner sees it: whether they have an invitation, how many of their votes count, which do not and why, how the count is looked after, and how their signals ended. **There is no trust score:** every vote weighs the same.
 
-La invitación sale ahí, en el Jury Room y al votar. Dice hasta cuándo vale, cómo seguir bien, qué pasa si se repite y cómo explicar un error, por Contacto.
+The invitation shows there, in the Jury Room and when voting. It says until when it is good, how to carry on properly, what happens if it is repeated, and how to explain a mistake, through Contact.
 
-## 5. El conteo
+## 5. The count
 
-La regla está en `engine.py` y se cuenta igual al reconstruir desde la cadena ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1):
+The rule is in `engine.py` and it is counted the same way when rebuilding from the chain ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1):
 
-- Un grupo con "un voto por tema" conserva el **primer** voto que alguna de sus wallets dio en ese tema. Los demás quedan con el motivo `group_one_vote`, **también los Boosts**. El primero puede moverse con la espera de siempre.
-- Con la marca de error, los votos vuelven.
-- Quien no está en ningún caso no cambia en nada.
+- A group with "one vote per topic" keeps the **first** vote any of its wallets cast in that topic. The others are left with the reason `group_one_vote`, **Boosts included**. The first one can be moved with the usual wait.
+- With the mistake mark, the votes come back.
+- Whoever is in no case is not changed in any way.
 
-**El dinero de los Boosts que dejan de contar no se mueve:** se queda en la cuenta del proyecto, igual que hoy con una wallet expulsada. Como el orden oficial ya no los suma, tampoco entran en los "votos retirados" de un caso. El panel del equipo dice cuántos son y cuánto suman. Qué hacer con él está por decidirse.
+**The money from Boosts that stop counting is not moved:** it stays in the project account, the same as today with a banned wallet. Since the official order no longer adds them in, they are not part of a case's "removed votes" either. The team's panel says how many there are and how much they add up to. What to do with that money is still to be decided.
 
-## 6. Qué se dice de la detección
+## 6. What is said about detection
 
-El repositorio y las guías públicas cuentan solo la idea: se mira el origen de las wallets, y es una señal, no una prueba. **Desde cuántas wallets se arma un grupo vive en el servidor**, en `VR_GRUPO_MINIMO`. No lo escribas aquí, en un PR ni en un comentario. Mientras falte, el equipo ve todos los grupos que comparten origen, y el panel lo dice.
+The repository and the public guides tell only the idea: the origin of the wallets is looked at, and it is a signal, not proof. **From how many wallets a group is formed lives on the server**, in `VR_GRUPO_MINIMO`. Do not write it here, in a PR or in a comment. While it is missing, the team sees every group that shares an origin, and the panel says so.
 
 ## 7. Variables (Render, `voteranking-lector`)
 
-| Variable | Sin ella | Para qué |
+| Variable | Without it | What it is for |
 | --- | --- | --- |
-| `VR_CLEAN_COUNT` | Apagado | Con `1` se enciende todo lo de esta página |
-| `VR_GRUPO_MINIMO` | Se ven todos los grupos | Desde cuántas wallets se muestra un grupo. Sirve también con Clean Count apagado |
+| `VR_CLEAN_COUNT` | Off | With `1`, everything on this page turns on |
+| `VR_GRUPO_MINIMO` | Every group is shown | From how many wallets a group is shown. It also works with Clean Count off |
 
-Apagarlo otra vez esconde las páginas, la señal y el panel. Los casos quedan guardados, y un grupo con un voto por tema lo conserva hasta que se marque como error.
+Turning it off again hides the pages, the signal and the panel. The cases stay stored, and a group with one vote per topic keeps it until it is marked as a mistake.
 
-## 8. Dónde está
+## 8. Where it is
 
-| Qué | Dónde |
+| What | Where |
 | --- | --- |
-| Casos, publicación y correcciones | `indexer/voteranking_indexer/clean_cases.py` |
-| Señales, estado de la cuenta y sellos | `clean_signals.py` |
-| Las decisiones del admin | `sanciones.py`, `decide` |
-| Tablas | `migrations/0070_clean_count.sql` y `0071_casos_sin_direcciones.sql` |
-| Lo que solo lee el dueño | `store.py`, `only_owner` |
-| Páginas | `frontend/app/[lang]/clean-count/` |
-| Dibujos, originales | `frontend/components/DibujosDeCleanCount.tsx` |
-| Textos en seis idiomas | `limpio`, en `frontend/lib/i18n/` |
-| Pruebas | `tests/test_clean_count.py`, `lib/cleanCount.test.ts`, `navegador/cleanCount.test.ts` |
+| Cases, publishing and corrections | `indexer/voteranking_indexer/clean_cases.py` |
+| Signals, account standing and seals | `clean_signals.py` |
+| The admin's decisions | `sanciones.py`, `decide` |
+| Tables | `migrations/0070_clean_count.sql` and `0071_casos_sin_direcciones.sql` |
+| What only the owner reads | `store.py`, `only_owner` |
+| Pages | `frontend/app/[lang]/clean-count/` |
+| Drawings, original | `frontend/components/DibujosDeCleanCount.tsx` |
+| Texts in six languages | `limpio`, in `frontend/lib/i18n/` |
+| Tests | `tests/test_clean_count.py`, `lib/cleanCount.test.ts`, `navegador/cleanCount.test.ts` |

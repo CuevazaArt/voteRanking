@@ -1,4 +1,4 @@
-"""El sorteo de piezas únicas: Lucky Draw y sus Treasures (docs/SORTEO.md).
+"""El sorteo de piezas únicas: Piece Draw y sus Treasures (docs/SORTEO.md).
 
 Diseño elegido el 26 de diciembre de 2026, con 18 elecciones.
 APAGADO de origen: sin `VR_SORTEO=1` no se anuncia ningún sorteo, no se lee
@@ -22,7 +22,7 @@ Cómo funciona, en cinco pasos:
    contado de la wallet tenga 7 días. Las wallets con el mismo origen cuentan
    como una persona y las expulsadas quedan fuera. Con menos de 5 personas no
    hay sorteo y nada se acumula. La lista se publica con su huella.
-4. **La red elige.** El ledger de la suerte es el ledger de cierre más 1000
+4. **La red elige.** El ledger del sorteo es el ledger de cierre más 1000
    (cerca de una hora). Su huella, junto con la de la lista, señala un boleto.
    Cualquiera puede repetir la cuenta.
 5. **Nace la pieza.** La misma huella que señaló al ganador pinta su Treasure:
@@ -86,7 +86,7 @@ RECORD_MARGIN = 8
 # Cuántos sorteos terminados enseña la lista pública.
 RECENT = 20
 # Los nombres de las piezas salen de la huella: uno de 16 por 16.
-ADJECTIVES = ("Amber", "Velvet", "Lucky", "Midnight", "Golden", "Coral", "Electric", "Quiet", "Wild", "Silver",
+ADJECTIVES = ("Amber", "Velvet", "Starlit", "Midnight", "Golden", "Coral", "Electric", "Quiet", "Wild", "Silver",
               "Radiant", "Hidden", "Bright", "Wandering", "First", "Dancing")
 THINGS = ("Comet", "Lantern", "Compass", "Feather", "Crown", "Tide", "Ember", "Kite", "Garden", "Orbit", "Mask",
           "Drum", "Harbor", "Prism", "Seed", "Bell")
@@ -112,7 +112,7 @@ class DrawRules:
     weeks_per_ticket: int = 3    # semanas de la temporada siguiendo algún tema por cada boleto
     min_people: int = 5          # con menos personas no hay sorteo
     first_vote_days: int = 7     # antigüedad del primer voto contado de la wallet
-    wait_ledgers: int = 1000     # del ledger de cierre al de la suerte: cerca de una hora
+    wait_ledgers: int = 1000     # del ledger de cierre al del sorteo: cerca de una hora
     # Con cuántos días se anuncian los sorteos del cierre de temporada. Son hasta
     # 44 firmas, así que abren antes que el semanal. Este número no está decidido.
     season_close_days: int = 14
@@ -167,7 +167,7 @@ def seed_text(draw_id: str, list_hash: str, ledger_hash: str, attempt: int = 1) 
 def pick(draw_id: str, list_hash: str, ledger_hash: str, tickets: int, attempt: int = 1) -> tuple[int, str]:
     """El lugar del boleto ganador (desde 0) y la huella que lo señaló.
 
-    Se juntan el sorteo, la huella de la lista, la del ledger de la suerte y el
+    Se juntan el sorteo, la huella de la lista, la del ledger del sorteo y el
     número de intento; la huella SHA-256 de ese texto, leída como un número, se
     divide entre el número de boletos, y el resto es el lugar."""
     if tickets < 1:
@@ -239,16 +239,16 @@ def draw_title(kind: str, closes_at: datetime, season: int | None = None, topic:
 def ticket_text(*, draw_id: str, title: str, address: str, weeks: int, tickets: int, closes_at: datetime,
                 wait_ledgers: int, stub_rows: int = 8) -> str:
     """El boleto de una entrada: dice el sorteo, cuántos boletos y semanas lleva la wallet,
-    cuándo cierra la lista, cómo se elige el ledger de la suerte, que el sitio no cobra
+    cuándo cierra la lista, cómo se elige el ledger del sorteo, que el sitio no cobra
     y que el premio no tiene valor en dinero. Así la firma de cada fan también da fe de
     las reglas con las que entró. El talón del centro sale de la wallet y del sorteo."""
     rule, signs = "-" * WIDTH, " .:*+o"
     closes = _utc(closes_at)
-    lines = [f".{rule}.", _row("voteRanking  *  LUCKY DRAW"), _row(title), f"|{rule}|",
+    lines = [f".{rule}.", _row("voteRanking  *  PIECE DRAW"), _row(title), f"|{rule}|",
              _row("I enter this draw of my own will."),
              _row(f"Tickets: {tickets}   My weeks: {weeks}"),
              _row(f"List closes {_day(closes)}, {closes:%H:%M} UTC"),
-             _row(f"Lucky ledger: closing ledger +{wait_ledgers}"),
+             _row(f"Draw ledger: closing ledger +{wait_ledgers}"),
              _row("voteRanking charges nothing."),
              _row("The prize has no cash value."), f"|{rule}|"]
     base = sha256_hex(f"entry|{address}|{draw_id}").upper()
@@ -417,7 +417,7 @@ class _Agenda:
 
     wake: datetime | None = None                             # el próximo cierre o anuncio, por reloj
     closing: list[datetime] = field(default_factory=list)    # listas que ya debían cerrar
-    lucky: list[int] = field(default_factory=list)           # ledgers de la suerte que se esperan
+    lucky: list[int] = field(default_factory=list)           # ledgers del sorteo que se esperan
     record: dict | None = None                               # un acta ya enviada, por confirmar
     sign_at: datetime | None = None                          # cuándo se intenta firmar un acta que falta
 
@@ -481,13 +481,13 @@ class Draws:
 
     def _on(self) -> None:
         if not self.enabled:
-            raise ForumError(404, "draws_off", "The Lucky Draw isn't open on this server")
+            raise ForumError(404, "draws_off", "The Piece Draw isn't open on this server")
 
     _COLUMNS = (
         "d.id, d.kind, d.state, d.void_reason, d.opens_at, d.closes_at, d.season_number, d.season_ends_at, "
         "d.weeks_per_ticket, d.min_people, d.first_vote_days, d.wait_ledgers, d.site_entries_only, d.seal_commit, d.seal_key, "
         "d.closed_at, d.closing_ledger, "
-        "d.lucky_ledger, d.entries, d.people, d.tickets, d.list_hash, d.drawn_at, d.ledger_hash, d.attempt, "
+        "d.draw_ledger, d.entries, d.people, d.tickets, d.list_hash, d.drawn_at, d.ledger_hash, d.attempt, "
         "d.piece_hash, d.winning_position, d.winning_ticket, d.topic_id, t.slug::text AS topic, t.title AS topic_title, "
         "ww.address AS winner, tr.name AS piece_name, "
         "(SELECT count(DISTINCT e.wallet_id) FROM chain_draw_entries e WHERE e.chain = d.chain AND e.draw = d.id "
@@ -519,7 +519,7 @@ class Draws:
             "people": row["people"], "tickets": row["tickets"], "list_hash": row["list_hash"],
             # La huella de la llave de los sellos, desde el anuncio, y la llave, desde el cierre.
             "seal_commit": row["seal_commit"], "seal_key": row["seal_key"],
-            "closing_ledger": row["closing_ledger"], "lucky_ledger": row["lucky_ledger"],
+            "closing_ledger": row["closing_ledger"], "draw_ledger": row["draw_ledger"],
             "ledger_hash": row["ledger_hash"], "drawn_at": iso(row["drawn_at"]), "winner": None, "treasure": None,
         }
         if row["state"] == "drawn":
@@ -703,7 +703,7 @@ class Draws:
         if self.rules.adults_only and member.get("age_range") != "adult":
             if member.get("age_range") is None:
                 raise ForumError(403, "age_required", "Tell us your age to use your account")
-            raise ForumError(403, "draw_adults_only", "The Lucky Draw is for accounts of 18 or older")
+            raise ForumError(403, "draw_adults_only", "The Piece Draw is for accounts of 18 or older")
         with self.pool.connection() as conn:
             draw = conn.execute(
                 "SELECT d.*, t.slug::text AS topic, t.title AS topic_title FROM draws d LEFT JOIN topics t ON t.id = d.topic_id "
@@ -861,7 +861,7 @@ class Draws:
 
     def close(self, conn: Connection, draw: dict, closing_ledger: int, now: datetime) -> str:
         """Cierra la lista de un sorteo: quién entró, con cuántos boletos, la lista con su
-        huella y el ledger de la suerte. Devuelve cómo quedó: 'closed' o 'void'."""
+        huella y el ledger del sorteo. Devuelve cómo quedó: 'closed' o 'void'."""
         entries = self._entries(conn, draw)
         standing = self._standing(conn, [e["wallet_id"] for e in entries], draw["closes_at"])
         order = lambda e: (e["close_time"], e["block"], e["tx_index"], e["tx_hash"])  # noqa: E731
@@ -887,7 +887,7 @@ class Draws:
         text = list_text(draw["id"], draw["closes_at"], tickets)
         void = NOT_ENOUGH if len(people) < draw["min_people"] else None
         conn.execute(
-            "UPDATE draws SET state = %s, void_reason = %s, closed_at = %s, closing_ledger = %s, lucky_ledger = %s, "
+            "UPDATE draws SET state = %s, void_reason = %s, closed_at = %s, closing_ledger = %s, draw_ledger = %s, "
             "entries = %s, people = %s, tickets = %s, list_text = %s, list_hash = %s, seal_key = %s WHERE id = %s",
             ("void" if void else "closed", void, now, closing_ledger, closing_ledger + draw["wait_ledgers"],
              len(rows), len(people), len(tickets), text, sha256_hex(text),
@@ -895,10 +895,10 @@ class Draws:
              self.draw_key(draw["id"]), draw["id"]))
         return "void" if void else "closed"
 
-    # ---- El ledger de la suerte ----
+    # ---- El ledger del sorteo ----
 
     def draw(self, conn: Connection, draw: dict, ledger_hash: str, now: datetime) -> dict:
-        """Señala al ganador con la huella del ledger de la suerte y hace nacer su pieza."""
+        """Señala al ganador con la huella del ledger del sorteo y hace nacer su pieza."""
         tickets = draw["list_text"].split("\n")[1:]
         owners = {r["tx_hash"]: r for r in conn.execute(
             "SELECT n.tx_hash, n.wallet_id, n.person, w.address FROM draw_entrants n JOIN wallets w ON w.id = n.wallet_id "
@@ -949,7 +949,7 @@ class Draws:
         lines = [f"{RECORD_PREFIX}|season-close|{iso(closes_at)}|{len(draws)}"]
         for d in sorted(draws, key=lambda d: d["id"]):
             lines.append("|".join(str(x if x is not None else "-") for x in (
-                d["id"], d["state"], d["tickets"], d["list_hash"], d["lucky_ledger"], d["ledger_hash"], d["winning_ticket"])))
+                d["id"], d["state"], d["tickets"], d["list_hash"], d["draw_ledger"], d["ledger_hash"], d["winning_ticket"])))
         return "\n".join(lines)
 
     @staticmethod
@@ -959,13 +959,13 @@ class Draws:
         crown = next((d for d in draws if d["kind"] == "crown"), None)
         drawn = [d for d in draws if d["state"] == "drawn"]
         season = next((d["season_number"] for d in draws if d["season_number"]), None)
-        lucky = next((d for d in draws if d["lucky_ledger"]), None)
+        lucky = next((d for d in draws if d["draw_ledger"]), None)
         lines = [f"voteRanking  *  SEASON {season} RECORD" if season else "voteRanking  *  SEASON RECORD",
                  f"Season close: {iso(closes_at)}",
                  f"Draws: {len(draws)}  Drawn: {len(drawn)}  No draw: {len(draws) - len(drawn)}",
                  f"Entries: {sum(d['entries'] or 0 for d in draws)}  Tickets: {sum(d['tickets'] or 0 for d in draws)}"]
         if lucky:
-            lines.append(f"Lucky ledger: {lucky['lucky_ledger']}")
+            lines.append(f"Draw ledger: {lucky['draw_ledger']}")
         if drawn:
             lines.append(f"Ledger hash: {drawn[0]['ledger_hash']}")
         lines.append(f"Record SHA-256: {text_hash}")
@@ -1113,7 +1113,7 @@ class Draws:
 
     def tick(self, now: datetime | None = None) -> dict:
         """Una vuelta: anuncia lo que toca, cierra las listas que ya vencieron, sortea las
-        que ya tienen su ledger de la suerte y firma las actas. Devuelve qué hizo.
+        que ya tienen su ledger del sorteo y firma las actas. Devuelve qué hizo.
 
         Está hecha para llamarse seguido: mientras no pasa nada, no toca la base."""
         out = {"announced": 0, "closed": 0, "void": 0, "drawn": 0, "records": 0}
@@ -1155,14 +1155,14 @@ class Draws:
                 engine.lock(conn)  # mientras se cierra, no entra ningún voto
                 for d in batch:
                     out[self.close(conn, d, ledger, now)] += 1
-        # 2. Sortear las listas cuyo ledger de la suerte ya cerró.
+        # 2. Sortear las listas cuyo ledger del sorteo ya cerró.
         with self.pool.connection() as conn:
             waiting = conn.execute("SELECT * FROM draws WHERE chain = %s AND state = 'closed' ORDER BY closes_at, id",
                                    (self.chain,)).fetchall()
         for d in waiting:
-            if latest is None or latest["index"] < d["lucky_ledger"]:
+            if latest is None or latest["index"] < d["draw_ledger"]:
                 continue
-            found = self._ledger_hash(d["lucky_ledger"])
+            found = self._ledger_hash(d["draw_ledger"])
             with self.pool.connection() as conn:
                 if found is not None:
                     self.draw(conn, d, found, now)
@@ -1178,7 +1178,7 @@ class Draws:
         with self.pool.connection() as conn:
             out["announced"] += self.plan(conn, now)  # cerrado el semanal, se anuncia el que sigue
             open_ = conn.execute("SELECT closes_at FROM draws WHERE chain = %s AND state = 'open'", (self.chain,)).fetchall()
-            lucky = conn.execute("SELECT DISTINCT lucky_ledger FROM draws WHERE chain = %s AND state = 'closed'",
+            lucky = conn.execute("SELECT DISTINCT draw_ledger FROM draws WHERE chain = %s AND state = 'closed'",
                                  (self.chain,)).fetchall()
             records = conn.execute("SELECT tx_hash, last_ledger FROM draw_records WHERE chain = %s AND validated_at IS NULL "
                                    "AND attempts < %s ORDER BY closes_at", (self.chain, RECORD_ATTEMPTS)).fetchall()
@@ -1188,7 +1188,7 @@ class Draws:
         self._agenda = _Agenda(
             wake=min(ahead) if ahead else None,
             closing=sorted({d["closes_at"] for d in open_ if d["closes_at"] <= now}),
-            lucky=[r["lucky_ledger"] for r in lucky],
+            lucky=[r["draw_ledger"] for r in lucky],
             record=dict(sent) if sent else None,
             # Un acta que no se pudo firmar se intenta otra vez más tarde, no en cada vuelta.
             sign_at=now + SIGN_AGAIN if any(r["tx_hash"] is None for r in records) else None)

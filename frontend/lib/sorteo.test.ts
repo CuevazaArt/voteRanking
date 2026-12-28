@@ -134,7 +134,7 @@ test("la tonada son nueve notas que salen de la huella", () => {
 });
 
 test("las direcciones y las wallets cortas", () => {
-  assert.equal(rutaDelSorteo("topic-2027-03-01-sky-01"), "/lucky-draw/topic-2027-03-01-sky-01");
+  assert.equal(rutaDelSorteo("topic-2027-03-01-sky-01"), "/piece-draw/topic-2027-03-01-sky-01");
   assert.equal(walletCorta("raceZThMXYzKxwMRyNjAou6NhoUFZ7wbKe"), "raceZT…wbKe");
   assert.equal(walletCorta("rCorta"), "rCorta");
 });

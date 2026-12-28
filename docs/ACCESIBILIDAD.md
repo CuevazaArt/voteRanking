@@ -1,50 +1,50 @@
-# Accesibilidad
+# Accessibility
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-La accesibilidad y la experiencia de votar van primero (docs/DISENO.md, sección 1). Este documento dice qué se revisa solo, qué se revisa a mano y qué falta.
+Accessibility and the voting experience come first (docs/DISENO.md, section 1). This document says what is checked automatically, what is checked by hand and what is still missing.
 
-## La prueba automática
+## The automatic test
 
-`frontend/compilado/accesibilidad.test.ts` corre en GitHub en cada push y en cada pull request, en el paso "Revisar la página compilada", después de compilar el sitio. Levanta el sitio sin lector (con los datos de ejemplo de `lib/demo.ts`), pide las páginas principales y les pasa **axe-core**, el revisor abierto de Deque, con las reglas de WCAG 2.2 niveles A y AA y sus buenas prácticas. Si axe encuentra algo, la prueba falla y dice qué regla, en qué elemento y cómo se arregla.
+`frontend/compilado/accesibilidad.test.ts` runs on GitHub on every push and on every pull request, in the step "Revisar la página compilada", after the site is built. It starts the site without the reader (with the sample data from `lib/demo.ts`), requests the main pages and runs **axe-core** on them, Deque's open-source checker, with the WCAG 2.2 level A and AA rules and its best practices. If axe finds something, the test fails and says which rule, on which element and how to fix it.
 
-Páginas que revisa: la portada en los seis idiomas, un ranking normal (en español e inglés), el ranking que agrupa regiones y uno de sus hermanos, la página "Voté por…", Buscar (vacía y con resultados), La Galaxia, Foro, Trove con sus cuatro pestañas, Contacto, la guía de wallet, Apoyar e Identidad. También comprueba que cada página diga su idioma en `<html lang>` y que una dirección que no existe responda 404.
+Pages it checks: the home page in the six languages, a normal ranking (in Spanish and English), the ranking that groups regions and one of its siblings, the "I voted for…" page, Search (empty and with results), The Galaxy, Forum, Trove with its four tabs, Contact, the wallet guide, Support and Identity. It also checks that each page states its language in `<html lang>` and that an address that does not exist answers 404.
 
-Para agregar una página, súmala a la lista `PAGINAS` de la prueba.
+To add a page, add it to the `PAGINAS` list of the test.
 
-### Lo que la prueba no ve
+### What the test does not see
 
-axe corre sobre jsdom, sin navegador, así que revisa el HTML que manda el servidor:
+axe runs on jsdom, without a browser, so it checks the HTML that the server sends:
 
-- **Contraste:** axe no puede medir colores pintados. Lo cubre `lib/verbena.test.ts`, que revisa que cada color de la identidad cumpla AA sobre los tres fondos.
-- **Lo que aparece después de cargar:** la hoja de voto abierta, el menú de idioma desplegado, las gráficas dibujadas, la sesión del foro. Eso se revisa a mano.
-- **La página que no existe:** Next 15 la manda vacía y la pinta el navegador (docs/DEFECTOS.md, M6: probado a mano el 23 de diciembre).
+- **Contrast:** axe cannot measure painted colors. `lib/verbena.test.ts` covers it: it checks that each color of the identity meets AA on the three backgrounds.
+- **What appears after loading:** the open vote sheet, the expanded language menu, the drawn charts, the forum session. That is checked by hand.
+- **The page that does not exist:** Next 15 sends it empty and the browser paints it (docs/DEFECTOS.md, M6: tested by hand on December 23).
 
-## La revisión en un navegador de verdad
+## The check in a real browser
 
-`frontend/navegador/accesibilidad.test.ts` corre en GitHub justo después, en el paso "Revisar en un navegador de verdad". Abre el sitio compilado en Chromium con Playwright y le pasa axe a lo que ya está pintado, con las mismas reglas de WCAG 2.2 A y AA:
+`frontend/navegador/accesibilidad.test.ts` runs on GitHub right after, in the step "Revisar en un navegador de verdad". It opens the built site in Chromium with Playwright and runs axe on what is already painted, with the same WCAG 2.2 A and AA rules:
 
-- **Contraste pintado:** aquí sí corre la regla `color-contrast`, sobre los colores que de verdad quedan en pantalla.
-- **Gráficas dibujadas**, en computadora (1280 × 900) y en celular (390 × 844, con toques), donde también se revisa el tamaño de los toques.
-- **La hoja de voto abierta:** el foco queda dentro, axe la revisa, Escape la cierra y el foco vuelve al botón Votar.
-- **El menú de idioma desplegado.**
-- **Las sugerencias del buscador:** flechas, Enter y Escape, con axe sobre la lista abierta.
-- **La Galaxia:** buscar, filtrar, acercar y volver.
-- **El teclado:** el primer Tab llega a "Saltar al contenido" y Enter lleva al contenido.
+- **Painted contrast:** here the `color-contrast` rule does run, on the colors that actually end up on screen.
+- **Drawn charts**, on a computer (1280 × 900) and on a phone (390 × 844, with touch), where the size of touch targets is also checked.
+- **The open vote sheet:** the focus stays inside, axe checks it, Escape closes it and the focus returns to the Vote button.
+- **The expanded language menu.**
+- **The search suggestions:** arrow keys, Enter and Escape, with axe on the open list.
+- **The Galaxy:** search, filter, zoom in and go back.
+- **The keyboard:** the first Tab reaches "Skip to content" and Enter leads to the content.
 
-La prueba usa "reducir movimiento" para revisar la página quieta. Para correrla en tu computadora: `npm run build`, `npx playwright install chromium` y `npm run test:navegador`. Para agregar una página, súmala a `PAGINAS_ESCRITORIO` o `PAGINAS_CELULAR`.
+The test uses "reduce motion" to check the page while it is still. To run it on your computer: `npm run build`, `npx playwright install chromium` and `npm run test:navegador`. To add a page, add it to `PAGINAS_ESCRITORIO` or `PAGINAS_CELULAR`.
 
-## Lo que ya está hecho a mano
+## What is already done by hand
 
-- Enlace "Saltar al contenido", regiones con nombre (cabecera, navegación, principal, pie) y un solo `h1` por página.
-- Foco visible en todo lo que se puede pulsar (contorno cempasúchil de 3 px) y en modo de alto contraste de Windows.
-- Cada gráfica trae un resumen en palabras y sus datos en una tabla (`components/ChartFigure.tsx`).
-- La hoja de voto es un `<dialog>` nativo: atrapa el foco, se cierra con Escape, lleva el foco al título en cada paso y anuncia el estado con `role="status"`.
-- Sonido apagado al llegar, botón para pausar animaciones y respeto a "reducir movimiento".
-- Carrusel de tendencias con pausa, botones con nombre y flechas del teclado.
+- A "Skip to content" link, named regions (header, navigation, main, footer) and a single `h1` per page.
+- Visible focus on everything that can be pressed (a 3 px marigold outline), and in Windows high contrast mode.
+- Each chart comes with a summary in words and its data in a table (`components/ChartFigure.tsx`).
+- The vote sheet is a native `<dialog>`: it traps the focus, closes with Escape, moves the focus to the title at each step and announces the state with `role="status"`.
+- Sound switched off on arrival, a button to pause animations, and respect for "reduce motion".
+- A trends carousel with pause, named buttons and keyboard arrow keys.
 
-## Lo que falta revisar a mano
+## What is still to be checked by hand
 
-- Lector de pantalla real (NVDA en Windows, VoiceOver en iPhone y Mac, TalkBack en Android) en el flujo completo de voto.
-- Teléfono real: tamaño de los toques y zoom al 200 %.
-- El plugin Axe de Deque (revisión guiada de teclado) cuando esté configurado. La revisión automática en navegador ya corre en cada cambio.
+- A real screen reader (NVDA on Windows, VoiceOver on iPhone and Mac, TalkBack on Android) through the complete voting flow.
+- A real phone: size of touch targets and zoom at 200%.
+- Deque's Axe plugin (guided keyboard review) once it is set up. The automatic check in a browser already runs on every change.

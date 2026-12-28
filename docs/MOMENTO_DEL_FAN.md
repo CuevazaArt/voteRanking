@@ -1,84 +1,84 @@
-# El momento del fan: después de votar
+# The fan's moment: after voting
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Sale de los puntos 41 y 20 de la revisión de la alpha (21 de diciembre de 2026). Palabras de Juan:
+It comes from points 41 and 20 of the alpha review (December 21, 2026). From point 41:
 
-> "en la conclusion de la votacion en el escenario y o piñata debe salir la reprecentacion del usuario su avatar para que se integre a la fiesta, luego lo que gano si es que gano; luego precentar el rankingribbon"
+When the vote ends, the user's avatar comes out on the stage or the piñata and joins the party; then what they won is shown, if they won anything, and last the Ribbon is presented.
 
-Y del punto 20: el comentario y el avatar del votante cerca de su elección, en la gráfica, el teatro y el Ribbon.
+And from point 20: the voter's comment and avatar near their choice, in the chart, the theater and the Ribbon.
 
-Se puede ver sin votar en la página de prueba **`/parties`**, sección "After the vote", con datos inventados.
+It can be seen without voting on the test page **`/parties`**, section "After the vote", with invented data.
 
-## Qué está decidido y qué no
+## What is decided and what is not
 
-| Punto | Estado |
+| Point | Status |
 | --- | --- |
-| El avatar entra a la fiesta y luego sale lo que ganó; después, el Ribbon | Pedido por Juan |
-| El voto oculto ("Hidden on voteRanking") se respeta | Decidido por Juan |
-| El orden exacto y los tiempos | **Por confirmar con Juan** |
-| La versión breve desde el quinto voto del día | **Por confirmar con Juan** (venía en la propuesta) |
-| Que la frase al favorito sea un comentario público del ranking | **Por confirmar con Juan** |
-| Quiénes aparecen junto a un candidato: uno mismo, y quienes hablaron por él en los comentarios | **Por confirmar con Juan** |
+| The avatar joins the party and then what was won appears; after that, the Ribbon | Requested |
+| The hidden vote ("Hidden on voteRanking") is respected | Decided |
+| The exact order and the timings | **To be confirmed** |
+| The short version from the fifth vote of the day | **To be confirmed** (it came in the proposal) |
+| That the phrase to the favorite is a public comment of the ranking | **To be confirmed** |
+| Who appears next to a candidate: the fan, and those who spoke for it in the comments | **To be confirmed** |
 
-## La secuencia
+## The sequence
 
-Todo pasa dentro de la hoja del voto, con la fiesta por encima.
+Everything happens inside the vote sheet, with the party on top.
 
-1. **La fiesta** empieza al confirmarse el voto, como antes.
-2. **Entra el avatar** (a los 1.6 segundos): salta al escenario, bajo el reflector, y abraza a su favorito. Debajo se lee "Violet Axolotl joins the party for Merlin."
-3. **Lo que ganó** (cuando va el 62% de la fiesta): las piezas de misión que subieron de etapa con ese voto, cada una cambiando del dibujo de antes al nuevo. No dice a qué etapa llegó ni cuánto falta para la siguiente: la evolución es secreta ([MISIONES.md](MISIONES.md), "El secreto"), y el dibujo nuevo es la sorpresa. Si es su primer voto en ese ranking, también el sello nuevo. Si una pieza se terminó, la fiesta sube de nivel en lugar de empezar otra encima.
-4. **Una frase para su favorito** (opcional): un campo corto, "Say something to Merlin".
-5. **Tu cinta (Your Ribbon)**, cuando la fiesta termina ([CINTA.md](CINTA.md), sección 5).
+1. **The party** starts when the vote is confirmed, as before.
+2. **The avatar comes in** (at 1.6 seconds): it jumps onto the stage, under the spotlight, and hugs its favorite. Below it reads "Violet Axolotl joins the party for Merlin."
+3. **What was won** (when the party is 62% through): the mission pieces that moved up a stage with that vote, each one changing from the earlier drawing to the new one. It does not say which stage it reached or how much is left until the next one: the evolution is secret ([MISIONES.md](MISIONES.md), "The secret"), and the new drawing is the surprise. If it is the fan's first vote in that ranking, the new stamp too. If a piece was finished, the party goes up a level instead of another one starting on top of it.
+4. **A phrase for the favorite** (optional): a short field, "Say something to Merlin".
+5. **Your Ribbon**, when the party ends ([CINTA.md](CINTA.md), section 5).
 
-Reglas:
+Rules:
 
-- **Nunca dice "no ganaste".** Si ninguna pieza subió, enseña la que quedó más cerca de cambiar, con una pista sin números ("It's about to change!").
-- **Versión breve**: desde el quinto voto del día en ese navegador, la fiesta dura cuatro segundos, con la mitad del papel, y el avatar y el premio llegan enseguida.
-- **Con las animaciones en pausa** sale todo de una vez, sin moverse: es información, no adorno. Un toque o Escape cortan la fiesta y el premio aparece al momento.
-- **En modo práctica** el avatar entra igual, y en lugar del premio se lee que los votos de práctica no hacen crecer piezas.
-- **Sin cuenta abierta** no hay estantería que leer: se invita a verla.
-- Cuando una pieza crece y el sonido del sitio está encendido, suena su tonada ([MISIONES.md](MISIONES.md), "El arte").
+- **It never says "you didn't win".** If no piece moved up, it shows the one that came closest to changing, with a hint without numbers ("It's about to change!").
+- **Short version**: from the fifth vote of the day in that browser, the party lasts four seconds, with half the confetti, and the avatar and the prize arrive right away.
+- **With animations paused** everything appears at once, without moving: it is information, not decoration. A tap or Escape cuts the party short and the prize appears immediately.
+- **In practice mode** the avatar comes in the same way, and instead of the prize it reads that practice votes do not make pieces grow.
+- **Without an open account** there is no shelf to read: the fan is invited to see it.
+- When a piece grows and the site's sound is on, its tune plays ([MISIONES.md](MISIONES.md), "The art").
 
-## Cómo se sabe qué ganó
+## How it knows what was won
 
-La hoja lee la estantería del fan al abrirse y otra vez al confirmarse el voto (`GET /jury-room/account/missions`, con su sesión), y las compara (`frontend/lib/misiones/premio.ts`). No hay nada nuevo en el lector ni en la base. Si la primera lectura falló, cuenta como ganada ahora una etapa cuya fecha es de hace minutos.
+The sheet reads the fan's shelf when it opens and again when the vote is confirmed (`GET /jury-room/account/missions`, with the fan's session), and compares the two (`frontend/lib/misiones/premio.ts`). There is nothing new in the reader or in the database. If the first read failed, a stage whose date is from minutes ago counts as won now.
 
-Lo que el fan ya vio aquí no se le vuelve a anunciar como nuevo al abrir su estantería.
+What the fan already saw here is not announced again as new when they open their shelf.
 
-**La vista previa de Vercel usa el lector publicado**, que todavía no tiene las misiones: ahí el avatar entra, pero el premio no sale hasta publicar a `main`. Por eso existe la muestra de `/parties`.
+**The Vercel preview uses the published reader**, which does not have the missions yet: there the avatar comes in, but the prize does not appear until publishing to `main`. That is why the sample at `/parties` exists.
 
-## El avatar y las voces junto al favorito (punto 20)
+## The avatar and the voices next to the favorite (point 20)
 
-| Dónde | Qué sale | Quién lo ve |
+| Where | What appears | Who sees it |
 | --- | --- | --- |
-| La tabla donde se vota | Su avatar, pegado a la imagen del candidato por el que votó | Solo quien votó |
-| La tabla donde se vota | Las caras de hasta tres personas que hablaron por ese candidato en los comentarios, un "+2" si son más, y la última frase. Lleva al comentario | Todos |
-| El escenario de la hoja del voto | Su avatar abrazando al favorito y, si la escribió, su frase en un globo | Solo quien votó |
-| El teatro de la portada | "You're with Merlin", con su avatar, si votó por uno de los dos que disputan | Solo quien votó |
-| El Ribbon | Su avatar sobre sus candidatos (ya estaba, [CINTA.md](CINTA.md)) | Solo quien votó |
+| The table where votes are cast | The fan's avatar, attached to the image of the candidate they voted for | Only the voter |
+| The table where votes are cast | The faces of up to three people who spoke for that candidate in the comments, a "+2" if there are more, and the latest phrase. It leads to the comment | Everyone |
+| The stage of the vote sheet | The fan's avatar hugging the favorite and, if they wrote one, their phrase in a speech bubble | Only the voter |
+| The theater on the home page | "You're with Merlin", with the fan's avatar, if they voted for one of the two contenders | Only the voter |
+| The Ribbon | The fan's avatar over their candidates (it was already there, [CINTA.md](CINTA.md)) | Only the voter |
 
-### El voto oculto no se rompe
+### The hidden vote is not broken
 
-Nadie aparece junto a un candidato por haber votado por él. Las **voces** salen de los comentarios del ranking que eligen defender a alguien ([FORO_Y_CICLO.md](FORO_Y_CICLO.md), sección 10): quien escribe decide publicarlo, con su apodo. El propio avatar se pinta con el estado que el lector le da solo a su dueño.
+Nobody appears next to a candidate for having voted for it. The **voices** come from the ranking's comments that choose to stand up for someone ([FORO_Y_CICLO.md](FORO_Y_CICLO.md), section 10): the writer decides to publish it, with their nickname. The fan's own avatar is painted with the state that the reader gives only to its owner.
 
-**La frase es pública.** Es un comentario del ranking con el favorito marcado. El campo lo dice antes de mandar ("It shows in this ranking's comments, with your nickname"), y a quien tiene los votos ocultos le avisa además que ese comentario sí se ve. Pasa por las mismas reglas que cualquier comentario: reportes, moderación y el botón Traducir. Mide hasta 140 caracteres.
+**The phrase is public.** It is a comment of the ranking with the favorite marked. The field says so before sending ("It shows in this ranking's comments, with your nickname"), and it also warns anyone who has their votes hidden that this comment is visible. It goes through the same rules as any comment: reports, moderation and the Translate button. It can be up to 140 characters long.
 
-Se leen los 20 comentarios más recientes: las voces son las de ahora, no un conteo histórico.
+The 20 most recent comments are read: the voices are the current ones, not a historical count.
 
-## Lo que no hace
+## What it does not do
 
-- **No hay avatares de otros votantes junto a los candidatos** fuera de quienes comentaron. Mostrar a "tres fans recientes" que solo votaron pediría un permiso nuevo ("mostrarme") y una lectura nueva del lector: es del bloque 2 y decisión de Juan.
-- **La gráfica de barras de ECharts** de más abajo no lleva avatares; los lleva la tabla donde se vota, que es la que tiene las barras de cada candidato a la mano.
-- En el teatro, los votos de práctica no cuentan para "You're with…".
-- No vibra distinto: la háptica sigue pendiente ([MISIONES.md](MISIONES.md), "Háptica").
+- **There are no avatars of other voters next to the candidates** apart from those who commented. Showing "three recent fans" who only voted would need a new permission ("show me") and a new read from the reader: it belongs to block 2 and is a pending decision.
+- **The ECharts bar chart** further down has no avatars; the table where votes are cast has them, since it is the one that has each candidate's bars at hand.
+- In the theater, practice votes do not count for "You're with…".
+- It does not vibrate differently: haptics are still pending ([MISIONES.md](MISIONES.md), "Haptics").
 
-## Dónde está
+## Where it is
 
-- `frontend/lib/momento.ts`: el reloj (cuándo entra el avatar, cuándo el premio, la versión breve). Una prueba cuida que coincida con la fiesta (`lib/fiesta/voto.ts`).
-- `frontend/lib/misiones/premio.ts`: qué ganó. `frontend/lib/voces.ts`: las voces de cada candidato.
-- `frontend/components/MomentoDelFan.tsx`: el escenario, el premio y la frase. `Voces.tsx`, `TuLado.tsx` y `MomentoDeMuestra.tsx` (la muestra de `/parties`).
-- `frontend/app/arte.css`: cómo se ve.
-- Pruebas: `lib/momento.test.ts` y, en Chromium, `navegador/momento.test.ts` (con capturas en GitHub).
+- `frontend/lib/momento.ts`: the clock (when the avatar comes in, when the prize does, the short version). A test makes sure it matches the party (`lib/fiesta/voto.ts`).
+- `frontend/lib/misiones/premio.ts`: what was won. `frontend/lib/voces.ts`: each candidate's voices.
+- `frontend/components/MomentoDelFan.tsx`: the stage, the prize and the phrase. `Voces.tsx`, `TuLado.tsx` and `MomentoDeMuestra.tsx` (the sample at `/parties`).
+- `frontend/app/arte.css`: how it looks.
+- Tests: `lib/momento.test.ts` and, in Chromium, `navegador/momento.test.ts` (with screenshots on GitHub).
 
-Sin probar: una cuenta real con Xaman, un celular de verdad, el sonido en un equipo real y la revisión nativa de los textos en japonés, coreano, portugués y alemán, que son borradores como el resto ([IDIOMAS.md](IDIOMAS.md)).
+Not tested: a real account with Xaman, a real phone, the sound on a real device and the native review of the texts in Japanese, Korean, Portuguese and German, which are drafts like the rest ([IDIOMAS.md](IDIOMAS.md)).
