@@ -4,6 +4,8 @@
 
 Decidido por Juan el 19 de diciembre de 2026, en la revisión de ataques y debilidades ("Sí, apruebo ambos"; "sujeta a ajustes sobre revisiones subsecuentes, seguimos en alpha"). Todo es un punto de partida: los números se ajustan con la experiencia.
 
+**Estas reglas pueden cambiar en cualquier momento.** Vale la versión publicada. Un cambio cuenta desde el día en que se publica y no castiga lo que alguien hizo antes ([AGENTES.md](AGENTES.md), sección 9). Versión del 28 de diciembre de 2026.
+
 ## 1. La línea pública
 
 - **Permitido:** gastar mucho desde tu propia wallet. El precio sube con cada voto pagado (freno por wallet y freno por candidato, ver `DATOS_EN_RED.md`).

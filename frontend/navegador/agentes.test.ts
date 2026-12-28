@@ -11,6 +11,7 @@ import { chromium, type Browser, type BrowserContextOptions, type Page } from "p
 import { AxeBuilder } from "@axe-core/playwright";
 import { DICCIONARIOS } from "../lib/i18n/index.ts";
 import { EN } from "../lib/i18n/en.ts";
+import { ARCHIVO_DEL_MANUAL, RECORRIDO, VERSION_DE_LAS_REGLAS, versionDeLasReglas } from "../lib/manual.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -132,7 +133,19 @@ for (const [nombre, opciones] of PANTALLAS) {
       assert.equal(await p.locator(".agentes-marcas .escrito").count(), 2);
       assert.equal(await p.locator("#asistente-titulo ~ h3").innerText(), EN.agentes.asistente.antes.titulo);
       assert.match(await p.locator(".agentes-leer pre").innerText(), /^POST https:\/\/\S+\n[^]*\{"method": "tx", "params": \[\{"transaction": "TRANSACTION_ID", "api_version": 2\}\]\}$/);
+      // El manual del asistente invitado: el recorrido con sus enlaces, la wallet, las reglas y la línea de cambios.
+      const m = EN.manual;
+      assert.equal(await p.locator("#manual-titulo").innerText(), m.titulo);
+      assert.equal(await p.locator(`.manual-entrada a[href="${ARCHIVO_DEL_MANUAL}"]`).count(), 1);
+      assert.deepEqual(await p.locator(".manual-recorrido a").evaluateAll((as) => as.map((a) => a.getAttribute("href"))), RECORRIDO.map((x) => `/en${x.ruta === "/" ? "" : x.ruta}`));
+      assert.deepEqual(await p.locator(".manual-recorrido a").allInnerTexts(), RECORRIDO.map((x) => x.nombre(EN)));
+      assert.equal(await p.locator("#cadena-titulo ~ ul li").count(), m.cadena.lista.length);
+      assert.equal(await p.locator("#cuidado-titulo ~ ul li").count(), m.cuidado.lista.length);
+      assert.equal(await p.locator(".reglas-vigentes").innerText(), `${m.cambios.texto} ${m.cambios.antes} ${versionDeLasReglas(EN, VERSION_DE_LAS_REGLAS.agentes)}`);
+      assert.equal(await p.locator(".reglas-vigentes time").getAttribute("datetime"), VERSION_DE_LAS_REGLAS.agentes);
       await cumple(p, `los asistentes (${nombre})`);
+      if (CAPTURAS) await p.locator("#invitar-titulo").scrollIntoViewIfNeeded();
+      await captura(p, `1c-manual-${nombre}`);
       await p.locator(".agentes-leer").scrollIntoViewIfNeeded();
       if (CAPTURAS) await p.locator(".agentes-leer").screenshot({ path: `${CAPTURAS}/agentes-1b-leer-${nombre}.png` });
       await captura(p, `1-pagina-${nombre}`, true);
@@ -153,6 +166,35 @@ test("cómo leer un voto va en el HTML, sin JavaScript, en los seis idiomas", as
     assert.match(html, /<code>ledger_index<\/code>/, idioma);
     assert.match(html, /<pre><code>POST https:/, idioma);
   }
+});
+
+test("el manual del asistente invitado va en el HTML, sin JavaScript, en los seis idiomas", async () => {
+  const escapado = (texto: string) =>
+    texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+  for (const [idioma, t] of Object.entries(DICCIONARIOS)) {
+    const html = await (await fetch(`${SITIO}/${idioma}/agents`)).text();
+    const m = t.manual;
+    for (const texto of [m.titulo, m.invitar.titulo, m.invitar.que.trove, m.cadena.titulo, m.cadena.lista[5], m.cuidado.titulo, m.cuidado.lista[2], m.cambios.texto, m.cambios.antes]) {
+      assert.ok(html.includes(escapado(texto)), `${idioma}: ${texto}`);
+    }
+    assert.ok(html.includes(`href="${ARCHIVO_DEL_MANUAL}"`), idioma);
+    // La fecha de la versión, escrita en ese idioma, dentro de su <time>.
+    assert.match(html, new RegExp(`<time datetime="${VERSION_DE_LAS_REGLAS.agentes}">`, "i"), idioma);
+    assert.ok(html.includes(`>${escapado(versionDeLasReglas(t, VERSION_DE_LAS_REGLAS.agentes))}</time>`), idioma);
+  }
+});
+
+test("el mismo manual se sirve como texto simple, sin idioma delante", async () => {
+  const res = await fetch(`${SITIO}${ARCHIVO_DEL_MANUAL}`, { redirect: "manual" });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type") ?? "", /^text\/plain; charset=utf-8/);
+  const texto = await res.text();
+  assert.ok(texto.startsWith(`# voteRanking: ${EN.manual.titulo}\n`));
+  for (const frase of [EN.agentes.regla.texto, EN.manual.cambios.texto, EN.manual.cambios.antes, versionDeLasReglas(EN, VERSION_DE_LAS_REGLAS.agentes), EN.manual.cuidado.lista[2]]) {
+    assert.ok(texto.includes(frase), frase);
+  }
+  assert.match(texto, /\]\(https?:\/\/[^)]+\/en\/agents\)/);
+  assert.doesNotMatch(texto, /\{[a-zA-Z0-9_]+(:[^{}]*)?\}|<\/?[a-z]|undefined/);
 });
 
 // ---- La ayuda del ledger, para la persona (docs/MISIONES.md, "La guía dibujada") ----

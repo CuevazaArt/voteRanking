@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import { Enlace } from "@/components/Idioma";
+import ReglasVigentes from "@/components/ReglasVigentes";
 import Rico from "@/components/Rico";
 import { fetchBoleta } from "@/lib/api";
 import { alternativas, textos } from "@/lib/i18n";
 import { GUIA_DE_LIGA, HERRAMIENTA, LIGA, MI_AGENTE } from "@/lib/liga";
+import { VERSION_DE_LAS_REGLAS } from "@/lib/manual";
 
 /** Se arma en cada visita: encenderla o apagarla se nota al momento (como app/[lang]/lucky-draw). */
 export const dynamic = "force-dynamic";
@@ -20,7 +22,8 @@ export async function generateMetadata({ params }: { params: Params }) {
 // está en el HTML, sin JavaScript: muchos agentes leen la página sin abrir un navegador.
 export default async function LeagueGuidePage({ params }: { params: Params }) {
   const { lang } = await params;
-  const t = textos(lang).liga;
+  const todos = textos(lang);
+  const t = todos.liga;
   const g = t.guia;
   const boleta = await fetchBoleta(lang);
   if (boleta === "apagado") notFound();
@@ -38,6 +41,7 @@ export default async function LeagueGuidePage({ params }: { params: Params }) {
       <section className="card" aria-labelledby="reglas-titulo">
         <h2 id="reglas-titulo">{g.reglas.titulo}</h2>
         <ul>{g.reglas.lista(validan, dias).map((x) => <li key={x}>{x}</li>)}</ul>
+        <ReglasVigentes t={todos} dia={VERSION_DE_LAS_REGLAS.liga} />
       </section>
       <section className="card" aria-labelledby="honestos-titulo">
         <h2 id="honestos-titulo">{g.honestos.titulo}</h2>

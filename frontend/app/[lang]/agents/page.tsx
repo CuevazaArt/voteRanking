@@ -3,11 +3,13 @@ import { MarcaDeEscritura } from "@/components/ComoSeEscribio";
 import DibujoDelAsistente from "@/components/DibujoDelAsistente";
 import { ReglaDeLaLiga } from "@/components/EnlaceALaLiga";
 import { Enlace } from "@/components/Idioma";
+import ReglasVigentes from "@/components/ReglasVigentes";
 import Rico from "@/components/Rico";
 import { DEFAULT_CHAIN } from "@/lib/chains";
 import { ESCRITURAS } from "@/lib/escritura";
 import { servidorPublico } from "@/lib/explorador";
 import { alternativas, textos } from "@/lib/i18n";
+import { ARCHIVO_DEL_MANUAL, ENLACES_DEL_MANUAL, peticion, RECORRIDO, VERSION_DE_LAS_REGLAS } from "@/lib/manual";
 import { AGENTES, rutaDelTema, rutaDelVotoPreparado, SALA } from "@/lib/rutas";
 import { sitioALaVista } from "@/lib/vistaPrevia";
 
@@ -31,18 +33,19 @@ function Lista({ id, titulo, lista, children }: { id: string; titulo: string; li
 
 const CODIGO = { c: (texto: string) => <code>{texto}</code> };
 
-/** La petición con que se lee un pago en un servidor público de la red, tal como se manda. */
-const peticion = (servidor: string, id: string) => `POST ${servidor}
-Content-Type: application/json
-
-{"method": "tx", "params": [{"transaction": "${id}", "api_version": 2}]}`;
+/** Las {marcas} del manual que son enlaces a otra página del sitio (lib/manual.ts). */
+const ENLACES = Object.fromEntries(
+  (["guia", "ayuda", "contacto"] as const).map((clave) => [clave, (texto: string) => <Enlace href={ENLACES_DEL_MANUAL[clave]}>{texto}</Enlace>]),
+);
 
 // La página de los asistentes de IA (docs/AGENTES.md). La leen dos: la persona
 // que trae uno y el propio asistente. Todo está en el HTML, sin JavaScript:
 // muchos asistentes leen la página sin abrirla en un navegador.
 export default async function AgentsPage({ params }: { params: Params }) {
   const { lang } = await params;
-  const t = textos(lang).agentes;
+  const todos = textos(lang);
+  const t = todos.agentes;
+  const m = todos.manual;
   const p = t.preparado;
   const sitio = sitioALaVista();
   const servidor = servidorPublico(DEFAULT_CHAIN);
@@ -90,11 +93,40 @@ export default async function AgentsPage({ params }: { params: Params }) {
         <p className="note">{t.jurado.nota}</p>
       </section>
 
+      {/* El manual del asistente invitado (docs/AGENTES.md, sección 8). Va todo a la vista: lo que
+          espera detrás de una puerta cerrada no llega a quien lee solo el texto de la página. */}
+      <section className="manual-entrada" aria-labelledby="manual-titulo">
+        <h2 id="manual-titulo">{m.titulo}</h2>
+        <p>{m.entrada}</p>
+        <p><Rico frase={m.archivo} con={{ archivo: (x: string) => <a href={ARCHIVO_DEL_MANUAL}>{x}</a> }} /></p>
+      </section>
+
       <Lista id="asistente-titulo" titulo={t.asistente.titulo} lista={t.asistente.lista}>
         <h3>{t.asistente.antes.titulo}</h3>
         <ul>{t.asistente.antes.lista.map((x) => <li key={x}>{x}</li>)}</ul>
         <p className="note">{t.asistente.antes.nota}</p>
       </Lista>
+
+      <section className="card" aria-labelledby="invitar-titulo">
+        <h2 id="invitar-titulo">{m.invitar.titulo}</h2>
+        <p>{m.invitar.entrada}</p>
+        <ul className="manual-recorrido">
+          {RECORRIDO.map((x) => <li key={x.clave}><Enlace href={x.ruta}>{x.nombre(todos)}</Enlace> <span>{m.invitar.que[x.clave]}</span></li>)}
+        </ul>
+        <p className="note">{m.invitar.nota}</p>
+      </section>
+
+      <section className="card" aria-labelledby="cadena-titulo">
+        <h2 id="cadena-titulo">{m.cadena.titulo}</h2>
+        <p><Rico frase={m.cadena.entrada} con={ENLACES} /></p>
+        <ul>{m.cadena.lista.map((x) => <li key={x}>{x}</li>)}</ul>
+      </section>
+
+      <section className="card" aria-labelledby="cuidado-titulo">
+        <h2 id="cuidado-titulo">{m.cuidado.titulo}</h2>
+        <p>{m.cuidado.entrada}</p>
+        <ul>{m.cuidado.lista.map((x) => <li key={x}><Rico frase={x} con={ENLACES} /></li>)}</ul>
+      </section>
 
       {servidor && (
         <section className="card agentes-leer" aria-labelledby="leer-titulo">
@@ -113,6 +145,7 @@ export default async function AgentsPage({ params }: { params: Params }) {
         </section>
       )}
       <p><Rico frase={t.reporta} con={{ sala: (x: string) => <Enlace href={SALA}>{x}</Enlace> }} /></p>
+      <ReglasVigentes t={todos} dia={VERSION_DE_LAS_REGLAS.agentes} />
     </article>
   );
 }
