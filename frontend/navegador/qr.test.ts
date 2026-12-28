@@ -72,8 +72,10 @@ test("las direcciones cortas del QR mandan a la portada con su marca", async () 
     assert.equal(r.status, 307, corta);
     assert.equal(new URL(r.headers.get("location")!, SITIO).pathname + new URL(r.headers.get("location")!, SITIO).search, destino, corta);
   }
-  // Con el idioma elegido en el botón, a la portada en ese idioma. Y lo que no es /A ni /B sigue como siempre.
-  const ja = await fetch(`${SITIO}/B`, { redirect: "manual", headers: { cookie: "vr-idioma=ja" } });
+  // En el idioma del navegador; con uno elegido en el botón, en ese. Y lo que no es /A ni /B sigue como siempre.
+  const es = await fetch(`${SITIO}/A`, { redirect: "manual", headers: { "accept-language": "es-MX,es;q=0.9,en;q=0.8" } });
+  assert.match(es.headers.get("location")!, /\/es\?qr=a$/);
+  const ja = await fetch(`${SITIO}/B`, { redirect: "manual", headers: { cookie: "vr-idioma=ja", "accept-language": "es-MX" } });
   assert.match(ja.headers.get("location")!, /\/ja\?qr=b$/);
   const otra = await fetch(`${SITIO}/C`, { redirect: "manual" });
   assert.match(otra.headers.get("location")!, /\/en\/C$/);
