@@ -30,7 +30,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/legal/](docs/legal/) | Legal drafts (terms, donations, content, privacy) for a lawyer to review. |
 | [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Why AGPL-3.0 and what is left to review. |
 | [docs/LEGALES.md](docs/LEGALES.md) | The Support, Terms and Privacy pages of the site: where their texts live and how they are built. |
-| [docs/COMPARACION-CADENAS.md](docs/COMPARACION-CADENAS.md) | XRPL compared with Ethereum, Base and XRPL EVM. |
+| [docs/COMPARACION-CADENAS.md](docs/COMPARACION-CADENAS.md) | The study behind the choice of XRPL: compared with Ethereum, Base and XRPL EVM. |
 | [docs/MULTICADENA.md](docs/MULTICADENA.md) | A core ready for several chains, launching only on XRPL. |
 | [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Proposed resources, technologies and costs for each stage of growth. |
 | [docs/PLAN_ALPHA.md](docs/PLAN_ALPHA.md) | The alpha plan: stack, milestones and costs. |
@@ -115,6 +115,10 @@ Without the lector running, the interface shows sample data. Without a Xaman key
 
 - **Automated tests:** on every push and PR, GitHub Actions runs the site's unit tests, checks its types and builds it; runs the lector's `pytest` against a real PostgreSQL; and tests the secrets and image tools ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - **Publishing:** the site runs on Vercel (folder `frontend/`) and the lector on Render with [render.yaml](render.yaml). The lector keeps everything in Neon's PostgreSQL database, connected through `DATABASE_URL`. The team keeps its operations guides (accounts, secrets, limits and what to do during an attack) outside this repository; to report a security flaw, see [SECURITY.md](SECURITY.md).
+
+## How it is built
+
+voteRanking is built with the help of AI assistants. Automated tests run on every push and pull request, and a person makes the product decisions and approves each merge into `main`.
 
 ## Status
 
