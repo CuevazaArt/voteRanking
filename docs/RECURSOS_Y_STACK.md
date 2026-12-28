@@ -1,113 +1,113 @@
-# voteRanking: recursos y tecnologías para crecer
+# voteRanking: resources and technologies to grow
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**. A "proposal" that already competes is a **candidate**, and its "label" is the **card**.
 
-> **Documento histórico.** Es la propuesta del 13 de diciembre de 2026, de antes de construir la alpha, y se guarda como estaba. Lo que se decidió y se construyó está en [PLAN_ALPHA.md](PLAN_ALPHA.md) y en el [README](../README.md): PostgreSQL desde el inicio (SQLite se retiró en el hito 1), con la web en Vercel, el lector en Render y la base en Neon.
+> **Historical document.** It is the proposal of December 13, 2026, from before the alpha was built, and it is kept as it was. What was decided and built is in [PLAN_ALPHA.md](PLAN_ALPHA.md) and in the [README](../README.md): PostgreSQL from the start (SQLite was removed in milestone 1), with the site on Vercel, the reader on Render and the database on Neon.
 >
-> **Propuesta**, 13 de diciembre de 2026. Nada de esto está decidido ni cambiado en el código. La elección final del stack es una decisión grande de arquitectura y la toma el fundador.
+> **Proposal**, December 13, 2026. None of this is decided or changed in the code. The final choice of the stack is a big architecture decision and the founder makes it.
 >
-> Pedido del fundador: una suma de recursos y tecnologías suficiente, elástica y, sobre todo, que escale de forma natural y sencilla. Precios revisados el 13 de diciembre de 2026 en las páginas oficiales citadas al final; cambian seguido, así que conviene revisarlos de nuevo antes de contratar.
+> The founder's request: a sum of resources and technologies that is sufficient, elastic and, above all, scales in a natural and simple way. Prices reviewed on December 13, 2026 on the official pages cited at the end; they change often, so it is advisable to review them again before contracting.
 
-## 1. Principios
+## 1. Principles
 
-1. **Pocas piezas al inicio.** Una web, un lector de la cadena y una base de datos. Cada pieza nueva se agrega solo cuando una medida lo pide (lentitud, costo, carga), no antes.
-2. **Crecer sin rehacer.** Cada pieza se elige para que escalar sea cambiar de plan o de tamaño, no de tecnología.
-3. **La cadena es la verdad de los votos.** Cada voto es una transacción pública en XRPL. El foro, las cuentas y el conteo viven en el servidor: solo cuentan los votos de wallets con cuenta en el sitio y sin sanción, y el sitio publica el resultado de cada pago ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
-4. **Respetar lo que ya existe:** Next.js, React, TypeScript y ECharts en `frontend/`; Python con xrpl-py y FastAPI en `indexer/`. Solo cambia SQLite por una base que aguante varios usuarios a la vez, cuando haga falta. (Hecho: PostgreSQL desde el hito 1.)
-5. **Accesibilidad primero** (`DISENO.md` §1 bis): navegar sin wallet, páginas rápidas en celular.
+1. **Few pieces at the start.** One site, one chain reader and one database. Each new piece is added only when a measurement calls for it (slowness, cost, load), not before.
+2. **Grow without redoing.** Each piece is chosen so that scaling means changing plan or size, not technology.
+3. **The chain is the truth of the votes.** Each vote is a public transaction on XRPL. The forum, the accounts and the count live on the server: only the votes of wallets with an account on the site and without a sanction count, and the site publishes the result of each payment ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
+4. **Respect what already exists:** Next.js, React, TypeScript and ECharts in `frontend/`; Python with xrpl-py and FastAPI in `indexer/`. Only SQLite changes, for a database that can handle several users at once, when it is needed. (Done: PostgreSQL since milestone 1.)
+5. **Accessibility first** (`DISENO.md` §1 bis): browsing without a wallet, fast pages on phones.
 
-## 2. Mapa de piezas
+## 2. Map of pieces
 
 ```
-[Navegador]
-   |  páginas, buscador, tendencias, foro (sin wallet)
+[Browser]
+   |  pages, search, trends, forum (no wallet)
    v
-[Web insignia: Next.js]  ---- firma de voto ----> [Wallet Xaman] --> [XRP Ledger]
-   |  lee y escribe (foro, cuentas, moderación)                          |
-   v                                                                    |
-[PostgreSQL: foro, índice de votos, búsqueda, tendencias]  <-- escribe -- [Lector Python (xrpl-py)]
-   |                                                                    + API FastAPI
-   +-- imágenes (arte donado, tarjetas para redes) --> [Almacenamiento de objetos + CDN]
+[Flagship site: Next.js]  ---- vote signature ----> [Xaman wallet] --> [XRP Ledger]
+   |  reads and writes (forum, accounts, moderation)                     |
+   v                                                                     |
+[PostgreSQL: forum, vote index, search, trends]  <-- writes -- [Python reader (xrpl-py)]
+   |                                                                     + FastAPI API
+   +-- images (donated art, cards for social networks) --> [Object storage + CDN]
 ```
 
-## 3. Pieza por pieza
+## 3. Piece by piece
 
-| Pieza | Recomendación | Cómo crece sin rehacerse | Alternativas breves |
+| Piece | Recommendation | How it grows without being redone | Brief alternatives |
 |---|---|---|---|
-| **Web insignia** (páginas, explorador, foro) | Next.js en **Vercel** | Más tráfico = más plan; las páginas de rankings se cachean en la CDN | Cloudflare Pages / Workers; Netlify; el mismo servidor del lector |
-| **Lector de la cadena** | El de hoy, Python + xrpl-py, en un **servidor siempre encendido** pequeño | Un proceso por cadena; si crece, se separa el lector de la API | Render (worker), Hetzner, Fly.io, Railway |
-| **API de lectura** | FastAPI actual, junto al lector al inicio | Varias copias detrás de un balanceador; la base es compartida | Leer la base directo desde Next.js |
-| **Base de datos** | **PostgreSQL administrado** (Neon o Supabase) en lugar de SQLite cuando haya foro | Subir tamaño; luego réplicas de solo lectura para el explorador | Seguir con SQLite en el prototipo; Postgres propio en un servidor |
-| **Foro** (postulación, curado, discusión) | **Propio y sencillo**, en Next.js + Postgres | Tablas de hilos, mensajes y reportes; se indexan con la búsqueda | **Discourse** autoalojado (código abierto) con inicio de sesión propio |
-| **Buscador** | Búsqueda de texto de **PostgreSQL** (con trigramas para errores de tecleo) | Al pasar de cientos de miles de elementos: Meilisearch o Typesense | Algolia (de pago) |
-| **Tendencias** | Tabla de agregados por hora y día que calcula una tarea periódica | Caché en Redis (Upstash) cuando se lean muchísimo | Vistas materializadas de Postgres |
-| **Cuentas** | Navegar sin cuenta. Para votar: wallet. Para escribir en el foro: **inicio de sesión con la wallet** (firma de Xaman) | Se suman otros métodos sin cambiar el modelo | Correo o redes sociales para escribir en el foro sin wallet [Abierto] |
-| **Imágenes** (arte donado, tarjetas para redes) | **Cloudflare R2** + CDN | Se paga por GB; la salida de datos no cuesta | Supabase Storage, Vercel Blob |
-| **Tareas en segundo plano** | Una tabla de trabajos en Postgres (tendencias, fotos por temporada, hash de postulados) | Cola administrada solo si hay muchos trabajos | Upstash QStash, Redis |
-| **Nodo de XRPL** | Servidores públicos de Testnet | En red principal: proveedor de nodos o nodo propio cuando el volumen lo pida | — |
-| **Observabilidad** | Registros del hosting + alertas de errores (Sentry u otro) + chequeo de `/health` | Métricas y paneles cuando haya equipo | Grafana, Better Stack |
-| **Protección** | Límites de frecuencia por IP y por wallet; CDN delante | Reglas de firewall de la CDN; verificación anti-bots en el foro | Cloudflare delante de todo |
+| **Flagship site** (pages, explorer, forum) | Next.js on **Vercel** | More traffic = a bigger plan; the ranking pages are cached in the CDN | Cloudflare Pages / Workers; Netlify; the same server as the reader |
+| **Chain reader** | Today's, Python + xrpl-py, on a small **always-on server** | One process per chain; if it grows, the reader is separated from the API | Render (worker), Hetzner, Fly.io, Railway |
+| **Read API** | The current FastAPI, next to the reader at the start | Several copies behind a load balancer; the database is shared | Reading the database directly from Next.js |
+| **Database** | **Managed PostgreSQL** (Neon or Supabase) instead of SQLite when there is a forum | Increase the size; then read-only replicas for the explorer | Staying with SQLite in the prototype; own Postgres on a server |
+| **Forum** (proposal, curation, discussion) | **Own and simple**, in Next.js + Postgres | Tables of threads, messages and reports; they are indexed with the search | Self-hosted **Discourse** (open source) with its own sign-in |
+| **Search** | **PostgreSQL** text search (with trigrams for typos) | Past hundreds of thousands of elements: Meilisearch or Typesense | Algolia (paid) |
+| **Trends** | A table of aggregates per hour and day calculated by a periodic task | Cache in Redis (Upstash) when they are read a great deal | Postgres materialized views |
+| **Accounts** | Browsing without an account. To vote: a wallet. To write in the forum: **sign-in with the wallet** (Xaman signature) | Other methods are added without changing the model | Email or social networks to write in the forum without a wallet [Open] |
+| **Images** (donated art, cards for social networks) | **Cloudflare R2** + CDN | Paid per GB; data egress costs nothing | Supabase Storage, Vercel Blob |
+| **Background tasks** | A table of jobs in Postgres (trends, season snapshots, hash of proposals) | A managed queue only if there are many jobs | Upstash QStash, Redis |
+| **XRPL node** | Public Testnet servers | On Mainnet: a node provider or a node of our own when the volume calls for it | — |
+| **Observability** | Hosting logs + error alerts (Sentry or another) + a check of `/health` | Metrics and dashboards when there is a team | Grafana, Better Stack |
+| **Protection** | Rate limits per IP and per wallet; CDN in front | Firewall rules of the CDN; anti-bot verification in the forum | Cloudflare in front of everything |
 
-## 4. Moderación
+## 4. Moderation
 
-Al inicio es **centralizada** (`DISENO.md` §10 bis). Lo mínimo para el foro:
+At the start it is **centralized** (`DISENO.md` §10 bis). The minimum for the forum:
 
-- Botón de **reportar** y una **cola de moderación** para el equipo.
-- **Roles** guardados en la base (fan, moderador, admin), para que después se puedan dar a miembros del fandom sin rehacer nada.
-- **Registro de cada acción de moderación** (qué se ocultó, quién y por qué). Sirve para la confianza hoy y para pasar la moderación al fandom mañana.
-- Freno al spam: límite de mensajes por cuenta y por periodo, lista de palabras, y que escribir pida iniciar sesión con wallet.
-- El modelo de recompensas para moderadores del fandom queda pendiente. [Abierto]
+- A **report** button and a **moderation queue** for the team.
+- **Roles** stored in the database (fan, moderator, admin), so that later they can be given to members of the fandom without redoing anything.
+- **A log of every moderation action** (what was hidden, who and why). It serves trust today and handing moderation over to the fandom tomorrow.
+- A brake on spam: a limit of messages per account and per period, a word list, and writing requires signing in with a wallet.
+- The reward model for fandom moderators is pending. [Open]
 
-## 5. Costos aproximados por etapa
+## 5. Approximate costs by stage
 
-Estimaciones en dólares al mes, sin impuestos. Las etapas 2 y 3 dependen mucho del tráfico real; son órdenes de magnitud, no presupuestos.
+Estimates in dollars per month, without taxes. Stages 2 and 3 depend a lot on real traffic; they are orders of magnitude, not budgets.
 
-| Pieza | 1. Prototipo (Testnet, pocos usuarios) | 2. Crecimiento (miles de usuarios) | 3. Gran escala (cientos de miles o más) |
+| Piece | 1. Prototype (Testnet, few users) | 2. Growth (thousands of users) | 3. Large scale (hundreds of thousands or more) |
 |---|---|---|---|
-| Web (Vercel) | $0 (Hobby) | $20 (Pro, incluye $20 de uso) + uso extra | Cientos; o Enterprise |
-| Lector + API | $0 a $7 (Render) o €5.49 (Hetzner CPX02) | $7 a $25 (Render) o €9.99 a €16.99 (Hetzner) | Varias máquinas; cientos |
-| Base de datos | $0 (Neon Free o Supabase Free) | $25 (Supabase Pro) o Neon por uso | Cientos a miles, con réplicas |
-| Imágenes (R2) | $0 (10 GB gratis) | Centavos a pocos dólares | Decenas |
-| Caché (Upstash) | No hace falta | $0 a pocos dólares | Decenas |
-| Buscador dedicado | No hace falta | No hace falta | Decenas a cientos |
-| **Total aproximado** | **$0 a $10** | **$50 a $150** | **$500 a varios miles** |
+| Site (Vercel) | $0 (Hobby) | $20 (Pro, includes $20 of usage) + extra usage | Hundreds; or Enterprise |
+| Reader + API | $0 to $7 (Render) or €5.49 (Hetzner CPX02) | $7 to $25 (Render) or €9.99 to €16.99 (Hetzner) | Several machines; hundreds |
+| Database | $0 (Neon Free or Supabase Free) | $25 (Supabase Pro) or Neon by usage | Hundreds to thousands, with replicas |
+| Images (R2) | $0 (10 GB free) | Cents to a few dollars | Tens |
+| Cache (Upstash) | Not needed | $0 to a few dollars | Tens |
+| Dedicated search engine | Not needed | Not needed | Tens to hundreds |
+| **Approximate total** | **$0 to $10** | **$50 to $150** | **$500 to several thousand** |
 
-Notas:
-- **Vercel Hobby** pausa la cuenta si se pasa de sus límites y no permite comprar más uso; Vercel presenta Pro como el plan para negocios. Antes de recibir dinero real conviene pasar a Pro y revisar sus términos.
-- **Supabase Free** pausa los proyectos tras una semana sin actividad; **Neon Free** no menciona pausa por inactividad en su página de precios, pero limita a 1 GB por proyecto.
-- **Render** tiene un plan gratis para servicios; un lector que debe estar siempre leyendo encaja mejor en un plan de pago o en un servidor propio pequeño.
-- La **reserva de XRPL** (1 XRP por cuenta más 0,2 XRP por objeto) la paga cada fan al activar su wallet, no el proyecto.
+Notes:
+- **Vercel Hobby** pauses the account if its limits are exceeded and does not allow buying more usage; Vercel presents Pro as the plan for businesses. Before receiving real money it is advisable to move to Pro and review its terms.
+- **Supabase Free** pauses projects after a week without activity; **Neon Free** does not mention a pause for inactivity on its pricing page, but it limits to 1 GB per project.
+- **Render** has a free plan for services; a reader that must always be reading fits better in a paid plan or on a small server of our own.
+- The **XRPL reserve** (1 XRP per account plus 0.2 XRP per object) is paid by each fan when activating their wallet, not by the project.
 
-## 6. Cómo crece cada pieza
+## 6. How each piece grows
 
-1. **Prototipo:** lo que había el 13 de diciembre de 2026. SQLite servía mientras solo el lector escribía; se retiró en el hito 1.
-2. **Al llegar el foro:** pasar a PostgreSQL administrado, porque web y lector escriben a la vez. El esquema actual de `store.py` se traslada casi igual.
-3. **Más lecturas:** caché en la CDN para páginas de rankings y tendencias; réplica de lectura de la base.
-4. **Más búsqueda:** sumar Meilisearch o Typesense alimentado desde Postgres.
-5. **Más votos:** separar lector y API; un lector por cadena; nodo de XRPL propio o de proveedor.
-6. **Más comunidad:** roles de moderación al fandom, con el registro de acciones ya existente.
+1. **Prototype:** what there was on December 13, 2026. SQLite was enough while only the reader wrote; it was removed in milestone 1.
+2. **When the forum arrives:** move to managed PostgreSQL, because site and reader write at the same time. The current schema of `store.py` moves over almost unchanged.
+3. **More reads:** cache in the CDN for ranking pages and trends; a read replica of the database.
+4. **More search:** add Meilisearch or Typesense fed from Postgres.
+5. **More votes:** separate reader and API; one reader per chain; an XRPL node of our own or from a provider.
+6. **More community:** moderation roles to the fandom, with the action log that already exists.
 
-## 7. Recomendación y lo que decides tú
+## 7. Recommendation and what you decide
 
-Recomendación: **Next.js en Vercel + lector Python en un servidor pequeño siempre encendido + PostgreSQL administrado + R2 para imágenes**, con foro propio sobre la misma base. Son cuatro piezas, todas con plan gratis o muy barato para empezar, y cada una crece cambiando de plan.
+Recommendation: **Next.js on Vercel + Python reader on a small always-on server + managed PostgreSQL + R2 for images**, with an own forum on the same database. They are four pieces, all with a free or very cheap plan to start, and each one grows by changing plan.
 
-Actualización del 13 de diciembre de 2026: el fundador decidió foro propio, lector en Render, escribir en el foro solo con wallet hasta alcanzar madurez y PostgreSQL desde el inicio. También eligió Neon: en la alpha los datos voluntarios se ligan a la wallet con consentimiento y las cuentas con correo llegan después. Detalle en `PLAN_ALPHA.md` §3.
+Update of December 13, 2026: the founder decided on an own forum, the reader on Render, writing in the forum only with a wallet until maturity is reached, and PostgreSQL from the start. The founder also chose Neon: in the alpha the voluntary data is tied to the wallet with consent and accounts with email come later. Detail in `PLAN_ALPHA.md` §3.
 
-Decisiones que se le presentaron:
-- Neon o Supabase (Supabase trae cuentas y almacenamiento; Neon es solo base de datos y no se pausa por inactividad).
-- Foro propio o Discourse autoalojado.
-- Render o un servidor propio (Hetzner u otro) para el lector.
-- Si se puede escribir en el foro sin wallet (correo o redes) o solo con wallet.
-- Cuándo pasar de SQLite a PostgreSQL. (Resuelto: desde el inicio, [PLAN_ALPHA.md](PLAN_ALPHA.md).)
+Decisions that were put to the founder:
+- Neon or Supabase (Supabase brings accounts and storage; Neon is only a database and is not paused for inactivity).
+- Own forum or self-hosted Discourse.
+- Render or a server of our own (Hetzner or another) for the reader.
+- Whether writing in the forum is possible without a wallet (email or social networks) or only with a wallet.
+- When to move from SQLite to PostgreSQL. (Settled: from the start, [PLAN_ALPHA.md](PLAN_ALPHA.md).)
 
-## Fuentes (consultadas el 13 de diciembre de 2026)
+## Sources (consulted on December 13, 2026)
 
-- Vercel, precios y plan Hobby: https://vercel.com/pricing y https://vercel.com/docs/plans/hobby
-- Neon, precios: https://neon.com/pricing
-- Supabase, precios: https://supabase.com/pricing
-- Cloudflare R2, precios: https://developers.cloudflare.com/r2/pricing/ (el precio de almacenamiento estándar sube de $0.015 a $0.0185 por GB-mes para suscripciones nuevas desde el 1 de enero de 2027)
-- Render, precios: https://render.com/pricing
-- Hetzner Cloud, Regular Performance: https://www.hetzner.com/cloud/regular-performance/ (precios en euros, sin IVA, ubicación HEL1)
-- Upstash Redis, precios: https://upstash.com/pricing/redis
-- Discourse, precios: https://www.discourse.org/pricing
-- XRPL, reservas: https://xrpl.org/docs/concepts/accounts/reserves
+- Vercel, pricing and Hobby plan: https://vercel.com/pricing and https://vercel.com/docs/plans/hobby
+- Neon, pricing: https://neon.com/pricing
+- Supabase, pricing: https://supabase.com/pricing
+- Cloudflare R2, pricing: https://developers.cloudflare.com/r2/pricing/ (the standard storage price goes up from $0.015 to $0.0185 per GB-month for new subscriptions from January 1, 2027)
+- Render, pricing: https://render.com/pricing
+- Hetzner Cloud, Regular Performance: https://www.hetzner.com/cloud/regular-performance/ (prices in euros, without VAT, location HEL1)
+- Upstash Redis, pricing: https://upstash.com/pricing/redis
+- Discourse, pricing: https://www.discourse.org/pricing
+- XRPL, reserves: https://xrpl.org/docs/concepts/accounts/reserves
