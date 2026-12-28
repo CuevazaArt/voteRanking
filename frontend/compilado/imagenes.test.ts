@@ -15,7 +15,9 @@ const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
 const PUERTO = 3189;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const PUERTO_SIN_GOOGLE = 3351;
+// Un puerto que no use ninguna otra prueba de esta carpeta: corren a la vez, y con el de otra este sitio
+// no arranca y la prueba acaba pidiéndole las imágenes al de ella, que sí recibe las letras (lib/puertos.test.ts).
+const PUERTO_SIN_GOOGLE = 3353;
 const SIN_GOOGLE = `http://127.0.0.1:${PUERTO_SIN_GOOGLE}`;
 
 /** Las tarjetas: la de la portada, la de un tema y la de un voto, sola y con cada frase de un reto, en cada idioma. */

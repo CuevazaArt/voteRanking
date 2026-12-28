@@ -108,7 +108,13 @@ test("la fiesta sale por encima de la hoja del voto, no estorba y se quita sola"
     // La de la firma se desvanece mientras entra la grande: por un momento hay dos lienzos.
     const GRANDE = `${LIENZO}[data-guirnalda]`;
     await p.locator(GRANDE).waitFor({ state: "attached", timeout: 5_000 });
-    await p.waitForTimeout(900);
+    // La fiesta tarda en llenar el lienzo, y en una máquina lenta, más: se mira varias veces hasta verla
+    // pintada, en vez de medirla una sola vez a los 900 ms y después de tomar la captura.
+    let pintado = 0;
+    for (const fin = Date.now() + 5_000; pintado <= 0.05 && Date.now() < fin;) {
+      await p.waitForTimeout(150);
+      pintado = Math.max(pintado, await llenura(p, GRANDE));
+    }
     const lugar = await p.evaluate((sel) => {
       const c = document.querySelector<HTMLCanvasElement>(sel)!;
       const encima = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
@@ -118,7 +124,7 @@ test("la fiesta sale por encima de la hoja del voto, no estorba y se quita sola"
     assert.ok(lugar.capa, "el lienzo está en la capa superior, delante del diálogo");
     assert.equal(lugar.toques, "none");
     assert.notEqual(lugar.debajo, "CANVAS", "los toques pasan a la hoja");
-    assert.ok(await llenura(p, GRANDE) > 0.05, "hay fiesta pintada");
+    assert.ok(pintado > 0.05, `hay fiesta pintada (se llenó ${pintado})`);
     await p.locator(GRANDE).waitFor({ state: "detached", timeout: 12_000 });
     assert.equal(await p.locator(LIENZO).count(), 0, "no queda ningún lienzo");
     assert.equal(await p.locator("dialog[open]").count(), 1, "la hoja sigue abierta");

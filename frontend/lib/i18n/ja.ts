@@ -522,7 +522,8 @@ export const JA: Textos = {
     arteDe: (nombre: string) => `${nombre}への票に書き込まれたアート`,
     arteNota: "支払いの中の2つ目のメモに入っています。集計には影響しません。",
     arteQrLetras: "QRコードは絵の一部で、ブロック文字で書かれています。voteRanking.app につながります。",
-    arteQrBits: "この票には voteRanking.app へのQRコードも、3つ目のメモ(56バイト)に入っています。ここではそのバイトから描いています。",
+    arteQrAbre: "スキャンして開く",
+    arteQrPintado: "この票と一緒に書かれたQRのメモから描いています。",
     arteQrAlt: "voteRanking.app につながるQRコード",
   },
   red: {

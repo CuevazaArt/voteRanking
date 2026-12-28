@@ -1,6 +1,7 @@
-"""La prueba del QR dentro de cada voto (qr_del_voto.py, docs/QR_DEL_VOTO.md): el arte del voto
-con un QR hacia la web, escrito de dos formas que se alternan. No cambia el conteo, nunca hace
-fallar el voto y solo puede llevar a voteranking.app."""
+"""El QR dentro de cada voto (qr_del_voto.py, docs/QR_DEL_VOTO.md): el arte del voto con un QR
+hacia la web, escrito en bits en una nota aparte. No cambia el conteo, nunca hace fallar el voto
+y solo puede llevar a voteranking.app. La otra forma, en letras, ya no se escribe (Juan, 28 de
+diciembre de 2026), pero el voto que quedó escrito así se sigue leyendo."""
 
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from voteranking_indexer.config import Settings
 from voteranking_indexer.forum import Forum
 from voteranking_indexer.ingest import handle_entry
 from voteranking_indexer.memo import VoteMemo, build_memo, parse_memos, to_hex
-from voteranking_indexer.qr_del_voto import (BLOCKS, FORMS, MEMO_TYPE_ART_QR, MEMO_TYPE_QR, ROWS, SIDE, VoteQr,
+from voteranking_indexer.qr_del_voto import (BLOCKS, FORM, FORMS, MEMO_TYPE_ART_QR, MEMO_TYPE_QR, ROWS, SIDE, VoteQr,
                                              matrix_from_bits, matrix_from_rows, read_art_and_qr, read_url)
 from voteranking_indexer.xaman import WalletRequests
 
@@ -37,18 +38,42 @@ OTHER_ROWS = ["█▀▀▀▀▀█ ▀▀▀▀▀ █▀▀▀▀▀█", "�
               "█ ███ █ ▄▄▀▀▄▄▄▄▄█ █", "█ ▀▀▀ █ █▄▄▄▀█▄▄▀▄", "▀▀▀▀▀▀▀ ▀▀     ▀ ▀▀▀"]
 
 
+# El arte del voto que Juan firmó el 28 de diciembre de 2026 con el QR en letras (best-fruit, Banana),
+# tal como quedó en la red: nota `voteRanking/art/v2`. Ya no se escribe así, y este se tiene que seguir leyendo.
+LETTERS_VOTE = "\n".join([
+    "          I voted for Banana",
+    "       What is the best fruit?",
+    "\\/" * 19,
+    "",
+    "                 █▀▀▀▀▀█  █▀ ▄ █▀▀▀▀▀█",
+    "                 █ ███ █ ▀▄    █ ███ █",
+    "                 █ ▀▀▀ █   ▀▀  █ ▀▀▀ █",
+    "       =%        ▀▀▀▀▀▀▀ █ ▀▄▀ ▀▀▀▀▀▀▀",
+    "BA    @@@[   NA  ██▀ █▀▀▀▀▄▀▀█▀▀▄▄▄█▄▄",
+    "NABAN%@@@%ANABA   █  ▀▄▀▄▄▄█▀  █ ▄",
+    ' ""==]@@@[==""     ▀▀  ▀▀▄▀ ▀▀█ ▄    █',
+    "    ,NANABA      █▀▀▀▀▀█ █▄▀▄▀█   ▀▀▄",
+    '  ,NA`"NA"BA,    █ ███ █ ▀▀▀▀█  ▀▀ ▀█',
+    " .NA   NA  `BA   █ ▀▀▀ █ █   ▄▄ ▀ ▄ ▄█",
+    "       N`        ▀▀▀▀▀▀▀ ▀▀ ▀  ▀▀ ▀  ▀",
+    "",
+    "\\/" * 19,
+    "voteRanking.app  season 1  2026-12-28",
+])
+
+
 def real() -> dict:
     return qr.load()
 
 
-def small(letters_piece: str | None = None, bits_piece: str = PIECE) -> dict:
-    """Los QR de verdad con una sola pieza chica por forma, para un voto de prueba."""
+def small(piece: str = PIECE) -> dict:
+    """Los QR de verdad con una sola pieza chica, para un voto de prueba."""
     data = real()
-    rows = data["letters"]["rows"]
-    if letters_piece is None:
-        letters_piece = "\n".join(["         I voted for Merlin", "", *("  MERLIN" + " " * 9 + row for row in rows)])
-    return {"letters": {"rows": rows, "pieces": {"most-powerful/merlin": letters_piece}},
-            "bits": {"data": data["bits"]["data"], "pieces": {"most-powerful/merlin": bits_piece}}}
+    return {"letters": {"rows": data["letters"]["rows"]}, "bits": {"data": data["bits"]["data"], "pieces": {"most-powerful/merlin": piece}}}
+
+
+def letters_note(text: str = LETTERS_VOTE) -> dict:
+    return {"Memo": {"MemoType": to_hex(MEMO_TYPE_ART_QR), "MemoData": text.encode().hex().upper()}}
 
 
 def memo_of(memos: list[dict], kind: str) -> bytes | None:
@@ -58,11 +83,11 @@ def memo_of(memos: list[dict], kind: str) -> bytes | None:
     return None
 
 
-# ================= Los dos QR llevan a la web, y a ningún otro lado =================
+# ================= El QR lleva a la web, y a ningún otro lado =================
 
-def test_each_form_has_its_own_code_and_both_lead_to_the_site():
+def test_the_code_leads_to_the_site_and_so_does_the_one_once_written_in_letters():
     data = real()
-    assert set(data) == set(FORMS)
+    assert set(data) == set(FORMS) and FORM == "bits"
     assert read_url(matrix_from_rows(data["letters"]["rows"])) == "HTTPS://VOTERANKING.APP/A"
     assert read_url(matrix_from_bits(data["bits"]["data"])) == "HTTPS://VOTERANKING.APP/B"
     # En letras: once renglones de 21 de ancho, solo medios bloques y huecos. En bits: 56 bytes.
@@ -80,13 +105,13 @@ def test_a_code_that_leads_elsewhere_is_never_used(tmp_path):
     good = real()
     bad = tmp_path / "otro.json"
     bad.write_text(json.dumps({
-        "letters": {"rows": OTHER_ROWS, "pieces": {"a/b": "x"}},
+        "letters": {"rows": OTHER_ROWS},
         "bits": {"data": good["bits"]["data"].hex(), "pieces": {"a/b": "y"}}}), encoding="utf-8")
     assert set(qr.load.__wrapped__(bad)) == {"bits"}
     bad.write_text(json.dumps({
-        "letters": {"rows": good["letters"]["rows"], "pieces": {}}, "bits": {"data": OTHER_BITS.hex(), "pieces": {}}}), encoding="utf-8")
+        "letters": {"rows": good["letters"]["rows"]}, "bits": {"data": OTHER_BITS.hex(), "pieces": {}}}), encoding="utf-8")
     assert set(qr.load.__wrapped__(bad)) == {"letters"}
-    # Roto, vacío o ausente: no hay prueba, y nada falla.
+    # Roto, vacío o ausente: no hay QR, y nada falla.
     bad.write_text("{", encoding="utf-8")
     assert qr.load.__wrapped__(bad) == {} and qr.load.__wrapped__(tmp_path / "no-existe.json") == {}
     # Lo que no es un QR de los nuestros no se lee como dirección.
@@ -96,21 +121,12 @@ def test_a_code_that_leads_elsewhere_is_never_used(tmp_path):
 
 # ================= Las piezas hechas de antemano =================
 
-def test_every_possible_vote_has_a_piece_in_each_form():
+def test_every_possible_vote_has_its_piece():
     data, votes = real(), {f"{t}/{c}" for t, c in catalog_votes()}
     assert len(votes) > 300
-    assert set(data["letters"]["pieces"]) == set(data["bits"]["pieces"]) == votes
-    rows = data["letters"]["rows"]
-    for key, text in data["letters"]["pieces"].items():
-        lines = text.split("\n")
-        assert all(" " <= ch <= "~" or ch in BLOCKS for line in lines for ch in line), key
-        assert max(len(line) for line in lines) <= WIDTH and lines[0].strip().startswith("I voted for "), key
-        # El QR entero cierra la pieza, con un renglón vacío arriba y dos letras de aire a su izquierda.
-        block = lines[-ROWS:]
-        col = min(next(i for i, ch in enumerate(line) if ch in BLOCKS) for line in block)
-        assert [line[col:].rstrip() for line in block] == rows and lines[-ROWS - 1] == "", key
-        assert all(line[col - 2:col] == "  " for line in block) and col >= 2, key
-        assert not any(ch in BLOCKS for line in lines[:-ROWS] for ch in line), key
+    assert set(data["bits"]["pieces"]) == votes
+    # Las letras ya no se escriben: de ellas queda el QR, para reconocerlo al leer, y ninguna pieza.
+    assert set(data["letters"]) == {"rows"}
     for key, text in data["bits"]["pieces"].items():
         lines = text.split("\n")
         assert all(" " <= ch <= "~" for line in lines for ch in line), key
@@ -118,26 +134,23 @@ def test_every_possible_vote_has_a_piece_in_each_form():
         assert all(line == line.rstrip() for line in lines) and lines[-1].strip(), key
 
 
-def test_every_vote_fits_in_both_forms_and_fills_what_is_left():
+def test_every_vote_fits_and_fills_what_is_left():
     """La regla de Juan (25 de diciembre de 2026): usar cada recurso hasta su límite. Con el QR
-    también: las dos formas caben junto a su voto, también al moverlo, y llenan casi todo."""
+    también: el arte y su QR caben junto a su voto, también al moverlo, y llenan casi todo."""
     test = VoteQr("1")
-    fill: dict[str, list[float]] = {form: [] for form in FORMS}
+    fill: list[float] = []
     for topic, candidate in catalog_votes():
         for move in (False, True):
             vote = build_memo(VoteMemo(topic, candidate, move))
-            for form in FORMS:
-                memos = test.memos(form, topic, candidate, vote, season=12, day=DAY)
-                assert memos is not None, (form, topic, candidate)
-                size = memos_size([vote, *memos])
-                assert size <= MEMOS_LIMIT and size == len(encode({"Memos": [vote, *memos]})) // 2 - 2
-                kind = MEMO_TYPE_ART_QR if form == "letters" else MEMO_TYPE_ART
-                text = memo_of(memos, kind).decode("utf-8")
-                assert text.split("\n")[-1].strip() == "voteRanking.app  season 12  2026-12-26", (form, topic, candidate)
-                assert max(len(line) for line in text.split("\n")) <= WIDTH
-                fill[form].append(size / MEMOS_LIMIT)
-    assert min(fill["letters"]) >= 0.95 and sum(fill["letters"]) / len(fill["letters"]) >= 0.98, min(fill["letters"])
-    assert min(fill["bits"]) >= 0.88 and sum(fill["bits"]) / len(fill["bits"]) >= 0.97, min(fill["bits"])
+            memos = test.memos(topic, candidate, vote, season=12, day=DAY)
+            assert memos is not None, (topic, candidate)
+            size = memos_size([vote, *memos])
+            assert size <= MEMOS_LIMIT and size == len(encode({"Memos": [vote, *memos]})) // 2 - 2
+            text = memo_of(memos, MEMO_TYPE_ART).decode("ascii")
+            assert text.split("\n")[-1].strip() == "voteRanking.app  season 12  2026-12-26", (topic, candidate)
+            assert max(len(line) for line in text.split("\n")) <= WIDTH
+            fill.append(size / MEMOS_LIMIT)
+    assert min(fill) >= 0.88 and sum(fill) / len(fill) >= 0.97, min(fill)
 
 
 # ================= Armar las notas =================
@@ -145,7 +158,7 @@ def test_every_vote_fits_in_both_forms_and_fills_what_is_left():
 def test_it_is_off_until_someone_turns_it_on(monkeypatch):
     off = VoteQr("")
     assert not off.enabled and off.data == {} and not off.wants(ANA)
-    assert off.memos("letters", "most-powerful", "merlin", build_memo(VoteMemo("most-powerful", "merlin")), season=1, day=DAY) is None
+    assert off.memos("most-powerful", "merlin", build_memo(VoteMemo("most-powerful", "merlin")), season=1, day=DAY) is None
     some = VoteQr(f" {ANA}, no-es-una-wallet ", small())
     assert some.enabled and some.wants(ANA) and not some.wants(LEO)
     assert VoteQr("1", small()).wants(LEO) and VoteQr("todos", small()).everyone
@@ -155,30 +168,12 @@ def test_it_is_off_until_someone_turns_it_on(monkeypatch):
     assert Settings.from_env().vote_qr == ANA
 
 
-def test_in_letters_the_code_travels_inside_the_art_with_air_around_it():
-    test = VoteQr("1", small())
-    vote = build_memo(VoteMemo("most-powerful", "merlin"))
-    memos = test.memos("letters", "most-powerful", "merlin", vote, season=2, day=DAY)
-    assert [bytes.fromhex(m["Memo"]["MemoType"]).decode() for m in memos] == [MEMO_TYPE_ART_QR]
-    assert "MemoFormat" not in memos[0]["Memo"]
-    lines = memo_of(memos, MEMO_TYPE_ART_QR).decode("utf-8").split("\n")
-    rows = real()["letters"]["rows"]
-    at = lines.index("  MERLIN" + " " * 9 + rows[0])
-    assert [line[17:] for line in lines[at:at + ROWS]] == rows
-    # Arriba y abajo del QR, un renglón vacío; después, los banderines y el sello.
-    assert lines[at - 1] == "" and lines[at + ROWS] == "" and lines[at + ROWS + 1] == "\\/" * 19 and lines[-1] == STAMP
-    # Lo que se lee de ese texto es nuestro QR, y dice dónde está.
-    read = read_art_and_qr([vote, *memos], real())
-    assert read == {"text": "\n".join(lines), "qr": {"form": "letters", "line": at, "col": 17, "side": 21}}
-    # El arte de siempre no entiende esta nota: quien no sepa de la prueba la ignora.
-    assert read_art([vote, *memos]) is None
-
-
-def test_in_bits_the_code_goes_in_a_third_note_and_the_art_stays_plain():
+def test_the_code_goes_in_a_third_note_and_the_art_stays_plain():
     test = VoteQr("1", small())
     vote = build_memo(VoteMemo("most-powerful", "merlin", move=True))
-    memos = test.memos("bits", "most-powerful", "merlin", vote, season=2, day=DAY)
+    memos = test.memos("most-powerful", "merlin", vote, season=2, day=DAY)
     assert [bytes.fromhex(m["Memo"]["MemoType"]).decode() for m in memos] == [MEMO_TYPE_ART, MEMO_TYPE_QR]
+    assert all("MemoFormat" not in m["Memo"] for m in memos)
     assert memo_of(memos, MEMO_TYPE_QR) == real()["bits"]["data"] and memos_size(memos[1:]) == 79
     text = memo_of(memos, MEMO_TYPE_ART).decode("ascii")
     assert text.startswith(PIECE) and text.endswith(STAMP) and read_art([vote, *memos]) == text
@@ -200,65 +195,44 @@ def test_a_vote_never_fails_because_of_its_code():
     vote = build_memo(VoteMemo("most-powerful", "merlin"))
     room = room_for_art(vote)
     for why, piece in {"vacía": "", "no cabe": "A" * (room + 1), "no es texto": 7}.items():
-        for form in FORMS:
-            broken = VoteQr("1", small(letters_piece=piece, bits_piece=piece))
-            assert broken.memos(form, "most-powerful", "merlin", vote, season=1, day=DAY) is None, (why, form)
-    test = VoteQr("1", small())
-    assert test.memos("letters", "most-powerful", "gandalf", vote, season=1, day=DAY) is None  # sin pieza
-    assert test.memos("otra-forma", "most-powerful", "merlin", vote, season=1, day=DAY) is None
-    # Con el archivo vacío no hay ninguna forma, y tampoco falla.
-    assert VoteQr("1", {}).memos("bits", "most-powerful", "merlin", vote, season=1, day=DAY) is None
-    # Justo lo que cabe, sin lugar para el sello: va la pieza sola.
-    exact = VoteQr("1", small(letters_piece="A" * room)).memos("letters", "most-powerful", "merlin", vote, season=1, day=DAY)
-    assert memo_of(exact, MEMO_TYPE_ART_QR) == b"A" * room and memos_size([vote, *exact]) == MEMOS_LIMIT
+        assert VoteQr("1", small(piece)).memos("most-powerful", "merlin", vote, season=1, day=DAY) is None, why
+    assert VoteQr("1", small()).memos("most-powerful", "gandalf", vote, season=1, day=DAY) is None  # sin pieza
+    # Con el archivo vacío, o solo con el QR en letras que ya no se escribe, no hay QR y tampoco falla.
+    assert VoteQr("1", {}).memos("most-powerful", "merlin", vote, season=1, day=DAY) is None
+    assert VoteQr("1", {"letters": real()["letters"]}).memos("most-powerful", "merlin", vote, season=1, day=DAY) is None
 
 
 def test_the_counter_only_reads_the_vote_note():
-    test = VoteQr("1", small())
     vote = build_memo(VoteMemo("most-powerful", "merlin", move=True))
-    for form in FORMS:
-        memos = test.memos(form, "most-powerful", "merlin", vote, season=1, day=DAY)
-        assert parse_memos([vote, *memos]) == parse_memos([*memos, vote]) == VoteMemo("most-powerful", "merlin", move=True)
-        assert parse_memos(memos) is None
-
-
-def test_the_votes_of_a_wallet_take_turns():
-    test = VoteQr("1", small())
-    ana = [test.turn(ANA) for _ in range(6)]
-    assert ana[0] in FORMS and ana == [ana[0], FORMS[1 - FORMS.index(ana[0])]] * 3
-    # Cada wallet lleva su propia cuenta: los votos de otra no le cambian el turno.
-    leo = [test.turn(LEO) for _ in range(3)]
-    assert leo[0] != leo[1] == FORMS[1 - FORMS.index(leo[0])] and test.turn(ANA) == ana[0]
-    # Entre muchas wallets, la primera forma se reparte entre las dos.
-    first = [VoteQr("1", small()).turn(f"rWallet{i}") for i in range(40)]
-    assert 10 <= first.count("letters") <= 30
+    memos = VoteQr("1", small()).memos("most-powerful", "merlin", vote, season=1, day=DAY)
+    assert parse_memos([vote, *memos]) == parse_memos([*memos, vote]) == VoteMemo("most-powerful", "merlin", move=True)
+    assert parse_memos(memos) is None
+    # El voto que quedó con el QR en letras se cuenta igual.
+    assert parse_memos([vote, letters_note()]) == VoteMemo("most-powerful", "merlin", move=True) and parse_memos([letters_note()]) is None
 
 
 # ================= En la solicitud de firma =================
 
-def test_the_vote_request_alternates_the_two_forms_and_says_which_one_it_carries(forum, x, magos):
+def test_the_vote_request_always_carries_the_code_in_bits_and_says_so(forum, x, magos):
     requests = WalletRequests(forum, x, secret="el-secreto", qr=VoteQr(ANA, small()))
     ana = enter(requests, x)
     when = datetime(2026, 12, 26, 23, 30, tzinfo=timezone.utc)
-    seen = {}
+    # Varias seguidas, como quien cancela y vuelve a pedir: ya no se alternan dos formas.
     for _ in range(4):
         asked = requests.create(ana, "vote", topic="most-powerful", candidate="merlin", amount=1, now=when)
         tx = asked_tx(x, asked)
-        form = asked["vote_qr"]
-        seen.setdefault(form, []).append(tx)
+        assert asked["vote_qr"] == "bits"
         assert tx["Memos"][0] == build_memo(VoteMemo("most-powerful", "merlin"))
         assert parse_memos(tx["Memos"]) == VoteMemo("most-powerful", "merlin") and memos_size(tx["Memos"]) <= MEMOS_LIMIT
-        kinds = [bytes.fromhex(m["Memo"]["MemoType"]).decode() for m in tx["Memos"][1:]]
-        assert kinds == ([MEMO_TYPE_ART_QR] if form == "letters" else [MEMO_TYPE_ART, MEMO_TYPE_QR])
-        assert read_art_and_qr(tx["Memos"], real())["qr"]["form"] == form
-        assert read_art_and_qr(tx["Memos"], real())["text"].endswith(STAMP)
+        assert [bytes.fromhex(m["Memo"]["MemoType"]).decode() for m in tx["Memos"][1:]] == [MEMO_TYPE_ART, MEMO_TYPE_QR]
+        read = read_art_and_qr(tx["Memos"], real())
+        assert read["qr"]["form"] == "bits" and read["text"].endswith(STAMP)
         # Lo demás de la solicitud no cambia.
         assert {k: tx[k] for k in ("TransactionType", "Destination", "Amount", "LastLedgerSequence")} == {
             "TransactionType": "Payment", "Destination": forum.project_account, "Amount": "1", "LastLedgerSequence": 100}
-    assert {form: len(txs) for form, txs in seen.items()} == {"letters": 2, "bits": 2}
     # Mover el voto también lleva su QR. El apoyo no es un voto: va sin arte y sin decir forma.
     moved = requests.create(ana, "vote", topic="most-powerful", candidate="merlin", move=True, amount=1, now=when)
-    assert moved["vote_qr"] in FORMS and parse_memos(asked_tx(x, moved)["Memos"]).move is True
+    assert moved["vote_qr"] == "bits" and parse_memos(asked_tx(x, moved)["Memos"]).move is True
     support = requests.create(ana, "support", amount=2_000_000)
     assert "vote_qr" not in support and len(asked_tx(x, support)["Memos"]) == 1
 
@@ -268,10 +242,10 @@ def test_only_the_wallets_of_the_test_get_it_and_the_site_knows(forum, x, magos)
     ana, leo = enter(requests, x), enter(requests, x, LEO)
     asked = requests.create(leo, "vote", topic="most-powerful", candidate="merlin", amount=1)
     assert "vote_qr" not in asked and len(asked_tx(x, asked)["Memos"]) == 1
-    # Trove ofrece ver el arte a quien está en la prueba, aunque el arte de siempre esté apagado.
+    # Trove ofrece ver el arte a quien lleva el QR, aunque el arte de siempre esté apagado.
     assert requests.has_art(ana) and not requests.has_art(leo) and not requests.has_art(None)
     assert WalletRequests(forum, x, secret="el-secreto", qr=VoteQr("1", small())).has_art(None)
-    # Sin la prueba, todo sigue como en el arte de siempre.
+    # Sin el QR, todo sigue como en el arte de siempre.
     plain = WalletRequests(forum, x, secret="el-secreto", art=VoteArt(ANA, {"most-powerful/merlin": PIECE}))
     asked = plain.create(ana, "vote", topic="most-powerful", candidate="merlin", amount=1)
     assert "vote_qr" not in asked and read_art(asked_tx(x, asked)["Memos"]).startswith(PIECE)
@@ -299,8 +273,8 @@ def test_if_the_code_cannot_go_the_vote_keeps_its_plain_art_or_goes_alone(forum,
     assert "vote_qr" not in asked and len(asked_tx(x, asked)["Memos"]) == 1
 
 
-def test_who_votes_and_signs_in_with_one_signature_is_in_the_test_only_when_it_is_for_everyone(forum, x, magos):
-    """De quien entra votando no se sabe la wallet hasta que firma: la lista de la prueba no lo alcanza."""
+def test_who_votes_and_signs_in_with_one_signature_gets_the_code_only_when_it_is_for_everyone(forum, x, magos):
+    """De quien entra votando no se sabe la wallet hasta que firma: la lista de wallets no lo alcanza."""
     def first_vote(mode):
         requests = WalletRequests(forum, x, secret="el-secreto", qr=VoteQr(mode, small()))
         asked = requests.start_vote_sign_in("most-powerful", "merlin", 30)
@@ -309,17 +283,16 @@ def test_who_votes_and_signs_in_with_one_signature_is_in_the_test_only_when_it_i
         asked, memos = first_vote(mode)
         assert "vote_qr" not in asked and len(memos) == 1
     asked, memos = first_vote("1")
-    assert asked["vote_qr"] in FORMS and asked["nonce"]
+    assert asked["vote_qr"] == "bits" and asked["nonce"]
     assert parse_memos(memos) == VoteMemo("most-powerful", "merlin") and memos_size(memos) <= MEMOS_LIMIT
     assert read_art_and_qr(memos, real())["qr"]["form"] == asked["vote_qr"]
 
 
 # ================= Leerlo de la cadena para Trove =================
 
-def test_trove_reads_the_art_and_the_code_of_both_forms(store, magos, pool):
-    test = VoteQr("1", small())
+def test_trove_reads_the_art_and_the_code_also_from_the_vote_written_in_letters(store, magos, pool):
     vote = build_memo(VoteMemo("most-powerful", "merlin"))
-    notes = {form: test.memos(form, "most-powerful", "merlin", vote, season=2, day=DAY) for form in FORMS}
+    notes = {"bits": VoteQr("1", small()).memos("most-powerful", "merlin", vote, season=2, day=DAY), "letters": [letters_note()]}
     txs = {"letters": "AB" * 32, "bits": "CD" * 32}
 
     def fetch_tx(tx_hash: str) -> dict:
@@ -329,9 +302,10 @@ def test_trove_reads_the_art_and_the_code_of_both_forms(store, magos, pool):
     for n, tx in enumerate(txs.values()):
         assert handle_entry(payment(tx, f"rFan{n}", "merlin", 1), store, CHAIN_PROJECT)
     client = TestClient(create_app(store, forum=Forum(pool, admin_wallets=(ADMIN,), project_account=CHAIN_PROJECT, fetch_tx=fetch_tx)))
+    # El voto de Juan del 28 de diciembre: su QR en letras sigue donde estaba, en el renglón 4 y la letra 17.
     letters = client.get(f"/votes/xrpl-testnet/{txs['letters']}/art").json()
-    assert letters["found"] is True and letters["qr"] == {"form": "letters", "line": 2, "col": 17, "side": 21}
-    assert letters["text"] == memo_of(notes["letters"], MEMO_TYPE_ART_QR).decode("utf-8")
+    assert letters == {"found": True, "text": LETTERS_VOTE, "qr": {"form": "letters", "line": 4, "col": 17, "side": 21}}
+    assert read_art([vote, letters_note()]) is None  # el arte de siempre no entiende esa nota: quien no sepa de ella la ignora
     bits = client.get(f"/votes/xrpl-testnet/{txs['bits']}/art").json()
     assert bits == {"found": True, "text": memo_of(notes["bits"], MEMO_TYPE_ART).decode("ascii"),
                     "qr": {"form": "bits", "side": 21, "data": real()["bits"]["data"].hex().upper()}}
@@ -350,11 +324,9 @@ def test_a_code_that_is_not_ours_is_never_shown():
         odd = {"Memo": {"MemoType": to_hex(MEMO_TYPE_QR), "MemoData": data}}
         assert "qr" not in read_art_and_qr([vote, art, odd], known)
     # En letras: un texto con otro QR, con el QR a medias o con signos de más no se enseña.
-    ours = small()["letters"]["pieces"]["most-powerful/merlin"]
     rows = known["letters"]["rows"]
-
-    def note(text: str) -> dict:
-        return {"Memo": {"MemoType": to_hex(MEMO_TYPE_ART_QR), "MemoData": text.encode().hex()}}
+    ours = "\n".join(["         I voted for Merlin", "", *("  MERLIN" + " " * 9 + row for row in rows)])
+    note = letters_note
 
     assert read_art_and_qr([vote, note(ours)], known)["qr"]["form"] == "letters"
     other = "\n".join(["I voted for Merlin", "", *OTHER_ROWS])
@@ -371,7 +343,8 @@ def test_a_code_that_is_not_ours_is_never_shown():
 
 def test_the_measurement_takes_the_form_without_new_events(pool):
     """La forma viaja en el detalle de los eventos de siempre, y la llegada por un QR es una vista
-    de /A o /B: no hace falta cambiar la lista de eventos ni la base (docs/QR_DEL_VOTO.md, sección 5)."""
+    de /A o /B: no hace falta cambiar la lista de eventos ni la base (docs/QR_DEL_VOTO.md, sección 5).
+    Lo medido con las letras, mientras duró la prueba, se sigue pudiendo contar."""
     from voteranking_indexer.measure import Measure
 
     measure = Measure(pool, secret="llave-de-prueba")

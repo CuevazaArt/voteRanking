@@ -7,15 +7,15 @@ import {
   BLOQUES_DEL_QR, conForma, destinoDelQr, formaDelQr, LADO_DEL_QR, llegadaPorQr, MARCA_DE_FORMA, qrDelVoto,
   RENGLONES_DEL_QR, sinMarcaDelQr,
 } from "./qrDelVoto.ts";
+import { QR_DEL_VOTO_EN_LETRAS, VOTO_EN_LETRAS } from "./pruebas/votoEnLetras.ts";
 
 // Las piezas y los QR de verdad, los mismos que usa el servidor (indexer/voteranking_indexer/arte_del_voto_qr.json).
+// De las letras, la forma que ya no se escribe, quedan su QR y su dirección: no tiene piezas.
 const PRUEBA: {
-  letters: { url: string; rows: string[]; pieces: Record<string, string> };
+  letters: { url: string; rows: string[] };
   bits: { url: string; side: number; data: string; pieces: Record<string, string> };
 } = JSON.parse(readFileSync(new URL("../../indexer/voteranking_indexer/arte_del_voto_qr.json", import.meta.url), "utf8"));
 const SELLO = "voteRanking.app  season 1  2026-12-26";
-/** Como lo arma el servidor: la pieza, un renglón vacío, los banderines si caben y el sello. */
-const enLetras = (pieza: string) => `${pieza}\n\n${SELLO}`;
 const dondeEsta = (texto: string) => {
   const renglones = texto.split("\n");
   const line = renglones.findIndex((r) => [...r].some((ch) => BLOQUES_DEL_QR.includes(ch)));
@@ -36,41 +36,37 @@ test("el QR en bits se arma con sus 56 bytes, renglón por renglón", () => {
   assert.equal(PRUEBA.bits.data.slice(0, 2), "FE");
 });
 
-test("el QR en letras de cada pieza se encuentra y da los mismos cuadritos que sus renglones", () => {
-  const claves = Object.keys(PRUEBA.letters.pieces);
-  assert.ok(claves.length > 300);
-  let primero = "";
-  for (const clave of claves) {
-    const texto = enLetras(PRUEBA.letters.pieces[clave]);
-    assert.ok(esArteDelVoto(texto, true), clave);
-    assert.equal(esArteDelVoto(texto), false, clave); // sin avisar que trae bloques, no se pinta
-    const qr = qrDelVoto(dondeEsta(texto), texto);
-    assert.ok(qr && qr.forma === "letters", clave);
-    primero ||= pinta(qr.cuadritos);
-    assert.equal(pinta(qr.cuadritos), primero, clave);
-    // Arriba y abajo del QR hay un renglón vacío, y a su izquierda, dos letras de aire.
-    const renglones = renglonesDelArte(texto);
-    assert.equal(renglones[qr.renglon - 1].texto, "", clave);
-    assert.equal(renglones[qr.renglon + RENGLONES_DEL_QR].texto, "", clave);
-    assert.ok(qr.columna >= 2 && renglones.slice(qr.renglon, qr.renglon + RENGLONES_DEL_QR).every((r) => r.texto.slice(qr.columna - 2, qr.columna) === "  "), clave);
-    assert.equal(renglones.at(-1)!.tipo, "sello", clave);
-  }
-  // Cada letra son dos cuadritos: la mitad de arriba y la de abajo.
-  const filas = primero.split("\n");
+test("el voto que quedó con el QR en letras se sigue leyendo: su QR está donde dice y da los cuadritos de sus renglones", () => {
+  const texto = VOTO_EN_LETRAS;
+  assert.ok(esArteDelVoto(texto, true));
+  assert.equal(esArteDelVoto(texto), false); // sin avisar que trae bloques, no se pinta
+  assert.deepEqual(dondeEsta(texto), QR_DEL_VOTO_EN_LETRAS);
+  const qr = qrDelVoto(QR_DEL_VOTO_EN_LETRAS, texto);
+  assert.ok(qr && qr.forma === "letters");
+  assert.deepEqual([qr.renglon, qr.columna], [4, 17]);
+  // Arriba y abajo del QR hay un renglón vacío, y a su izquierda, dos letras de aire.
+  const renglones = renglonesDelArte(texto);
+  assert.equal(renglones[qr.renglon - 1].texto, "");
+  assert.equal(renglones[qr.renglon + RENGLONES_DEL_QR].texto, "");
+  assert.ok(renglones.slice(qr.renglon, qr.renglon + RENGLONES_DEL_QR).every((r) => r.texto.slice(qr.columna - 2, qr.columna) === "  "));
+  assert.equal(renglones.at(-1)!.tipo, "sello");
+  // Es el QR que el servidor reconoce como nuestro. Cada letra son dos cuadritos: la mitad de arriba y la de abajo.
+  const filas = pinta(qr.cuadritos).split("\n");
   PRUEBA.letters.rows.forEach((r, j) => [...r.padEnd(LADO_DEL_QR)].forEach((ch, x) => {
     assert.equal(filas[2 * j][x] === "#", ch === "\u2580" || ch === "\u2588");
     if (2 * j + 1 < LADO_DEL_QR) assert.equal(filas[2 * j + 1][x] === "#", ch === "\u2584" || ch === "\u2588");
   }));
 });
 
-test("las piezas de la forma en bits son texto llano, como el arte de siempre", () => {
+test("las piezas que acompañan al QR en bits son texto llano, como el arte de siempre", () => {
+  assert.ok(Object.keys(PRUEBA.bits.pieces).length > 300);
   for (const [clave, pieza] of Object.entries(PRUEBA.bits.pieces)) {
     assert.ok(esArteDelVoto(`${pieza}\n${SELLO}`), clave);
   }
 });
 
 test("lo que no es un QR no se pinta", () => {
-  const texto = enLetras(PRUEBA.letters.pieces["most-amazing-animal/octopus"]);
+  const texto = VOTO_EN_LETRAS;
   const bien = dondeEsta(texto);
   for (const malo of [
     undefined, null, "qr", {}, { form: "bits", side: 21 }, { form: "bits", side: 21, data: "FE" }, { form: "bits", side: 25, data: PRUEBA.bits.data },
@@ -82,7 +78,7 @@ test("lo que no es un QR no se pinta", () => {
   }
 });
 
-test("cada forma tiene su dirección corta, y de ahí se va a la portada con su marca", () => {
+test("el QR lleva a /B, el que quedó en letras lleva a /A, y de las dos se va a la portada con su marca", () => {
   assert.equal(PRUEBA.letters.url, "HTTPS://VOTERANKING.APP/A");
   assert.equal(PRUEBA.bits.url, "HTTPS://VOTERANKING.APP/B");
   assert.deepEqual(MARCA_DE_FORMA, { letters: "a", bits: "b" });

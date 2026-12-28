@@ -9,7 +9,7 @@ for (const carpeta of ["compilado", "navegador", "navegador-cuenta"]) {
     const lugar = new URL(`../${carpeta}/`, import.meta.url);
     const dueños = new Map<string, string>();
     for (const archivo of readdirSync(lugar).filter((a) => a.endsWith(".test.ts"))) {
-      for (const [, puerto] of readFileSync(new URL(archivo, lugar), "utf8").matchAll(/^const [A-Z]+ = (3\d{3});/gm)) {
+      for (const [, puerto] of readFileSync(new URL(archivo, lugar), "utf8").matchAll(/^const [A-Z_]+ = (3\d{3});/gm)) {
         assert.equal(dueños.get(puerto), undefined, `${archivo} y ${dueños.get(puerto)} usan el puerto ${puerto}`);
         dueños.set(puerto, archivo);
       }
@@ -17,6 +17,13 @@ for (const carpeta of ["compilado", "navegador", "navegador-cuenta"]) {
     assert.ok(dueños.size > 0);
   });
 }
+
+test("los puertos con nombre largo también se revisan", () => {
+  // El 28 de diciembre de 2026 dos pruebas de `compilado` usaban el 3351: una lo llamaba PUERTO y la otra
+  // PUERTO_SIN_GOOGLE, y la revisión de arriba solo veía los nombres sin guion bajo.
+  const imagenes = readFileSync(new URL("../compilado/imagenes.test.ts", import.meta.url), "utf8");
+  assert.equal([...imagenes.matchAll(/^const [A-Z_]+ = (3\d{3});/gm)].length, 2, "imagenes.test.ts levanta dos sitios, cada uno con su puerto");
+});
 
 test("los sitios de prueba no comparten páginas guardadas en disco", async () => {
   // Uno leía la página que otro escribía y la servía cortada: así falló P12 el 24 de diciembre de 2026.
