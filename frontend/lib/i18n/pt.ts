@@ -9,6 +9,7 @@
 // blockchain (cadena), denúncia (reporte). El lector de la cadena ya no se
 // nombra al público: se dice "o site" o "a blockchain".
 import type { Textos } from "./es.ts";
+import { AJUSTES_PT } from "./ajustes/pt.ts";
 import { LIGA_PT } from "./liga/pt.ts";
 import { SOCIAL_PT } from "./social/pt.ts";
 
@@ -3593,6 +3594,8 @@ export const PT: Textos = {
   },
   /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/pt.ts. */
   social: SOCIAL_PT,
+  /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/pt.ts. */
+  ajustes: AJUSTES_PT,
   cinta: {
     titulo: "Sua fita",
     entrada:

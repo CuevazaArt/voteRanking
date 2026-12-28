@@ -8,6 +8,7 @@
 // ya escrita la ponen tras dos puntos o tras "noch", nunca tras una
 // preposición que pida dativo ("in 3 Tagen"), para no depender del caso.
 import type { Textos } from "./es.ts";
+import { AJUSTES_DE } from "./ajustes/de.ts";
 import { LIGA_DE } from "./liga/de.ts";
 import { SOCIAL_DE } from "./social/de.ts";
 
@@ -3647,6 +3648,8 @@ export const DE: Textos = {
   },
   /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/de.ts. */
   social: SOCIAL_DE,
+  /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/de.ts. */
+  ajustes: AJUSTES_DE,
   cinta: {
     titulo: "Dein Band",
     entrada:
