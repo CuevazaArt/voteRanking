@@ -50,6 +50,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/SONIDO_Y_ANIMACION.md](docs/SONIDO_Y_ANIMACION.md) | Charts, animation and the party's synthesized sound. |
 | [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next topic, Jury Room and each fan's Trove. |
 | [docs/ACCESO_RAPIDO.md](docs/ACCESO_RAPIDO.md) | The quick bar on every page: vote on the last thing you touched, answer in the Jury Room, and what to do after voting. |
+| [docs/EN_EL_CELULAR.md](docs/EN_EL_CELULAR.md) | voteRanking as an icon on the phone's home screen: what the phone reads, what each device sees, the one-time invitation, and the Settings sheet behind the gear. |
 | [docs/ABRIR_AL_TOQUE.md](docs/ABRIR_AL_TOQUE.md) | Links that answer the tap at once, and the next topic made ready during the vote party. |
 | [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: fourteen pieces that grow by following topics week after week, taking part in the Jury Room and reading your own votes on the ledger, season seals and where to change the numbers. |
 | [docs/SEGUIR_UN_TEMA.md](docs/SEGUIR_UN_TEMA.md) | Following a topic: the private "I'm staying with…" tap, what counts as a week, and what it feeds. |

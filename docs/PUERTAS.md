@@ -29,7 +29,7 @@ Lo que se decidió antes sigue igual: la portada abre con un tema real, con teat
 
 ## 3. El menú del celular
 
-`frontend/components/Menu.tsx`. En menos de 720 px la cabecera es un renglón: el nombre, el sonido, la pausa y el botón del menú. Adentro van los seis enlaces, apoyar, el idioma, la cuenta y lo demás del sitio. Es un popover del navegador: abre sin JavaScript, se cierra con Escape, tocando fuera o al elegir, y devuelve el foco.
+`frontend/components/Menu.tsx`. En menos de 720 px la cabecera es un renglón: el nombre, el sonido, la pausa, el engranaje de Ajustes ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)) y el botón del menú. Adentro van los seis enlaces, apoyar, el idioma, la cuenta y lo demás del sitio. Es un popover del navegador: abre sin JavaScript, se cierra con Escape, tocando fuera o al elegir, y devuelve el foco.
 
 En la computadora no hay menú y la cabecera es la de siempre, medida igual en los seis idiomas de 720 a 1280 px.
 
@@ -47,11 +47,11 @@ Lo que se puede tocar sin abrir nada, a 390 px, sin wallet, en el sitio construi
 
 | Pantalla | Antes | Después |
 | --- | --- | --- |
-| Portada | 182 | 45 |
-| Un tema | 65 | 31 |
+| Portada | 183 | 46 |
+| Un tema | 66 | 32 |
 | Después de votar | 21 | 7 |
-| Trove | 35 | 20 |
-| Sala del jurado | 38 | 23 |
-| La cabecera, en todas | 12 | 4 |
+| Trove | 36 | 21 |
+| Sala del jurado | 39 | 24 |
+| La cabecera, en todas | 13 | 5 |
 
 `frontend/navegador/puertas.test.ts` cuida estos números con los datos de ejemplo, además del teclado, las direcciones, la página sin JavaScript y WCAG 2.2 AA con las puertas cerradas y abiertas. **Antes de sumar algo que se toca a una pantalla, decide qué sale o detrás de qué puerta va.**

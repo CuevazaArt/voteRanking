@@ -9,6 +9,7 @@
 // para no necesitarlas, o usa una partícula que no cambia (에, 의, 도, 까지).
 // "표" es voto aquí; para una tabla se dice "테이블", para que no se confundan.
 import type { Textos } from "./es.ts";
+import { AJUSTES_KO } from "./ajustes/ko.ts";
 import { LIGA_KO } from "./liga/ko.ts";
 import { SOCIAL_KO } from "./social/ko.ts";
 
@@ -3573,6 +3574,8 @@ export const KO: Textos = {
   },
   /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ko.ts. */
   social: SOCIAL_KO,
+  /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/ko.ts. */
+  ajustes: AJUSTES_KO,
   cinta: {
     titulo: "나의 리본",
     entrada: "이 주제의 후보를 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",

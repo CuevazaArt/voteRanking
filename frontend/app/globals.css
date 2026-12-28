@@ -143,10 +143,13 @@ a:hover { text-decoration-thickness: 2px; }
   /* El sonido va afuera del menú y se pinta pegado a los demás ajustes, donde siempre. */
   .site-header { justify-content: flex-start; }
   .site-header .brand { margin-right: auto; }
-  .site-header .header-tools { margin: -8px -12px 0 0; order: 2; }
-  .site-header .ambiente { margin-top: -8px; order: 3; }
-  /* Los ajustes van siempre en su renglón, juntos: sin este corte, el sonido se podía quedar solo abajo. */
+  .site-header .header-tools { margin-right: -12px; }
+}
+/* Los ajustes van siempre en su renglón, juntos: sin este corte, el sonido se podía quedar solo abajo. */
+@media (min-width: 900px) {
   .site-header::before { content: ""; order: 1; flex-basis: 100%; }
+  .site-header .header-tools { margin-top: -8px; order: 2; }
+  .site-header .ambiente { margin-top: -8px; order: 3; }
 }
 .solo-en-el-menu { display: none; }
 /* En el celular la cabecera es un renglón: el nombre, los dos ajustes de la fiesta y el menú. Así

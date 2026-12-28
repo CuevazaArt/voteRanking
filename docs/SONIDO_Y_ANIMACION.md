@@ -15,6 +15,7 @@ Juan eligió el 14 de diciembre de 2026 esta base: **ECharts** para las gráfica
 | Papel picado | La celebración del voto en dos tiempos, en canvas: destello al firmar; guirnalda, papel, listones y cohetes al confirmarse ([sección 8](VOTO_Y_FIESTA.md#8-las-fiestas-grandes)) | `frontend/lib/celebrate.ts` |
 | Sello | "Voto confirmado", en la hoja del voto; con las animaciones en pausa aparece fijo | `VoteSheet.tsx`, `globals.css` |
 | Los dos botones | Sonido y animaciones, juntos en la cabecera de todas las páginas | `frontend/components/Ambiente.tsx`, `frontend/lib/animaciones.ts` |
+| Los dos interruptores | Lo mismo, dentro de Ajustes, la hoja del engranaje ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)). Dicen y cambian lo mismo que los botones | `frontend/components/HojaDeAjustes.tsx` |
 
 ## Reglas
 

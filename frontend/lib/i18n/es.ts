@@ -10,6 +10,7 @@
 // Las frases con {marcas} llevan piezas dentro (lib/i18n/rico.ts): cada idioma
 // conserva las mismas marcas y las pone donde le suene natural.
 
+import { AJUSTES_ES } from "./ajustes/es.ts";
 import { LIGA_ES } from "./liga/es.ts";
 import { SOCIAL_ES } from "./social/es.ts";
 
@@ -3698,6 +3699,8 @@ export const ES = {
   /** La cinta de cada fan, "Your Ribbon" (docs/CINTA.md). PROVISIONAL. */
   /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/es.ts. */
   social: SOCIAL_ES,
+  /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/es.ts. */
+  ajustes: AJUSTES_ES,
   cinta: {
     titulo: "Tu cinta",
     entrada:

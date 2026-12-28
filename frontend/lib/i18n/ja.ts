@@ -16,6 +16,7 @@
 // los votos extra pagados son ひと押し y se cuentan con 回. Los votos de fans en
 // las gráficas son ファンの票. Sin costo se dice 値段はありません, no 無料.
 import type { Textos } from "./es.ts";
+import { AJUSTES_JA } from "./ajustes/ja.ts";
 import { LIGA_JA } from "./liga/ja.ts";
 import { SOCIAL_JA } from "./social/ja.ts";
 
@@ -3560,6 +3561,8 @@ export const JA: Textos = {
   },
   /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ja.ts. */
   social: SOCIAL_JA,
+  /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/ja.ts. */
+  ajustes: AJUSTES_JA,
   cinta: {
     titulo: "あなたのリボン",
     entrada: "このテーマの候補を自分の順番に並べよう。左がいちばん。リボンはあなただけに見え、費用はかからず、投票には数えません。",
