@@ -301,7 +301,7 @@ for (const celular of [false, true]) {
   });
 }
 
-// Lo que pidió Juan el 24 de diciembre: que la página en blanco de Xaman no se vea nunca.
+// Pedido del 24 de diciembre: que la página en blanco de Xaman no se vea nunca.
 for (const celular of [false, true]) {
   test(`cuando el servidor pide la firma, conectar no abre ninguna página de Xaman (${celular ? "celular" : "computadora"})`, async () => {
     const { pagina, mundo, contexto } = await visita({ porServidor: true }, celular);

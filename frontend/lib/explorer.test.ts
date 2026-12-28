@@ -27,13 +27,13 @@ import { ES } from "./i18n/es.ts";
 
 const members = [
   { slug: "merlin", name: "Merlín" },
-  { slug: "gandalf", name: "Gandalf" },
-  { slug: "dumbledore" },
+  { slug: "faust", name: "Faust" },
+  { slug: "circe" },
 ];
 
 test("fold ignora mayúsculas, acentos y guiones como el lector", () => {
   assert.equal(fold("  MERLÍN  el-Mago "), "merlin el mago");
-  assert.equal(fold("Fórmula_1"), "formula 1");
+  assert.equal(fold("Teatro_clásico"), "teatro clasico");
   assert.equal(fold("Ñandú"), "nandu");
 });
 
@@ -82,10 +82,10 @@ test("temporadas: la fecha oficial lleva la etiqueta UTC y al lado la hora de qu
   assert.equal(rangoOficial(ini, fin, EN), "Dec 1, 2026 – Feb 28, 2027 (UTC)");
   // Donde UTC y la zona local van igual, no se repite nada.
   assert.equal(rangoOficial(ini, fin, ES, "Europe/London"), "del 1 dic 2026 al 28 feb 2027 (UTC)");
-  // En la Ciudad de México la temporada empieza la víspera, a las 6 de la tarde,
+  // En la hora del centro de Estados Unidos la temporada empieza la víspera, a las 6 de la tarde,
   // y la 2 empieza (la 1 termina) el 28 de febrero a la misma hora.
   assert.match(
-    rangoOficial(ini, fin, ES, "America/Mexico_City"),
+    rangoOficial(ini, fin, ES, "America/Chicago"),
     /^del 1 dic 2026 al 28 feb 2027 \(UTC; en tu hora: del 30 nov 2026\D+6:00\s?p\.\s?m\. al 28 feb 2027\D+6:00\s?p\.\s?m\.\)$/,
   );
   assert.match(rangoOficial(ini, null, ES, "Asia/Tokyo"), /^desde el 1 dic 2026, sin fecha de fin \(UTC; en tu hora: desde el 1 dic 2026\D+9:00/);
@@ -112,33 +112,33 @@ test("duraciones en palabras", () => {
 
 test("posiciones: más votos primero; empate, quien entró antes", () => {
   const rows = standings(members, [
-    { candidate: "dumbledore", wallet: "a", at: 10 },
-    { candidate: "gandalf", wallet: "b", at: 20 },
-    { candidate: "gandalf", wallet: "b", at: 30 },
+    { candidate: "circe", wallet: "a", at: 10 },
+    { candidate: "faust", wallet: "b", at: 20 },
+    { candidate: "faust", wallet: "b", at: 30 },
   ]);
   assert.deepEqual(
     rows.map((r) => [r.position, r.candidate, r.votes, r.fans]),
-    [[1, "gandalf", 2, 1], [2, "dumbledore", 1, 1], [3, "merlin", 0, 0]],
+    [[1, "faust", 2, 1], [2, "circe", 1, 1], [3, "merlin", 0, 0]],
   );
   // Sin votos, el orden es el de entrada.
-  assert.deepEqual(standings(members, []).map((r) => r.candidate), ["merlin", "gandalf", "dumbledore"]);
+  assert.deepEqual(standings(members, []).map((r) => r.candidate), ["merlin", "faust", "circe"]);
 });
 
 test("historia: solo anota a quien cambia, y la gráfica llega hasta hoy", () => {
   const changes = replayHistory(members, [
-    { candidate: "dumbledore", wallet: "a", at: 100 },
-    { candidate: "dumbledore", wallet: "b", at: 200 },
+    { candidate: "circe", wallet: "a", at: 100 },
+    { candidate: "circe", wallet: "b", at: 200 },
   ], 0);
   assert.deepEqual(changes.map((c) => [c.at, c.candidate, c.position]), [
-    [0, "merlin", 1], [0, "gandalf", 2], [0, "dumbledore", 3],
-    [100, "dumbledore", 1], [100, "merlin", 2], [100, "gandalf", 3],
-    [200, "dumbledore", 1], // cambió de votos, no de lugar
+    [0, "merlin", 1], [0, "faust", 2], [0, "circe", 3],
+    [100, "circe", 1], [100, "merlin", 2], [100, "faust", 3],
+    [200, "circe", 1], // cambió de votos, no de lugar
   ]);
   const series = positionSeries({ season: 1, changes }, 500);
-  assert.deepEqual(series.get("dumbledore"), [[0, 3], [100, 1], [200, 1], [500, 1]]);
-  assert.deepEqual(series.get("gandalf"), [[0, 2], [100, 3], [500, 3]]);
+  assert.deepEqual(series.get("circe"), [[0, 3], [100, 1], [200, 1], [500, 1]]);
+  assert.deepEqual(series.get("faust"), [[0, 2], [100, 3], [500, 3]]);
   assert.deepEqual(Object.fromEntries(movement({ season: 1, changes })), {
-    merlin: -1, gandalf: -1, dumbledore: 2,
+    merlin: -1, faust: -1, circe: 2,
   });
 });
 
@@ -159,11 +159,11 @@ test("búsqueda sin la API, con las mismas reglas que /search", () => {
     topics: [
       { galaxy: "wizards", galaxy_name: "Magos", topic: "most-charismatic", title: "¿Más carisma?",
         dimension: "charisma", dimension_name: "Carisma", main: "most-powerful",
-        candidates: ["merlin", "gandalf"], rows },
+        candidates: ["merlin", "faust"], rows },
       { galaxy: "wizards", galaxy_name: "Magos", topic: "most-powerful", title: "¿Qué mago es el más poderoso?",
-        candidates: ["merlin", "gandalf", "dumbledore"], rows },
+        candidates: ["merlin", "faust", "circe"], rows },
     ],
-    edges: [["belongs-to", "fantasy", "wizards"], ["belongs-to", "dumbledore", "fantasy"]],
+    edges: [["belongs-to", "fantasy", "wizards"], ["belongs-to", "circe", "fantasy"]],
   };
   const merlin = searchCatalog(catalog, "MERLIN");
   assert.deepEqual(merlin.candidates.map((c) => c.slug), ["merlin"]);
@@ -183,10 +183,10 @@ test("búsqueda sin la API, con las mismas reglas que /search", () => {
 });
 
 test("resumen para lectores de pantalla", () => {
-  const rows = standings(members, [{ candidate: "gandalf", wallet: "a", at: 1 }]);
+  const rows = standings(members, [{ candidate: "faust", wallet: "a", at: 1 }]);
   assert.equal(
     describeTopic(rows, "today", ES.topic.resumen),
-    "1 voto en la temporada. 1º Gandalf con 1 voto; 2º Merlín con 0 votos; 2º Dumbledore con 0 votos.",
+    "1 voto en la temporada. 1º Faust con 1 voto; 2º Merlín con 0 votos; 2º Circe con 0 votos.",
     "los dos que van en cero comparten lugar, como en la lista",
   );
   assert.match(describeTopic(standings(members, []), "alltime", ES.topic.resumen), /Nadie ha votado en el histórico/);
@@ -199,7 +199,7 @@ test("el eje principal del radar se nombra en el idioma de la página", () => {
       { topic: "greatest-of-all-time", title: "¿Quién es el mejor?", dimension: null, label: "General", total: 2 },
       { topic: "fastest", title: "¿Quién es el más veloz?", dimension: "speed", label: "Velocidad", total: 0 },
     ],
-    candidates: [{ candidate: "senna", values: [100, 0], positions: [1, null] }],
+    candidates: [{ candidate: "phaethon", values: [100, 0], positions: [1, null] }],
   };
   const enIngles = radarEnIdioma(radar, EN.topic.main);
   // Solo cambia el nombre del eje principal; las dimensiones son contenido de la base.

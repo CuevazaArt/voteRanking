@@ -1,8 +1,8 @@
-// El camino de cada pieza (docs/MISIONES.md, "El arte"). Palabras de Juan, 22
-// de diciembre de 2026: "debe ser secreto la evolución de los logros si no
-// pierden la gracia, y la cantidad de evoluciones o progreso debe ser
-// irregular e inconsistente (unos serán 9 avances otros serán 4 o 7 u 8),
-// debe ser misterioso".
+// El camino de cada pieza (docs/MISIONES.md, "El arte"). Pedido del 22 de
+// diciembre de 2026: la evolución de los logros es secreta, porque de otro
+// modo pierde la gracia, y la cantidad de avances es irregular e
+// inconsistente (unos logros tienen 9, otros 4, 7 u 8). Tiene que ser un
+// misterio.
 //
 // Cada pieza tiene sus propias etapas, de 4 a 9. Aquí se dice cómo se ve cada
 // una: un número del 1 al 5 que es su madurez (1 lápiz, 2 papel, 3 color,

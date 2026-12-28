@@ -6,9 +6,9 @@ import { abrirAjustes, ajustesAbiertos, ajustesGuardados, cerrarAjustes, oirAjus
 import { cue } from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
-// El engranaje de la cabecera (docs/EN_EL_CELULAR.md). Juan, 28 de diciembre de
-// 2026: "crea el icono de engranaje comunmente usado en settings para enlazar a
-// esas configuraciones". Abre la hoja de Ajustes, donde vive poner voteRanking
+// El engranaje de la cabecera (docs/EN_EL_CELULAR.md). Pedido del 28 de diciembre
+// de 2026: el ícono de engranaje que suele usarse para los ajustes, como enlace
+// a esas configuraciones. Abre la hoja de Ajustes, donde vive poner voteRanking
 // como ícono en el teléfono junto con lo que ya se podía ajustar: el idioma, el
 // sonido, las animaciones y la cuenta.
 //

@@ -7,7 +7,7 @@ const cuenta = (n: number, uno: string, varios: string) => `${n.toLocaleString("
 const PERFIL = "voterTrove";
 
 export const SOCIAL_ES = {
-  /** Los eligió Juan (27 de diciembre de 2026). `perfil` es un nombre propio: igual en todos los
+  /** Elegidos el 27 de diciembre de 2026. `perfil` es un nombre propio: igual en todos los
    * idiomas. Cada reto lleva siempre una de las tres frases, la que toca a su código
    * (`fraseDelReto`, lib/social.ts). Ninguna otra frase ni dirección los repite. */
   nombres: { perfil: PERFIL, retos: ["¿Quién está conmigo?", "¿Te sumas?", "¿Coincidimos?"] as [string, string, string] },

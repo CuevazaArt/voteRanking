@@ -9,7 +9,7 @@
 //
 // Hoy hay una sola forma de apoyar: XRP de prueba en la Testnet de XRPL,
 // firmado con la wallet de siempre. La lista FORMAS_DE_APOYO es el lugar
-// donde se suman otras cuando Juan lo decida (otras criptos, medios de pago).
+// donde se suman otras cuando se decida (otras criptos, medios de pago).
 import { GRACIAS } from "./gracias.ts";
 
 /** La nota vacía de un apoyo, y la que lleva el dibujo de gracias. Deben coincidir

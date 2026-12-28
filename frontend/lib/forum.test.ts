@@ -37,7 +37,7 @@ test("los textos se revisan antes de mandarlos", () => {
 });
 
 test("el nombre corto sugerido quita acentos y espacios", () => {
-  assert.equal(suggestSlug("Smaug el Dorado"), "smaug-el-dorado");
+  assert.equal(suggestSlug("Scylla el Dorado"), "scylla-el-dorado");
   assert.equal(suggestSlug("  Ñandú  Ártico! "), "nandu-artico");
   assert.equal(suggestSlug("x".repeat(80)).length, 64);
 });
@@ -51,7 +51,7 @@ test("fechas relativas y días que faltan", () => {
   assert.equal(ago("2027-01-03T18:00:00Z", now, ES), "el 3 de enero de 2027 (UTC)");
   // Ya en el navegador, si en la zona de quien visita es otro día, se dice al lado.
   assert.match(ago("2027-01-03T18:00:00Z", now, ES, "Asia/Tokyo"), /^el 3 de enero de 2027 \(UTC; en tu hora: 4 de enero de 2027\D+3:00/);
-  assert.equal(ago("2027-01-03T18:00:00Z", now, ES, "America/Mexico_City"), "el 3 de enero de 2027 (UTC)");
+  assert.equal(ago("2027-01-03T18:00:00Z", now, ES, "America/Chicago"), "el 3 de enero de 2027 (UTC)");
   assert.equal(ago("2027-01-10T11:55:00Z", now, EN), "5 minutes ago");
   assert.equal(ago("2027-01-03T18:00:00Z", now, EN), "on January 3, 2027 (UTC)");
   assert.equal(daysUntil("2027-01-18T12:00:00Z", now), 8);
@@ -73,12 +73,12 @@ test("una frase para cada momento de la ronda", () => {
   assert.equal(roundSentence({ ...round, phase: "curation" }, at("2027-01-26T00:00:00Z"), null, ES),
     "El equipo está por cerrar la lista final.");
   // La temporada 2 empieza el 1 de marzo UTC: la próxima ronda abre ese día,
-  // no el 28 de febrero (que es la víspera en la Ciudad de México).
+  // no el 28 de febrero (que es la víspera en la hora del centro de Estados Unidos).
   assert.equal(roundSentence(null, now, "2027-03-01T00:00:00Z", ES),
     "La próxima ronda para postular candidatos nuevos abre el 1 de marzo de 2027 (UTC).");
   assert.match(roundSentence(null, now, "2027-03-01T00:00:00Z", EN), /March 1, 2027 \(UTC\)/);
   // En el navegador se dice al lado la fecha en la hora de quien visita.
-  assert.match(roundSentence(null, now, "2027-03-01T00:00:00Z", ES, "America/Mexico_City"),
+  assert.match(roundSentence(null, now, "2027-03-01T00:00:00Z", ES, "America/Chicago"),
     /abre el 1 de marzo de 2027 \(UTC; en tu hora: 28 de febrero de 2027\D+6:00\s?p\.\s?m\.\)\.$/);
   // Si en su zona es el mismo día, no hace falta repetirlo.
   assert.equal(roundSentence(null, now, "2027-03-01T00:00:00Z", ES, "Europe/Madrid"),
@@ -101,8 +101,8 @@ test("el registro de moderación se lee en una frase", () => {
   const base = { id: 1, at: "", target_id: 3, reason: "", actor: null, actor_role: null };
   assert.equal(describeLog({ ...base, action: "auto_hide", target_kind: "post", details: {} }, REGISTRO),
     "Se ocultó solo por reportes un mensaje");
-  assert.equal(describeLog({ ...base, action: "proposal_approved", target_kind: "proposal", details: { name: "Smaug" } }, REGISTRO),
-    "Aprobó el postulado “Smaug”");
+  assert.equal(describeLog({ ...base, action: "proposal_approved", target_kind: "proposal", details: { name: "Scylla" } }, REGISTRO),
+    "Aprobó el postulado “Scylla”");
   // Con el hilo del postulado oculto, el registro público llega sin nombre.
   assert.equal(describeLog({ ...base, action: "proposal_rejected", target_kind: "proposal", details: { hidden: true } }, REGISTRO),
     "Rechazó el postulado (oculto por moderación)");

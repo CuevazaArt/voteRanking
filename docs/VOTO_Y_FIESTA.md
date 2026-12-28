@@ -2,16 +2,16 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
-Cómo vota un fan en la web y cómo se celebra. Construido en diciembre de 2026, sin cuentas todavía: lo que depende de Xaman y de la Testnet está escrito pero **falta probarlo de verdad** (ver "Lo que falta verificar").
+Cómo vota un fan en la web y cómo se celebra. Construido en diciembre de 2026. Desde el 17 de diciembre se vota con Xaman en la Testnet en el sitio publicado ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)); lo que todavía falta probar con Xaman de verdad está en "Lo que falta verificar".
 
 ## 1. Las reglas, en corto
 
-Juan eligió el 13 de diciembre de 2026 la propuesta "media":
+El 13 de diciembre de 2026 se eligió la propuesta media:
 
 - Cada wallet tiene **un voto gratis** por temporada en cada ranking, y lo puede **mover** respetando la espera (7 días, provisional).
 - Los votos extra son **pagados**: el voto número *n* cuesta `unidad × (n-1)²` y queda fijo toda la temporada.
 - Hay un **tope de 10 votos pagados** por wallet, ranking y temporada.
-- **El orden sale solo de los votos gratis** (Juan, 27 de diciembre de 2026). Los pagados, los Empujones, salen en su propia tabla y no mueven lugares.
+- **El orden sale solo de los votos gratis** (decidido el 27 de diciembre de 2026). Los pagados, los Empujones, salen en su propia tabla y no mueven lugares.
 - Un ranking **archivado** no recibe votos desde que se archiva; si alguien paga igual, la hoja le dice que el ranking ya fue archivado. Su tema se despide del ranking general con una cuenta atrás que empieza en ese momento ([PORTADA.md](PORTADA.md)).
 
 Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los valores viven en `paradigma.py` y se cambian con variables de entorno. Cada temporada guarda sus reglas al abrirse y las conserva: un cambio en el entorno solo vale para las temporadas que se abran después. Detalle y ejemplos en [DATOS_EN_RED.md](DATOS_EN_RED.md), secciones 4 y 4.9.
@@ -79,7 +79,7 @@ Nada de esto se pudo probar sin cuentas:
 
 ## 8. Las fiestas grandes
 
-El 21 de diciembre de 2026 Juan pidió que las fiestas y las piñatas crecieran diez veces, se vieran más saturadas y duraran más. Se ven todas, con su botón, en la página de prueba **`/parties`** (en cada idioma: `/en/parties`, `/es/parties`…); la piñata del teatro, en **`/theater`** y en la portada.
+El 21 de diciembre de 2026 se pidió que las fiestas y las piñatas crecieran diez veces, se vieran más saturadas y duraran más. Se ven todas, con su botón, en la página de prueba **`/parties`** (en cada idioma: `/en/parties`, `/es/parties`…); la piñata del teatro, en **`/theater`** y en la portada.
 
 ### Cuánto crecieron
 

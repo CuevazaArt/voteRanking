@@ -14,7 +14,7 @@ from voteranking_indexer.config import Settings
 from voteranking_indexer.forum import Forum, ForumError
 from voteranking_indexer.measure import EVENTS, Measure, MeasureRules, clean_path
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 FAN = "rFanAXXXXXXXXXXXXXXXXXXXXXXXXX"
 T0 = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
 ANA = "0123456789abcdef0123456789abcdef"

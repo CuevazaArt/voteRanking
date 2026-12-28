@@ -30,7 +30,7 @@ const CELULAR: BrowserContextOptions = {
 
 const ANA = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh";
 const LEO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
-const JEFE = "rFundadorJuanAdminXXXXXXXXXXX";
+const JEFE = "rFundadorAdminXXXXXXXXXXXXXXX";
 const APODOS: Record<string, string> = { [ANA]: "Violet Axolotl", [LEO]: "Sunny Otter", [JEFE]: "Golden Quetzal" };
 const hace = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOString();
 

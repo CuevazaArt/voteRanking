@@ -331,10 +331,10 @@ test("el amigo abre el reto, vota como siempre y solo entonces decide si manda s
 
 test("quien ya contestó ve si coincidieron, y puede quitar su respuesta", async () => {
   const { contexto, pagina, mandados } = await visita(`/es${RETO}`, celular(), {
-    reto: retoDePrueba({ answer: { candidate: "gandalf", name: "Gandalf", together: false } }),
+    reto: retoDePrueba({ answer: { candidate: "faust", name: "Faust", together: false } }),
   });
   try {
-    await pagina.getByText(T.enlace.distintos("Violet Axolotl", "Gandalf")).waitFor();
+    await pagina.getByText(T.enlace.distintos("Violet Axolotl", "Faust")).waitFor();
     await captura(pagina, "10-no-coincidieron");
     await cumple(pagina, "el resultado");
     await pagina.getByRole("button", { name: T.enlace.quitar }).click();

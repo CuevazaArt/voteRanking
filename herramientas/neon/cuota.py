@@ -1,10 +1,9 @@
 """Aviso de cuota de Neon (revisión de ataques, hallazgo A3, 19 de diciembre de 2026).
 
-La base vive en el plan gratis de Neon, que da un número fijo de horas de
-cómputo al mes. Si un bot la mantiene despierta, la cuota se acaba a mitad de
-mes y el sitio se cae. Este guion lee el consumo del proyecto en la API de
-Neon y dice si conviene avisar: cuando lo usado pasa la mitad de la cuota, o
-cuando al ritmo actual se acabaría antes de fin de mes.
+La base tiene una cuota mensual de horas de cómputo. Este guion lee el
+consumo del proyecto en la API de Neon y dice si conviene avisar: cuando lo
+usado pasa la mitad de la cuota, o cuando al ritmo actual se acabaría antes
+de fin de mes.
 
 Lo corre cada día el flujo .github/workflows/neon-cuota.yml, que abre un
 issue en GitHub si hay que avisar. Necesita dos secretos del repositorio:
@@ -25,7 +24,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 API = "https://console.neon.tech/api/v2/projects/{id}"
-# Horas de cómputo (CU-hora) al mes del plan gratis. Por confirmar en la página de precios de Neon.
+# Horas de cómputo (CU-hora) al mes del plan. Por confirmar en la página de precios de Neon.
 DEFAULT_LIMIT_HOURS = 100.0
 WARN_SHARE = 0.5      # avisar al pasar la mitad
 PROJECTED_SHARE = 0.9  # o si al ritmo actual se llegaría al 90 % antes de fin de periodo

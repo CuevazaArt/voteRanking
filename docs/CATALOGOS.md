@@ -1,8 +1,8 @@
 # Catálogos fundadores
 
-> Versión 0, 14 de diciembre de 2026. Estructura, títulos oficiales, lemas y textos alternativos. Los textos se escribieron al final, con Fable, como pidió Juan, y esperan su revisión.
+> Versión 0, 14 de diciembre de 2026. Estructura, títulos oficiales, lemas y textos alternativos. Los textos se escribieron al final, con ayuda de IA, como se pidió, y esperan revisión.
 
-Dos catálogos precurados por el staff para arrancar la alpha con temas sin protección intelectual (idea de Juan del 14 de diciembre: empezar con elementos y conceptos libres mientras se arma el marco para la cultura pop).
+Dos catálogos precurados por el staff para arrancar la alpha con temas sin protección intelectual (idea del 14 de diciembre: empezar con elementos y conceptos libres mientras se arma el marco para la cultura pop).
 
 Los archivos viven dentro del lector, en `indexer/voteranking_indexer/fundacion/`, porque Render solo publica la carpeta `indexer`. **Una base vacía se llena sola:** al arrancar, el lector carga ahí el Gran Ranking (`gran-ranking.json`), los dos catálogos y sus traducciones (`catalog.found`). Si la base ya tiene algo, no toca nada.
 
@@ -13,7 +13,7 @@ Los archivos viven dentro del lector, en `indexer/voteranking_indexer/fundacion/
 
 ## 1. Cripto y código
 
-- **Lenguajes:** "¿Cuál es el mejor lenguaje?" con 18 lenguajes y cuatro dimensiones hermanas (más elegante, más veloz, más legible, más temido). Sus cinco temas cuelgan de la categoría Programming languages, dentro de la galaxia Languages. Los lenguajes están en cinco clases (de sistemas, de la web, funcionales, de propósito general, de contratos) y "familia C" es un tipo dentro de los de sistemas. Los veteranos son una cohorte de uso interno; Fortran y COBOL, que solo estaban ahí, cuelgan directo de la categoría. Decidido por Juan el 24 de diciembre de 2026.
+- **Lenguajes:** "¿Cuál es el mejor lenguaje?" con 18 lenguajes y cuatro dimensiones hermanas (más elegante, más veloz, más legible, más temido). Sus cinco temas cuelgan de la categoría Programming languages, dentro de la galaxia Languages. Los lenguajes están en cinco clases (de sistemas, de la web, funcionales, de propósito general, de contratos) y "familia C" es un tipo dentro de los de sistemas. Los veteranos son una cohorte de uso interno; Fortran y COBOL, que solo estaban ahí, cuelgan directo de la categoría. Decidido el 24 de diciembre de 2026.
 - **Oficio dev:** mejor editor, mejor sistema operativo, mejor control de versiones, tabuladores o espacios, el bug más temible, mejor método de depuración, la bebida del programador, la frase más temida.
 - **Ideas de cadena:** la idea criptográfica más elegante, el mejor mecanismo de consenso, la expresión cripto más icónica, la peor pesadilla cripto.
 - **Historia de la computación:** la máquina más legendaria, el algoritmo más bello, la estructura de datos favorita.
@@ -38,13 +38,13 @@ Un candidato con avisos queda en `borrador` hasta que el staff los resuelva.
 | `marca-por-revisar` | 28, todos en cripto y código | Nombres que también son marcas: Rust, Go, Zig, Python, JavaScript, TypeScript, PHP, Java, C#, Haskell, Elixir, Solidity, Vim, Neovim, Emacs, Nano, Helix, Visual Studio Code, Linux, FreeBSD, OpenBSD, macOS, Windows, Plan 9, Git, Mercurial, Subversion, Fossil. Propuesta: solo el nombre en texto, nunca logotipo ni mascota, con el aviso de no afiliación |
 | `cultura-viva` | 12 | Ceiba, Cempasúchil, Pan de muerto, Quetzalcóatl, Nahual, Teotihuacan, Chichén Itzá, Palenque, Monte Albán, Machu Picchu, Angkor Wat, Popol Vuh. Son patrimonio de pueblos vivos: lema e imagen con respeto, sin caricatura |
 | `imagen-por-revisar` | 8 | Sitios arqueológicos: la reproducción comercial de su imagen puede tener reglas propias del país; confirmar con el abogado antes de dibujarlos |
-| `obra-de-dominio-publico` | 16 | Obras literarias y musicales: confirmar que la obra (y la traducción o grabación que se use) está en dominio público en México |
+| `obra-de-dominio-publico` | 16 | Obras literarias y musicales: confirmar que la obra (y la traducción o grabación que se use) está en dominio público |
 
 ## 4. Cómo se relacionan con el ciclo del foro
 
 [FORO_Y_CICLO.md](FORO_Y_CICLO.md) dice que la primera ronda de cada tema es la **ronda fundadora**: 14 días para proponer y 7 para curar. En un tema de catálogo esa ronda ya la hizo el staff:
 
-- La lista viene curada: no hay deliberación ni prevoto (palabras de Juan).
+- La lista viene curada, sin deliberación ni prevoto (así se decidió).
 - Cada tema llega con `"status": "voting"` y la marca `ronda_fundadora` (origen `catalogo-precurado`, curada por el staff, sin deliberación, 0 votos iniciales).
 - Todos los candidatos entran al empezar la temporada 1 (1 de diciembre de 2026) y empiezan en 0 votos.
 - Desde la temporada 2, cada tema abre sus rondas de miembros nuevos como cualquier otro: la comunidad propone y cura, y por ahora el staff tiene la última palabra.
@@ -80,8 +80,8 @@ Escritos el 14 de diciembre de 2026. En cada candidato, `"textos": "listos"` qui
 
 ## 7. Pendientes
 
-- **Revisión de los textos [Decide Juan]:** los títulos, los lemas y los textos alternativos ya están escritos (sección 6). Todos los candidatos siguen en `borrador` hasta que el staff los apruebe y resuelva sus avisos.
+- **Revisión de los textos [Por decidir]:** los títulos, los lemas y los textos alternativos ya están escritos (sección 6). Todos los candidatos siguen en `borrador` hasta que el staff los apruebe y resuelva sus avisos.
 - **Imágenes:** cada candidato describe la imagen que necesita; todas propias o de dominio público.
-- **Orden inicial con todo en 0 [Decide Juan]:** si todos empiezan en 0, el primero de la lista tiene ventaja. Sugiero orden al azar en cada visita, o alfabético.
-- **Catálogo de ejemplo en la alpha:** apagado. `catalogo_ejemplo.json` tiene personajes protegidos (Gandalf, Dumbledore, Godzilla…) y es solo para probar en local. Juan lo apagó en el panel de Render el 17 de diciembre de 2026, pero `render.yaml` todavía decía `VR_SEED_EXAMPLE="1"` y el 24 volvió a cargarse al cambiar ese archivo. Ahora dice `"0"` y una prueba lo cuida (`indexer/tests/test_deploy.py`).
+- **Orden inicial con todo en 0 [Por decidir]:** si todos empiezan en 0, el primero de la lista tiene ventaja. Sugiero orden al azar en cada visita, o alfabético.
+- **Catálogo de ejemplo en la alpha:** apagado. `catalogo_ejemplo.json` es solo para probar en local. Hasta el 28 de diciembre de 2026 traía personajes de obras ajenas y personas reales; desde entonces trae figuras de mitos y leyendas de dominio público (Merlin, Circe, Grendel…). Se apagó en el panel de Render el 17 de diciembre de 2026, pero `render.yaml` todavía decía `VR_SEED_EXAMPLE="1"` y el 24 volvió a cargarse al cambiar ese archivo. Ahora dice `"0"` y una prueba lo cuida (`indexer/tests/test_deploy.py`).
 - **Cuál tema estrena:** sigue abierto en el chat principal.

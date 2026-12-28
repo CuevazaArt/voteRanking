@@ -42,7 +42,7 @@ const SITIO = {
   /** El título de la pestaña del navegador en la portada. */
   titulo: "voteRanking: Rank what you love. Together, live.",
   descripcion:
-    "Fan-voted rankings: public, open, and forever. "
+    "Fan-voted rankings: public and open. "
     + "Pick the order of what you love; every vote is written on XRPL.",
 };
 
@@ -471,7 +471,7 @@ export const EN: Textos = {
     temporadas: {
       titulo: "Seasons",
       resumen:
-        "When a season closes, it saves a snapshot with its fingerprint: anyone can recalculate it from the final table.",
+        "When a season closes, it saves a snapshot with its fingerprint: a short code computed from the final table. The site keeps it; it isn't written on XRPL today.",
       tabla: "Seasons of this topic",
       columnas: { temporada: "Season", fechas: "Dates", estado: "Status", huella: "Snapshot fingerprint" },
     },
@@ -1522,7 +1522,7 @@ export const EN: Textos = {
     },
   },
 
-  /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases los decide Juan. */
+  /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases quedan por decidir. */
   asistente: {
     nombre: "Proposal assistant",
     aviso: "An AI reads your text before it's posted and tells you if it fits. It only gets the text, never your wallet. It can be wrong: a person always has the last word.",
@@ -2246,7 +2246,7 @@ export const EN: Textos = {
     },
     sonido: {
       titulo: "The sound",
-      nota: "Marimba, handclaps, and a shaker, all in G major. The sound is made in your browser: there are no audio files.",
+      nota: "Marimba, handclaps, and a shaker, all in G major. The sounds are made in your browser. The only audio file is the theater's verdict piece, the project's own music.",
     },
     sonidos: {
       nombres: {
@@ -3731,7 +3731,7 @@ export const EN: Textos = {
     verComoTermino: "See how it moved",
     susTemporadas: "All its seasons",
     huella: "Fingerprint",
-    notaHuella: "When a season closes, its result is saved with a fingerprint anyone can recalculate from the final table.",
+    notaHuella: "When a season closes, its result is saved with a fingerprint: a short code computed from the final table. The site keeps it; it isn't written on XRPL today.",
     guardado: "Result saved from before the test network restarted. Its votes are no longer on the chain.",
     paginas: "Result pages",
     siguientes: "Next",

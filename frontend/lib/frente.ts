@@ -1,7 +1,7 @@
 // Los temas que van al frente y cuál abre la portada (docs/PORTADA.md, sección 0).
 //
-// Juan los eligió el 26 de diciembre de 2026 para los primeros invitados, que
-// son gente de XRPL ("Sí, esos ocho"). Los demás siguen abiertos, más abajo.
+// Los ocho se eligieron el 26 de diciembre de 2026 para los primeros invitados,
+// que son gente de XRPL. Los demás siguen abiertos, más abajo.
 // La lista se cambia aquí y en ningún otro lado: la portada, su teatro, la
 // bienvenida de la alpha y la hoja de "elige un tema" salen de ella. Son los
 // nombres cortos de los temas, y el orden cuenta: es el de la página y el que

@@ -80,9 +80,9 @@ test("P11: el monto fuera de rango avisa mientras se escribe, sin pulsar nada", 
   assert.equal(await aviso.count(), 0);
 }));
 
-test("M2: una categoría dice cuántos temas tiene lo que hay dentro", () => en("/en/search?q=formula", {}, async (pagina) => {
-  const fila = pagina.locator("section[aria-labelledby=res-red] li", { hasText: "Formula 1" });
-  assert.match(await fila.innerText(), /Formula 1.*3 topics/s);
+test("M2: una categoría dice cuántos temas tiene lo que hay dentro", () => en("/en/search?q=chariot", {}, async (pagina) => {
+  const fila = pagina.locator("section[aria-labelledby=res-red] li", { hasText: "Great chariot races" });
+  assert.match(await fila.innerText(), /Great chariot races.*3 topics/s);
 }));
 
 for (const width of [1440, 1280, 500, 390]) {
@@ -119,7 +119,7 @@ test("M3: «Ver la despedida» baja la guirnalda y el papel", () => en("/es/iden
   // Con las animaciones en pausa no sale nada, a propósito, igual que las otras dos muestras.
 }));
 
-// Juan, 24 de diciembre: al pasar de inglés a español "tarda un poco en cargar". Eran dos
+// Lo visto el 24 de diciembre: al pasar de inglés a español tardaba un poco en cargar. Eran dos
 // descargas seguidas, la página y luego sus textos, y nada en pantalla decía que ya venía.
 test("al cambiar de idioma se avisa al tocar, y la página y sus textos bajan a la vez", () => en(
   "/en/jury-room", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, async (pagina) => {

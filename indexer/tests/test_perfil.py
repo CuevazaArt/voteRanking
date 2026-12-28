@@ -67,7 +67,7 @@ def test_up_to_three_tastes_chosen_changed_and_erased(forum):
     assert forum.session(ana["token"], NOW)["tastes"] == ["nature", "science"]
     assert enter(forum)["tastes"] == ["nature", "science"]  # siguen al volver
     assert code(forum.set_tastes, ana, list(TEMAS)) == "too_many_tastes"
-    for wrong in ("gandalf", "voteranking", "empty", "x' OR 1=1"):
+    for wrong in ("faust", "voteranking", "empty", "x' OR 1=1"):
         assert code(forum.set_tastes, ana, [wrong]) == "bad_taste"
     assert forum.set_tastes(ana, ["flavors"])["tastes"] == ["flavors"]
     assert forum.set_tastes(ana, [])["tastes"] == [] and rows(forum, "member_tastes") == 0
@@ -86,7 +86,7 @@ def test_a_topic_that_left_the_catalog_does_not_take_a_place(forum):
 
 def test_votes_never_become_tastes(forum, store):
     ana = enter(forum)
-    store.ingest("xrpl-testnet", [vote("A", ANA, "gandalf", "2026-08-01 10:00")], None)
+    store.ingest("xrpl-testnet", [vote("A", ANA, "faust", "2026-08-01 10:00")], None)
     assert forum.session(ana["token"], NOW)["tastes"] == []
 
 

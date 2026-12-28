@@ -37,14 +37,14 @@ def test_rebuild_gives_the_same_result(store, magos, pool):
 def test_rebuild_rejudges_after_the_catalog_changes(store, magos, pool):
     """Un voto por alguien que aún no estaba en el catálogo se guarda sin contar;
     si la curación lo admite con fecha anterior, al reconstruir sí cuenta."""
-    store.ingest("xrpl-testnet", [vote("A", "w1", "zatanna", "2026-08-02 10:00")], None)
+    store.ingest("xrpl-testnet", [vote("A", "w1", "prospero", "2026-08-02 10:00")], None)
     assert verdicts(pool)["A"][0] is False
     with pool.connection() as conn:
         rid = catalog.topic_id(conn, "most-powerful")
-        catalog.add_candidate(conn, rid, "zatanna", "2026-08-01T00:00:00Z")
+        catalog.add_candidate(conn, rid, "prospero", "2026-08-01T00:00:00Z")
     store.rebuild()
     assert verdicts(pool)["A"] == (True, None, "free")
-    assert table(store)[0] == ("zatanna", 1)
+    assert table(store)[0] == ("prospero", 1)
 
 
 def test_reading_the_chain_again_from_scratch(store, magos, pool):
@@ -53,6 +53,6 @@ def test_reading_the_chain_again_from_scratch(store, magos, pool):
     store.ingest("xrpl-testnet", [], 500)
     before = table(store), table(store, view="alltime")
     store.forget_chain()
-    assert store.cursors() == {} and table(store) == [("merlin", 0), ("gandalf", 0), ("dumbledore", 0)]
+    assert store.cursors() == {} and table(store) == [("merlin", 0), ("faust", 0), ("circe", 0)]
     june_and_july(store)
     assert (table(store), table(store, view="alltime")) == before

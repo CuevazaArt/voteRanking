@@ -1,6 +1,6 @@
 -- 0060: en el ranking solo cuentan los votos de wallets con la cuenta abierta.
 --
--- Decidido por Juan el 26 de diciembre de 2026 ("Con cuenta abierta"). Una cuenta se
+-- Decidido el 26 de diciembre de 2026. Una cuenta se
 -- abre firmando a mano, y eso encarece una granja. Un voto de una wallet sin cuenta se
 -- guarda igual, con el motivo `no_account`, y espera: si la wallet la abre antes de que
 -- termine la temporada, cuenta desde ese momento (engine.py, docs/DATOS_EN_RED.md, 4.1).

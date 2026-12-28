@@ -1,7 +1,7 @@
 -- 0033: el duelo de la semana en el Jury Room (docs/FORO_Y_CICLO.md, sección 12).
 --
--- Pedido por el fundador el 24 de diciembre de 2026 ("imitemos esas funciones
--- exitosas de foros exitosos"). Dos candidatos del mismo ranking, una semana y
+-- Pedido por el fundador el 24 de diciembre de 2026 (tomar las funciones
+-- que funcionan en los foros con más éxito). Dos candidatos del mismo ranking, una semana y
 -- una conversación fijada. Lo elige el admin mientras dure la alfa.
 --
 -- El duelo no guarda votos: se cuentan los del ranking (tabla `votes`). `result`

@@ -1,6 +1,6 @@
 """Seguir un tema: volver una semana y decir algo del voto propio (docs/SEGUIR_UN_TEMA.md).
 
-Elegido por Juan el 27 de diciembre de 2026. Es la medida con la que crecen las
+Elegido el 27 de diciembre de 2026. Es la medida con la que crecen las
 piezas de las misiones (missions.py) y con la que se ganan los boletos del sorteo
 (draws.py): premia volver a un tema, no votar en muchos.
 

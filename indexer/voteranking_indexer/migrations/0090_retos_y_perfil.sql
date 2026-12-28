@@ -1,6 +1,6 @@
 -- 0090: el perfil público de un fan y los retos entre fans (docs/RETOS_Y_PERFIL.md).
 --
--- Decidido por Juan entre el 26 y el 27 de diciembre de 2026: los dos juntos, el perfil
+-- Decidido entre el 26 y el 27 de diciembre de 2026: los dos juntos, el perfil
 -- con cuatro partes que nacen apagadas, y los retos con aviso y 30 días de vida.
 -- APAGADO: sin VR_SOCIAL en el servidor nada de esto se lee ni se escribe.
 --

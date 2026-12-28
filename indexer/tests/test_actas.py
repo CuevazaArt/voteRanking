@@ -152,7 +152,7 @@ def test_without_the_seed_there_is_no_signer_and_a_bad_one_leaves_it_off(wallet,
     for name, value in base.items():
         monkeypatch.setenv(name, value)
     off = Settings.from_env()
-    # Apagado de origen. Y, por elección de Juan, solo valen las entradas del sitio.
+    # Apagado de origen. Y, según lo elegido, solo valen las entradas del sitio.
     assert (off.draws, off.draws_site_only) == (False, True) and off.record_signer() is None
     assert off.draw_rules().site_entries_only is True
     monkeypatch.setenv("VR_SORTEO_SOLO_DEL_SITIO", "0")

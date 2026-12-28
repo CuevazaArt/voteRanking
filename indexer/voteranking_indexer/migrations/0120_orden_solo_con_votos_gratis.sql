@@ -1,6 +1,6 @@
 -- 0120: el orden oficial sale solo de los votos gratis, uno por fan.
 --
--- Decisión de Juan (27 de diciembre de 2026): "Solo los gratis". Con pocos fans,
+-- Decisión del 27 de diciembre de 2026: el orden sale solo de los votos gratis. Con pocos fans,
 -- unos cuantos votos pagados compraban el primer lugar. Desde aquí `votes`, el lugar,
 -- los empates, `fans` y `first_vote_at` miran solo el voto gratis de cada fan. Los
 -- votos pagados siguen contándose en `paid_votes`, que se enseña aparte.

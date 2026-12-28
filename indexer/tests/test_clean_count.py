@@ -303,7 +303,7 @@ def client(store, forum, sanctions):
 
 
 def test_only_its_owner_reads_whether_a_vote_counted(client, store, farm, sanctions, team, pool, forum):
-    """Decidido por el fundador el 28 de diciembre de 2026: "Solo su dueño"."""
+    """Decidido por el fundador el 28 de diciembre de 2026: lo lee solo su dueño."""
     admin, _ = team
     make_teen(pool, REAL[0])
     store.ingest("xrpl-testnet", [cup("T1", REAL[0], "tea", "2026-12-19 10:00", 1000),

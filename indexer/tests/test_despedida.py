@@ -78,7 +78,7 @@ def test_a_late_countdown_never_ends_in_the_past(pool, portada):
 
 def test_an_archived_topic_takes_no_more_votes(store, portada, pool):
     archived = _at(portada - DAY)
-    kaiju_vote = lambda tx, who, at: vote(tx, who, "godzilla", at, galaxy="kaiju", topic="most-fearsome")  # noqa: E731
+    kaiju_vote = lambda tx, who, at: vote(tx, who, "grendel", at, galaxy="kaiju", topic="most-fearsome")  # noqa: E731
     store.record_vote(kaiju_vote("A", "w1", portada - 2 * DAY))
     with pool.connection() as conn:
         catalog.archive_topic(conn, _kaiju(conn), at=archived)

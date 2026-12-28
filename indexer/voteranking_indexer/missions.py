@@ -17,8 +17,8 @@ Los números viven todos en `misiones.json`. Aquí está cómo se cuenta:
 3. Una pieza se abre cuando la anterior de su rama llega a su tercera etapa.
    Lo que el fan hizo antes de abrirla ya cuenta.
 3b. Cada pieza tiene su propio número de etapas, de 4 a 9, y la página no dice
-   cuántas ni en qué se convierte (palabras del fundador, 22 de diciembre de
-   2026: "debe ser secreto ... debe ser misterioso").
+   cuántas ni en qué se convierte (pedido del fundador, 22 de diciembre de
+   2026: la evolución es secreta y guarda su misterio).
 3c. Cada pieza cambia a lo más una vez por semana, y a lo más dos piezas cambian en la
    misma semana (`_grow`). La que espera no pierde nada: cambia al empezar otra semana.
    Este freno reemplaza al de "por lo menos unos 5 votos" del 24 de diciembre.

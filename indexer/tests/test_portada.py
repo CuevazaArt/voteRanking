@@ -30,19 +30,19 @@ def portada(pool):
                       for s in (GC, "wizards", "kaiju", "drivers")]
                      + [{"kind": "dimension", "slug": "speed"}]
                      + [{"kind": "candidate", "slug": s, "name": s.capitalize()} for s in
-                        ("merlin", "gandalf", "godzilla", "mothra", "senna", "fangio")],
+                        ("merlin", "faust", "grendel", "nidhogg", "phaethon", "diomedes")],
             "topics": [
                 {"galaxy": GC, "slug": GR, "title": "¿Qué tema te importa más?",
                  "members_from": "categories", "seasons": season},
                 {"galaxy": "wizards", "slug": "most-powerful", "title": "¿Qué mago es el más poderoso?",
-                 "seasons": season, "candidates": ["merlin", "gandalf"]},
+                 "seasons": season, "candidates": ["merlin", "faust"]},
                 {"galaxy": "kaiju", "slug": "most-fearsome", "title": "¿Qué kaiju es el más temible?",
-                 "seasons": season, "candidates": ["godzilla", "mothra"]},
+                 "seasons": season, "candidates": ["grendel", "nidhogg"]},
                 {"galaxy": "drivers", "slug": "mejor", "title": "¿Quién es el mejor piloto?",
-                 "seasons": season, "candidates": ["senna", "fangio"]},
+                 "seasons": season, "candidates": ["phaethon", "diomedes"]},
                 {"galaxy": "drivers", "slug": "fastest", "title": "¿Quién es el más veloz?",
                  "dimension": "speed", "main": "mejor", "seasons": season,
-                 "candidates": ["senna", "fangio"]},
+                 "candidates": ["phaethon", "diomedes"]},
             ],
         })
     return int(time.time())
@@ -67,12 +67,12 @@ def test_topics_are_the_general_topics(store, portada, pool):
 
 def test_home(store, portada):
     now = portada
-    # Magos: Gandalf va primero. Pilotos: la dimensión tiene más votos que el
+    # Magos: Faust va primero. Pilotos: la dimensión tiene más votos que el
     # general, pero el tema muestra su ranking general.
-    store.record_vote(vote("M1", "w1", "gandalf", now - 3 * DAY))
-    store.record_vote(vote("P1", "w1", "senna", now - 3 * DAY, galaxy="drivers", topic="mejor"))
+    store.record_vote(vote("M1", "w1", "faust", now - 3 * DAY))
+    store.record_vote(vote("P1", "w1", "phaethon", now - 3 * DAY, galaxy="drivers", topic="mejor"))
     for i in range(3):
-        store.record_vote(vote(f"V{i}", f"v{i}", "fangio", now - 3 * DAY, galaxy="drivers",
+        store.record_vote(vote(f"V{i}", f"v{i}", "diomedes", now - 3 * DAY, galaxy="drivers",
                                topic="fastest"))
     # El ranking general: dos fans por magos, uno por pilotos, ninguno por kaiju.
     store.record_vote(general_vote("G1", "w1", cat("wizards"), now - 2 * DAY))
@@ -84,8 +84,8 @@ def test_home(store, portada):
     assert [(r["candidate"], r["votes"]) for r in home["rows"]] == [(cat("wizards"), 2), (cat("drivers"), 1), (cat("kaiju"), 0)]
     magos, pilotos, kaiju = (r["category"] for r in home["rows"])
     assert (magos["topic"], magos["leader"]) == (
-        "most-powerful", {"candidate": "gandalf", "name": "Gandalf", "votes": 1})
-    assert (pilotos["topic"], pilotos["topics"], pilotos["leader"]["candidate"]) == ("mejor", 2, "senna")
+        "most-powerful", {"candidate": "faust", "name": "Faust", "votes": 1})
+    assert (pilotos["topic"], pilotos["topics"], pilotos["leader"]["candidate"]) == ("mejor", 2, "phaethon")
     assert (kaiju["topic"], kaiju["leader"]) == ("most-fearsome", None)
     # El pulso: solo el voto de hace 5 minutos cae en los últimos 10.
     assert home["votes_last_10m"] == 1
@@ -106,7 +106,7 @@ def test_trend_score(store, portada):
     # Con la ventana de 7 días kaiju tiene más votos recientes, pero magos
     # está más caliente: lo reciente pesa más.
     for i in range(3):
-        store.record_vote(vote(f"K{i}", f"k{i}", "godzilla", now - 3 * DAY, galaxy="kaiju",
+        store.record_vote(vote(f"K{i}", f"k{i}", "grendel", now - 3 * DAY, galaxy="kaiju",
                                topic="most-fearsome"))
     store.record_vote(vote("M1", "m1", "merlin", now - HOUR))
     store.record_vote(vote("M2", "m2", "merlin", now - HOUR))
@@ -128,10 +128,10 @@ def test_trend_score(store, portada):
 
 def test_leader_change_bonus(store, portada):
     now = portada
-    # Hace dos días Merlín iba primero; hace una hora Gandalf lo pasó.
+    # Hace dos días Merlín iba primero; hace una hora Faust lo pasó.
     store.record_vote(vote("A", "w1", "merlin", now - 2 * DAY))
-    store.record_vote(vote("B", "w2", "gandalf", now - 2 * HOUR))
-    store.record_vote(vote("C", "w3", "gandalf", now - HOUR))
+    store.record_vote(vote("B", "w2", "faust", now - 2 * HOUR))
+    store.record_vote(vote("C", "w3", "faust", now - HOUR))
     magos = next(t for t in store.trends()["topics"] if t["topic"] == "most-powerful")
     assert magos["leader_changed"] is True
     heat = 0.5 ** 2 + 0.5 ** (2 / 24) + 0.5 ** (1 / 24)
@@ -190,7 +190,7 @@ def test_without_general_topic_loading_changes_nothing(pool):
 def test_a_forum_topic_joins_when_its_voting_opens(pool, portada):
     from voteranking_indexer.forum import Forum
 
-    admin_wallet = "rFundadorJuanAdminXXXXXXXXXXX"
+    admin_wallet = "rFundadorAdminXXXXXXXXXXXXXXX"
     fan_wallets = ["rFanUnoXXXXXXXXXXXXXXXXXXXXX", "rFanDosXXXXXXXXXXXXXXXXXXXXX"]
     forum = Forum(pool, admin_wallets=(admin_wallet,), practice_login=True)
     t0 = (datetime.now(timezone.utc) - timedelta(days=22)).replace(microsecond=0)
@@ -208,11 +208,11 @@ def test_a_forum_topic_joins_when_its_voting_opens(pool, portada):
     with pool.connection() as conn:
         assert cat("dragones") not in _topics(conn)
         assert catalog.sync_grand_ranking(conn) == 0
-    smaug = forum.propose(fans[0], "most-dreaded", "Smaug", "El dragón de El Hobbit", now=t0)
-    drogon = forum.propose(fans[1], "most-dreaded", "Drogon", "El más grande", now=t0)
+    scylla = forum.propose(fans[0], "most-dreaded", "Scylla", "El monstruo del estrecho", now=t0)
+    hydra = forum.propose(fans[1], "most-dreaded", "Hydra", "El más grande", now=t0)
     t1 = t0 + timedelta(days=15)
-    forum.decide(admin, smaug["id"], "approve", "Cumple las reglas", slug="smaug", now=t1)
-    forum.decide(admin, drogon["id"], "approve", "Cumple las reglas", slug="drogon", now=t1)
+    forum.decide(admin, scylla["id"], "approve", "Cumple las reglas", slug="scylla", now=t1)
+    forum.decide(admin, hydra["id"], "approve", "Cumple las reglas", slug="hydra", now=t1)
     with pool.connection() as conn:
         assert cat("dragones") not in _topics(conn)
     # Al cerrar la lista fundadora abre su votación y entra, desde abajo.
@@ -241,7 +241,7 @@ def test_tied_topics_share_the_place(store, portada):
 def _archive_kaiju(conn, season, status="archived"):
     load(conn, {"topics": [{
         "galaxy": "kaiju", "slug": "most-fearsome", "title": "¿Qué kaiju es el más temible?",
-        "status": status, "seasons": season, "candidates": ["godzilla", "mothra"]}]})
+        "status": status, "seasons": season, "candidates": ["grendel", "nidhogg"]}]})
 
 
 def _season(conn):

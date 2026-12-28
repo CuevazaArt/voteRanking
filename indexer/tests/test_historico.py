@@ -14,14 +14,14 @@ from conftest import load, vote
 
 @pytest.fixture
 def pasado(store, magos):
-    """magos: junio cerrado (merlin 1 y un pagado, gandalf 1) y julio sin fin. Más dos
+    """magos: junio cerrado (merlin 1 y un pagado, faust 1) y julio sin fin. Más dos
     dragones: uno con junio y julio cerrados, y otro archivado el 20 de junio."""
     dragon = {"galaxy": "dragons", "status": "consolidated", "joined_at": "2026-05-01T00:00:00Z",
-              "candidates": ["smaug", "fafnir"]}
+              "candidates": ["scylla", "fafnir"]}
     with store.pool.connection() as conn:
         load(conn, {
             "nodes": [{"kind": "galaxy", "slug": "dragons", "name": "Dragons"},
-                      {"kind": "candidate", "slug": "smaug", "name": "Smaug"},
+                      {"kind": "candidate", "slug": "scylla", "name": "Scylla"},
                       {"kind": "candidate", "slug": "fafnir", "name": "Fafnir"}],
             "topics": [
                 {**dragon, "slug": "fiercest", "title": "Which dragon is the fiercest?", "seasons": [
@@ -37,12 +37,12 @@ def pasado(store, magos):
     store.ingest("xrpl-testnet", [
         vote("J1", "w1", "merlin", "2026-06-02 10:00"),
         vote("J2", "w1", "merlin", "2026-06-02 11:00", amount=1000),
-        vote("J3", "w2", "gandalf", "2026-06-03 10:00"),
-        vote("D1", "w1", "smaug", "2026-06-04 10:00", topic="fiercest", galaxy="dragons"),
+        vote("J3", "w2", "faust", "2026-06-03 10:00"),
+        vote("D1", "w1", "scylla", "2026-06-04 10:00", topic="fiercest", galaxy="dragons"),
         vote("D2", "w2", "fafnir", "2026-06-04 11:00", topic="fiercest", galaxy="dragons"),
         vote("O1", "w3", "fafnir", "2026-06-05 10:00", topic="oldest", galaxy="dragons"),
         vote("D3", "w3", "fafnir", "2026-07-05 10:00", topic="fiercest", galaxy="dragons"),
-        vote("K1", "w1", "gandalf", "2026-07-06 10:00"),
+        vote("K1", "w1", "faust", "2026-07-06 10:00"),
     ], None, read_at=datetime(2026, 8, 5, tzinfo=timezone.utc))
     return store
 
@@ -69,10 +69,10 @@ def test_a_season_keeps_every_final_order(pasado):
     assert top["season"] == 1 and top["ends_at"] == "2026-07-01T00:00:00Z" and len(top["hash"]) == 64
     assert [(r["position"], r["candidate"], r["votes"], r["free_votes"], r["paid_votes"], r["fans"])
             for r in top["rows"]] == [
-        (1, "merlin", 1, 1, 1, 1), (2, "gandalf", 1, 1, 0, 1), (3, "dumbledore", 0, 0, 0, 0)]
+        (1, "merlin", 1, 1, 1, 1), (2, "faust", 1, 1, 0, 1), (3, "circe", 0, 0, 0, 0)]
     # Un empate comparte lugar.
     assert [(r["candidate"], r["rank"], r["tied"]) for r in out["results"][0]["rows"]] == [
-        ("smaug", 1, True), ("fafnir", 1, True)]
+        ("scylla", 1, True), ("fafnir", 1, True)]
     # Los votos de julio no tocan lo que pasó en junio, y sin pedir nada sale la última.
     assert past_votes(pasado.pool)["period"] == "2026-07-01"
     assert past_votes(pasado.pool, "no-es-fecha")["period"] == "2026-07-01"
@@ -81,7 +81,7 @@ def test_a_season_keeps_every_final_order(pasado):
 def test_the_whole_life_of_a_topic(pasado):
     life = past_votes(pasado.pool, "2026-06-01", "dragons", "fiercest")
     assert life["period"] is None and life["total"] == 2
-    assert [(r["season"], r["rows"][0]["candidate"]) for r in life["results"]] == [(2, "fafnir"), (1, "smaug")]
+    assert [(r["season"], r["rows"][0]["candidate"]) for r in life["results"]] == [(2, "fafnir"), (1, "scylla")]
     assert past_votes(pasado.pool, galaxy="dragons", topic="no-such")["results"] == []
 
 
@@ -124,7 +124,7 @@ def same_but_saved(before: dict) -> dict:
 
 
 def test_the_results_survive_a_network_restart(pasado):
-    """Decisión de Juan (21 dic 2026): los resultados se guardan aparte."""
+    """Decisión del 21 dic 2026: los resultados se guardan aparte."""
     june, july = past_votes(pasado.pool, "2026-06-01"), past_votes(pasado.pool, "2026-07-01")
     life = past_votes(pasado.pool, galaxy="dragons", topic="fiercest")
     assert not any(r["saved"] for r in june["results"] + july["results"])
@@ -150,14 +150,14 @@ def test_reading_the_same_network_again_goes_back_to_its_own_results(pasado):
     before = past_votes(pasado.pool, "2026-07-01")
     pasado.forget_chain()
     pasado.ingest("xrpl-testnet", [
-        vote("D3", "w3", "smaug", "2026-07-05 10:00", topic="fiercest", galaxy="dragons")], None, read_at=LATER)
+        vote("D3", "w3", "scylla", "2026-07-05 10:00", topic="fiercest", galaxy="dragons")], None, read_at=LATER)
     after = past_votes(pasado.pool, "2026-07-01")
-    assert [(r["saved"], r["rows"][0]["candidate"]) for r in after["results"]] == [(False, "smaug")]
+    assert [(r["saved"], r["rows"][0]["candidate"]) for r in after["results"]] == [(False, "scylla")]
     # Lo que ya no volvió sigue guardado, y olvidar otra vez guarda lo más nuevo.
     assert all(r["saved"] for r in past_votes(pasado.pool, "2026-06-01")["results"])
     pasado.forget_chain()
     again = past_votes(pasado.pool, "2026-07-01")["results"][0]
-    assert again["saved"] and again["rows"][0]["candidate"] == "smaug" and len(again["rows"]) == 2
+    assert again["saved"] and again["rows"][0]["candidate"] == "scylla" and len(again["rows"]) == 2
     assert again["hash"] != before["results"][0]["hash"]
 
 

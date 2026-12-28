@@ -1,8 +1,8 @@
 // Lo último votable que la persona tocó (docs/ACCESO_RAPIDO.md): el tema y, si
 // lo hubo, el candidato. La barra lo tiene cargado para votar desde cualquier
-// página. Juan, 24 de diciembre de 2026: "deberia precargar para votar el ultimo
-// elemento votable con el que el usuario interactuo", y se recuerda "Solo en el
-// navegador": ningún servidor sabe qué miró nadie.
+// página. Decisión del 24 de diciembre de 2026: se precarga para votar lo último
+// votable con lo que la persona interactuó, y se recuerda solo en el
+// navegador: ningún servidor sabe qué miró nadie.
 //
 // Aquí no se guarda si ya votó: eso lo dice el lector solo a su dueño. Se borra
 // al salir de la cuenta y se olvida solo a los noventa días. Lógica pura arriba;

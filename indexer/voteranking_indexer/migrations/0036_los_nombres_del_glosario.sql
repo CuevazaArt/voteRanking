@@ -1,6 +1,6 @@
 -- 0036: las tablas y las columnas con los nombres del glosario.
 --
--- Lista aprobada por Juan el 24 de diciembre de 2026 (docs/GLOSARIO.md). Lo que
+-- Lista aprobada el 24 de diciembre de 2026 (docs/GLOSARIO.md). Lo que
 -- se vota es un tema (topic); el ranking es el orden que sale de sus votos. Aquí
 -- solo cambian nombres y dónde se guarda de qué cuelga un tema: ningún voto, fecha
 -- ni posición. Las palabras que viajan en las respuestas del lector no cambian aquí.

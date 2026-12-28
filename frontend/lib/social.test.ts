@@ -51,7 +51,7 @@ test("ni el perfil ni los retos se ofrecen a los buscadores", () => {
   assert.ok(!PAGINAS_PARA_TODOS.some((p) => /fan|challenge/.test(p)));
 });
 
-test("los nombres que eligió Juan: voterTrove en todos los idiomas y tres frases distintas por idioma", () => {
+test("los nombres elegidos: voterTrove en todos los idiomas y tres frases distintas por idioma", () => {
   for (const [idioma, { social }] of Object.entries(DICCIONARIOS)) {
     assert.equal(social.nombres.perfil, "voterTrove", idioma);
     assert.equal(social.nombres.retos.length, 3, idioma);
