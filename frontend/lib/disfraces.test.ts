@@ -42,7 +42,7 @@ test("cada disfraz tiene su temporada y fuera de ellas va la base", () => {
   assert.equal(disfrazDelDia(2, 29), "carnival");
   assert.equal(disfrazDelDia(4, 1), "hanami");
   assert.equal(disfrazDelDia(7, 4), "base");
-  // Verbena, en las dos fiestas patrias que dijo Juan y nada más (22 dic 2026).
+  // Verbena, en sus dos fechas y nada más (decisión del 22 dic 2026).
   assert.equal(disfrazDelDia(5, 5), "verbena");
   assert.equal(disfrazDelDia(9, 16), "verbena");
   assert.equal(disfrazDelDia(9, 15), "verbena", "la noche del 15 ya es fiesta");

@@ -1,8 +1,8 @@
 -- 0013: el inglés pasa a ser el idioma base del contenido.
 --
--- Decidido por Juan el 16 de diciembre de 2026 ("revisa que todo el sitio en
--- principio este en ingles y a partir de eso estructuralmente se tradusca a
--- los demas"). La interfaz ya tenía el inglés por omisión; ahora también lo
+-- Decidido el 16 de diciembre de 2026: todo el sitio está primero en inglés
+-- y, a partir de ahí, se traduce de forma estructural a los demás idiomas.
+-- La interfaz ya tenía el inglés por omisión; ahora también lo
 -- que vive en la base: lo nuevo se escribe en inglés y los demás idiomas se
 -- derivan de él con la tabla de traducciones (0012, docs/TRADUCCION.md).
 --

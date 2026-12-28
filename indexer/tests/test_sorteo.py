@@ -31,7 +31,7 @@ from test_xaman import FakeXaman
 
 CHAIN = "xrpl-testnet"
 PROJECT = "rProyectoXXXXXXXXXXXXXXXXXXXX"
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 FAUCET = "rFaucetDeLaTestnetXXXXXXXXXXX"
 TOPICS = [f"sky-{i:02d}" for i in range(1, 13)]
 # La temporada de prueba va del 1 de diciembre de 2026 al 1 de marzo de 2027, que es lunes.
@@ -475,7 +475,7 @@ def test_who_gets_tickets_and_who_is_left_out(pool, store, ledgers, draws):
 
 
 def test_every_three_weeks_following_a_topic_is_a_ticket(pool, forum, store, ledgers, draws):
-    """Palabras de Juan (27 dic 2026): "Cada tres semanas". Cuenta volver, no cuántos temas."""
+    """Decisión del 27 dic 2026: un boleto cada tres semanas. Cuenta volver, no cuántos temas."""
     draws.tick(at("2026-12-28 12:00"))
     for who in range(1, 5):
         cast(store, who)
@@ -970,7 +970,7 @@ def test_with_the_rule_off_a_direct_payment_counts_too(pool, forum, store, ledge
         enter(store, ledgers, who, when=f"2026-12-29 10:{who:02d}", seal="")
     close_week(store, ledgers, draws)
     assert all(seen == (3, 1, None) for seen in entrants(pool).values()) and row(pool)["tickets"] == 5
-    assert DrawRules().site_entries_only is True  # lo que eligió Juan
+    assert DrawRules().site_entries_only is True  # lo elegido
 
 
 # ================= La API =================

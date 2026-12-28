@@ -1,7 +1,7 @@
 """Qué se puede proponer: la lista cerrada de motivos y quien la aplica con IA.
 
 Primera mitad del asistente de propuestas (docs/ASISTENTE.md), aprobado por el
-fundador el 22 de diciembre de 2026 ("Sí, constrúyelo así"). Aquí no hay base
+fundador el 22 de diciembre de 2026. Aquí no hay base
 ni web: entra una propuesta y sale un veredicto. Así lo podrá reusar, cuando se
 construya, la tarea que repase lo ya publicado.
 

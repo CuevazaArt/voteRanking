@@ -1,14 +1,14 @@
-// El tacto dYour Ribbon (docs/CINTA.md, punto 3 de la revisión de la
-// alpha: "Diseño con haptico y jugo"). Cada gesto tiene su vibración, corta y
+// El tacto de Your Ribbon (docs/CINTA.md, punto 3 de la revisión de la
+// alpha: diseño con háptica y jugo). Cada gesto tiene su vibración, corta y
 // distinta, para que el dedo sepa qué pasó sin mirar.
 //
 // Solo vibra donde el navegador lo ofrece (Android). Safari en iPhone no tiene
 // vibración desde la web: ahí el tacto es movimiento y sonido. Vibrar cuenta
 // como movimiento: con las animaciones en pausa no vibra.
 //
-// PROVISIONAL: el proyecto de háptica de todo el sitio espera la evaluación de
-// Juan (15 dic 2026: "dejemos pendiente el haptico para despues pero documenta
-// su proyecto"). Estos patrones son solo los de la cinta y se cambian aquí.
+// PROVISIONAL: el proyecto de háptica de todo el sitio sigue pendiente de
+// evaluación (decisión del 15 dic 2026: la háptica queda para después, con el
+// proyecto documentado). Estos patrones son solo los de la cinta y se cambian aquí.
 import { animacionesEnPausa } from "./animaciones.ts";
 
 /** Milisegundos: vibra, calla, vibra… Como los pide `navigator.vibrate`. */

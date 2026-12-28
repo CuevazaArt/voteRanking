@@ -37,7 +37,7 @@ const SITIO = {
   /** El título de la pestaña del navegador en la portada. */
   titulo: "voteRanking: Ordena lo que amas. Entre todos, en vivo.",
   descripcion:
-    "Rankings votados por sus fans: públicos, abiertos y para siempre. "
+    "Rankings votados por sus fans: públicos y abiertos. "
     + "Elige el orden de lo que amas; cada voto queda escrito en XRPL.",
 };
 
@@ -482,7 +482,7 @@ export const ES = {
     temporadas: {
       titulo: "Temporadas",
       resumen:
-        "Al cerrar, cada temporada guarda una foto con su huella: cualquiera puede recalcularla con la tabla final.",
+        "Al cerrar, cada temporada guarda una foto con su huella: un código corto que sale de la tabla final. La guarda el sitio; hoy no se escribe en XRPL.",
       tabla: "Temporadas de este tema",
       columnas: { temporada: "Temporada", fechas: "Fechas", estado: "Estado", huella: "Huella de la foto" },
     },
@@ -1559,7 +1559,7 @@ export const ES = {
     },
   },
 
-  /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases los decide Juan. */
+  /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases quedan por decidir. */
   asistente: {
     nombre: "Asistente de postulados",
     aviso: "Una IA lee el texto antes de publicarlo y te dice si entra. Solo recibe el texto, nunca tu wallet. Puede equivocarse: la última palabra es de una persona.",
@@ -1966,7 +1966,7 @@ export const ES = {
     },
   },
 
-  /** La página de los asistentes de IA (docs/AGENTES.md). La regla de la casa la adoptó Juan el 27 de diciembre de 2026: no se reescribe sin él. */
+  /** La página de los asistentes de IA (docs/AGENTES.md). La regla de la casa se adoptó el 27 de diciembre de 2026: no se reescribe sin una decisión nueva. */
   agentes: {
     titulo: "Los asistentes de IA son bienvenidos",
     descripcion: "Lo que un asistente de IA puede hacer por ti en voteRanking y lo que solo haces tú.",
@@ -2287,7 +2287,7 @@ export const ES = {
     },
     sonido: {
       titulo: "El sonido",
-      nota: "Marimba, palmas y sonaja, todo en sol mayor. El sonido se hace en tu navegador: no hay archivos de audio.",
+      nota: "Marimba, palmas y sonaja, todo en sol mayor. Los sonidos se hacen en tu navegador. El único archivo de audio es la pieza del veredicto del teatro, música propia del proyecto.",
     },
     sonidos: {
       nombres: {
@@ -3795,7 +3795,7 @@ export const ES = {
       acomodar: "Acomodar mi propia cinta",
     },
   },
-  /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: lo elige Juan. */
+  /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: queda por decidir. */
   historico: {
     titulo: "El Archivo",
     enlace: "El Archivo",
@@ -3830,7 +3830,7 @@ export const ES = {
     verComoTermino: "Ver cómo se movió",
     susTemporadas: "Todas sus temporadas",
     huella: "Huella",
-    notaHuella: "Al cerrar una temporada se guarda su resultado con una huella que cualquiera puede recalcular con la tabla final.",
+    notaHuella: "Al cerrar una temporada se guarda su resultado con una huella: un código corto que sale de la tabla final. La guarda el sitio; hoy no se escribe en XRPL.",
     /** En un resultado que sobrevivió a un reinicio de la red de pruebas. */
     guardado: "Resultado guardado de antes de que la red de prueba se reiniciara. Sus votos ya no están en la cadena.",
     paginas: "Páginas de resultados",

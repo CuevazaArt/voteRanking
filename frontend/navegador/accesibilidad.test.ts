@@ -290,7 +290,7 @@ test("la galaxia se recorre: buscar, filtrar, volver, y la dirección vieja sigu
   }
 });
 
-// Juan, 24 de diciembre: el mapa no llevaba a votar. Desde un candidato solo se llegaba al buscador.
+// Lo visto el 24 de diciembre: el mapa no llevaba a votar. Desde un candidato solo se llegaba al buscador.
 for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
   test(`del mapa se llega a votar por un candidato en dos toques, con cualquier filtro (${nombre})`, async () => {
     const pagina = await abrir(navegador!, "/en/galaxy", opciones);

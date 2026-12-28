@@ -9,7 +9,7 @@ Cada voto posible tiene una pieza: el arte de siempre (`voteRanking/art/v1`), re
 le deja la nota del QR, que va aparte: `voteRanking/qr/v1`, de 56 bytes.
 
 Hasta el 28 de diciembre de 2026 hubo una segunda forma, `letters`: el QR dibujado con medios bloques
-dentro del texto, junto a un retrato chico. Juan la descartó al verla deforme en su Xaman. Sus piezas
+dentro del texto, junto a un retrato chico. Se descartó al verla deforme en Xaman. Sus piezas
 ya no se arman, pero el archivo conserva ese QR (`letters.rows`): hay un voto escrito así en la red, y
 el lector lo reconoce por esos renglones para que Trove lo siga enseñando.
 

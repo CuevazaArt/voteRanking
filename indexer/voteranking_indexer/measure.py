@@ -1,6 +1,6 @@
 """Medición propia de la alpha: solo con permiso, sin IP, borrada a los 90 días.
 
-Decidido por Juan el 17 de diciembre de 2026 ("Sí, sigue así" a las
+Decidido el 17 de diciembre de 2026 (se aceptaron las
 recomendaciones de docs/ALPHA_CERRADA.md): para saber si la alpha cerrada
 funciona hace falta contar algo, y se cuenta en casa, en Neon, sin servicios
 de terceros.

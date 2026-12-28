@@ -133,8 +133,10 @@ export function SeguirDesdeTrove({ topic, nombre, sigue, llena, alSeguir }: {
   const { seguir, guardando, problema } = useSeguir(topic, () => {
     setRecien(true);
     alSeguir();
-    requestAnimationFrame(() => marca.current?.focus());
   });
+  // El botón se va: el foco pasa a la marca cuando ya está pintada. Pedirlo en el
+  // siguiente cuadro a veces llegaba antes que la marca, y el foco se perdía.
+  useEffect(() => { if (recien) marca.current?.focus(); }, [recien]);
   if (sigue || recien) return <span className="seguir-marca" ref={marca} tabIndex={-1}><span aria-hidden="true">✓ </span>{t.listo}</span>;
   if (llena) return null;
   return (

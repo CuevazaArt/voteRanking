@@ -1,7 +1,7 @@
 -- 0026: el reporte de un toque y la sal de la huella diaria.
 --
--- Pedido por el fundador el 21 de diciembre de 2026 (puntos 29 y "Huella
--- diaria" de la revisión de la alpha): un botón sin respuesta, como indicador
+-- Pedido por el fundador el 21 de diciembre de 2026 (puntos 29 y Huella
+-- diaria de la revisión de la alpha): un botón sin respuesta, como indicador
 -- rápido. docs/REPORTE_RAPIDO.md. BORRADOR hasta que lo revise un abogado: el
 -- lector no acepta reportes mientras no exista VR_REPORTE_RAPIDO=1.
 --

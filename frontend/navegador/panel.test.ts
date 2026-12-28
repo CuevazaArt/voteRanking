@@ -27,7 +27,7 @@ const CELULAR: BrowserContextOptions = {
 };
 const hace = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOString();
 
-const NOMBRES: Record<string, string> = { merlin: "Merlin", gandalf: "Gandalf", morgana: "Morgana", circe: "Circe" };
+const NOMBRES: Record<string, string> = { merlin: "Merlin", faust: "Faust", morgana: "Morgana", circe: "Circe" };
 const FILAS = Object.keys(NOMBRES).map((candidate, i) => ({
   candidate, name: NOMBRES[candidate], position: i + 1, rank: i + 1, tied: false, votes: 41 - i * 8, free_votes: 39 - i * 8, paid_votes: 2, fans: 40 - i * 8,
 }));
@@ -63,7 +63,7 @@ const PANEL = {
   question: "Which wizard is the most powerful?",
   instructions: "Pick your one favorite from the numbered list.",
   candidates: TODOS.map((candidate) => ({ candidate, name: NOMBRES[candidate] })),
-  picks: [pick("modelo-grande-1", "Modelo Grande", "merlin", 1), pick("modelo-medio-1", "Modelo Medio", "gandalf", 2), pick("modelo-chico-1", "Modelo Chico", "merlin", 3)],
+  picks: [pick("modelo-grande-1", "Modelo Grande", "merlin", 1), pick("modelo-medio-1", "Modelo Medio", "faust", 2), pick("modelo-chico-1", "Modelo Chico", "merlin", 3)],
 };
 
 let sitio: ChildProcess | null = null;
@@ -194,7 +194,7 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
       await panel(pagina).locator("summary").click();
       assert.match(await panel(pagina).innerText(), /about 3 of every 10 topics/);
       assert.match(await panel(pagina).innerText(), /The models are served by Servidor de Prueba\. Under each name is who made the model\./);
-      assert.deepEqual((await panel(pagina).locator(".panel-ia-ordenes dd").first().locator("li").allInnerTexts()), ["Gandalf", "Morgana", "Circe", "Merlin"]);
+      assert.deepEqual((await panel(pagina).locator(".panel-ia-ordenes dd").first().locator("li").allInnerTexts()), ["Faust", "Morgana", "Circe", "Merlin"]);
       await captura(pagina, `como-preguntamos-${nombre}`);
       await revisar(pagina, `cómo les preguntamos (${nombre})`);
 

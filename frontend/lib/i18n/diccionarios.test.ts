@@ -182,7 +182,7 @@ test("el botón de votar se nombra con la palabra que se ve", () => {
   }
 });
 
-// Juan, 24 de diciembre de 2026: "dejalo Trove". Es un nombre propio: no se traduce.
+// Decisión del 24 de diciembre de 2026: se queda Trove. Es un nombre propio: no se traduce.
 test("Trove se llama igual en los seis idiomas, y sus botones dicen lo que se ve", () => {
   for (const { codigo } of IDIOMAS) {
     const { trove, permanencia } = DICCIONARIOS[codigo];
@@ -262,8 +262,8 @@ test("cada idioma dice que un Empujón no cambia el ranking", () => {
   }
 });
 
-// Lo que Juan vio el 24 de diciembre de 2026: la hoja ofrecía un Empujón sin
-// decir antes que su voto ya estaba con otro candidato.
+// Lo visto el 24 de diciembre de 2026: la hoja ofrecía un Empujón sin
+// decir antes que el voto ya estaba con otro candidato.
 test("el estado del voto dice con quién está y cuándo se puede mover", () => {
   for (const { codigo } of IDIOMAS) {
     const { estado } = DICCIONARIOS[codigo].voto.hoja;

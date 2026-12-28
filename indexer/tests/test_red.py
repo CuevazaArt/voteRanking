@@ -11,19 +11,19 @@ from conftest import vote
 
 
 def build(conn):
-    for kind, slug in [("galaxy", "drivers"), ("category", "formula-1"), ("category", "leyendas"),
-                       ("candidate", "senna"), ("candidate", "fangio"),
+    for kind, slug in [("galaxy", "drivers"), ("category", "great-chariot-races"), ("category", "leyendas"),
+                       ("candidate", "phaethon"), ("candidate", "diomedes"),
                        ("dimension", "speed"), ("dimension", "consistency")]:
         catalog.add_node(conn, kind, slug)
-    catalog.link(conn, "belongs-to", "formula-1", "drivers")
+    catalog.link(conn, "belongs-to", "great-chariot-races", "drivers")
     # Un nodo puede colgar de varios padres: es una red, no un árbol.
-    catalog.link(conn, "belongs-to", "senna", "formula-1")
-    catalog.link(conn, "belongs-to", "senna", "leyendas")
-    catalog.link(conn, "belongs-to", "senna", "leyendas")  # repetir no duplica
-    general = catalog.add_topic(conn, "mejor", "¿Quién es el mejor?", category="formula-1")
-    catalog.add_topic(conn, "fastest", "¿Quién es el más veloz?", category="formula-1",
+    catalog.link(conn, "belongs-to", "phaethon", "great-chariot-races")
+    catalog.link(conn, "belongs-to", "phaethon", "leyendas")
+    catalog.link(conn, "belongs-to", "phaethon", "leyendas")  # repetir no duplica
+    general = catalog.add_topic(conn, "mejor", "¿Quién es el mejor?", category="great-chariot-races")
+    catalog.add_topic(conn, "fastest", "¿Quién es el más veloz?", category="great-chariot-races",
                       dimension="speed", main="mejor")
-    catalog.add_candidate(conn, general, "senna", "2026-06-01T00:00:00Z")
+    catalog.add_candidate(conn, general, "phaethon", "2026-06-01T00:00:00Z")
     return general
 
 
@@ -32,19 +32,19 @@ def test_network_edges(pool, store):
         build(conn)
         parents = conn.execute(
             "SELECT p.slug::text AS slug FROM edges e JOIN nodes c ON c.id = e.from_node "
-            "JOIN nodes p ON p.id = e.to_node WHERE c.slug = 'senna' AND e.valid_to IS NULL ORDER BY 1"
+            "JOIN nodes p ON p.id = e.to_node WHERE c.slug = 'phaethon' AND e.valid_to IS NULL ORDER BY 1"
         ).fetchall()
-        assert [p["slug"] for p in parents] == ["formula-1", "leyendas"]
+        assert [p["slug"] for p in parents] == ["great-chariot-races", "leyendas"]
     network = TestClient(create_app(store)).get("/network?v=2").json()
     names = {n["id"]: n["slug"] for n in network["nodes"] + network["topics"]}
     edges = {(e["type"], names[e["source"]], names[e["target"]]) for e in network["edges"]}
     assert edges == {
-        ("belongs-to", "formula-1", "drivers"),
-        ("belongs-to", "senna", "formula-1"),
-        ("belongs-to", "senna", "leyendas"),
-        ("competes-in", "senna", "mejor"),
-        ("topic-of", "mejor", "formula-1"),
-        ("topic-of", "fastest", "formula-1"),
+        ("belongs-to", "great-chariot-races", "drivers"),
+        ("belongs-to", "phaethon", "great-chariot-races"),
+        ("belongs-to", "phaethon", "leyendas"),
+        ("competes-in", "phaethon", "mejor"),
+        ("topic-of", "mejor", "great-chariot-races"),
+        ("topic-of", "fastest", "great-chariot-races"),
         ("measures", "fastest", "speed"),
         ("dimension-of", "fastest", "mejor"),
     }
@@ -84,12 +84,12 @@ def test_relations_keep_their_history(pool):
     with pool.connection() as conn:
         build(conn)
         catalog.add_node(conn, "category", "campeones")
-        catalog.link(conn, "belongs-to", "fangio", "campeones", "2026-06-01T00:00:00Z")
-        catalog.unlink(conn, "belongs-to", "fangio", "campeones", "2026-09-01T00:00:00Z")
-        catalog.link(conn, "belongs-to", "fangio", "campeones", "2026-10-01T00:00:00Z")
+        catalog.link(conn, "belongs-to", "diomedes", "campeones", "2026-06-01T00:00:00Z")
+        catalog.unlink(conn, "belongs-to", "diomedes", "campeones", "2026-09-01T00:00:00Z")
+        catalog.link(conn, "belongs-to", "diomedes", "campeones", "2026-10-01T00:00:00Z")
         rows = conn.execute(
             "SELECT e.valid_to IS NULL AS current FROM edges e JOIN nodes c ON c.id = e.from_node "
-            "JOIN nodes p ON p.id = e.to_node WHERE c.slug = 'fangio' AND p.slug = 'campeones' "
+            "JOIN nodes p ON p.id = e.to_node WHERE c.slug = 'diomedes' AND p.slug = 'campeones' "
             "ORDER BY e.valid_from"
         ).fetchall()
     assert [r["current"] for r in rows] == [False, True]
@@ -99,32 +99,32 @@ def test_no_cycles_in_hierarchies(pool):
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:
             build(conn)
-            catalog.link(conn, "belongs-to", "drivers", "senna")  # senna > formula-1 > pilotos > senna
+            catalog.link(conn, "belongs-to", "drivers", "phaethon")  # phaethon > great-chariot-races > pilotos > phaethon
     with pool.connection() as conn:
         build(conn)
         # Las relaciones que no son jerarquía sí pueden ir en los dos sentidos.
-        catalog.link(conn, "connected-to", "senna", "fangio")
-        catalog.link(conn, "connected-to", "fangio", "senna")
+        catalog.link(conn, "connected-to", "phaethon", "diomedes")
+        catalog.link(conn, "connected-to", "diomedes", "phaethon")
 
 
 def test_slugs_are_permanent_since_their_first_vote(pool, store):
     """Los nombres cortos del tema y del candidato quedan escritos en la cadena con cada voto."""
-    senna, topic = ("UPDATE nodes SET slug = 'ayrton' WHERE slug = 'senna'",
+    phaethon, topic = ("UPDATE nodes SET slug = 'ayrton' WHERE slug = 'phaethon'",
                     "UPDATE topics SET slug = 'el-mejor' WHERE slug = 'mejor'")
     with pool.connection() as conn:
         build(conn)
-        conn.execute(senna)  # sin votos todavía se pueden corregir
+        conn.execute(phaethon)  # sin votos todavía se pueden corregir
         conn.execute(topic)
-        conn.execute("UPDATE nodes SET slug = 'senna' WHERE slug = 'ayrton'")
+        conn.execute("UPDATE nodes SET slug = 'phaethon' WHERE slug = 'ayrton'")
         conn.execute("UPDATE topics SET slug = 'mejor' WHERE slug = 'el-mejor'")
-    store.record_vote(vote("A", "w1", "senna", "2026-06-02 12:00", topic="mejor"))
-    for sql in (senna, topic):
+    store.record_vote(vote("A", "w1", "phaethon", "2026-06-02 12:00", topic="mejor"))
+    for sql in (phaethon, topic):
         with pytest.raises(psycopg.errors.RestrictViolation):
             with pool.connection() as conn:
                 conn.execute(sql)
     with pool.connection() as conn:
         # El nombre visible sí se puede corregir, y el nombre corto de lo que no va en un voto, también.
-        conn.execute("UPDATE nodes SET name = 'Ayrton Senna' WHERE slug = 'senna'")
+        conn.execute("UPDATE nodes SET name = 'Ayrton Phaethon' WHERE slug = 'phaethon'")
         conn.execute("UPDATE nodes SET slug = 'motorsport' WHERE slug = 'drivers'")
 
 
@@ -136,11 +136,11 @@ def test_a_topic_can_move_without_touching_a_vote(pool, store):
         for kind, slug in [("galaxy", "sports"), ("category", "racing")]:
             catalog.add_node(conn, kind, slug)
         catalog.link(conn, "belongs-to", "racing", "sports")
-    store.record_vote(vote("A", "w1", "senna", "2026-06-02 12:00", topic="mejor"))
+    store.record_vote(vote("A", "w1", "phaethon", "2026-06-02 12:00", topic="mejor"))
     with pool.connection() as conn:
         conn.execute("UPDATE topics t SET category_id = c.id FROM nodes c WHERE t.slug = 'mejor' AND c.slug = 'racing'")
     store.rebuild()
-    assert [(r["candidate"], r["votes"]) for r in store.ranking("mejor")] == [("senna", 1)]
+    assert [(r["candidate"], r["votes"]) for r in store.ranking("mejor")] == [("phaethon", 1)]
     verdict = store.vote_verdict("A")
     assert (verdict["accepted"], verdict["galaxy"], verdict["topic"]) == (True, "sports", "mejor")
 
@@ -151,17 +151,17 @@ def test_a_category_moves_to_another_galaxy_with_its_topics(pool, store):
         topic = build(conn)
         catalog.add_season(conn, topic, 1, "2026-06-01T00:00:00Z")
         catalog.add_node(conn, "galaxy", "sports")
-    store.record_vote(vote("A", "w1", "senna", "2026-06-02 12:00", topic="mejor"))
+    store.record_vote(vote("A", "w1", "phaethon", "2026-06-02 12:00", topic="mejor"))
     quit_galaxy = ("UPDATE edges SET valid_to = now() + interval '1 second' WHERE valid_to IS NULL AND from_node = "
-                   "(SELECT id FROM nodes WHERE slug = 'formula-1') AND to_node = (SELECT id FROM nodes WHERE slug = 'drivers')")
+                   "(SELECT id FROM nodes WHERE slug = 'great-chariot-races') AND to_node = (SELECT id FROM nodes WHERE slug = 'drivers')")
     with pytest.raises(psycopg.errors.CheckViolation, match="ninguna galaxia"):
         with pool.connection() as conn:  # una categoría con temas no se queda sin galaxia
             conn.execute(quit_galaxy)
     with pool.connection() as conn:
         conn.execute(quit_galaxy)
-        catalog.link(conn, "belongs-to", "formula-1", "sports")
+        catalog.link(conn, "belongs-to", "great-chariot-races", "sports")
     assert store.topic_info("mejor")["galaxy"] == "sports"
-    assert [(r["candidate"], r["votes"]) for r in store.ranking("mejor")] == [("senna", 1)]
+    assert [(r["candidate"], r["votes"]) for r in store.ranking("mejor")] == [("phaethon", 1)]
 
 
 def test_a_short_name_belongs_to_one_topic_in_the_whole_site(pool):
@@ -180,8 +180,8 @@ def test_topics_hang_from_the_right_kind_of_node(pool):
         build(conn)
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         with pool.connection() as conn:  # una dimensión tiene que ser un nodo "dimension"
-            catalog.add_topic(conn, "raro", "Raro", category="formula-1",
-                              dimension="senna", main="mejor")
+            catalog.add_topic(conn, "raro", "Raro", category="great-chariot-races",
+                              dimension="phaethon", main="mejor")
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # un ranking hermano necesita decir qué dimensión mide
             conn.execute(
@@ -190,7 +190,7 @@ def test_topics_hang_from_the_right_kind_of_node(pool):
             )
     with pytest.raises(psycopg.errors.UniqueViolation):
         with pool.connection() as conn:  # un solo ranking por dimensión de un mismo general
-            catalog.add_topic(conn, "mas-rapido", "Otro de velocidad", category="formula-1",
+            catalog.add_topic(conn, "mas-rapido", "Otro de velocidad", category="great-chariot-races",
                               dimension="speed", main="mejor")
 
 
@@ -211,4 +211,4 @@ def test_example_catalog(pool, store):
     assert len(store.topics()) == 7  # 6 de ejemplo y el ranking general de la portada
     # Las dimensiones son rankings hermanos: se votan igual, con el mismo memo.
     assert [r["candidate"] for r in store.ranking("fastest")] == [
-        "senna", "schumacher", "hamilton", "fangio"]
+        "phaethon", "pelops", "helios", "diomedes"]

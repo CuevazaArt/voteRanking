@@ -1,6 +1,6 @@
 // La vibración de cada estado del voto (docs/FASES_DEL_VOTO.md, sección 5). Los
-// patrones viven en lib/fases.ts, junto al estado: son los de la muestra que
-// Juan aprobó el 24 de diciembre de 2026.
+// patrones viven en lib/fases.ts, junto al estado: son los de la muestra
+// aprobada el 24 de diciembre de 2026.
 //
 // Solo vibra donde el navegador lo ofrece (Android). Safari en iPhone no deja:
 // ahí quedan el dibujo y el texto. Vibrar cuenta como movimiento: con las

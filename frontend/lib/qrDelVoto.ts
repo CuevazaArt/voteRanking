@@ -1,6 +1,6 @@
 // El QR dentro de cada voto (docs/QR_DEL_VOTO.md). El voto que lo lleva trae un
 // QR hacia la web en bits, en una nota aparte. Hubo una segunda forma, en
-// letras dentro del arte: Juan la descartó el 28 de diciembre de 2026 y ya no
+// letras dentro del arte: se descartó el 28 de diciembre de 2026 y ya no
 // se escribe, pero un voto quedó así en la red y se sigue leyendo. Aquí va lo
 // que no depende de React: leer el QR que manda el lector, sus cuadritos para
 // pintarlo, la dirección corta a la que lleva cada forma y cómo se anota en la

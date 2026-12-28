@@ -29,8 +29,8 @@ def kept(pool) -> list[tuple]:
 
 @pytest.fixture
 def me(store, magos, forum):  # noqa: F811
-    """Un fan que votó por gandalf la semana del 29 de junio de 2026, y otros por merlin."""
-    store.ingest(XRPL, [vote("O", OTHER, "merlin", "2026-07-02 08:00"), vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    """Un fan que votó por faust la semana del 29 de junio de 2026, y otros por merlin."""
+    store.ingest(XRPL, [vote("O", OTHER, "merlin", "2026-07-02 08:00"), vote("A", ME, "faust", "2026-07-02 10:00")], None)
     return enter(forum, ME, at("2026-07-02 09:00"))
 
 
@@ -39,7 +39,7 @@ def test_the_tap_is_once_per_topic_and_week(store, me):
     # La semana en que votó ya cuenta: el toque no guarda nada.
     first = follows.follow(me, TOPIC, at("2026-07-05 23:59"))
     assert (first["added"], first["followed"], first["counted"], kept(store.pool)) == (False, True, 1, [])
-    assert first["favorite"] == {"candidate": "gandalf", "name": first["favorite"]["name"]} and first["news"] is None
+    assert first["favorite"] == {"candidate": "faust", "name": first["favorite"]["name"]} and first["news"] is None
     # El lunes empieza otra. Se guarda el tema y el día, sin hora y sin decir por quién.
     monday = follows.state(me, TOPIC, at("2026-07-06 00:00"))
     assert (monday["followed"], monday["counted"], monday["limit"], monday["week_ends_at"]) == (False, 0, 3, "2026-07-13T00:00:00Z")
@@ -83,15 +83,15 @@ def test_three_topics_count_each_week(store, me, forum):  # noqa: F811
 
 
 def test_what_changed_since_the_last_time(store, me, forum):  # noqa: F811
-    store.ingest(XRPL, [vote("B", FANS[2], "merlin", "2026-07-03 10:00"), vote("C", FANS[3], "dumbledore", "2026-07-04 10:00"),
-                        vote("D", FANS[4], "dumbledore", "2026-07-04 11:00"), vote("E", "rOtra", "dumbledore", "2026-07-07 11:00")], None)
+    store.ingest(XRPL, [vote("B", FANS[2], "merlin", "2026-07-03 10:00"), vote("C", FANS[3], "circe", "2026-07-04 10:00"),
+                        vote("D", FANS[4], "circe", "2026-07-04 11:00"), vote("E", "rOtra", "circe", "2026-07-07 11:00")], None)
     forum.comment(enter(forum, OTHER, at("2026-07-03 09:00")), TOPIC, "Merlin was here first", now=at("2026-07-06 12:00"))
-    forum.comment(me, TOPIC, "Gandalf returns", now=at("2026-07-02 11:00"))
+    forum.comment(me, TOPIC, "Faust returns", now=at("2026-07-02 11:00"))
     seen = Follows(store.pool, XRPL, 3).state(me, TOPIC, at("2026-07-08 10:00"))["news"]
     assert seen["since"] == "2026-07-02T10:00:00Z" and seen["messages"] == 1
     # Empatado con merlin iba en primero, como lo enseña el sitio; ahora hay dos por delante.
     assert seen["place"] == {"was": 1, "is": 3}
-    assert (seen["gained"]["candidate"], seen["gained"]["votes"]) == ("dumbledore", 3)
+    assert (seen["gained"]["candidate"], seen["gained"]["votes"]) == ("circe", 3)
 
 
 def test_the_tap_is_private_and_goes_with_the_account(store, magos, forum):  # noqa: F811
@@ -100,7 +100,7 @@ def test_the_tap_is_private_and_goes_with_the_account(store, magos, forum):  # n
     assert client.post("/jury-room/account/follows", json={"topic": TOPIC}).status_code == 401
     token = client.post("/jury-room/sign-in/practice", json={"address": PRACTICE}).json()["token"]
     mine = {"Authorization": f"Bearer {token}"}
-    store.ingest(XRPL, [vote("A", PRACTICE, "gandalf", "2026-07-02 10:00")], None)
+    store.ingest(XRPL, [vote("A", PRACTICE, "faust", "2026-07-02 10:00")], None)
     public = ("/topics", f"/topics/{TOPIC}", f"/topics/{TOPIC}/wallet/{PRACTICE}", "/fans", "/missions", "/home", "/trends",
               "/timeline", "/everyone", "/jury-room/threads", f"/topics/{TOPIC}/history", "/draws")
     assert all(client.get(p).status_code == 200 for p in public), {p: client.get(p).status_code for p in public}
@@ -122,7 +122,7 @@ def test_the_tap_is_private_and_goes_with_the_account(store, magos, forum):  # n
 def test_the_fan_ranking_does_not_read_the_tap(store, me, forum):  # noqa: F811
     """El ranking de fans es público, así que el toque no mueve a nadie en él."""
     fans = Fans(forum)
-    forum.set_nickname(me, "gandalfista", at("2026-07-02 12:00"))
+    forum.set_nickname(me, "faustista", at("2026-07-02 12:00"))
     me = enter(forum, ME, at("2026-07-02 12:00"))
     fans.show(me, True, at("2026-07-02 12:00"))
     now = at("2026-07-08 12:00")
@@ -132,7 +132,7 @@ def test_the_fan_ranking_does_not_read_the_tap(store, me, forum):  # noqa: F811
 
 
 def test_a_hidden_message_does_not_count(store, me, forum):  # noqa: F811
-    post = forum.comment(me, TOPIC, "Gandalf returns", now=at("2026-07-08 10:00"))["id"]
+    post = forum.comment(me, TOPIC, "Faust returns", now=at("2026-07-08 10:00"))["id"]
     evolve = lambda: Missions(store.pool, XRPL).shelf(me, at("2026-07-20 00:00"))["pieces"][0]["steps"]  # noqa: E731
     assert evolve() == 2
     with store.pool.connection() as conn:

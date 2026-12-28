@@ -38,8 +38,8 @@ async function laMuestra(lang: string): Promise<{ topics: TodosLosCandidatos["to
 }
 
 // La cinta de todos los candidatos (docs/CINTA_DE_TODOS.md). PROVISIONAL y solo
-// para mirar. Juan, 23 de diciembre de 2026: "eventualmente los 3 opciones pero
-// primero solo "la de todos"".
+// para mirar. Decisión del 23 de diciembre de 2026: con el tiempo van las tres
+// opciones, pero primero solo la de todos.
 export default async function RibbonPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { lang } = await params;
   const todos = textos(lang);

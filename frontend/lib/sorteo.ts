@@ -250,7 +250,7 @@ function petalo(tipo: number, dist: number, rx: number, ry: number): string {
   return `<ellipse cx="100" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
 }
 
-/** El dibujo de una pieza, como SVG. Es el mismo del diseño que eligió Juan: cada
+/** El dibujo de una pieza, como SVG. Es el mismo del diseño elegido: cada
  * número del dibujo sale de un byte de la huella, así que no hay dos iguales.
  * `uid` distingue su degradado cuando hay varias piezas en la misma página. */
 export function dibujoDelTreasure(huella: string, uid: string, titulo: string): string {

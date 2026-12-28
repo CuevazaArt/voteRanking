@@ -1,6 +1,6 @@
 // Los logotipos de las redes (docs/COMPARTIR.md, "Logotipos").
 //
-// Decisión de Juan (15 de diciembre de 2026): poner los logotipos, también en
+// Decisión del 15 de diciembre de 2026: poner los logotipos, también en
 // gris en las redes que esperan, aunque varias guías de marca pidan no
 // recolorearlos. Queda para revisión del abogado antes de la red principal.
 //

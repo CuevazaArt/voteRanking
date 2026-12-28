@@ -65,13 +65,13 @@ def chain_rows(store):
 
 def test_the_reader_resyncs_by_itself_after_a_testnet_restart(store, magos, caplog):
     node = FakeNode(1000, [payment("A", "rFan1", "merlin", 1, ledger=100),
-                           payment("B", "rFan2", "gandalf", 1, ledger=200)])
+                           payment("B", "rFan2", "faust", 1, ledger=200)])
     adapter, watch = adapter_on(node), RestartWatch(checks=3)
     assert sync_once(adapter, store, watch) == 2
     assert store.cursors() == {"xrpl-testnet": 1000}
 
     # La Testnet se reinicia: los ledgers vuelven a números bajos y hay un voto nuevo.
-    node.reset(50, [payment("C", "rFan3", "dumbledore", 1, ledger=20)])
+    node.reset(50, [payment("C", "rFan3", "circe", 1, ledger=20)])
     caplog.set_level(logging.INFO, logger="voteranking_indexer.ingest")
     # Las primeras vueltas el nodo rechaza el pedido; todavía no se borra nada.
     for _ in range(2):
@@ -86,7 +86,7 @@ def test_the_reader_resyncs_by_itself_after_a_testnet_restart(store, magos, capl
     # La vuelta siguiente lee la red nueva desde el inicio.
     assert sync_once(adapter, store, watch) == 1
     assert store.cursors() == {"xrpl-testnet": 50}
-    assert table(store) == [("dumbledore", 1), ("merlin", 0), ("gandalf", 0)]
+    assert table(store) == [("circe", 1), ("merlin", 0), ("faust", 0)]
 
 
 def test_a_node_hiccup_never_wipes_what_was_read(store, magos):

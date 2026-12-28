@@ -1,8 +1,8 @@
 """El perfil público de un fan (docs/RETOS_Y_PERFIL.md). APAGADO sin VR_SOCIAL.
 
-Decidido por Juan el 26 de diciembre de 2026: cuatro partes, cada una con su
+Decidido el 26 de diciembre de 2026: cuatro partes, cada una con su
 interruptor y todas apagadas al empezar; la dirección es un código al azar; la
-estantería se ve "según quien mira". Cómo se cuida:
+estantería se ve según quien mira. Cómo se cuida:
 
 1. **Solo quien quiso.** Sin fila en `fan_profiles` no hay página. Cerrarla la borra.
 2. **El voto oculto manda.** La estantería, los sellos y los votos salen de los votos:
@@ -64,7 +64,7 @@ class Social:
     def owner(self, forum: Forum, member: dict | None, now: datetime) -> dict:
         """Quien puede abrir su perfil o retar: cuenta completa, sin sanción y de 18 o más.
 
-        De 13 a 17 no: es la opción más cautelosa, y Juan puede cambiarla. El motivo se le dice
+        De 13 a 17 no: es la opción más cautelosa, y se puede cambiar con una decisión nueva. El motivo se le dice
         solo a su dueño; hacia afuera nadie sabe por qué alguien no tiene perfil."""
         self.check()
         member = forum._writer(member, now)

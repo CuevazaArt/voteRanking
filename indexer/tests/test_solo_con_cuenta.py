@@ -69,10 +69,10 @@ def read(store, *votes, until: str):
 
 def test_a_vote_without_an_account_waits_in_plain_sight(store, magos, forum):
     sign_in(forum, "w1")
-    read(store, vote("A", "w1", "merlin", "2026-08-01 10:00"), vote("B", "w2", "gandalf", "2026-08-01 11:00"),
+    read(store, vote("A", "w1", "merlin", "2026-08-01 10:00"), vote("B", "w2", "faust", "2026-08-01 11:00"),
          vote("C", "w2", "merlin", "2026-08-01 12:00", amount=5000), until="2026-08-02 00:00")
     assert verdicts(store.pool) == {"A": (True, None, "free"), "B": WAITS, "C": WAITS}
-    assert table(store) == [("merlin", 1), ("gandalf", 0), ("dumbledore", 0)]
+    assert table(store) == [("merlin", 1), ("faust", 0), ("circe", 0)]
     # No gasta nada ni encarece a nadie: el Empujón en espera no sube el precio de merlin.
     assert store.wallet_status("w1", "most-powerful")["next_cost_by_candidate"]["merlin"] == 1000
     # Cualquiera puede preguntar por el pago y saber por qué no cuenta.
@@ -86,14 +86,14 @@ def test_a_vote_without_an_account_waits_in_plain_sight(store, magos, forum):
 def test_opening_the_account_counts_what_waited(store, magos, forum):
     for w in ("w1", "w3"):
         sign_in(forum, w)
-    read(store, vote("A", "w2", "gandalf", "2026-08-01 10:00"), vote("B", "w1", "merlin", "2026-08-05 10:00"),
+    read(store, vote("A", "w2", "faust", "2026-08-01 10:00"), vote("B", "w1", "merlin", "2026-08-05 10:00"),
          until="2026-08-09 00:00")
     version = store.version
     sign_in(forum, "w2", "2026-08-09 00:00")
     assert verdicts(store.pool)["A"] == (True, None, "free")
     assert store.version > version  # lo que estaba en memoria se descarta
     # Cuenta desde que la abrió, no desde que votó: en el empate va delante quien ya contaba.
-    assert table(store) == [("merlin", 1), ("gandalf", 1), ("dumbledore", 0)]
+    assert table(store) == [("merlin", 1), ("faust", 1), ("circe", 0)]
     seen = store.vote_verdict("A")
     assert seen["cast_at"] == ts("2026-08-01 10:00") and seen["counts_from"] == ts("2026-08-08 23:58") and not seen["waiting"]
     history = store.history("most-powerful")["changes"]
@@ -101,7 +101,7 @@ def test_opening_the_account_counts_what_waited(store, magos, forum):
         ("B", ts("2026-08-05 10:00")), ("A", ts("2026-08-08 23:58"))]
     # Y su siguiente voto ya es un Empujón, con la espera para mover contada desde su firma.
     mine = store.wallet_status("w2", "most-powerful")
-    assert mine["free_vote"] == {"candidate": "gandalf", "cast_at": ts("2026-08-01 10:00"), "can_move_at": ts("2026-08-01 11:00")}
+    assert mine["free_vote"] == {"candidate": "faust", "cast_at": ts("2026-08-01 10:00"), "can_move_at": ts("2026-08-01 11:00")}
     assert mine["next_cost_drops"] == 1000
 
 
@@ -109,26 +109,26 @@ def test_reading_and_rebuilding_agree_with_votes_that_waited(store, magos, pool,
     """El mismo resultado voto por voto que de golpe, con cuentas abiertas a destiempo."""
     for w in ("w1", "w3"):
         sign_in(forum, w)
-    read(store, vote("A", "w2", "gandalf", "2026-08-01 10:00"), vote("A2", "w2", "gandalf", "2026-08-01 11:00", amount=1000),
+    read(store, vote("A", "w2", "faust", "2026-08-01 10:00"), vote("A2", "w2", "faust", "2026-08-01 11:00", amount=1000),
          vote("A3", "w2", "merlin", "2026-08-02 11:00", move=True), vote("A4", "w4", "merlin", "2026-08-02 12:00"),
          vote("B", "w1", "merlin", "2026-08-05 10:00"), vote("B2", "w1", "merlin", "2026-08-05 11:00", amount=1000),
          until="2026-08-06 00:00")
     sign_in(forum, "w4", "2026-08-06 00:00")
     sign_in(forum, "w2", "2026-08-06 00:01")  # la misma hora de lectura: manda quien la abrió antes
-    read(store, vote("C", "w3", "dumbledore", "2026-08-06 09:00"), vote("D", "w2", "merlin", "2026-08-06 10:00", amount=4000),
+    read(store, vote("C", "w3", "circe", "2026-08-06 09:00"), vote("D", "w2", "merlin", "2026-08-06 10:00", amount=4000),
          until="2026-08-07 00:00")
     assert verdicts(pool) == {
         "A": (True, None, "free"), "A2": (True, None, "paid"), "A3": (True, None, "free"), "A4": (True, None, "free"),
         "B": (True, None, "free"), "B2": (True, None, "paid"), "C": (True, None, "free"), "D": (True, None, "paid")}
-    assert table(store) == [("merlin", 3), ("dumbledore", 1), ("gandalf", 0)]
+    assert table(store) == [("merlin", 3), ("circe", 1), ("faust", 0)]
     before = calculated(pool)
     assert store.rebuild() == {"votes": 8, "accepted": 8, "seasons_closed": 1}
     assert calculated(pool) == before
     # Y releer la cadena entera, en su orden, también da lo mismo.
-    everything = [vote("A", "w2", "gandalf", "2026-08-01 10:00"), vote("A2", "w2", "gandalf", "2026-08-01 11:00", amount=1000),
+    everything = [vote("A", "w2", "faust", "2026-08-01 10:00"), vote("A2", "w2", "faust", "2026-08-01 11:00", amount=1000),
                   vote("A3", "w2", "merlin", "2026-08-02 11:00", move=True), vote("A4", "w4", "merlin", "2026-08-02 12:00"),
                   vote("B", "w1", "merlin", "2026-08-05 10:00"), vote("B2", "w1", "merlin", "2026-08-05 11:00", amount=1000),
-                  vote("C", "w3", "dumbledore", "2026-08-06 09:00"), vote("D", "w2", "merlin", "2026-08-06 10:00", amount=4000)]
+                  vote("C", "w3", "circe", "2026-08-06 09:00"), vote("D", "w2", "merlin", "2026-08-06 10:00", amount=4000)]
     store.forget_chain()
     read(store, *everything, until="2026-08-07 00:00")
     assert calculated(pool) == before
@@ -153,7 +153,7 @@ def test_a_boost_that_waited_is_judged_at_the_price_of_that_moment(pool, magos):
 
 def test_the_season_ends_and_the_vote_never_counts(store, magos, pool, forum):
     sign_in(forum, "w1")
-    read(store, vote("A", "w1", "merlin", "2026-06-10 10:00"), vote("B", "w2", "gandalf", "2026-06-10 11:00"),
+    read(store, vote("A", "w1", "merlin", "2026-06-10 10:00"), vote("B", "w2", "faust", "2026-06-10 11:00"),
          until="2026-07-02 00:00")
     photo = store.topic_info("most-powerful")["seasons"][0]["snapshot_hash"]
     assert photo
@@ -163,7 +163,7 @@ def test_the_season_ends_and_the_vote_never_counts(store, magos, pool, forum):
     assert verdicts(pool)["B"] == WAITS
     assert store.topic_info("most-powerful")["seasons"][0]["snapshot_hash"] == photo
     # Su voto de esta temporada es el gratis, como el de cualquiera.
-    read(store, vote("C", "w2", "gandalf", "2026-07-02 10:00"), until="2026-07-03 00:00")
+    read(store, vote("C", "w2", "faust", "2026-07-02 10:00"), until="2026-07-03 00:00")
     assert verdicts(pool)["C"] == (True, None, "free")
 
 
@@ -194,7 +194,7 @@ def test_only_a_signature_opens_the_account(store, magos, pool, forum):
 
 def test_other_reasons_are_said_first(store, magos, pool):
     """El motivo que más ayuda: si el tema no existe, abrir la cuenta no lo arregla."""
-    read(store, vote("A", "w1", "merlin", "2026-08-01 10:00", topic="nope"), vote("B", "w1", "sauron", "2026-08-01 10:00"),
+    read(store, vote("A", "w1", "merlin", "2026-08-01 10:00", topic="nope"), vote("B", "w1", "sycorax", "2026-08-01 10:00"),
          vote("C", "w1", "merlin", "2026-05-01 10:00"), until="2026-08-02 00:00")
     assert {tx: reason for tx, (_, reason, _) in verdicts(pool).items()} == {
         "A": engine.UNKNOWN_TOPIC, "B": engine.UNKNOWN_CANDIDATE, "C": engine.NO_SEASON}
@@ -216,9 +216,9 @@ def test_anyone_can_redo_the_count_from_the_chain_and_the_verdicts(store, magos,
     tercero llega a las mismas posiciones, sin saber quién tiene cuenta por otro lado."""
     for w in ("w1", "w3"):
         sign_in(forum, w)
-    chain = [vote("A", "w2", "gandalf", "2026-08-01 10:00"), vote("B", "w1", "merlin", "2026-08-05 10:00"),
-             vote("C", "w4", "dumbledore", "2026-08-05 11:00"), vote("D", "w3", "dumbledore", "2026-08-05 12:00"),
-             vote("E", "w3", "dumbledore", "2026-08-05 13:00", amount=1000)]  # pagado: no entra en el orden
+    chain = [vote("A", "w2", "faust", "2026-08-01 10:00"), vote("B", "w1", "merlin", "2026-08-05 10:00"),
+             vote("C", "w4", "circe", "2026-08-05 11:00"), vote("D", "w3", "circe", "2026-08-05 12:00"),
+             vote("E", "w3", "circe", "2026-08-05 13:00", amount=1000)]  # pagado: no entra en el orden
     read(store, *chain, until="2026-08-06 00:00")
     sign_in(forum, "w2", "2026-08-06 00:00")
     client = TestClient(create_app(store, forum=forum))
@@ -227,7 +227,7 @@ def test_anyone_can_redo_the_count_from_the_chain_and_the_verdicts(store, magos,
     count: dict[str, int] = {}
     for _, candidate in entered:
         count[candidate] = count.get(candidate, 0) + 1
-    assert count == {c: n for c, n in table(store) if n} == {"merlin": 1, "gandalf": 1, "dumbledore": 1}
+    assert count == {c: n for c, n in table(store) if n} == {"merlin": 1, "faust": 1, "circe": 1}
     assert [c for _, c in entered] == [c for c, _ in table(store)]  # los empates, por orden de llegada
 
 

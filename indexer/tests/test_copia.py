@@ -49,9 +49,9 @@ def test_votes_and_support_are_kept_whole(store, magos):
     voted = payment("A", "rFan1", "merlin", 1, ledger=100)
     voted["tx_json"] |= {"Fee": "12", "TxnSignature": "3045", "SigningPubKey": "ED01"}
     voted["tx_json"]["Memos"].append(ART)
-    failed = payment("F", "rFan2", "gandalf", 1, ledger=110)
+    failed = payment("F", "rFan2", "faust", 1, ledger=110)
     failed["meta"]["TransactionResult"] = "tecUNFUNDED_PAYMENT"
-    unknown = payment("X", "rFan3", "sauron", 1, ledger=120)
+    unknown = payment("X", "rFan3", "sycorax", 1, ledger=120)
     old_note = payment("V1", "rFan4", "merlin", 1, ledger=125)
     old_note["tx_json"]["Memos"][0]["Memo"]["MemoType"] = to_hex("voteRanking/v1")
     entries = {"A": voted, "F": failed, "X": unknown, "V1": old_note, "S": support("S", "rFan1", 130),
@@ -75,7 +75,7 @@ def test_votes_and_support_are_kept_whole(store, magos):
     assert (kept["L"]["block"], kept["L"]["tx_index"], kept["L"]["reset_id"]) == (140, 3, None)
     assert store.own_transaction(XRPL, "A") == voted and store.own_transaction(XRPL, "N") is None
     # La copia no cambia el conteo.
-    assert table(store) == [("merlin", 1), ("gandalf", 0), ("dumbledore", 0)]
+    assert table(store) == [("merlin", 1), ("faust", 0), ("circe", 0)]
 
 
 def test_the_copy_is_enough_to_prove_the_transaction(store, magos):
@@ -101,7 +101,7 @@ def test_the_copy_is_enough_to_prove_the_transaction(store, magos):
 def test_what_was_read_before_is_copied_once(store, magos, pool):
     """Una base de antes de la migración 0040: tiene votos y un cursor, pero ninguna copia."""
     node = FakeNode(1000, [payment("A", "rFan1", "merlin", 1, ledger=100), support("S", "rFan2", 150),
-                           payment("B", "rFan2", "gandalf", 1, ledger=200)])
+                           payment("B", "rFan2", "faust", 1, ledger=200)])
     sync_once(adapter_on(node), store, RestartWatch())
     before = table(store)
     with pool.connection() as conn:
@@ -120,7 +120,7 @@ def test_what_was_read_before_is_copied_once(store, magos, pool):
     node.validated = 1002
     assert sync_once(adapter, reader, RestartWatch()) == 1  # solo C es nuevo: A y B no se cuentan otra vez
     assert set(copies(reader)) == {"A", "S", "B", "C"}
-    assert table(reader) == [("merlin", 2), ("gandalf", 1), ("dumbledore", 0)] != before
+    assert table(reader) == [("merlin", 2), ("faust", 1), ("circe", 0)] != before
     sync_once(adapter, reader, RestartWatch())
     assert asked == [None, 1002]
     assert Store(pool, store.rules).whole_copy(XRPL)  # y al volver a arrancar ya no relee

@@ -10,7 +10,7 @@ import { llegadaPorQr, sinMarcaDelQr } from "@/lib/qrDelVoto";
 
 // La medición propia de la alpha, solo con permiso (docs/MEDICION.md).
 //
-// Decidido por Juan el 17 de diciembre de 2026: contar en casa, en Neon, sin
+// Decidido el 17 de diciembre de 2026: contar en casa, en Neon, sin
 // servicios de terceros, sin dirección IP y borrando a los 90 días. Aquí
 // viven el aviso que pide permiso, la cola de eventos y su envío. La lógica
 // que se prueba sin navegador está en lib/medicion.ts.
@@ -151,7 +151,7 @@ export function MedicionProvider({ children }: { children: ReactNode }) {
   return (
     <MedicionCtx.Provider value={valor}>
       {children}
-      {/* Al final de la página: lo primero que se ve es el tema (decidido por Juan el 27 de diciembre de 2026).
+      {/* Al final de la página: lo primero que se ve es el tema (decidido el 27 de diciembre de 2026).
           No tapa nada ni roba el foco. Con cada página empieza de nuevo: la respuesta de antes ya no se repite. */}
       {listo && !conEleccionPropia && <PreguntaDeMedicion key={ruta} nivel="h2" />}
     </MedicionCtx.Provider>

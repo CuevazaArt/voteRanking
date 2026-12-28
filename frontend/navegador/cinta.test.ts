@@ -345,7 +345,7 @@ test("con cuenta: se guarda sola, y lo del navegador pasa a ella", async () => {
   const cuenta: Cuenta = { orden: [], llegaron: [] };
   await conPagina(ESCRITORIO, async (p) => {
     await p.getByText("Saved in your account.").waitFor({ timeout: 5_000 });
-    assert.deepEqual(cuenta.llegaron[0].orden?.slice(0, 2), ["zatanna", "merlin"]);
+    assert.deepEqual(cuenta.llegaron[0].orden?.slice(0, 2), ["prospero", "merlin"]);
     assert.deepEqual(await slugs(p), {}, "ya no queda copia en el navegador");
     // Varios movimientos seguidos salen en un solo envío.
     await pieza(p, 0).focus();
@@ -353,7 +353,7 @@ test("con cuenta: se guarda sola, y lo del navegador pasa a ella", async () => {
     for (let i = 0; i < 3; i++) await p.keyboard.press("ArrowRight");
     await p.waitForTimeout(1_500);
     assert.equal(cuenta.llegaron.length, 2);
-    assert.equal(cuenta.llegaron[1].orden?.indexOf("zatanna"), 3);
+    assert.equal(cuenta.llegaron[1].orden?.indexOf("prospero"), 3);
     // Si no se puede guardar, se dice y se puede intentar otra vez.
     cuenta.falla = true;
     await p.keyboard.press("ArrowLeft");
@@ -362,16 +362,16 @@ test("con cuenta: se guarda sola, y lo del navegador pasa a ella", async () => {
     cuenta.falla = false;
     await otra.click();
     await p.getByText("Saved in your account.").waitFor({ timeout: 5_000 });
-    assert.equal(cuenta.orden.indexOf("zatanna"), 2);
+    assert.equal(cuenta.orden.indexOf("prospero"), 2);
     await p.getByRole("button", { name: "Start over" }).click();
     await p.waitForTimeout(1_300);
     assert.equal(cuenta.llegaron.at(-1)?.metodo, "DELETE");
-  }, conCuenta(cuenta, ["zatanna", "merlin"]));
+  }, conCuenta(cuenta, ["prospero", "merlin"]));
 });
 
 test("con dos cintas distintas pregunta con cuál quedarse, y no pisa ninguna antes", async () => {
   for (const cual of ["navegador", "cuenta"] as const) {
-    const cuenta: Cuenta = { orden: ["merlin", "gandalf", "zatanna"], llegaron: [] };
+    const cuenta: Cuenta = { orden: ["merlin", "faust", "prospero"], llegaron: [] };
     await conPagina(ESCRITORIO, async (p) => {
       const pregunta = p.locator(".cinta-dos");
       await pregunta.waitFor({ timeout: 5_000 });
@@ -380,9 +380,9 @@ test("con dos cintas distintas pregunta con cuál quedarse, y no pisa ninguna an
       await pregunta.getByRole("button", { name: cual === "navegador" ? /this browser/ : /my account/ }).click();
       await p.waitForTimeout(600);
       assert.equal(await pregunta.count(), 0);
-      assert.equal(cuenta.orden[0], cual === "navegador" ? "zatanna" : "merlin");
+      assert.equal(cuenta.orden[0], cual === "navegador" ? "prospero" : "merlin");
       assert.deepEqual(await slugs(p), {});
-    }, conCuenta(cuenta, ["zatanna", "merlin"]));
+    }, conCuenta(cuenta, ["prospero", "merlin"]));
   }
 });
 

@@ -10,7 +10,7 @@
 *.p12
 *.pfx
 *.keystore
-# Copias del archivo de destinos con ids reales (ver docs/SECRETOS.md)
+# Copias del archivo de destinos con ids reales (herramientas/secretos)
 destinos.local.json
 # Exportaciones de Bitwarden o de wallets
 bitwarden_export*.json

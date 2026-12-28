@@ -172,9 +172,9 @@ def magos(pool):
             "nodes": [
                 {"kind": "galaxy", "slug": "wizards"},
                 {"kind": "candidate", "slug": "merlin"},
-                {"kind": "candidate", "slug": "gandalf"},
-                {"kind": "candidate", "slug": "dumbledore"},
-                {"kind": "candidate", "slug": "zatanna"},
+                {"kind": "candidate", "slug": "faust"},
+                {"kind": "candidate", "slug": "circe"},
+                {"kind": "candidate", "slug": "prospero"},
             ],
             "topics": [{
                 "galaxy": "wizards", "slug": "most-powerful", "title": "Which wizard is the most powerful?",
@@ -183,7 +183,7 @@ def magos(pool):
                     {"number": 1, "starts_at": "2026-06-01T00:00:00Z", "ends_at": "2026-07-01T00:00:00Z"},
                     {"number": 2, "starts_at": "2026-07-01T00:00:00Z"},
                 ],
-                "candidates": ["merlin", "gandalf", "dumbledore"],
+                "candidates": ["merlin", "faust", "circe"],
             }],
         })
     return "wizards", "most-powerful"

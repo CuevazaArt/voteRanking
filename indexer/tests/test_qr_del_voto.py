@@ -1,6 +1,6 @@
 """El QR dentro de cada voto (qr_del_voto.py, docs/QR_DEL_VOTO.md): el arte del voto con un QR
 hacia la web, escrito en bits en una nota aparte. No cambia el conteo, nunca hace fallar el voto
-y solo puede llevar a voteranking.app. La otra forma, en letras, ya no se escribe (Juan, 28 de
+y solo puede llevar a voteranking.app. La otra forma, en letras, ya no se escribe (decisión del 28 de
 diciembre de 2026), pero el voto que quedó escrito así se sigue leyendo."""
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ OTHER_ROWS = ["█▀▀▀▀▀█ ▀▀▀▀▀ █▀▀▀▀▀█", "�
               "█ ███ █ ▄▄▀▀▄▄▄▄▄█ █", "█ ▀▀▀ █ █▄▄▄▀█▄▄▀▄", "▀▀▀▀▀▀▀ ▀▀     ▀ ▀▀▀"]
 
 
-# El arte del voto que Juan firmó el 28 de diciembre de 2026 con el QR en letras (best-fruit, Banana),
+# El arte de un voto firmado el 28 de diciembre de 2026 con el QR en letras (best-fruit, Banana),
 # tal como quedó en la red: nota `voteRanking/art/v2`. Ya no se escribe así, y este se tiene que seguir leyendo.
 LETTERS_VOTE = "\n".join([
     "          I voted for Banana",
@@ -135,7 +135,7 @@ def test_every_possible_vote_has_its_piece():
 
 
 def test_every_vote_fits_and_fills_what_is_left():
-    """La regla de Juan (25 de diciembre de 2026): usar cada recurso hasta su límite. Con el QR
+    """La regla del proyecto (25 de diciembre de 2026): usar cada recurso hasta su límite. Con el QR
     también: el arte y su QR caben junto a su voto, también al moverlo, y llenan casi todo."""
     test = VoteQr("1")
     fill: list[float] = []
@@ -196,7 +196,7 @@ def test_a_vote_never_fails_because_of_its_code():
     room = room_for_art(vote)
     for why, piece in {"vacía": "", "no cabe": "A" * (room + 1), "no es texto": 7}.items():
         assert VoteQr("1", small(piece)).memos("most-powerful", "merlin", vote, season=1, day=DAY) is None, why
-    assert VoteQr("1", small()).memos("most-powerful", "gandalf", vote, season=1, day=DAY) is None  # sin pieza
+    assert VoteQr("1", small()).memos("most-powerful", "faust", vote, season=1, day=DAY) is None  # sin pieza
     # Con el archivo vacío, o solo con el QR en letras que ya no se escribe, no hay QR y tampoco falla.
     assert VoteQr("1", {}).memos("most-powerful", "merlin", vote, season=1, day=DAY) is None
     assert VoteQr("1", {"letters": real()["letters"]}).memos("most-powerful", "merlin", vote, season=1, day=DAY) is None
@@ -252,11 +252,11 @@ def test_only_the_wallets_of_the_test_get_it_and_the_site_knows(forum, x, magos)
 
 
 def test_if_the_code_cannot_go_the_vote_keeps_its_plain_art_or_goes_alone(forum, x, magos):
-    art = VoteArt("1", {"most-powerful/merlin": PIECE, "most-powerful/gandalf": PIECE})
+    art = VoteArt("1", {"most-powerful/merlin": PIECE, "most-powerful/faust": PIECE})
     requests = WalletRequests(forum, x, secret="el-secreto", art=art, qr=VoteQr(ANA, small()))
     ana = enter(requests, x)
     # Un candidato sin pieza con QR: va con el arte de siempre, y no dice ninguna forma.
-    asked = requests.create(ana, "vote", topic="most-powerful", candidate="gandalf", amount=1)
+    asked = requests.create(ana, "vote", topic="most-powerful", candidate="faust", amount=1)
     assert "vote_qr" not in asked and read_art_and_qr(asked_tx(x, asked)["Memos"], real()) == {
         "text": read_art(asked_tx(x, asked)["Memos"])}
 
@@ -269,7 +269,7 @@ def test_if_the_code_cannot_go_the_vote_keeps_its_plain_art_or_goes_alone(forum,
     assert parse_memos(tx["Memos"]) == VoteMemo("most-powerful", "merlin") and len(tx["Memos"]) == 1
     # Sin arte de respaldo y sin pieza: el voto va con su sola nota.
     alone = WalletRequests(forum, x, secret="el-secreto", qr=VoteQr(ANA, small()))
-    asked = alone.create(enter(alone, x), "vote", topic="most-powerful", candidate="gandalf", amount=1)
+    asked = alone.create(enter(alone, x), "vote", topic="most-powerful", candidate="faust", amount=1)
     assert "vote_qr" not in asked and len(asked_tx(x, asked)["Memos"]) == 1
 
 
@@ -302,7 +302,7 @@ def test_trove_reads_the_art_and_the_code_also_from_the_vote_written_in_letters(
     for n, tx in enumerate(txs.values()):
         assert handle_entry(payment(tx, f"rFan{n}", "merlin", 1), store, CHAIN_PROJECT)
     client = TestClient(create_app(store, forum=Forum(pool, admin_wallets=(ADMIN,), project_account=CHAIN_PROJECT, fetch_tx=fetch_tx)))
-    # El voto de Juan del 28 de diciembre: su QR en letras sigue donde estaba, en el renglón 4 y la letra 17.
+    # El voto del 28 de diciembre: su QR en letras sigue donde estaba, en el renglón 4 y la letra 17.
     letters = client.get(f"/votes/xrpl-testnet/{txs['letters']}/art").json()
     assert letters == {"found": True, "text": LETTERS_VOTE, "qr": {"form": "letters", "line": 4, "col": 17, "side": 21}}
     assert read_art([vote, letters_note()]) is None  # el arte de siempre no entiende esa nota: quien no sepa de ella la ignora

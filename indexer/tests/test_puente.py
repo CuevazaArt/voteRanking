@@ -1,7 +1,6 @@
 """El lector solo acepta escrituras por el puente de la web, con límite por visitante.
 
-Decidido por el fundador (15 de diciembre de 2026, revisión general). Ver
-docs/SEGURIDAD_LECTOR.md.
+Decidido por el fundador (15 de diciembre de 2026, revisión general).
 """
 
 from __future__ import annotations

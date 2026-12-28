@@ -8,7 +8,7 @@ const voto = { galaxy: "space", topic: "planet", title: "Planet", candidate: "sa
 const fruta = { galaxy: "food", topic: "best-fruit", title: "Best fruit" };
 const paso = (g: Guia | null) => g?.paso ?? null;
 
-test("el orden que eligió Juan: comentar, compartir, siguiente tema", () => {
+test("el orden elegido: comentar, compartir, siguiente tema", () => {
   assert.deepEqual(PASOS, ["comentar", "compartir", "siguiente"]);
   let g: Guia | null = conSiguiente(guiaDe(voto), "planet", fruta);
   assert.equal(paso(g), "comentar");

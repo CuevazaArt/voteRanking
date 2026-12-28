@@ -26,9 +26,9 @@ import { useWallet } from "./WalletProvider";
 import { MISIONES, rutaDelTema } from "@/lib/rutas";
 
 // El momento del fan (docs/MOMENTO_DEL_FAN.md; puntos 41 y 20 de la revisión
-// de la alpha). Palabras de Juan: "en la conclusion de la votacion en el
-// escenario y o piñata debe salir la reprecentacion del usuario su avatar para
-// que se integre a la fiesta, luego lo que gano si es que gano".
+// de la alpha). Pedido de la revisión de la alpha: al concluir la votación, en
+// el escenario o en la piñata sale el avatar de la persona, que se integra a
+// la fiesta, y luego lo que ganó, si ganó algo.
 //
 // Va dentro de la hoja del voto, con la fiesta encima:
 //   1. el avatar del fan salta al escenario y abraza a su favorito;
