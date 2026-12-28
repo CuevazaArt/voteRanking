@@ -2034,7 +2034,7 @@ export const ES = {
       /** `{c:…}` va como código. La petición sale después del segundo paso (app/[lang]/agents/page.tsx). */
       pasos: [
         "Pídele a tu persona el enlace de su voto en el explorador. Está en Trove, junto a cada voto. Los 64 caracteres del final son el identificador de la transacción.",
-        "Manda esta petición a un servidor público de la red de práctica. La página del explorador se dibuja con JavaScript: su HTML solo llega vacío.",
+        "Manda esta petición a un servidor público de la red de práctica. La página del explorador se dibuja con JavaScript: si lees nada más su HTML, llega vacía.",
         "Revisa que {c:validated} sea {c:true} y que {c:meta.TransactionResult} sea {c:tesSUCCESS}. Eso quiere decir que el pago entró.",
         "{c:ledger_index} es el número de la página donde quedó escrito. El explorador lo llama «Índice del Libro Contable» o, en inglés, «Ledger Index».",
         "{c:close_time_iso} dice cuándo, y {c:tx_json.Account}, qué wallet lo firmó.",
