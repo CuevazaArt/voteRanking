@@ -42,7 +42,7 @@ psycopg==3.3.11
 psycopg-binary==3.3.11
 psycopg-pool==3.3.4
 pycparser==3.12
-pycryptodome==3.24.1
+pycryptodome==4.8.0
 pydantic==2.14.4
 pydantic-core==2.50.5
 pygments==2.21.1
