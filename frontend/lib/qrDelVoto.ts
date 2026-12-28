@@ -1,11 +1,12 @@
-// La prueba del QR dentro de cada voto (docs/QR_DEL_VOTO.md). Cada voto de la
-// prueba lleva un QR hacia la web escrito de una de dos formas: en letras,
-// dentro del arte, o en bits, en una nota aparte. Aquí va lo que no depende de
-// React: leer el QR que manda el lector, sus cuadritos para pintarlo, la
-// dirección corta a la que lleva cada forma y cómo se anota en la medición.
-// Se prueba en qrDelVoto.test.ts.
+// El QR dentro de cada voto (docs/QR_DEL_VOTO.md). El voto que lo lleva trae un
+// QR hacia la web en bits, en una nota aparte. Hubo una segunda forma, en
+// letras dentro del arte: se descartó el 28 de diciembre de 2026 y ya no
+// se escribe, pero un voto quedó así en la red y se sigue leyendo. Aquí va lo
+// que no depende de React: leer el QR que manda el lector, sus cuadritos para
+// pintarlo, la dirección corta a la que lleva cada forma y cómo se anota en la
+// medición. Se prueba en qrDelVoto.test.ts.
 
-/** Las dos formas de escribir el QR. */
+/** Las formas en que puede venir escrito el QR: hoy solo se escribe `bits`; `letters` solo se lee. */
 export const FORMAS_DEL_QR = ["letters", "bits"] as const;
 export type FormaDelQr = (typeof FORMAS_DEL_QR)[number];
 
@@ -80,7 +81,8 @@ export function qrDelVoto(dato: unknown, texto: string): QrDelVoto | null {
 
 // ---- La dirección corta de cada forma ----
 
-/** La marca de cada forma en la dirección que lleva su QR: voteranking.app/A y /B. */
+/** La marca de cada forma en la dirección que lleva su QR: voteranking.app/A y /B. La `/A` no se
+ * quita aunque las letras ya no se escriban: está en un QR que quedó en la red. */
 export const MARCA_DE_FORMA: Record<FormaDelQr, "a" | "b"> = { letters: "a", bits: "b" };
 
 /**

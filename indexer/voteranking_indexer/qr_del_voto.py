@@ -1,44 +1,44 @@
-"""La prueba del QR dentro de cada voto (docs/QR_DEL_VOTO.md).
+"""El QR dentro de cada voto (docs/QR_DEL_VOTO.md).
 
 El 26 de diciembre de 2026 se pidió un QR hacia la web del proyecto dentro de cada voto, y
-probar un tiempo sus dos formas, midiéndolas, para elegir con datos la que mejor funcione.
-Las dos formas, sobre el arte del voto (arte.py):
+probar un tiempo sus dos formas para elegir con datos. El 28 de diciembre, en un voto con la
+prueba encendida, el QR en letras salió deforme en Xaman, y se eligió una sola forma:
+**los bits**.
 
-- **letters**: el QR va dibujado con medios bloques dentro del texto del arte, junto a un retrato
-  chico. Se ve como QR donde se enseñe el texto. Ya no es ASCII: viaja en `voteRanking/art/v2`.
-- **bits**: el QR va en una tercera nota, `voteRanking/qr/v1`: sus 441 cuadritos, un bit cada uno
-  (56 bytes). El arte queda casi entero (`voteRanking/art/v1`). Solo se ve como QR donde alguien
-  lo pinta, como Trove.
-
-Los votos de las wallets de la prueba alternan una forma y la otra. Cada forma lleva a su propia
-dirección (`/A` las letras, `/B` los bits), para saber cuál QR trajo cada visita.
+- **bits**, la que se escribe: el QR va en una tercera nota, `voteRanking/qr/v1`: sus 441
+  cuadritos, un bit cada uno (56 bytes). El arte queda casi entero (`voteRanking/art/v1`). Se ve
+  como QR donde alguien lo pinta, como Trove. Lleva a `/B`.
+- **letters**, la que ya no se escribe: el QR iba dibujado con medios bloques dentro del texto del
+  arte (`voteRanking/art/v2`), junto a un retrato chico, y llevaba a `/A`. Lo que ya quedó escrito
+  así en la red no se puede cambiar, así que **se sigue leyendo**: Trove lo enseña como siempre.
 
 Las reglas del arte siguen igual: el conteo no cambia, el voto nunca falla por esto y solo viajan
 piezas nuestras, hechas de antemano (herramientas/arte/arma_qr.py). Además, **el QR solo puede
-llevar a voteranking.app**: al cargar el archivo se lee cada QR y, si dice otra cosa, esa forma no
-se usa.
+llevar a voteranking.app**: al cargar el archivo se lee cada QR y, si dice otra cosa, no se usa
+ni se enseña.
 
-Apagada mientras `VR_QR_DEL_VOTO` no diga otra cosa: una lista de wallets la enciende solo para
+Apagado mientras `VR_QR_DEL_VOTO` no diga otra cosa: una lista de wallets lo enciende solo para
 ellas y `1`, para todos.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-from .arte import MEMO_TYPE_ART, MEMOS_LIMIT, WIDTH, VoteArt, garland, memos_size, read_art, stamp
+from .arte import MEMO_TYPE_ART, MEMOS_LIMIT, WIDTH, VoteArt, memos_size, read_art
 from .memo import to_hex
 
 log = logging.getLogger(__name__)
 
 MEMO_TYPE_ART_QR = "voteRanking/art/v2"
 MEMO_TYPE_QR = "voteRanking/qr/v1"
-FORMS = ("letters", "bits")
+# La forma en que se escribe el QR desde el 28 de diciembre de 2026. La otra, `letters`, solo se lee.
+FORM = "bits"
+FORMS = ("letters", FORM)
 # A dónde puede llevar el QR. En mayúsculas: así cabe en el QR más chico.
 SITE = "HTTPS://VOTERANKING.APP/"
 SIDE = 21
@@ -47,8 +47,6 @@ UPPER, LOWER, FULL = "\u2580", "\u2584", "\u2588"
 BLOCKS = UPPER + LOWER + FULL
 FILE = Path(__file__).with_name("arte_del_voto_qr.json")
 _ON = {"1", "true", "si", "sí", "todos", "all"}
-# Cuántas wallets se recuerdan para alternar. Al pasarse se empieza de nuevo: solo cambia qué forma toca.
-TURNS_KEPT = 5000
 _ALPHANUMERIC = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
 _MASKS = (
     lambda r, c: (r + c) % 2 == 0, lambda r, c: r % 2 == 0, lambda r, c: c % 3 == 0, lambda r, c: (r + c) % 3 == 0,
@@ -136,8 +134,8 @@ def _ours(url: str | None) -> bool:
 
 @lru_cache(maxsize=1)
 def load(path: Path = FILE) -> dict:
-    """Las piezas y los QR de la prueba, ya revisados: una forma cuyo QR no lleva a nuestro sitio se
-    queda fuera. Vacío si el archivo falta o está mal."""
+    """Las piezas y el QR en bits, y el QR en letras que ya quedó escrito en la red, ya revisados:
+    un QR que no lleva a nuestro sitio se queda fuera. Vacío si el archivo falta o está mal."""
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
@@ -147,7 +145,7 @@ def load(path: Path = FILE) -> dict:
     try:
         rows = [str(row) for row in raw["letters"]["rows"]]
         if _ours(read_url(matrix_from_rows(rows))):
-            out["letters"] = {"rows": rows, "pieces": _texts(raw["letters"]["pieces"])}
+            out["letters"] = {"rows": rows}  # solo para reconocerlo al leer: ya no se escribe
         else:
             log.warning("El QR en letras no lleva a nuestro sitio: no se usa")
     except Exception:
@@ -177,7 +175,8 @@ def _room(before: list[dict], art_type: str) -> int:
 
 
 class VoteQr:
-    """Arma el arte con QR de un voto, en una de sus dos formas. Nunca lanza: si algo falta, None."""
+    """Arma el arte con QR de un voto: el arte de siempre y, en una tercera nota, el QR en bits.
+    Nunca lanza: si algo falta, None."""
 
     def __init__(self, mode: str = "", data: dict | None = None) -> None:
         mode = (mode or "").strip()
@@ -185,60 +184,27 @@ class VoteQr:
         self.wallets = frozenset() if self.everyone else frozenset(w.strip() for w in mode.split(",") if w.strip().startswith("r"))
         self.enabled = self.everyone or bool(self.wallets)
         self.data = (load() if data is None else data) if self.enabled else {}
-        self._turns: dict[str, int] = {}
         bits = self.data.get("bits")
-        self._bits_art = VoteArt("1", bits["pieces"]) if bits else None
+        self._art = VoteArt("1", bits["pieces"]) if bits else None
 
     def wants(self, address: str) -> bool:
         return self.everyone or address in self.wallets
 
-    def turn(self, address: str) -> str:
-        """Qué forma le toca al siguiente voto de esta wallet: una y una. La primera sale de la
-        dirección, para que tras un reinicio no empiecen todas las wallets por la misma."""
-        if len(self._turns) >= TURNS_KEPT and address not in self._turns:
-            self._turns.clear()
-        n = self._turns.get(address)
-        if n is None:
-            n = hashlib.sha256(address.encode()).digest()[0] & 1
-        self._turns[address] = n + 1
-        return FORMS[n % 2]
-
-    def memos(self, form: str, topic: str, candidate: str, vote_memo: dict, *, season: int | None, day: date) -> list[dict] | None:
-        """Las notas que van después de la del voto, o None si este voto no puede llevar esa forma."""
+    def memos(self, topic: str, candidate: str, vote_memo: dict, *, season: int | None, day: date) -> list[dict] | None:
+        """Las notas que van después de la del voto, o None si este voto no puede llevar el QR."""
         try:
-            made = self._letters(topic, candidate, vote_memo, season, day) if form == "letters" \
-                else self._bits(topic, candidate, vote_memo, season, day) if form == "bits" else None
-            if made is None or memos_size([vote_memo, *made]) > MEMOS_LIMIT:
+            if self._art is None:
                 return None
-            return made
+            code = {"Memo": {"MemoType": to_hex(MEMO_TYPE_QR), "MemoData": self.data["bits"]["data"].hex().upper()}}
+            text = self._art.text(topic, candidate, _room([vote_memo, code], MEMO_TYPE_ART), season=season, day=day)
+            if text is None:
+                return None
+            art = {"Memo": {"MemoType": to_hex(MEMO_TYPE_ART), "MemoData": text.encode("ascii").hex().upper()}}
+            made = [art, code]  # el QR al final: en la wallet se ve como letras y números
+            return made if memos_size([vote_memo, *made]) <= MEMOS_LIMIT else None
         except Exception:
             log.warning("No se pudo armar el QR de un voto", exc_info=True)
             return None
-
-    def _letters(self, topic: str, candidate: str, vote_memo: dict, season: int | None, day: date) -> list[dict] | None:
-        piece = (self.data.get("letters") or {}).get("pieces", {}).get(f"{topic}/{candidate}")
-        if not piece:
-            return None
-        room, size, seal = _room([vote_memo], MEMO_TYPE_ART_QR), len(piece.encode()), stamp(season, day)
-        if size > room:
-            return None
-        text = piece
-        # Entre el QR y lo que sigue va un renglón vacío: el QR necesita aire alrededor.
-        if size + 2 + len(seal) <= room:
-            left = room - size - 2 - len(seal) - 1
-            flags = garland(left) if left > 0 else None
-            text = "\n".join([piece, "", *([flags] if flags else []), seal])
-        return [{"Memo": {"MemoType": to_hex(MEMO_TYPE_ART_QR), "MemoData": text.encode().hex().upper()}}]
-
-    def _bits(self, topic: str, candidate: str, vote_memo: dict, season: int | None, day: date) -> list[dict] | None:
-        if self._bits_art is None:
-            return None
-        code = {"Memo": {"MemoType": to_hex(MEMO_TYPE_QR), "MemoData": self.data["bits"]["data"].hex().upper()}}
-        text = self._bits_art.text(topic, candidate, _room([vote_memo, code], MEMO_TYPE_ART), season=season, day=day)
-        if text is None:
-            return None
-        art = {"Memo": {"MemoType": to_hex(MEMO_TYPE_ART), "MemoData": text.encode("ascii").hex().upper()}}
-        return [art, code]  # el QR al final: en la wallet se ve como letras y números
 
 
 # ---- Leer lo que lleva un pago ----
@@ -252,7 +218,8 @@ def _memo(wrapper: dict) -> tuple[str, bytes] | None:
 
 
 def _letters_text(data: bytes, rows: list[str]) -> tuple[str, dict] | None:
-    """El texto de un arte con el QR en letras, y dónde está el QR. Solo si el QR es el nuestro."""
+    """El texto de un arte con el QR en letras, y dónde está el QR. Solo si el QR es el nuestro.
+    Ya no se escribe así, pero lo que quedó en la red se sigue leyendo."""
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:

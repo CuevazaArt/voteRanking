@@ -527,7 +527,8 @@ export const PT: Textos = {
     arteDe: (nombre: string) => `A arte escrita no seu voto em ${nombre}`,
     arteNota: "Ela viaja dentro do pagamento, em uma segunda nota. Não muda a contagem.",
     arteQrLetras: "O QR faz parte do desenho: é escrito com caracteres de bloco. Ele leva a voteRanking.app.",
-    arteQrBits: "Este voto também leva um QR para voteRanking.app, em uma terceira nota de 56 bytes. Aqui ele é pintado a partir desses bytes.",
+    arteQrAbre: "Escaneie para abrir",
+    arteQrPintado: "Pintado a partir da nota do QR escrita com este voto.",
     arteQrAlt: "Código QR que leva a voteRanking.app",
   },
   red: {
