@@ -82,6 +82,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/RETOS_Y_PERFIL.md](docs/RETOS_Y_PERFIL.md) | Off: a fan's public page, with four parts each fan turns on, and challenges between friends. What they never show, and how to turn them on. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
 | [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |
+| [docs/RESPALDO.md](docs/RESPALDO.md) | The daily encrypted backup of the database: where each copy is kept, how to set it up and how to restore one. |
 | [docs/REPORTE_RAPIDO.md](docs/REPORTE_RAPIDO.md) | Draft: the one-tap report, what it stores, the daily fingerprint and the questions for a lawyer. |
 | [docs/SANCIONES.md](docs/SANCIONES.md) | Sanctions: the rule against pretending to be many people, the warning and the ban, and the steps for limiting the reach of hate in the Jury Room. |
 | [docs/ASISTENTE.md](docs/ASISTENTE.md) | Off and provisional: the AI proposal assistant, its reasons, what it sends and stores, its caps and how to turn it on. |

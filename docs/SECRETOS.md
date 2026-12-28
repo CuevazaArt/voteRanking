@@ -20,6 +20,8 @@ Hoy tres: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render, y
 | `NEXT_PUBLIC_INDEXER_URL`, `NEXT_PUBLIC_SITE_URL`, `INDEXER_URL` | No: direcciones | Vercel |
 | `TEST_DATABASE_URL` | No: base desechable de las pruebas | `.github/workflows/ci.yml` |
 
+Aparte van los secretos que leen los flujos diarios de GitHub. No pasan por este script: se guardan en Bitwarden y se copian a mano a los secretos del repositorio. Los del respaldo de la base (`RESPALDO_*`: la conexión, la frase que cifra cada copia y la llave del almacén privado) están en [RESPALDO.md](RESPALDO.md); los del aviso de cuota de Neon (`NEON_API_KEY`, `NEON_PROJECT_ID`), en [SEGURIDAD_LECTOR.md](SEGURIDAD_LECTOR.md).
+
 Lo que el diseño evita a propósito: no hay seed de XRPL en ningún servidor (la huella de cada ronda la firma el fundador desde Xaman), el "API Secret" de Xaman solo sirve para pedir firmas, nunca para firmar, y las pruebas de GitHub no usan ningún secreto.
 
 Cuando llegue un secreto nuevo (la clave de un proveedor de correo, una clave de API de Neon, la de Axe...), se guarda en Bitwarden y se agrega a `herramientas/secretos/destinos.json`. Nada más.

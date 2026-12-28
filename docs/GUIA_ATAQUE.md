@@ -58,7 +58,7 @@ Para apagar solo el reporte de un toque, quita `VR_REPORTE_RAPIDO` en Render.
 
 - `VR_BRIDGE_KEY` puesta en Vercel y en Render: sin ella, un programa puede escribir directo al lector y fingir ser muchos visitantes.
 - La dirección del grifo de Testnet en `VR_FONDEADORES_COMUNES`: sin ella, todos los fans de prueba parecen una sola granja.
-- Los secretos del respaldo diario en GitHub (`SEGURIDAD_LECTOR.md`): sin ellos no hay copia, y solo quedan las 6 horas de Neon.
+- Los secretos del respaldo diario en GitHub (`RESPALDO.md`): sin ellos no hay copia, y solo quedan las 6 horas de Neon.
 - Una vuelta de prueba: pausar y despausar una wallet tuya, ocultar y mostrar un mensaje.
 
 ## Lo que todavía no existe
