@@ -193,7 +193,7 @@ export const DE: Textos = {
       },
       donde: {
         titulo: "Wo ist das zu Hause?",
-        texto: "Auf einer Website: Umsehen kannst du dich ohne Konto. Jede Stimme steht in einem öffentlichen Heft, das jeder aufschlagen und nachzählen kann.",
+        texto: "Auf einer Website: Umsehen kannst du dich ohne Konto. Jede Stimme steht in einem öffentlichen Heft, das jeder aufschlagen und lesen kann.",
       },
       razones: {
         titulo: "Warum mitmachen?",
@@ -460,7 +460,7 @@ export const DE: Textos = {
       titulo: "Saisons",
       resumen:
         "Wenn eine Saison endet, speichert sie einen Schnappschuss mit Fingerabdruck: "
-        + "Mit den Zahlungen auf der Blockchain und dem Ergebnis, das wir zu jeder veröffentlichen, können ihn alle nachrechnen.",
+        + "Mit der Endtabelle können ihn alle nachrechnen.",
       tabla: "Saisons dieses Themas",
       columnas: { temporada: "Saison", fechas: "Zeitraum", estado: "Status", huella: "Fingerabdruck des Schnappschusses" },
     },
@@ -523,7 +523,7 @@ export const DE: Textos = {
   cadena: {
     verVoto: "Deine Stimme auf der Blockchain ansehen",
     aviso: "Der Explorer ist öffentlich: Er zeigt deine Adresse und alle Stimmen, die du damit signiert hast.",
-    contar: "Zähl selbst nach",
+    contar: "Sieh dir die Stimmen auf dem Ledger an",
     contarNota: "Jede Stimme ist eine Zahlung an dieses Konto, mit einer Notiz, für wen sie ist. Sie zählt, sobald diese Wallet hier ein Konto hat.",
     /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
     verArte: "Die Kunst in dieser Stimme ansehen",
@@ -879,7 +879,7 @@ export const DE: Textos = {
       payment_failed: "Die Zahlung ist im Netzwerk fehlgeschlagen und wurde deshalb nicht als Stimme gezählt.",
       sanctioned_wallet: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat, deshalb zählen ihre Stimmen nicht.",
       group_one_vote: "Die Wallets deiner Gruppe zählen als ein Mensch mit einer Stimme pro Thema, und diese Stimme ist schon abgegeben.",
-      not_counted: "Diese Stimme zählt im Moment nicht. Der Grund ist privat: Verbinde diese Wallet, dann findest du ihn in Trove. Hat die Wallet hier noch kein Konto, wird es beim Verbinden eröffnet. Mach das, bevor die Saison endet, dann kann die Stimme ab diesem Moment zählen.",
+      private: "Deine Stimme ist signiert und angekommen. Nur du kannst sehen, ob sie zählt: Verbinde diese Wallet, dann findest du es in Trove.",
       no_account: "Diese Wallet hat noch kein Konto eröffnet, deshalb wartet ihre Stimme. Verbinde die Wallet hier, bevor die Saison endet, dann zählt die Stimme ab diesem Moment.",
       otro: "Die Zahlung hat nicht gezählt, weil sie die Regeln der Abstimmung nicht erfüllt hat.",
     },
@@ -2169,7 +2169,7 @@ export const DE: Textos = {
           respuesta:
             "In jedem Thema hast du pro Saison eine Stimme, ohne Preis, und du kannst sie verschieben. Zusätzliche Unterstützung heißt Schub. Du zahlst sie mit "
             + "Test-XRP, das kein Geld wert ist, und sie ändert das Ranking nicht. Jede Stimme ist eine winzige Zahlung im Testnet mit einer Notiz, für wen "
-            + "du stimmst: Deshalb kann jeder die Stimmen zählen. Es zählen nur die von Wallets mit Konto hier.",
+            + "du stimmst: Deshalb kann jeder die Stimmen lesen. Es zählen nur die von Wallets mit Konto hier.",
         },
         {
           pregunta: "Wenn meine Stimme keinen Preis hat, warum sagt Xaman, dass ich XRP sende?",
@@ -3756,8 +3756,8 @@ export const DE: Textos = {
     verComoTermino: "Verlauf ansehen",
     susTemporadas: "Alle Saisons",
     huella: "Hash",
-    notaHuella: "Wenn eine Saison endet, wird ihr Ergebnis mit einem Hash gespeichert, den alle mit den Zahlungen auf der Blockchain und dem Ergebnis, das wir zu jeder veröffentlichen, nachrechnen können.",
-    guardado: "Ergebnis von vor dem Neustart des Testnetzes. Die Stimmen sind nicht mehr auf der Chain, deshalb lässt sich der Hash dort nicht prüfen.",
+    notaHuella: "Wenn eine Saison endet, wird ihr Ergebnis mit einem Hash gespeichert, den alle mit der Endtabelle nachrechnen können.",
+    guardado: "Ergebnis von vor dem Neustart des Testnetzes. Die Stimmen sind nicht mehr auf der Chain.",
     paginas: "Ergebnisseiten",
     siguientes: "Weiter",
     anteriores: "Zurück",

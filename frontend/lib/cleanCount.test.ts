@@ -47,12 +47,12 @@ for (const [codigo, t] of Object.entries(DICCIONARIOS)) {
   test(`${codigo}: hay texto para cada maña, cada opción y cada código de Clean Count`, () => {
     for (const m of MANAS) for (const k of ["nombre", "que", "fin", "dibujo"] as const) assert.ok(l.manas[m][k], `${m}.${k}`);
     assert.equal(new Set(MOTIVOS.map((m) => l.senal.opciones[m])).size, MOTIVOS.length);
-    for (const r of ["group_one_vote", "not_counted"]) {
+    for (const r of ["group_one_vote", "private"]) {
       assert.ok((REJECTIONS as readonly string[]).includes(r));
       assert.notEqual(rejectionText(r, t.voto.rechazos), t.voto.rechazos.otro);
     }
-    // El motivo público no nombra avisos, grupos, expulsiones ni edades.
-    assert.doesNotMatch(t.voto.rechazos.not_counted, /warn|aviso|invit|group|grupo|gruppe|ban|expuls|ausgeschl|edad|\bage\b|alter|idade|警告|グループ|追放|年齢|경고|그룹|퇴출|나이/i);
+    // Lo que lee quien no ha entrado no nombra avisos, grupos, expulsiones ni edades.
+    assert.doesNotMatch(t.voto.rechazos.private, /warn|aviso|invit|group|grupo|gruppe|ban|expuls|ausgeschl|edad|\bage\b|alter|idade|警告|グループ|追放|年齢|경고|그룹|퇴출|나이/i);
     for (const a of ["publish_case", "one_vote_group"]) assert.ok((LOG_ACTIONS as readonly string[]).includes(a));
     for (const c of ["signal_open", "signal_new", "signal_votes", "signal_limit", "not_warned", "season_over", "funder_listed"]) {
       assert.ok((FORUM_CODES as readonly string[]).includes(c), c);

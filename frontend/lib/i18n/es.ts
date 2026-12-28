@@ -208,7 +208,7 @@ export const ES = {
       },
       donde: {
         titulo: "¿Dónde vive?",
-        texto: "En una página web: puedes mirar todo sin cuenta. Cada voto queda escrito en un cuaderno público que cualquiera puede abrir y contar.",
+        texto: "En una página web: puedes mirar todo sin cuenta. Cada voto queda escrito en un cuaderno público que cualquiera puede abrir y leer.",
       },
       razones: {
         titulo: "¿Por qué participar?",
@@ -470,7 +470,7 @@ export const ES = {
     temporadas: {
       titulo: "Temporadas",
       resumen:
-        "Al cerrar, cada temporada guarda una foto con su huella: cualquiera puede recalcularla con los pagos de la cadena y el resultado que publicamos de cada uno.",
+        "Al cerrar, cada temporada guarda una foto con su huella: cualquiera puede recalcularla con la tabla final.",
       tabla: "Temporadas de este tema",
       columnas: { temporada: "Temporada", fechas: "Fechas", estado: "Estado", huella: "Huella de la foto" },
     },
@@ -544,7 +544,7 @@ export const ES = {
     verVoto: "Mira tu voto en la cadena",
     /** El explorador enseña la dirección: se avisa antes de abrirlo. */
     aviso: "El explorador es público: muestra tu dirección y todos los votos que has firmado con ella.",
-    contar: "Comprueba el conteo",
+    contar: "Mira los votos en el ledger",
     contarNota: "Cada voto es un pago a esta cuenta, con una nota que dice para quién es. Cuenta cuando esa wallet tiene su cuenta aquí.",
     /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
     verArte: "Mira el arte de este voto",
@@ -888,7 +888,7 @@ export const ES = {
       payment_failed: "El pago falló en la red, así que no se contó como voto.",
       sanctioned_wallet: "Esta wallet fue expulsada por fingir ser muchas personas, así que sus votos no cuentan.",
       group_one_vote: "Las wallets de tu grupo cuentan como una sola persona, con un voto por tema, y ese voto ya está.",
-      not_counted: "Este voto no está contando por ahora. El motivo es privado: conecta esta wallet y lo encuentras en Trove. Si la wallet todavía no tiene cuenta aquí, al conectarla se abre. Hazlo antes de que termine la temporada y el voto podrá contar desde ese momento.",
+      private: "Tu voto está firmado y llegó. Solo tú puedes ver si cuenta: conecta esta wallet y lo encuentras en Trove.",
       no_account: "Esta wallet todavía no abre su cuenta, así que su voto está en espera. Conéctala aquí antes de que termine la temporada y el voto contará desde ese momento.",
       otro: "El pago no contó porque no cumplió las reglas del voto.",
     },
@@ -2182,7 +2182,7 @@ export const ES = {
           respuesta:
             "En cada tema tienes un voto por temporada, sin precio, y lo puedes mover. El apoyo extra se llama Empujón. Se paga con "
             + "XRP de prueba, que no vale dinero, y no cambia el ranking. Cada voto es un pago mínimo en la Testnet con una nota que dice "
-            + "por quién votas: por eso cualquiera puede contar los votos. Solo cuentan los de wallets con cuenta aquí.",
+            + "por quién votas: por eso cualquiera puede leer los votos. Solo cuentan los de wallets con cuenta aquí.",
         },
         {
           pregunta: "Si mi voto no tiene precio, ¿por qué Xaman dice que mando XRP?",
@@ -3810,9 +3810,9 @@ export const ES = {
     verComoTermino: "Ver cómo se movió",
     susTemporadas: "Todas sus temporadas",
     huella: "Huella",
-    notaHuella: "Al cerrar una temporada se guarda su resultado con una huella que cualquiera puede recalcular con los pagos de la cadena y el resultado que publicamos de cada uno.",
+    notaHuella: "Al cerrar una temporada se guarda su resultado con una huella que cualquiera puede recalcular con la tabla final.",
     /** En un resultado que sobrevivió a un reinicio de la red de pruebas. */
-    guardado: "Resultado guardado de antes de que la red de pruebas se reiniciara. Sus votos ya no están en la cadena, así que la huella no se puede comprobar ahí.",
+    guardado: "Resultado guardado de antes de que la red de pruebas se reiniciara. Sus votos ya no están en la cadena.",
     paginas: "Páginas de resultados",
     siguientes: "Siguientes",
     anteriores: "Anteriores",

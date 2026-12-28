@@ -203,7 +203,7 @@ export const EN: Textos = {
       },
       donde: {
         titulo: "Where does it live?",
-        texto: "On a website: look around without an account. Each vote is written in a public notebook that anyone can open and count.",
+        texto: "On a website: look around without an account. Each vote is written in a public notebook that anyone can open and read.",
       },
       razones: {
         titulo: "Why join in?",
@@ -460,7 +460,7 @@ export const EN: Textos = {
     temporadas: {
       titulo: "Seasons",
       resumen:
-        "When a season closes, it saves a snapshot with its fingerprint: anyone can recalculate it from the payments on the chain and the result we publish for each one.",
+        "When a season closes, it saves a snapshot with its fingerprint: anyone can recalculate it from the final table.",
       tabla: "Seasons of this topic",
       columnas: { temporada: "Season", fechas: "Dates", estado: "Status", huella: "Snapshot fingerprint" },
     },
@@ -522,7 +522,7 @@ export const EN: Textos = {
   cadena: {
     verVoto: "See your vote on the ledger",
     aviso: "The explorer is public: it shows your address and every vote you've signed with it.",
-    contar: "Check the count yourself",
+    contar: "See the votes on the ledger",
     contarNota: "Every vote is a payment to this account, with a note saying who it's for. It counts once that wallet has an account here.",
     /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
     verArte: "See the art in this vote",
@@ -863,7 +863,7 @@ export const EN: Textos = {
       payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
       sanctioned_wallet: "This wallet was banned for pretending to be many people, so its votes don't count.",
       group_one_vote: "Your group's wallets count as one person, with one vote per topic, and that vote is already in.",
-      not_counted: "This vote isn't counting right now. The reason is private: connect this wallet and you'll find it in Trove. If the wallet has no account here yet, connecting opens it. Do it before the season ends and the vote can count from then.",
+      private: "Your vote is signed and it arrived. Only you can see whether it counts: connect this wallet and you'll find it in Trove.",
       no_account: "This wallet hasn't opened its account yet, so its vote is waiting. Connect the wallet here before the season ends and the vote will count from that moment.",
       otro: "The payment didn't count because it didn't meet the voting rules.",
     },
@@ -2142,7 +2142,7 @@ export const EN: Textos = {
           respuesta:
             "In each topic you get one vote per season, at no price, and you can move it. Extra support is called a Boost. It's paid with "
             + "test XRP, which isn't worth any money, and it doesn't change the ranking. Each vote is a tiny payment on the Testnet with a note saying "
-            + "who you're voting for: that's why anyone can count the votes. Only votes from wallets with an account here count.",
+            + "who you're voting for: that's why anyone can read the votes. Only votes from wallets with an account here count.",
         },
         {
           pregunta: "If my vote has no price, why does Xaman say I'm sending XRP?",
@@ -3713,8 +3713,8 @@ export const EN: Textos = {
     verComoTermino: "See how it moved",
     susTemporadas: "All its seasons",
     huella: "Fingerprint",
-    notaHuella: "When a season closes, its result is saved with a fingerprint anyone can recalculate from the payments on the chain and the result we publish for each one.",
-    guardado: "Result saved from before the test network restarted. Its votes are no longer on the chain, so the fingerprint can't be checked there.",
+    notaHuella: "When a season closes, its result is saved with a fingerprint anyone can recalculate from the final table.",
+    guardado: "Result saved from before the test network restarted. Its votes are no longer on the chain.",
     paginas: "Result pages",
     siguientes: "Next",
     anteriores: "Previous",

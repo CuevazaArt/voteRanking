@@ -39,7 +39,7 @@ import type { Medida, Periodo, TablaDeFans } from "./fans";
 import type { WalletVotes } from "./misVotos";
 import { esCodigo, type Perfil, type Reto } from "./social";
 import type { DetalleDelSorteo, Sorteos } from "./sorteo";
-import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
+import { emptyStatus, SOLO_SU_DUENO, type VoteVerdict, type WalletStatus } from "./vote";
 import type { Respuesta } from "./veredicto";
 import { conIdioma } from "./traduccion";
 import { traerAlDia } from "./alDia";
@@ -349,6 +349,15 @@ export async function fetchWalletVotes(
   }
 }
 
+/** Con Clean Count, si un voto contó lo lee solo su dueño: con su sesión, por el puente. */
+async function deSuDueno(txHash: string): Promise<Respuesta> {
+  const res = await fetch(`${PUENTE}/account/payments/${part(txHash)}`, { cache: "no-store", signal: AbortSignal.timeout?.(10_000) });
+  // Sin sesión todavía (la misma firma la abre enseguida) o de otra wallet: el pago llegó, y no se dice más.
+  const data = res.ok ? (await res.json()) as { found: boolean; private?: boolean } & Partial<VoteVerdict> : null;
+  if (data && !data.private) return { veredicto: data.found ? data as VoteVerdict : null };
+  return res.ok || res.status === 401 || res.status === 403 ? { veredicto: { ...SOLO_SU_DUENO } } : { veredicto: null };
+}
+
 // El veredicto de un pago de voto, o hasta dónde lleva leída la cadena el lector.
 export async function fetchVoteVerdict(chain: string, txHash: string): Promise<Respuesta> {
   const nada: Respuesta = { veredicto: null };
@@ -358,7 +367,8 @@ export async function fetchVoteVerdict(chain: string, txHash: string): Promise<R
       cache: "no-store", signal: AbortSignal.timeout?.(10_000), // una pregunta colgada no detiene la espera
     });
     if (!res.ok) return nada;
-    const data = (await res.json()) as { found: boolean; read_until?: number } & Partial<VoteVerdict>;
+    const data = (await res.json()) as { found: boolean; private?: boolean; read_until?: number } & Partial<VoteVerdict>;
+    if (data.found && data.private) return await deSuDueno(txHash);
     return data.found ? { veredicto: data as VoteVerdict } : { veredicto: null, leido: data.read_until };
   } catch {
     return nada;

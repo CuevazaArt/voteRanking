@@ -192,7 +192,7 @@ export const PT: Textos = {
       },
       donde: {
         titulo: "Onde ele mora?",
-        texto: "Num site: dá para olhar tudo sem conta. Cada voto fica escrito num caderno público que qualquer pessoa pode abrir e contar.",
+        texto: "Num site: dá para olhar tudo sem conta. Cada voto fica escrito num caderno público que qualquer pessoa pode abrir e ler.",
       },
       razones: {
         titulo: "Por que participar?",
@@ -443,7 +443,7 @@ export const PT: Textos = {
     temporadas: {
       titulo: "Temporadas",
       resumen:
-        "Ao fechar, cada temporada guarda uma foto com seu hash: qualquer pessoa pode refazer a conta com os pagamentos da blockchain e o resultado que publicamos de cada um.",
+        "Ao fechar, cada temporada guarda uma foto com seu hash: qualquer pessoa pode refazer a conta com a tabela final.",
       tabla: "Temporadas deste tema",
       columnas: { temporada: "Temporada", fechas: "Datas", estado: "Status", huella: "Hash da foto" },
     },
@@ -505,7 +505,7 @@ export const PT: Textos = {
   cadena: {
     verVoto: "Veja seu voto na blockchain",
     aviso: "O explorador é público: mostra seu endereço e todos os votos que você assinou com ele.",
-    contar: "Confira a contagem",
+    contar: "Veja os votos no ledger",
     contarNota: "Cada voto é um pagamento para esta conta, com uma nota que diz para quem é. Ele conta quando essa carteira tem uma conta aqui.",
     /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
     verArte: "Veja a arte deste voto",
@@ -847,7 +847,7 @@ export const PT: Textos = {
       payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
       sanctioned_wallet: "Esta carteira foi expulsa por fingir ser muitas pessoas, então os votos dela não contam.",
       group_one_vote: "As carteiras do seu grupo contam como uma só pessoa, com um voto por tema, e esse voto já foi dado.",
-      not_counted: "Este voto não está contando agora. O motivo é privado: conecte esta carteira e você o encontra no Trove. Se a carteira ainda não tem conta aqui, ela é aberta ao conectar. Faça isso antes do fim da temporada e o voto poderá contar a partir desse momento.",
+      private: "Seu voto está assinado e chegou. Só você pode ver se ele conta: conecte esta carteira e você o encontra no Trove.",
       no_account: "Esta carteira ainda não abriu a conta, então o voto dela está em espera. Conecte a carteira aqui antes do fim da temporada e o voto contará a partir desse momento.",
       otro: "O pagamento não contou porque não cumpriu as regras do voto.",
     },
@@ -2130,7 +2130,7 @@ export const PT: Textos = {
           respuesta:
             "Em cada tema você tem um voto por temporada, sem preço, e pode mudá-lo de lugar. O apoio extra se chama Empurrão. Ele é pago com "
             + "XRP de teste, que não vale dinheiro, e não muda o ranking. Cada voto é um pagamento mínimo na Testnet com uma nota que diz "
-            + "em quem você vota: por isso qualquer pessoa pode contar os votos. Só contam os de carteiras com conta aqui.",
+            + "em quem você vota: por isso qualquer pessoa pode ler os votos. Só contam os de carteiras com conta aqui.",
         },
         {
           pregunta: "Se meu voto não tem preço, por que o Xaman diz que estou mandando XRP?",
@@ -3700,8 +3700,8 @@ export const PT: Textos = {
     verComoTermino: "Ver como se moveu",
     susTemporadas: "Todas as suas temporadas",
     huella: "Hash",
-    notaHuella: "Quando uma temporada fecha, o resultado é salvo com um hash que qualquer pessoa pode recalcular com os pagamentos da blockchain e o resultado que publicamos de cada um.",
-    guardado: "Resultado salvo de antes de a rede de testes ser reiniciada. Os votos não estão mais na blockchain, então o hash não pode ser conferido lá.",
+    notaHuella: "Quando uma temporada fecha, o resultado é salvo com um hash que qualquer pessoa pode recalcular com a tabela final.",
+    guardado: "Resultado salvo de antes de a rede de testes ser reiniciada. Os votos não estão mais na blockchain.",
     paginas: "Páginas de resultados",
     siguientes: "Próximos",
     anteriores: "Anteriores",

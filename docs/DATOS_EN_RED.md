@@ -117,11 +117,13 @@ Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el insta
 
 **El voto pagado de una cuenta de 13 a 17 no cuenta** (decidido por Juan el 26 de diciembre de 2026, migración 0061). El sitio no la deja pagar; esto es para los pagos que llegan directo por XRPL. Su voto gratis cuenta igual. El de una cuenta que no ha contestado su edad espera a que la conteste. En público los dos casos se dicen con el mismo motivo, `boost_unavailable`, que no habla de la edad: [CUENTA.md](CUENTA.md), sección 6.
 
-**Con Clean Count encendido, los motivos que dependen de la cuenta se dicen todos igual** en `/votes/{cadena}/{tx}`: `not_counted`, con `waiting` verdadero mientras la temporada siga abierta, porque todavía puede contar. Adentro se guarda el exacto, y lo lee su dueño ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 2).
+**Con Clean Count encendido, si un voto contó lo lee solo su dueño**, con su sesión. `/votes/{cadena}/{tx}` contesta nada más que el pago ya se leyó ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 2).
 
 **El dinero de un voto pagado que no cuenta se queda en la cuenta del proyecto** (decidido por Juan el 26 de diciembre de 2026: "Se queda, con aviso"), sea cual sea el motivo. El sitio lo avisa en la hoja del voto, antes de firmar. Quien paga directo en XRPL no ve ese aviso. **Se vuelve a decidir antes de usar dinero real:** hoy es XRP de prueba. Devolverlo pediría que alguien firme cada devolución, o que el servidor guarde una llave con acceso al dinero.
 
 #### Cómo rehacer el conteo desde fuera
+
+**Solo se puede con Clean Count apagado.** Encendido, el veredicto de cada voto es de su dueño y desde fuera ya no se puede rehacer el conteo completo. Se eligió así el 28 de diciembre de 2026, para no señalar a nadie.
 
 La red no dice qué wallets tienen cuenta, así que **ya no basta con leer la cadena**: hace falta también el veredicto del sitio. Los pasos:
 
@@ -133,7 +135,7 @@ La red no dice qué wallets tienen cuenta, así que **ya no basta con leer la ca
 Qué garantiza y qué no:
 
 - **El sitio no puede inventar un voto:** cada uno que cuenta es un pago firmado que cualquiera encuentra en la red.
-- **Sí podría dejar fuera uno** diciendo que su wallet no tiene cuenta, y desde la red no se puede desmentir. Queda a la vista: que no cuenta es público, y el dueño de la wallet lee por qué. Con Clean Count encendido, los demás leen solo que no cuenta.
+- **Sí podría dejar fuera uno** diciendo que su wallet no tiene cuenta, y desde la red no se puede desmentir. Queda a la vista: que no cuenta es público, y el dueño de la wallet lee por qué. Con Clean Count encendido lo ve solo el dueño, que puede reclamar.
 
 `test_anyone_can_redo_the_count_from_the_chain_and_the_verdicts` hace ese recorrido.
 
@@ -187,7 +189,7 @@ Cada vez que un miembro cambia de posición o de votos (los gratis: un Empujón 
 
 ### 4.7 Fotos de temporada
 
-Cuando una temporada termina y el lector ya leyó la cadena más allá de ese momento, se guarda su **foto**: el resultado final, con una **huella** (SHA-256). Cualquiera puede recalcularla con los pagos de la cadena y el veredicto público de cada uno (4.1), a partir de este texto:
+Cuando una temporada termina y el lector ya leyó la cadena más allá de ese momento, se guarda su **foto**: el resultado final, con una **huella** (SHA-256). Cualquiera puede recalcularla con la tabla final, que es pública, a partir de este texto:
 
 ```
 voteRanking/foto/v3|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00
@@ -234,7 +236,7 @@ Además de lo que ya había (`/health`, `/config`, `/topics`, `/timeline`):
 | `/topics/{tema}/info` | Datos del tema: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. Cada temporada trae `rules`, las reglas que guardó al abrirse (vacío si aún no abre); las reglas de arriba son las de la temporada que corre. |
 | `/topics/{tema}/history` | Historia de posiciones de una temporada. |
 | `/topics/{tema}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
-| `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato (`candidate_votes`, y `candidate_boosts` aparte); o por qué no contó. `waiting` dice si todavía puede contar cuando su wallet abra la cuenta, y `counts_from`, desde cuándo cuenta (4.1). `found: false` mientras el lector no lo lee, con `read_until`: hasta qué ledger lleva leído. La web lo usa para confirmar el voto recién firmado. |
+| `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato (`candidate_votes`, y `candidate_boosts` aparte); o por qué no contó. `waiting` dice si todavía puede contar cuando su wallet abra la cuenta, y `counts_from`, desde cuándo cuenta (4.1). `found: false` mientras el lector no lo lee, con `read_until`: hasta qué ledger lleva leído. La web lo usa para confirmar el voto recién firmado. Con Clean Count encendido solo dice que el pago ya se leyó, y el veredicto está en `/jury-room/account/payments/{tx}`, para su dueño. |
 | `/past-votes` | Los resultados finales de todas las temporadas cerradas y los temas archivados. Acepta `?period=2026-12-01` (el día en que empezó), `galaxy`, `topic`, `limit` y `offset`. Ver [HISTORICO.md](HISTORICO.md). |
 | `/network` | La red completa: nodos, temas y relaciones vigentes. |
 | `/topics/{tema}/radar` | El tema y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
