@@ -27,6 +27,11 @@ export const AJUSTES_PT: typeof AJUSTES_ES = {
     que: "Seu apelido, sua foto, sua privacidade e sua wallet.",
     abrir: "Abrir minha conta",
   },
+  guardar: {
+    boton: "Salvar e sair",
+    nota: "O que você escolher fica guardado neste aparelho.",
+    dicho: "Ajustes salvos.",
+  },
   invitacion: {
     titulo: "Deixamos o voteRanking na sua tela de início?",
     que: "Volte a votar com um toque. Também fica em Ajustes, a engrenagem lá em cima.",

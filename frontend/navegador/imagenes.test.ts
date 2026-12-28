@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { abrirMenu } from "./menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -259,6 +260,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
     mundo = nuevoMundo();
     const pagina = await abrir("/en/jury-room/thread/7", "fan", opciones);
     try {
+      await abrirMenu(pagina);
       await pagina.locator(".account-chip").click();
       const hoja = pagina.locator(".account-sheet");
       await hoja.getByRole("button", { name: "Add a photo" }).click();

@@ -210,9 +210,31 @@ export async function ponerIcono(): Promise<Resultado> {
 // invitación, en los aparatos donde hay que enseñar los pasos.
 
 let abierta = false;
+/** «Guardar y salir» acaba de tocarse: el engranaje lo confirma un momento. */
+let guardado = false;
+let reloj: ReturnType<typeof setTimeout> | undefined;
 const oyentes = new Set<() => void>();
-const poner = (nueva: boolean) => { if (nueva !== abierta) { abierta = nueva; oyentes.forEach((f) => f()); } };
-export const abrirAjustes = () => poner(true);
+const avisar = () => oyentes.forEach((f) => f());
+const poner = (nueva: boolean) => { if (nueva !== abierta) { abierta = nueva; avisar(); } };
+const olvidarGuardado = () => { clearTimeout(reloj); if (guardado) { guardado = false; avisar(); } };
+export const abrirAjustes = () => { olvidarGuardado(); poner(true); };
 export const cerrarAjustes = () => poner(false);
 export const ajustesAbiertos = (): boolean => abierta;
 export const oirAjustes = (f: () => void) => { oyentes.add(f); return () => { oyentes.delete(f); }; };
+
+/** Lo que dura la palomita del engranaje después de «Guardar y salir». */
+export const RATO_DE_LA_PALOMITA = 2600;
+/**
+ * El botón del pie de la hoja. No hay nada pendiente que guardar, porque cada
+ * ajuste se guarda al tocarlo: cierra la hoja y deja dicho, un momento, que
+ * todo quedó guardado. Vive aquí y no en el botón porque el engranaje y la hoja
+ * son piezas aparte, y puede haber más de un engranaje en la página.
+ */
+export function guardarYSalir() {
+  clearTimeout(reloj);
+  guardado = true;
+  abierta = false;
+  reloj = setTimeout(olvidarGuardado, RATO_DE_LA_PALOMITA);
+  avisar();
+}
+export const ajustesGuardados = (): boolean => guardado;

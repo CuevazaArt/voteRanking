@@ -9,6 +9,7 @@
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 50%; box-shadow: none;
   transition: border-color 0.15s var(--ease), transform 0.12s var(--ease);
 }
+.ajustes-boton { position: relative; }
 .ajustes-boton:hover { border-color: var(--turquesa); filter: none; }
 .ajustes-boton:active { transform: scale(0.94); box-shadow: none; }
 .engranaje { color: var(--turquesa); transition: transform 0.5s var(--ease); }
@@ -16,6 +17,12 @@
 .ajustes-boton:hover .engranaje, .ajustes-boton:focus-visible .engranaje,
 body:has(dialog .ajustes) .ajustes-boton .engranaje { transform: rotate(60deg); }
 @media (forced-colors: active) { .ajustes-boton { border-color: ButtonText; } .engranaje { color: ButtonText; } }
+/* La palomita de «Guardar y salir»: un momento sobre el engranaje, sin mover a sus vecinos. */
+.ajustes-palomita { position: absolute; top: -3px; right: -3px; pointer-events: none; animation: palomita-sale 0.28s var(--ease); }
+.ajustes-palomita circle { fill: var(--lima); }
+.ajustes-palomita path { fill: none; stroke: var(--tinta); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes palomita-sale { from { opacity: 0; transform: scale(0.4); } }
+@media (forced-colors: active) { .ajustes-palomita circle { fill: Highlight; } .ajustes-palomita path { stroke: HighlightText; } }
 
 /* ---- La hoja ---- */
 .ajustes { display: grid; gap: 18px; }
@@ -34,6 +41,17 @@ body:has(dialog .ajustes) .ajustes-boton .engranaje { transform: rotate(60deg); 
 .ajustes-listo { font-weight: 700; color: var(--lima); }
 .ajustes-listo:empty { display: none; }
 .ajustes-ambiente { gap: 12px; }
+
+/* El pie con «Guardar y salir»: pegado abajo de la hoja, siempre al alcance del pulgar. Lo demás
+   pasa por detrás al deslizar, y el foco nunca queda tapado por él (scroll-padding). */
+.ajustes-pie {
+  position: sticky; bottom: 0; z-index: 2; display: grid; gap: 6px; justify-items: center;
+  margin: 0 -18px -24px; padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-2); border-top: 1px solid var(--line); box-shadow: 0 -10px 18px rgba(10, 6, 24, 0.35);
+}
+.ajustes-pie button { width: 100%; max-width: 360px; }
+.ajustes-pie .note { font-size: 0.85rem; text-align: center; }
+dialog.sheet:has(.ajustes-pie) { scroll-padding-bottom: 124px; }
 
 /* Los dos pasos de iPhone: el dibujo a un lado y, junto, lo que hay que tocar. */
 .pasos-del-icono { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: paso; }
@@ -59,8 +77,10 @@ body:has(dialog .ajustes) .ajustes-boton .engranaje { transform: rotate(60deg); 
 }
 
 /* Los idiomas: la misma lista de la cabecera, aquí quieta y en dos columnas. */
+/* Sin su z-index de menú desplegable: aquí la lista es hija de una rejilla, donde el z-index
+   cuenta aunque no esté posicionada, y se pintaba encima del pie con «Guardar y salir». */
 .idioma-lista.ajustes-idiomas {
-  position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  position: static; z-index: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
   min-width: 0; max-width: none; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; animation: none;
 }
 .idioma-lista.ajustes-idiomas::before { display: none; }
@@ -90,10 +110,15 @@ body:has(dialog .ajustes) .ajustes-boton .engranaje { transform: rotate(60deg); 
 @keyframes invitacion-sube { from { opacity: 0; transform: translateY(18px); } }
 @media (forced-colors: active) { .invitacion-icono { border-color: CanvasText; } }
 
-/* En un celular angosto el engranaje sigue en el primer renglón, junto al idioma: el botón de
-   idioma suelta su globo y los vecinos se juntan un poco (app/globals.css, "Cabecera"). */
+/* Se ve un solo engranaje: el de la cabecera del celular o el que va junto al idioma (docs/PUERTAS.md). */
+@media (min-width: 720px) { .ajustes-en-el-celular { display: none; } }
+@media (max-width: 719px) {
+  .ajustes-en-la-computadora { display: none; }
+  .site-header .ajustes-en-el-celular { order: 1; }
+}
+/* En un celular angosto, el nombre suelta su dibujo para que todo siga en un renglón. */
 @media (max-width: 359px) {
-  .site-header { column-gap: 6px; }
-  .site-header .idioma summary svg { display: none; }
-  .site-header .support-link { padding-inline: 12px; }
+  .site-header { column-gap: 5px; }
+  .site-header .brand { font-size: 1.05rem; }
+  .site-header .brand-mark { display: none; }
 }

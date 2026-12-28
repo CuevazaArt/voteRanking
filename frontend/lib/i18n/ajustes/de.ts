@@ -27,6 +27,11 @@ export const AJUSTES_DE: typeof AJUSTES_ES = {
     que: "Dein Spitzname, dein Foto, deine Privatsphäre und deine Wallet.",
     abrir: "Mein Konto öffnen",
   },
+  guardar: {
+    boton: "Speichern und schließen",
+    nota: "Deine Auswahl bleibt auf diesem Gerät gespeichert.",
+    dicho: "Einstellungen gespeichert.",
+  },
   invitacion: {
     titulo: "voteRanking auf deinen Home-Bildschirm legen?",
     que: "Komm mit einem Tipp zurück und stimm ab. Du findest das auch in den Einstellungen, beim Zahnrad oben.",

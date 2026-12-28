@@ -47,6 +47,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/BIENVENIDA.md](docs/BIENVENIDA.md) | The welcome section on the home page: why vote, how to get in, and its two drawings. |
 | [docs/GALAXIA.md](docs/GALAXIA.md) | The Galaxy: the map for exploring everything that is voted on, one level at a time. |
 | [docs/BUSQUEDA.md](docs/BUSQUEDA.md) | Search: finds topics and candidates by name in any of the six languages, suggests while you type and forgives typos. |
+| [docs/PUERTAS.md](docs/PUERTAS.md) | What stays in view on each screen, what waits behind a named door, and the phone menu. |
 | [docs/APOYO.md](docs/APOYO.md) | The Contribute button: a voluntary contribution in test XRP, why it doesn't count as a vote and how to add other ways. |
 | [docs/COMPARTIR.md](docs/COMPARTIR.md) | The share buttons: which work, which are coming, brand rules and the preview image. |
 | [docs/CONTACTO.md](docs/CONTACTO.md) | The contact form: one page instead of a public email address, with a reference number on screen. It sends no email. |

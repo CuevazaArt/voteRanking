@@ -6,23 +6,27 @@ import Bienvenida from "@/components/Bienvenida";
 import CelebrationDemo from "@/components/CelebrationDemo";
 import CierreDeTemporada from "@/components/CierreDeTemporada";
 import DemoNotice from "@/components/DemoNotice";
-import GrandRanking from "@/components/GrandRanking";
+import Despedidas from "@/components/Despedidas";
 import { Enlace } from "@/components/Idioma";
 import ParadigmNote from "@/components/ParadigmNote";
 import PorGustos from "@/components/PorGustos";
+import PortadaAlDia from "@/components/PortadaAlDia";
+import Puerta from "@/components/Puerta";
+import PuertaDelGranRanking from "@/components/PuertaDelGranRanking";
+import Rico from "@/components/Rico";
 import SearchBox from "@/components/SearchBox";
 import Teatro from "@/components/Teatro";
 import TeatroSinDatos from "@/components/TeatroSinDatos";
 import TimelineChart from "@/components/TimelineChart";
 import TrendCarousel from "@/components/TrendCarousel";
 import { fetchConfig, fetchEveryone, fetchHome, fetchTopics, fetchTimeline, fetchTrends } from "@/lib/api";
-import { nombresDeLosVotos, pretty } from "@/lib/explorer";
+import { displayName, nombresDeLosVotos, pretty } from "@/lib/explorer";
 import { candidatosDe, frentePrimero, TEMAS_AL_FRENTE } from "@/lib/frente";
-import { textos } from "@/lib/i18n";
+import { textos, type Textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { deTendencias } from "@/lib/siguiente";
 import { disputaParaEscenario } from "@/lib/teatro/escenarioDePortada";
-import type { TopicSummary } from "@/lib/types";
+import type { Home as HomeData, TopicSummary } from "@/lib/types";
 import { rutaDelTema } from "@/lib/rutas";
 
 export const revalidate = 15;
@@ -36,6 +40,27 @@ function byGalaxy(topics: TopicSummary[]) {
     groups.set(r.galaxy, g);
   }
   return [...groups.entries()];
+}
+
+/** Las categorías del Gran Ranking con su tema y quién va primero: lo que hay antes de que llegue la mesa, y lo que leen los buscadores. */
+function CategoriasDelGranRanking({ home, t }: { home: HomeData; t: Textos["portada"]["granRanking"] }) {
+  return (
+    <ul className="categorias">
+      {home.rows.map((r) => (
+        <li key={r.candidate}>
+          <strong>{displayName(r)}</strong>
+          {r.category && (
+            <span>
+              <Rico frase={r.category.leader ? t.lider : t.sinVotos} con={{
+                lider: r.category.leader ? displayName(r.category.leader) : "",
+                topic: <Enlace href={rutaDelTema(r.category.topic)}>{r.category.title}</Enlace>,
+              }} />
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
@@ -73,34 +98,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <SearchBox big />
       </section>
 
-      <AlFrente temas={alFrente} cuantosMas={topics.demo ? 0 : resto.length} t={t} />
+      <AlFrente temas={alFrente} t={t} />
 
-      {/* De aquí para abajo, si el lector no contesta, lo que se ve es de muestra. */}
-      <DemoNotice show={demo} />
-
-      {/* Por qué votar, cómo se entra y qué es esto, antes de la mesa de votación (docs/BIENVENIDA.md). */}
-      <Bienvenida t={t} destino={general.topic ? "#votar-titulo" : "#topics"} />
-
-      {general.topic && (
-        <GrandRanking
-          home={general}
-          projectAccount={config.data.project_account}
-          costUnit={config.data.cost_unit_drops}
-          priceScale={config.data.paradigm?.candidate_price_scale}
-          cooldownSeconds={config.data.move_cooldown_seconds ?? 7 * 86400}
-          maxPaid={config.data.paradigm?.max_paid_votes ?? 10}
-          siguientes={trends.demo && !home.demo ? [] : deTendencias(trends.data.topics)}
-        />
-      )}
-
-      <section id="tendencias" aria-labelledby="tendencias-titulo">
-        <h2 id="tendencias-titulo">{PORTADA.tendencias.titulo}</h2>
-        <p className="summary">{PORTADA.tendencias.resumen}</p>
-        <TrendCarousel trends={trends.data.topics} />
-      </section>
-
-      <section id={alFrente.length ? "more-topics" : "topics"} aria-labelledby="temas-titulo">
-        <h2 id="temas-titulo">{alFrente.length ? PORTADA.topics.mas : PORTADA.topics.titulo}</h2>
+      {/* Lo demás espera detrás de una puerta con su nombre (docs/PUERTAS.md). */}
+      <Puerta id={alFrente.length ? "more-topics" : "topics"} abierta={!alFrente.length}
+              titulo={alFrente.length ? PORTADA.topics.mas : PORTADA.topics.titulo}
+              nota={alFrente.length && !topics.demo ? PORTADA.frente.resto(resto.length) : undefined}>
         <PorGustos partes={byGalaxy(resto).map(([slug, group]) => ({ tema: slug, nodo: (
           <section className="galaxy" aria-labelledby={`galaxia-${slug}`}
                    style={{ "--accent": colorFor(slug) } as CSSProperties}>
@@ -137,20 +140,48 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </section>
         ) }))} />
         <p><Enlace href="/galaxy" className="button-link">{PORTADA.topics.red}</Enlace> <Enlace href="/grand-ribbon" className="button-link">{t.todos.enlace}</Enlace></p>
-      </section>
+      </Puerta>
 
-      <section className="card" aria-labelledby="pulso-titulo">
-        <h2 id="pulso-titulo">{PORTADA.pulso.titulo}</h2>
-        <p className="summary">{PORTADA.pulso.resumen}</p>
-        <TimelineChart votes={timeline.data} {...delPulso} />
-      </section>
+      {/* De aquí para abajo, si el lector no contesta, lo que se ve es de muestra. */}
+      <DemoNotice show={demo} />
 
-      <section className="card" aria-labelledby="fiesta-titulo">
-        <h2 id="fiesta-titulo">{PORTADA.fiesta.titulo}</h2>
-        <p>{PORTADA.fiesta.texto}</p>
-        <CelebrationDemo />
-        <ParadigmNote paradigm={paradigm} />
-      </section>
+      {/* Por qué votar, cómo se entra y qué es esto (docs/BIENVENIDA.md). */}
+      <Bienvenida t={t} destino="#topics" />
+
+      <Despedidas departed={general.departed ?? []} />
+
+      <div className="puertas">
+        <Puerta id="tendencias" titulo={PORTADA.tendencias.titulo}>
+          <p className="summary">{PORTADA.tendencias.resumen}</p>
+          <TrendCarousel trends={trends.data.topics} />
+        </Puerta>
+
+        {general.topic && (
+          <PuertaDelGranRanking
+            titulo={PORTADA.granRanking.tituloDeRespaldo} nota={general.title}
+            lista={<CategoriasDelGranRanking home={general} t={PORTADA.granRanking} />}
+            home={general}
+            projectAccount={config.data.project_account}
+            costUnit={config.data.cost_unit_drops}
+            priceScale={config.data.paradigm?.candidate_price_scale}
+            cooldownSeconds={config.data.move_cooldown_seconds ?? 7 * 86400}
+            maxPaid={config.data.paradigm?.max_paid_votes ?? 10}
+            siguientes={trends.demo && !home.demo ? [] : deTendencias(trends.data.topics)}
+          />
+        )}
+
+        <Puerta id="pulse" titulo={PORTADA.pulso.titulo}>
+          <p className="summary">{PORTADA.pulso.resumen}</p>
+          <TimelineChart votes={timeline.data} {...delPulso} />
+        </Puerta>
+
+        <Puerta id="party" titulo={PORTADA.fiesta.titulo}>
+          <p>{PORTADA.fiesta.texto}</p>
+          <CelebrationDemo />
+          <ParadigmNote paradigm={paradigm} />
+        </Puerta>
+      </div>
+      <PortadaAlDia />
     </>
   );
 }

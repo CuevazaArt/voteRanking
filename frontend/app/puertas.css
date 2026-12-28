@@ -1,0 +1,39 @@
+/* Las puertas (docs/PUERTAS.md): una parte de la página detrás de su nombre. Es un <details> del
+   navegador; aquí solo se viste. El renglón entero se toca y mide lo de un dedo. */
+.puerta { margin: 0 0 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; scroll-margin-top: 12px; }
+.puerta > details > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px;
+  min-height: 60px; padding: 10px 16px; cursor: pointer; list-style: none; border-radius: 17px;
+}
+.puerta > details > summary::-webkit-details-marker { display: none; }
+.puerta > details > summary h2 { margin: 0; font-size: 1.3rem; }
+.puerta > details > summary::after {
+  content: ""; grid-column: 2; grid-row: 1 / span 2; width: 11px; height: 11px; margin: 0 4px 6px 0;
+  border: solid var(--link); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 0.2s;
+}
+.puerta > details[open] > summary::after { transform: rotate(225deg); margin: 6px 4px 0 0; }
+.puerta > details > summary:hover h2 { color: var(--link); }
+.puerta-nota { grid-column: 1; color: var(--muted); font-size: 0.95rem; font-weight: 400; }
+.puerta-adentro { padding: 4px 16px 16px; }
+/* Las tarjetas de adentro no repiten la caja de la puerta. */
+.puerta-adentro > :first-child { margin-top: 0; }
+.puerta-adentro > :last-child { margin-bottom: 0; }
+@media (max-width: 719px) { .puerta-adentro { padding: 4px 10px 12px; } }
+.puertas { margin-top: 24px; }
+
+.categorias { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.categorias li { padding: 8px 0; border-top: 1px solid var(--line); }
+.categorias li span { display: block; color: var(--muted); }
+.categorias a { display: inline-flex; align-items: center; min-height: 28px; }
+
+/* Las puertas chicas (el pie, el tamaño de la fiesta, seguir votando) llevan la misma flecha, en su renglón. */
+:is(.pie-mas, .fiesta-ajuste, .sheet-next) > summary::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin: -4px 4px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+:is(.pie-mas, .fiesta-ajuste, .sheet-next)[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+
+/* El tamaño de la fiesta, detrás de su nombre, bajo el teatro. */
+.fiesta-ajuste > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+.fiesta-ajuste[open] { flex-basis: 100%; }
+
+@media (forced-colors: active) { .puerta > details > summary::after { border-color: LinkText; } }

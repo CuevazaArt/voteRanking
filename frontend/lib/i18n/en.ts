@@ -107,6 +107,9 @@ export const EN: Textos = {
     saltar: "Skip to content",
     inicio: "voteRanking, home",
     principal: "Main",
+    /** El botón del celular y, adentro y en el pie, la lista de lo demás (docs/PUERTAS.md). */
+    menu: "Menu",
+    masDelSitio: "More on voteRanking",
     /** Los enlaces principales, en el orden en que se muestran. */
     navegacion: {
       tendencias: "Trending",
@@ -360,6 +363,8 @@ export const EN: Textos = {
   },
 
   topic: {
+    /** La puerta que guarda las gráficas y las temporadas (docs/PUERTAS.md). */
+    puerta: { titulo: "Charts and seasons", nota: "Today's order in charts, how it moved, and past seasons" },
     /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
     empujones: {
       titulo: "Boosts",
@@ -840,7 +845,6 @@ export const EN: Textos = {
         pagadoTope: (tope: number) => `You've used all ${tope} of your Boosts in this topic this season.`,
       },
       acciones: {
-        compartir: "Share",
         otraVez: "Back to the options",
         volver: "Back",
       },

@@ -95,6 +95,9 @@ export const DE: Textos = {
     saltar: "Zum Inhalt springen",
     inicio: "voteRanking, Startseite",
     principal: "Hauptnavigation",
+    /** El botón del celular y, adentro y en el pie, la lista de lo demás (docs/PUERTAS.md). */
+    menu: "Menü",
+    masDelSitio: "Mehr von voteRanking",
     /** Los enlaces principales, en el orden en que se muestran. */
     navegacion: {
       tendencias: "Trends",
@@ -360,6 +363,8 @@ export const DE: Textos = {
   },
 
   topic: {
+    /** La puerta que guarda las gráficas y las temporadas (docs/PUERTAS.md). */
+    puerta: { titulo: "Diagramme und Saisons", nota: "Die heutige Reihenfolge in Diagrammen, ihr Verlauf und frühere Saisons" },
     /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
     empujones: {
       titulo: "Schübe",
@@ -856,7 +861,6 @@ export const DE: Textos = {
         pagadoTope: (tope: number) => `Du hast deine ${tope} Schübe dieser Saison in diesem Thema schon genutzt.`,
       },
       acciones: {
-        compartir: "Teilen",
         otraVez: "Zurück zu den Optionen",
         volver: "Zurück",
       },

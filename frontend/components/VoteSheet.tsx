@@ -25,7 +25,6 @@ import CintaTrasVotar from "./CintaTrasVotar";
 import { EscenaDelFan, PremioDelFan, useMomento } from "./MomentoDelFan";
 import CierreDeTemporada from "./CierreDeTemporada";
 import EdadParaVotar from "./EdadParaVotar";
-import { PanelDeRedes } from "./Compartir";
 import CompartirYForo from "./CompartirYForo";
 import EstadoDelVoto from "./EstadoDelVoto";
 import EnlacesDeXaman from "./EnlacesDeXaman";
@@ -127,6 +126,7 @@ export default function VoteSheet({
   const corte = useRef<AbortController | null>(null); // cancela la solicitud de firma abierta
   const [cancelando, setCancelando] = useState(false);
   const [step, setStep] = useState<Step>("choose");
+  const [aLoAncho] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 960px)").matches);
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
   const [verdict, setVerdict] = useState<VoteVerdict | null>(null);
   const [aviso, setAviso] = useState<Aviso>(null);
@@ -713,18 +713,13 @@ export default function VoteSheet({
             </ul>
           )}
 
-          {step === "done" && (
-            <section className="sheet-share" aria-labelledby="voto-compartir">
-              <h3 id="voto-compartir">{t.acciones.compartir}</h3>
-              <PanelDeRedes destino={votado} texto={t.compartir(name)} prepararYa />
-            </section>
-          )}
           {step === "done" && verdict && !practice && <MedicionTrasElVoto />}
           </div>
           <div className="sheet-side">
           {step === "done" && (
-            <section className="sheet-next" aria-labelledby="voto-sigue">
-              <h3 id="voto-sigue">{p.siguiente.titulo}</h3>
+            // "Lo que sigue" ya propone el siguiente tema: los demás esperan detrás de su nombre. A lo ancho van al lado, abiertos.
+            <details className="sheet-next" open={aLoAncho}>
+              <summary><h3>{p.siguiente.titulo}</h3></summary>
               {siguientes.length > 0 && <Precarga href={destino(siguientes[0])} />}
               {siguientes.length > 0 && (
                 <ul className="next-list">
@@ -742,8 +737,9 @@ export default function VoteSheet({
               )}
               <p className="next-more">
                 <Enlace href={TROVE} onClick={salir}>{p.siguiente.misVotos}</Enlace>
+                <button type="button" className="link-button" onClick={() => { setStep("choose"); setVerdict(null); }}>{t.acciones.otraVez}</button>
               </p>
-            </section>
+            </details>
           )}
           {step === "choose" && alCambiar && (
             <button type="button" className="secondary sheet-otro" onClick={alCambiar}>{todos.acceso.elegir.cambiar}</button>
@@ -754,10 +750,10 @@ export default function VoteSheet({
                             texto={yaVoto ? t.compartir(name) : todos.compartir.textoCandidato(name, title)} alSalir={salir} />
           ))}
 
-          {(step === "done" || step === "rejected" || step === "late") && (
+          {(step === "rejected" || step === "late") && (
             <div className="sheet-actions">
               <button type="button" className="secondary" onClick={() => { setStep("choose"); setVerdict(null); }}>
-                {step === "done" ? t.acciones.otraVez : t.acciones.volver}
+                {t.acciones.volver}
               </button>
               <button type="button" className="secondary" onClick={() => dialog.current?.close()}>{t.cerrar}</button>
             </div>

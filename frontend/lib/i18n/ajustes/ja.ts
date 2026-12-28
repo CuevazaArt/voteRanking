@@ -27,6 +27,11 @@ export const AJUSTES_JA: typeof AJUSTES_ES = {
     que: "ニックネーム、写真、プライバシー、ウォレット。",
     abrir: "アカウントを開く",
   },
+  guardar: {
+    boton: "保存して閉じる",
+    nota: "選んだ内容はこの端末に保存されます。",
+    dicho: "設定を保存しました。",
+  },
   invitacion: {
     titulo: "voteRanking をホーム画面に置きますか？",
     que: "次はワンタップで投票に戻れます。上の歯車の「設定」からもできます。",

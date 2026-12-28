@@ -3,11 +3,11 @@ import { GUIA_DE_LIGA, LIGA } from "@/lib/liga";
 import { Enlace, useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
 
-/** El enlace del pie. Con la liga apagada no sale: la página no existe (docs/LIGA_DE_AGENTES.md). */
-export default function EnlaceALaLiga({ antes }: { antes: string }) {
+/** Su lugar en la lista del sitio. Con la liga apagada no sale: la página no existe (docs/LIGA_DE_AGENTES.md). */
+export default function EnlaceALaLiga() {
   const { league } = useWallet();
   const { nombre } = useTextos().liga;
-  return league ? <><Enlace href={LIGA}>{nombre}</Enlace>{antes}</> : null;
+  return league ? <li><Enlace href={LIGA}>{nombre}</Enlace></li> : null;
 }
 
 /** La única excepción a la regla de la casa, en la página de los asistentes. Solo con la liga encendida. */
