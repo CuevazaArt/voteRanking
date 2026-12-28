@@ -2,7 +2,7 @@
 
 > Milestone 1 of [PLAN_ALPHA.md](PLAN_ALPHA.md). Written on December 13, 2026.
 >
-> This model is a **starting point**. The founder accepted it on those terms: start with this paradigm and adjust it with experience. That is why it is built to change: the rules live in one place, and everything derived can be erased and computed again from the chain (section 7).
+> This model is a **starting point**. The founder accepted it on those terms, to adjust it with experience. That is why it is built to change: the rules live in one place, and everything derived can be erased and computed again from the chain (section 7).
 
 ## 1. The idea on one page
 
@@ -18,13 +18,13 @@ The chain is the source of truth for the votes. The catalog is the source of tru
 
 ## 1 bis. The three rules for using the ledger
 
-Adopted by the founder on December 26, 2026, one by one. **Every new build that writes to XRPL or reads from it follows them**; changing them is the founder's decision.
+Adopted on December 26, 2026, one by one. **Every new build that writes to XRPL or reads from it follows them**; changing them takes a new decision.
 
 ### Rule 1. When a transaction is created
 
 > Every transaction exists because someone did something worth checking: a vote, a support payment, an entry to the draw, the final list of a round or the close of a season. The one that already exists is filled with quality, and none is ever created only to store more data.
 
-The founder added support and the final list the same day, on seeing that they already existed. The rule leaves out, for example, splitting a large drawing across several payments or writing as a routine just to look active.
+Support and the final list were added the same day, on seeing that they already existed. The rule leaves out, for example, splitting a large drawing across several payments or writing as a routine just to look active.
 
 ### Rule 2. What is never written
 
@@ -36,7 +36,7 @@ What goes on the ledger cannot be erased, even if a fan asks. The fan's wallet d
 
 > The site keeps a whole copy of each of its transactions and works from it. If the copy and the network differ, the network rules. If the network is reset, the copy is archived and not erased.
 
-Archiving is in section 7. Archiving does not change the count: after a reset it still starts from zero, as the founder decided on December 15, 2026.
+Archiving is in section 7. Archiving does not change the count: after a reset it still starts from zero, as was decided on December 15, 2026.
 
 ### How they are met today
 
@@ -45,11 +45,11 @@ Archiving is in section 7. Archiving does not change the count: after a reset it
 | Vote, `voteRanking/v2` | The fan | Topic and candidate; if they are switched on, also its drawing ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) and the QR to the site ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
 | An agent's vote, `voteRanking/league/v1` ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)). **Switched off** | The agent, with its own wallet | Topic, candidate and who chose it. It is counted apart from the fans, in the `league_*` tables |
 | Support, `voteRanking/apoyo/v1` ([APOYO.md](APOYO.md)) | The fan | A thank-you drawing, the same for everyone and with nothing about who gives. If it cannot be added, an empty note (`voteRanking/apoyo/v0`) |
-| Fingerprint of a round's final list, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | The admin | The fingerprint |
+| Fingerprint of a round's final list, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | The team | The fingerprint |
 | Entry to the draw, `voteRanking/ticket/v1` and `voteRanking/draw/v1` ([SORTEO.md](SORTEO.md)). **Switched off** | The fan | The ticket, with the rules it enters under, and which draw it enters, with the site's seal |
 | Record of the season close, `voteRanking/record/v1` ([SORTEO.md](SORTEO.md)). **Switched off** | The server, with the records wallet | The fingerprints of the lists and of the results, and an image that celebrates the close |
 
-**The whole copy** (migration 0040, decided by the founder on December 26, 2026: the whole transaction). `chain_transactions` stores the network's response as is: the transaction with all its notes, its fee and its signature, and the result the network gave it. That is enough to compute its identifier again, so anyone can check that nothing in it was changed.
+**The whole copy** (migration 0040, decided on December 26, 2026). `chain_transactions` stores the network's response as is: the transaction with all its notes, its fee and its signature, and the result the network gave it. That is enough to compute its identifier again, so anyone can check that nothing in it was changed.
 
 - **What is copied:** every transaction that reaches the project account, or leaves it, with a note that starts with `voteRanking/`. That includes the three in the table, the votes that did not count, the old notes (`v0` and `v1`) and any new note of the project, with nothing touched. A payment without one of our notes is not copied.
 - **A transaction that does not pass through that account does not get in by itself.** The record of the season close is signed by another wallet: its copy is stored separately, when the network confirms it ([SORTEO.md](SORTEO.md)). Any other transaction signed with that wallet, such as the fingerprint of the final result, has to store its own copy the same way.
@@ -64,7 +64,7 @@ Archiving is in section 7. Archiving does not change the count: after a reset it
 - **Nodes:** anything with a name. Each node has a kind: galaxy, category, class, type, cohort, candidate, dimension or region. New kinds can be created without touching the tables.
 - **Relations:** typed arrows between two nodes: "belongs to" and "is related to". New types can be created too.
 - **It is a network, not a tree:** a node can hang from several parents. Prospero belongs to "wizards" and also to "classical theater".
-- **A class groups only by nature** (Planets, Systems languages). What groups by era or by round, such as the veteran languages, is a **cohort**: it exists on the inside (`node_kinds.internal`) and is not shown to the fan. Decided by the founder on December 24, 2026.
+- **A class groups only by nature** (Planets, Systems languages). What groups by era or by round, such as the veteran languages, is a **cohort**: it exists on the inside (`node_kinds.internal`) and is not shown to the fan. Decided on December 24, 2026.
 - **With history:** a relation is not erased. When it ends, it gets an end date and stays stored. That way the network can be drawn as it was at any moment.
 - **No loops in hierarchies:** the database rejects a cycle such as "A belongs to B, B belongs to A". Relations that are not a hierarchy ("is related to") can go both ways.
 - **Identifiers do not change after their first vote:** the short name of a topic and of a candidate (its *slug*, for example `most-fascinating-planet`) is written on the chain with every vote, so from then on the database does not allow changing it. A topic's slug is unique across the whole site. Those of galaxies, classes and cohorts travel in no vote. The visible name ("Which wizard is the most powerful?") can be corrected.
@@ -74,7 +74,7 @@ The forest (field, trees, branches, leaves) is one way of using this network, no
 ## 3. Topics
 
 - Each topic **hangs from a category**, and has its **list of members**: the nodes that compete in it, each with its entry date.
-- **The category rule** is enforced by the team's form, by the catalog checker (`check`) and by the database (migration 0034). Which kinds of node a topic can hang from is set by a single column, `node_kinds.holds_topics`: adding another layer later means changing one row (and `postulado.TOPIC_KINDS`). The only exception is the Grand Ranking, which ranks the categories themselves and accepts only them. Decided by the founder on December 24, 2026: the rule is enforced, and it is left ready to take more layers so the platform can scale.
+- **The category rule** is enforced by the team's form, by the catalog checker (`check`) and by the database (migration 0034). Which kinds of node a topic can hang from is set by a single column, `node_kinds.holds_topics`: adding another layer later means changing one row (and `postulado.TOPIC_KINDS`). The only exception is the Grand Ranking, which ranks the categories themselves and accepts only them. Decided on December 24, 2026: the rule is enforced, and it is left ready to take more layers when the platform grows.
 - **Only what is in the catalog counts.** A vote for a topic or a candidate that did not go through proposal and curation is stored in the log, but does not count. This follows the cycle decided on December 13 (propose and curate in the forum, vote on the chain) and replaces the prototype's rule, where any name written in a memo became a candidate.
 - **Dimensions as sibling topics.** The main topic "best driver in history" can have siblings: "fastest" (the speed dimension) and "most consistent" (the consistency dimension). Each sibling is a complete topic, with its own votes, seasons and history, and it is voted on with the same memo as always. The main topic is **not** computed from its dimensions: it is its own vote. How to mix overall positions and positions by dimension in one view is left for the explorer.
 - **Stage of the topic:** proposal, curated, voting, consolidated or archived. Today it is an informative label; what really opens and closes voting are the seasons.
@@ -103,23 +103,23 @@ Otherwise it is stored with the reason: unknown topic, archived topic (from the 
 
 **A group that counts as one person.** If the team decided that a group of wallets acted as one single person and the group stopped ([CLEAN_COUNT.md](CLEAN_COUNT.md)), it is left with one vote per topic for all of them: the first one, from any of them, that started to count. The others, paid ones too, are left with the reason `group_one_vote`. Rebuilding gives the same result. If it was a mistake, they come back. Decided by the founder on December 27, 2026.
 
-**Only wallets with an account count** (decided by the founder on December 26, 2026; migration 0060). Opening the account asks for one signature by hand per wallet, and that makes a farm more expensive. For someone who votes from the site nothing changes: their first vote already opens it with the same signature ([CUENTA.md](CUENTA.md), section 2).
+**Only wallets with an account count** (decided on December 26, 2026; migration 0060). Opening the account asks for one signature by hand per wallet, and that makes a farm more expensive. For someone who votes from the site nothing changes: their first vote already opens it with the same signature ([CUENTA.md](CUENTA.md), section 2).
 
 - **The vote of a wallet with no account waits.** It is stored in the log with the reason `no_account`. It adds nothing, does not use up the free vote and does not make anyone's Boosts more expensive.
 - **If it opens the account before the season ends, it counts from that moment**, without voting again. It is judged as if it had just arrived: its place in ties, the price and the cap are those of that moment. That way nothing already counted changes. Paying for a hundred Boosts at the first price and opening the accounts afterwards does not work either.
 - **If the season has already ended, it never counts.** Closed results do not move.
 - **The wait to move the vote** runs from signature to signature, also if both payments waited.
-- **Deleting the account does not remove what already counted.** What that wallet signs afterwards waits, until it opens the account again. This is what this build proposes; the founder is to confirm it.
+- **Deleting the account does not remove what already counted.** What that wallet signs afterwards waits, until it opens the account again. This is what this build proposes; it is still to be confirmed.
 - **These do not open an account:** practice mode, which signs nothing, and the team naming as moderator someone who has never signed in.
 - **From when each payment counts** is kept in `vote_admissions`. It is stored per payment so that `rebuild` and `resync` always give the same result. Everything read before the migration was admitted with its own time.
 
 > **Example.** On Monday, Beto pays for a vote for Merlin straight from his wallet, without having signed in to the site: it waits. On Wednesday he connects that wallet. His vote counts from Wednesday, and in a tie it goes behind those that already counted on Tuesday.
 
-**The paid vote of an account aged 13 to 17 does not count** (decided by the founder on December 26, 2026, migration 0061). The site does not let it pay; this is for payments that arrive straight through XRPL. Its free vote counts all the same. The paid vote of an account that has not answered its age waits until it answers. In public both cases are given the same reason, `boost_unavailable`, which does not mention age: [CUENTA.md](CUENTA.md), section 6.
+**The paid vote of an account aged 13 to 17 does not count** (decided on December 26, 2026, migration 0061). The site does not let it pay; this is for payments that arrive straight through XRPL. Its free vote counts all the same. The paid vote of an account that has not answered its age waits until it answers. In public both cases are given the same reason, `boost_unavailable`, which does not mention age: [CUENTA.md](CUENTA.md), section 6.
 
 **With Clean Count on, whether a vote counted is read only by its owner**, with their session. `/votes/{chain}/{tx}` answers nothing more than that the payment was already read ([CLEAN_COUNT.md](CLEAN_COUNT.md), section 2).
 
-**The money of a paid vote that does not count stays in the project account** (decided by the founder on December 26, 2026: it stays, with a notice), whatever the reason. The site gives the notice on the vote sheet, before signing. Whoever pays straight on XRPL does not see that notice. **It will be decided again before real money is used:** today it is test XRP. Refunding it would require someone to sign each refund, or the server to hold a key with access to the money.
+**The money of a paid vote that does not count stays in the project account** (decided on December 26, 2026), whatever the reason. The site gives the notice on the vote sheet, before signing. Whoever pays straight on XRPL does not see that notice. **It will be decided again before real money is used:** today it is test XRP. Refunding it would require someone to sign each refund, or the server to hold a key with access to the money.
 
 #### How to redo the count from outside
 
@@ -143,10 +143,10 @@ What it guarantees and what it does not:
 
 - A wallet's **first vote** in a season of a topic is its **free vote**.
 - The following ones are **paid**. Vote number *n* costs `unit × (n-1)²`: with unit 1000, the second costs 1000 drops, the third 4000, the fourth 9000. If the payment falls short, it does not count.
-- **Brake per candidate** (approved by the founder on December 19, 2026, migration 0016): in addition, the next paid vote for a candidate costs `unit × (1 + P/k)²`, where *P* is the number of paid votes that candidate has already gathered in the season, whichever wallet they come from, and *k* is the season's scale (50 by default, `VR_PRICE_SCALE`; it started at 10 and the founder left it at 50 on December 24, 2026, to be reviewed if abuse shows). **The more expensive** of the two prices is charged. With k = 50: P = 0 costs 1 unit, 10 costs 1.44, 50 costs 4, 100 costs 9 and 200 costs 25; a hundred paid votes for one candidate from a hundred wallets cost about 430 units (with k = 10 it was about 4,400, and with no brake, 100). The season that was already open went from 10 to 50 with migration 0032, as a one-time exception to the rule that an open season does not change. If two fans pay the same price at the same time, the season's grace margin (2 votes by default, `VR_PRICE_GRACE`) lets the second one count. The site asks `/topics/…/wallet/…` for each candidate's price (`next_cost_by_candidate`).
-- **The official order comes only from the free votes, one per fan** (decided by the founder on December 27, 2026: only the free votes; migration 0120). Paid votes are accepted, charged and counted apart: they move no places, ties or champions, nor the list of topics, the trends, the home page or the duel of the week. In the API, `votes` is the official number and `paid_votes` is the number of Boosts; they are never added together. With few fans, a handful of payments used to buy first place.
+- **Brake per candidate** (approved on December 19, 2026, migration 0016): in addition, the next paid vote for a candidate costs `unit × (1 + P/k)²`, where *P* is the number of paid votes that candidate has already gathered in the season, whichever wallet they come from, and *k* is the season's scale (50 by default, `VR_PRICE_SCALE`; it started at 10 and it was left at 50 on December 24, 2026, to be reviewed if abuse shows). **The more expensive** of the two prices is charged. With k = 50: P = 0 costs 1 unit, 10 costs 1.44, 50 costs 4, 100 costs 9 and 200 costs 25; a hundred paid votes for one candidate from a hundred wallets cost about 430 units (with k = 10 it was about 4,400, and with no brake, 100). The season that was already open went from 10 to 50 with migration 0032, as a one-time exception to the rule that an open season does not change. If two fans pay the same price at the same time, the season's grace margin (2 votes by default, `VR_PRICE_GRACE`) lets the second one count. The site asks `/topics/…/wallet/…` for each candidate's price (`next_cost_by_candidate`).
+- **The official order comes only from the free votes, one per fan** (decided on December 27, 2026, migration 0120). Paid votes are accepted, charged and counted apart: they move no places, ties or champions, nor the list of topics, the trends, the home page or the duel of the week. In the API, `votes` is the official number and `paid_votes` is the number of Boosts; they are never added together. With few fans, a handful of payments used to buy first place.
 - Paid votes **stay** with their candidate for the whole season.
-- There is a **cap of 10 paid votes** per wallet in each season of a topic (`VR_MAX_PAID_VOTES`). The free vote is separate. A payment beyond the cap does not count, even if it overpays. The founder chose this proposal, the "middle" one, on December 13, 2026: the price rises with each vote and money weighs within a limit.
+- There is a **cap of 10 paid votes** per wallet in each season of a topic (`VR_MAX_PAID_VOTES`). The free vote is separate. A payment beyond the cap does not count, even if it overpays. This proposal, the "middle" one, was chosen on December 13, 2026: the price rises with each vote and money weighs within a limit.
 
 > **Example.** Ana votes for Merlin: free. She votes for Merlin again paying 500 drops: it falls short and does not count. She pays 1000: it counts. Merlin has 1 vote from Ana, which is the one that gives his place, and 1 Boost apart. Ana's next Boost would cost 4000.
 
@@ -202,14 +202,14 @@ The first line identifies the season; each following line is `position|candidate
 
 ### 4.8 Initial paradigm, provisional
 
-The founder asked for an initial paradigm to be adjusted with experience. These values live in one place, `indexer/voteranking_indexer/paradigma.py`, and the API publishes them at `/config` (`paradigm`) so the site can show them as provisional.
+An initial paradigm was asked for, to be adjusted with experience. These values live in one place, `indexer/voteranking_indexer/paradigma.py`, and the API publishes them at `/config` (`paradigm`) so the site can show them as provisional.
 
 | Setting | Provisional value | Where it is changed |
 |---|---|---|
 | Length of a season | 3 months (season 1: from December 1, 2026 to February 28, 2027) | `SEASON_MONTHS`, or each topic's `season_plan` in the catalog |
 | Wait to move the free vote | 7 days | `VR_MOVE_COOLDOWN_SECONDS` (604800) |
 | Rounds of new members | one at the start of each season, with 2 weeks to propose | `NEW_MEMBER_ROUND_DAYS`; rounds are run in the forum milestone |
-| Cost formula | chosen by the founder (the "middle" proposal): `unit × (n-1)²`, with a cap of 10 paid votes per wallet, topic and season. The unit is still provisional: 1000 drops. Since December 19, 2026, the more expensive of that and the brake per candidate `unit × (1 + P/k)²`; k = 50, chosen by the founder on December 24, 2026 (before, 10), to be reviewed if abuse shows | `cost.py`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`, `VR_PRICE_SCALE`, `VR_PRICE_GRACE` |
+| Cost formula | chosen (the "middle" proposal): `unit × (n-1)²`, with a cap of 10 paid votes per wallet, topic and season. The unit is still provisional: 1000 drops. Since December 19, 2026, the more expensive of that and the brake per candidate `unit × (1 + P/k)²`; k = 50, chosen on December 24, 2026 (before, 10), to be reviewed if abuse shows | `cost.py`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`, `VR_PRICE_SCALE`, `VR_PRICE_GRACE` |
 
 The environment variables in this table (`VR_MOVE_COOLDOWN_SECONDS`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`) only decide the rules of seasons that **open** after they change; those already open keep theirs (4.9).
 

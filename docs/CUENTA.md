@@ -4,9 +4,9 @@
 
 Connecting the wallet opens the account. Looking, searching and reading never ask for it.
 
-**Only votes from wallets with an open account count** (decided by the founder on December 26, 2026). The vote of a wallet that has never signed in waits, and counts from the moment the account is opened. The rules are in [DATOS_EN_RED.md](DATOS_EN_RED.md), section 4.1.
+**Only votes from wallets with an open account count** (decided on December 26, 2026). The vote of a wallet that has never signed in waits, and counts from the moment the account is opened. The rules are in [DATOS_EN_RED.md](DATOS_EN_RED.md), section 4.1.
 
-## 1. What the founder decided (December 21, 2026)
+## 1. What was decided (December 21, 2026)
 
 1. **One signature.** The same signature, with no payment, connects the wallet and opens the session. It used to be two. Voting still asks for its own payment signature, except for the first vote of someone who has not signed in yet: since December 25 that signature votes and signs in (section 2).
 2. **Xaman for now.** In the alpha, Xaman checks the signature and our server checks the receipt Xaman issues. Having our own server check the signature is left **for before Mainnet**.
@@ -20,7 +20,7 @@ There are two paths. The server says which one is in use in `/me` (`server_reque
 
 ### Our server (since December 24, 2026)
 
-On connecting, a blank Xaman page used to open for a moment. The founder asked that the user **never see it**. That page was what gave the browser permission to ask for signatures, so removing it means the server has to request the sign-in **and also** the votes and the support payments. That was decided the same day.
+On connecting, a blank Xaman page used to open for a moment. The request was that the user **never see it**. That page was what gave the browser permission to ask for signatures, so removing it means the server has to request the sign-in **and also** the votes and the support payments. That was decided the same day.
 
 1. The person taps "Connect wallet". The reader creates the request with Xaman's "API Secret" (`xaman.py`) and the site shows the "Open Xaman" button, or the QR code on a computer. No window opens.
 2. The person signs in their Xaman. It is free and does not touch the chain.
@@ -41,7 +41,7 @@ On connecting, a blank Xaman page used to open for a moment. The founder asked t
 
 #### Voting and signing in with one signature (since December 25, 2026)
 
-A new fan left one app for the other four times on their first vote: to Xaman to sign in, back, to Xaman to sign the vote, and back. The founder chose that day to make it **one signature**: the payment of the vote with no price also opens the account. Two jumps remain, there and back.
+A new fan left one app for the other four times on their first vote: to Xaman to sign in, back, to Xaman to sign the vote, and back. That day the choice was to make it **one signature**: the payment of the vote with no price also opens the account. Two jumps remain, there and back.
 
 1. Without having signed in, the vote sheet offers "Vote with Xaman". Next to it "I already have an account" remains, which signs in first, as before.
 2. The sheet asks the age right there, **before** opening Xaman: after signing, the vote is already on its way and cannot be undone.
@@ -134,7 +134,7 @@ avatarSvg(wallet)                        // for share images
 - Under 13 there is no account. The answer is not stored: the session is closed and the newly created account is deleted. That browser does not offer to open another one for one day.
 - From 13 to 17 they vote for free and write, but do not pay: no paid votes and no support payments.
 
-**What the site manages to stop and what it does not.** Before each payment, the site asks the server for permission, and the server refuses if the account did not say it is 18 or older. That stops payments made **from our site**. It does not stop a payment sent straight to the project account from any wallet, because that goes through XRPL and does not pass through us. It does not check that the age is true either. Those direct payments arrive, but the reader does not count them as votes if the account said it is 13 to 17 (decided by the founder on December 26, 2026):
+**What the site manages to stop and what it does not.** Before each payment, the site asks the server for permission, and the server refuses if the account did not say it is 18 or older. That stops payments made **from our site**. It does not stop a payment sent straight to the project account from any wallet, because that goes through XRPL and does not pass through us. It does not check that the age is true either. Those direct payments arrive, but the reader does not count them as votes if the account said it is 13 to 17 (decided on December 26, 2026):
 
 | What the account said | Its free vote | A paid vote sent straight on XRPL |
 | --- | --- | --- |
