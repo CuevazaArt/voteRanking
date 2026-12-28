@@ -441,6 +441,12 @@ test("«Guardar y salir» está siempre a la vista, cierra la hoja, lo confirma 
     const caja = (await guardar.boundingBox())!;
     assert.ok(caja.y >= 0 && caja.y + caja.height <= 640.5 && caja.height >= 44 && caja.width >= 200, `el botón no se ve entero ${JSON.stringify(caja)}`);
     assert.ok(await h.getByText(T.guardar.nota).isVisible());
+    // Nada se le encima: lo que pasa por detrás al deslizar (los idiomas) queda debajo del pie.
+    const encima = await guardar.evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      return [0.1, 0.5, 0.9].every((x) => [0.2, 0.8].every((y) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y) === b));
+    });
+    assert.ok(encima, "algo se pinta encima del botón de guardar");
     // El pie no tapa lo que tiene el foco: el último idioma sube hasta quedar encima de él.
     const ultimo = h.locator('.ajustes-idiomas a[hreflang="de"]');
     await ultimo.focus();
