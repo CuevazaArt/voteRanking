@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
+import { abrirMenu } from "./menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -63,6 +64,7 @@ test("la primera visita abre en el idioma del navegador y el botón manda desde 
     await enPagina(pagina, "/es", "es");
     // Adivinar no deja nada guardado.
     assert.deepEqual((await pagina.context().cookies()).filter((c) => c.name === "vr-idioma"), []);
+    await abrirMenu(pagina);
     await pagina.locator("details.idioma summary").click();
     await pagina.locator("details.idioma a", { hasText: "English" }).click();
     await pagina.waitForURL((u) => u.pathname === "/en");
