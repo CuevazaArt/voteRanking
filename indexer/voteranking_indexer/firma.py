@@ -98,19 +98,19 @@ _VOTE_SIGN_IN = {
 # La entrada al sorteo (draws.py, docs/SORTEO.md). Dice a qué sorteo entra y con cuántos
 # boletos, que su wallet queda en la lista pública, que el sitio no cobra y que el premio
 # no tiene valor en dinero: lo que se pidió dejar claro (26 de diciembre de 2026).
-# Lucky Draw, Treasure y Season Crown son nombres propios: no se traducen.
+# Piece Draw, Treasure y Season Crown son nombres propios: no se traducen.
 _DRAW = {
-    "en": "You enter the Lucky Draw: {draw}. Tickets: {n}. Your wallet shows on the public list. voteRanking charges "
+    "en": "You enter the Piece Draw: {draw}. Tickets: {n}. Your wallet shows on the public list. voteRanking charges "
           "nothing: the network asks for a minimum payment of {cost}. The prize has no cash value.",
-    "es": "Entras al Lucky Draw: {draw}. Boletos: {n}. Tu wallet sale en la lista pública. voteRanking no cobra "
+    "es": "Entras al Piece Draw: {draw}. Boletos: {n}. Tu wallet sale en la lista pública. voteRanking no cobra "
           "nada: la red solo pide un pago mínimo de {cost}. El premio no tiene valor en dinero.",
-    "pt": "Você entra no Lucky Draw: {draw}. Bilhetes: {n}. Sua carteira aparece na lista pública. O voteRanking "
+    "pt": "Você entra no Piece Draw: {draw}. Bilhetes: {n}. Sua carteira aparece na lista pública. O voteRanking "
           "não cobra nada: a rede só pede o mínimo de {cost}. O prêmio não tem valor em dinheiro.",
-    "de": "Du nimmst am Lucky Draw teil: {draw}. Lose: {n}. Deine Wallet steht in der öffentlichen Liste. "
+    "de": "Du nimmst am Piece Draw teil: {draw}. Lose: {n}. Deine Wallet steht in der öffentlichen Liste. "
           "voteRanking verlangt nichts: nur die Mindestzahlung des Netzwerks von {cost}. Der Preis hat keinen Geldwert.",
-    "ja": "Lucky Drawに参加します：{draw}。チケット：{n}枚。あなたのウォレットは公開の参加リストに載ります。voteRankingは料金を"
+    "ja": "Piece Drawに参加します：{draw}。チケット：{n}枚。あなたのウォレットは公開の参加リストに載ります。voteRankingは料金を"
           "取りません。ネットワークの最低額{cost}だけ支払います。賞品に金銭的な価値はありません。",
-    "ko": "Lucky Draw에 참가해요: {draw}. 티켓: {n}장. 내 지갑이 공개 참가 목록에 표시돼요. voteRanking은 요금을 받지 않아요. "
+    "ko": "Piece Draw에 참가해요: {draw}. 티켓: {n}장. 내 지갑이 공개 참가 목록에 표시돼요. voteRanking은 요금을 받지 않아요. "
           "네트워크 최소 금액 {cost}만 결제돼요. 상품에는 금전적 가치가 없어요.",
 }
 # Cómo se nombra cada sorteo dentro de esa frase. `day` es la fecha de cierre, como 2027-01-04.

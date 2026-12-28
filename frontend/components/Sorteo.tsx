@@ -12,7 +12,7 @@ import Rico from "./Rico";
 import Treasure from "./Treasure";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
-// La página del Lucky Draw (docs/SORTEO.md). Lo público llega ya leído del
+// La página del Piece Draw (docs/SORTEO.md). Lo público llega ya leído del
 // lector; lo de cada fan (sus boletos y a qué sorteos entró) se pide con su sesión.
 
 /** Cómo se llama un sorteo en una lista. */
@@ -204,7 +204,7 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
   );
 }
 
-/** Los sorteos que esperan su ledger de la suerte y los que ya terminaron. Todo es público. */
+/** Los sorteos que esperan su ledger del sorteo y los que ya terminaron. Todo es público. */
 export function ResultadosDelSorteo({ sorteos }: { sorteos: Sorteos }) {
   const t = useTextos().sorteo;
   const nombre = useNombreDelSorteo();
@@ -218,7 +218,7 @@ export function ResultadosDelSorteo({ sorteos }: { sorteos: Sorteos }) {
               <li key={s.id} data-tipo={s.kind}>
                 <div>
                   <h3><Enlace href={rutaDelSorteo(s.id)}>{nombre(s)}</Enlace></h3>
-                  <p className="note">{t.espera.linea(s.tickets ?? 0, s.people ?? 0)} {s.lucky_ledger !== null && t.espera.ledger(s.lucky_ledger)}</p>
+                  <p className="note">{t.espera.linea(s.tickets ?? 0, s.people ?? 0)} {s.draw_ledger !== null && t.espera.ledger(s.draw_ledger)}</p>
                 </div>
               </li>
             ))}

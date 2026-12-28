@@ -1,6 +1,6 @@
 # Following a topic
 
-> Written on December 27, 2026. It is the measure by which the pieces of [MISIONES.md](MISIONES.md) grow and by which the tickets of the [Lucky Draw](SORTEO.md), which is still switched off, are earned.
+> Written on December 27, 2026. It is the measure by which the pieces of [MISIONES.md](MISIONES.md) grow and by which the tickets of the [Piece Draw](SORTEO.md), which is still switched off, are earned.
 
 The prizes used to count votes in many topics. With eight topics up front that no longer works: finishing the first piece took 41 votes and a ticket took 10. The request was that they reward **following and taking part**, and four things were chosen:
 

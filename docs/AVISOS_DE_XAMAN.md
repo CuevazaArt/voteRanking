@@ -28,7 +28,7 @@ While someone was signing with the page in view, the server asked Xaman 12 times
    - a notice arrived (`POST /xaman/notice`);
    - the page saw something move: Xaman's live message, or the person has just come back (`moved`). Up to 12 times per request, because that is something a browser says;
    - it is the fallback's turn: every 30 seconds, and nothing if 30 calls were already made in the last minute. A request that has gone 2 minutes without being looked at is always looked at.
-3. It applies to signing in, voting, moving the vote, the Boost, Support, the Lucky Draw entry and the fingerprint of a list: they all go through there.
+3. It applies to signing in, voting, moving the vote, the Boost, Support, the Piece Draw entry and the fingerprint of a list: they all go through there.
 4. Whoever votes and signs in with one signature and does not return to the page: the notice says which request made that payment, so that one is looked at and not ten.
 
 **If the notices do not arrive**, the server notices it and goes back to asking every few seconds, as before. This happens at startup, until the first one arrives, and if a signature is known and its notice does not show up within a minute and a half.

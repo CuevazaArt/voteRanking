@@ -400,7 +400,7 @@ class WalletRequests:
             # La entrada a un sorteo: el sorteo, el destino, el monto y las notas los pone
             # este servidor (draws.py). El navegador solo dice a cuál sorteo.
             if self.draws is None:
-                raise ForumError(404, "draws_off", "The Lucky Draw isn't open on this server")
+                raise ForumError(404, "draws_off", "The Piece Draw isn't open on this server")
             tx, reading = self.draws.entry_request(member, draw, lang, now, names=self._topic_name)
         elif kind == "fingerprint":
             memo = self.forum.list_memo(member, topic, number)

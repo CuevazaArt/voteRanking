@@ -103,7 +103,7 @@ This removes what is invisible, not what is ill-intentioned. A message that give
 
 ## 7. When publishing
 
-- Migration `0045_como_se_escribio.sql` adds the column `forum_posts.written`, which can stay empty, and adds `agent_orders` to the reasons the database accepts. It touches no votes and no messages. Numbers 0041 to 0044 stay free for the Lucky Draw.
+- Migration `0045_como_se_escribio.sql` adds the column `forum_posts.written`, which can stay empty, and adds `agent_orders` to the reasons the database accepts. It touches no votes and no messages. Numbers 0041 to 0044 stay free for the Piece Draw.
 - The site first asks whether the reader knows about this (`written` in `/jury-room/me`). With an earlier reader it offers neither the marks nor the new reason, and nothing breaks.
 
 ## 8. The guest assistant's handbook
@@ -118,7 +118,7 @@ It goes on the same `/agents` page, around "If you're the assistant", and **all 
 | **The ledger and the wallet** | Explain starting from the wallet guide and Help. Say first that everything runs on the Testnet and is worth no money, that the ledger is public, and what Xaman must show before signing. Never ask for the secret key or promise prizes, money or value. If the assistant does not know something, say so |
 | **How the rules are looked after** | Say it clearly and without threats of its own: votes are public, the team can read on the ledger which account funded each wallet, where the line is drawn is not published, no program warns or bans, and the team can be wrong |
 
-- **It says only what is true today.** It names nothing that is switched off (Clean Count, the league, the Lucky Draw, the AI panel, the challenges) and promises no detection that is not switched on. What governs today is section 2 of [SANCIONES.md](SANCIONES.md): the team can read, by hand, where each wallet that voted came from and see them grouped (`refresh_funders` and `overview`, in `sanciones.py`; they do not depend on `VR_CLEAN_COUNT`), there is a warning and then the ban. **There is no automatic detection, and the handbook does not promise one:** it says "The team can read", not that a program is watching. A test looks after this (`lib/manual.test.ts`).
+- **It says only what is true today.** It names nothing that is switched off (Clean Count, the league, the Piece Draw, the AI panel, the challenges) and promises no detection that is not switched on. What governs today is section 2 of [SANCIONES.md](SANCIONES.md): the team can read, by hand, where each wallet that voted came from and see them grouped (`refresh_funders` and `overview`, in `sanciones.py`; they do not depend on `VR_CLEAN_COUNT`), there is a warning and then the ban. **There is no automatic detection, and the handbook does not promise one:** it says "The team can read", not that a program is watching. A test looks after this (`lib/manual.test.ts`).
 - **None of this is secret from the person.** What someone else's assistant tells its user cannot be controlled, so the handbook says it openly. Only the idea goes in public: how many wallets it takes to form a group stays on the server ([CLEAN_COUNT.md](CLEAN_COUNT.md), section 6).
 - **No country of origin, no "first", and no saying that anyone can check the count.** These are decisions of the founder of December 28, 2026 for the whole outward message.
 - **The name of each stop is the one in the menu** (`RECORRIDO`, in `lib/manual.ts`). When something new is switched on, its stop is added there, and its sentence in `lib/i18n/manual/`.

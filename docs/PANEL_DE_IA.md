@@ -6,7 +6,7 @@ In each topic, the favorite that each of three AI models gave, apart from what t
 
 Since December 28, 2026 the three models can instead be **open models served by Nebius Token Factory** (section 11). It is chosen with one variable; if the variable is not touched, everything stays as it was decided. A shorter page, for readers who arrive from outside: [AI_PANEL_ON_NEBIUS.md](AI_PANEL_ON_NEBIUS.md).
 
-**They are not votes.** They add no votes or points, they do not touch the ranking, the missions or the Lucky Draw, and they do not reach the network.
+**They are not votes.** They add no votes or points, they do not touch the ranking, the missions or the Piece Draw, and they do not reach the network.
 
 ## 1. What the fan sees
 

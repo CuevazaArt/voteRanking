@@ -1,6 +1,8 @@
-# The Lucky Draw: draws for one-of-a-kind pieces
+# The Piece Draw: draws for one-of-a-kind pieces
 
 > Written on December 27, 2026. **Switched off by default, and only on Testnet.** Switching it on, creating the records wallet and anything that is written to the network are decisions for whoever administers the project, each one separately.
+>
+> On December 28, 2026 the draw was named **Piece Draw**: the name says what it is, a draw of pieces, and its texts say nothing of luck. Its page is `/piece-draw`. The terms (the third part of `/terms`) still carry the earlier name until they are revised.
 
 On December 26 a draw was asked for whose prizes would be one-of-a-kind pieces inside the site, its 18 design points were chosen (`sorteo-de-piezas-unicas.html`, in the project files) and it was asked to be built right away. On December 27 three more things were chosen: the record carries the necessary data and is itself an image to celebrate it, only entries from the site are valid, and the season close goes in two transactions.
 
@@ -21,7 +23,7 @@ In one sentence: every 3 weeks of following some topic give one ticket; with one
 | Sanctioned | A banned wallet does not enter; if it already won, its Treasure is withdrawn | Decided |
 | Weekly | It closes every Monday at 00:00 UTC. Each person wins, at most, one per season | Decided |
 | Season close | One draw per topic (one ticket per person, among those who voted there) and the Season Crown (all the tickets). They are announced 14 days before. That Monday there is no weekly draw | Decided; the 14 days come from whoever built it |
-| Lucky ledger | The closing ledger plus 1,000 | Decided |
+| Draw ledger | The closing ledger plus 1,000 | Decided |
 | Age | From the site, only accounts that said they are 18 or older enter | **A precaution by whoever built it: it is still to be confirmed** |
 
 The numbers live in `DrawRules` (`indexer/voteranking_indexer/draws.py`). Each draw stores its own when it is announced and they no longer change: they are written on the ticket each fan signs.
@@ -38,13 +40,13 @@ A payment of 1 drop to the project account with two notes. The first one is the 
 
 ```
 .--------------------------------------.
-|  voteRanking  *  LUCKY DRAW          |
+|  voteRanking  *  PIECE DRAW          |
 |  Weekly Treasure                     |
 |--------------------------------------|
 |  I enter this draw of my own will.   |
 |  Tickets: 3   My weeks: 10           |
 |  List closes Jan 11, 2027, 00:00 UTC |
-|  Lucky ledger: closing ledger +1000  |
+|  Draw ledger: closing ledger +1000   |
 |  voteRanking charges nothing.        |
 |  The prize has no cash value.        |
 |--------------------------------------|
@@ -78,7 +80,7 @@ voteRanking  *  SEASON 1 RECORD
 Season close: 2027-03-01T00:00:00Z
 Draws: 4  Drawn: 3  No draw: 1
 Entries: 65  Tickets: 118
-Lucky ledger: 14203871
+Draw ledger: 14203871
 Ledger hash: A640DFF43662CC8D19462FF2FEED6424745F401555CE6CA92B307C5514925249
 Record SHA-256: 6bb5af4b8c520e7eabd20867957cc731296af87b48753163f9801706e93dd702
 Season Crown list SHA-256: 91d2d974dd756a9d4cc85123dd7698bce045e7e3e184be9071149021c487c502
@@ -144,8 +146,8 @@ The same calculation is written twice, in the reader (`draws.py`) and in the bro
 ## 5. Where it lives
 
 - **Reader:** `draws.py` (rules, list, draw, record), `actas.py` (the records wallet), `memo.py` and `chains/xrpl.py` (reading the entry), `firma.py` (what is read in Xaman), `xaman.py` (the request), `api.py` (`GET /draws`, `GET /draws/<draw>`, `GET /jury-room/account/draws`).
-- **Database:** migration 0110 (the weeks instead of the votes) and migration 0041, five new tables: `draws`, `chain_draw_entries`, `draw_entrants`, `treasures` and `draw_records`. It does not touch any table that already exists.
-- **Site:** `/lucky-draw` and `/lucky-draw/<draw>` (`components/Sorteo.tsx`, `SorteoDetalle.tsx`, `Treasure.tsx`), the shelf in Trophies (`components/Tesoros.tsx`) and the third part of `/terms`.
+- **Database:** migration 0110 (the weeks instead of the votes) and migration 0041, five new tables: `draws`, `chain_draw_entries`, `draw_entrants`, `treasures` and `draw_records`. It does not touch any table that already exists. Migration 0130 renames the column that keeps the draw ledger (`draws.draw_ledger`); the table was empty.
+- **Site:** `/piece-draw` and `/piece-draw/<draw>` (`components/Sorteo.tsx`, `SorteoDetalle.tsx`, `Treasure.tsx`), the shelf in Trophies (`components/Tesoros.tsx`) and the third part of `/terms`.
 - **Terms:** [legal/sorteo.md](legal/sorteo.md), in six languages in `frontend/lib/legales/`.
 
 What is public on purpose: the wallet of whoever enters, how many weeks and tickets it has, and the wallet that won. **Whom the fan voted for and which topics the fan follows is never said** ([VOTO_OCULTO.md](VOTO_OCULTO.md)); whoever hides their votes reads this before signing. The pages do not appear in search engines.
