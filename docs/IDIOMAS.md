@@ -1,153 +1,153 @@
-# Idiomas
+# Languages
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**. A "proposal" that already competes is a **candidate**, and its "label" is the **card**.
 
-La web se puede leer en seis idiomas. Cada quien la abre en el idioma de su navegador si es uno de los seis, y si no, en inglés. El botón de idioma de la cabecera cambia a cualquiera de ellos.
+The site can be read in six languages. Everyone opens it in their browser's language if it is one of the six, and otherwise in English. The language button in the header switches to any of them.
 
-| Código | Idioma | Dirección |
+| Code | Language | Address |
 |---|---|---|
-| `en` | English (de base) | `/en` |
+| `en` | English (the base) | `/en` |
 | `es` | Español | `/es` |
 | `ja` | 日本語 | `/ja` |
 | `ko` | 한국어 | `/ko` |
 | `pt` | Português (Brasil) | `/pt` |
 | `de` | Deutsch | `/de` |
 
-Decisiones del 15 de diciembre de 2026: botón de idioma con inglés por defecto y esta lista de seis. La lista se eligió a juicio, pensando en dónde hay más comunidad de fans y de cripto; no salió de un estudio de mercado.
+Decisions of December 15, 2026: a language button with English by default and this list of six. The list was chosen by judgment, thinking of where there is more fan and crypto community; it did not come from a market study.
 
-Decisión del 27 de diciembre de 2026: una dirección sin idioma se abre en el idioma del navegador, para quitar fricción a quien llega por primera vez. Reemplaza lo del inglés por defecto del 15 de diciembre. Lo que se muestra al mundo se sigue escribiendo primero en inglés ([TRADUCCION.md](TRADUCCION.md)).
+Decision of December 27, 2026: an address without a language opens in the browser's language, to remove friction for whoever arrives for the first time. It replaces the English by default of December 15. What is shown to the world is still written first in English ([TRADUCCION.md](TRADUCCION.md)).
 
-> **Las traducciones son borradores.** El inglés es el idioma de base: lo que se muestra al mundo se escribe primero en inglés. El archivo `es.ts` sigue siendo el diccionario de origen del código, el que define la forma que copian los demás, porque los textos nacieron en español. Los otros cinco idiomas, también el inglés, se tradujeron de una sola pasada, tuvieron una pasada de pulido el 15 de diciembre de 2026 y todavía no los ha revisado una persona nativa. Antes de anunciar la web en un idioma conviene que alguien que lo hable la recorra. Las dudas concretas para esa revisión están al final de esta página.
+> **The translations are drafts.** English is the base language: what is shown to the world is written first in English. The file `es.ts` is still the code's source dictionary, the one that defines the shape the others copy, because the texts were born in Spanish. The other five languages, English too, were translated in a single pass, had a polishing pass on December 15, 2026 and have not yet been reviewed by a native speaker. Before announcing the site in a language it is advisable that someone who speaks it goes through it. The specific doubts for that review are at the end of this page.
 
-## Cómo funciona
+## How it works
 
-- **Una dirección por idioma.** Cada página vive bajo su idioma: `/en/jury-room`, `/ja/jury-room`, `/de/topic/best-fruit`. El resto de la dirección no se traduce (sigue siendo `/jury-room`, `/search`, `/guide/wallet`). Así cada idioma se puede compartir y los buscadores lo encuentran; cada página declara sus equivalentes en los demás idiomas (`hreflang`).
-- **Una dirección sin idioma se abre en el de la persona.** Es el dominio solo, un enlace de antes o el QR de un voto (`/A` y `/B`). Lleva a la misma página, y el idioma se decide en este orden:
-  1. El que eligió con el botón en ese navegador.
-  2. El primero de los idiomas de su navegador (la cabecera `Accept-Language`) que esté entre los seis, en su orden de preferencia. De una variante cuenta el idioma: `es-MX` es español y `pt-PT`, portugués.
-  3. Inglés, si ninguno está o el navegador no dice nada, como pasa con los buscadores.
-- **Una dirección que ya trae idioma no cambia.** Un enlace compartido en `/ja` se abre en japonés para todos.
-- **Del navegador no se guarda nada.** No se mira la región ni la dirección de internet, y el idioma del navegador solo sirve para esa redirección, que ningún caché guarda. Se decide en `frontend/middleware.ts`, con `idiomaDeLlegada` (`lib/i18n/idiomas.ts`).
-- **El botón recuerda la elección.** Al elegir un idioma se guarda en la cookie `vr-idioma` (un año; solo guarda el código del idioma). Desde entonces las direcciones sin idioma van a ese idioma, diga lo que diga el navegador.
-- **Con cuenta.** Quien entra a su cuenta en un navegador donde nunca usó el botón pasa al idioma que guarda su cuenta ([CUENTA.md](CUENTA.md), sección 7).
-- **El botón** (`components/SelectorDeIdioma.tsx`) muestra cada idioma escrito en su propia lengua y lleva a la misma página en el idioma elegido, con todo y lo que siga en la dirección (`?view=alltime`). Es una lista de enlaces dentro de un `<details>`: funciona con teclado, con lector de pantalla y sin JavaScript. Cada opción lleva su atributo `lang`, la actual se anuncia como "idioma actual", y se cierra con Escape o tocando fuera. Al tocar un idioma, los textos y la página empiezan a bajar a la vez (`components/idiomas/precargar.ts`) y el renglón dice "Cambiando…" hasta que llega. La misma lista (`ListaDeIdiomas`) sale también en Ajustes, la hoja del engranaje ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)).
-- **La letra.** Las dos letras de la identidad solo traen el alfabeto latino. El japonés y el coreano se muestran con la letra del sistema de cada persona (`--letras-cjk` en `app/globals.css`), sin descargar nada más.
+- **One address per language.** Each page lives under its language: `/en/jury-room`, `/ja/jury-room`, `/de/topic/best-fruit`. The rest of the address is not translated (it is still `/jury-room`, `/search`, `/guide/wallet`). This way each language can be shared and search engines find it; each page declares its equivalents in the other languages (`hreflang`).
+- **An address without a language opens in the person's language.** That is the bare domain, an old link or the QR of a vote (`/A` and `/B`). It leads to the same page, and the language is decided in this order:
+  1. The one they chose with the button in that browser.
+  2. The first of their browser's languages (the `Accept-Language` header) that is among the six, in their order of preference. Of a variant, the language is what counts: `es-MX` is Spanish and `pt-PT`, Portuguese.
+  3. English, if none of them is there or the browser says nothing, as happens with search engines.
+- **An address that already carries a language does not change.** A link shared in `/ja` opens in Japanese for everyone.
+- **Nothing from the browser is stored.** Neither the region nor the internet address is looked at, and the browser's language only serves for that redirect, which no cache stores. It is decided in `frontend/middleware.ts`, with `idiomaDeLlegada` (`lib/i18n/idiomas.ts`).
+- **The button remembers the choice.** On choosing a language it is stored in the cookie `vr-idioma` (one year; it only stores the language code). From then on the addresses without a language go to that language, whatever the browser says.
+- **With an account.** Whoever signs in to their account in a browser where they never used the button moves to the language their account stores ([CUENTA.md](CUENTA.md), section 7).
+- **The button** (`components/SelectorDeIdioma.tsx`) shows each language written in its own tongue and leads to the same page in the chosen language, along with whatever follows in the address (`?view=alltime`). It is a list of links inside a `<details>`: it works with a keyboard, with a screen reader and without JavaScript. Each option carries its `lang` attribute, the current one is announced as "current language", and it closes with Escape or by tapping outside. On tapping a language, the texts and the page start downloading at the same time (`components/idiomas/precargar.ts`) and the row says "Switching…" until it arrives. The same list (`ListaDeIdiomas`) also appears in Settings, the gear's sheet ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)).
+- **The typeface.** The identity's two typefaces only carry the Latin alphabet. Japanese and Korean are shown with each person's system typeface (`--letras-cjk` in `app/globals.css`), without downloading anything else.
 
-## Dónde viven los textos
+## Where the texts live
 
-Todo en `frontend/lib/i18n/`:
+Everything in `frontend/lib/i18n/`:
 
-| Archivo | Qué hay |
+| File | What is there |
 |---|---|
-| `idiomas.ts` | La lista de idiomas y la lógica de las direcciones con idioma. |
-| `es.ts` | El diccionario de origen: todos los textos de la web, en español. Define la forma (`Textos`). |
-| `en.ts`, `ja.ts`, `ko.ts`, `pt.ts`, `de.ts` | El mismo diccionario en cada idioma. Cada uno trae sus reglas de plurales, ordinales y números. |
-| `index.ts` | `textos("ja")` da el diccionario de ese idioma. |
-| `rico.ts` | Las frases con piezas dentro: `"Va primero {lider}"`, `"Lee la {guia:guía de wallet}"`. Cada idioma pone las marcas donde le suene natural. |
-| `comparar.ts` | Compara un diccionario con el de origen; lo usan las pruebas. |
+| `idiomas.ts` | The list of languages and the logic of the addresses with a language. |
+| `es.ts` | The source dictionary: all the site's texts, in Spanish. It defines the shape (`Textos`). |
+| `en.ts`, `ja.ts`, `ko.ts`, `pt.ts`, `de.ts` | The same dictionary in each language. Each one brings its rules for plurals, ordinals and numbers. |
+| `index.ts` | `textos("ja")` gives that language's dictionary. |
+| `rico.ts` | The phrases with pieces inside: `"Va primero {lider}"`, `"Lee la {guia:guía de wallet}"`. Each language puts the marks where it sounds natural. |
+| `comparar.ts` | Compares a dictionary with the source one; the tests use it. |
 
-En las páginas del servidor los textos se piden con `textos(lang)`; en los componentes del navegador, con `useTextos()` (`components/Idioma.tsx`). Al navegador solo viaja el diccionario del idioma de la página: cada idioma tiene su proveedor en `components/idiomas/` (un pedazo de JavaScript por idioma), y ningún componente del navegador importa `lib/i18n/index.ts`, que trae los seis (las pruebas de `lib/carga.test.ts` lo vigilan). Los enlaces internos usan `<Enlace>` (o `useRuta()`), que conservan el idioma. Los errores del foro y de la wallet viajan como código y se dicen con `useDecir()` (`lib/problemas.ts`).
+In the server pages the texts are requested with `textos(lang)`; in the browser components, with `useTextos()` (`components/Idioma.tsx`). Only the dictionary of the page's language travels to the browser: each language has its provider in `components/idiomas/` (one piece of JavaScript per language), and no browser component imports `lib/i18n/index.ts`, which brings the six (the tests in `lib/carga.test.ts` watch over it). Internal links use `<Enlace>` (or `useRuta()`), which keep the language. The errors of the forum and of the wallet travel as a code and are said with `useDecir()` (`lib/problemas.ts`).
 
-## Qué se traduce y qué no
+## What is translated and what is not
 
-**Se traduce** toda la interfaz: cabecera y pie, portada, página de ranking y sus gráficas, el voto y la fiesta, la página para compartir un voto y su imagen, La Galaxia, el buscador, el foro, el ciclo de postulación, la moderación, la guía de la wallet, la página de identidad, los avisos de error de la wallet, las descripciones de los dibujos y los resúmenes para lector de pantalla.
+**What is translated** is the whole interface: header and footer, home page, ranking page and its charts, the vote and the party, the page to share a vote and its image, The Galaxy, the search, the forum, the proposal cycle, moderation, the wallet guide, the identity page, the wallet's error notices, the descriptions of the drawings and the summaries for screen readers.
 
-**No se traduce todavía** lo que es contenido, no interfaz:
+**What is not translated yet** is what is content, not interface:
 
-- Los títulos y descripciones de los rankings, y los nombres de candidatos, comunidades y dimensiones salen de la base de datos tal como se escribieron (hoy, en inglés, el idioma base). Con la capa de traducción (`docs/TRADUCCION.md`) el lector los manda traducidos cuando hay traducción guardada, y la web marca las que son automáticas y aún sin revisar.
-- Lo que escribe la gente en el foro se muestra en su idioma original, con un botón **Traducir** (`docs/TRADUCCION.md`).
-- Los datos de muestra que se ven cuando el lector no responde (`lib/demo.ts`).
-- Los avisos del servidor del foro: el servidor contesta en inglés, el idioma base, con un código para cada aviso. Cada idioma, también el español, dice su propia frase por código (`foro.errores` en los diccionarios). Un aviso con un código nuevo se vería en inglés hasta sumarlo a los diccionarios.
-- Los nombres de los menús de Xaman en la guía se dejan en inglés en todos los idiomas, porque así salen en la app.
+- The titles and descriptions of the rankings, and the names of candidates, communities and dimensions come from the database just as they were written (today, in English, the base language). With the translation layer (`docs/TRADUCCION.md`) the reader sends them translated when there is a stored translation, and the site marks those that are automatic and not yet reviewed.
+- What people write in the forum is shown in its original language, with a **Translate** button (`docs/TRADUCCION.md`).
+- The sample data seen when the reader does not respond (`lib/demo.ts`).
+- The notices of the forum's server: the server answers in English, the base language, with a code for each notice. Each language, Spanish too, says its own phrase per code (`foro.errores` in the dictionaries). A notice with a new code would be seen in English until it is added to the dictionaries.
+- The names of Xaman's menus in the guide are left in English in all languages, because that is how they appear in the app.
 
-## Para sumar un idioma
+## To add a language
 
-1. Una línea en `IDIOMAS` (`lib/i18n/idiomas.ts`): código, nombre en su propia lengua y localidad.
-2. Su diccionario en `lib/i18n/`, copiando `es.ts` y traduciendo. Mismas claves, mismas `{marcas}`, mismas funciones.
-3. Su entrada en `DICCIONARIOS` (`lib/i18n/index.ts`).
-4. Su proveedor para el navegador: `components/idiomas/<código>.tsx` (copiando `es.tsx`) y su línea en `components/idiomas/index.tsx`.
+1. One line in `IDIOMAS` (`lib/i18n/idiomas.ts`): code, name in its own tongue and locale.
+2. Its dictionary in `lib/i18n/`, copying `es.ts` and translating. Same keys, same `{marcas}`, same functions.
+3. Its entry in `DICCIONARIOS` (`lib/i18n/index.ts`).
+4. Its provider for the browser: `components/idiomas/<code>.tsx` (copying `es.tsx`) and its line in `components/idiomas/index.tsx`.
 
-Nada más: las rutas, el botón, los `hreflang` y las pruebas salen de la lista. TypeScript avisa si al diccionario le falta o le sobra algo.
+Nothing else: the routes, the button, the `hreflang` and the tests come from the list. TypeScript warns if the dictionary is missing something or has something extra.
 
-## Para cambiar o añadir un texto
+## To change or add a text
 
-Se cambia en `es.ts` y en los otros cinco diccionarios a la vez. Si es un texto nuevo, la compilación falla hasta que esté en todos.
+It is changed in `es.ts` and in the other five dictionaries at the same time. If it is a new text, the build fails until it is in all of them.
 
-## Pruebas
+## Tests
 
-`npm test` (en `frontend/`) vigila, entre otras cosas, que:
+`npm test` (in `frontend/`) watches, among other things, that:
 
-- cada idioma tenga la misma forma que el español: mismas claves, mismas marcas en cada frase y funciones que reciben lo mismo (`diccionarios.test.ts`);
-- ningún texto esté vacío o roto, ni use marcas registradas de otros;
-- los títulos quepan en un celular y la descripción en un resultado de búsqueda;
-- haya frase para cada código de error del foro y del lector, y descripción para cada dibujo;
-- ningún idioma se haya quedado con frases en español;
-- las direcciones con idioma se armen bien, el idioma del navegador se lea en su orden, y una cookie o una cabecera rara no mande a ningún lado raro (`idiomas.test.ts`).
+- each language has the same shape as Spanish: same keys, same marks in each phrase and functions that receive the same (`diccionarios.test.ts`);
+- no text is empty or broken, or uses other people's registered trademarks;
+- the titles fit on a phone and the description in a search result;
+- there is a phrase for each error code of the forum and of the reader, and a description for each drawing;
+- no language has been left with phrases in Spanish;
+- the addresses with a language are built correctly, the browser's language is read in its order, and an odd cookie or header does not send anyone anywhere odd (`idiomas.test.ts`).
 
-`npm run test:compilado` comprueba en el sitio compilado a dónde manda cada dirección sin idioma, y `npm run test:navegador`, la primera visita y el botón en Chromium (los dos en su `idiomas.test.ts`).
+`npm run test:compilado` checks on the compiled site where each address without a language sends, and `npm run test:navegador`, the first visit and the button in Chromium (both in their `idiomas.test.ts`).
 
-Las pruebas no juzgan si una traducción suena bien: eso lo decide una persona que hable el idioma.
+The tests do not judge whether a translation sounds right: that is decided by a person who speaks the language.
 
-## Palabras que se dicen igual en los seis idiomas
+## Words that are said the same in the six languages
 
-Acuerdos de la pasada de pulido del 15 de diciembre de 2026, para que los seis diccionarios digan lo mismo:
+Agreements of the polishing pass of December 15, 2026, so that the six dictionaries say the same:
 
-- **Quien compite en un ranking es un "candidato"** (candidate, 候補, 후보, candidato, Kandidat), nunca un "miembro". La ronda de cada inicio de temporada se llama en pantalla "ronda de candidatos nuevos".
-- **El lector de la cadena no se nombra al público.** Es una pieza interna: los avisos dicen "el sitio", "el conteo" o "la cadena".
-- **La vista "Hoy" muestra los votos vigentes de la temporada.** Cuando un texto da un total de esa vista dice "en la temporada", no "hoy".
-- **El voto gratis es uno por wallet y temporada en cada ranking**, y así lo dice la guía.
-- **Lo que se despide es un tema**, no un ranking ("Despedida de un tema").
-- **La web habla en plural** cuando algo falla ("No pudimos leer tus votos"), no en primera persona.
+- **Whoever competes in a ranking is a "candidate"** (candidate, 候補, 후보, candidato, Kandidat), never a "member". The round at the start of each season is called on screen "Round for new candidates".
+- **The chain reader is not named to the public.** It is an internal piece: the notices say "the site", "the count" or "the chain".
+- **The "Today" view shows the season's votes in force.** When a text gives a total from that view it says "in the season", not "today".
+- **The free vote is one per wallet and season in each ranking**, and that is what the guide says.
+- **What says goodbye is a topic**, not a ranking ("Farewell of a topic").
+- **The site speaks in the plural** when something fails ("We couldn't read your votes"), not in the first person.
 
-## Dudas para la revisión nativa
+## Doubts for the native review
 
-Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son errores confirmados: son los puntos donde hace falta el oído de una persona nativa.
+What the polishing pass left noted for whoever reviews each language. They are not confirmed errors: they are the points where a native speaker's ear is needed.
 
-**El lema, en los seis idiomas**
+**The tagline, in the six languages**
 
-- El 21 de diciembre de 2026 se eligieron "Rank what you love. Together, live." y "Ordena lo que amas. Entre todos, en vivo.". En japonés, coreano, portugués y alemán es un borrador: 「好きなものを、みんなで、ライブでランキング。」, "좋아하는 것을 다 함께, 실시간으로 랭킹하세요.", "Ordene o que você ama. Juntos, ao vivo." y "Ordne, was du liebst. Gemeinsam, live.".
+- On December 21, 2026 "Rank what you love. Together, live." and "Ordena lo que amas. Entre todos, en vivo." were chosen. In Japanese, Korean, Portuguese and German it is a draft: 「好きなものを、みんなで、ライブでランキング。」, "좋아하는 것을 다 함께, 실시간으로 랭킹하세요.", "Ordene o que você ama. Juntos, ao vivo." and "Ordne, was du liebst. Gemeinsam, live.".
 
-**Las tres frases de los retos**
+**The three phrases of the challenges**
 
-- El 27 de diciembre de 2026 se eligieron "Who's with me?", "You in?" y "Same pick?". En los otros cinco idiomas son borradores: la lista está en [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
+- On December 27, 2026 "Who's with me?", "You in?" and "Same pick?" were chosen. In the other five languages they are drafts: the list is in [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
 
-**Inglés**
+**English**
 
-- "Check the box" y las comas en serie siguen el uso de Estados Unidos; confirmar que esa es la variante que se quiere.
-- El tono de fiesta de la portada.
+- "Check the box" and the serial commas follow United States usage; confirm that this is the variant that is wanted.
+- The party tone of the home page.
 
-**Japonés**
+**Japanese**
 
-- 「定着済み」 como etapa "consolidado" y 「グランドランキング」 para el gran ranking.
-- 「応援」 sirve a la vez para apoyar una postulación y para apoyar al proyecto.
-- 「ノミネート」 frente a 「推薦」 (el formulario dice 推薦理由).
-- Títulos en volitivo llano (投票しよう, 作ろう) y 「読むのは誰でもOK。」 junto al resto en です/ます.
-- 「入れてから7日たつと動かせます」 y 「無料票を動かせるのは7日ごと」: si expresan bien la espera.
-- 「パペルピカド（切り紙飾り）」 y センパスーチル en la portada.
-- 「銀河」 como nombre de la página del mapa y 「星系」 para los rankings (21 de diciembre de 2026).
+- 「定着済み」 as the "consolidated" stage and 「グランドランキング」 for the grand ranking.
+- 「応援」 serves at once for supporting a proposal and for supporting the project.
+- 「ノミネート」 versus 「推薦」 (the form says 推薦理由).
+- Titles in the plain volitional (投票しよう, 作ろう) and 「読むのは誰でもOK。」 next to the rest in です/ます.
+- 「入れてから7日たつと動かせます」 and 「無料票を動かせるのは7日ごと」: whether they express the wait well.
+- 「パペルピカド（切り紙飾り）」 and センパスーチル on the home page.
+- 「銀河」 as the name of the map page and 「星系」 for the rankings (December 21, 2026).
 
-**Coreano**
+**Korean**
 
-- Partícula tras el nombre del candidato: quedó "에" en todo el archivo; con personajes lo natural sería "에게".
-- Contador de candidatos "개" (raro si los candidatos son personajes: "명").
-- "오늘" como nombre de la vista que en realidad muestra la temporada; quizá "현재".
-- "자리 잡음" y "큐레이션 중" como etiquetas de etapa; "버림 / 버리기" para descartar un mensaje.
-- "응원하기" sirve a la vez para apoyar al proyecto y para respaldar una postulación.
-- "포셋(faucet)": confirmar el término que usa la comunidad coreana de XRPL.
-- "은하" como nombre de la página del mapa y "항성계" para los rankings (21 de diciembre de 2026).
+- Particle after the candidate's name: "에" was left throughout the file; with characters the natural one would be "에게".
+- Counter for candidates "개" (odd if the candidates are characters: "명").
+- "오늘" as the name of the view that actually shows the season; perhaps "현재".
+- "자리 잡음" and "큐레이션 중" as stage labels; "버림 / 버리기" for discarding a message.
+- "응원하기" serves at once for supporting the project and for backing a proposal.
+- "포셋(faucet)": confirm the term the Korean XRPL community uses.
+- "은하" as the name of the map page and "항성계" for the rankings (December 21, 2026).
 
-**Portugués (Brasil)**
+**Portuguese (Brazil)**
 
-- "Temporada 1 rolando" y "Valeu" (coloquiales) junto a "Obrigado" en la página de apoyo.
-- "movê-lo" y "abri-lo": correctos, pero algo formales para la voz de fiesta.
-- "indicado / indicação" para postulado; "curadoria" como etapa; "protocolo" para el folio; "treino" para el modo práctica.
-- "tópico" para hilo y "denúncia" para reporte: pueden sonar fuertes en un foro de fans.
-- "Animações em andamento" como estado del botón; "Limão" para el color lima.
+- "Temporada 1 rolando" and "Valeu" (colloquial) next to "Obrigado" on the support page.
+- "movê-lo" and "abri-lo": correct, but somewhat formal for the party voice.
+- "indicado / indicação" for a proposal; "curadoria" as a stage; "protocolo" for the reference number; "treino" for practice mode.
+- "tópico" for thread and "denúncia" for report: they can sound strong in a fan forum.
+- "Animações em andamento" as the button's state; "Limão" for the color lime.
 
-**Alemán**
+**German**
 
-- El botón de votar pasó de "Stimmen" a "Abstimmen" (dos letras más): verlo en la fila de candidatos en un teléfono.
-- "Kandidat / Kandidaten" en masculino genérico, mientras los roles van neutros ("Moderation").
-- "Allzeit" como nombre de vista; "Kuratierung" como etapa; "Folie" para cada lámina del carrusel.
-- "Papel picado" sin traducir.
-- "Knopf" frente a "Button" y "Handy": registro.
+- The vote button went from "Stimmen" to "Abstimmen" (two more letters): look at it in the row of candidates on a phone.
+- "Kandidat / Kandidaten" in the generic masculine, while the roles are neutral ("Moderation").
+- "Allzeit" as the name of a view; "Kuratierung" as a stage; "Folie" for each slide of the carousel.
+- "Papel picado" left untranslated.
+- "Knopf" versus "Button" and "Handy": register.
