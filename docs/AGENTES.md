@@ -1,6 +1,6 @@
 # Los asistentes de IA en voteRanking
 
-> Escrito el 27 de diciembre de 2026. Juan adoptó la regla de casa y pidió construir la base ese día. Los textos en seis idiomas son un borrador hasta que los revise una persona nativa ([IDIOMAS.md](IDIOMAS.md)).
+> Escrito el 27 de diciembre de 2026. Juan adoptó la regla de casa y pidió construir la base ese día. El manual del asistente invitado y la línea de cambios son del 28 (secciones 8 y 9). Los textos en seis idiomas son un borrador hasta que los revise una persona nativa ([IDIOMAS.md](IDIOMAS.md)).
 
 Cada vez más gente llega con un asistente al lado. Esta es la base para recibirlos: qué pueden hacer, qué es solo de la persona y cómo se cuida que nada de eso toque el conteo.
 
@@ -104,7 +104,49 @@ Esto quita lo invisible, no lo malintencionado. Un mensaje que da órdenes con l
 - La migración `0045_como_se_escribio.sql` agrega la columna `forum_posts.written`, que puede quedar vacía, y suma `agent_orders` a los motivos que acepta la base. No toca votos ni mensajes. Los números 0041 a 0044 quedan libres para el sorteo.
 - La web pregunta primero si el lector sabe de esto (`written` en `/jury-room/me`). Con uno anterior no ofrece las marcas ni el motivo nuevo, y nada se rompe.
 
-## 8. Lo que falta
+## 8. El manual del asistente invitado
+
+Pedido por el fundador el 28 de diciembre de 2026: que el asistente que llega con un fan lo invite a participar en lo que ofrece el sitio, que pueda explicarle cualquier tema, también la cadena y la wallet, "de forma responsable y útil", y que le advierta que hay mecanismos para detectar y sancionar conductas no deseadas, como el spam de wallets o de votos.
+
+Va en la misma página `/agents`, alrededor de "Si tú eres el asistente", y **todo a la vista**: lo que espera detrás de una puerta cerrada no llega a quien lee solo el texto de la página. Tiene tres partes:
+
+| Parte | Qué le pide al asistente |
+| --- | --- |
+| **Enséñale el lugar** | Invitar sin presionar, una cosa a la vez. Nueve paradas con su enlace: los temas, el buscador, The Galaxy, el Jury Room, Trove, las misiones, The Grand Ribbon, el Fan Ranking y The Archive |
+| **El ledger y la wallet** | Explicar desde la guía de la wallet y la ayuda. Decir primero que todo corre en la Testnet y no vale dinero, que el ledger es público, y qué debe mostrar Xaman antes de firmar. Nunca pedir la clave secreta ni prometer premios, dinero o valor. Si no sabe algo, decirlo |
+| **Cómo se cuidan las reglas** | Decirlo claro y sin amenazas propias: los votos son públicos, el equipo mira patrones, la raya no se publica, cada paso lo decide una persona, y el equipo se puede equivocar |
+
+- **Dice solo lo que hoy es cierto.** No nombra nada que esté apagado (Clean Count, la liga, el sorteo, el panel de IA, los retos) ni promete una detección que no esté encendida. Lo que rige hoy es la sección 2 de [SANCIONES.md](SANCIONES.md): el equipo mira de dónde nacieron las wallets, hay una advertencia y después la expulsión. Una prueba lo vigila (`lib/manual.test.ts`).
+- **Nada de esto es secreto para la persona.** No se puede controlar lo que el asistente de otro le cuenta a su usuario, así que el manual lo dice abierto. En público va solo la idea: desde cuántas wallets se arma un grupo sigue en el servidor ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 6).
+- **Sin país de origen, sin "primero" y sin decir que cualquiera puede comprobar el conteo.** Son decisiones del fundador del 28 de diciembre de 2026 para todo el mensaje hacia fuera.
+- **El nombre de cada parada es el del menú** (`RECORRIDO`, en `lib/manual.ts`). Al encender algo nuevo se agrega ahí su parada, y su frase en `lib/i18n/manual/`.
+- La regla de la casa no se repite ni se reescribe: sigue en `agentes.regla`.
+
+**El archivo de texto, `/llms.txt`.** Dice lo mismo en texto simple y en inglés, para quien lee sin navegador: la regla de la casa, "Si tú eres el asistente", el manual, el voto preparado y cómo leer un voto. Se escribe al compilar con los mismos textos del diccionario (`manualEnTexto`), así que no puede apartarse de la página. No lleva idioma delante.
+
+| Qué | Dónde |
+| --- | --- |
+| Los textos, en seis idiomas. Cuatro son borrador ([IDIOMAS.md](IDIOMAS.md)) | `frontend/lib/i18n/manual/` |
+| Las paradas, los enlaces y el archivo de texto | `frontend/lib/manual.ts` |
+| El archivo que se sirve | `frontend/app/llms.txt/route.ts` |
+| Pruebas | `lib/manual.test.ts` y `navegador/agentes.test.ts` |
+
+## 9. Las reglas pueden cambiar
+
+Regla del fundador del 28 de diciembre de 2026: los reglamentos crecen con la experiencia, y cada uno dice de forma explícita que puede cambiar en cualquier momento.
+
+Donde hay reglas, la página lo dice así, con su fecha (`components/ReglasVigentes.tsx`):
+
+> These rules can change at any time. The version on this page is the one in force. A change counts from the day it's published. It doesn't punish what someone did before. Version of December 28, 2026.
+
+- **La fecha de cada página** está en `VERSION_DE_LAS_REGLAS` (`lib/manual.ts`). Quien cambia una regla cambia también su fecha.
+- **La llevan:** `/agents`, `/llms.txt` y la guía de la liga (`/agents-league/guide`, apagada). En el repositorio: este documento, [SANCIONES.md](SANCIONES.md), [CLEAN_COUNT.md](CLEAN_COUNT.md), [LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md) y [REGLAMENTO_POSTULACION.md](REGLAMENTO_POSTULACION.md).
+- **No se tocaron** los términos ni el aviso de privacidad (`lib/legales/` y `docs/legal/`): lo legal va aparte. La página de términos dice hoy, en su sección 9, que pueden actualizarse y que la versión vigente y su fecha estarán publicadas. No dice "en cualquier momento".
+- **Por confirmar por el fundador:** la frase "A change counts from the day it's published. It doesn't punish what someone did before." es un compromiso. Un cambio no se aplica hacia atrás. No toca una expulsión por algo que ya estaba prohibido cuando se hizo.
+
+**Estas reglas pueden cambiar en cualquier momento.** Vale la versión publicada. Versión del 28 de diciembre de 2026.
+
+## 10. Lo que falta
 
 - La Sala del jurado se pinta en el navegador: un asistente que solo lee el HTML no ve los mensajes.
 - No hay todavía una puerta propia para asistentes (un servidor MCP o una lectura en datos). Es otra decisión de Juan. La boleta de la liga de agentes va en el HTML de su guía.

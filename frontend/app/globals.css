@@ -1333,6 +1333,13 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .agentes .direccion b { color: var(--gold); }
 .guide .agentes-marcas { list-style: none; padding: 0; }
 .agentes-marcas li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+/* El manual del asistente invitado: cada parada del recorrido, con su nombre en su propio renglón. */
+.manual-entrada h2 { margin: 0 0 6px; font-size: 1.45rem; }
+.manual-entrada p { margin: 0 0 6px; }
+.guide .manual-recorrido { list-style: none; padding: 0; }
+/* El nombre de cada parada se toca en un renglón de 44 px. */
+.manual-recorrido a { display: block; padding: 12px 0 8px; font-weight: 700; }
+.reglas-vigentes time { white-space: nowrap; }
 .aviso-legal {
   border: 2px dashed var(--gold); border-radius: var(--radius);
   background: rgba(255, 181, 46, 0.1); padding: 12px 16px; margin: 18px 0;

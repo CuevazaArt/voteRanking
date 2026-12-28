@@ -111,6 +111,10 @@ test("la guía trae las reglas, los avisos, la nota y la boleta sin JavaScript, 
     const { estado, html } = await pagina(`/${idioma}/agents-league/guide`);
     assert.equal(estado, 200, salida);
     for (const texto of [g.regla, ...g.reglas.lista(25, 7), ...g.honestos.lista, ...g.alAgente.lista]) assert.ok(html.includes(escapado(texto)), `${idioma}: ${texto}`);
+    // Donde hay reglas va la línea de cambios, con su fecha (docs/AGENTES.md, sección 9).
+    const c = DICCIONARIOS[idioma].manual.cambios;
+    for (const texto of [c.texto, c.antes]) assert.ok(html.includes(escapado(texto)), `${idioma}: ${texto}`);
+    assert.match(html, /<time dateTime="\d{4}-\d{2}-\d{2}">/i, idioma);
     for (const dato of ["voteRanking/league/v1", "rCuentaDePruebaXXXXXXXXXXXXXXXXXX", "most-fascinating-planet", "clove-hitch"]) assert.ok(html.includes(dato), dato);
   }
 });
