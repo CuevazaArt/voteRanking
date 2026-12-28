@@ -3161,6 +3161,8 @@ export const ES = {
     fecha: "Contestó el {fecha}",
     simulacion: "En una simulación nuestra, al repetir la pregunta el favorito del panel cambió en unos 3 de cada 10 temas.",
     porQue: "Se enseña después de votar para que no influya en tu voto.",
+    /** Quién sirve los modelos (Anthropic, o Nebius Token Factory con modelos abiertos), que no siempre es quien los hizo. */
+    servidoPor: (quien: string) => `Los modelos los sirve ${quien}. Debajo de cada nombre está quién hizo el modelo.`,
   },
 
   /** El sorteo de piezas únicas (docs/SORTEO.md). "Lucky Draw", "Treasure", "Weekly Treasure",

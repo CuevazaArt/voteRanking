@@ -89,7 +89,10 @@ function Favoritos({ datos, tuyo, lider, lista }: {
       <ul className="panel-ia-lista" ref={lista} tabIndex={-1} aria-labelledby="panel-ia-titulo">
         {datos.picks.map((p, i) => (
           <li key={p.model} data-igual={p.state === "picked" && p.candidate === tuyo}>
-            <span className="panel-ia-modelo"><Robot forma={i} />{p.model_name}</span>
+            <span className="panel-ia-modelo">
+              <Robot forma={i} />
+              <span className="panel-ia-nombre">{p.model_name}{p.maker && <small>{p.maker}</small>}</span>
+            </span>
             <Eleccion pick={p} nombre={nombre} />
             {p.state === "picked" && p.candidate === tuyo && <span className="panel-ia-igual">{t.igualQueTu}</span>}
           </li>
@@ -103,6 +106,7 @@ function Favoritos({ datos, tuyo, lider, lista }: {
       <details>
         <summary>{t.como}</summary>
         <p className="note">{t.simulacion} {t.porQue}</p>
+        {datos.served_by && <p className="note">{t.servidoPor(datos.served_by)}</p>}
         <h3>{t.pregunta}</h3>
         <blockquote lang="en">{datos.question}</blockquote>
         <h3>{t.instrucciones}</h3>

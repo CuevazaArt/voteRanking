@@ -3081,6 +3081,7 @@ export const PT: Textos = {
     fecha: "Respondeu em {fecha}",
     simulacion: "Em uma simulação nossa, ao repetir a pergunta o favorito do painel mudou em cerca de 3 de cada 10 temas.",
     porQue: "Aparece depois do voto para não influenciar a sua escolha.",
+    servidoPor: (quien: string) => `Os modelos são servidos por ${quien}. Abaixo de cada nome está quem fez o modelo.`,
   },
 
   sorteo: {
