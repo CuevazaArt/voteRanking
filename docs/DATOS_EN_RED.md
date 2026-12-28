@@ -1,195 +1,195 @@
-# Datos en red: cómo guarda voteRanking los votos y los temas
+# Data as a network: how voteRanking stores votes and topics
 
-> Hito 1 de [PLAN_ALPHA.md](PLAN_ALPHA.md). Escrito el 13 de diciembre de 2026.
+> Milestone 1 of [PLAN_ALPHA.md](PLAN_ALPHA.md). Written on December 13, 2026.
 >
-> Este modelo es un **punto de partida**. El fundador lo aceptó así: *"iniciemos con este paradigma y ajustamos según experiencias"*. Por eso está hecho para cambiar: las reglas viven en un solo lugar y todo lo calculado se puede borrar y volver a calcular desde la cadena (sección 7).
+> This model is a **starting point**. The founder accepted it on those terms, to adjust it with experience. That is why it is built to change: the rules live in one place, and everything derived can be erased and computed again from the chain (section 7).
 
-## 1. La idea en una página
+## 1. The idea on one page
 
-La base de datos (PostgreSQL, en Neon) tiene tres capas:
+The database (PostgreSQL, on Neon) has three layers:
 
-| Capa | Qué guarda | ¿Se puede cambiar? |
+| Layer | What it stores | Can it be changed? |
 |---|---|---|
-| **Bitácora de la cadena** | Cada pago de voto, tal como se leyó de XRPL, y la copia entera de cada transacción nuestra (sección 1 bis) | Nunca. Solo se agregan filas; la base rechaza editar o borrar. Si la red de pruebas se reinicia, pasa entera al archivo y empieza otra (sección 7). |
-| **Catálogo** | La red de nodos y relaciones, los temas, sus miembros y sus temporadas | Sí, con historia. Hoy lo carga el equipo; después, el foro. |
-| **Lo calculado** | Qué votos cuentan, posiciones, historia de posiciones y fotos de temporada | Se borra y se recalcula cuando haga falta. |
+| **Chain log** | Every vote payment, exactly as it was read from XRPL, and the whole copy of each of our transactions (section 1 bis) | Never. Rows are only added; the database refuses edits and deletes. If the test network is reset, the whole log moves to the archive and a new one starts (section 7). |
+| **Catalog** | The network of nodes and relations, the topics, their members and their seasons | Yes, with history. Today the team loads it; later, the forum will. |
+| **Derived data** | Which votes count, positions, position history and season snapshots | It is erased and computed again whenever needed. |
 
-La cadena es la fuente de verdad de los votos. El catálogo es la fuente de verdad de **qué se puede votar**. Lo calculado sale de aplicar las reglas a esas dos cosas, y siempre da el mismo resultado.
+The chain is the source of truth for the votes. The catalog is the source of truth for **what can be voted on**. The derived data comes from applying the rules to those two things, and it always gives the same result.
 
-## 1 bis. Las tres reglas de uso del ledger
+## 1 bis. The three rules for using the ledger
 
-Adoptadas por Juan el 26 de diciembre de 2026, una por una. **Toda construcción nueva que escriba en XRPL o lea de él las sigue**; cambiarlas es decisión suya.
+Adopted on December 26, 2026, one by one. **Every new build that writes to XRPL or reads from it follows them**; changing them takes a new decision.
 
-### Regla 1. Cuándo se crea una transacción
+### Rule 1. When a transaction is created
 
-> Cada transacción existe porque alguien hizo algo que vale la pena comprobar: un voto, un apoyo, una entrada al sorteo, la lista final de una ronda o el cierre de una temporada. La que ya existe se llena con calidad, y nunca se crea una solo para guardar más datos.
+> Every transaction exists because someone did something worth checking: a vote, a support payment, an entry to the draw, the final list of a round or the close of a season. The one that already exists is filled with quality, and none is ever created only to store more data.
 
-El apoyo y la lista final los sumó Juan el mismo día, al ver que ya existían. Deja fuera, por ejemplo, partir un dibujo grande en varios pagos o escribir por rutina para verse activos.
+Support and the final list were added the same day, on seeing that they already existed. The rule leaves out, for example, splitting a large drawing across several payments or writing as a routine just to look active.
 
-### Regla 2. Qué nunca se escribe
+### Rule 2. What is never written
 
-> Nunca van al ledger datos personales, textos libres de los fans ni contenido del Jury Room. Solo va lo que el sitio escribe con formato fijo: el tema, el candidato, el boleto, la huella y el arte.
+> Personal data, fans' free text and Jury Room content never go on the ledger. Only what the site writes in a fixed format goes there: the topic, the candidate, the ticket, the fingerprint and the art.
 
-Lo que entra al ledger no se puede borrar, aunque un fan lo pida. La wallet del fan sí queda a la vista, porque toda transacción la lleva.
+What goes on the ledger cannot be erased, even if a fan asks. The fan's wallet does stay in view, because every transaction carries it.
 
-### Regla 3. Nuestra propia copia
+### Rule 3. Our own copy
 
-> El sitio guarda copia completa de cada transacción suya y funciona con ella. Si la copia y la red difieren, manda la red. Si la red se reinicia, la copia se archiva y no se borra.
+> The site keeps a whole copy of each of its transactions and works from it. If the copy and the network differ, the network rules. If the network is reset, the copy is archived and not erased.
 
-El archivado está en la sección 7. Archivar no cambia el conteo: tras un reinicio sigue empezando de cero, como Juan decidió el 15 de diciembre de 2026.
+Archiving is in section 7. Archiving does not change the count: after a reset it still starts from zero, as was decided on December 15, 2026.
 
-### Cómo se cumplen hoy
+### How they are met today
 
-| Transacción | Quién la firma | Lo que lleva |
+| Transaction | Who signs it | What it carries |
 |---|---|---|
-| Voto, `voteRanking/v2` | El fan | Tema y candidato; si están encendidos, también su dibujo ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) y el QR hacia la web ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
-| Voto de un agente, `voteRanking/league/v1` ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)). **Apagada** | El agente, con su propia wallet | Tema, candidato y quién lo eligió. Se cuenta aparte de los fans, en las tablas `league_*` |
-| Apoyo, `voteRanking/apoyo/v1` ([APOYO.md](APOYO.md)) | El fan | Un dibujo de gracias, igual para todos y sin nada de quien apoya. Si no se puede poner, una nota vacía (`voteRanking/apoyo/v0`) |
-| Huella de la lista final de una ronda, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Juan | La huella |
-| Entrada al sorteo, `voteRanking/ticket/v1` y `voteRanking/draw/v1` ([SORTEO.md](SORTEO.md)). **Apagada** | El fan | El boleto, con las reglas con las que entra, y a qué sorteo entra con el sello del sitio |
-| Acta del cierre de temporada, `voteRanking/record/v1` ([SORTEO.md](SORTEO.md)). **Apagada** | El servidor, con la wallet de actas | Las huellas de las listas y de los resultados, y una imagen que celebra el cierre |
+| Vote, `voteRanking/v2` | The fan | Topic and candidate; if they are switched on, also its drawing ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) and the QR to the site ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
+| An agent's vote, `voteRanking/league/v1` ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)). **Switched off** | The agent, with its own wallet | Topic, candidate and who chose it. It is counted apart from the fans, in the `league_*` tables |
+| Support, `voteRanking/apoyo/v1` ([APOYO.md](APOYO.md)) | The fan | A thank-you drawing, the same for everyone and with nothing about who gives. If it cannot be added, an empty note (`voteRanking/apoyo/v0`) |
+| Fingerprint of a round's final list, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | The team | The fingerprint |
+| Entry to the draw, `voteRanking/ticket/v1` and `voteRanking/draw/v1` ([SORTEO.md](SORTEO.md)). **Switched off** | The fan | The ticket, with the rules it enters under, and which draw it enters, with the site's seal |
+| Record of the season close, `voteRanking/record/v1` ([SORTEO.md](SORTEO.md)). **Switched off** | The server, with the records wallet | The fingerprints of the lists and of the results, and an image that celebrates the close |
 
-**La copia completa** (migración 0040, decidida por Juan el 26 de diciembre de 2026: "Sí, entera"). `chain_transactions` guarda la respuesta de la red tal cual: la transacción con todas sus notas, su comisión y su firma, y el resultado que le dio la red. Basta para volver a calcular su identificador, así que cualquiera puede comprobar que no se le cambió nada.
+**The whole copy** (migration 0040, decided on December 26, 2026). `chain_transactions` stores the network's response as is: the transaction with all its notes, its fee and its signature, and the result the network gave it. That is enough to compute its identifier again, so anyone can check that nothing in it was changed.
 
-- **Qué se copia:** toda transacción que llega a la cuenta del proyecto, o sale de ella, con una nota que empieza por `voteRanking/`. Entran las tres de la tabla, los votos que no contaron, las notas viejas (`v0` y `v1`) y cualquier nota nueva del proyecto, sin tocar nada. Un pago sin nota nuestra no se copia.
-- **Una transacción que no pase por esa cuenta no entra sola.** El acta del cierre de temporada la firma otra wallet: su copia se guarda aparte, cuando la red la confirma ([SORTEO.md](SORTEO.md)). Otra transacción que se firme con esa wallet, como la huella del resultado final, tiene que guardar la suya igual.
-- **Lo leído antes de la migración 0040** se completa una vez: al arrancar, el lector relee la cadena desde el inicio, copia lo que falte y no cuenta ningún voto dos veces (`cursors.whole_copy`). Solo alcanza hasta donde el nodo guarde historia.
-- **Si la red se reinicia**, la copia se queda donde está y `reset_id` dice en qué reinicio se perdió esa red (sección 7).
-- **El sitio la usa:** Trove lee el arte de un voto de esta copia, y solo si no está le pregunta a la red.
-- **No se muestra entera.** Lleva la wallet y la firma de cada fan, que en la red ya son públicas. Una lectura pública futura tendría que respetar [VOTO_OCULTO.md](VOTO_OCULTO.md).
-- **Cuánto ocupa:** unos pocos kilobytes por transacción.
+- **What is copied:** every transaction that reaches the project account, or leaves it, with a note that starts with `voteRanking/`. That includes the three in the table, the votes that did not count, the old notes (`v0` and `v1`) and any new note of the project, with nothing touched. A payment without one of our notes is not copied.
+- **A transaction that does not pass through that account does not get in by itself.** The record of the season close is signed by another wallet: its copy is stored separately, when the network confirms it ([SORTEO.md](SORTEO.md)). Any other transaction signed with that wallet, such as the fingerprint of the final result, has to store its own copy the same way.
+- **What was read before migration 0040** is completed once: on startup, the reader reads the chain again from the beginning, copies what is missing and counts no vote twice (`cursors.whole_copy`). It only reaches as far back as the node keeps history.
+- **If the network is reset**, the copy stays where it is and `reset_id` says in which reset that network was lost (section 7).
+- **The site uses it:** Trove reads a vote's art from this copy, and only if it is not there does it ask the network.
+- **It is not shown whole.** It carries each fan's wallet and signature, which are already public on the network. A future public read would have to respect [VOTO_OCULTO.md](VOTO_OCULTO.md).
+- **How much room it takes:** a few kilobytes per transaction.
 
-## 2. La red
+## 2. The network
 
-- **Nodos:** cualquier cosa con nombre. Cada nodo tiene un tipo: galaxia, categoría, clase, tipo, cohorte, candidato, dimensión o región. Se pueden crear tipos nuevos sin tocar las tablas.
-- **Relaciones:** flechas con tipo entre dos nodos: "pertenece a" y "está relacionado con". También se pueden crear tipos nuevos.
-- **Es una red, no un árbol:** un nodo puede colgar de varios padres. Prospero pertenece a "magos" y también a "teatro clásico".
-- **Una clase agrupa solo por naturaleza** (Planetas, Lenguajes de sistemas). Lo que agrupa por época o por ronda, como los lenguajes veteranos, es una **cohorte**: existe por dentro (`node_kinds.internal`) y no se le enseña al fan. Decidido por Juan el 24 de diciembre de 2026.
-- **Con historia:** una relación no se borra. Cuando termina, se le pone fecha de fin y queda guardada. Así se puede dibujar cómo era la red en cualquier momento.
-- **Sin vueltas en las jerarquías:** la base rechaza un ciclo del tipo "A pertenece a B, B pertenece a A". Las relaciones que no son jerarquía ("relacionado con") sí pueden ir en los dos sentidos.
-- **Los identificadores no cambian desde su primer voto:** el nombre corto de un tema y el de un candidato (su *slug*, por ejemplo `most-fascinating-planet`) quedan escritos en la cadena con cada voto, así que desde entonces la base no deja cambiarlos. El de un tema es único en todo el sitio. Los de galaxias, clases y cohortes no viajan en ningún voto. El nombre visible ("¿Qué mago es el más poderoso?") sí se puede corregir.
+- **Nodes:** anything with a name. Each node has a kind: galaxy, category, class, type, cohort, candidate, dimension or region. New kinds can be created without touching the tables.
+- **Relations:** typed arrows between two nodes: "belongs to" and "is related to". New types can be created too.
+- **It is a network, not a tree:** a node can hang from several parents. Prospero belongs to "wizards" and also to "classical theater".
+- **A class groups only by nature** (Planets, Systems languages). What groups by era or by round, such as the veteran languages, is a **cohort**: it exists on the inside (`node_kinds.internal`) and is not shown to the fan. Decided on December 24, 2026.
+- **With history:** a relation is not erased. When it ends, it gets an end date and stays stored. That way the network can be drawn as it was at any moment.
+- **No loops in hierarchies:** the database rejects a cycle such as "A belongs to B, B belongs to A". Relations that are not a hierarchy ("is related to") can go both ways.
+- **Identifiers do not change after their first vote:** the short name of a topic and of a candidate (its *slug*, for example `most-fascinating-planet`) is written on the chain with every vote, so from then on the database does not allow changing it. A topic's slug is unique across the whole site. Those of galaxies, classes and cohorts travel in no vote. The visible name ("Which wizard is the most powerful?") can be corrected.
 
-El bosque (rubro, árboles, ramas, hojas) es una forma de usar esta red, no la única.
+The forest (field, trees, branches, leaves) is one way of using this network, not the only one.
 
-## 3. Los temas
+## 3. Topics
 
-- Cada tema **cuelga de una categoría**, y tiene su **lista de miembros**: los nodos que compiten en él, cada uno con su fecha de entrada.
-- **La regla de la categoría** la exigen el formulario del equipo, el revisor de catálogos (`check`) y la base (migración 0034). De qué clases de nodo puede colgar un tema lo dice una sola columna, `node_kinds.holds_topics`: sumar otra capa más adelante es cambiar una fila (y `postulado.TOPIC_KINDS`). La única excepción es el Gran Ranking, que ordena a las categorías mismas y solo las acepta a ellas. Decidido por Juan el 24 de diciembre de 2026: "si que lo exija pero dejalo preparado para aportar mas y pueda escalar la plataforma".
-- **Solo cuenta lo que está en el catálogo.** Un voto por un tema o un candidato que no pasó por propuesta y curación se guarda en la bitácora, pero no cuenta. Esto sigue el ciclo decidido el 13 de diciembre (proponer y curar en el foro, votar en la cadena) y reemplaza la regla del prototipo, donde cualquier nombre escrito en un memo se volvía candidato.
-- **Dimensiones como temas hermanos.** El tema principal "mejor piloto de la historia" puede tener hermanos: "más veloz" (dimensión velocidad) y "más constante" (dimensión constancia). Cada hermano es un tema completo, con sus propios votos, temporadas e historia, y se vota con el mismo memo de siempre. El principal **no** se calcula a partir de sus dimensiones: es su propia votación. Cómo mezclar posiciones generales y por dimensión en una sola vista queda para el explorador.
-- **Etapa del tema:** propuesta, curado, votación, consolidado o archivado. Hoy es una etiqueta informativa; lo que de verdad abre y cierra la votación son las temporadas.
-- **Rondas de miembros nuevos:** cada ronda queda registrada, con espacio para guardar la huella de la lista final si se decide publicarla en XRPL.
+- Each topic **hangs from a category**, and has its **list of members**: the nodes that compete in it, each with its entry date.
+- **The category rule** is enforced by the team's form, by the catalog checker (`check`) and by the database (migration 0034). Which kinds of node a topic can hang from is set by a single column, `node_kinds.holds_topics`: adding another layer later means changing one row (and `postulado.TOPIC_KINDS`). The only exception is the Grand Ranking, which ranks the categories themselves and accepts only them. Decided on December 24, 2026: the rule is enforced, and it is left ready to take more layers when the platform grows.
+- **Only what is in the catalog counts.** A vote for a topic or a candidate that did not go through proposal and curation is stored in the log, but does not count. This follows the cycle decided on December 13 (propose and curate in the forum, vote on the chain) and replaces the prototype's rule, where any name written in a memo became a candidate.
+- **Dimensions as sibling topics.** The main topic "best driver in history" can have siblings: "fastest" (the speed dimension) and "most consistent" (the consistency dimension). Each sibling is a complete topic, with its own votes, seasons and history, and it is voted on with the same memo as always. The main topic is **not** computed from its dimensions: it is its own vote. How to mix overall positions and positions by dimension in one view is left for the explorer.
+- **Stage of the topic:** proposal, curated, voting, consolidated or archived. Today it is an informative label; what really opens and closes voting are the seasons.
+- **Rounds of new members:** each round is recorded, with room to store the fingerprint of the final list if it is decided to publish it on XRPL.
 
-Mientras no exista el foro, el catálogo se carga desde un archivo. El lector trae uno de ejemplo (`indexer/voteranking_indexer/catalogo_ejemplo.json`) con magos, monstruos y aurigas de mitos y leyendas de dominio público. Es solo para probar en local: en Render va apagado (`VR_SEED_EXAMPLE` en `0`).
+While the forum does not exist, the catalog is loaded from a file. The reader ships a sample one (`indexer/voteranking_indexer/catalogo_ejemplo.json`) with wizards, monsters and charioteers from public-domain myths and legends. It is only for local testing: on Render it is switched off (`VR_SEED_EXAMPLE` set to `0`).
 
-## 4. Las reglas del voto, con ejemplos
+## 4. The voting rules, with examples
 
-Todas las horas son las de la cadena (cuando XRPL cerró el pago), nunca las del servidor.
+All times are the chain's (when XRPL closed the payment), never the server's.
 
-### 4.1 Cuándo cuenta un pago
+### 4.1 When a payment counts
 
-Un pago con memo de voto cuenta si se cumplen las cuatro:
+A payment with a vote memo counts if all four hold:
 
-1. El tema existe en el catálogo y no estaba archivado a esa hora.
-2. Hay una temporada de ese tema abierta a esa hora.
-3. El candidato ya era miembro del tema a esa hora.
-4. Su wallet abrió su cuenta en el sitio con una firma a mano (ver "Solo cuentan las wallets con cuenta", abajo).
+1. The topic exists in the catalog and was not archived at that time.
+2. A season of that topic is open at that time.
+3. The candidate was already a member of the topic at that time.
+4. Its wallet opened its account on the site with a signature made by hand (see "Only wallets with an account count", below).
 
-Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el instante en que se archivó, `archived_at`; los votos de antes siguen contando), sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, pidió moverlo antes de tiempo, el pago falló en la red, o la wallet no ha abierto su cuenta.
+Otherwise it is stored with the reason: unknown topic, archived topic (from the instant it was archived, `archived_at`; votes from before keep counting), no season, unknown candidate, not a member yet, withdrawn candidate (a withdrawn member leaves the season's table at the moment of withdrawal; its votes stay on the chain), insufficient payment, asked to move the vote to where it already was, asked to move it too soon, the payment failed on the network, or the wallet has not opened its account.
 
-**Pagos que fallaron en la red.** Un pago puede quedar registrado en el ledger con un resultado distinto de éxito (en XRPL, los códigos `tec*`, por ejemplo por falta de fondos): la red cobra la comisión, pero el pago no entrega nada. Si lleva un memo de voto válido, el lector lo guarda en la bitácora con su resultado (`tx_result`) y monto 0, y le da el veredicto *rechazado* con el motivo `payment_failed` ("el pago falló en la red"). No cuenta, no gasta el voto gratis y no se devuelve nada. Así la web siempre recibe una respuesta. Decidido por el dueño el 15 de diciembre de 2026.
+**Payments that failed on the network.** A payment can be recorded on the ledger with a result other than success (on XRPL, the `tec*` codes, for example for lack of funds): the network charges the fee, but the payment delivers nothing. If it carries a valid vote memo, the reader stores it in the log with its result (`tx_result`) and amount 0, and gives it the verdict *rejected* with the reason `payment_failed` ("the payment failed on the network"). It does not count, it does not use up the free vote and nothing is refunded. That way the site always gets an answer. Decided by the founder on December 15, 2026.
 
-**Votos al tema que agrupa por región.** Un tema que agrupa a sus hermanos por región ([REGIONES.md](REGIONES.md)) no recibe votos: suma los de sus hermanos. Un pago de voto dirigido a él queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_topic`. No cuenta ni gasta el voto gratis, y la web le dice al fan que se vota en el tema de cada región. Aceptado por el dueño el 16 de diciembre de 2026.
+**Votes for the topic that groups by region.** A topic that groups its siblings by region ([REGIONES.md](REGIONES.md)) receives no votes: it adds up those of its siblings. A vote payment addressed to it stays in the log with the verdict *rejected* and the reason `grouping_topic`. It does not count or use up the free vote, and the site tells the fan that voting happens in each region's topic. Accepted by the founder on December 16, 2026.
 
-**Un grupo que cuenta como una persona.** Si el equipo decidió que un grupo de wallets actuó como una sola persona y el grupo se detuvo ([CLEAN_COUNT.md](CLEAN_COUNT.md)), le queda un voto por tema para todos: el primero de cualquiera de ellas que empezó a contar. Los demás, también los pagados, quedan con el motivo `group_one_vote`. Al reconstruir sale lo mismo. Si fue un error, vuelven. Decidido por el fundador el 27 de diciembre de 2026.
+**A group that counts as one person.** If the team decided that a group of wallets acted as one single person and the group stopped ([CLEAN_COUNT.md](CLEAN_COUNT.md)), it is left with one vote per topic for all of them: the first one, from any of them, that started to count. The others, paid ones too, are left with the reason `group_one_vote`. Rebuilding gives the same result. If it was a mistake, they come back. Decided by the founder on December 27, 2026.
 
-**Solo cuentan las wallets con cuenta** (decidido por Juan el 26 de diciembre de 2026: "Con cuenta abierta"; migración 0060). Abrir la cuenta pide una firma a mano por wallet, y eso encarece una granja. A quien vota desde el sitio no le cambia nada: su primer voto ya la abre con la misma firma ([CUENTA.md](CUENTA.md), sección 2).
+**Only wallets with an account count** (decided on December 26, 2026; migration 0060). Opening the account asks for one signature by hand per wallet, and that makes a farm more expensive. For someone who votes from the site nothing changes: their first vote already opens it with the same signature ([CUENTA.md](CUENTA.md), section 2).
 
-- **El voto de una wallet sin cuenta espera.** Se guarda en la bitácora con el motivo `no_account`. No suma, no gasta el voto gratis y no encarece los Empujones de nadie.
-- **Si abre la cuenta antes de que termine la temporada, cuenta desde ese momento**, sin votar otra vez. Se juzga como si acabara de llegar: su lugar en los empates, el precio y el tope son los de entonces. Así nada de lo ya contado cambia. Tampoco sirve pagar cien Empujones al primer precio y abrir las cuentas después.
-- **Si la temporada ya terminó, no cuenta nunca.** Los resultados cerrados no se mueven.
-- **La espera para mover el voto** va de firma a firma, también si los dos pagos esperaron.
-- **Borrar la cuenta no quita lo que ya contaba.** Lo que esa wallet firme después espera, hasta que la vuelva a abrir. Es la propuesta de esta construcción; la confirma Juan.
-- **No abren cuenta** el modo práctica, que no firma nada, ni que el equipo nombre moderador a alguien que nunca ha entrado.
-- **Desde cuándo cuenta cada pago** queda en `vote_admissions`. Se guarda por pago para que `rebuild` y `resync` den siempre lo mismo. Todo lo leído antes de la migración quedó admitido con su hora.
+- **The vote of a wallet with no account waits.** It is stored in the log with the reason `no_account`. It adds nothing, does not use up the free vote and does not make anyone's Boosts more expensive.
+- **If it opens the account before the season ends, it counts from that moment**, without voting again. It is judged as if it had just arrived: its place in ties, the price and the cap are those of that moment. That way nothing already counted changes. Paying for a hundred Boosts at the first price and opening the accounts afterwards does not work either.
+- **If the season has already ended, it never counts.** Closed results do not move.
+- **The wait to move the vote** runs from signature to signature, also if both payments waited.
+- **Deleting the account does not remove what already counted.** What that wallet signs afterwards waits, until it opens the account again. This is what this build proposes; it is still to be confirmed.
+- **These do not open an account:** practice mode, which signs nothing, and the team naming as moderator someone who has never signed in.
+- **From when each payment counts** is kept in `vote_admissions`. It is stored per payment so that `rebuild` and `resync` always give the same result. Everything read before the migration was admitted with its own time.
 
-> **Ejemplo.** El lunes, Beto paga un voto por Merlín directo desde su wallet, sin haber entrado al sitio: espera. El miércoles conecta esa wallet. Su voto cuenta desde el miércoles, y en un empate queda detrás de los que ya contaban el martes.
+> **Example.** On Monday, Beto pays for a vote for Merlin straight from his wallet, without having signed in to the site: it waits. On Wednesday he connects that wallet. His vote counts from Wednesday, and in a tie it goes behind those that already counted on Tuesday.
 
-**El voto pagado de una cuenta de 13 a 17 no cuenta** (decidido por Juan el 26 de diciembre de 2026, migración 0061). El sitio no la deja pagar; esto es para los pagos que llegan directo por XRPL. Su voto gratis cuenta igual. El de una cuenta que no ha contestado su edad espera a que la conteste. En público los dos casos se dicen con el mismo motivo, `boost_unavailable`, que no habla de la edad: [CUENTA.md](CUENTA.md), sección 6.
+**The paid vote of an account aged 13 to 17 does not count** (decided on December 26, 2026, migration 0061). The site does not let it pay; this is for payments that arrive straight through XRPL. Its free vote counts all the same. The paid vote of an account that has not answered its age waits until it answers. In public both cases are given the same reason, `boost_unavailable`, which does not mention age: [CUENTA.md](CUENTA.md), section 6.
 
-**Con Clean Count encendido, si un voto contó lo lee solo su dueño**, con su sesión. `/votes/{cadena}/{tx}` contesta nada más que el pago ya se leyó ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 2).
+**With Clean Count on, whether a vote counted is read only by its owner**, with their session. `/votes/{chain}/{tx}` answers nothing more than that the payment was already read ([CLEAN_COUNT.md](CLEAN_COUNT.md), section 2).
 
-**El dinero de un voto pagado que no cuenta se queda en la cuenta del proyecto** (decidido por Juan el 26 de diciembre de 2026: "Se queda, con aviso"), sea cual sea el motivo. El sitio lo avisa en la hoja del voto, antes de firmar. Quien paga directo en XRPL no ve ese aviso. **Se vuelve a decidir antes de usar dinero real:** hoy es XRP de prueba. Devolverlo pediría que alguien firme cada devolución, o que el servidor guarde una llave con acceso al dinero.
+**The money of a paid vote that does not count stays in the project account** (decided on December 26, 2026), whatever the reason. The site gives the notice on the vote sheet, before signing. Whoever pays straight on XRPL does not see that notice. **It will be decided again before real money is used:** today it is test XRP. Refunding it would require someone to sign each refund, or the server to hold a key with access to the money.
 
-#### Cómo rehacer el conteo desde fuera
+#### How to redo the count from outside
 
-**Solo se puede con Clean Count apagado.** Encendido, el veredicto de cada voto es de su dueño y desde fuera ya no se puede rehacer el conteo completo. Se eligió así el 28 de diciembre de 2026, para no señalar a nadie.
+**It is only possible with Clean Count off.** With it on, the verdict of each vote belongs to its owner and the whole count can no longer be redone from outside. This was chosen on December 28, 2026, so as not to point at anyone.
 
-La red no dice qué wallets tienen cuenta, así que **ya no basta con leer la cadena**: hace falta también el veredicto del sitio. Los pasos:
+The network does not say which wallets have an account, so **reading the chain is no longer enough**: the site's verdict is needed too. The steps:
 
-1. Leer de XRPL los pagos a la cuenta del proyecto que llevan nota de voto.
-2. Preguntar por cada uno en `/votes/{cadena}/{tx}`. Dice si cuenta, por qué no y desde cuándo (`counts_from`), sin sesión ni permiso. Con el voto oculto no dice la wallet.
-3. Ponerlos en el orden de `counts_from` y aplicar las reglas de esta sección.
-4. Para el orden oficial, contar solo los que el veredicto llama `kind: "free"`. Los `paid` son los Empujones y se suman aparte (4.2).
+1. Read from XRPL the payments to the project account that carry a vote note.
+2. Ask about each one at `/votes/{chain}/{tx}`. It says whether it counts, why not and from when (`counts_from`), with no session or permission. With the hidden vote it does not say the wallet.
+3. Put them in `counts_from` order and apply the rules of this section.
+4. For the official order, count only those the verdict calls `kind: "free"`. The `paid` ones are the Boosts and are added up apart (4.2).
 
-Qué garantiza y qué no:
+What it guarantees and what it does not:
 
-- **El sitio no puede inventar un voto:** cada uno que cuenta es un pago firmado que cualquiera encuentra en la red.
-- **Sí podría dejar fuera uno** diciendo que su wallet no tiene cuenta, y desde la red no se puede desmentir. Queda a la vista: que no cuenta es público, y el dueño de la wallet lee por qué. Con Clean Count encendido lo ve solo el dueño, que puede reclamar.
+- **The site cannot make up a vote:** each one that counts is a signed payment that anyone can find on the network.
+- **It could leave one out** by saying its wallet has no account, and from the network that cannot be disproved. It stays in view: that it does not count is public, and the wallet's owner reads why. With Clean Count on only the owner sees it, and they can complain.
 
-`test_anyone_can_redo_the_count_from_the_chain_and_the_verdicts` hace ese recorrido.
+`test_anyone_can_redo_the_count_from_the_chain_and_the_verdicts` walks that path.
 
-### 4.2 El voto gratis y los pagados
+### 4.2 The free vote and the paid ones
 
-- El **primer voto** de una wallet en una temporada de un tema es su **voto gratis**.
-- Los siguientes son **pagados**. El voto número *n* cuesta `unidad × (n-1)²`: con unidad 1000, el segundo cuesta 1000 drops, el tercero 4000, el cuarto 9000. Si el pago no alcanza, no cuenta.
-- **Freno por candidato** (aprobado por Juan el 19 de diciembre de 2026, migración 0016): además, el siguiente voto pagado a un candidato cuesta `unidad × (1 + P/k)²`, donde *P* son los votos pagados que ese candidato ya juntó en la temporada, vengan de la wallet que vengan, y *k* es la escala de la temporada (50 por omisión, `VR_PRICE_SCALE`; empezó en 10 y Juan lo dejó en 50 el 24 de diciembre de 2026, a revisar si se nota abuso). Se cobra **el más caro** de los dos precios. Con k = 50: P = 0 cuesta 1 unidad, 10 cuesta 1.44, 50 cuesta 4, 100 cuesta 9 y 200 cuesta 25; cien votos pagados a un candidato desde cien wallets cuestan unas 430 unidades (con k = 10 eran unas 4,400, y sin freno, 100). La temporada que ya estaba abierta pasó de 10 a 50 con la migración 0032, como excepción única a la regla de que una temporada abierta no cambia. Si dos fans pagan a la vez el mismo precio, el margen de la temporada (2 votos por omisión, `VR_PRICE_GRACE`) deja contar al segundo. La web pide a `/topics/…/wallet/…` el precio de cada candidato (`next_cost_by_candidate`).
-- **El orden oficial sale solo de los votos gratis, uno por fan** (decidido por Juan el 27 de diciembre de 2026: "Solo los gratis", migración 0120). Los votos pagados se aceptan, se cobran y se cuentan aparte: no mueven lugares, empates ni campeones, y tampoco la lista de temas, las tendencias, la portada ni el duelo de la semana. En la API, `votes` es el número oficial y `paid_votes` el de Empujones; nunca se suman. Con pocos fans, unos cuantos pagos compraban el primer lugar.
-- Los votos pagados **se quedan** en su candidato toda la temporada.
-- Hay un **tope de 10 votos pagados** por wallet en cada temporada de un tema (`VR_MAX_PAID_VOTES`). El voto gratis va aparte. Un pago más allá del tope no cuenta, aunque pague de más. Juan eligió esta propuesta, la "media", el 13 de diciembre de 2026: el precio sube con cada voto y el dinero pesa con límite.
+- A wallet's **first vote** in a season of a topic is its **free vote**.
+- The following ones are **paid**. Vote number *n* costs `unit × (n-1)²`: with unit 1000, the second costs 1000 drops, the third 4000, the fourth 9000. If the payment falls short, it does not count.
+- **Brake per candidate** (approved on December 19, 2026, migration 0016): in addition, the next paid vote for a candidate costs `unit × (1 + P/k)²`, where *P* is the number of paid votes that candidate has already gathered in the season, whichever wallet they come from, and *k* is the season's scale (50 by default, `VR_PRICE_SCALE`; it started at 10 and it was left at 50 on December 24, 2026, to be reviewed if abuse shows). **The more expensive** of the two prices is charged. With k = 50: P = 0 costs 1 unit, 10 costs 1.44, 50 costs 4, 100 costs 9 and 200 costs 25; a hundred paid votes for one candidate from a hundred wallets cost about 430 units (with k = 10 it was about 4,400, and with no brake, 100). The season that was already open went from 10 to 50 with migration 0032, as a one-time exception to the rule that an open season does not change. If two fans pay the same price at the same time, the season's grace margin (2 votes by default, `VR_PRICE_GRACE`) lets the second one count. The site asks `/topics/…/wallet/…` for each candidate's price (`next_cost_by_candidate`).
+- **The official order comes only from the free votes, one per fan** (decided on December 27, 2026, migration 0120). Paid votes are accepted, charged and counted apart: they move no places, ties or champions, nor the list of topics, the trends, the home page or the duel of the week. In the API, `votes` is the official number and `paid_votes` is the number of Boosts; they are never added together. With few fans, a handful of payments used to buy first place.
+- Paid votes **stay** with their candidate for the whole season.
+- There is a **cap of 10 paid votes** per wallet in each season of a topic (`VR_MAX_PAID_VOTES`). The free vote is separate. A payment beyond the cap does not count, even if it overpays. This proposal, the "middle" one, was chosen on December 13, 2026: the price rises with each vote and money weighs within a limit.
 
-> **Ejemplo.** Ana vota por Merlín: gratis. Vuelve a votar por Merlín pagando 500 drops: no alcanza, no cuenta. Paga 1000: cuenta. Merlín tiene 1 voto de Ana, que es el que da su lugar, y 1 Empujón aparte. El siguiente Empujón de Ana costaría 4000.
+> **Example.** Ana votes for Merlin: free. She votes for Merlin again paying 500 drops: it falls short and does not count. She pays 1000: it counts. Merlin has 1 vote from Ana, which is the one that gives his place, and 1 Boost apart. Ana's next Boost would cost 4000.
 
-### 4.3 Mover el voto gratis
+### 4.3 Moving the free vote
 
-- Hay que **pedirlo en el memo** (con `"a": "m"`). Un segundo voto sin esa marca siempre es un voto pagado, aunque sea por otro candidato. Así nadie mueve su voto por accidente.
-- El voto movido **vale lo mismo**: el candidato anterior baja exactamente lo que el nuevo sube.
-- El voto anterior **no se borra**: deja de estar vigente y queda en la historia, con la referencia al voto que lo reemplazó.
-- Entre un cambio y el siguiente hay un **tiempo de espera**, que corre desde la última vez que el voto se colocó. Hoy son **7 días, provisional** (`VR_MOVE_COOLDOWN_SECONDS`, ver 4.8); se ajustará con la experiencia. Cada tema puede tener la suya.
-- Mover el voto gratis no afecta a los pagados ni abarata el siguiente.
-- La base misma garantiza que una wallet tenga **un solo voto gratis vigente** por temporada, aunque el código fallara.
+- It has to be **asked for in the memo** (with `"a": "m"`). A second vote without that mark is always a paid vote, even if it is for another candidate. That way nobody moves their vote by accident.
+- The moved vote **is worth the same**: the previous candidate goes down exactly what the new one goes up.
+- The previous vote **is not erased**: it stops being in force and stays in the history, with a reference to the vote that replaced it.
+- Between one change and the next there is a **wait**, which runs from the last time the vote was placed. Today it is **7 days, provisional** (`VR_MOVE_COOLDOWN_SECONDS`, see 4.8); it will be adjusted with experience. Each topic can have its own.
+- Moving the free vote does not affect the paid ones or make the next one cheaper.
+- The database itself guarantees that a wallet has **only one free vote in force** per season, even if the code failed.
 
-> **Ejemplo.** Lunes 10:00: Ana da su voto gratis a Merlín (Merlín 2, Faust 1). Lunes 10:30: pide moverlo a Faust; no ha pasado el tiempo de espera, no cuenta y nada cambia. Martes 10:05: lo pide otra vez; ahora sí: Merlín 1, Faust 2. La historia guarda los dos momentos.
+> **Example.** Monday 10:00: Ana gives her free vote to Merlin (Merlin 2, Faust 1). Monday 10:30: she asks to move it to Faust; the wait has not passed, it does not count and nothing changes. Tuesday 10:05: she asks again; this time it works: Merlin 1, Faust 2. The history keeps both moments.
 
-**Efectos a tener presentes** (para ajustar con la experiencia):
+**Effects to keep in mind** (to adjust with experience):
 
-- Un pago que pide mover y es rechazado **no** se convierte en voto pagado: simplemente no cuenta. El fan gastó la comisión de red, nada más.
-- Si alguien manda dos votos sin marca por candidatos distintos creyendo que "cambia" su voto, el segundo es un voto pagado y, con el pago mínimo, no contará. La interfaz debe dejar muy claro cuál botón mueve y cuál suma.
-- Muchos fans pueden mover su voto gratis a la vez hacia un mismo candidato (una "ola"). El tiempo de espera limita qué tan seguido, no cuántos.
+- A payment that asks to move and is rejected does **not** turn into a paid vote: it simply does not count. The fan spent the network fee, nothing more.
+- If someone sends two votes without the mark for different candidates believing it "changes" their vote, the second one is a paid vote and, with the minimum payment, it will not count. The interface must make very clear which button moves and which one adds.
+- Many fans can move their free vote at the same time toward one candidate (a "wave"). The wait limits how often, not how many.
 
-### 4.4 Temporadas: hoy contra histórico
+### 4.4 Seasons: today versus all time
 
-- Cada tema tiene sus temporadas, que no se pueden encimar. Una temporada puede quedar **abierta, sin fecha de fin**. El catálogo de ejemplo sigue el paradigma provisional (4.8): temporadas trimestrales desde el 1 de diciembre de 2026.
-- En cada temporada nueva **el voto gratis se renueva y el costo vuelve a empezar**.
-- Cada temporada **guarda sus reglas** (unidad del precio, espera y tope de pagados) cuando empieza, y no cambian después (4.9).
-- Fuera de temporada no se puede votar.
-- **Ranking de hoy:** los votos gratis vigentes de la temporada que corre.
-- **Ranking histórico:** la suma de los votos gratis que quedaron vigentes en cada temporada. Uno que se movió cuenta una sola vez, donde terminó.
+- Each topic has its seasons, which cannot overlap. A season can stay **open, with no end date**. The sample catalog follows the provisional paradigm (4.8): quarterly seasons from December 1, 2026.
+- In each new season **the free vote is renewed and the cost starts over**.
+- Each season **stores its rules** (price unit, wait and cap on paid votes) when it starts, and they do not change afterwards (4.9).
+- Outside a season nobody can vote.
+- **Today's ranking:** the free votes in force in the current season.
+- **All-time ranking:** the sum of the free votes left in force in each season. One that was moved counts only once, where it ended up.
 
-> **Ejemplo.** Temporada 1: Merlín 2, Faust 2. Temporada 2 (en curso): Faust 2, Circe 1. Hoy: Faust 2, Circe 1, Merlín 0. Histórico: Faust 4, Merlín 2, Circe 1.
+> **Example.** Season 1: Merlin 2, Faust 2. Season 2 (under way): Faust 2, Circe 1. Today: Faust 2, Circe 1, Merlin 0. All time: Faust 4, Merlin 2, Circe 1.
 
-### 4.5 Empates y miembros nuevos
+### 4.5 Ties and new members
 
-- Un empate lo gana **quien entró antes** al tema; si entraron juntos, quien recibió antes su primer voto gratis de la temporada. Un Empujón no adelanta a nadie.
-- Un **miembro nuevo entra desde abajo**: sin votos, y por la regla de empates queda detrás de todos los que ya estaban con cero. Su historia empieza el día que entra; un voto por él anterior a esa fecha no cuenta.
+- A tie is won by **whoever joined the topic first**; if they joined together, by whoever got their first free vote of the season earlier. A Boost puts nobody ahead.
+- A **new member comes in from the bottom**: with no votes, and by the tie rule it goes behind everyone who was already there with zero. Its history starts the day it joins; a vote for it from before that date does not count.
 
-### 4.6 Historia de posiciones
+### 4.6 Position history
 
-Cada vez que un miembro cambia de posición o de votos (los gratis: un Empujón no deja fila) se guarda una fila: cuándo, en qué posición quedó, con cuántos votos y qué voto lo causó. El inicio de cada temporada, la entrada de cada miembro nuevo y la salida de cada miembro retirado también quedan anotados, a su hora y sin voto que los cause. La salida se anota en cuanto el lector pasa esa hora, aunque no lleguen votos: los de abajo suben en ese instante y el retirado deja las posiciones guardadas (su historia queda). Con eso se dibuja cómo sube y baja cada uno a lo largo del tiempo.
+Every time a member changes position or votes (free ones: a Boost leaves no row) a row is stored: when, which position it ended up in, with how many votes and which vote caused it. The start of each season, the entry of each new member and the exit of each withdrawn member are recorded too, at their own time and with no vote causing them. The exit is recorded as soon as the reader passes that time, even if no votes arrive: those below move up at that instant and the withdrawn member leaves the stored positions (its history stays). With that, how each one rises and falls over time can be drawn.
 
-### 4.7 Fotos de temporada
+### 4.7 Season snapshots
 
-Cuando una temporada termina y el lector ya leyó la cadena más allá de ese momento, se guarda su **foto**: el resultado final, con una **huella** (SHA-256). Cualquiera puede recalcularla con la tabla final, que es pública, a partir de este texto:
+When a season ends and the reader has already read the chain past that moment, its **snapshot** is stored: the final result, with a **fingerprint** (SHA-256). Anyone can compute it again with the final table, which is public, from this text:
 
 ```
 voteRanking/foto/v3|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00
@@ -198,107 +198,107 @@ voteRanking/foto/v3|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00
 3|circe|0|0
 ```
 
-La primera línea identifica la temporada; cada línea siguiente es `posición|candidato|votos|pagados`, con los votos gratis que dan el lugar y los Empujones aparte. La versión 2 los sumaba; ninguna temporada había cerrado con ella. Si un voto de esa temporada se lee tarde, la foto se rehace. Publicar la huella en XRPL sigue abierto.
+The first line identifies the season; each following line is `position|candidate|votes|paid`, with the free votes that give the place and the Boosts apart. Version 2 added them together; no season had closed with it. If a vote of that season is read late, the snapshot is redone. Publishing the fingerprint on XRPL is still open.
 
-### 4.8 Paradigma inicial, provisional
+### 4.8 Initial paradigm, provisional
 
-Juan pidió un paradigma inicial que se ajuste con la experiencia. Estos valores viven en un solo lugar, `indexer/voteranking_indexer/paradigma.py`, y la API los publica en `/config` (`paradigm`) para que la web los muestre como provisionales.
+An initial paradigm was asked for, to be adjusted with experience. These values live in one place, `indexer/voteranking_indexer/paradigma.py`, and the API publishes them at `/config` (`paradigm`) so the site can show them as provisional.
 
-| Ajuste | Valor provisional | Dónde se cambia |
+| Setting | Provisional value | Where it is changed |
 |---|---|---|
-| Duración de una temporada | 3 meses (temporada 1: del 1 de diciembre de 2026 al 28 de febrero de 2027) | `SEASON_MONTHS`, o `season_plan` de cada tema en el catálogo |
-| Espera para mover el voto gratis | 7 días | `VR_MOVE_COOLDOWN_SECONDS` (604800) |
-| Rondas de miembros nuevos | una al inicio de cada temporada, con 2 semanas para proponer | `NEW_MEMBER_ROUND_DAYS`; las rondas se operan en el hito del foro |
-| Fórmula del costo | elegida por Juan (propuesta "media"): `unidad × (n-1)²`, con tope de 10 votos pagados por wallet, tema y temporada. La unidad sigue provisional: 1000 drops. Desde el 19 de diciembre de 2026, el más caro entre eso y el freno por candidato `unidad × (1 + P/k)²`; k = 50, elegido por Juan el 24 de diciembre de 2026 (antes 10), a revisar si se nota abuso | `cost.py`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`, `VR_PRICE_SCALE`, `VR_PRICE_GRACE` |
+| Length of a season | 3 months (season 1: from December 1, 2026 to February 28, 2027) | `SEASON_MONTHS`, or each topic's `season_plan` in the catalog |
+| Wait to move the free vote | 7 days | `VR_MOVE_COOLDOWN_SECONDS` (604800) |
+| Rounds of new members | one at the start of each season, with 2 weeks to propose | `NEW_MEMBER_ROUND_DAYS`; rounds are run in the forum milestone |
+| Cost formula | chosen (the "middle" proposal): `unit × (n-1)²`, with a cap of 10 paid votes per wallet, topic and season. The unit is still provisional: 1000 drops. Since December 19, 2026, the more expensive of that and the brake per candidate `unit × (1 + P/k)²`; k = 50, chosen on December 24, 2026 (before, 10), to be reviewed if abuse shows | `cost.py`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`, `VR_PRICE_SCALE`, `VR_PRICE_GRACE` |
 
-Las variables de entorno de esta tabla (`VR_MOVE_COOLDOWN_SECONDS`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`) solo deciden las reglas de las temporadas que **se abran** desde que cambian; las ya abiertas conservan las suyas (4.9).
+The environment variables in this table (`VR_MOVE_COOLDOWN_SECONDS`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`) only decide the rules of seasons that **open** after they change; those already open keep theirs (4.9).
 
-En el catálogo, un tema puede pedir `"season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}` y el lector crea las temporadas trimestrales seguidas (4 por defecto, `count` lo cambia). Una temporada abierta que ya exista recibe su fecha de fin sin duplicarse. Las temporadas empiezan siempre el día 1 a medianoche UTC.
+In the catalog, a topic can ask for `"season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}` and the reader creates the quarterly seasons one after another (4 by default; `count` changes it). An open season that already exists gets its end date without being duplicated. Seasons always start on day 1 at midnight UTC.
 
-### 4.9 Reglas fijas por temporada
+### 4.9 Rules fixed per season
 
-Decidido por el fundador el 15 de diciembre de 2026: las reglas con números (unidad del precio, espera para mover el voto gratis y tope de votos pagados) quedan **fijas en cada temporada**.
+Decided by the founder on December 15, 2026: the rules with numbers (price unit, wait to move the free vote and cap on paid votes) stay **fixed in each season**.
 
-- Una temporada guarda sus reglas **cuando empieza**: al arrancar el lector, si ya empezó, o con el primer voto que cae en ella. Toma las propias del tema, si el catálogo le pone `cost_unit` o `move_cooldown_seconds`, y si no, las de las variables de entorno en ese momento. El tope de pagados sale siempre del entorno.
-- Una vez guardadas **no se cambian**: la base no lo permite. Cada voto se juzga con las reglas de su temporada.
-- Cambiar una variable de entorno, o las reglas propias de un tema en el catálogo, solo afecta a las temporadas que se abran después. `rebuild` no borra las reglas guardadas, así que **no cambia los veredictos ni las posiciones** de una temporada ya abierta o cerrada.
-- Las temporadas que ya existían al llegar este cambio (migración `0010`) tomaron las reglas del entorno al primer arranque del lector; las que todavía no empezaban las toman al abrirse.
+- A season stores its rules **when it starts**: on the reader's startup, if it has already started, or with the first vote that falls in it. It takes the topic's own, if the catalog gives it `cost_unit` or `move_cooldown_seconds`, and otherwise those of the environment variables at that moment. The cap on paid votes always comes from the environment.
+- Once stored they **are not changed**: the database does not allow it. Each vote is judged with the rules of its season.
+- Changing an environment variable, or a topic's own rules in the catalog, only affects seasons that open afterwards. `rebuild` does not erase the stored rules, so it **does not change the verdicts or the positions** of a season already open or closed.
+- The seasons that already existed when this change arrived (migration `0010`) took the environment's rules on the reader's first startup; those that had not started yet take them when they open.
 
-> **Ejemplo.** La temporada 1 se abrió con unidad 1000 y tope de 2 pagados; el tercer voto pagado de Ana no contó. Después se sube el tope a 10 y la unidad a 5000, y se reconstruye. El voto de Ana sigue sin contar y la foto de la temporada 1 da la misma huella. La temporada 3, que se abre después del cambio, cobra 5000 por el segundo voto.
+> **Example.** Season 1 opened with unit 1000 and a cap of 2 paid votes; Ana's third paid vote did not count. Later the cap is raised to 10 and the unit to 5000, and everything is rebuilt. Ana's vote still does not count and the snapshot of season 1 gives the same fingerprint. Season 3, which opens after the change, charges 5000 for the second vote.
 
-## 5. Qué ofrece la API
+## 5. What the API offers
 
-Además de lo que ya había (`/health`, `/config`, `/topics`, `/timeline`):
+In addition to what was already there (`/health`, `/config`, `/topics`, `/timeline`):
 
-| Dirección | Qué da |
+| Address | What it gives |
 |---|---|
-| `/topics/{tema}` | Posiciones de hoy: `votes` da el lugar y `paid_votes` son los Empujones, aparte. Con `?view=alltime`, el histórico. Con `?season=1`, una temporada pasada. |
-| `/topics/{tema}/info` | Datos del tema: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. Cada temporada trae `rules`, las reglas que guardó al abrirse (vacío si aún no abre); las reglas de arriba son las de la temporada que corre. |
-| `/topics/{tema}/history` | Historia de posiciones de una temporada. |
-| `/topics/{tema}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
-| `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato (`candidate_votes`, y `candidate_boosts` aparte); o por qué no contó. `waiting` dice si todavía puede contar cuando su wallet abra la cuenta, y `counts_from`, desde cuándo cuenta (4.1). `found: false` mientras el lector no lo lee, con `read_until`: hasta qué ledger lleva leído. La web lo usa para confirmar el voto recién firmado. Con Clean Count encendido solo dice que el pago ya se leyó, y el veredicto está en `/jury-room/account/payments/{tx}`, para su dueño. |
-| `/past-votes` | Los resultados finales de todas las temporadas cerradas y los temas archivados. Acepta `?period=2026-12-01` (el día en que empezó), `galaxy`, `topic`, `limit` y `offset`. Ver [HISTORICO.md](HISTORICO.md). |
-| `/network` | La red completa: nodos, temas y relaciones vigentes. |
-| `/topics/{tema}/radar` | El tema y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
-| `/everyone` | Todos los candidatos de los temas principales con sus votos vigentes, para la cinta de todos ([CINTA_DE_TODOS.md](CINTA_DE_TODOS.md)). |
-| `/search?q=` | Buscador de temas, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. Con `&ids=node:12,ranking:3` suma la ficha de lo que la web ya encontró en otro idioma o con un error de dedo ([BUSQUEDA.md](BUSQUEDA.md)). |
-| `/trends?days=7` | Tendencias de la portada, ordenadas por su puntaje (votos gratis y fans recientes que se enfrían, cambio de líder, temas nuevos), con su podio y quién subió más en esos días. Ver [PORTADA.md](PORTADA.md). |
-| `/home` | La portada: el Gran Ranking, cada categoría con su tema más votado y su líder, y el pulso de los últimos votos. Una categoría que se despide trae `leaves_at`; los que salieron hace poco vienen en `departed`. |
+| `/topics/{topic}` | Today's positions: `votes` gives the place and `paid_votes` are the Boosts, apart. With `?view=alltime`, the all-time ranking. With `?season=1`, a past season. |
+| `/topics/{topic}/info` | The topic's data: stage, sibling dimensions, seasons and the fingerprints of their snapshots. Each season brings `rules`, the rules it stored when it opened (empty if it has not opened yet); the rules at the top are those of the current season. |
+| `/topics/{topic}/history` | Position history of a season. |
+| `/topics/{topic}/wallet/{wallet}` | How many votes that wallet has, how many paid ones out of its cap, how much the next one costs, where each vote in force is, where its free vote is and from when it can move it. |
+| `/votes/{chain}/{tx}` | The verdict of a vote payment: whether it counted, of which kind it was, where it was moved from and how its candidate stood (`candidate_votes`, and `candidate_boosts` apart); or why it did not count. `waiting` says whether it can still count when its wallet opens the account, and `counts_from`, from when it counts (4.1). `found: false` while the reader has not read it, with `read_until`: up to which ledger it has read. The site uses it to confirm the vote just signed. With Clean Count on it only says the payment was already read, and the verdict is at `/jury-room/account/payments/{tx}`, for its owner. |
+| `/past-votes` | The final results of all closed seasons and archived topics. It accepts `?period=2026-12-01` (the day it started), `galaxy`, `topic`, `limit` and `offset`. See [HISTORICO.md](HISTORICO.md). |
+| `/network` | The whole network: nodes, topics and relations in force. |
+| `/topics/{topic}/radar` | The topic and its sibling dimensions side by side: what share of each axis's votes each candidate has. It accepts `?view=alltime`. |
+| `/everyone` | Every candidate of the main topics with their votes in force, for the ribbon of everyone ([CINTA_DE_TODOS.md](CINTA_DE_TODOS.md)). |
+| `/search?q=` | Search for topics, candidates and nodes. It ignores accents and capital letters; what starts with the typed text comes first. With `&ids=node:12,ranking:3` it adds the card of what the site already found in another language or with a typo ([BUSQUEDA.md](BUSQUEDA.md)). |
+| `/trends?days=7` | The home page trends, ordered by their score (recent free votes and fans, which cool down; a change of leader; new topics), with their podium and who rose the most in those days. See [PORTADA.md](PORTADA.md). |
+| `/home` | The home page: the Grand Ranking, each category with its most voted topic and its leader, and the pulse of the latest votes. A category that is saying goodbye brings `leaves_at`; those that left recently come in `departed`. |
 
-El explorador de la web (portada, buscador, páginas de tema y [La Galaxia](GALAXIA.md)) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
+The site's explorer (home page, search, topic pages and [The Galaxy](GALAXIA.md)) uses all of this. While no reader is running, the site shows demo data and says so.
 
-## 6. Cuidado con las horas gratis de Neon
+## 6. Mind Neon's free hours
 
-El plan gratis de Neon da 100 horas de cómputo al mes por proyecto y duerme la base tras 5 minutos sin uso (dato de neon.com, revisado el 13 de diciembre de 2026). Si las horas se acaban, la base se suspende hasta el mes siguiente. Un lector que tocara la base cada 5 segundos la tendría despierta todo el mes y las gastaría.
+Neon's free plan gives 100 compute hours a month per project and puts the database to sleep after 5 minutes without use (figure from neon.com, checked on December 13, 2026). If the hours run out, the database is suspended until the next month. A reader that touched the database every 5 seconds would keep it awake all month and use them up.
 
-Por eso:
+That is why:
 
-- El avance de lectura vive en memoria y solo se guarda cuando llegan votos o, si no llegan, una vez por hora (`VR_CURSOR_SAVE_SECONDS`).
-- `/health`, que Render consulta cada pocos segundos, no toca la base.
-- La base despierta con cada voto y con cada visita a la web. Con el tráfico de una alpha cabe en el plan gratis; conviene mirar el consumo en el panel de Neon el primer mes.
+- The read progress lives in memory and is saved only when votes arrive or, if none arrive, once an hour (`VR_CURSOR_SAVE_SECONDS`).
+- `/health`, which Render checks every few seconds, does not touch the database.
+- The database wakes up with each vote and with each visit to the site. With an alpha's traffic it fits in the free plan; it is worth watching the usage in Neon's panel during the first month.
 
-## 7. Reconstruir todo
+## 7. Rebuilding everything
 
-Desde la carpeta `indexer/`, con `DATABASE_URL` puesta:
+From the `indexer/` folder, with `DATABASE_URL` set:
 
-| Comando | Para qué |
+| Command | What it is for |
 |---|---|
-| `python -m voteranking_indexer rebuild` | Borra lo calculado y lo recalcula repasando la bitácora. Úsalo después de cambiar el código de una regla o de corregir el catálogo con fechas pasadas. Las reglas con números de cada temporada no se borran: cambiarlas en el entorno no rejuzga temporadas ya abiertas (4.9). |
-| `python -m voteranking_indexer resync` | Archiva los votos leídos y olvida la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca y los resultados de las temporadas cerradas se guardan aparte. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
-| `python -m voteranking_indexer seed [archivo.json]` | Carga un catálogo (sin archivo, el de ejemplo) y recalcula. Se puede repetir sin duplicar nada. |
+| `python -m voteranking_indexer rebuild` | Erases the derived data and computes it again by going over the log. Use it after changing the code of a rule or correcting the catalog with past dates. Each season's rules with numbers are not erased: changing them in the environment does not re-judge seasons already open (4.9). |
+| `python -m voteranking_indexer resync` | Archives the votes read and forgets the log, so the reader reads the Testnet again from the beginning. The catalog is not touched and the results of closed seasons are stored apart. After a Testnet reset it no longer needs to be run by hand (see below). |
+| `python -m voteranking_indexer seed [file.json]` | Loads a catalog (with no file, the sample one) and recomputes. It can be repeated without duplicating anything. |
 
-Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactamente el mismo resultado, también con votos que esperaron una cuenta: se repasan en el orden en que empezaron a contar.
+The tests check that reading vote by vote and rebuilding in one go give exactly the same result, also with votes that waited for an account: they are gone over in the order in which they started to count.
 
-**Cuando la Testnet se reinicia, el lector se resincroniza solo.** La Testnet (y la Devnet) de XRPL se borran de vez en cuando y sus ledgers vuelven a empezar desde números bajos. El cursor guardado queda entonces por delante de la red y el nodo rechaza cada lectura. Antes el lector se quedaba atascado hasta que alguien corría `resync`. Ahora, en cada error de lectura, le pregunta al nodo cuál es su último ledger validado; si es menor que el cursor en 3 vueltas seguidas (`RESTART_CHECKS` en `ingest.py`, unos 15 segundos con `VR_POLL_SECONDS=5`; quien espera un voto no apura esas vueltas), hace lo mismo que `resync` (guarda aparte los resultados de las temporadas cerradas, [HISTORICO.md](HISTORICO.md), y cada voto leído; después olvida la bitácora, lo calculado y los cursores; el catálogo no se toca), lo deja escrito en el log con los dos números y en la vuelta siguiente lee la red nueva desde el inicio. Un error con la red al día, o un nodo que no contesta, nunca borra nada. Un nodo que va hasta 5 ledgers detrás de lo ya leído (`NODE_LAG_BLOCKS`) tampoco cuenta: la dirección pública reparte los pedidos entre varios, y alguno se atrasa unos segundos. Decidido por el dueño el 15 de diciembre de 2026.
+**When the Testnet is reset, the reader resynchronizes by itself.** XRPL's Testnet (and Devnet) are wiped from time to time and their ledgers start again from low numbers. The stored cursor is then ahead of the network and the node rejects every read. Before, the reader stayed stuck until someone ran `resync`. Now, on every read error, it asks the node for its latest validated ledger; if that is lower than the cursor on 3 passes in a row (`RESTART_CHECKS` in `ingest.py`, about 15 seconds with `VR_POLL_SECONDS=5`; someone waiting for a vote does not hurry those passes), it does the same as `resync` (it stores apart the results of closed seasons, [HISTORICO.md](HISTORICO.md), and every vote read; then it forgets the log, the derived data and the cursors; the catalog is not touched), writes it in the log with both numbers, and on the next pass reads the new network from the beginning. An error while the network is up to date, or a node that does not answer, never erases anything. A node that is up to 5 ledgers behind what was already read (`NODE_LAG_BLOCKS`) does not count either: the public address spreads requests across several nodes, and one of them falls a few seconds behind. Decided by the founder on December 15, 2026.
 
-Lo que esto no nota: si el lector estuvo apagado tanto tiempo que la red nueva ya pasó el número del cursor viejo, los números no delatan el reinicio. En ese caso todavía hay que correr `resync` a mano.
+What this does not notice: if the reader was off for so long that the new network has already passed the old cursor's number, the numbers do not give the reset away. In that case `resync` still has to be run by hand.
 
-**El archivo de votos** (migración 0038, regla 3 de la sección 1 bis). Justo antes de olvidar la bitácora, y en la misma transacción de la base, `engine.archive_votes` copia a `archived_votes` cada pago leído, de la temporada abierta y de las cerradas, haya contado o no: lo que dijo la cadena y el veredicto que tenía ese día. Si la copia falla, no se olvida nada y el lector lo intenta otra vez.
+**The vote archive** (migration 0038, rule 3 of section 1 bis). Right before forgetting the log, and in the same database transaction, `engine.archive_votes` copies to `archived_votes` every payment read, from the open season and from the closed ones, whether it counted or not: what the chain said and the verdict it had that day. If the copy fails, nothing is forgotten and the reader tries again.
 
-- `chain_resets` anota cada vez que se olvidó la cadena: cuándo, hasta qué ledger se había leído, por dónde iba la red ya reiniciada y cuántos pagos había. Tras un `resync` a mano, los dos números van vacíos.
-- **No se cuenta ni se enseña.** Ninguna posición, precio, misión ni página lee el archivo. Guarda la wallet de cada voto, igual que la bitácora, así que una lectura pública futura tendría que respetar [VOTO_OCULTO.md](VOTO_OCULTO.md).
-- **No se borra ni se edita:** la base lo rechaza. Solo se pone al día el veredicto cuando un `resync` a mano olvida y relee la misma red; cada pago está una sola vez.
-- **No ocupa el doble:** los votos pasan de la bitácora al archivo. El respaldo diario lo incluye, y hace falta: a diferencia de la bitácora, el archivo ya no se puede reconstruir desde la cadena.
+- `chain_resets` records each time the chain was forgotten: when, up to which ledger had been read, where the already reset network was and how many payments there were. After a `resync` by hand, the two numbers are empty.
+- **It is not counted or shown.** No position, price, mission or page reads the archive. It stores the wallet of each vote, the same as the log, so a future public read would have to respect [VOTO_OCULTO.md](VOTO_OCULTO.md).
+- **It is not erased or edited:** the database rejects it. Only the verdict is brought up to date when a `resync` by hand forgets and reads the same network again; each payment is there only once.
+- **It does not take double the room:** the votes move from the log to the archive. The daily backup includes it, and it has to: unlike the log, the archive can no longer be rebuilt from the chain.
 
-Para ver qué se archivó en cada reinicio:
+To see what was archived in each reset:
 
 ```sql
 SELECT r.reset_at, r.read_to, r.network_block, r.votes AS pagos, count(a.tx_hash) FILTER (WHERE a.accepted) AS contaban
 FROM chain_resets r LEFT JOIN archived_votes a ON a.reset_id = r.id GROUP BY r.id ORDER BY r.id;
 ```
 
-**Dónde cambiar las reglas:** `indexer/voteranking_indexer/engine.py` (qué voto cuenta y cómo) y `cost.py` (la fórmula del costo). Las tablas viven en `indexer/voteranking_indexer/migrations/`, en SQL simple; el lector las crea y actualiza solo al arrancar.
+**Where to change the rules:** `indexer/voteranking_indexer/engine.py` (which vote counts and how) and `cost.py` (the cost formula). The tables live in `indexer/voteranking_indexer/migrations/`, in plain SQL; the reader creates and updates them by itself on startup.
 
-## 8. Qué sigue abierto
+## 8. What is still open
 
-Del fundador, sin decidir todavía (el código usa valores provisionales fáciles de cambiar):
+The founder's, not decided yet (the code uses provisional values that are easy to change):
 
-- La fórmula exacta del costo y su unidad. Hoy: `1000 × (n-1)²` drops.
-- Ajustar con la experiencia el paradigma provisional de 4.8: temporadas de 3 meses, 7 días de espera para mover el voto gratis y una ronda de miembros nuevos al inicio de cada temporada.
+- The exact cost formula and its unit. Today: `1000 × (n-1)²` drops.
+- Adjusting with experience the provisional paradigm of 4.8: 3-month seasons, a 7-day wait to move the free vote and one round of new members at the start of each season.
 
-Técnicos, para más adelante:
+Technical, for later:
 
-- El conteo es por wallet dentro de su cadena. Evitar que una persona vote gratis con wallets de varias cadenas sigue abierto ([MULTICADENA.md](MULTICADENA.md)).
-- Si llegan votos de varias cadenas con horas cruzadas, el orden correcto se recupera con `rebuild`.
-- El campo de peso del voto existe (hoy todo voto vale 1) para cuando se defina el peso ganado del fan.
-- Publicar en XRPL la huella de las fotos y de la lista final de postulados.
+- The count is per wallet within its chain. Preventing one person from voting for free with wallets on several chains is still open ([MULTICADENA.md](MULTICADENA.md)).
+- If votes arrive from several chains with crossed times, the correct order is recovered with `rebuild`.
+- The vote weight field exists (today every vote is worth 1) for when the fan's earned weight is defined.
+- Publishing on XRPL the fingerprint of the snapshots and of the final list of proposals.
