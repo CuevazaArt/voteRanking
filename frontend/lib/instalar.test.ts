@@ -7,8 +7,9 @@ import { ARCHIVOS_DE_ICONO } from "./iconos.ts";
 import { EN } from "./i18n/en.ts";
 import { DICCIONARIOS, rutaConIdioma } from "./i18n/index.ts";
 import {
-  CLAVE_DE_LA_INVITACION, esIphone, formaDeInstalar, FORMAS_QUE_INVITAN, GUION_DE_INSTALAR, ICONOS_DE_LA_APP, leerInvitacion,
-  manifiesto, RUTA_DEL_MANIFIESTO, tocaInvitar, trasUnVoto, type Forma,
+  abrirAjustes, ajustesAbiertos, ajustesGuardados, cerrarAjustes, CLAVE_DE_LA_INVITACION, esIphone, formaDeInstalar,
+  FORMAS_QUE_INVITAN, guardarYSalir, GUION_DE_INSTALAR, ICONOS_DE_LA_APP, leerInvitacion, manifiesto, oirAjustes,
+  RATO_DE_LA_PALOMITA, RUTA_DEL_MANIFIESTO, tocaInvitar, trasUnVoto, type Forma,
 } from "./instalar.ts";
 import { VERBENA } from "./verbena.ts";
 
@@ -160,4 +161,26 @@ test("cada idioma dice lo mismo del ícono, con los dos pasos de iPhone", () => 
   }
   // El botón lleva las palabras con que se pidió.
   assert.equal(DICCIONARIOS.es.ajustes.guardar.boton, "Guardar y salir");
+});
+
+test("«Guardar y salir» cierra la hoja y deja dicho, un momento, que quedó guardado", () => {
+  const vistos: string[] = [];
+  const dejar = oirAjustes(() => vistos.push(`${ajustesAbiertos() ? "abierta" : "cerrada"}${ajustesGuardados() ? ", guardado" : ""}`));
+  try {
+    abrirAjustes();
+    assert.equal(ajustesAbiertos(), true);
+    assert.equal(ajustesGuardados(), false);
+    guardarYSalir();
+    assert.equal(ajustesAbiertos(), false);
+    assert.equal(ajustesGuardados(), true);
+    // Cerrar con la ✕ no dice nada, y abrir otra vez quita lo dicho.
+    abrirAjustes();
+    assert.equal(ajustesGuardados(), false);
+    cerrarAjustes();
+    assert.equal(ajustesGuardados(), false);
+    assert.deepEqual(vistos, ["abierta", "cerrada, guardado", "cerrada", "abierta", "cerrada"]);
+    assert.ok(RATO_DE_LA_PALOMITA >= 2000 && RATO_DE_LA_PALOMITA <= 4000, "la palomita dura lo justo para verse");
+  } finally {
+    dejar();
+  }
 });

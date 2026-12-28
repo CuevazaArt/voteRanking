@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useId, useState } from "react";
 import { pausarAnimaciones } from "@/lib/animaciones";
-import { cerrarAjustes } from "@/lib/instalar";
+import { cerrarAjustes, guardarYSalir } from "@/lib/instalar";
 import { useAnimacionesEnPausa } from "@/lib/motion";
-import { onSoundChange, SOUND_DEFAULTS, soundEnabled, switchSound } from "@/lib/sound";
+import { cue, onSoundChange, SOUND_DEFAULTS, soundEnabled, switchSound } from "@/lib/sound";
 import Hoja from "./Hoja";
 import { useTextos } from "./Idioma";
 import Interruptor from "./Interruptor";
@@ -30,11 +30,7 @@ function abrirLaCuenta() {
   setTimeout(() => document.querySelector<HTMLButtonElement>(".site-header .account-chip")?.click(), 60);
 }
 
-export default function HojaDeAjustes({ onClose, alGuardar }: {
-  onClose(): void;
-  /** «Guardar y salir»: cierra la hoja y el engranaje dice que quedó guardado. */
-  alGuardar(): void;
-}) {
+export default function HojaDeAjustes({ onClose }: { onClose(): void }) {
   const todos = useTextos();
   const t = todos.ajustes;
   const c = todos.cabecera;
@@ -90,7 +86,7 @@ export default function HojaDeAjustes({ onClose, alGuardar }: {
         {/* Siempre a la vista, al pie de la hoja. No hay nada pendiente que guardar, porque cada
             ajuste se guarda al tocarlo: es la salida clara, y al salir se dice que quedó guardado. */}
         <div className="ajustes-pie">
-          <button type="button" onClick={alGuardar}>{t.guardar.boton}</button>
+          <button type="button" onClick={() => { cue("switch"); guardarYSalir(); }}>{t.guardar.boton}</button>
           <p className="note">{t.guardar.nota}</p>
         </div>
       </div>

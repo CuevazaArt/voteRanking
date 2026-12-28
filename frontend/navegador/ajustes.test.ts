@@ -465,9 +465,10 @@ test("«Guardar y salir» está siempre a la vista, cierra la hoja, lo confirma 
     await hoja(pagina).waitFor({ state: "detached" });
     assert.ok(await engranaje(pagina).evaluate((e) => document.activeElement === e), "el foco vuelve al engranaje");
     // El engranaje lo confirma: una palomita a la vista y, para quien no ve, dicho en voz alta.
-    const palomita = pagina.locator(".site-header .ajustes-palomita");
+    const palomita = engranaje(pagina).locator(".ajustes-palomita");
+    const dicho = pagina.getByRole("status").filter({ hasText: T.guardar.dicho });
     await palomita.waitFor();
-    assert.equal(await pagina.locator('.site-header [role="status"]').filter({ hasText: T.guardar.dicho }).count(), 1);
+    assert.equal(await dicho.count(), 1);
     const medidas = await pagina.evaluate(() => ({
       cabecera: document.querySelector<HTMLElement>(".site-header")!.offsetHeight,
       sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -477,7 +478,7 @@ test("«Guardar y salir» está siempre a la vista, cierra la hoja, lo confirma 
     await sinFallas(pagina, ".site-header", "la cabecera con la palomita");
     // La palomita se va sola, y lo dicho también.
     await palomita.waitFor({ state: "detached", timeout: 8_000 });
-    assert.equal(await pagina.locator('.site-header [role="status"]').filter({ hasText: T.guardar.dicho }).count(), 0);
+    assert.equal(await dicho.count(), 0);
 
     // Al volver a cargar, lo elegido sigue: el sonido quedó apagado.
     await pagina.reload({ waitUntil: "networkidle" });
