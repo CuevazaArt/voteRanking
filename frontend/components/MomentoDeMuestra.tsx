@@ -17,8 +17,9 @@ import { EscenaDelFan, PremioDelFan, type Momento } from "./MomentoDelFan";
 const FAN = { address: "rMuestraDeVoteRankingXXXXXXXXXXXXXX", apodo: "Whistling Parrot" };
 const FAVORITO = { slug: "axolotl", nombre: "Axolotl" };
 const SIN_PREMIO: Premio = { subieron: [], cuantas: 0, avance: null, sello: null, completo: false };
-// Las piezas de la muestra van al principio de su camino, o en sombra: la página
-// de prueba es pública y la evolución de cada pieza es secreta.
+// Las piezas de la muestra van al principio de su camino, o en sombra: la
+// evolución de cada pieza es secreta. La página abre solo para el admin desde el
+// 28 de diciembre de 2026, pero su código viaja con el del sitio: siguen así.
 const CASOS = {
   crece: {
     ...SIN_PREMIO, cuantas: 1, subieron: [{ piece: "evolve", de: 1, a: 2, next: { stage: 3, at: 11, missing: 5 } }],

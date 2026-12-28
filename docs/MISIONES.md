@@ -118,7 +118,7 @@ What was done:
 - **No bar and no step count**: a hint with three levels, and the piece itself gets restless when it is about to change.
 - **When it is finished, the page does say so**: "Finished!", with its party. It is the only stage that looks like a party.
 - **What is shared** is the piece as its owner has it that day: the card no longer carries the row with all the stages. Whoever shares decides to show off their own; nobody sees other people's.
-- **The test page for the parties** (`/parties`) is public: there the pieces that have already grown appear as shadows.
+- **The test page for the parties** (`/parties`) was public until December 28, 2026; since then it opens only for the admin ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages"). The pieces that have already grown still appear there as shadows: the page is closed, but its code travels with the site's.
 - **This document does not tell it either**: it does not describe what each piece turns into.
 
 What is **not** truly secret: the repository is public, so whoever reads the code in `frontend/lib/misiones/arte/` can see the drawings and the lists. Keeping them outside the repository (a private store that the site reads when drawing) is a pending architecture decision, and it was not done.

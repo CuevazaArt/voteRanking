@@ -18,7 +18,8 @@ axe runs on jsdom, without a browser, so it checks the HTML that the server send
 
 - **Contrast:** axe cannot measure painted colors. `lib/verbena.test.ts` covers it: it checks that each color of the identity meets AA on the three backgrounds.
 - **What appears after loading:** the open vote sheet, the expanded language menu, the drawn charts, the forum session. That is checked by hand.
-- **The page that does not exist:** Next 15 sends it empty and the browser paints it (docs/DEFECTOS.md, M6: tested by hand on December 23).
+- **The page that does not exist:** Next 15 sends it empty and the browser paints it (docs/DEFECTOS.md, M6: tested by hand on December 23). Its content is checked all the same since December 28, 2026: the closed sample pages (`/es/animations` and `/es/parties` in the list) send that same content already built and with its language.
+- **The sample pages themselves:** since that day the server never sends them ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages"). They are checked painted, in the browser test, entering as admin.
 
 ## The check in a real browser
 
@@ -31,6 +32,7 @@ axe runs on jsdom, without a browser, so it checks the HTML that the server send
 - **The search suggestions:** arrow keys, Enter and Escape, with axe on the open list.
 - **The Galaxy:** search, filter, zoom in and go back.
 - **The keyboard:** the first Tab reaches "Skip to content" and Enter leads to the content.
+- **The sample pages:** the parties and the animations samples with the admin's session (`frontend/navegador/admin.ts`), and the theater's address without it, which is the "page not found" page that everyone else sees.
 
 The test uses "reduce motion" to check the page while it is still. To run it on your computer: `npm run build`, `npx playwright install chromium` and `npm run test:navegador`. To add a page, add it to `PAGINAS_ESCRITORIO` or `PAGINAS_CELULAR`.
 

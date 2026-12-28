@@ -4,12 +4,14 @@
 // página le pide al navegador y a qué hora la quiere.
 //
 // Usa el teatro de prueba (/theater): es el mismo de la portada y siempre tiene
-// función, sin necesitar un lector.
+// función, sin necesitar un lector. Esa página abre solo para el admin
+// (components/SoloElAdmin.tsx), así que aquí se entra como admin.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { entrarComoAdmin } from "./admin.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -58,6 +60,7 @@ async function en(
   ruta: string, opciones: BrowserContextOptions, elegido: string | null, prueba: (p: Page) => Promise<void>, deVerdad = false,
 ) {
   const contexto = await navegador!.newContext(opciones);
+  await entrarComoAdmin(contexto);
   const p = await contexto.newPage();
   p.setDefaultTimeout(15_000);
   const quejas: string[] = [];
@@ -85,7 +88,11 @@ async function en(
     function soundState() { return document.querySelector(".sound-toggle")?.hasAttribute("data-espera") ? "espera" : "suena"; }
   }, [elegido, deVerdad] as const);
   try {
+    // La muestra sale cuando la página sabe que quien mira es admin. Se espera esa respuesta sin
+    // preguntarle nada a la página, que para el navegador contaría como un toque.
+    const sesion = p.waitForResponse((r) => new URL(r.url()).pathname === "/api/forum/me");
     await p.goto(`${SITIO}${ruta}`, { waitUntil: "load" });
+    await sesion;
     await prueba(p);
     assert.deepEqual(quejas, [], "el navegador no se queja del audio");
   } finally {

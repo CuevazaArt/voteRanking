@@ -8,7 +8,7 @@ When the vote ends, the user's avatar comes out on the stage or the piñata and 
 
 And from point 20: the voter's comment and avatar near their choice, in the chart, the theater and the Ribbon.
 
-It can be seen without voting on the test page **`/parties`**, section "After the vote", with invented data.
+It can be seen without voting on the test page **`/parties`**, section "After the vote", with invented data. Since December 28, 2026 that page opens only for the admin, with the administration wallet connected ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages").
 
 ## What is decided and what is not
 

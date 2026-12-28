@@ -11,6 +11,7 @@ import { chromium, type Browser, type BrowserContextOptions, type Page } from "p
 import { AxeBuilder } from "@axe-core/playwright";
 import { etapasDe } from "../lib/misiones/dibujos.ts";
 import { muestra, type Misiones, type Pieza } from "../lib/misiones/index.ts";
+import { ADMIN } from "./admin.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -71,14 +72,16 @@ let servidor: ChildProcess | null = null;
 let salida = "";
 let navegador: Browser | null = null;
 
-async function abrir(ruta: string, opciones: BrowserContextOptions, dentro: boolean, defensas: object[] | null = null) {
+/** `dentro`: con la sesión de una fan (true), sin sesión (false) o con la de un admin, para la página de muestra. */
+async function abrir(ruta: string, opciones: BrowserContextOptions, dentro: boolean | "admin", defensas: object[] | null = null) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
   await contexto.route("**/api/forum/**", async (route) => {
     const camino = new URL(route.request().url()).pathname.replace("/api/forum/", "");
     if (camino === "me") {
+      if (dentro === "admin") return route.fulfill({ json: { member: ADMIN } });
       return route.fulfill({ json: { member: dentro ? { address: YO, role: "fan", muted_until: null, nickname: "Violet Axolotl", age: "adult", votes_hidden: false } : null } });
     }
-    if (camino === "account/missions" && dentro) return route.fulfill({ json: estanteria() });
+    if (camino === "account/missions" && dentro === true) return route.fulfill({ json: estanteria() });
     if (camino === "topics/most-powerful/comments" && route.request().method() === "GET") return route.fulfill({ json: COMENTARIOS });
     if (camino === "topics/most-powerful/defenses" && defensas) return route.fulfill({ json: { defenses: defensas } });
     return route.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
@@ -168,7 +171,8 @@ test("el árbol de logros: cada pieza va a su ritmo, y los peldaños no dicen cu
 });
 
 test("después de votar entra el avatar del fan, y luego lo que ganó", async () => {
-  const { pagina, errores } = await abrir("/en/parties", ESCRITORIO, false);
+  // La muestra vive en la página de prueba de las fiestas, que abre solo para el admin (components/SoloElAdmin.tsx).
+  const { pagina, errores } = await abrir("/en/parties", ESCRITORIO, "admin");
   const muestra = pagina.locator(".fiestas-momento");
   await muestra.getByRole("button", { name: "A piece grows" }).click();
   // Primero la fiesta sola; luego entra el avatar, y después el premio.
@@ -193,10 +197,10 @@ test("después de votar entra el avatar del fan, y luego lo que ganó", async ()
   assert.deepEqual(errores, []);
 
   // Con las animaciones en pausa sale todo de una vez, sin fiesta.
-  const { pagina: quieta } = await abrir("/en/parties", QUIETO, false);
+  const { pagina: quieta } = await abrir("/en/parties", QUIETO, "admin");
   await quieta.locator(".fiestas-momento").getByRole("button", { name: "A piece is finished" }).click();
   await quieta.getByText("You finished it: the mountain!").waitFor({ timeout: 1_500 });
-  // La página de prueba es pública: la pieza terminada sale en sombra, sin contar en qué se convirtió.
+  // En la muestra la pieza terminada sale en sombra, sin contar en qué se convirtió (components/MomentoDeMuestra.tsx).
   assert.equal(await quieta.locator(".premio .mision-dibujo[data-velada]").count(), 2);
   assert.ok(await quieta.getByText("Whistling Parrot joins the party for Axolotl.").isVisible());
   assert.equal(await quieta.locator("canvas.fiesta-encima").count(), 0);
