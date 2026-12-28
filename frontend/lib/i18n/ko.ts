@@ -11,6 +11,7 @@
 import type { Textos } from "./es.ts";
 import { AJUSTES_KO } from "./ajustes/ko.ts";
 import { LIGA_KO } from "./liga/ko.ts";
+import { MANUAL_KO } from "./manual/ko.ts";
 import { SOCIAL_KO } from "./social/ko.ts";
 
 const LOCALIDAD = "ko-KR";
@@ -2005,6 +2006,9 @@ export const KO: Textos = {
     },
     reporta: "심사위원실의 글이 비서에게 명령하려고 했나요? 신고해 주세요. 목록에 맞는 이유가 있어요. {sala:심사위원실로 가기}",
   },
+
+  /** El manual del asistente invitado, en su propio archivo (lib/i18n/manual/). */
+  manual: MANUAL_KO,
 
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. */
   guia: {

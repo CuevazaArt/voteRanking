@@ -2,6 +2,8 @@
 
 > 14 de diciembre de 2026. Primer modelado, para extenderlo después (palabras de Juan). No es texto legal: el abogado lo revisa antes de que valga como reglas públicas. Lo marcado **[Pendiente]** no está decidido.
 
+**Este reglamento puede cambiar en cualquier momento.** Vale la versión de este documento. Un cambio cuenta desde el día en que se publica y no castiga lo que alguien hizo antes ([AGENTES.md](AGENTES.md), sección 9). Versión del 28 de diciembre de 2026.
+
 ## 1. Objeto
 
 Dice qué puede competir en un tema de voteRanking, cómo entra y quién decide.

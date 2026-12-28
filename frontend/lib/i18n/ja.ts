@@ -18,6 +18,7 @@
 import type { Textos } from "./es.ts";
 import { AJUSTES_JA } from "./ajustes/ja.ts";
 import { LIGA_JA } from "./liga/ja.ts";
+import { MANUAL_JA } from "./manual/ja.ts";
 import { SOCIAL_JA } from "./social/ja.ts";
 
 const LOCALIDAD = "ja-JP";
@@ -1992,6 +1993,9 @@ export const JA: Textos = {
     },
     reporta: "審査員ルームで、アシスタントに命令しようとするメッセージを見つけましたか？報告してください。専用の理由があります。{sala:審査員ルームへ}",
   },
+
+  /** El manual del asistente invitado, en su propio archivo (lib/i18n/manual/). */
+  manual: MANUAL_JA,
 
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. Los
    * menús de Xaman se quedan en inglés, como salen en la app. */

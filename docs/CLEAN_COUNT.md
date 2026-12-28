@@ -4,6 +4,8 @@ Decidido por el fundador el 27 de diciembre de 2026. **Está apagado** hasta que
 
 La pena por fingir ser muchos sigue en [SANCIONES.md](SANCIONES.md). Aquí está lo que cambia con Clean Count.
 
+**Estas reglas pueden cambiar en cualquier momento.** Vale la versión publicada. Un cambio cuenta desde el día en que se publica y no castiga lo que alguien hizo antes ([AGENTES.md](AGENTES.md), sección 9). Versión del 28 de diciembre de 2026.
+
 ## 1. Del aviso a la página pública
 
 | Paso | Quién lo da | Qué pasa |

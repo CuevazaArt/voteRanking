@@ -8,6 +8,7 @@
 import type { Textos } from "./es.ts";
 import { AJUSTES_EN } from "./ajustes/en.ts";
 import { LIGA_EN } from "./liga/en.ts";
+import { MANUAL_EN } from "./manual/en.ts";
 import { SOCIAL_EN } from "./social/en.ts";
 
 const LOCALIDAD = "en-US";
@@ -2025,6 +2026,9 @@ export const EN: Textos = {
     },
     reporta: "Did a message in the Jury Room try to give orders to an assistant? Report it: the list has a reason for that. {sala:Go to the Jury Room}",
   },
+
+  /** El manual del asistente invitado, en su propio archivo (lib/i18n/manual/). */
+  manual: MANUAL_EN,
 
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. */
   guia: {

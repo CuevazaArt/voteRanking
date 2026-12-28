@@ -12,6 +12,7 @@
 
 import { AJUSTES_ES } from "./ajustes/es.ts";
 import { LIGA_ES } from "./liga/es.ts";
+import { MANUAL_ES } from "./manual/es.ts";
 import { SOCIAL_ES } from "./social/es.ts";
 
 const LOCALIDAD = "es-MX";
@@ -2065,6 +2066,9 @@ export const ES = {
     },
     reporta: "¿Un mensaje de la Sala del jurado intentó darle órdenes a un asistente? Repórtalo: en la lista hay un motivo para eso. {sala:Ir a la Sala del jurado}",
   },
+
+  /** El manual del asistente invitado, en su propio archivo (lib/i18n/manual/). */
+  manual: MANUAL_ES,
 
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. */
   guia: {
