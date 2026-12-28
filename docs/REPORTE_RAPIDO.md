@@ -1,91 +1,91 @@
-# El reporte de un toque
+# The one-tap report
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-> **BORRADOR.** Apagado hasta que un abogado revise qué se guarda y por cuánto tiempo. Se enciende con `VR_REPORTE_RAPIDO=1` en Render.
+> **DRAFT.** Switched off until a lawyer reviews what is stored and for how long. It is switched on with `VR_REPORTE_RAPIDO=1` in Render.
 
-Pedido por Juan el 21 de diciembre de 2026 (punto 29 de la revisión de la alpha): un botón de reporte ágil, sin respuesta al usuario, con registro de origen y asociados, como indicador rápido. Sobre el origen eligió **"Huella diaria"**.
+Requested on December 21, 2026 (point 29 of the alpha review): a quick report button, with no reply to the user, with a record of origin and associates, as a fast indicator. For the origin the **daily fingerprint** was chosen.
 
-## 1. Qué ve la persona
+## 1. What the person sees
 
-Una bandera con la palabra **Report** en cada candidato, comentario, mensaje, hilo, ranking y fan art publicado. No pide wallet ni motivo.
+A flag with the word **Report** on every candidate, comment, post, thread, ranking and published fan art. It asks for no wallet and no reason.
 
-- Un toque lo manda y la palabra cambia a **Sent**. No hay ninguna otra respuesta: ni aviso, ni folio, ni seguimiento.
-- Si no se pudo mandar (sin conexión, o pasado el tope del día) vuelve a decir **Report**. Nunca dice "Sent" sin que sea verdad.
-- Lo propio no se reporta, y lo que ya está oculto tampoco.
-- Cerca va el enlace **"Need an answer? Write to us."**, al formulario de contacto. En las listas va una sola vez, al final, para no repetirlo en cada fila. Es el aviso formal, el que sí se contesta; el toque no lo reemplaza.
+- One tap sends it and the word changes to **Sent**. There is no other response: no notice, no reference number, no follow-up.
+- If it could not be sent (no connection, or past the day's cap) it says **Report** again. It never says "Sent" unless that is true.
+- One's own content cannot be reported, and neither can what is already hidden.
+- Nearby goes the link **"Need an answer? Write to us."**, to the contact form. In lists it goes only once, at the end, so that it is not repeated in every row. It is the formal notice, the one that does get an answer; the tap does not replace it.
 
-En la portada no aparece: ahí las filas son temas, y cada tema tiene su bandera en su propia página. Tampoco aparece en los datos de ejemplo.
+It does not appear on the home page: there the rows are topics, and each topic has its flag on its own page. It also does not appear in the example data.
 
-**No confundir con el reporte del foro.** El que pide un motivo sigue igual y solo lo ven las cuentas abiertas; con la bandera encendida se llama **Report with a reason**. Tres de esos, de wallets con antigüedad, ocultan un mensaje (`SANCIONES.md`, sección 4). La bandera no suma a esa cuenta.
+**Not to be confused with the forum report.** The one that asks for a reason stays the same and only signed-in accounts see it; with the flag switched on it is called **Report with a reason**. Three of those, from wallets that are old enough, hide a post (`SANCIONES.md`, section 4). The flag does not add to that count.
 
-## 2. Qué se guarda
+## 2. What is stored
 
-Tabla `quick_reports` (migración `0026_reporte_de_un_toque.sql`):
+Table `quick_reports` (migration `0026_reporte_de_un_toque.sql`):
 
-| Dato | Para qué |
+| Data | What for |
 | --- | --- |
-| Qué se reportó y en qué página (sin lo que sigue a `?`) | Saber dónde mirar |
-| Hora e idioma de la página | Ver si es un pico |
-| La wallet, si la cuenta está abierta; si no, la huella del día. **Nunca las dos** | Contar personas, no toques |
-| Si el equipo ya lo vio, y quién | Vaciar la lista |
+| What was reported and on which page (without what follows `?`) | To know where to look |
+| Time and language of the page | To see whether it is a spike |
+| The wallet, if the account is signed in; if not, the day's fingerprint. **Never both** | To count people, not taps |
+| Whether the team already saw it, and who | To empty the list |
 
-**No se guarda** la dirección de internet, ni el navegador, ni nada que la persona escriba.
+**It does not store** the internet address, the browser, or anything the person writes.
 
-### La huella diaria
+### The daily fingerprint
 
-Es la del formulario de contacto, ahora en un solo lugar (`indexer/voteranking_indexer/huella.py`) para el contacto, las traducciones y este reporte. Al revisarla apareció una debilidad y se corrigió para los tres:
+It is the one from the contact form, now in a single place (`indexer/voteranking_indexer/huella.py`) for contact, translations and this report. When it was reviewed a weakness appeared and it was fixed for all three:
 
-- **Antes:** la fecha cambiaba la huella cada día, pero la llave era siempre la misma. Hay unos 4 mil millones de direcciones IPv4: quien tuviera la llave podía probarlas todas y deshacer cualquier huella vieja.
-- **Ahora:** entra además un número al azar de cada día (la sal), que se borra a los dos días como mucho. Sin él, ni el propio servidor puede volver a calcular esa huella. El respaldo diario no copia las sales.
-- Cada uso lleva su propia huella: un reporte no se puede unir con el nombre y el correo de un mensaje de contacto.
-- En IPv6 cuenta la red de la casa (/64), no la dirección completa, que un mismo aparato cambia cuando quiere.
+- **Before:** the date changed the fingerprint every day, but the key was always the same. There are about 4 billion IPv4 addresses: whoever had the key could try them all and undo any old fingerprint.
+- **Now:** a random number for each day (the salt) also goes in, and it is deleted after two days at most. Without it, not even the server itself can calculate that fingerprint again. The daily backup does not copy the salts.
+- Each use has its own fingerprint: a report cannot be joined with the name and email of a contact message.
+- On IPv6 the home network (/64) counts, not the full address, which the same device changes whenever it wants.
 
-**Límites que quedan.** Mientras la sal exista (dos días como mucho), quien tenga la base y la llave a la vez sí puede deshacer las huellas de esos días; Neon además permite volver unas horas atrás. Dos personas con la misma conexión cuentan como una; una persona que cambia de red, o que reporta sin cuenta en días distintos, cuenta más de una vez. Sin `VR_BRIDGE_KEY`, un programa que llame directo al lector puede inventar direcciones e inflar la cuenta.
+**Limits that remain.** While the salt exists (two days at most), whoever has the database and the key at the same time can undo the fingerprints of those days; Neon also allows going back a few hours. Two people on the same connection count as one; a person who changes networks, or who reports without an account on different days, counts more than once. Without `VR_BRIDGE_KEY`, a program that calls the reader directly can invent addresses and inflate the count.
 
-### Cuánto tiempo: propuesta para el abogado
+### How long: proposal for the lawyer
 
-| Qué | Plazo propuesto |
+| What | Proposed period |
 | --- | --- |
-| Cada reporte, con su huella o su wallet | **30 días** |
-| La sal de cada día | 2 días como mucho |
-| Copias en el respaldo diario cifrado | 14 días más, lo que dura cada copia |
+| Each report, with its fingerprint or its wallet | **30 days** |
+| Each day's salt | 2 days at most |
+| Copies in the encrypted daily backup | 14 more days, which is how long each copy lasts |
 
-Se borra solo: con cada reporte, al abrir la vista del equipo y cada hora aunque nadie entre (`housekeeping.py`). Quien borra su cuenta borra también sus reportes.
+It deletes itself: with each report, when the team's view is opened and every hour even if nobody comes in (`housekeeping.py`). Whoever deletes their account also deletes their reports.
 
-## 3. Qué ve el equipo
+## 3. What the team sees
 
-En **Moderación → Señales rápidas** (`/jury-room/moderation`), solo moderadores y admin. Lo más reportado de las últimas 24 horas va primero. De cada cosa:
+In **Moderation → Quick signals** (`/jury-room/moderation`), moderators and admin only. The most reported of the last 24 hours goes first. For each thing:
 
-- cuántas personas, cuántas en las últimas 24 horas y en la última hora, y cuántas sin cuenta;
-- quién es el autor (en un candidato, quien lo postuló), y si otras cosas suyas también tienen señales;
-- cuántos reportes con motivo tiene abiertos;
-- qué wallets lo reportaron y **si comparten cuenta de origen** entre ellas o con el autor. El origen se lee de la cadena en "Granjas de wallets"; las cuentas de `VR_FONDEADORES_COMUNES` no juntan a nadie;
-- idiomas, páginas, y la primera y última vez.
+- how many people, how many in the last 24 hours and in the last hour, and how many without an account;
+- who the author is (for a candidate, whoever proposed it), and whether other things of theirs also have signals;
+- how many reports with a reason it has open;
+- which wallets reported it and **whether they share a funding account** among themselves or with the author. The funding account is read from the chain in "Wallet farms"; the accounts in `VR_FONDEADORES_COMUNES` do not group anyone;
+- languages, pages, and the first and last time.
 
-El enlace lleva a lo reportado, donde ya están las herramientas de moderación. **"Marcar como visto"** la saca de la lista; si alguien la vuelve a reportar, aparece otra vez. Nada de esto entra al registro público.
+The link leads to what was reported, where the moderation tools already are. **"Mark as seen"** takes it off the list; if someone reports it again, it appears again. None of this goes into the public log.
 
-**Es una señal, no un castigo:** no oculta nada, no cuenta como falta y no avisa al autor.
+**It is a signal, not a punishment:** it hides nothing, does not count as a strike and does not notify the author.
 
-## 4. Topes (provisionales)
+## 4. Caps (provisional)
 
-En `QuickReportRules`: 30 reportes por persona al día y 2,000 entre todos. Además vale el límite general de escrituras (60 cada 10 minutos por visitante). Una wallet en pausa no puede reportar.
+In `QuickReportRules`: 30 reports per person per day and 2,000 among everyone. In addition, the general write limit applies (60 every 10 minutes per visitor). A paused wallet cannot report.
 
-## 5. El fan art
+## 5. Fan art
 
-Las imágenes están apagadas (`IMAGENES.md`). Cuando se enciendan, cada fan art publicado lleva su propia bandera al pie; lo que espera revisión no, porque nadie más lo ve. La foto de avatar no lleva bandera propia: sale en todas partes, y se reporta con el mensaje de quien la usa.
+Images are switched off (`IMAGENES.md`). When they are switched on, each published fan art carries its own flag at the bottom; what waits for review does not, because nobody else sees it. The avatar photo has no flag of its own: it appears everywhere, and it is reported with the post of whoever uses it.
 
-## 6. Dudas para el abogado
+## 6. Questions for the lawyer
 
-1. ¿La huella diaria es un dato personal, y con qué base legal se guarda? ¿Basta con decirlo en el aviso de privacidad, o hay que avisarlo junto al botón?
-2. ¿Son razonables los 30 días, y los 14 más del respaldo?
-3. ¿Se puede guardar la wallet de quien reporta, si en XRPL es pública?
-4. ¿Es suficiente el enlace a Contacto como vía del aviso formal? El artículo 16 del reglamento europeo de servicios digitales pide confirmar que se recibió un aviso con datos de contacto y decir qué se decidió.
-5. ¿Qué pasa si el equipo ve una señal de algo ilegal y no actúa? ¿Desde cuándo se considera que lo sabe?
+1. Is the daily fingerprint personal data, and on what legal basis is it stored? Is it enough to say so in the privacy notice, or does it have to be stated next to the button?
+2. Are the 30 days reasonable, and the 14 more of the backup?
+3. Can the wallet of the person who reports be stored, if on XRPL it is public?
+4. Is the link to Contact enough as the channel for the formal notice? Article 16 of the European digital services regulation asks to confirm that a notice with contact details was received and to say what was decided.
+5. What happens if the team sees a signal of something illegal and does not act? From what moment is it considered to know?
 
-## 7. Dónde vive cada cosa
+## 7. Where each thing lives
 
-- Servidor: `quick_reports.py`, `huella.py`, `housekeeping.py`; rutas `/jury-room/quick-reports` y `/jury-room/moderation/signals` en `api.py`.
-- Web: `components/BotonDeReporte.tsx`, `components/Senales.tsx`, `lib/reporte.ts`. El servidor dice en `/jury-room/me` si está encendido y la web enseña el botón sola.
-- Textos: `reporte` y `moderacion.senales` en cada diccionario. Las traducciones son borradores.
-- Pruebas: `indexer/tests/test_reporte_rapido.py`, `indexer/tests/test_huella.py`, `frontend/lib/reporte.test.ts`, `frontend/navegador/reporte.test.ts`.
+- Server: `quick_reports.py`, `huella.py`, `housekeeping.py`; routes `/jury-room/quick-reports` and `/jury-room/moderation/signals` in `api.py`.
+- Site: `components/BotonDeReporte.tsx`, `components/Senales.tsx`, `lib/reporte.ts`. The server says in `/jury-room/me` whether it is switched on and the site shows the button by itself.
+- Texts: `reporte` and `moderacion.senales` in each dictionary. The translations are drafts.
+- Tests: `indexer/tests/test_reporte_rapido.py`, `indexer/tests/test_huella.py`, `frontend/lib/reporte.test.ts`, `frontend/navegador/reporte.test.ts`.

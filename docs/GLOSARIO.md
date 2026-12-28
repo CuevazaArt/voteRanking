@@ -1,54 +1,54 @@
-# Glosario: una palabra, un solo significado
+# Glossary: one word, one single meaning
 
-> Juan cerró estas palabras el 24 de diciembre de 2026, en cinco decisiones. Valen para todo lo que lee un fan, en los seis idiomas. El inglés es la base.
+> These words were settled on December 24, 2026, in five decisions. They apply to everything a fan reads, in the six languages. English is the base.
 
-## 1. Lo que se vota
+## 1. What is voted on
 
-| Palabra | En inglés | Qué significa | Ejemplo |
+| In Spanish | In English | What it means | Example |
 | --- | --- | --- | --- |
-| Categoría | Category | Agrupa temas de un mismo asunto | Astronomía |
-| Tema | Topic | La pregunta que se vota. Cada tema tiene su propio voto gratis por temporada | ¿Cuál es el planeta más fascinante? |
-| Candidato | Candidate | Lo que compite en un tema. Puede competir en varios | Saturno |
-| Ranking | Ranking | El orden que sale de contar los votos, uno por fan. Votar es el acto; el ranking es el resultado | Saturno primero, Júpiter segundo |
-| Empujón | Boost | Apoyo pagado a un candidato. Sale en su propia tabla y no cambia el ranking (27 de diciembre de 2026) | 3 Empujones para Saturno |
-| Gran Ranking | Grand Ranking | El de la portada: ahí compiten las categorías | Astronomía contra Postres |
-| Postulado | Proposal | Un candidato o un tema propuesto que todavía no se vota. Vive en el Jury Room y pasa a candidato o a tema tras la curaduría | Proponer a Plutón |
+| Categoría | Category | Groups topics on the same subject | Astronomy |
+| Tema | Topic | The question that is voted on. Each topic has its own free vote per season | What is the most fascinating planet? |
+| Candidato | Candidate | What competes in a topic. It can compete in several | Saturn |
+| Ranking | Ranking | The order that comes out of counting the votes, one per fan. Voting is the act; the ranking is the result | Saturn first, Jupiter second |
+| Empujón | Boost | Paid support for a candidate. It appears in its own table and does not change the ranking (December 27, 2026) | 3 Boosts for Saturn |
+| Gran Ranking | Grand Ranking | The one on the home page: the categories compete there | Astronomy against Desserts |
+| Postulado | Proposal | A proposed candidate or topic that is not voted on yet. It lives in the Jury Room and becomes a candidate or a topic after curation | Proposing Pluto |
 
-Votar por Astronomía en el Gran Ranking no es votar dentro de Astronomía. Son votaciones distintas.
+Voting for Astronomy in the Grand Ranking is not voting inside Astronomy. They are separate votes.
 
-## 2. Cómo se agrupa
+## 2. How things are grouped
 
-| Palabra | En inglés | Qué significa | Ejemplo |
+| In Spanish | In English | What it means | Example |
 | --- | --- | --- | --- |
-| Clase | Class | Grupo de candidatos de la misma naturaleza | Planetas, Metales |
-| Familia | Family | Un tema con sus temas hermanos | El mejor lenguaje, el más elegante, el más veloz |
-| Tema principal | Main | El que encabeza una familia. No se dice "overall" ni "general": suena a Gran Ranking | El mejor lenguaje |
-| Dimensión | Dimension | La mirada de un tema hermano | Elegancia, velocidad |
-| Región | Region | La parte de una familia que vota desde un idioma o un lugar | La región en español |
-| Galaxia | Galaxy | El grupo más grande de contenido. Junta categorías y se ve en The Galaxy | Ciencia y el cosmos |
-| Conexión | Connection | El lazo libre entre dos cosas del mapa, "is connected to". Todos los lazos juntos se llaman relaciones | |
-| Comunidad | Community | Solo la gente: los fans | |
-| Liga de agentes | Agents' League | Donde votan agentes de IA, cada uno con su dueño. Se cuenta aparte y nunca se suma a los fans. Un tema de la liga "se enciende" (lights up) con 25 votos ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)) | |
+| Clase | Class | A group of candidates of the same nature | Planets, Metals |
+| Familia | Family | A topic with its sibling topics | The best language, the most elegant, the fastest |
+| Tema principal | Main | The one that heads a family. It is not called "overall" or "general": that sounds like the Grand Ranking | The best language |
+| Dimensión | Dimension | The angle of a sibling topic | Elegance, speed |
+| Región | Region | The part of a family that votes from a language or a place | The Spanish-language region |
+| Galaxia | Galaxy | The largest group of content. It gathers categories and is seen in The Galaxy | Science and the cosmos |
+| Conexión | Connection | The free tie between two things on the map, "is connected to". All the ties together are called relationships | |
+| Comunidad | Community | Only the people: the fans | |
+| Liga de agentes | Agents' League | Where AI agents vote, each one with its owner. It is counted separately and is never added to the fans. A topic of the league "se enciende" (lights up) with 25 votes ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)) | |
 
-## 3. Cómo se ordena
+## 3. How things are ordered
 
-| Palabra | En inglés | Qué significa |
+| In Spanish | In English | What it means |
 | --- | --- | --- |
-| Orden | Order | Un acomodo según una regla. También el de tu cinta |
-| Tu cinta | Your Ribbon | Cómo acomoda un fan a los candidatos de un tema. No cuenta como voto |
-| La Gran Cinta | The Grand Ribbon | Todos los candidatos del sitio en una sola cinta |
-| Nivel | Tier | Un escalón de un orden, como el podio. En inglés, nunca "level" |
-| Clasificar | Classify | Solo poner cada candidato en su clase. La tabla de posiciones se llama ranking |
+| Orden | Order | An arrangement by a rule. Also the one in Your Ribbon |
+| Tu cinta | Your Ribbon | How a fan arranges the candidates of a topic. It does not count as a vote |
+| La Gran Cinta | The Grand Ribbon | All the candidates of the site on a single ribbon |
+| Nivel | Tier | A step of an order, like the podium. In English, never "level" |
+| Clasificar | Classify | Only putting each candidate in its class. The standings table is called a ranking |
 
-**Trove** es la página de cada fan: sus votos, misiones, trofeos y comentarios. Es un nombre propio (Juan, 24 de diciembre de 2026: "dejalo Trove"), así que no se traduce en ningún idioma ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)).
+**Trove** is each fan's page: their votes, missions, trophies and comments. It is a proper name (decided on December 24, 2026), so it is not translated in any language ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)).
 
-**voterTrove** es el perfil público de un fan, lo que decide enseñar a los demás. También es un nombre propio (Juan, 27 de diciembre de 2026): una palabra, con esa mayúscula, igual en los seis idiomas ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
+**voterTrove** is a fan's public profile, what they decide to show to others. It is also a proper name (decided on December 27, 2026): one word, with that capital letter, the same in the six languages ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
 
-**Panel de IA** (AI Panel) son los favoritos que dieron tres modelos de IA en un tema. No son votos, así que nunca se les llama voto, ranking ni jurado ([PANEL_DE_IA.md](PANEL_DE_IA.md)). En los demás idiomas: AIパネル, AI 패널, Painel de IA, KI-Panel.
+**AI Panel** (in Spanish, Panel de IA) is the set of favorites that three AI models gave in a topic. They are not votes, so they are never called a vote, a ranking or a jury ([PANEL_DE_IA.md](PANEL_DE_IA.md)). In the other languages: AIパネル, AI 패널, Painel de IA, KI-Panel.
 
-**De uso interno**, sin mostrarse al fan: cohorte, división, vínculo. La etiqueta de un candidato (título, lema, imagen) se llama **ficha**.
+**For internal use**, never shown to the fan: cohort (cohorte), division (división), link (vínculo). The label of a candidate (title, tagline, image) is called a **card** (ficha).
 
-## 4. En los seis idiomas
+## 4. In the six languages
 
 | en | es | pt | de | ja | ko |
 | --- | --- | --- | --- | --- | --- |
@@ -67,42 +67,42 @@ Votar por Astronomía en el Gran Ranking no es votar dentro de Astronomía. Son 
 | Region | Región | Região | Region | 地域 | 지역 |
 | Galaxy | Galaxia | Galáxia | Galaxie | 銀河 | 은하 |
 
-Las palabras en japonés, coreano, portugués y alemán son borradores sin revisión nativa.
+The words in Japanese, Korean, Portuguese and German are drafts without native review.
 
-## 5. Las mismas cosas en el código
+## 5. The same things in the code
 
-La base, el lector y el código del sitio usan las palabras del glosario (migraciones 0036 y 0037): `/topics/<tema>`, `/jury-room/…`, `galaxy`, `category`, `topic` y `proposal` quieren decir en sus respuestas lo mismo que aquí. Los documentos anteriores todavía usan otros nombres.
+The database, the reader and the site's code use the words of the glossary (migrations 0036 and 0037): `/topics/<topic>`, `/jury-room/…`, `galaxy`, `category`, `topic` and `proposal` mean the same in their responses as they do here. The earlier documents still use other names.
 
-Las direcciones de las páginas las arma `frontend/lib/rutas.ts`, en un solo lugar:
+The addresses of the pages are built by `frontend/lib/rutas.ts`, in a single place:
 
-| Página | Dirección | La de antes, que redirige |
+| Page | Address | The earlier one, which redirects |
 | --- | --- | --- |
-| Un tema | `/topic/<tema>` | `/r/<galaxia>/<tema>` |
-| Un voto compartido | `/vote/<tema>/<candidato>` | `/vote/<galaxia>/<tema>/<candidato>` |
-| La Sala del jurado | `/jury-room` | `/forum` |
-| La cinta de todos | `/grand-ribbon` | `/ribbon` |
-| Trove, la página de cada quien | `/trove` | `/my-votes`, `/mis-votos` |
-| Las misiones | `/trove/missions` | `/my-votes/missions`, `/missions` |
-| Una categoría | `/category/<categoría>`, reservada | no existía |
+| A topic | `/topic/<topic>` | `/r/<galaxy>/<topic>` |
+| A shared vote | `/vote/<topic>/<candidate>` | `/vote/<galaxy>/<topic>/<candidate>` |
+| The Jury Room | `/jury-room` | `/forum` |
+| Everyone's ribbon | `/grand-ribbon` | `/ribbon` |
+| Trove, each person's page | `/trove` | `/my-votes`, `/mis-votos` |
+| The missions | `/trove/missions` | `/my-votes/missions`, `/missions` |
+| A category | `/category/<category>`, reserved | did not exist |
 
-La galaxia no va en ninguna dirección: un tema puede cambiar de categoría, y una categoría de galaxia, sin romper un enlace.
+The galaxy does not go in any address: a topic can change category, and a category can change galaxy, without breaking a link.
 
-Lo mismo, por dentro:
+The same, on the inside:
 
-| Lo que lee el fan | En el código y la base |
+| What the fan reads | In the code and the database |
 | --- | --- |
-| Tema | tablas `topics`, `topic_candidates`, `topic_rounds` y `topic_presentations`; `t` en la nota del voto |
-| Categoría | nodo `category`; "tema" en los documentos anteriores |
-| Galaxia | nodo `galaxy`; no va en la nota del voto ni en el tema: es la de su categoría (vista `topic_galaxies`) |
-| Gran Ranking | `grand-ranking`, "ranking general" |
-| Tema principal | `topics.main_topic_id`, `main` |
-| Postulado a candidato | tablas `proposals` y `proposal_supports` |
-| Postulado a tema | hilo `topic_proposal` |
-| Ficha | `attrs.postulado`, `candidate_cards` |
-| Gustos (Your interests) | `tastes`, que son galaxias |
+| Topic | tables `topics`, `topic_candidates`, `topic_rounds` and `topic_presentations`; `t` in the vote's note |
+| Category | node `category`; "tema" in the earlier documents |
+| Galaxy | node `galaxy`; it does not go in the vote's note or in the topic: it is the galaxy of its category (view `topic_galaxies`) |
+| Grand Ranking | `grand-ranking`, "ranking general" |
+| Main topic | `topics.main_topic_id`, `main` |
+| Proposal for a candidate | tables `proposals` and `proposal_supports` |
+| Proposal for a topic | thread `topic_proposal` |
+| Card | `attrs.postulado`, `candidate_cards` |
+| Interests (Your interests) | `tastes`, which are galaxies |
 
-Todo tema cuelga de una categoría (`topics.category_id`) y la base lo exige (migración 0034). Una categoría con temas siempre está en una galaxia; mudarla de galaxia es cambiar un lazo, y sus temas se van con ella. La única excepción es el Gran Ranking, que ordena a las categorías.
+Every topic hangs from a category (`topics.category_id`) and the database requires it (migration 0034). A category with topics is always in a galaxy; moving it to another galaxy means changing one tie, and its topics go with it. The only exception is the Grand Ranking, which orders the categories.
 
-## 6. La prueba que lo cuida
+## 6. The test that guards it
 
-`frontend/lib/i18n/glosario.test.ts` falla si vuelve una palabra vieja a un texto del sitio. Si un texto nuevo la necesita de verdad, se anota ahí con su razón.
+`frontend/lib/i18n/glosario.test.ts` fails if an old word comes back into a text of the site. If a new text really needs it, it is noted there with its reason.
