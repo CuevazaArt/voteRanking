@@ -2800,7 +2800,9 @@ export const ES = {
     aviso: {
       region: "Tu elección sobre la medición",
       titulo: "¿Nos ayudas a mejorar la alpha?",
-      texto: "Si dices que sí, contamos qué páginas abres y cuándo votas o compartes. Sin dirección IP, sin servicios de fuera, y lo borramos a los 90 días.",
+      texto: "Contaríamos qué páginas abres y cuándo votas o compartes. Sin dirección IP.",
+      /** Lo que se ve en el botón; `si` es su nombre entero, para quien lo oye. Empieza igual. */
+      siCorto: "Sí",
       si: "Sí, cuenta mis visitas",
       no: "No, gracias",
       mas: "Qué contamos",

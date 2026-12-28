@@ -2785,7 +2785,8 @@ export const DE: Textos = {
     aviso: {
       region: "Deine Wahl zur Messung",
       titulo: "Hilfst du uns, die Alpha besser zu machen?",
-      texto: "Wenn du zustimmst, zählen wir, welche Seiten du öffnest und wann du abstimmst oder teilst. Keine IP-Adresse, keine fremden Dienste, und nach 90 Tagen löschen wir es.",
+      texto: "Wir würden zählen, welche Seiten du öffnest und wann du abstimmst oder teilst. Keine IP-Adresse.",
+      siCorto: "Ja",
       si: "Ja, zählt meine Besuche",
       no: "Nein, danke",
       mas: "Was wir zählen",

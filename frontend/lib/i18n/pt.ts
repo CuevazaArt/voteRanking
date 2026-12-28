@@ -2732,7 +2732,8 @@ export const PT: Textos = {
     aviso: {
       region: "Sua escolha sobre a medição",
       titulo: "Quer nos ajudar a melhorar a alpha?",
-      texto: "Se você disser sim, contamos quais páginas você abre e quando vota ou compartilha. Sem endereço IP, sem serviços de fora, e apagamos depois de 90 dias.",
+      texto: "Contaríamos quais páginas você abre e quando vota ou compartilha. Sem endereço IP.",
+      siCorto: "Sim",
       si: "Sim, conte minhas visitas",
       no: "Não, obrigado",
       mas: "O que contamos",

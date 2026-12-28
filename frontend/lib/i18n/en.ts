@@ -2746,7 +2746,8 @@ export const EN: Textos = {
     aviso: {
       region: "Your choice about measurement",
       titulo: "Help us improve the alpha?",
-      texto: "If you say yes, we count which pages you open and when you vote or share. No IP address, no outside services, and we delete it after 90 days.",
+      texto: "We'd count the pages you open and when you vote or share. No IP address.",
+      siCorto: "Yes",
       si: "Yes, count my visits",
       no: "No thanks",
       mas: "What we count",

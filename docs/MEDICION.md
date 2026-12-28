@@ -10,9 +10,12 @@ until the person says yes.
 ## What the person sees
 
 - A notice **at the end of the page**, inside `<main>` and before the footer (it does not float and does not cover the focus):
-  "Help us improve the alpha?" with **Yes, count my visits** and **No thanks**
-  (in Spanish: "¿Nos ayudas a mejorar la alpha?", "Sí, cuenta mis visitas",
-  "No, gracias"), and a link to section 5 of the privacy notice.
+  "Help us improve the alpha?" with **Yes** and **No thanks**
+  (in Spanish: "¿Nos ayudas a mejorar la alpha?", "Sí", "No, gracias"), one line that says what is
+  counted, and "What we count", a link to section 5 of the privacy notice, where the 90 days are.
+- It is a quiet strip, by the founder's decision of December 28, 2026: both buttons look the same and
+  neither is orange, because orange belongs to the vote. A screen reader hears the whole name of the
+  button ("Yes, count my visits") and what is counted. **What it costs:** perhaps fewer people say yes.
 - **The same question appears on the vote sheet, after the first vote that counts**, at the end and without
   interrupting the party. Once per visit: if the person does not answer, the next vote does not ask again.
   Practice votes do not bring it up.
