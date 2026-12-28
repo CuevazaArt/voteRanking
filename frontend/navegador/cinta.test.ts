@@ -309,7 +309,7 @@ test("el buscador lleva la cinta hasta la pieza, y Enter la levanta", async () =
     await p.locator("#cinta-buscar").press("Enter");
     assert.equal(await pieza(p, antes.length - 1).getAttribute("aria-pressed"), "true");
     await p.locator("#cinta-buscar").fill("qqqqqq");
-    assert.match(await p.locator(".cinta-buscar").innerText(), /no piece with that name/);
+    assert.match(await p.locator(".cinta-buscar").innerText(), /no candidate with that name/);
   });
 });
 

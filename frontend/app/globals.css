@@ -197,8 +197,10 @@ a:hover { text-decoration-thickness: 2px; }
 /* En japonés no hay espacios: así "ランキング" no se parte (donde el navegador sabe hacerlo). */
 :lang(ja) .frase { font-size: 0.9em; word-break: auto-phrase; }
 /* En japonés los renglones se cortan entre frases, no a media palabra ("いちば / ん"): títulos,
-   fichas y botones se leían partidos en el celular. Donde el navegador no lo sabe hacer, queda como antes. */
-:lang(ja) :is(h1, h2, h3, button, .button-link, .chip, .tile-title, .sheet p, .note) { word-break: auto-phrase; }
+   fichas y botones se leían partidos en el celular. Donde el navegador no lo sabe hacer, queda como antes.
+   Una frase más ancha que su caja sí se parte (`overflow-wrap: anywhere`): sin eso, en una pantalla
+   angosta la página se salía de lado (lo halló navegador/liga.test.ts en /ja/agents-league). */
+:lang(ja) :is(h1, h2, h3, button, .button-link, .chip, .tile-title, .sheet p, .note) { word-break: auto-phrase; overflow-wrap: anywhere; }
 
 /* La guirnalda sobre el título (.banderines) cambia con el disfraz de la temporada: vive en app/disfraces.css. */
 
