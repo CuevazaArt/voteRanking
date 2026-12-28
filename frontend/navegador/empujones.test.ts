@@ -77,6 +77,7 @@ async function en(ruta: string, vista: BrowserContextOptions, prueba: (p: Page) 
   const p = await contexto.newPage();
   try {
     await p.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
+    await p.locator("#charts > details > summary").click(); // las gráficas esperan detrás de su puerta
     await prueba(p);
   } finally {
     await contexto.close();

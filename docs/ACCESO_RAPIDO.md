@@ -18,7 +18,7 @@ Pedido de Juan (24 de diciembre de 2026): "considero que misiones deberia estar 
 | La dirección de Misiones | Lleva a su pestaña, para siempre |
 | La guía después de votar | Comentar, compartir, siguiente tema |
 
-La cabecera del celular no cambió, y sigue sin cambiar con Trove (15 de diciembre de 2026: "Déjala así").
+La cabecera del celular no cambió con la barra ni con Trove (15 de diciembre de 2026: "Déjala así"). Desde el 28 de diciembre es un renglón con un menú ([PUERTAS.md](PUERTAS.md)).
 
 ## La mitad del voto
 

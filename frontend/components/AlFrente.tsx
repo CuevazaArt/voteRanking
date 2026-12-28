@@ -19,7 +19,7 @@ const CARAS = 4;
 
 // Los temas que van al frente de la portada (lib/frente.ts): cada uno con sus
 // candidatos a la vista y cómo va, con los votos de hoy.
-export default function AlFrente({ temas, cuantosMas, t }: { temas: TemaAlFrente[]; cuantosMas: number; t: Textos }) {
+export default function AlFrente({ temas, t }: { temas: TemaAlFrente[]; t: Textos }) {
   const f = t.portada.frente;
   if (!temas.length) return null;
   const comoVa = (filas: NonNullable<TemaAlFrente["candidatos"]>) => {
@@ -47,7 +47,6 @@ export default function AlFrente({ temas, cuantosMas, t }: { temas: TemaAlFrente
           </li>
         ))}
       </ul>
-      {cuantosMas > 0 && <p><a href="#more-topics" className="button-link secondary">{f.resto(cuantosMas)}</a></p>}
     </section>
   );
 }

@@ -242,7 +242,7 @@ test("mientras no se sabe cómo va su voto, la hoja no ofrece nada que firmar", 
   const { contexto, pagina } = await visita({ aqui: estado("gandalf"), tarda: 3000 });
   try {
     await pagina.goto(`${SITIO}${RANKING}`, { waitUntil: "domcontentloaded" });
-    await pagina.locator(".account-chip").waitFor();
+    await pagina.locator(".account-chip").waitFor({ state: "attached" });
     await pagina.locator(".arena").getByRole("button", { name: "Vote for Merlin" }).click();
     await hoja(pagina).getByText("Checking your vote in this topic").waitFor();
     assert.equal(await hoja(pagina).locator("ul.choices button").count(), 0);

@@ -166,6 +166,7 @@ test("un tema enciende tantas luces como votos y no dice por quién va hasta el 
 test("el enlace del pie y la excepción a la regla de la casa solo salen con la liga encendida", async () => {
   for (const encendida of [true, false]) {
     const { contexto, pagina } = await abrir("/en/agents", ESCRITORIO, { dentro: false, encendida });
+    await pagina.locator("footer .pie-mas > summary").click();
     assert.equal(await pagina.locator("footer").getByRole("link", { name: EN.nombre }).count(), encendida ? 1 : 0);
     assert.equal(await pagina.getByText(EN.guia.regla).count(), encendida ? 1 : 0);
     if (encendida) await revisar(pagina, "la regla de la casa");

@@ -20,15 +20,17 @@ type Props = {
   /** La guía de después de votar señala el botón de compartir. */
   toca?: boolean;
   alCompartir?(): void;
+  /** Pide la imagen al mostrarse, sin esperar a que el dedo se acerque: aquí compartir es lo más probable. */
+  prepararYa?: boolean;
   /** Otro nombre para el botón de compartir. */
   children?: ReactNode;
 };
 
-export default function CompartirYForo({ topic, destino, texto, sobre, alSalir, toca, alCompartir, children }: Props) {
+export default function CompartirYForo({ topic, destino, texto, sobre, alSalir, toca, alCompartir, prepararYa, children }: Props) {
   const todos = useTextos();
   return (
     <div className="juntos">
-      <BotonCompartir destino={destino} texto={texto} sobre={sobre} toca={toca} alCompartir={alCompartir}>{children}</BotonCompartir>
+      <BotonCompartir destino={destino} texto={texto} sobre={sobre} toca={toca} alCompartir={alCompartir} prepararYa={prepararYa}>{children}</BotonCompartir>
       <Enlace href={rutaDeLaSala(topic)} className="button-link juntos-foro" onClick={alSalir}>
         <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true" focusable="false">
           <path fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"

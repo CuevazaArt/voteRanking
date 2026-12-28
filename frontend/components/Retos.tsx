@@ -184,11 +184,12 @@ export default function MisRetos() {
   const [marca, setMarca] = useState<number | null>(null);
   const lista = useRef<HTMLElement>(null);
   useEffect(() => { if (retos && marca === null) setMarca(visto); }, [retos, marca, visto]);
-  // Se dan por vistas cuando la lista de verdad estuvo en la pantalla.
+  // Se dan por vistas cuando la lista de verdad estuvo en la pantalla. Asomarse al pie, bajo la barra,
+  // no cuenta: con la cabecera de un renglón el aviso se quitaba solo, sin que nadie la leyera.
   useEffect(() => {
     const el = lista.current;
     if (!el || !nuevas || typeof IntersectionObserver === "undefined") return;
-    const mira = new IntersectionObserver((v) => { if (v.some((x) => x.isIntersecting)) entendido(); }, { threshold: 0.2 });
+    const mira = new IntersectionObserver((v) => { if (v.some((x) => x.isIntersecting)) entendido(); }, { threshold: 0.2, rootMargin: "0px 0px -30% 0px" });
     mira.observe(el);
     return () => mira.disconnect();
   }, [nuevas, entendido]);

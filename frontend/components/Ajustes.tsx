@@ -12,7 +12,7 @@ import { useTextos } from "./Idioma";
 // como ícono en el teléfono junto con lo que ya se podía ajustar: el idioma, el
 // sonido, las animaciones y la cuenta.
 //
-// Aquí va solo el botón. La hoja no viaja con la página: llega al tocarlo, o un
+// Aquí va el botón. La hoja no viaja con la página: llega al tocarlo, o un
 // poco antes, al acercarse el dedo, como las de la barra de acceso rápido.
 
 const traerHoja = () => import("./HojaDeAjustes");
@@ -53,8 +53,24 @@ function DichoAlGuardar() {
   return <span className="sr-only" role="status">{guardado ? t.guardar.dicho : ""}</span>;
 }
 
-export default function Ajustes() {
+/** El engranaje. Va dos veces en la página y se ve una: en el celular fuera del menú, en la computadora junto al idioma (docs/PUERTAS.md). */
+export function BotonDeAjustes({ className }: { className: string }) {
   const t = useTextos().ajustes;
+  const alAcercarse = useMemo(() => {
+    const ir = () => void traerHoja();
+    return { onPointerEnter: ir, onTouchStart: ir, onFocus: ir };
+  }, []);
+  return (
+    <button type="button" className={`ajustes-boton ${className}`} aria-haspopup="dialog" aria-label={t.abrir} title={t.abrir}
+            {...alAcercarse} onClick={() => { cue("tap"); abrirAjustes(); }}>
+      <Engranaje />
+      <Palomita />
+    </button>
+  );
+}
+
+/** La hoja, una sola, cuando alguien toca el engranaje, y lo que se dice al guardar y salir. */
+export default function Ajustes() {
   const abierta = useSyncExternalStore(oirAjustes, ajustesAbiertos, () => false);
   const pagina = usePathname();
 
@@ -65,18 +81,8 @@ export default function Ajustes() {
     estaba.current = pagina;
   }, [pagina]);
 
-  const alAcercarse = useMemo(() => {
-    const ir = () => void traerHoja();
-    return { onPointerEnter: ir, onTouchStart: ir, onFocus: ir };
-  }, []);
-
   return (
     <>
-      <button type="button" className="ajustes-boton" aria-haspopup="dialog" aria-label={t.abrir} title={t.abrir}
-              {...alAcercarse} onClick={() => { cue("tap"); abrirAjustes(); }}>
-        <Engranaje />
-        <Palomita />
-      </button>
       <DichoAlGuardar />
       {abierta && <HojaDeAjustes onClose={cerrarAjustes} />}
     </>

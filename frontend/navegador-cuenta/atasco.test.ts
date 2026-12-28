@@ -9,6 +9,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { abrirMenu } from "../navegador/menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -205,7 +206,7 @@ test("Xaman volvió en otra pestaña: la que esperaba se conecta sola y conserva
     const despertar = await dormir(contexto, pagina);
     const nueva = await contexto.newPage();
     await nueva.goto(vueltaDeXaman(m.ventanas[0].searchParams.get("state")!));
-    await nueva.locator(".account-chip").waitFor();
+    await nueva.locator(".account-chip").waitFor({ state: "attached" });
     await despertar();
     await hoja(pagina).getByRole("button", { name: /^Give my vote to/ }).waitFor();
     assert.equal(await hoja(pagina).getByRole("heading", { level: 2 }).innerText(), titulo);
@@ -233,6 +234,7 @@ test("Xaman contesta a las dos pestañas con el mismo reto: ninguna se queda sin
     });
     await llegar(pagina);
     const ventana = contexto.waitForEvent("page");
+    await abrirMenu(pagina);
     await pagina.getByRole("button", { name: "Connect wallet" }).first().click();
     const xaman = await ventana;
     await xaman.waitForLoadState();
@@ -435,8 +437,11 @@ test("salir a media firma no deja en el teléfono ni la wallet ni el candidato",
     // Otra pestaña del mismo teléfono sale de la cuenta.
     const otra = await contexto.newPage();
     await otra.goto(`${SITIO}/en`, { waitUntil: "networkidle" });
+    await abrirMenu(otra);
     await otra.locator(".account-chip").click();
     await otra.locator("dialog.account-sheet").getByRole("button", { name: "Sign out" }).click();
+    await otra.locator("dialog[open]").waitFor({ state: "detached" });
+    await abrirMenu(otra);
     await otra.getByRole("button", { name: "Connect wallet" }).first().waitFor();
     for (let i = 0; i < 50 && await apunte(); i += 1) await otra.waitForTimeout(100);
     assert.equal(await apunte(), "");
@@ -573,6 +578,7 @@ test("durante la fiesta se deja listo el tema que sigue: al tocarlo ya está", a
     await lista.finished();
     // El servidor deja de contestar por ese tema: lo que se vea es lo que ya estaba.
     await contexto.route(`${SITIO}${destino}**`, (ruta) => ruta.abort());
+    await hoja(pagina).locator(".sheet-next > summary").click(); // seguir votando espera detrás de su nombre
     const titulo = await sigue.locator(".next-title").innerText();
     await sigue.click();
     await pagina.waitForURL(`${SITIO}${destino}`, { timeout: 2_000 });
