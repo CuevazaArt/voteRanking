@@ -21,7 +21,7 @@ voteRanking is a platform for collective ranking where fan communities vote on t
 
 ## What's in the repository
 
-The design documents in `docs/` are written in Spanish for now.
+The documents in `docs/` were written in Spanish and are being translated into English. In English so far: the data model and voting rules ([DATOS_EN_RED.md](docs/DATOS_EN_RED.md)), the fan's account ([CUENTA.md](docs/CUENTA.md)), sanctions ([SANCIONES.md](docs/SANCIONES.md)), Clean Count ([CLEAN_COUNT.md](docs/CLEAN_COUNT.md)) and the two rows marked "In English" below. The rest are still in Spanish for now, and file names stay as they are until the translation is done.
 
 | Folder | What's there |
 |---|---|

@@ -1,6 +1,6 @@
 # What voteRanking writes on the XRP Ledger
 
-> Written in December 2026. A summary in English of every transaction the site writes on the ledger, what only looks like a transaction, and the words used. The detailed documents are in Spanish and are linked from each row. Today everything runs on the XRPL Testnet, with test XRP that has no value.
+> Written in December 2026. A summary in English of every transaction the site writes on the ledger, what only looks like a transaction, and the words used. The detailed documents are linked from each row; some of them are still in Spanish. Today everything runs on the XRPL Testnet, with test XRP that has no value.
 
 A fan signs every vote in their own wallet (Xaman). The site never holds a fan's keys. Each transaction below carries a note (a memo) whose type starts with `voteRanking/`, so anyone can find it and read it in a public explorer.
 
