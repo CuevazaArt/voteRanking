@@ -3,6 +3,7 @@
 //
 // El servidor nunca guarda qué reto abrió cada quien ni qué respuestas ya vio: eso vive aquí.
 import type { IdDePieza } from "./misiones/index.ts";
+import { rutaDelVoto } from "./rutas.ts";
 
 /** Las partes del perfil, en el orden en que se ven. Deben coincidir con PARTS (profiles.py). */
 export const PARTES = ["jury", "seasons", "shelf", "votes"] as const;
@@ -48,6 +49,16 @@ export const DIAS_DE_UN_RETO = 30;
 
 /** El código al azar de un perfil o de un reto. Debe coincidir con LETTERS y CODE_SIZE (profiles.py). */
 export const esCodigo = (s: string) => /^[2-9a-hjkmnp-z]{12}$/.test(s);
+
+/** Cuál de las tres frases (`nombres.retos`) lleva un reto. */
+export type Frase = 0 | 1 | 2;
+/** Sale de su código, que ya es al azar: no se guarda nada, es la misma para todos y no cambia nunca. */
+export const fraseDelReto = (code: string): Frase => ([...code].reduce((suma, c) => suma + c.charCodeAt(0), 0) % 3) as Frase;
+/** La tarjeta del voto con la frase del reto. Lleva el número de la frase, no el código. */
+export const imagenDelReto = (reto: { code: string; topic: string; candidate: string }) =>
+  `${rutaDelVoto(reto.topic, reto.candidate)}/image?ask=${fraseDelReto(reto.code) + 1}`;
+/** La frase que pide esa dirección; null si no pide ninguna. */
+export const fraseDeLaImagen = (ask: string | null): Frase | null => (ask && /^[123]$/.test(ask) ? ((Number(ask) - 1) as Frase) : null);
 
 const DIA = 24 * 60 * 60_000;
 /** Los días que le quedan, contando el de hoy. */

@@ -2,7 +2,29 @@
 
 **Apagado.** Sin `VR_SOCIAL` en el lector, la web no enseña ningún botón, las páginas dan 404 y no se pide ni se guarda nada.
 
-Juan eligió construirlos juntos el 27 de diciembre de 2026 ("Constrúyelo, sin unir"). Los dos nombres que se leen, **"Open Trove"** y **"Who's with me?"**, son provisionales: cambiarlos es editar una línea, `nombres`, en cada archivo de `frontend/lib/i18n/social/`. No van en ninguna dirección, tabla ni otra frase, y una prueba lo cuida (`lib/social.test.ts`).
+Juan eligió construirlos juntos el 27 de diciembre de 2026 ("Constrúyelo, sin unir").
+
+## Los nombres
+
+Los eligió Juan el 27 de diciembre de 2026.
+
+- **voterTrove** es el perfil público. Una palabra, con esa mayúscula, igual en los seis idiomas.
+- **"Who's with me?"**, **"You in?"** y **"Same pick?"** son las tres frases de los retos. Cada reto lleva una y no cambia: quien reta y su amigo leen la misma en la página, en el título, en el texto que se manda y en la imagen al compartir. Nada gira en la pantalla.
+
+| Idioma | 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| Inglés | Who's with me? | You in? | Same pick? |
+| Español | ¿Quién está conmigo? | ¿Te sumas? | ¿Coincidimos? |
+| Portugués | Quem está comigo? | Você topa? | Mesma escolha? |
+| Alemán | Wer hält zu mir? | Bist du dabei? | Gleiche Wahl? |
+| Japonés | 味方はだれ？ | 一緒にどう？ | 推しは同じ？ |
+| Coreano | 나랑 같은 편은 누구? | 너도 함께할래? | 우리 같은 선택? |
+
+Fuera del inglés son borradores ([IDIOMAS.md](IDIOMAS.md)).
+
+**Qué frase toca** sale del código del reto (`fraseDelReto`, `lib/social.ts`): el código ya es al azar, así que no se guarda nada y las tres salen parejo. Antes de crear el enlace todavía no hay código, y la caja dice "Reta a un amigo". La imagen es la tarjeta del voto con `?ask=1`, `2` o `3`: lleva el número de la frase, no el código.
+
+Los textos están en `nombres`, en cada archivo de `frontend/lib/i18n/social/`. No van en ninguna dirección, tabla ni otra frase, y una prueba lo cuida (`lib/social.test.ts`). Sumar o quitar una frase, o cambiar su orden, cambia la de los retos que ya existen.
 
 ## Qué es
 

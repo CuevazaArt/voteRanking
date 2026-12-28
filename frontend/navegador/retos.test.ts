@@ -6,7 +6,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
@@ -15,9 +15,9 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { CODIGOS } from "../lib/i18n/idiomas.ts";
 import { DICCIONARIOS } from "../lib/i18n/index.ts";
 import {
-  CODIGO_DEL_PERFIL, CODIGO_DEL_RETO, miPerfilDePrueba, miRetoDePrueba, misRetosDePrueba, perfilDePrueba, retoDePrueba, YO,
+  CODIGO_DEL_PERFIL, CODIGO_DEL_RETO, CODIGOS_POR_FRASE, miPerfilDePrueba, miRetoDePrueba, misRetosDePrueba, perfilDePrueba, retoDePrueba, YO,
 } from "../lib/retosDePrueba.ts";
-import type { MiPerfil, MisRetos, Reto } from "../lib/social.ts";
+import { fraseDelReto, imagenDelReto, type MiPerfil, type MisRetos, type Reto } from "../lib/social.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -29,6 +29,11 @@ const celular = (width = 390): BrowserContextOptions => ({ viewport: { width, he
 const CAPTURAS = process.env.CAPTURAS;
 const PERFIL = `/fan/${CODIGO_DEL_PERFIL}`, RETO = `/challenge/${CODIGO_DEL_RETO}`;
 const T = DICCIONARIOS.es.social;
+const FRASE = T.nombres.retos[fraseDelReto(CODIGO_DEL_RETO)];
+const retoQuePide = (camino: string) => {
+  const code = [CODIGO_DEL_RETO, ...CODIGOS_POR_FRASE].find((c) => camino.endsWith(`challenges/${c}`));
+  return code ? retoDePrueba({ code }) : null;
+};
 
 async function captura(p: Page, nombre: string, fullPage = false) {
   if (!CAPTURAS) return;
@@ -87,7 +92,7 @@ async function visita(ruta: string, opciones: BrowserContextOptions, mundo: Mund
       return da({ ok: true });
     }
     if (camino === `profiles/${CODIGO_DEL_PERFIL}`) return da(perfilDePrueba(true));
-    if (camino === `challenges/${CODIGO_DEL_RETO}`) return da(mundo.reto ?? retoDePrueba());
+    if (retoQuePide(camino) && metodo === "GET") return da(mundo.reto ?? retoQuePide(camino));
     if (camino === `challenges/${CODIGO_DEL_RETO}/answer`) {
       if (metodo === "DELETE") return da({ ok: true });
       if (yo.votes_hidden && !cuerpo?.show_anyway) return no(409, "votes_hidden");
@@ -132,7 +137,7 @@ async function votar(p: Page) {
 before(async () => {
   lector = createServer((req, res) => {
     const camino = (req.url ?? "").split("?")[0];
-    const da = camino === `/jury-room/profiles/${CODIGO_DEL_PERFIL}` ? perfilDePrueba() : camino === `/jury-room/challenges/${CODIGO_DEL_RETO}` ? retoDePrueba() : null;
+    const da = camino === `/jury-room/profiles/${CODIGO_DEL_PERFIL}` ? perfilDePrueba() : retoQuePide(camino);
     // A lo demás no responde: la página usa sus datos de ejemplo, como en las otras pruebas.
     res.writeHead(da ? 200 : 503, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
     res.end(JSON.stringify(da ?? { detail: "no" }));
@@ -258,11 +263,13 @@ test("retar a un amigo después de votar: primero dice qué se va a ver, luego d
     const caja = hoja(pagina).locator(".reto-caja");
     await caja.getByText("Merlin").first().waitFor();
     assert.deepEqual(mandados("account/challenges"), [], "leer el aviso no crea nada");
+    assert.equal(await caja.locator(".reto-nombre").innerText(), T.crear.boton, "sin enlace todavía no hay frase");
     await caja.scrollIntoViewIfNeeded();
     await captura(pagina, "05-retar-aviso");
     await cumple(pagina, "el aviso antes de retar", "dialog.sheet[open]");
     await caja.getByRole("button", { name: T.crear.si }).click();
     await caja.getByText(T.crear.listo).waitFor();
+    assert.equal(await caja.locator(".reto-nombre").innerText(), FRASE);
     assert.deepEqual(mandados("account/challenges"), [{ topic: "most-powerful", show_anyway: false }]);
     await caja.scrollIntoViewIfNeeded();
     await captura(pagina, "06-reto-listo");
@@ -360,6 +367,40 @@ test("a quien retó le avisa el botón de Trove, y su lista dice quién contest�
     await lista.getByText("Copper Otter").waitFor({ state: "detached" });
     assert.deepEqual(mandados(`account/challenges/${CODIGO_DEL_RETO}`), ["DELETE"]);
     assert.deepEqual(errores, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("el amigo lee la frase de ese reto, con sesión y sin ella, y nada la cambia", async () => {
+  const t = DICCIONARIOS.en.social;
+  for (const [i, code] of CODIGOS_POR_FRASE.entries()) {
+    for (const dentro of [false, true]) {
+      const { contexto, pagina, errores } = await visita(`/en/challenge/${code}`, celular(), { dentro });
+      try {
+        const frase = pagina.locator(".reto-pagina .reto-nombre");
+        assert.equal(await frase.innerText(), t.nombres.retos[i]);
+        assert.ok((await pagina.title()).includes(t.nombres.retos[i]), await pagina.title());
+        if (!dentro) await captura(pagina, `15-en-frase-${i + 1}`);
+        await pagina.reload({ waitUntil: "networkidle" });
+        assert.equal(await frase.innerText(), t.nombres.retos[i]);
+        assert.deepEqual(errores, []);
+      } finally {
+        await contexto.close();
+      }
+    }
+    if (CAPTURAS) {
+      const imagen = await fetch(`${SITIO}/en${imagenDelReto({ code, topic: "most-powerful", candidate: "merlin" })}`);
+      writeFileSync(`${CAPTURAS}/retos-16-en-imagen-${i + 1}.png`, Buffer.from(await imagen.arrayBuffer()));
+    }
+  }
+});
+
+test("la página de un fan se llama voterTrove", async () => {
+  const { contexto, pagina } = await visita(`/en${PERFIL}`, celular(), { dentro: false });
+  try {
+    assert.equal(await pagina.locator(".perfil-nombre").innerText(), "voterTrove");
+    await captura(pagina, "17-en-perfil");
   } finally {
     await contexto.close();
   }
