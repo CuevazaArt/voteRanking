@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { favoritoVigente, PieDePublicar, respuestaGuardada, useBorrador, useEntrada } from "@/components/Borrador";
+import { favoritoVigente, idiomaDelBorrador, PieDePublicar, respuestaGuardada, useBorrador, useEntrada } from "@/components/Borrador";
 import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido } from "@/components/Conversacion";
 import { HojaDeCompartir, IconoCompartir } from "@/components/Compartir";
@@ -275,7 +275,7 @@ export function NuevoComentario({ base, clave, maximo, candidatos, defiende, rot
     if (!entrada.dentro) return entrada.entrar();
     setBusy(true);
     try {
-      const nuevo = await forumApi<Comentario>(base, { method: "POST", body: { body: texto, lang: idioma, ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) } });
+      const nuevo = await forumApi<Comentario>(base, { method: "POST", body: { body: texto, lang: idiomaDelBorrador(borrador.valor, idioma), ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) } });
       borrador.limpiar();
       medir("comment_post");
       setAviso(t.publicado);

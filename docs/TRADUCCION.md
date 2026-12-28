@@ -31,7 +31,13 @@ Juan eligió el 16 de diciembre de 2026 la mezcla entre las tres opciones de la 
 
 ## El esquema (migración `0012_traducciones.sql`)
 
-**Idioma del contenido.** `topics`, `nodes`, `forum_threads` y `forum_posts` ganan la columna `lang` (dos letras; `es` por omisión en 0012, `en` desde 0013). Lo que existía antes de 0012 quedó marcado como español. La web manda el idioma de la página al publicar un hilo, una respuesta, una postulación o un ranking nuevo; un idioma que no es del sitio se guarda como inglés.
+**Idioma del contenido.** `topics`, `nodes`, `forum_threads` y `forum_posts` ganan la columna `lang` (dos letras; `es` por omisión en 0012, `en` desde 0013). Lo que existía antes de 0012 quedó marcado como español. En los mensajes de la Sala del jurado (hilos, respuestas, comentarios y la frase de después de votar) la web manda el idioma en que se escribió; en una postulación o un ranking nuevo, el de la página. Un idioma que no es del sitio se guarda como inglés.
+
+**Cómo se sabe en qué idioma se escribió.** Juan eligió el 28 de diciembre de 2026 "Detectar el idioma", después de que "Son muy pelables !" quedara guardado como inglés y nadie viera el botón Traducir. Antes de publicar, el campo dice el idioma que reconoció. Si se equivocó y era el de la página, se corrige con un toque; los demás están en su lista. Lo que elige la persona ya no cambia solo.
+
+- Se reconoce en el navegador (`lib/idiomaDelTexto.ts`), por la escritura y las palabras más comunes de cada idioma. El texto no sale a ningún servicio y no cuesta nada.
+- Si no está claro, como en una sola palabra o en un idioma que no es del sitio, queda el de la página, igual que antes.
+- Lo guardado antes no cambia.
 
 **Tabla `translations`.** Una traducción por texto original y por idioma:
 

@@ -8,7 +8,7 @@ const AHORA = Date.parse("2027-01-10T12:00:00Z");
 const DIA = 86_400_000;
 
 test("un borrador se guarda, se lee igual y se olvida al vaciarlo", () => {
-  let todos = conBorrador({}, "hilo:7", { texto: "Saturn has rings", favorito: "saturn" }, AHORA);
+  let todos = conBorrador({}, "hilo:7", { texto: "Saturn has rings", favorito: "saturn", idioma: "en" }, AHORA);
   todos = conBorrador(todos, "abrir", { texto: "", titulo: "Best dragon?", tipo: "topic_proposal" }, AHORA + 1);
   assert.deepEqual(leerBorradores(JSON.stringify(todos), AHORA + 2), todos);
   todos = conBorrador(todos, "hilo:7", { texto: "  ", favorito: "saturn" }, AHORA + 3);
@@ -23,7 +23,7 @@ test("lo viejo y lo raro no vuelven", () => {
     assert.deepEqual(leerBorradores(raro, 0), {}, String(raro));
   }
   // Un tipo que no existe se queda en el de siempre, y nada más viaja.
-  const [b] = Object.values(leerBorradores(JSON.stringify({ a: { texto: "x", at: AHORA, tipo: "comments", otra: 1 } }), AHORA));
+  const [b] = Object.values(leerBorradores(JSON.stringify({ a: { texto: "x", at: AHORA, tipo: "comments", idioma: "xx", otra: 1 } }), AHORA));
   assert.deepEqual(b, { texto: "x", at: AHORA });
 });
 

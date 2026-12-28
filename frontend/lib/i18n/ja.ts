@@ -1396,6 +1396,7 @@ export const JA: Textos = {
       bandos: "ここで推されている候補",
       bando: (quien: string, n: number) => `${quien}：${cuenta(n, "人")}`,
     },
+    idiomaDelTexto: { campo: "書いた言語", no: "いいえ、日本語です" },
     escritura: {
       titulo: "どうやって書きましたか？（任意）",
       nada: "答えない",

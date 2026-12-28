@@ -275,8 +275,8 @@ test("contestar a un mensaje lo pone en su rama y lleva a él", async () => {
     assert.ok(await campo.evaluate((c) => c === document.activeElement), "el campo no recibió el foco");
     await campo.fill("Saturn has the rings.");
     // El favorito empieza vacío: solo va si la persona lo elige.
-    assert.equal(await pagina.locator(".reply-form select").inputValue(), "");
-    await pagina.locator(".reply-form select").selectOption("saturn");
+    assert.equal(await pagina.locator(".reply-form .pick-favorite select").inputValue(), "");
+    await pagina.locator(".reply-form .pick-favorite select").selectOption("saturn");
     await pagina.locator('.reply-form button[type="submit"]').click();
     await pagina.waitForFunction(() => document.activeElement?.id === "m12", undefined, { timeout: 5000 });
     assert.deepEqual(mandados, [{ body: "Saturn has the rings.", lang: "en", reply_to: 4, backs: "saturn" }]);
@@ -285,6 +285,37 @@ test("contestar a un mensaje lo pone en su rama y lleva a él", async () => {
     assert.equal(await pagina.locator("#m12 .reply-to").count(), 1);
     assert.match(await pagina.locator("#m12 .backs").innerText(), /Defends\s+Saturn/);
     assert.equal(await pagina.locator(".reply-form").count(), 0);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("el idioma se reconoce al escribir, se corrige con un toque y se manda con el mensaje", async () => {
+  const { pagina, mandados } = await abrir("/en/jury-room/thread/7", CELULAR);
+  try {
+    await pagina.locator("#m4 .reply-button").click();
+    const campo = pagina.locator(".reply-form textarea");
+    const idioma = pagina.locator(".reply-form .idioma-del-texto select");
+    const no = pagina.getByRole("button", { name: "No, it's in English" });
+    assert.equal(await idioma.count(), 0, "sin nada escrito no estorba");
+    // Lo que no está claro se queda en el idioma de la página.
+    await campo.fill("Saturno");
+    assert.equal(await idioma.inputValue(), "en");
+    assert.equal(await no.count(), 0);
+    await campo.fill("Son muy bonitos !");
+    assert.equal(await idioma.inputValue(), "es");
+    await cumple(pagina, "el idioma de la respuesta");
+    // Un toque lo corrige, y ya no cambia solo.
+    await no.click();
+    assert.equal(await idioma.inputValue(), "en");
+    assert.equal(await no.count(), 0);
+    assert.ok(await idioma.evaluate((e) => e === document.activeElement), "el foco se perdió");
+    await campo.fill("Son muy bonitos los anillos !");
+    assert.equal(await idioma.inputValue(), "en");
+    await idioma.selectOption("es");
+    await pagina.locator('.reply-form button[type="submit"]').click();
+    await pagina.waitForFunction(() => document.activeElement?.id === "m12", undefined, { timeout: 5000 });
+    assert.deepEqual(mandados, [{ body: "Son muy bonitos los anillos !", lang: "es", reply_to: 4 }]);
   } finally {
     await pagina.context().close();
   }

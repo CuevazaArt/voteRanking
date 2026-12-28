@@ -5,6 +5,7 @@
 // debe verlo. Sin React. Se prueba en borradores.test.ts.
 
 import { esEscritura, type Escritura } from "./escritura.ts";
+import { esIdioma, type Idioma } from "./i18n/idiomas.ts";
 
 export type Borrador = {
   texto: string;
@@ -15,6 +16,8 @@ export type Borrador = {
   favorito?: string;
   /** Cómo dice que lo escribió, si lo dijo. */
   escritura?: Escritura;
+  /** En qué idioma dice que está, si corrigió el que se reconoció (lib/idiomaDelTexto.ts). */
+  idioma?: Idioma;
 };
 export type Guardado = Borrador & { at: number };
 /** Por dónde se escribía: "hilo:7", "hilo:7:m12", "ranking:science/best-planet", "abrir". */
@@ -42,6 +45,7 @@ export function leerBorradores(guardado: string | null | undefined, ahora: numbe
         ...(b.tipo === "topic_proposal" && { tipo: b.tipo }),
         ...(cadena(b.favorito) && { favorito: b.favorito }),
         ...(esEscritura(b.escritura) && { escritura: b.escritura }),
+        ...(esIdioma(b.idioma) && { idioma: b.idioma }),
       };
     }
     return salida;

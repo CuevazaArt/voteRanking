@@ -3,11 +3,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ElegirEscritura } from "@/components/ComoSeEscribio";
 import { useForum } from "@/components/ForumSession";
 import { useTextos } from "@/components/Idioma";
+import { IdiomaDelTexto } from "@/components/IdiomaDelTexto";
 import { useAlAcercarse } from "@/components/WalletProvider";
 import {
   alBorrarBorradores, CLAVE_DE_BORRADORES, conBorrador, leerBorradores, respuestaPendiente, type Borrador, type Borradores,
 } from "@/lib/borradores";
 import type { Candidato } from "@/lib/forum";
+import type { Idioma } from "@/lib/i18n/idiomas";
+import { idiomaDelTexto } from "@/lib/idiomaDelTexto";
 
 // Escribe primero, firma después (docs/FORO_Y_CICLO.md, sección 11). Los
 // formularios de la Jury Room y de los comentarios se ven sin haber entrado; lo
@@ -80,6 +83,10 @@ export const respuestaGuardada = (donde: string) => respuestaPendiente(guardados
 export const favoritoVigente = (b: Borrador, candidatos: readonly Candidato[]) =>
   candidatos.some((c) => c.candidate === b.favorito && !c.retired) ? b.favorito! : "";
 
+const todoLoEscrito = (b: Borrador) => `${b.titulo ?? ""}\n${b.texto}`;
+/** Con qué idioma se publica: el que eligió, el que se reconoce o el de la página. */
+export const idiomaDelBorrador = (b: Borrador, pagina: Idioma) => idiomaDelTexto(todoLoEscrito(b), b.idioma, pagina);
+
 /** Si ya entró, y cómo entrar sin perder lo escrito. */
 export function useEntrada() {
   const { member, ready, busy, error, signIn } = useForum();
@@ -113,7 +120,7 @@ export function Reglas({ corta = false }: { corta?: boolean }) {
   );
 }
 
-/** El final de cada formulario: cómo se escribió, las reglas, el botón (firmar o publicar) y qué pasa con lo escrito. */
+/** El final de cada formulario: el idioma, cómo se escribió, las reglas, el botón (firmar o publicar) y qué pasa con lo escrito. */
 export function PieDePublicar({ entrada, borrador, publicar, publicando, ocupado, children }: {
   entrada: ReturnType<typeof useEntrada>;
   borrador: ReturnType<typeof useBorrador>;
@@ -130,6 +137,7 @@ export function PieDePublicar({ entrada, borrador, publicar, publicando, ocupado
   const dice = !dentro ? t.firmar.nota : !escrito ? "" : entro ? t.firmar.lista : borrador.recuperado ? t.firmar.guardado : "";
   return (
     <>
+      {escrito && <IdiomaDelTexto texto={todoLoEscrito(borrador.valor)} valor={borrador.valor.idioma} onCambio={(idioma) => borrador.cambiar({ idioma })} />}
       {escrito && <ElegirEscritura valor={borrador.valor.escritura} onCambio={(escritura) => borrador.cambiar({ escritura })} />}
       <Reglas corta />
       {error && <p className="sheet-error" role="alert">{error}</p>}

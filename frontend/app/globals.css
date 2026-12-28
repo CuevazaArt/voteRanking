@@ -1384,7 +1384,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 
 .forum-form { display: grid; gap: 6px; max-width: 70ch; margin: 14px 0; }
 .forum-form label { font-weight: 600; margin-top: 6px; }
-.forum-form input, .forum-form textarea, .forum-form select, .account-row input, .frase-fila input, .age-field {
+.forum-form input, .forum-form textarea, .forum-form select, .idioma-del-texto select, .account-row input, .frase-fila input, .age-field {
   font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--line-campo); border-radius: 10px; padding: 10px 12px; min-height: 44px;
 }
@@ -2325,6 +2325,10 @@ span.reaction { min-height: 32px; }
 .escrito[data-de="own_words"] { --tono: var(--lima); border: 3px double var(--tono); }
 .escrito[data-de="ai_assisted"] { --tono: var(--jacaranda); border: 2px dashed var(--tono); }
 .escrito svg, .como-opciones [data-de] svg { color: var(--tono); }
+.idioma-del-texto { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 0; }
+.idioma-del-texto label { margin: 0; font-weight: 600; }
+.idioma-del-texto select { width: auto; min-height: 44px; }
+.idioma-del-texto button { min-height: 44px; }
 .como-se-escribio { margin: 4px 0 0; padding: 0; border: 0; min-width: 0; }
 .como-se-escribio legend { padding: 0; font-weight: 600; }
 .como-se-escribio .note { margin: 6px 0 0; }
