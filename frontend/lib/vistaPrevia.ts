@@ -116,6 +116,8 @@ export function tamanoDeNombre(nombre: string, conDibujo: boolean): number {
 
 /** El título de la tarjeta: entero si cabe en cuatro renglones; si no, recortado. */
 export const MAXIMO_DE_TITULO = 110;
+/** Con la frase de un reto arriba queda un renglón menos. */
+export const MAXIMO_DE_TITULO_CON_FRASE = 72;
 
 export type Escalon = { lugar: number; alto: number; color: string; centro: boolean };
 

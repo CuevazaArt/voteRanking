@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { forumApi } from "@/lib/forumApi";
 import { conIdioma } from "@/lib/traduccion";
 import { MIS_RETOS, rutaDelTema, rutaDelVotoPreparado, rutaDeLaSala } from "@/lib/rutas";
-import { diasQueQuedan, type Reto } from "@/lib/social";
+import { diasQueQuedan, fraseDelReto, type Reto } from "@/lib/social";
 import AvatarConFoto from "./AvatarConFoto";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
@@ -66,7 +66,7 @@ export default function RetoAbierto({ inicial }: { inicial: Reto }) {
 
   return (
     <article className="reto-pagina">
-      <p className="reto-nombre"><SignoDeReto size={30} />{t.nombres.reto}</p>
+      <p className="reto-nombre"><SignoDeReto size={30} />{t.nombres.retos[fraseDelReto(reto.code)]}</p>
       <div className="reto-quien">
         <AvatarConFoto address={reto.avatar} foto={reto.photo} size={44} />
         <p>{t.enlace.voto(reto.nickname)}</p>

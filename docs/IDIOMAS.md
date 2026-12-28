@@ -97,6 +97,10 @@ Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son e
 
 - Juan eligió el 21 de diciembre de 2026 "Rank what you love. Together, live." y "Ordena lo que amas. Entre todos, en vivo.". En japonés, coreano, portugués y alemán es un borrador: 「好きなものを、みんなで、ライブでランキング。」, "좋아하는 것을 다 함께, 실시간으로 랭킹하세요.", "Ordene o que você ama. Juntos, ao vivo." y "Ordne, was du liebst. Gemeinsam, live.".
 
+**Las tres frases de los retos**
+
+- Juan eligió el 27 de diciembre de 2026 "Who's with me?", "You in?" y "Same pick?". En los otros cinco idiomas son borradores: la lista está en [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
+
 **Inglés**
 
 - "Check the box" y las comas en serie siguen el uso de Estados Unidos; confirmar que esa es la variante que se quiere.

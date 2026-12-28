@@ -263,6 +263,8 @@ export function TarjetaDeVoto(props: {
   dibujo?: string | null;
   /** "Lugar 1 · 1 voto", si ya se sabe. */
   pie?: string;
+  /** La frase de un reto: "You in?". */
+  frase?: string;
 }) {
   // Un degradado recto se dibuja en la mitad de tiempo que el redondo del podio, y esta es la que más prisa lleva.
   const fondo = { ...FONDO, backgroundImage: `linear-gradient(315deg, ${VERBENA.noche3} 0%, ${VERBENA.noche} 70%)` };
@@ -271,6 +273,11 @@ export function TarjetaDeVoto(props: {
       <Banderines />
       <div style={{ display: "flex", flexGrow: 1, alignItems: "center", padding: "0 64px" }}>
         <div style={{ display: "flex", flexDirection: "column", width: props.dibujo ? 690 : 1072 }}>
+          {props.frase ? (
+            <div style={{ display: "flex", fontSize: 58, fontWeight: 800, lineHeight: 1.1, marginBottom: 14, color: VERBENA.cempasuchil, ...cortes(props.frase) }}>
+              {props.frase}
+            </div>
+          ) : null}
           <div style={{ display: "flex", fontSize: 40, fontWeight: 500, color: VERBENA.tenue }}>{props.etiqueta}</div>
           <div
             style={{

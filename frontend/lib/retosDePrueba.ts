@@ -5,6 +5,8 @@ import type { MiPerfil, MiReto, MisRetos, Perfil, Reto } from "./social.ts";
 
 export const CODIGO_DEL_PERFIL = "fan2345abcde";
 export const CODIGO_DEL_RETO = "ret2345abcde";
+/** Un código para cada una de las tres frases, en su orden. */
+export const CODIGOS_POR_FRASE = [CODIGO_DEL_RETO, "ret2345abcdc", "ret2345abcdd"] as const;
 export const YO = "rFanDePruebaXXXXXXXXXXXXXXXXXXXXXX";
 const en = (dias: number) => new Date(Date.now() + dias * 86_400_000).toISOString();
 const TEMA = { topic: "most-powerful", title: "Which wizard is the most powerful?" };

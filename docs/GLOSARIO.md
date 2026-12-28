@@ -42,6 +42,8 @@ Votar por Astronomía en el Gran Ranking no es votar dentro de Astronomía. Son 
 
 **Trove** es la página de cada fan: sus votos, misiones, trofeos y comentarios. Es un nombre propio (Juan, 24 de diciembre de 2026: "dejalo Trove"), así que no se traduce en ningún idioma ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)).
 
+**voterTrove** es el perfil público de un fan, lo que decide enseñar a los demás. También es un nombre propio (Juan, 27 de diciembre de 2026): una palabra, con esa mayúscula, igual en los seis idiomas ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
+
 **Panel de IA** (AI Panel) son los favoritos que dieron tres modelos de IA en un tema. No son votos, así que nunca se les llama voto, ranking ni jurado ([PANEL_DE_IA.md](PANEL_DE_IA.md)). En los demás idiomas: AIパネル, AI 패널, Painel de IA, KI-Panel.
 
 **De uso interno**, sin mostrarse al fan: cohorte, división, vínculo. La etiqueta de un candidato (título, lema, imagen) se llama **ficha**.
