@@ -80,7 +80,16 @@ Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si
 - **Los números no se delatan.** El verdadero sale en cualquier lugar, los otros quedan a pocas horas del suyo y nunca comparten las últimas cuatro cifras. Son los mismos cada vez que se abre la hoja (con otros nuevos, el que se repite sería el bueno) y cambian después de un fallo. No dice cuál era.
 - **Lo que no evita:** quien toca al azar acierta una de cada tres veces. Con el descanso, eso da un paso cada tres horas en promedio a quien insista cada hora.
 - **Un programa también puede leer la red.** La prueba separa a quien fue de quien solo tocó; no pretende distinguir personas de programas, y por eso no da nada que valga la pena acaparar.
-- **El dato se llama "Ledger Index" en el explorador oficial**, que está en inglés, español, japonés y coreano, pero no en portugués ni en alemán (leído en su código el 26 de diciembre de 2026, sin abrir un pago real). La hoja dice el nombre en el idioma del fan y siempre también en inglés.
+- **El asistente de IA de un fan puede leer el número y traérselo**, y la lectura cuenta igual (decidido por Juan). Quien lo elige en la hoja es la persona. Cómo leerlo está en `/agents` ([AGENTES.md](AGENTES.md), sección 2).
+
+**La guía dibujada** (28 de diciembre de 2026). Al probar la misión, Juan dijo que ir a ver el voto "es poco intuitivo para no tecnicos", y eligió una guía con dibujo en lugar de enseñar el número dentro del sitio. El segundo paso de la hoja lleva un dibujo nuestro de la página del explorador, con el número encerrado en un círculo (`components/GuiaDelLedger.tsx`).
+
+- **Enseña el lugar, nunca la respuesta.** El número del dibujo es inventado (123456) y se dice. No depende del voto que se está leyendo.
+- **Está donde lo pone el explorador.** En una pantalla de menos de 900 px, sus datos van uno bajo otro: envío, destino, fecha y, justo debajo, el número de ledger. Desde 900 px, la fecha y el número van a la derecha. El dibujo cambia en el mismo ancho.
+- **Lleva el nombre que esa persona va a ver.** Lo pone el explorador según los idiomas del navegador, no según el del sitio: quien lee voteRanking en inglés puede encontrarse "Índice del Libro Contable". `lenguaDelExplorador` (`lib/explorador.ts`) repite su manera de escogerlo. El explorador está en inglés, español, japonés, coreano, francés, catalán y birmano; en portugués y alemán no, y sale en inglés. Si la persona lo cambió allá, el sitio no lo sabe: por eso la guía también dice el lugar y el nombre en inglés.
+- **Avisa del que se le parece.** Unos renglones más abajo está el número de secuencia, también de varias cifras.
+- **Para qué sirve saberlo** está en la ayuda, `/help#read-the-ledger-section`, a donde llevan la hoja y la guía de la wallet: comprobar sin depender de nosotros, no caer con una captura falsa, leer cualquier pago del XRP Ledger, y que hay otros ledgers y otros exploradores. Lo del futuro se dice como lo que creemos, sin prometer nada.
+- Todo esto se leyó en el código público del explorador (versión 1.5.0, 28 de diciembre de 2026) y en las capturas de Juan en su computadora. **Falta verlo en un teléfono de verdad.** Si el explorador cambia su página, se cambian `HABLA_DEL_EXPLORADOR` y el dibujo.
 
 **Qué se guarda.** Dos datos nuevos por cuenta: qué pagos suyos leyó y cuándo (`fan_ledger_reads`), y cuándo falló por última vez (`fan_ledger_misses`), los dos en la migración `0039`. Los ve solo su dueño, la hoja lo dice ahí mismo, y se borran con la cuenta. No se guardan el número que eligió, en qué voto falló ni cuántas veces. Que abrió el explorador se recuerda solo en esa pestaña del navegador y no llega al lector. Nada se escribe en la red.
 
@@ -88,7 +97,7 @@ Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si
 
 **Lo que sigue en esta rama: el testigo del cierre.** Juan también lo eligió y no está construido. Cuelga de la llave: una entrada más en `misiones.json` con `"after": "read"` y su dibujo en `arte/ledger.ts`. Necesita la huella del cierre publicada en la red.
 
-Está en `missions.py` (`ledger_choices`, `read_vote`, `mark_reads`), `GET` y `POST /jury-room/account/ledger-reads`, `components/LecturaDelVoto.tsx` y `lib/lecturas.ts`. Pruebas: `tests/test_lectura.py`, `lib/lecturas.test.ts` y `navegador-cuenta/lectura.test.ts`, que saca las capturas.
+Está en `missions.py` (`ledger_choices`, `read_vote`, `mark_reads`), `GET` y `POST /jury-room/account/ledger-reads`, `components/LecturaDelVoto.tsx` y `lib/lecturas.ts`. Pruebas: `tests/test_lectura.py`, `lib/lecturas.test.ts`, `lib/explorador.test.ts` (los nombres de la guía) y `navegador-cuenta/lectura.test.ts`, que saca las capturas.
 
 ## El secreto
 
