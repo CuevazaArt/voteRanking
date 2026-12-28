@@ -78,6 +78,32 @@ export const DE: TextosLegales = {
         ],
       },
     ],
+    ledger: {
+      titulo: "Lies deine Stimme im Ledger",
+      entrada:
+        "Das Ledger ist das öffentliche Heft, in das jede Stimme geschrieben wird. Es gehört nicht uns: Viele Computer bewahren die gleiche Kopie auf. Du musst uns also nicht einfach glauben, du kannst selbst nachsehen.",
+      como: {
+        titulo: "So findest du deine Stimme",
+        pasos: [
+          "Tipp in {misVotos:Trove} neben einer deiner Stimmen auf {botonLeer}. Hast du sie schon gelesen, tipp auf {botonVer}.",
+          "Der Explorer öffnet sich: eine öffentliche Seite, die deine Zahlung genau so zeigt, wie sie eingetragen wurde.",
+          "Willst du sehen, für wen die Stimme ist? Öffne den zweiten Tab, {b:Detailed}, und sieh dir die Notiz an. Dort stehen Thema und Kandidat.",
+        ],
+      },
+      para: {
+        titulo: "Was du davon hast",
+        puntos: [
+          "{b:Du prüfst es selbst.} Du siehst, wann deine Stimme ankam und welche Wallet sie signiert hat, ohne auf uns angewiesen zu sein.",
+          "{b:Du bist schwerer zu täuschen.} Ein Screenshot einer Zahlung lässt sich fälschen. Such die Zahlung in einem Explorer, den du selbst geöffnet hast, nicht über einen zugeschickten Link.",
+          "{b:Es hilft dir auch anderswo.} Jede Zahlung im XRP Ledger liest man auf die gleiche Weise, egal aus welcher App sie kommt.",
+          "{b:Es ist eine Fähigkeit mit Zukunft.} Wir glauben, dass diese Technik bleibt und dass es immer nützlicher wird, sie lesen zu können.",
+        ],
+      },
+      otros:
+        "Das XRP Ledger ist nicht das einzige. Bitcoin und Ethereum haben eigene Ledger mit eigenen Explorern. Auch für das XRP Ledger gibt es mehrere: {exploradores:xrpl.org führt eine Liste}, auf Englisch. Nimm für deine Stimmen den, den wir verlinken, denn heute liegen sie im Testnet, dem Übungsnetz.",
+      cuidado:
+        "Lesen kostet nichts, und du musst weder deine Wallet verbinden noch einen Schlüssel eingeben. Fragt ein Explorer nach deinem geheimen Schlüssel, ist es eine Falle. Das Ledger ist für alle öffentlich: Wer deine Adresse kennt, kann deine Stimmen sehen. Und das Testnet wird ab und zu zurückgesetzt. Danach sind ältere Stimmen dort nicht mehr zu finden.",
+    },
     relacionadas: "Du kannst auch die {terminos:Nutzungsbedingungen} und die {privacidad:Datenschutzhinweise} lesen.",
   },
 

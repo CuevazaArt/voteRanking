@@ -78,6 +78,32 @@ export const PT: TextosLegales = {
         ],
       },
     ],
+    ledger: {
+      titulo: "Leia seu voto no ledger",
+      entrada:
+        "O ledger é o caderno público onde cada voto é escrito. Ele não é nosso: muitos computadores guardam a mesma cópia. Por isso você não precisa acreditar na gente: pode ir lá ver.",
+      como: {
+        titulo: "Como encontrar seu voto",
+        pasos: [
+          "No {misVotos:Trove}, toque em {botonLeer} ao lado de um dos seus votos. Se já leu esse voto, toque em {botonVer}.",
+          "O explorador se abre: uma página pública que mostra seu pagamento exatamente como foi escrito.",
+          "Quer ver para quem é o voto? Abra a segunda aba, {b:Detailed}, e olhe a nota: ela diz o tema e o candidato.",
+        ],
+      },
+      para: {
+        titulo: "O que você ganha com isso",
+        puntos: [
+          "{b:Você mesmo confere.} Vê quando seu voto entrou e qual carteira o assinou, sem depender da gente.",
+          "{b:Fica mais difícil enganar você.} A captura de tela de um pagamento pode ser falsificada. Procure o pagamento em um explorador que você mesmo abriu, não em um link que mandaram.",
+          "{b:Serve fora do voteRanking.} Todos os pagamentos do XRP Ledger são lidos do mesmo jeito, venham do app que vierem.",
+          "{b:É uma habilidade com futuro.} Acreditamos que essa tecnologia veio para ficar e que saber lê-la será cada vez mais útil.",
+        ],
+      },
+      otros:
+        "O XRP Ledger não é o único. Bitcoin e Ethereum têm seus próprios ledgers, com seus próprios exploradores. O XRP Ledger também tem vários: {exploradores:o xrpl.org publica uma lista}, em inglês. Para seus votos, use o que indicamos, porque hoje eles estão na Testnet, a rede de prática.",
+      cuidado:
+        "Ler é grátis e não é preciso conectar sua carteira nem digitar nenhuma chave. Se um explorador pedir sua chave secreta, é golpe. O ledger é público para todos: quem conhece seu endereço pode ver seus votos. E a Testnet é reiniciada de vez em quando. Depois disso, os votos antigos não aparecem mais lá.",
+    },
     relacionadas: "Você também pode ler os {terminos:termos de uso} e o {privacidad:aviso de privacidade}.",
   },
 
