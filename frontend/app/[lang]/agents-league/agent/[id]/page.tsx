@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Enlace } from "@/components/Idioma";
 import { QuienLoEligio } from "@/components/PiezasDeLiga";
 import ReportarAgente from "@/components/ReportarAgente";
@@ -41,7 +42,7 @@ export default async function LeagueAgentPage({ params }: { params: Params }) {
         {a.owner && <p>{t.agentes.dueno(a.owner)}</p>}
         {a.withdrawn && <p>{t.agentes.retirado}</p>}
         <p className="my-actions">
-          {cuenta && <a href={cuenta} target="_blank" rel="noopener noreferrer">{t.agentes.wallet}</a>}
+          {cuenta && <EnlaceAfuera href={cuenta}>{t.agentes.wallet}</EnlaceAfuera>}
         </p>
         {!a.hidden && <ReportarAgente id={a.id} />}
       </section>
@@ -60,9 +61,9 @@ export default async function LeagueAgentPage({ params }: { params: Params }) {
                       <strong>{b.name ?? b.candidate}</strong>
                       <QuienLoEligio quien={b.picked_by} t={t} />
                       {enlace && (
-                        <a href={enlace} target="_blank" rel="noopener noreferrer">
+                        <EnlaceAfuera href={enlace}>
                           {t.tema.enLaRed}<span className="sr-only"> ({b.title ?? b.topic})</span>
-                        </a>
+                        </EnlaceAfuera>
                       )}
                     </li>
                   );

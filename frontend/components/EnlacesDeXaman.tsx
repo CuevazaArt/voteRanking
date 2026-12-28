@@ -1,5 +1,6 @@
 "use client";
 import { FUERA } from "@/lib/explorador";
+import EnlaceAfuera from "./EnlaceAfuera";
 import { useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
 
@@ -9,16 +10,14 @@ import { useWallet } from "./WalletProvider";
  * Xaman, así que no sale. Hoy solo se conecta Xaman: aquí no se anuncian otras.
  */
 export default function EnlacesDeXaman() {
-  const todos = useTextos();
-  const t = todos.wallet.xaman;
+  const t = useTextos().wallet.xaman;
   const { connector } = useWallet();
   if (connector.practice) return null;
-  const pestana = <span className="sr-only"> ({todos.compartir.nuevaPestana})</span>;
   return (
     <div className="xaman-enlaces">
       <ul>
-        <li><a href={FUERA.xaman} target="_blank" rel="noopener noreferrer">{t.obtener}{pestana}</a></li>
-        <li><a href={FUERA.cuentaDeXaman} target="_blank" rel="noopener noreferrer">{t.cuenta}{pestana}</a></li>
+        <li><EnlaceAfuera href={FUERA.xaman}>{t.obtener}</EnlaceAfuera></li>
+        <li><EnlaceAfuera href={FUERA.cuentaDeXaman}>{t.cuenta}</EnlaceAfuera></li>
       </ul>
       <p className="note">{t.nota}</p>
     </div>

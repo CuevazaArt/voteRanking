@@ -6,6 +6,7 @@ import { LOGOS } from "@/lib/logosDeRedes";
 import { botonesDeRedes, conCampana, redesProximas } from "@/lib/redes";
 import { cue } from "@/lib/sound";
 import Chispa from "./Chispa";
+import EnlaceAfuera from "./EnlaceAfuera";
 import { useRuta, useTextos } from "./Idioma";
 import { medir } from "./Medicion";
 
@@ -166,16 +167,17 @@ export function PanelDeRedes({ prepararYa, copiarYa, ...que }: Panel) {
       <ul className="redes" aria-label={t.lista}>
         {botonesDeRedes(texto, url).map((b) => (
           <li key={b.id}>
-            <a
-              className="red" data-red={b.id} href={b.href} target="_blank" rel="noopener noreferrer"
+            {/* Sale del sitio: otra pestaña, sin decir de dónde viene la persona, y el aviso va en su nombre. */}
+            <EnlaceAfuera
+              sinFlecha className="red" data-red={b.id} href={b.href}
               style={{ "--red": b.color, "--red-tinta": b.tinta } as CSSProperties}
-              aria-label={`${rellenar(t.en, { red: b.nombre })} (${t.nuevaPestana})`}
+              aria-label={rellenar(t.en, { red: b.nombre })}
               onClick={() => { cue("tap"); medir("share", b.id); }}
             >
               <LogoDeRed id={b.id} />
               {/* Los nombres de las redes son nombres propios: no se traducen. */}
               <span lang="en">{b.nombre}</span>
-            </a>
+            </EnlaceAfuera>
           </li>
         ))}
         {redesProximas().map((r) => (
