@@ -16,6 +16,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { decirQueNo, decirQueSi } from "./confirmar.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -151,8 +152,15 @@ test("con el ratón: la pieza se levanta, las vecinas se abren y se queda donde 
     await abrirCinta(p);
     assert.deepEqual(await orden(p), quedo);
     assert.match(await p.locator(".cinta-guardado").innerText(), /Saved in this browser/);
-    // Empezar de nuevo se puede deshacer.
-    await p.getByRole("button", { name: "Start over" }).click();
+    // Empezar de nuevo pregunta antes: sin el sí la cinta sigue como estaba y el foco vuelve al botón.
+    const empezar = p.locator(".cinta-pie").getByRole("button", { name: "Start over" });
+    await empezar.click();
+    await decirQueNo(p, "Start over");
+    assert.deepEqual(await orden(p), quedo, "decir que no cambió la cinta");
+    assert.ok(await empezar.evaluate((b) => b === document.activeElement), "el foco no volvió a Empezar de nuevo");
+    // Con el sí vuelve al orden de todos, y se puede deshacer.
+    await empezar.click();
+    await decirQueSi(p, "Start over");
     assert.deepEqual(await orden(p), antes);
     await p.getByRole("button", { name: "Undo" }).click();
     assert.deepEqual(await orden(p), quedo);
@@ -364,6 +372,7 @@ test("con cuenta: se guarda sola, y lo del navegador pasa a ella", async () => {
     await p.getByText("Saved in your account.").waitFor({ timeout: 5_000 });
     assert.equal(cuenta.orden.indexOf("prospero"), 2);
     await p.getByRole("button", { name: "Start over" }).click();
+    await decirQueSi(p, "Start over");
     await p.waitForTimeout(1_300);
     assert.equal(cuenta.llegaron.at(-1)?.metodo, "DELETE");
   }, conCuenta(cuenta, ["prospero", "merlin"]));

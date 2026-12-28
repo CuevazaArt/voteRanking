@@ -57,6 +57,44 @@ export const PT: Textos = {
     punto: " · ",
   },
 
+  /**
+   * La hoja que pregunta antes de borrar (components/HojaDeConfirmar.tsx): una sola para todo el
+   * sitio (decisión del 28 de diciembre de 2026). Aquí van los letreros que comparte y las preguntas
+   * de lo que antes borraba sin preguntar; las que ya existían siguen en la sección de cada cosa.
+   * Cada pregunta es corta: qué se va a hacer y qué pasa después.
+   */
+  confirmar: {
+    /** El botón que no hace nada. */
+    cancelar: "Cancelar",
+    /** El mismo botón cuando la acción ya se llama "cancelar": así no hay dos que digan lo mismo. */
+    conservar: "Deixar como está",
+    respuesta: "Retirar sua resposta? Ela é apagada.",
+    cinta: "Começar de novo? Sua fita volta para a ordem de todo mundo.",
+    borrador: { accion: "Descartar o que escrevi", texto: "Descartar o que você escreveu? Não dá para recuperar." },
+    apodo: "Apagar seu apelido? Você recebe um automático.",
+    gustos: "Apagar seus gostos? Seu início deixa de mostrá-los primeiro.",
+    idioma: "Apagar seu idioma? Sua conta deixa de lembrá-lo.",
+    practica: "Apagar seus votos de treino? Eles são apagados deste navegador.",
+    /** Lo que sigue lo usa el equipo. */
+    mensaje: { accion: "Remover esta mensagem", texto: "Remover esta mensagem? O texto é apagado para sempre e conta como falta." },
+    imagen: {
+      rechazar: "Recusar imagem",
+      retirar: "Remover imagem",
+      rechazarTexto: "Recusar esta imagem? O arquivo é apagado de verdade.",
+      retirarTexto: "Remover esta imagem? O arquivo é apagado de verdade.",
+    },
+    duelo: "Cancelar este duelo? Não dá para recuperar. Se o tópico dele já começou, o tópico fica.",
+    invitacion: { accion: "Cancelar convite", texto: "Cancelar este convite? O link dele deixa de funcionar." },
+    expulsar: "Expulsar estas carteiras",
+    sancion: { accion: "Retirar a sanção", texto: "Retirar a sanção desta carteira? A sanção é apagada e fica registrada como erro da equipe." },
+    listaNegra: {
+      accion: "Tirar da lista negra",
+      texto: "Tirar esta conta de origem da lista negra? Fica registrado como erro da equipe, e todos os votos são recontados.",
+    },
+    moderador: "Tirar esta carteira da moderação? Ela volta a ser fã.",
+    apodoDelEquipo: "Remover este apelido? O escolhido é apagado e um automático fica no lugar.",
+  },
+
   tiempo: {
     dias,
     horas,

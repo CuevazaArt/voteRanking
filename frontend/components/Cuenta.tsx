@@ -2,6 +2,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { confirmar } from "@/lib/confirmar";
 import { alternarGusto, faltaLaEdad, idiomaDeLaCuenta, leerEdad } from "@/lib/cuenta";
 import { anotar } from "@/lib/fases";
 import type { Member } from "@/lib/forum";
@@ -232,6 +233,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
 function Apodo({ member }: { member: Member }) {
   const { setMember } = useWallet();
   const t = useTextos().cuenta.apodo;
+  const alBorrar = useTextos().confirmar.apodo;
   const decir = useDecir();
   const id = useId();
   const [texto, setTexto] = useState(member.nickname ?? "");
@@ -266,7 +268,10 @@ function Apodo({ member }: { member: Member }) {
       </div>
       <p id={`${id}-reglas`} className="note">{t.reglas}</p>
       <p className="account-copy">
-        <button type="button" className="link-button" disabled={ocupado} onClick={() => void cambiar("DELETE")}>
+        {/* Borrar el apodo que eligió pregunta antes; pedir otro de los automáticos no borra nada suyo. */}
+        <button type="button" className="link-button" disabled={ocupado} onClick={async () => {
+          if (!member.nickname_custom || await confirmar({ accion: t.borrar, texto: alBorrar })) void cambiar("DELETE");
+        }}>
           {member.nickname_custom ? t.borrar : t.otro}
         </button>
       </p>
@@ -320,6 +325,7 @@ function Gustos({ member, tope }: { member: Member; tope: number }) {
   const { setMember } = useWallet();
   const idioma = useIdioma();
   const t = useTextos().cuenta.gustos;
+  const alBorrar = useTextos().confirmar.gustos;
   const decir = useDecir();
   const id = useId();
   const [temas, setTemas] = useState<{ slug: string; name: string }[] | null>(null);
@@ -377,7 +383,9 @@ function Gustos({ member, tope }: { member: Member; tope: number }) {
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
       {gustos.length > 0 && (
         <p className="account-copy">
-          <button type="button" className="link-button" onClick={() => void guardar([])}>{t.borrar}</button>
+          <button type="button" className="link-button" onClick={async () => {
+            if (await confirmar({ accion: t.borrar, texto: alBorrar })) void guardar([]);
+          }}>{t.borrar}</button>
         </p>
       )}
     </div>
@@ -389,6 +397,7 @@ function IdiomaGuardado({ member }: { member: Member }) {
   const { setMember } = useWallet();
   const idioma = useIdioma();
   const t = useTextos().cuenta.idioma;
+  const alBorrar = useTextos().confirmar.idioma;
   const decir = useDecir();
   const id = useId();
   const [problema, setProblema] = useState("");
@@ -415,7 +424,10 @@ function IdiomaGuardado({ member }: { member: Member }) {
       <p role="status">{guardado ? <strong lang={guardado.codigo}>{guardado.nombre}</strong> : t.sin}</p>
       <p className="note">{t.que}</p>
       <p className="account-copy">
-        <button type="button" className="link-button" onClick={() => void guardar(guardado ? null : actual.codigo)}>
+        <button type="button" className="link-button" onClick={async () => {
+          if (!guardado) void guardar(actual.codigo);
+          else if (await confirmar({ accion: t.borrar, texto: alBorrar })) void guardar(null);
+        }}>
           {guardado ? t.borrar : t.guardar(actual.nombre)}
         </button>
       </p>
@@ -424,25 +436,35 @@ function IdiomaGuardado({ member }: { member: Member }) {
   );
 }
 
-/** Borrar la cuenta: dice qué se va y qué se queda antes de hacerlo. */
+/**
+ * Borrar la cuenta: dice qué se va y qué se queda antes de hacerlo. Lo pregunta en la
+ * misma hoja con que pregunta todo el sitio (lib/confirmar.ts); antes lo hacía en un
+ * recuadro propio dentro de la hoja de la cuenta.
+ */
 function BorrarCuenta() {
   const { accountDeleted, connector, rules, social } = useWallet();
   const { cuenta: { borrar: t }, social: { cuenta: delPerfil } } = useTextos();
   const decir = useDecir();
-  const id = useId();
-  const [abierto, setAbierto] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [problema, setProblema] = useState("");
-  const titulo = useRef<HTMLHeadingElement>(null);
-  const boton = useRef<HTMLButtonElement>(null);
-  const abrio = useRef(false);
-  useEffect(() => {
-    if (abierto) { abrio.current = true; titulo.current?.focus(); }
-    else if (abrio.current) boton.current?.focus();
-  }, [abierto]);
 
   async function borrar() {
-    setOcupado(true); setProblema("");
+    setProblema("");
+    const si = await confirmar({
+      titulo: t.titulo, accion: t.confirmar, quedarse: t.cancelar,
+      texto: (
+        <ul>
+          <li>{t.seVa}</li>
+          {rules?.images && <li>{t.imagenes}</li>}
+          {social && <li>{delPerfil.alBorrar}</li>}
+          <li>{t.votos}</li>
+          <li>{t.mensajes}</li>
+          <li>{t.edad}</li>
+        </ul>
+      ),
+    });
+    if (!si) return;
+    setOcupado(true);
     try {
       // Un voto sin firmar no se queda vivo en Xaman: se cancela con la sesión todavía abierta.
       await connector.release?.();
@@ -454,30 +476,13 @@ function BorrarCuenta() {
     }
   }
 
-  if (!abierto) {
-    return (
-      <p className="account-copy">
-        <button ref={boton} type="button" className="link-button" onClick={() => setAbierto(true)}>{t.boton}</button>
-      </p>
-    );
-  }
   return (
-    <section className="account-delete" aria-labelledby={`${id}-borrar`}>
-      <h3 id={`${id}-borrar`} ref={titulo} tabIndex={-1}>{t.titulo}</h3>
-      <ul>
-        <li>{t.seVa}</li>
-        {rules?.images && <li>{t.imagenes}</li>}
-        {social && <li>{delPerfil.alBorrar}</li>}
-        <li>{t.votos}</li>
-        <li>{t.mensajes}</li>
-        <li>{t.edad}</li>
-      </ul>
+    <>
+      <p className="account-copy">
+        <button type="button" className="link-button" disabled={ocupado} onClick={() => void borrar()}>{t.boton}</button>
+      </p>
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
-      <div className="sheet-actions">
-        <button type="button" className="danger" disabled={ocupado} onClick={() => void borrar()}>{t.confirmar}</button>
-        <button type="button" className="secondary" disabled={ocupado} onClick={() => { setProblema(""); setAbierto(false); }}>{t.cancelar}</button>
-      </div>
-    </section>
+    </>
   );
 }
 

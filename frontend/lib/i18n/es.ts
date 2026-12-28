@@ -65,6 +65,44 @@ export const ES = {
     punto: " · ",
   },
 
+  /**
+   * La hoja que pregunta antes de borrar (components/HojaDeConfirmar.tsx): una sola para todo el
+   * sitio (decisión del 28 de diciembre de 2026). Aquí van los letreros que comparte y las preguntas
+   * de lo que antes borraba sin preguntar; las que ya existían siguen en la sección de cada cosa.
+   * Cada pregunta es corta: qué se va a hacer y qué pasa después.
+   */
+  confirmar: {
+    /** El botón que no hace nada. */
+    cancelar: "Cancelar",
+    /** El mismo botón cuando la acción ya se llama "cancelar": así no hay dos que digan lo mismo. */
+    conservar: "Dejarlo como está",
+    respuesta: "¿Quitar tu respuesta? Se borra.",
+    cinta: "¿Empezar de nuevo? Tu cinta vuelve al orden de todos.",
+    borrador: { accion: "Descartar lo que escribí", texto: "¿Descartar lo que escribiste? No se puede recuperar." },
+    apodo: "¿Borrar tu apodo? Te toca uno automático.",
+    gustos: "¿Borrar tus gustos? Tu inicio deja de ponerlos primero.",
+    idioma: "¿Borrar tu idioma? Tu cuenta deja de recordarlo.",
+    practica: "¿Borrar tus votos de práctica? Se borran de este navegador.",
+    /** Lo que sigue lo usa el equipo. */
+    mensaje: { accion: "Retirar este mensaje", texto: "¿Retirar este mensaje? Su texto se borra para siempre y cuenta como falta." },
+    imagen: {
+      rechazar: "Rechazar imagen",
+      retirar: "Quitar imagen",
+      rechazarTexto: "¿Rechazar esta imagen? El archivo se borra de verdad.",
+      retirarTexto: "¿Quitar esta imagen? El archivo se borra de verdad.",
+    },
+    duelo: "¿Cancelar este duelo? Ya no se puede recuperar. Si su hilo ya empezó, el hilo se queda.",
+    invitacion: { accion: "Cancelar invitación", texto: "¿Cancelar esta invitación? Su enlace deja de servir." },
+    expulsar: "Expulsar estas wallets",
+    sancion: { accion: "Quitar la sanción", texto: "¿Quitar la sanción de esta wallet? La sanción se borra y queda anotada como error del equipo." },
+    listaNegra: {
+      accion: "Sacar de la lista negra",
+      texto: "¿Sacar esta cuenta de origen de la lista negra? Queda anotado como error del equipo y se vuelven a contar todos los votos.",
+    },
+    moderador: "¿Quitar esta wallet de moderación? Vuelve a ser fan.",
+    apodoDelEquipo: "¿Quitar este apodo? El que se eligió se borra y en su lugar queda uno automático.",
+  },
+
   tiempo: {
     dias,
     horas,

@@ -57,6 +57,44 @@ export const KO: Textos = {
     punto: " · ",
   },
 
+  /**
+   * La hoja que pregunta antes de borrar (components/HojaDeConfirmar.tsx): una sola para todo el
+   * sitio (decisión del 28 de diciembre de 2026). Aquí van los letreros que comparte y las preguntas
+   * de lo que antes borraba sin preguntar; las que ya existían siguen en la sección de cada cosa.
+   * Cada pregunta es corta: qué se va a hacer y qué pasa después.
+   */
+  confirmar: {
+    /** El botón que no hace nada. */
+    cancelar: "취소",
+    /** El mismo botón cuando la acción ya se llama "cancelar": así no hay dos que digan lo mismo. */
+    conservar: "그대로 두기",
+    respuesta: "내 답을 거둘까요? 답이 지워져요.",
+    cinta: "처음부터 다시 할까요? 리본이 모두의 순서로 돌아가요.",
+    borrador: { accion: "쓴 내용 버리기", texto: "쓴 내용을 버릴까요? 되살릴 수 없어요." },
+    apodo: "닉네임을 삭제할까요? 자동 이름을 받게 돼요.",
+    gustos: "관심사를 삭제할까요? 내 홈에서 먼저 나오지 않게 돼요.",
+    idioma: "언어를 삭제할까요? 계정이 더는 이 언어를 기억하지 않아요.",
+    practica: "연습 표를 지울까요? 이 브라우저에서 지워져요.",
+    /** Lo que sigue lo usa el equipo. */
+    mensaje: { accion: "이 글 삭제하기", texto: "이 글을 삭제할까요? 내용은 영구적으로 지워지고 위반으로 세요." },
+    imagen: {
+      rechazar: "이미지 거절하기",
+      retirar: "이미지 내리기",
+      rechazarTexto: "이 이미지를 거절할까요? 파일이 완전히 지워져요.",
+      retirarTexto: "이 이미지를 내릴까요? 파일이 완전히 지워져요.",
+    },
+    duelo: "이 대결을 취소할까요? 되돌릴 수 없어요. 스레드가 이미 시작됐다면 스레드는 남아요.",
+    invitacion: { accion: "초대 취소하기", texto: "이 초대를 취소할까요? 링크를 더는 쓸 수 없어요." },
+    expulsar: "이 지갑들 퇴출하기",
+    sancion: { accion: "제재 해제하기", texto: "이 지갑의 제재를 해제할까요? 제재가 지워지고 팀의 실수로 기록돼요." },
+    listaNegra: {
+      accion: "블랙리스트에서 제외하기",
+      texto: "이 자금 출처를 블랙리스트에서 제외할까요? 팀의 실수로 기록되고 모든 표를 다시 세요.",
+    },
+    moderador: "이 지갑의 모더레이터를 해제할까요? 다시 팬이 돼요.",
+    apodoDelEquipo: "이 닉네임을 초기화할까요? 고른 이름은 지워지고 자동 이름으로 바뀌어요.",
+  },
+
   tiempo: {
     dias,
     horas,

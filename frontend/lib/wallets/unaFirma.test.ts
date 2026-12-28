@@ -89,6 +89,7 @@ const { RITMO } = await import("../veredicto.ts");
 const { SIN_SABER, WalletProvider, useWallet } = await import("../../components/WalletProvider.tsx");
 const { default: VoteArena } = await import("../../components/VoteArena.tsx");
 const { AccountChip } = await import("../../components/Cuenta.tsx");
+const { default: HojaDeConfirmar } = await import("../../components/HojaDeConfirmar.tsx");
 const { ProveedorDeTextos } = await import("../../components/Idioma.tsx");
 const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime.js");
 const { EN } = await import("../i18n/en.ts");
@@ -117,7 +118,7 @@ async function cargar(ms = 80) {
       projectAccount: "rProyecto", costUnit: 1000, cooldownSeconds: 600, maxPaid: 10, key: 1,
     });
     raiz.render(h(AppRouterContext.Provider, { value: { refresh() {}, push() {}, replace() {}, prefetch() {} } as never },
-      h(ProveedorDeTextos, { idioma: "en", t: EN, children: h(WalletProvider, { children: [h(Mira, { key: 0 }), h(AccountChip, { key: 2 }), mesa] }) })));
+      h(ProveedorDeTextos, { idioma: "en", t: EN, children: h(WalletProvider, { children: [h(Mira, { key: 0 }), h(AccountChip, { key: 2 }), mesa, h(HojaDeConfirmar, { key: 3 })] }) })));
     await respiro(ms);
   });
 }
@@ -601,7 +602,8 @@ test("borrar la cuenta quita de Xaman el voto que seguía sin firmar", async () 
   const borrar = EN.cuenta.borrar;
   await act(async () => { caja.querySelector<HTMLButtonElement>(".account-chip")!.click(); await respiro(60); });
   await tocar(borrar.boton, 40, caja);
-  await tocar(borrar.confirmar, 100, caja.querySelector(".account-delete")!);
+  // Borrar la cuenta pregunta en la hoja de confirmar, la misma de todo el sitio (lib/confirmar.ts).
+  await tocar(borrar.confirmar, 100, caja.querySelector(".confirm-sheet")!);
   const cancela = s.orden.indexOf("wallet-requests/cancel");
   assert.ok(cancela >= 0, "la solicitud se quedó viva en Xaman");
   assert.ok(cancela < s.orden.indexOf("account"), "se cancela con la sesión todavía abierta");
