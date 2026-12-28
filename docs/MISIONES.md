@@ -45,7 +45,7 @@ Each piece collects **steps**. With a certain number it moves to the next stage.
 | Back | Climb | The fan's favorite moves up **because of other people's votes**, once per topic and season |
 | Back | Repair | Each week the fan followed a topic and stayed with their favorite even though it was not first |
 | Back | Build | Another person's proposal that the fan supported and that was approved; the fan's first two supports in each round count |
-| Back | Sculpt | "Coming soon": it waits for the Ribbon |
+| Back | Sculpt | Closed for now: meant to count the ribbons a fan arranges, once it is decided how that counts (see "The closed piece") |
 | Community | Distill | A message that is still visible after 48 hours and that 3 different people with a counted vote supported |
 | Community | Help | Replying to someone whose account is 14 days old or less, also by answering the conversation that person opened; each person counts once, at 48 hours |
 | Community | Design | A candidate the fan proposed and that was approved |
@@ -54,6 +54,14 @@ Each piece collects **steps**. With a certain number it moves to the next stage.
 | Ledger | Read | Each own vote the fan went to read on the ledger, only once per vote |
 
 How many steps each stage of each piece asks for is in `misiones.json` (below) and not in this document, on purpose.
+
+### The closed piece
+
+There are fourteen pieces and one of them, Sculpt, cannot be started today. The decision of December 28, 2026 was to keep saying "Fourteen pieces" and to mark that piece instead of counting thirteen:
+
+- In the tree it carries the label "Closed for now" next to its name, and its line says why it is closed and what opens it: it is meant to grow when a fan arranges their ribbon in a topic, how that counts is not decided yet, and it opens once it is. The shelf shows the same label under its sketch.
+- The label and the line are shown with and without an open account, in the six languages (`misiones.pieza.pronto` and `misiones.piezas.sculpt.como`).
+- In the rules file the piece carries `"soon": true`, and the reader answers `state: "soon"` for it: it earns no steps and it never opens by itself. Opening it means taking that mark off and writing what gives it a step.
 
 ## The pace
 
@@ -194,7 +202,7 @@ On December 15 haptics were left for later, documented. What is proposed for the
 ## What it does not do
 
 - **It does not count whoever arrives through a shared link.** A new fact would have to be measured, and that changes the measurement permission and the privacy text ([MEDICION.md](MEDICION.md)). It is a pending decision.
-- **Sculpt and the complete shelf** wait for the Ribbon.
+- **Sculpt and the complete shelf** wait for the decision on what a fan's ribbon counts for ([CINTA.md](CINTA.md), section 2).
 - **It does not notify** when a piece grows: it is seen on coming back ("Since your last visit, this grew", saved in the browser).
 - Practice mode does not make pieces grow, because its votes live only in the browser.
 
