@@ -2,7 +2,7 @@
 import type { SOCIAL_ES } from "./es.ts";
 
 export const SOCIAL_JA: typeof SOCIAL_ES = {
-  nombres: { perfil: "Open Trove", reto: "味方はだれ？" },
+  nombres: { perfil: "voterTrove", retos: ["味方はだれ？", "一緒にどう？", "推しは同じ？"] },
   cuenta: {
     titulo: "自分のページを公開する",
     que: "リンクを知っている人や、あなたのニックネームをタップした人に、ニックネーム、アバター、オンにした部分だけが見えます。ウォレット、年齢、ひと押しは表示されません。",
@@ -66,7 +66,7 @@ export const SOCIAL_JA: typeof SOCIAL_ES = {
     no: "やめておく",
     listo: "チャレンジができました。好きな人に送ってください。",
     compartir: "チャレンジを送る",
-    texto: (nombre, titulo) => `「${titulo}」で${nombre}に投票しました。あなたも同じ？`,
+    texto: (nombre, titulo, frase) => `「${titulo}」で${nombre}に投票しました。${frase}`,
     espera: "あなたの票はまだ集計中です。少し待ってからもう一度お試しください。",
     fallo: "チャレンジを作れませんでした",
   },

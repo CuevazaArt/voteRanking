@@ -4,9 +4,10 @@
 const cuenta = (n: number, uno: string, varios: string) => `${n.toLocaleString("es-MX")} ${n === 1 ? uno : varios}`;
 
 export const SOCIAL_ES = {
-  /** Los dos nombres son PROVISIONALES (Juan, 27 de diciembre de 2026). Cambiarlos es cambiar
-   * estas dos líneas en cada idioma: ninguna otra frase, dirección ni dibujo los lleva. */
-  nombres: { perfil: "Open Trove", reto: "¿Quién está conmigo?" },
+  /** Los eligió Juan (27 de diciembre de 2026). `perfil` es un nombre propio: igual en todos los
+   * idiomas. Cada reto lleva siempre una de las tres frases, la que toca a su código
+   * (`fraseDelReto`, lib/social.ts). Ninguna otra frase ni dirección los repite. */
+  nombres: { perfil: "voterTrove", retos: ["¿Quién está conmigo?", "¿Te sumas?", "¿Coincidimos?"] as [string, string, string] },
   /** Los interruptores, en la hoja de la cuenta. */
   cuenta: {
     titulo: "Abrir mi página a los demás",
@@ -73,7 +74,8 @@ export const SOCIAL_ES = {
     no: "Mejor no",
     listo: "Tu reto está listo. Mándaselo a quien quieras.",
     compartir: "Mandar el reto",
-    texto: (nombre: string, titulo: string) => `Yo voté por ${nombre} en “${titulo}”. ¿Estás conmigo?`,
+    /** `frase` es la del reto: quien lo manda y quien lo abre leen la misma. */
+    texto: (nombre: string, titulo: string, frase: string) => `Yo voté por ${nombre} en “${titulo}”. ${frase}`,
     espera: "Tu voto todavía se está contando. Inténtalo en un momento.",
     fallo: "No se pudo crear el reto",
   },

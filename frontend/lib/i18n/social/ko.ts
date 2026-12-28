@@ -2,7 +2,7 @@
 import type { SOCIAL_ES } from "./es.ts";
 
 export const SOCIAL_KO: typeof SOCIAL_ES = {
-  nombres: { perfil: "Open Trove", reto: "나랑 같은 편은 누구?" },
+  nombres: { perfil: "voterTrove", retos: ["나랑 같은 편은 누구?", "너도 함께할래?", "우리 같은 선택?"] },
   cuenta: {
     titulo: "내 페이지 공개하기",
     que: "링크가 있거나 내 닉네임을 누른 사람은 닉네임, 아바타, 그리고 내가 켠 부분만 볼 수 있어요. 지갑, 나이, 밀어주기는 절대 보이지 않아요.",
@@ -66,7 +66,7 @@ export const SOCIAL_KO: typeof SOCIAL_ES = {
     no: "그만두기",
     listo: "챌린지가 준비됐어요. 원하는 사람에게 보내 보세요.",
     compartir: "챌린지 보내기",
-    texto: (nombre, titulo) => `“${titulo}”에서 ${nombre}에게 투표했어요. 나랑 같은 편인가요?`,
+    texto: (nombre, titulo, frase) => `“${titulo}”에서 ${nombre}에게 투표했어요. ${frase}`,
     espera: "내 표를 아직 세고 있어요. 잠시 후 다시 시도해 주세요.",
     fallo: "챌린지를 만들지 못했어요",
   },
