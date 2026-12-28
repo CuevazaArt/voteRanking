@@ -1,87 +1,87 @@
-# Catálogos fundadores
+# Founding catalogs
 
-> Versión 0, 14 de diciembre de 2026. Estructura, títulos oficiales, lemas y textos alternativos. Los textos se escribieron al final, con Fable, como pidió Juan, y esperan su revisión.
+> Version 0, December 14, 2026. Structure, official titles, mottos and alternative texts. The texts were written at the end, with AI help, as requested, and await review.
 
-Dos catálogos precurados por el staff para arrancar la alpha con temas sin protección intelectual (idea de Juan del 14 de diciembre: empezar con elementos y conceptos libres mientras se arma el marco para la cultura pop).
+Two catalogs pre-curated by the staff to start the alpha with topics that have no intellectual property protection (idea of December 14: start with free elements and concepts while the framework for pop culture is put together).
 
-Los archivos viven dentro del lector, en `indexer/voteranking_indexer/fundacion/`, porque Render solo publica la carpeta `indexer`. **Una base vacía se llena sola:** al arrancar, el lector carga ahí el Gran Ranking (`gran-ranking.json`), los dos catálogos y sus traducciones (`catalog.found`). Si la base ya tiene algo, no toca nada.
+The files live inside the reader, in `indexer/voteranking_indexer/fundacion/`, because Render publishes only the `indexer` folder. **An empty database fills itself:** on startup, the reader loads there the Grand Ranking (`gran-ranking.json`), the two catalogs and their translations (`catalog.found`). If the database already holds something, it touches nothing.
 
-| Catálogo | Archivo | Para quién | Galaxias | Temas | Candidatos |
+| Catalog | File | For whom | Galaxies | Topics | Candidates |
 |---|---|---|---|---|---|
-| Cripto y código | `fundacion/cripto-y-codigo.json` | Programadores, desarrolladores y la comunidad cripto | lenguajes, oficio-dev, ideas-de-cadena, historia-de-la-computacion | 20 | 116 |
-| Opinión general | `fundacion/opinion-general.json` | Todo público | ciencia, naturaleza, sabores, formas-y-colores, cultura-clasica, vida-cotidiana | 22 | 160 |
+| Crypto and code | `fundacion/cripto-y-codigo.json` | Programmers, developers and the crypto community | languages, dev-craft, blockchain-ideas, computing-history | 20 | 116 |
+| General opinion | `fundacion/opinion-general.json` | Everyone | science, nature, flavors, shapes-and-colors, classical-culture, everyday-life | 22 | 160 |
 
-## 1. Cripto y código
+## 1. Crypto and code
 
-- **Lenguajes:** "¿Cuál es el mejor lenguaje?" con 18 lenguajes y cuatro dimensiones hermanas (más elegante, más veloz, más legible, más temido). Sus cinco temas cuelgan de la categoría Programming languages, dentro de la galaxia Languages. Los lenguajes están en cinco clases (de sistemas, de la web, funcionales, de propósito general, de contratos) y "familia C" es un tipo dentro de los de sistemas. Los veteranos son una cohorte de uso interno; Fortran y COBOL, que solo estaban ahí, cuelgan directo de la categoría. Decidido por Juan el 24 de diciembre de 2026.
-- **Oficio dev:** mejor editor, mejor sistema operativo, mejor control de versiones, tabuladores o espacios, el bug más temible, mejor método de depuración, la bebida del programador, la frase más temida.
-- **Ideas de cadena:** la idea criptográfica más elegante, el mejor mecanismo de consenso, la expresión cripto más icónica, la peor pesadilla cripto.
-- **Historia de la computación:** la máquina más legendaria, el algoritmo más bello, la estructura de datos favorita.
+- **Languages:** "What is the best programming language?" with 18 languages and four sibling dimensions (most elegant, fastest, most readable, most dreaded). Its five topics hang from the category Programming languages, inside the galaxy Languages. The languages are in five classes (systems, web, functional, general-purpose, smart contract) and "C family" is a type within the systems ones. The veterans are a cohort for internal use; Fortran and COBOL, which were only there, hang directly from the category. Decided on December 24, 2026.
+- **Dev craft:** best editor, best operating system, best version control, tabs or spaces, the most fearsome bug, best debugging method, the programmer's drink, the most dreaded phrase.
+- **Blockchain ideas:** the most elegant cryptographic idea, the best consensus mechanism, the most iconic crypto phrase, the worst crypto nightmare.
+- **History of computing:** the most legendary machine, the most beautiful algorithm, the favorite data structure.
 
-**Fuera a propósito:** monedas, tokens, proyectos y empresas cripto. Votar por ellos se puede leer como recomendación de inversión, y XRPL es la red donde se vota. Tampoco hay personas vivas.
+**Left out on purpose:** coins, tokens, crypto projects and companies. Voting for them can be read as an investment recommendation, and XRPL is the network where the voting happens. There are no living people either.
 
-## 2. Opinión general
+## 2. General opinion
 
-- **Ciencia:** el elemento más fascinante, el planeta más fascinante, la figura del cielo más bella.
-- **Naturaleza:** "¿Cuál es el animal más asombroso?" con dimensiones de inteligencia y belleza, el árbol más majestuoso, la flor más bella.
-- **Sabores:** el platillo más emblemático, el mejor postre, la fruta favorita.
-- **Formas y colores:** el color más bello, la figura más perfecta, el número más fascinante.
-- **Cultura clásica:** el ser mitológico más poderoso, la maravilla del mundo antiguo, el sitio arqueológico más impresionante, la obra literaria clásica, la obra musical clásica (solo compositores muertos hace más de cien años).
-- **Vida cotidiana:** el sonido más bonito, la mejor estación del año, el mejor día de la semana.
+- **Science:** the most fascinating element, the most fascinating planet, the loveliest sight in the night sky.
+- **Nature:** "What is the most amazing animal?" with dimensions of intelligence and beauty, the most majestic tree, the most beautiful flower.
+- **Flavors:** the most iconic dish, the best dessert, the favorite fruit.
+- **Shapes and colors:** the most beautiful color, the most perfect shape, the most fascinating number.
+- **Classical culture:** the most powerful mythical being, the wonder of the ancient world, the most impressive archaeological site, the classic literary work, the classical musical work (only composers who died more than a hundred years ago).
+- **Everyday life:** the loveliest sound, the best season of the year, the best day of the week.
 
-## 3. Avisos para el staff
+## 3. Notices for the staff
 
-Un candidato con avisos queda en `borrador` hasta que el staff los resuelva.
+A candidate with notices stays in `borrador` until the staff resolves them.
 
-| Aviso | Cuántos | Qué revisar |
+| Notice | How many | What to review |
 |---|---|---|
-| `marca-por-revisar` | 28, todos en cripto y código | Nombres que también son marcas: Rust, Go, Zig, Python, JavaScript, TypeScript, PHP, Java, C#, Haskell, Elixir, Solidity, Vim, Neovim, Emacs, Nano, Helix, Visual Studio Code, Linux, FreeBSD, OpenBSD, macOS, Windows, Plan 9, Git, Mercurial, Subversion, Fossil. Propuesta: solo el nombre en texto, nunca logotipo ni mascota, con el aviso de no afiliación |
-| `cultura-viva` | 12 | Ceiba, Cempasúchil, Pan de muerto, Quetzalcóatl, Nahual, Teotihuacan, Chichén Itzá, Palenque, Monte Albán, Machu Picchu, Angkor Wat, Popol Vuh. Son patrimonio de pueblos vivos: lema e imagen con respeto, sin caricatura |
-| `imagen-por-revisar` | 8 | Sitios arqueológicos: la reproducción comercial de su imagen puede tener reglas propias del país; confirmar con el abogado antes de dibujarlos |
-| `obra-de-dominio-publico` | 16 | Obras literarias y musicales: confirmar que la obra (y la traducción o grabación que se use) está en dominio público en México |
+| `marca-por-revisar` | 28, all in crypto and code | Names that are also trademarks: Rust, Go, Zig, Python, JavaScript, TypeScript, PHP, Java, C#, Haskell, Elixir, Solidity, Vim, Neovim, Emacs, Nano, Helix, Visual Studio Code, Linux, FreeBSD, OpenBSD, macOS, Windows, Plan 9, Git, Mercurial, Subversion, Fossil. Proposal: only the name in text, never a logo or a mascot, with the non-affiliation notice |
+| `cultura-viva` | 12 | Ceiba, Cempasúchil, Pan de muerto, Quetzalcóatl, Nahual, Teotihuacan, Chichén Itzá, Palenque, Monte Albán, Machu Picchu, Angkor Wat, Popol Vuh. They are the heritage of living peoples: motto and image with respect, without caricature |
+| `imagen-por-revisar` | 8 | Archaeological sites: the commercial reproduction of their image may be subject to the country's own rules; confirm with the lawyer before drawing them |
+| `obra-de-dominio-publico` | 16 | Literary and musical works: confirm that the work (and the translation or recording used) is in the public domain |
 
-## 4. Cómo se relacionan con el ciclo del foro
+## 4. How they relate to the forum cycle
 
-[FORO_Y_CICLO.md](FORO_Y_CICLO.md) dice que la primera ronda de cada tema es la **ronda fundadora**: 14 días para proponer y 7 para curar. En un tema de catálogo esa ronda ya la hizo el staff:
+[FORO_Y_CICLO.md](FORO_Y_CICLO.md) says that the first round of each topic is the **founding round**: 14 days to propose and 7 to curate. In a catalog topic the staff has already done that round:
 
-- La lista viene curada: no hay deliberación ni prevoto (palabras de Juan).
-- Cada tema llega con `"status": "voting"` y la marca `ronda_fundadora` (origen `catalogo-precurado`, curada por el staff, sin deliberación, 0 votos iniciales).
-- Todos los candidatos entran al empezar la temporada 1 (1 de diciembre de 2026) y empiezan en 0 votos.
-- Desde la temporada 2, cada tema abre sus rondas de miembros nuevos como cualquier otro: la comunidad propone y cura, y por ahora el staff tiene la última palabra.
+- The list comes curated, with no deliberation and no pre-vote (that is how it was decided).
+- Each topic arrives with `"status": "voting"` and the mark `ronda_fundadora` (origin `catalogo-precurado`, curated by the staff, no deliberation, 0 initial votes).
+- All the candidates enter when season 1 starts (December 1, 2026) and start at 0 votes.
+- From season 2 on, each topic opens its new-member rounds like any other: the community proposes and curates, and for now the staff has the last word.
 
-Hoy el cargador guarda la estructura pero no anota la ronda 1; la propuesta está en [POSTULADO_TIPO.md](POSTULADO_TIPO.md), sección 6.
+Today the loader stores the structure but does not record round 1; the proposal is in [POSTULADO_TIPO.md](POSTULADO_TIPO.md), section 6.
 
-## 5. Formato y comandos
+## 5. Format and commands
 
-Cada archivo es un catálogo normal de `catalog.load` (`node_kinds`, `edge_types`, `nodes`, `edges`, `topics`) con claves extra: `presentacion` (preset de animación y timbre de cada tema, que se guarda con historia en `topic_presentations`), y `_catalogo` (nombre y versión) y `ronda_fundadora`, que el cargador hoy ignora. El candidato va en `attrs.postulado` de cada nodo y al cargarse pasa a `candidate_cards`, con historia ([POSTULADO_TIPO.md](POSTULADO_TIPO.md)).
+Each file is a normal `catalog.load` catalog (`node_kinds`, `edge_types`, `nodes`, `edges`, `topics`) with extra keys: `presentacion` (each topic's animation preset and timbre, stored with history in `topic_presentations`), and `_catalogo` (name and version) and `ronda_fundadora`, which the loader ignores today. The candidate goes in `attrs.postulado` of each node and on loading moves to `candidate_cards`, with history ([POSTULADO_TIPO.md](POSTULADO_TIPO.md)).
 
 ```
 cd indexer
 python -m voteranking_indexer check voteranking_indexer/fundacion/*.json
-python -m voteranking_indexer seed voteranking_indexer/fundacion/cripto-y-codigo.json   # necesita DATABASE_URL
+python -m voteranking_indexer seed voteranking_indexer/fundacion/cripto-y-codigo.json   # needs DATABASE_URL
 python -m voteranking_indexer traducciones cargar voteranking_indexer/fundacion/traducciones/es.json
 ```
 
-Los catálogos están escritos en inglés, el idioma base del sitio (`docs/TRADUCCION.md`). Sus traducciones están en `fundacion/traducciones/`, un archivo por idioma.
+The catalogs are written in English, the site's base language (`docs/TRADUCCION.md`). Their translations are in `fundacion/traducciones/`, one file per language.
 
-Las pruebas en `indexer/tests/test_catalogos.py` revisan los dos catálogos, que no choquen entre sí ni con el catálogo de ejemplo, que cada candidato tenga lugar en el glosario, y que se carguen en PostgreSQL con 0 votos.
+The tests in `indexer/tests/test_catalogos.py` check the two catalogs, that they do not clash with each other or with the example catalog, that each candidate has a place in the glossary, and that they load into PostgreSQL with 0 votes.
 
-## 6. Los textos oficiales
+## 6. The official texts
 
-Escritos el 14 de diciembre de 2026. En cada candidato, `"textos": "listos"` quiere decir que ya tiene título, lema y texto alternativo; el estado sigue en `borrador` hasta la revisión del staff.
+Written on December 14, 2026. In each candidate, `"textos": "listos"` means that it already has a title, a motto and an alternative text; the status stays `borrador` until the staff's review.
 
-- **Título (hasta 48 caracteres):** el nombre llano, como se busca y se dice. Casi todos los títulos de trabajo quedaron como oficiales. Cambios: "Mercurio (elemento)" y "Mercurio (planeta)", para distinguirlos como pide el reglamento; las obras musicales llevan a su autor ("Novena Sinfonía, de Beethoven"); los mecanismos de consenso llevan artículo, igual que las ideas criptográficas ("La prueba de trabajo"); y "Pagar más de comisión que de envío".
-- **Lema (hasta 140 caracteres; el más largo tiene 109):** una o dos frases originales que dicen qué es el candidato y por qué merece un voto. No cita textos ajenos ni letras de obras.
-- **Marcas:** el lema habla del carácter de la herramienta, sin lemas comerciales ni afirmaciones de afiliación. El texto alternativo describe un objeto o una escena, nunca el logotipo ni la mascota.
-- **Cultura viva:** lemas descriptivos y respetuosos, que nombran al pueblo o la tradición de origen (Ceiba, Quetzalcóatl, Nahual, Popol Vuh). El tema se titula "¿Cuál es el ser mitológico más poderoso?", porque incluye una deidad; su slug no cambió.
-- **Ideas de cadena:** ningún lema recomienda comprar, vender ni guardar nada; el tema de consenso pide votar por la idea, no por una red ni por una moneda.
-- **Texto alternativo:** describe en una frase la imagen que se va a dibujar, y sirve de guía para quien la dibuje. Se ajusta cuando exista el archivo.
-- **Texto de cada tema:** la pregunta oficial en `title` y una presentación de una o dos frases en `description`, que invita a votar.
+- **Title (up to 48 characters):** the plain name, the way it is searched for and said. Almost all the working titles became official. Changes: "Mercury (element)" and "Mercury (planet)", to tell them apart as the rulebook asks; the musical works carry their author ("Ninth Symphony, by Beethoven"); in Spanish the consensus mechanisms carry an article, like the cryptographic ideas ("La prueba de trabajo", proof of work); and "Paying more in fees than you sent".
+- **Motto (up to 140 characters; the longest has 109):** one or two original sentences that say what the candidate is and why it deserves a vote. It does not quote other people's texts or the lyrics of works.
+- **Trademarks:** the motto speaks of the tool's character, with no commercial slogans and no claims of affiliation. The alternative text describes an object or a scene, never the logo or the mascot.
+- **Living culture:** descriptive and respectful mottos, which name the people or the tradition of origin (Ceiba, Quetzalcóatl, Nahual, Popol Vuh). The topic is titled "What is the most powerful mythical being?", because it includes a deity; its slug did not change.
+- **Blockchain ideas:** no motto recommends buying, selling or holding anything; the consensus topic asks to vote for the idea, not for a network or a coin.
+- **Alternative text:** describes in one sentence the image that will be drawn, and serves as a guide for whoever draws it. It is adjusted when the file exists.
+- **Text of each topic:** the official question in `title` and an introduction of one or two sentences in `description`, which invites people to vote.
 
-## 7. Pendientes
+## 7. Pending
 
-- **Revisión de los textos [Decide Juan]:** los títulos, los lemas y los textos alternativos ya están escritos (sección 6). Todos los candidatos siguen en `borrador` hasta que el staff los apruebe y resuelva sus avisos.
-- **Imágenes:** cada candidato describe la imagen que necesita; todas propias o de dominio público.
-- **Orden inicial con todo en 0 [Decide Juan]:** si todos empiezan en 0, el primero de la lista tiene ventaja. Sugiero orden al azar en cada visita, o alfabético.
-- **Catálogo de ejemplo en la alpha:** apagado. `catalogo_ejemplo.json` tiene personajes protegidos (Gandalf, Dumbledore, Godzilla…) y es solo para probar en local. Juan lo apagó en el panel de Render el 17 de diciembre de 2026, pero `render.yaml` todavía decía `VR_SEED_EXAMPLE="1"` y el 24 volvió a cargarse al cambiar ese archivo. Ahora dice `"0"` y una prueba lo cuida (`indexer/tests/test_deploy.py`).
-- **Cuál tema estrena:** sigue abierto en el chat principal.
+- **Review of the texts [To be decided]:** the titles, the mottos and the alternative texts are already written (section 6). All the candidates stay in `borrador` until the staff approves them and resolves their notices.
+- **Images:** each candidate describes the image it needs; all of them the project's own or in the public domain.
+- **Initial order with everything at 0 [To be decided]:** if all start at 0, the first on the list has an advantage. Suggested: random order on each visit, or alphabetical.
+- **Example catalog in the alpha:** switched off. `catalogo_ejemplo.json` is only for testing locally. Until December 28, 2026 it carried characters from other people's works and real people; since then it carries figures from public-domain myths and legends (Merlin, Circe, Grendel…). It was switched off in the Render panel on December 17, 2026, but `render.yaml` still said `VR_SEED_EXAMPLE="1"` and on the 24th it was loaded again when that file changed. Now it says `"0"` and a test guards it (`indexer/tests/test_deploy.py`).
+- **Which topic debuts:** still open in the main chat.

@@ -1,39 +1,41 @@
-# Sonido y animación: la base de la fiesta
+# Sound and animation: the base of the party
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Juan eligió el 14 de diciembre de 2026 esta base: **ECharts** para las gráficas, **Motion** para animar la interfaz y **sonido propio**, sintetizado en el navegador. Así las gráficas que ya existen se enriquecen sin rehacerlas y no hay archivos de audio que licenciar.
+On December 14, 2026 this base was chosen: **ECharts** for the charts, **Motion** to animate the interface and **our own sound**, synthesized in the browser. This way the charts that already exist are enriched without redoing them and there are no audio files to license.
 
-## Qué hace cada pieza
+**A single audio file.** The piece for the theater's verdict (`frontend/public/music/teatro-veredicto.ogg` and `.mp3`, since December 17, 2026) is the only recorded music on the site. It is the project's own: it was composed for voteRanking and synthesized from scratch with code, with no samples or melodies from anyone else. Everything else sounds in the browser.
 
-| Pieza | Para qué | Dónde |
+## What each piece does
+
+| Piece | What for | Where |
 |---|---|---|
-| ECharts | Barras, posiciones, radar, red y pulso de votos, con sus animaciones de entrada y de cambio | `frontend/components/*Chart*.tsx`, `RankingBars.tsx` |
-| Motion | Resortes al tocar botones, el podio que se reacomoda al cambiar de vista, números que cuentan | `MotionRoot.tsx`, `Podium.tsx`, `AnimatedNumber.tsx` |
-| CSS | Entradas de tarjetas y podios, que se ven aunque no cargue JavaScript | `frontend/app/globals.css` |
-| Sonido | Dos notas al firmar, fanfarria al confirmarse el voto y sonidos cortos de la interfaz, hechos con Web Audio. Desde el 15 de diciembre de 2026 suenan con la marimba, las palmas y la sonaja de la identidad (`IDENTIDAD.md`) | `frontend/lib/sound.ts` |
-| Papel picado | La celebración del voto en dos tiempos, en canvas: destello al firmar; guirnalda, papel, listones y cohetes al confirmarse ([sección 8](VOTO_Y_FIESTA.md#8-las-fiestas-grandes)) | `frontend/lib/celebrate.ts` |
-| Sello | "Voto confirmado", en la hoja del voto; con las animaciones en pausa aparece fijo | `VoteSheet.tsx`, `globals.css` |
-| Los dos botones | Sonido y animaciones, juntos en la cabecera de todas las páginas | `frontend/components/Ambiente.tsx`, `frontend/lib/animaciones.ts` |
-| Los dos interruptores | Lo mismo, dentro de Ajustes, la hoja del engranaje ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)). Dicen y cambian lo mismo que los botones | `frontend/components/HojaDeAjustes.tsx` |
+| ECharts | Bars, positions, radar, network and vote pulse, with their entry and change animations | `frontend/components/*Chart*.tsx`, `RankingBars.tsx` |
+| Motion | Springs when buttons are tapped, the podium that rearranges itself when the view changes, numbers that count | `MotionRoot.tsx`, `Podium.tsx`, `AnimatedNumber.tsx` |
+| CSS | Entrances of cards and podiums, which are seen even if JavaScript does not load | `frontend/app/globals.css` |
+| Sound | Two notes on signing, a fanfare when the vote is confirmed and short interface sounds, made with Web Audio. Since December 15, 2026 they sound with the marimba, the claps and the rattle of the identity (`IDENTIDAD.md`) | `frontend/lib/sound.ts` |
+| Cut paper | The celebration of the vote in two beats, on canvas: a flash on signing; garland, paper, streamers and rockets on confirmation ([section 8](VOTO_Y_FIESTA.md#8-the-big-parties)) | `frontend/lib/celebrate.ts` |
+| Seal | "Vote confirmed", on the vote sheet; with animations paused it appears still | `VoteSheet.tsx`, `globals.css` |
+| The two buttons | Sound and animations, together in the header of every page | `frontend/components/Ambiente.tsx`, `frontend/lib/animaciones.ts` |
+| The two switches | The same, inside Settings, the gear's sheet ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)). They say and change the same as the buttons | `frontend/components/HojaDeAjustes.tsx` |
 
-## Reglas
+## Rules
 
-- **La música y los sonidos empiezan encendidos, por ahora.** Juan lo pidió el 24 de diciembre de 2026 ("deja on la musica y sonidos por defecto por ahora"). Antes el sitio empezaba en silencio (decisión 8 de la revisión general, 15 de diciembre de 2026). Para volver a eso basta con poner en `false` los dos valores de `SOUND_DEFAULTS` (`frontend/lib/sound.ts`) y las dos líneas de su prueba.
-- **Quien ya eligió, encender o apagar, conserva su elección** en ese navegador. Se apaga con un toque en el botón de la cabecera, en todas las páginas y también con el teclado; lo que esté sonando se calla en ese momento. Al encenderlo suena un saludo corto de marimba. Los sonidos cortos de la interfaz son un segundo ajuste (la casilla de "Prueba la fiesta", en la portada) y solo suenan si el sonido del sitio está encendido.
-- **Nada suena antes del primer toque.** Ningún navegador lo permite. Hasta entonces el sitio no pide audio, el botón sale encendido pero con las ondas tenues, y su letrero dice que el sonido empieza con el primer toque o tecla. Lo que quiso sonar antes se pierde: no se acumula. Si el toque llega a media función del teatro, la música entra ahí mismo, a tiempo con lo que se ve. Si lo primero que se toca es el botón de sonido, se apaga sin que suene nada.
-- **Qué suena solo:** la música del teatro (en la portada, en cada visita con función), la fiesta del ranking general cuando llegan votos, la cuenta atrás de los últimos 10 segundos y las fiestas de cierre y despedida. Con las animaciones en pausa el teatro no tiene función ni música. En otra pestaña, la música del teatro se calla.
-- **Si la fiesta se queda callada, el botón avisa.** Solo cuando el sitio empieza en silencio, así que por ahora no se ve. La primera vez que una fanfarria no suena porque el sonido sigue apagado de origen, un aro dorado rodea el botón de sonido. Pasa una vez por visita y nunca a quien ya eligió, encender o apagar.
-- **Las animaciones se pausan con un botón visible** en la cabecera, junto al de sonido. Pausa todo el sitio: ECharts apaga sus animaciones, Motion deja solo cambios de opacidad, el CSS acorta las animaciones y transiciones, el carrusel no avanza solo y no hay papel picado ni vibración. Si la fiesta está cayendo cuando se pausa, el papel se va en ese momento.
-- **Reducir movimiento se respeta en todo:** quien lo pidió en su sistema encuentra el sitio ya en pausa. El botón manda después en los dos sentidos, solo en este sitio y en ese navegador: puede reanudar aquí aunque su sistema pida menos movimiento. Si elige lo mismo que su sistema, el sitio vuelve a seguir al sistema.
-- **Un solo lugar decide si se anima:** `lib/animaciones.ts`. Ningún componente pregunta por su cuenta por "reducir movimiento"; una prueba lo vigila. En el CSS, cada regla de `prefers-reduced-motion` tiene su gemela para `html[data-animaciones="pausadas"]`; otra prueba vigila que digan lo mismo.
-- **Cada toque contesta:** un letrero corto ("Sonido encendido", "Animaciones en pausa") aparece bajo los botones y lo oye quien usa lector de pantalla. En pantallas angostas los botones muestran solo su dibujo; el nombre sigue ahí para el lector de pantalla.
-- **Solo se anima transform y opacity**, para que se vea fluido también en celulares sencillos.
-- Cada gráfica trae su resumen en texto y su tabla, para quien no la ve.
+- **Music and sounds start switched on, for now.** This was requested on December 24, 2026. Before that the site started in silence (decision 8 of the general review, December 15, 2026). To go back to that, it is enough to set to `false` the two values of `SOUND_DEFAULTS` (`frontend/lib/sound.ts`) and the two lines of its test.
+- **Whoever has already chosen, on or off, keeps their choice** in that browser. It is switched off with one tap on the header button, on every page and also with the keyboard; whatever is playing goes quiet at that moment. On switching it on, a short marimba greeting plays. The short interface sounds are a second setting (the checkbox in "Try the party", on the home page) and only play if the site's sound is on.
+- **Nothing sounds before the first tap.** No browser allows it. Until then the site does not ask for audio, the button shows as on but with faint waves, and its label says that sound starts with the first tap or key. What tried to play before is lost: it does not pile up. If the tap comes in the middle of a theater show, the music comes in right there, in time with what is seen. If the first thing tapped is the sound button, it switches off without anything sounding.
+- **What plays by itself:** the theater's music (on the home page, on each visit with a show), the party of the general ranking when votes arrive, the countdown of the last 10 seconds and the closing and farewell parties. With animations paused the theater has no show and no music. In another tab, the theater's music goes quiet.
+- **If the party stays quiet, the button says so.** Only when the site starts in silence, so for now it is not seen. The first time a fanfare does not sound because the sound is still off by default, a golden ring surrounds the sound button. It happens once per visit and never to someone who has already chosen, on or off.
+- **Animations are paused with a visible button** in the header, next to the sound one. It pauses the whole site: ECharts turns off its animations, Motion leaves only opacity changes, the CSS shortens animations and transitions, the carousel does not advance by itself and there is no cut paper and no vibration. If the party is falling when it is paused, the paper goes away at that moment.
+- **Reduce motion is respected everywhere:** whoever asked for it in their system finds the site already paused. After that the button rules in both directions, only on this site and in that browser: it can resume here even if their system asks for less motion. If they choose the same as their system, the site goes back to following the system.
+- **A single place decides whether things animate:** `lib/animaciones.ts`. No component asks about "reduce motion" on its own; a test watches over it. In the CSS, each `prefers-reduced-motion` rule has its twin for `html[data-animaciones="pausadas"]`; another test watches that they say the same.
+- **Every tap answers:** a short label ("Sound on", "Animations paused") appears under the buttons and is heard by those who use a screen reader. On narrow screens the buttons show only their drawing; the name is still there for the screen reader.
+- **Only transform and opacity are animated**, so that it looks smooth on simple phones too.
+- Each chart comes with its text summary and its table, for those who cannot see it.
 
-## Subhito pendiente, para "Voto y fiesta"
+## Pending sub-milestone, for "Vote and party"
 
-- Identidad visual propia (paleta, tipografía, ilustraciones).
-- Sonidos más trabajados con archivos, encargados o con licencia clara. Ya hay dónde ponerlos: `loadSample("signed" | "confirmed" | "tap" | …, dirección)` en `sound.ts` hace que el archivo suene en lugar del sintetizado, sin cambiar a quien lo usa.
+- A visual identity of its own (palette, typography, illustrations).
+- More polished sounds with files, commissioned or with a clear license. There is already a place to put them: `loadSample("signed" | "confirmed" | "tap" | …, dirección)` in `sound.ts` makes the file play instead of the synthesized one, without changing whoever uses it.
 
-La celebración del voto en dos tiempos ya está construida (ver [VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). Usa los colores actuales; cuando exista la identidad propia, se cambian en `celebrate.ts` (`COLORS`) y en `globals.css`.
+The celebration of the vote in two beats is already built (see [VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). It uses the current colors; when the project's own identity exists, they are changed in `celebrate.ts` (`COLORS`) and in `globals.css`.

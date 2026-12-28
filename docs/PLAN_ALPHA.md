@@ -1,178 +1,178 @@
-# voteRanking: plan de la versión alpha
+# voteRanking: plan for the alpha version
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-> Propuesta, 13 de diciembre de 2026. Cierra la etapa conceptual (tag `v0.1.0-concepto`) y abre la planeación de la alpha.
+> Proposal, December 13, 2026. It closes the conceptual stage (tag `v0.1.0-concepto`) and opens the planning of the alpha.
 >
-> Actualizado el mismo día con las decisiones del fundador (sección 3). Lo marcado **[Recomendación]** lo decide el fundador; las decisiones grandes de arquitectura no se construyen sin su visto bueno. Se apoya en `DISENO.md` (v0.6), `RECURSOS_Y_STACK.md` y `MULTICADENA.md`. Los temas de legalidad, derechos de autor y manejo de datos se documentan aparte, en un documento interno privado; aquí solo se nombran.
+> Updated the same day with the founder's decisions (section 3). What is marked **[Recommendation]** is decided by the founder; big architecture decisions are not built without the founder's approval. It builds on `DISENO.md` (v0.6), `RECURSOS_Y_STACK.md` and `MULTICADENA.md`. The topics of legality, copyright and data handling are documented separately, in a private internal document; here they are only named.
 
-## 1. Conclusiones de la etapa conceptual
+## 1. Conclusions of the conceptual stage
 
-1. **Qué es:** unos "Óscar públicos y perpetuos". Las comunidades de fans postulan, discuten y votan rankings de lo que les importa; los rankings consolidados se siguen votando para siempre y guardan su historia.
-2. **Cómo se siente:** la "fiesta de los gráficos coloridos". Gráficas animadas e interactivas, celebración con papel picado y fanfarrias al votar. La accesibilidad y la experiencia de votar van primero.
-3. **Cómo se organiza:** una **red multidimensional** de clasificaciones, no un árbol fijo. El "bosque" (rubro, árboles, ramas, hojas, subcategorías como voz o baile) es solo un ejemplo; caben muchas formas de organizar y graficar.
-4. **Ciclo de un ranking:** postulación en el foro web, curado y discusión, votación en la cadena, ranking consolidado votable para siempre.
-5. **Cadena:** solo XRPL, Testnet y Xaman primero; núcleo listo para sumar cadenas después. **Sin token propio**: se vota con XRP.
-6. **La web es el explorador:** se navega, busca y discute sin wallet; la wallet aparece solo al votar.
-7. **Gobierno:** centralizado al inicio; moderación por el fandom y DAO quedan anotadas para después.
-8. **Valor de la plataforma:** los votos son públicos en la cadena; el valor privado está fuera de la cadena (índice, análisis, estudios con IA). El uso de mercado, si llega, sería solo con datos agregados y anónimos y con consentimiento; sigue en discusión.
-9. **Legalidad y privacidad desde el diseño:** se consideran en cada decisión desde hoy; los textos formales se escriben después con un abogado.
+1. **What it is:** public and permanent rankings, voted by the fans. Fan communities propose, discuss and vote on rankings of what matters to them; consolidated rankings keep being voted on forever and keep their history.
+2. **How it feels:** the "party of colorful charts". Animated and interactive charts, a celebration with cut paper and fanfares on voting. Accessibility and the voting experience come first.
+3. **How it is organized:** a **multidimensional network** of classifications, not a fixed tree. The "forest" (field, trees, branches, leaves, subcategories such as voice or dance) is only an example; many ways of organizing and charting fit.
+4. **Cycle of a ranking:** proposal in the web forum, curation and discussion, voting on the chain, a consolidated ranking that can be voted on forever.
+5. **Chain:** only XRPL, Testnet and Xaman first; a core ready to add chains later. **No token of its own**: voting is done with XRP.
+6. **The site is the explorer:** people browse, search and discuss without a wallet; the wallet appears only when voting.
+7. **Governance:** centralized at the start; moderation by the fandom and a DAO are noted for later.
+8. **Value of the platform:** votes are public on the chain; the private value is off the chain (index, analysis, studies with AI). Market use, if it comes, would be only with aggregated and anonymous data and with consent; it is still under discussion.
+9. **Legality and privacy by design:** they are considered in every decision from today; the formal texts are written later with a lawyer.
 
-## 2. Stack recomendado, pieza por pieza
+## 2. Recommended stack, piece by piece
 
-La regla es **pocas piezas, y cada una crece cambiando de plan, no de tecnología**. Se respeta el código que ya existe (`frontend/` en Next.js y `indexer/` en Python).
+The rule is **few pieces, and each one grows by changing plan, not technology**. The code that already exists is respected (`frontend/` in Next.js and `indexer/` in Python).
 
 ```
-[Navegador] --(explora sin wallet)--> [Web: Next.js en Vercel] --(firma del voto)--> [Xaman] --> [XRPL Testnet]
-                                           |                                                     |
-                                           v                                                     v
-                                 [PostgreSQL en Neon] <------- escribe votos -------- [Lector Python + API, siempre encendido]
-                                           |
-                                 [Imágenes en Cloudflare R2]
+[Browser] --(explores without a wallet)--> [Site: Next.js on Vercel] --(signs the vote)--> [Xaman] --> [XRPL Testnet]
+                                                |                                                      |
+                                                v                                                      v
+                                      [PostgreSQL on Neon] <------- writes votes -------- [Python reader + API, always on]
+                                                |
+                                      [Images on Cloudflare R2]
 ```
 
-### 2.1 Web insignia: Next.js en Vercel
-- **Qué hace:** el explorador (portada con tendencias, buscador, páginas de cada ranking), las gráficas, el flujo de voto con Xaman y el foro.
-- **Por qué:** ya está escrita en Next.js, React y TypeScript con ECharts. Vercel es la casa natural de Next.js: cada cambio en GitHub sale publicado solo, con vista previa por rama.
-- **Cómo escala:** las páginas de rankings se guardan en la CDN y se refrescan cada pocos segundos; más tráfico es más plan, no otra tecnología. Cada lectura se guarda 15 segundos; la primera visita después de eso espera la nueva en vez de ver la vieja, y si el lector no contesta ve la última que hubo (`lib/alDia.ts`).
-- **Gráficas:** ECharts cubre barras, línea de tiempo, radar y **grafos de red** (para la red multidimensional). La celebración ya existe en `lib/celebrate.ts`.
+### 2.1 Flagship site: Next.js on Vercel
+- **What it does:** the explorer (home page with trends, search, each ranking's pages), the charts, the voting flow with Xaman and the forum.
+- **Why:** it is already written in Next.js, React and TypeScript with ECharts. Vercel is the natural home of Next.js: every change in GitHub is published by itself, with a preview per branch.
+- **How it scales:** the ranking pages are stored in the CDN and refreshed every few seconds; more traffic means a bigger plan, not another technology. Each read is kept for 15 seconds; the first visit after that waits for the new one instead of seeing the old one, and if the reader does not answer it sees the last one there was (`lib/alDia.ts`).
+- **Charts:** ECharts covers bars, timeline, radar and **network graphs** (for the multidimensional network). The celebration already exists in `lib/celebrate.ts`.
 
-### 2.2 Lector de la cadena y API: Python en un servidor pequeño siempre encendido
-- **Qué hace:** lee los pagos con memo que llegan a la cuenta del proyecto en XRPL, valida cada voto, recalcula rankings y responde a la web con FastAPI.
-- **Por qué:** ya existe (`indexer/`, con xrpl-py, FastAPI y pruebas). Debe estar siempre leyendo, por eso no va en funciones que se apagan.
-- **Cómo escala:** primero se separa el lector de la API; luego un lector por cadena y varias copias de la API.
+### 2.2 Chain reader and API: Python on a small always-on server
+- **What it does:** it reads the payments with a memo that arrive at the project's account on XRPL, validates each vote, recalculates rankings and answers the site with FastAPI.
+- **Why:** it already exists (`indexer/`, with xrpl-py, FastAPI and tests). It must always be reading, which is why it does not go in functions that switch off.
+- **How it scales:** first the reader is separated from the API; then one reader per chain and several copies of the API.
 
-### 2.3 Base de datos: PostgreSQL administrado
-- **Qué guarda:** votos indexados, rankings y su historia, fotos por temporada, tendencias, búsqueda, foro, roles y registro de moderación.
-- **Por qué:** con foro, la web y el lector escriben a la vez, y eso pide una base de verdad. Desde el hito 1 el lector ya guarda todo en PostgreSQL; el modelo está explicado en [DATOS_EN_RED.md](DATOS_EN_RED.md).
-- **Modelo de datos en red, no en árbol:** elementos (nodos) y relaciones (aristas con tipo: "pertenece a", "es subcategoría de", "compite en"). Así caben el bosque y cualquier otra forma de organizar sin rehacer tablas.
-- **Cómo escala:** subir tamaño; réplicas de solo lectura para el explorador; buscador dedicado (Meilisearch o Typesense) cuando Postgres ya no alcance.
+### 2.3 Database: managed PostgreSQL
+- **What it stores:** indexed votes, rankings and their history, season snapshots, trends, search, forum, roles and the moderation log.
+- **Why:** with a forum, the site and the reader write at the same time, and that calls for a real database. Since milestone 1 the reader already stores everything in PostgreSQL; the model is explained in [DATOS_EN_RED.md](DATOS_EN_RED.md).
+- **A network data model, not a tree:** elements (nodes) and relations (edges with a type: "belongs to", "is a subcategory of", "competes in"). This way the forest and any other way of organizing fit without redoing tables.
+- **How it scales:** increase the size; read-only replicas for the explorer; a dedicated search engine (Meilisearch or Typesense) when Postgres is no longer enough.
 
-### 2.4 Imágenes: Cloudflare R2
-- Arte donado y tarjetas para redes sociales. Se paga por espacio y la salida de datos no cuesta.
+### 2.4 Images: Cloudflare R2
+- Donated art and cards for social networks. It is paid by storage space and data egress costs nothing.
 
-### 2.5 Wallet: Xaman en Testnet
-- Ya conectada en `lib/wallets/xaman.ts`. Sirve para votar y para iniciar sesión en el foro firmando un mensaje, sin contraseñas.
+### 2.5 Wallet: Xaman on Testnet
+- Already connected in `lib/wallets/xaman.ts`. It serves to vote and to sign in to the forum by signing a message, without passwords.
 
-### 2.6 Lo que no entra todavía
-Caché dedicada (Redis), buscador dedicado, colas de trabajos, nodo propio de XRPL, contratos inteligentes y otras cadenas. Se suman cuando una medida lo pida.
+### 2.6 What does not go in yet
+A dedicated cache (Redis), a dedicated search engine, job queues, an XRPL node of our own, smart contracts and other chains. They are added when a measurement calls for it.
 
-## 3. Las seis decisiones: lo que decidió el fundador
+## 3. The six decisions: what the founder decided
 
-| Decisión | Estado | Detalle |
+| Decision | Status | Detail |
 |---|---|---|
-| Neon o Supabase | **[Decidido] Neon** | El fundador preguntó por la cuenta clásica con correo para captar datos voluntarios. Se decidió: en la alpha, los datos voluntarios (edad, país, gustos) se ligan a la wallet con consentimiento, y la base queda lista para sumar cuentas con correo después. |
-| Foro propio o Discourse | **[Decidido] Foro propio** | En palabras del fundador, "para mayor potencia y control". |
-| Dónde vive el lector | **[Decidido] Render** | Le quita trabajo a un equipo pequeño. Servicio de $7 al mes en la alpha. |
-| Escribir en el foro | **[Decidido] Solo con wallet hasta alcanzar madurez** | Leer y explorar siguen sin wallet. |
-| Cuándo pasar a PostgreSQL | **[Decidido] Desde el inicio** | Facilita transiciones y costos después, y deja experiencia en su uso. En el hito 1 se retiró SQLite por completo: también las pruebas corren contra PostgreSQL. |
-| Miembros nuevos en un ranking consolidado | **[Decidido] Sí, por rondas periódicas, entrando desde abajo** | Sin votos heredados; su historia empieza ese día. Cada cuánto hay rondas: [Abierto]. |
+| Neon or Supabase | **[Decided] Neon** | The founder asked about the classic account with email to collect voluntary data. It was decided: in the alpha, the voluntary data (age, country, interests) is tied to the wallet with consent, and the database is left ready to add accounts with email later. |
+| Own forum or Discourse | **[Decided] Own forum** | To have more power and control. |
+| Where the reader lives | **[Decided] Render** | It takes work off a small team. A $7 per month service in the alpha. |
+| Writing in the forum | **[Decided] Only with a wallet until maturity is reached** | Reading and exploring stay without a wallet. |
+| When to move to PostgreSQL | **[Decided] From the start** | It makes transitions and costs easier later, and leaves experience in its use. In milestone 1 SQLite was removed completely: the tests also run against PostgreSQL. |
+| New members in a consolidated ranking | **[Decided] Yes, by periodic rounds, entering from the bottom** | No inherited votes; their history starts that day. How often there are rounds: [Open]. |
 
-### 3.1 Modelo de voto aceptado
+### 3.1 Accepted vote model
 
-Al hablar de los miembros nuevos surgió si el fan puede mover su voto. Se aceptó este modelo: [Decidido]
+When discussing the new members the question came up of whether the fan can move their vote. This model was accepted: [Decided]
 
-- **Voto gratis movible.** Es una ficha que el fan puede cambiar de candidato. Al moverlo, el anterior baja exactamente lo que valía ese voto y el nuevo sube lo mismo.
-- **Cómo funciona en XRPL:** un voto en la cadena no se borra nunca. Mover el voto es enviar un voto nuevo que el conteo toma como el vigente; el anterior queda en la historia. El lector solo tiene que quedarse con el último voto gratis de cada wallet por ranking y temporada.
-- **Tiempo de espera** entre un cambio y otro, para evitar abusos (duración [Abierto]).
-- **Votos pagados fijos por temporada.**
-- **Dos vistas del ranking:** el **de hoy** (votos vigentes) y el **histórico de todos los tiempos** (todo lo que se votó).
+- **Movable free vote.** It is a chip that the fan can change from one candidate to another. On moving it, the previous one drops exactly what that vote was worth and the new one rises the same.
+- **How it works on XRPL:** a vote on the chain is never erased. Moving the vote means sending a new vote that the count takes as the one in force; the previous one stays in the history. The reader only has to keep the last free vote of each wallet per ranking and season.
+- **Waiting time** between one change and the next, to prevent abuse (duration [Open]).
+- **Paid votes fixed per season.**
+- **Two views of the ranking:** **today's** (votes in force) and the **all-time historical** one (everything that was voted).
 
-Implicaciones para la alpha: el esquema guarda cada voto con su momento y marca cuál está vigente; el lector rechaza un cambio hecho antes de que pase el tiempo de espera; las páginas de ranking muestran las dos vistas y la línea de tiempo enseña cómo se mueven los votos.
+Implications for the alpha: the schema stores each vote with its moment and marks which one is in force; the reader rejects a change made before the waiting time passes; the ranking pages show the two views and the timeline shows how votes move.
 
-## 4. Alcance de la alpha
+## 4. Scope of the alpha
 
-**Objetivo:** probar con un grupo pequeño de fans el ciclo completo de un ranking y la experiencia de votar, en Testnet.
+**Goal:** to test with a small group of fans the full cycle of a ranking and the voting experience, on Testnet.
 
-**Entra:**
-- XRPL **Testnet** con **Xaman**; XRP de prueba del faucet, sin dinero real.
-- Explorador sin wallet: portada con tendencias, buscador, páginas de ranking.
-- Gráficas: barras, línea de tiempo, radar por candidato y una primera vista de **red** (grafo) para la organización multidimensional.
-- Voto con Xaman y celebración en dos tiempos (al firmar y al confirmarse), con opción de quitar sonido y respeto a "reducir movimiento".
-- Foro con inicio de sesión por wallet: postulaciones, curado por el equipo, discusión, botón de reportar, cola y registro de moderación, roles (fan, moderador, admin).
-- Ciclo de vida completo: postulación, curado, huella de la lista final en XRPL, votación, ranking consolidado con historia y foto por temporada.
-- Voto gratis movible con tiempo de espera, votos pagados fijos por temporada y las dos vistas del ranking (hoy e histórico).
-- Unas pocas dimensiones fijas por ranking (sin votar cambios de dimensión todavía).
-- Imagen para compartir en redes tras votar.
-- Revisión de accesibilidad (pautas WCAG 2.1 AA) y diseño pensado primero para celular.
-- Aviso de privacidad y términos en borrador visibles en el sitio, con aviso claro de prototipo.
-- Medición básica y respetuosa de uso, con consentimiento, para aprender (sin vender ni compartir datos).
-- Datos voluntarios del fan (edad, país, gustos) ligados a su wallet, solo con consentimiento; la base queda lista para sumar cuentas con correo después.
+**In:**
+- XRPL **Testnet** with **Xaman**; test XRP from the faucet, no real money.
+- Explorer without a wallet: home page with trends, search, ranking pages.
+- Charts: bars, timeline, radar per candidate and a first **network** view (graph) for the multidimensional organization.
+- Voting with Xaman and a celebration in two beats (on signing and on confirmation), with the option to turn off sound and respect for "reduce motion".
+- Forum with sign-in by wallet: proposals, curation by the team, discussion, report button, moderation queue and log, roles (fan, moderator, admin).
+- Full life cycle: proposal, curation, fingerprint of the final list on XRPL, voting, consolidated ranking with history and a season snapshot.
+- Movable free vote with waiting time, paid votes fixed per season and the two views of the ranking (today and historical).
+- A few fixed dimensions per ranking (without voting on dimension changes yet).
+- Image to share on social networks after voting.
+- Accessibility review (WCAG 2.1 AA guidelines) and a design thought out first for phones.
+- Privacy notice and terms in draft visible on the site, with a clear prototype notice.
+- Basic and respectful measurement of use, with consent, to learn (without selling or sharing data).
+- The fan's voluntary data (age, country, interests) tied to their wallet, only with consent; the database is left ready to add accounts with email later. **It changed with the account:** today only an age range and three interests are stored, with no country and no exact age ([CUENTA.md](CUENTA.md)).
 
-**No entra:**
-- Red principal de XRPL ni dinero real; otras cadenas; contratos inteligentes.
-- Token propio (descartado), DAO y moderación por el fandom.
-- Ranking de fans completo (a lo sumo una vista simple de "visionario").
-- Productos de datos de mercado y análisis con IA (solo se deja el modelo de datos preparado y el consentimiento en el diseño).
-- Participación de titulares de derechos (IP), apps móviles nativas y publicidad pagada.
+**Out:**
+- XRPL Mainnet and real money; other chains; smart contracts.
+- Own token (discarded), DAO and moderation by the fandom.
+- Full Fan Ranking (at most a simple "visionary" view).
+- Market data products and AI analysis (only the data model is left prepared and consent is in the design).
+- Participation of rights holders (IP), native mobile apps and paid advertising.
 
-## 5. Plan de desarrollo por hitos
+## 5. Development plan by milestones
 
-Cada hito termina con algo que se puede usar. No se fijan fechas: el ritmo depende del tiempo disponible del fundador.
+Each milestone ends with something that can be used. No dates are set: the pace depends on the founder's available time.
 
-| Hito | Entregables | Listo cuando |
+| Milestone | Deliverables | Ready when |
 |---|---|---|
-| **0. Cimientos** | PR de `primera-version` a `main`; pruebas automáticas en GitHub; vista previa en Vercel; lector en Render; base en Neon | Cada cambio sale publicado solo y las pruebas pasan |
-| **1. Datos en red** | Esquema en Postgres con nodos y relaciones, temporadas, fotos por temporada, historia de posiciones y voto vigente contra histórico; migración desde SQLite. **Construido en diciembre de 2026:** ver [DATOS_EN_RED.md](DATOS_EN_RED.md) | El lector guarda votos en Postgres y se puede reconstruir todo leyendo la Testnet |
-| **2. Explorador** | Portada con tendencias, buscador, páginas de ranking con barras, línea de tiempo, radar y vista de red. **Construido en diciembre de 2026**, con el paradigma provisional de temporadas trimestrales y 7 días de espera (ver [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.8) | Alguien sin wallet encuentra un ranking y entiende su historia |
-| **3. Voto y fiesta** | Flujo de voto con Xaman pulido, mover el voto gratis con tiempo de espera, guía para crear wallet de prueba, celebración en dos tiempos, imagen para compartir. **Construido en diciembre de 2026.** Desde el 17 de diciembre se vota con Xaman en la Testnet en el sitio publicado ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)). El "modo práctica" queda solo para cuando falta la clave de Xaman, como al trabajar en local (ver [VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). Subhito: identidad visual propia y sonidos con archivos sobre la base de [SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md) | Un fan nuevo vota en pocos toques desde el celular |
-| **4. Foro y ciclo** | Inicio de sesión con wallet, postulación, curado, moderación, huella de la lista final en XRPL, rondas para miembros nuevos. **Construido en diciembre de 2026:** la huella va en un AccountSet sin cambios (un pago a sí misma no se puede en XRPL). Lo que falta verificar con Xaman de verdad está en [FORO_Y_CICLO.md](FORO_Y_CICLO.md), sección 7 | Un ranking recorre el ciclo completo de punta a punta |
-| **5. Alpha cerrada** | Revisión de accesibilidad, avisos legales en borrador, medición con consentimiento, prueba con un grupo pequeño de fans. **Arrancado en diciembre de 2026:** qué está, qué falta y qué decide el fundador en [ALPHA_CERRADA.md](ALPHA_CERRADA.md) | Hay aprendizajes medidos para decidir la beta |
+| **0. Foundations** | PR from `primera-version` to `main`; automatic tests on GitHub; preview on Vercel; reader on Render; database on Neon | Every change is published by itself and the tests pass |
+| **1. Data as a network** | Schema in Postgres with nodes and relations, seasons, season snapshots, history of positions and vote in force versus historical; migration from SQLite. **Built in December 2026:** see [DATOS_EN_RED.md](DATOS_EN_RED.md) | The reader stores votes in Postgres and everything can be rebuilt by reading the Testnet |
+| **2. Explorer** | Home page with trends, search, ranking pages with bars, timeline, radar and network view. **Built in December 2026**, with the provisional paradigm of quarterly seasons and 7 days of waiting (see [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.8) | Someone without a wallet finds a ranking and understands its history |
+| **3. Vote and party** | Polished voting flow with Xaman, moving the free vote with waiting time, guide to create a test wallet, celebration in two beats, image to share. **Built in December 2026.** Since December 17 voting works with Xaman on the Testnet on the published site ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)). "Practice mode" remains only for when the Xaman key is missing, as when working locally (see [VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). Sub-milestone: a visual identity of its own and sounds with files on the base of [SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md) | A new fan votes in a few taps from the phone |
+| **4. Forum and cycle** | Sign-in with wallet, proposal, curation, moderation, fingerprint of the final list on XRPL, rounds for new members. **Built in December 2026:** the fingerprint goes in an AccountSet with no changes (a payment to itself is not possible on XRPL). What is left to verify with the real Xaman is in [FORO_Y_CICLO.md](FORO_Y_CICLO.md), section 7 | A ranking goes through the full cycle end to end |
+| **5. Closed alpha** | Accessibility review, legal notices in draft, measurement with consent, test with a small group of fans. **Started in December 2026:** what is done, what is missing and what the founder decides in [ALPHA_CERRADA.md](ALPHA_CERRADA.md) | There are measured lessons to decide the beta |
 
-Después de la alpha: beta pública en Testnet o red principal, según lo aprendido, con revisión legal previa y las decisiones fiscales pendientes.
+After the alpha: public beta on Testnet or Mainnet, depending on what was learned, with prior legal review and the pending tax decisions.
 
-## 6. Costos asociados
+## 6. Associated costs
 
-Precios revisados el 13 de diciembre de 2026 en páginas oficiales (fuentes al final). En dólares, sin impuestos; cambian seguido, conviene revisarlos antes de contratar.
+Prices reviewed on December 13, 2026 on official pages (sources at the end). In dollars, without taxes; they change often, so it is advisable to review them before contracting.
 
-### 6.1 Infraestructura mensual por etapa
+### 6.1 Monthly infrastructure by stage
 
-| Pieza | Alpha (Testnet, pocos fans) | Beta pública (miles de usuarios) | Red principal y crecimiento |
+| Piece | Alpha (Testnet, few fans) | Public beta (thousands of users) | Mainnet and growth |
 |---|---|---|---|
-| Web (Vercel) | $0, plan Hobby | $20, plan Pro (incluye $20 de uso) | $20 + uso extra; cientos a gran escala |
-| Lector + API (Render) | $7 (512 MB) | $7 a $25 | Varias máquinas, cientos |
-| Base (Neon) | $0, plan Free (1 GB por proyecto) | Por uso: $0.106 por hora de cómputo y $0.35 por GB-mes; decenas de dólares | Cientos, con réplicas |
-| Imágenes (R2) | $0 (10 GB gratis) | Centavos a pocos dólares | Decenas |
-| Alertas de errores | Plan gratis de una herramienta como Sentry (no verificado hoy) | Igual o pocos dólares | Decenas |
-| **Total aproximado** | **unos $7 al mes** | **$30 a $80 al mes** | **$150 en adelante, según tráfico** |
+| Site (Vercel) | $0, Hobby plan | $20, Pro plan (includes $20 of usage) | $20 + extra usage; hundreds at large scale |
+| Reader + API (Render) | $7 (512 MB) | $7 to $25 | Several machines, hundreds |
+| Database (Neon) | $0, Free plan (1 GB per project) | By usage: $0.106 per compute hour and $0.35 per GB-month; tens of dollars | Hundreds, with replicas |
+| Images (R2) | $0 (10 GB free) | Cents to a few dollars | Tens |
+| Error alerts | Free plan of a tool such as Sentry (not verified today) | The same or a few dollars | Tens |
+| **Approximate total** | **about $7 per month** | **$30 to $80 per month** | **$150 and up, depending on traffic** |
 
-Notas:
-- Con Hetzner en vez de Render, la alpha baja a unos €5.49 al mes.
-- Vercel Hobby no permite comprar más uso y Vercel presenta Pro como el plan para negocios; conviene pasar a Pro antes de recibir dinero real.
-- Si Neon Free se queda corto, su plan de pago no tiene mínimo mensual.
+Notes:
+- With Hetzner instead of Render, the alpha drops to about €5.49 per month.
+- Vercel Hobby does not allow buying more usage and Vercel presents Pro as the plan for businesses; it is advisable to move to Pro before receiving real money.
+- If Neon Free falls short, its paid plan has no monthly minimum.
 
-### 6.2 Costos únicos o anuales
-- **Dominio:** `voteranking.app` se compró el 23 de diciembre de 2026 en Cloudflare ([DOMINIO.md](DOMINIO.md)). Cloudflare Registrar cobra el precio del registro sin margen; lo que se pagó no está anotado en las guías.
-- **Revisión legal** (términos, privacidad, licencia, forma legal): por cotizar con un abogado; no hay precio de referencia confiable.
-- **Registro de marca** del nombre, si se decide: por cotizar.
+### 6.2 One-time or yearly costs
+- **Domain:** `voteranking.app` was bought on December 23, 2026 at Cloudflare ([DOMINIO.md](DOMINIO.md)). Cloudflare Registrar charges the registry price with no markup; what was paid is not recorded in the guides.
+- **Legal review** (terms, privacy, license, legal form): to be quoted with a lawyer; there is no reliable reference price.
+- **Trademark registration** of the name, if it is decided: to be quoted.
 
-### 6.3 XRP: Testnet contra red principal
-- **Testnet:** gratis. El XRP de prueba sale del faucet y no vale dinero.
-- **Red principal (después de la alpha):** la cuenta del proyecto debe guardar la reserva de XRPL, hoy **1 XRP por cuenta más 0.2 XRP por objeto** que posea. Cada fan paga la reserva de su propia wallet.
-- **Comisión de red:** el mínimo es **10 drops (0.00001 XRP)** por transacción y puede subir con la carga de la red. Si el proyecto paga la comisión del voto gratis o publica huellas de listas, el costo por transacción es muy bajo.
+### 6.3 XRP: Testnet versus Mainnet
+- **Testnet:** free. The test XRP comes from the faucet and is worth no money.
+- **Mainnet (after the alpha):** the project's account must hold the XRPL reserve, today **1 XRP per account plus 0.2 XRP per object** it owns. Each fan pays the reserve of their own wallet.
+- **Network fee:** the minimum is **10 drops (0.00001 XRP)** per transaction and can rise with the network's load. If the project pays the fee of the free vote or publishes fingerprints of lists, the cost per transaction is very low.
 
-### 6.4 Desarrollo
-El desarrollo se hace con **Claude Duet** mientras dure el crédito disponible, y después con **Claude Code**. Sus precios no se incluyen aquí.
+### 6.4 Development
+Development is done with **an AI assistant** while the available credit lasts, and afterwards with **an AI coding tool**. Their prices are not included here.
 
-### 6.5 Lo que no se pudo verificar
-- **Xaman para desarrolladores:** su página y su documentación mencionan límites de uso de la API, pero no publican precios ni planes. Conviene revisarlo en la consola de desarrolladores de Xaman antes de la beta.
-- Precio exacto del dominio y del plan gratis de alertas de errores.
+### 6.5 What could not be verified
+- **Xaman for developers:** its page and its documentation mention API usage limits, but they publish no prices or plans. It is advisable to review it in Xaman's developer console before the beta.
+- Exact price of the domain and of the free plan for error alerts.
 
-## 7. Lo que decide el fundador
+## 7. What the founder decides
 
-1. Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto.
-2. El alcance de la alpha (sección 4): qué sumar o quitar.
-3. Si se abre ya el PR de `primera-version` a `main` (hito 0). Hecho: se fusionó el 13 de diciembre de 2026 (PR 1).
+1. How often there are rounds of new members and how long the waiting time to move the vote lasts.
+2. The scope of the alpha (section 4): what to add or remove.
+3. Whether the PR from `primera-version` to `main` (milestone 0) is opened now. Done: it was merged on December 13, 2026 (PR 1).
 
-## Fuentes (consultadas el 13 de diciembre de 2026)
+## Sources (consulted on December 13, 2026)
 
-- Vercel, precios: https://vercel.com/pricing
-- Neon, precios: https://neon.com/pricing
-- Supabase, precios: https://supabase.com/pricing
-- Render, precios: https://render.com/pricing
+- Vercel, pricing: https://vercel.com/pricing
+- Neon, pricing: https://neon.com/pricing
+- Supabase, pricing: https://supabase.com/pricing
+- Render, pricing: https://render.com/pricing
 - Hetzner Cloud, Regular Performance: https://www.hetzner.com/cloud/regular-performance/
-- Cloudflare R2, precios: https://developers.cloudflare.com/r2/pricing/
+- Cloudflare R2, pricing: https://developers.cloudflare.com/r2/pricing/
 - Cloudflare Registrar, `.com`: https://www.cloudflare.com/application-services/products/registrar/buy-com-domains
-- XRPL, reservas: https://xrpl.org/docs/concepts/accounts/reserves
-- XRPL, costo de transacción: https://xrpl.org/docs/concepts/transactions/transaction-cost
-- Xaman, desarrolladores: https://xaman.app/developers y https://docs.xaman.dev/
+- XRPL, reserves: https://xrpl.org/docs/concepts/accounts/reserves
+- XRPL, transaction cost: https://xrpl.org/docs/concepts/transactions/transaction-cost
+- Xaman, developers: https://xaman.app/developers and https://docs.xaman.dev/

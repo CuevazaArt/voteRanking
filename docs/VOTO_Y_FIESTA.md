@@ -1,130 +1,129 @@
-# Voto y fiesta
+# Vote and party
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Cómo vota un fan en la web y cómo se celebra. Construido en diciembre de 2026, sin cuentas todavía: lo que depende de Xaman y de la Testnet está escrito pero **falta probarlo de verdad** (ver "Lo que falta verificar").
+How a fan votes on the site and how it is celebrated. Built in December 2026. Since December 17 voting works with Xaman on the Testnet on the published site ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)); what still has to be tested with the real Xaman is in "What is left to verify".
 
-## 1. Las reglas, en corto
+## 1. The rules, in short
 
-Juan eligió el 13 de diciembre de 2026 la propuesta "media":
+On December 13, 2026 the middle proposal was chosen:
 
-- Cada wallet tiene **un voto gratis** por temporada en cada ranking, y lo puede **mover** respetando la espera (7 días, provisional).
-- Los votos extra son **pagados**: el voto número *n* cuesta `unidad × (n-1)²` y queda fijo toda la temporada.
-- Hay un **tope de 10 votos pagados** por wallet, ranking y temporada.
-- **El orden sale solo de los votos gratis** (Juan, 27 de diciembre de 2026). Los pagados, los Empujones, salen en su propia tabla y no mueven lugares.
-- Un ranking **archivado** no recibe votos desde que se archiva; si alguien paga igual, la hoja le dice que el ranking ya fue archivado. Su tema se despide del ranking general con una cuenta atrás que empieza en ese momento ([PORTADA.md](PORTADA.md)).
+- Each wallet has **one free vote** per season in each ranking, and can **move** it respecting the wait (7 days, provisional).
+- Extra votes are **paid**: vote number *n* costs `unidad × (n-1)²` and stays fixed all season.
+- There is a **cap of 10 paid votes** per wallet, ranking and season.
+- **The order comes only from the free votes** (decided on December 27, 2026). The paid ones, the Boosts, appear in their own table and move no places.
+- An **archived** ranking receives no votes from the moment it is archived; if someone pays anyway, the sheet tells them that the ranking has already been archived. Its topic says goodbye to the general ranking with a countdown that starts at that moment ([PORTADA.md](PORTADA.md)).
 
-Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los valores viven en `paradigma.py` y se cambian con variables de entorno. Cada temporada guarda sus reglas al abrirse y las conserva: un cambio en el entorno solo vale para las temporadas que se abran después. Detalle y ejemplos en [DATOS_EN_RED.md](DATOS_EN_RED.md), secciones 4 y 4.9.
+The rules are applied by the reader (`indexer/voteranking_indexer/engine.py`); the values live in `paradigma.py` and are changed with environment variables. Each season stores its rules when it opens and keeps them: a change in the environment only counts for the seasons that open afterwards. Detail and examples in [DATOS_EN_RED.md](DATOS_EN_RED.md), sections 4 and 4.9.
 
-## 2. El recorrido del fan
+## 2. The fan's journey
 
-1. **Explora sin wallet.** La página de un ranking muestra "Vota" arriba, con la tabla de la temporada y un botón por candidato.
-2. **Toca Votar.** Sube una hoja desde abajo (en el celular) con tres pasos: elegir, firmar, confirmar.
-3. **Elige.** La hoja solo ofrece lo que esa wallet puede hacer con ese candidato: dar su voto gratis; moverlo aquí (o cuánto falta para poder); sumar un Empujón, con su precio y cuántos le quedan. Antes del botón dice qué hace y qué no: es apoyo pagado, sale en su tabla y no cambia el ranking.
-4. **Firma.** En el celular, un botón abre Xaman; en la computadora se muestra un código QR. Primer tiempo de la fiesta: un destello y dos notas.
-5. **Se confirma.** La web pregunta al lector por ese pago (`/votes/{cadena}/{tx}`; con Clean Count encendido, con la sesión de su dueño). Segundo tiempo: la guirnalda del disfraz puesto (docs/DISFRACES.md), tres oleadas de papel y listones, cohetes, fanfarria, vibración y el sello "Voto confirmado". La tabla se reacomoda sola. Si el pago no contó, la hoja dice por qué. Tras un Empujón dice "Empujón confirmado" y cuántos lleva el candidato, sin lugar ni ventaja, porque no los cambia.
-6. **Comparte.** "Compartir" abre el menú del celular con la imagen, o los botones de las redes y "Copiar enlace", todos con un enlace a `/vote/…`, que lleva la imagen "Voté por X" (ver `COMPARTIR.md`).
+1. **Explores without a wallet.** A ranking's page shows "Vote" at the top, with the season's table and one button per candidate.
+2. **Taps Vote.** A sheet comes up from the bottom (on the phone) with three steps: choose, sign, confirm.
+3. **Chooses.** The sheet only offers what that wallet can do with that candidate: give its free vote; move it here (or how long until it can); add a Boost, with its price and how many it has left. Before the button it says what it does and what it does not: it is paid support, it appears in its table and it does not change the ranking.
+4. **Signs.** On the phone, a button opens Xaman; on the computer a QR code is shown. First beat of the party: a flash and two notes.
+5. **It is confirmed.** The site asks the reader about that payment (`/votes/{chain}/{tx}`; with Clean Count switched on, with its owner's session). Second beat: the garland of the costume that is on (docs/DISFRACES.md), three waves of paper and streamers, rockets, fanfare, vibration and the "Vote confirmed" seal. The table rearranges itself. If the payment did not count, the sheet says why. After a Boost it says "Boost confirmed" and how many the candidate has, with no place and no lead, because it does not change them.
+6. **Shares.** "Share" opens the phone's menu with the image, or the buttons of the social networks and "Copy link", all with a link to `/vote/…`, which carries the "I voted for X" image (see `COMPARTIR.md`).
 
-Mientras tanto la hoja dice en qué va el voto y a quién le toca, y si se cierra, una tira en la página lo sigue: [FASES_DEL_VOTO.md](FASES_DEL_VOTO.md).
+Meanwhile the sheet says where the vote stands and whose turn it is, and if it is closed, a strip on the page keeps following it: [FASES_DEL_VOTO.md](FASES_DEL_VOTO.md).
 
-Quien nunca ha usado una wallet tiene la guía en `/guide/wallet`.
+Anyone who has never used a wallet has the guide at `/guide/wallet`.
 
-## 3. Modo práctica
+## 3. Practice mode
 
-Mientras no haya clave de Xaman (`NEXT_PUBLIC_XAMAN_API_KEY` vacía), la web vota en **modo práctica**: una wallet de mentira, sin instalar nada y sin tocar ninguna cadena. Los votos se guardan solo en ese navegador y la página lo dice siempre. Sirve para probar el recorrido completo y la fiesta.
+While there is no Xaman key (`NEXT_PUBLIC_XAMAN_API_KEY` empty), the site votes in **practice mode**: a make-believe wallet, with nothing to install and without touching any chain. The votes are stored only in that browser and the page always says so. It serves to try the whole journey and the party.
 
-El modo práctica usa una copia chica de las reglas del lector (`frontend/lib/vote.ts`), con las mismas pruebas que el lector, para dar los mismos veredictos. Al poner la clave de Xaman, el modo práctica desaparece solo.
+Practice mode uses a small copy of the reader's rules (`frontend/lib/vote.ts`), with the same tests as the reader, to give the same verdicts. When the Xaman key is set, practice mode disappears by itself.
 
-## 4. Dónde está cada cosa
+## 4. Where everything is
 
-| Qué | Dónde |
+| What | Where |
 |---|---|
-| Reglas para la pantalla y modo práctica, con pruebas | `frontend/lib/vote.ts`, `vote.test.ts` |
-| Wallets: Xaman y la de práctica | `frontend/lib/wallets/` |
-| Wallet conectada, compartida por toda la web | `frontend/components/WalletProvider.tsx` |
-| Tabla donde se vota | `frontend/components/VoteArena.tsx` |
-| Hoja del voto en tres pasos | `frontend/components/VoteSheet.tsx` |
-| Un enlace que abre la hoja con el candidato ya elegido, sin firmar ([AGENTES.md](AGENTES.md), sección 3) | `frontend/lib/votoPreparado.ts` |
-| Fiesta en dos tiempos | `frontend/lib/celebrate.ts`, `frontend/lib/sound.ts` |
-| Página e imagen para compartir | `frontend/app/[lang]/vote/[topic]/[candidate]/` |
-| Guía para crear la wallet de prueba | `frontend/app/[lang]/guide/wallet/page.tsx` |
-| Veredicto de un pago y tope de pagados | `indexer/voteranking_indexer/store.py`, `engine.py`; pruebas en `indexer/tests/test_voto.py` |
+| Rules for the screen and practice mode, with tests | `frontend/lib/vote.ts`, `vote.test.ts` |
+| Wallets: Xaman and the practice one | `frontend/lib/wallets/` |
+| Connected wallet, shared by the whole site | `frontend/components/WalletProvider.tsx` |
+| Table where the voting happens | `frontend/components/VoteArena.tsx` |
+| Vote sheet in three steps | `frontend/components/VoteSheet.tsx` |
+| A link that opens the sheet with the candidate already chosen, without signing ([AGENTES.md](AGENTES.md), section 3) | `frontend/lib/votoPreparado.ts` |
+| Party in two beats | `frontend/lib/celebrate.ts`, `frontend/lib/sound.ts` |
+| Page and image to share | `frontend/app/[lang]/vote/[topic]/[candidate]/` |
+| Guide to create the test wallet | `frontend/app/[lang]/guide/wallet/page.tsx` |
+| Verdict of a payment and cap on paid votes | `indexer/voteranking_indexer/store.py`, `engine.py`; tests in `indexer/tests/test_voto.py` |
 
-## 5. Accesibilidad
+## 5. Accessibility
 
-- La hoja es un diálogo nativo: atrapa el foco, se cierra con Escape y devuelve el foco al botón que la abrió.
-- Al abrir la hoja y en cada cambio de paso, el foco va al título, así el lector de pantalla lo anuncia y el teclado nunca se queda en un botón que ya no existe.
-- El paso ya hecho lleva una palomita además del color.
-- Botones de al menos 44 píxeles; todo se puede hacer con teclado.
-- Con las animaciones en pausa (por el botón de la cabecera o por "reducir movimiento" del sistema) no hay confeti, guirnalda ni vibración: quedan el sonido (si está encendido) y el sello fijo.
-- El sonido empieza encendido, por ahora, y se apaga con el botón de la cabecera ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)).
-- Ningún mensaje depende solo del color.
+- The sheet is a native dialog: it traps focus, closes with Escape and returns focus to the button that opened it.
+- When the sheet opens and at each change of step, focus goes to the title, so the screen reader announces it and the keyboard is never left on a button that no longer exists.
+- The step already done carries a check mark besides the color.
+- Buttons of at least 44 pixels; everything can be done with the keyboard.
+- With animations paused (by the header button or by the system's "reduce motion") there is no confetti, garland or vibration: the sound (if it is on) and the still seal remain.
+- Sound starts switched on, for now, and is switched off with the header button ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)).
+- No message depends on color alone.
 
-Se revisó sobre el código con la lista de WCAG 2.1 AA. Falta la revisión con navegador, lector de pantalla y la herramienta Axe, que está prevista para la alpha cerrada.
+It was reviewed against the code with the WCAG 2.1 AA list. The review with a browser, a screen reader and the Axe tool is still missing; it is planned for the closed alpha.
 
-## 6. Lo que falta verificar
+## 6. What is left to verify
 
-Nada de esto se pudo probar sin cuentas:
+None of this could be tested without accounts:
 
-- La conexión y la firma con **Xaman de verdad** (clave de API, enlace en el celular, QR en la computadora, aviso al teléfono).
-- Que el identificador del pago que entrega Xaman sea el que el lector guarda, para confirmar el voto.
-- Un voto real en la **Testnet** leído por el lector en Render, de punta a punta.
-- La imagen para compartir vista en redes y mensajeros reales (necesita `NEXT_PUBLIC_SITE_URL` con la dirección pública).
+- The connection and the signature with **the real Xaman** (API key, link on the phone, QR on the computer, notice to the phone).
+- That the payment identifier Xaman hands over is the one the reader stores, to confirm the vote.
+- A real vote on the **Testnet** read by the reader on Render, end to end.
+- The share image seen in real social networks and messengers (it needs `NEXT_PUBLIC_SITE_URL` with the public address).
 
-## 7. Pendiente de otros hitos
+## 7. Pending from other milestones
 
-- Sonidos con archivos: la identidad visual propia ya existe ([IDENTIDAD.md](IDENTIDAD.md), "Verbena") y la fiesta suena con sonido sintetizado; si algún día llegan archivos de audio, ya tienen dónde recibirse.
-- Antispam entre wallets y entre cadenas: quien reparte su dinero en muchas wallets esquiva el precio creciente. Sigue abierto en [MULTICADENA.md](MULTICADENA.md).
-- El valor de la unidad del precio, antes de la red principal, junto con lo fiscal.
+- Sounds with files: the project's own visual identity already exists ([IDENTIDAD.md](IDENTIDAD.md), "Verbena") and the party sounds with synthesized sound; if audio files arrive some day, there is already a place to receive them.
+- Antispam between wallets and between chains: whoever spreads their money over many wallets dodges the rising price. It is still open in [MULTICADENA.md](MULTICADENA.md).
+- The value of the price unit, before Mainnet, together with the tax matters.
 
-## 8. Las fiestas grandes
+## 8. The big parties
 
-El 21 de diciembre de 2026 Juan pidió que las fiestas y las piñatas crecieran diez veces, se vieran más saturadas y duraran más. Se ven todas, con su botón, en la página de prueba **`/parties`** (en cada idioma: `/en/parties`, `/es/parties`…); la piñata del teatro, en **`/theater`** y en la portada.
+On December 21, 2026 it was requested that the parties and the piñatas grow ten times, look more saturated and last longer. All of them can be seen, each with its button, on the test page **`/parties`** (in each language: `/en/parties`, `/es/parties`…); the theater's piñata, at **`/theater`** and on the home page.
 
-### Cuánto crecieron
+### How much they grew
 
-| Fiesta | Antes | Ahora |
+| Party | Before | Now |
 |---|---|---|
-| Voto gratis confirmado | 220 piezas, 3.2 s | unas 3,900 piezas, 5.2 s |
-| Voto pagado más grande | 600 piezas, 5.2 s | unas 13,000 piezas, 8.2 s |
-| 1 · Primera guirnalda | 130, 4 s | unas 1,400, 6 s |
-| 2 · Redoble | 298, 6 s | unas 3,600, 8.4 s |
-| 3 · Faroles y cohetes | 318, 9 s | unas 6,000, 12 s |
-| 4 · Sale la marimba | 476, 13.6 s | unas 7,800, 17 s |
-| 5 · La feria | 704, 20.6 s | unas 13,700, 25 s |
-| 6 · Verbena mayor | 1,158, 31.5 s | unas 24,000, 37 s |
-| 7 · La gran piñata (la máxima) | 1,742, 11.2 s | unas 27,000, 14.8 s, con el cielo más lleno de todas |
+| Free vote confirmed | 220 pieces, 3.2 s | about 3,900 pieces, 5.2 s |
+| Largest paid vote | 600 pieces, 5.2 s | about 13,000 pieces, 8.2 s |
+| 1 · First garland | 130, 4 s | about 1,400, 6 s |
+| 2 · Drumroll | 298, 6 s | about 3,600, 8.4 s |
+| 3 · Lanterns and rockets | 318, 9 s | about 6,000, 12 s |
+| 4 · Here comes the marimba | 476, 13.6 s | about 7,800, 17 s |
+| 5 · The fair | 704, 20.6 s | about 13,700, 25 s |
+| 6 · The grand street party | 1,158, 31.5 s | about 24,000, 37 s |
+| 7 · The great piñata (the biggest) | 1,742, 11.2 s | about 27,000, 14.8 s, with the fullest sky of all |
 
-`lib/fiesta/fiesta.test.ts` vigila que cada una traiga al menos diez veces lo de antes, dure más y supere a la anterior.
+`lib/fiesta/fiesta.test.ts` watches that each one brings at least ten times what it had before, lasts longer and beats the previous one.
 
-### Cómo se ajusta la intensidad
+### How the intensity is adjusted
 
-Todo está en `frontend/lib/fiesta/ajustes.ts`:
+Everything is in `frontend/lib/fiesta/ajustes.ts`:
 
-- `intensidad`: multiplica todas las piezas. `1` es lo de hoy, `0.5` la mitad, `1.5` una y media.
-- `ligera`: qué parte queda en la calidad "ligera" (un décimo, como eran antes).
-- `NIVELES`: cuánto se dibuja en un equipo rápido, medio o modesto.
+- `intensidad`: multiplies all the pieces. `1` is today's amount, `0.5` half, `1.5` one and a half.
+- `ligera`: what part remains in the "light" quality (one tenth, as they were before).
+- `NIVELES`: how much is drawn on a fast, medium or modest device.
 
-### Cómo está hecho
+### How it is made
 
-- **Ráfagas** (`lib/fiesta/rafagas.ts`): una fiesta es una lista de puñados de piezas (papel, listones, chispas, humo, anillos). Cada pieza vuela con una fórmula: la misma hora da siempre el mismo lugar.
-- **Motor** (`lib/fiesta/motor.ts`): la tarjeta gráfica (WebGL) dibuja miles de piezas de una vez. Donde no hay WebGL, un dibujo en 2D saca hasta 700 por cuadro. No se agregó ninguna dependencia, y nada de esto se descarga hasta que hace falta.
-- **Afloja sola**: empieza según el equipo, mide sus propios cuadros y, si no alcanza, baja a la mitad, a la cuarta parte o (sin tarjeta gráfica) a la séptima, con piezas más grandes, para seguir viéndose llena.
-- **Encima de todo**: el lienzo va en la capa superior del navegador. Antes la fiesta quedaba escondida detrás de la hoja del voto.
-- Un toque o Escape la termina; ese Escape no cierra la hoja del voto, el siguiente sí. En pausa no sale nada; las calidades "ligera" y "quieta" del teatro valen para todas.
+- **Bursts** (`lib/fiesta/rafagas.ts`): a party is a list of handfuls of pieces (paper, streamers, sparks, smoke, rings). Each piece flies by a formula: the same time always gives the same place.
+- **Engine** (`lib/fiesta/motor.ts`): the graphics card (WebGL) draws thousands of pieces at once. Where there is no WebGL, a 2D drawing puts out up to 700 per frame. No dependency was added, and none of this is downloaded until it is needed.
+- **It eases off by itself**: it starts according to the device, measures its own frames and, if it cannot keep up, drops to half, to a quarter or (without a graphics card) to a seventh, with larger pieces, so that it still looks full.
+- **On top of everything**: the canvas goes in the browser's top layer. Before, the party was hidden behind the vote sheet.
+- A tap or Escape ends it; that Escape does not close the vote sheet, the next one does. When paused nothing comes out; the theater's "light" and "still" qualities apply to all of them.
 
-### Destellos
+### Flashes
 
-WCAG 2.3.1 pide no pasar de tres destellos por segundo en un área grande. Los destellos grandes se separan solos (`espaciaDestellos`) y una prueba lo cuida. Medidas propias, cuadro por cuadro, el 21 de diciembre de 2026: ningún destello de pantalla completa, y ninguna zona de 10° del campo visual destella entera más de dos veces por segundo. En manchas de 1°, el área que parpadea más de tres veces por segundo queda en 24% o menos del campo en las siete fiestas y las del voto. Lo que no cubre esa medida:
+WCAG 2.3.1 asks not to exceed three flashes per second over a large area. The large flashes space themselves out (`espaciaDestellos`) and a test guards it. Our own measurements, frame by frame, on December 21, 2026: no full-screen flash, and no 10° zone of the visual field flashes entirely more than twice per second. In 1° patches, the area that flickers more than three times per second stays at 24% or less of the field in the seven parties and the vote ones. What that measurement does not cover:
 
-- El papel que cruza rápido sí cambia mucho la luz punto por punto, como en cualquier lluvia de confeti.
-- En el duelo del teatro, antes de que reviente la piñata, los dos medallones van y vienen con cada golpe: ahí el área que cambia llega a 49%. Ya era así antes de crecer.
-- No es una herramienta certificada (PEAT o el análisis Harding). Conviene pasar una antes de salir de la alpha.
+- The paper that crosses fast does change the light a lot point by point, as in any shower of confetti.
+- In the theater's duel, before the piñata bursts, the two medallions come and go with each hit: there the area that changes reaches 49%. It was already like that before they grew.
+- It is not a certified tool (PEAT or the Harding analysis). It is advisable to run one before leaving the alpha.
 
-### Lo que se cuelga de la fiesta (puntos 41 y 42)
+### What hangs from the party (points 41 and 42)
 
-- `celebrateConfirmed()` y las demás de `lib/celebrate.ts` devuelven una promesa que se cumple cuando la fiesta termina: `"completa"`, `"cortada"` (la persona la cerró) o `"quieta"` (sin animación). **Tu cinta (Your Ribbon)** entra ahí ([CINTA.md](CINTA.md), sección 5).
-- Cada guion trae `momentos` (`lib/fiesta/voto.ts`): a qué segundo entra **el avatar** y a cuál **su premio**. Ya están construidos: [MOMENTO_DEL_FAN.md](MOMENTO_DEL_FAN.md). Los cañones salen de las orillas y dejan el centro libre para ellos.
-- Con `"quieta"` y `"cortada"` el avatar, el premio y el Ribbon se muestran igual, sin moverse: son información, no adorno.
-- `celebrateConfirmed(fuerza, true)` saca la versión breve: cuatro segundos y la mitad del papel, para quien ya votó varias veces hoy.
-
+- `celebrateConfirmed()` and the others in `lib/celebrate.ts` return a promise that resolves when the party ends: `"completa"`, `"cortada"` (the person closed it) or `"quieta"` (no animation). **Your Ribbon** comes in there ([CINTA.md](CINTA.md), section 5).
+- Each script carries `momentos` (`lib/fiesta/voto.ts`): at which second **the avatar** comes in and at which **its prize**. They are already built: [MOMENTO_DEL_FAN.md](MOMENTO_DEL_FAN.md). The cannons fire from the edges and leave the center free for them.
+- With `"quieta"` and `"cortada"` the avatar, the prize and the Ribbon are shown all the same, without moving: they are information, not decoration.
+- `celebrateConfirmed(fuerza, true)` brings out the short version: four seconds and half the paper, for those who have already voted several times today.
