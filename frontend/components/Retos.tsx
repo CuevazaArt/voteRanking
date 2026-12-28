@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { forumApi, ForumProblem } from "@/lib/forumApi";
-import { MIS_RETOS, rutaDelReto, rutaDelVoto, rutaDeLaSala } from "@/lib/rutas";
+import { MIS_RETOS, rutaDelReto, rutaDeLaSala } from "@/lib/rutas";
 import {
-  CLAVE_DE_PENDIENTES, conPendiente, DIAS_DE_UN_RETO, diasQueQuedan, leerPendientes, sinPendiente, type MiReto, type Pendiente, type Reto,
+  CLAVE_DE_PENDIENTES, conPendiente, DIAS_DE_UN_RETO, diasQueQuedan, fraseDelReto, imagenDelReto, leerPendientes, sinPendiente, type MiReto, type Pendiente, type Reto,
 } from "@/lib/social";
 import AvatarConFoto from "./AvatarConFoto";
 import BotonCompartir from "./Compartir";
@@ -72,14 +72,16 @@ export function RetarAUnAmigo({ topic, candidate, nombre }: { topic: string; can
   if (!abierto) {
     return <button type="button" className="secondary reta" onClick={() => setAbierto(true)}><SignoDeReto />{t.boton}</button>;
   }
+  // La frase sale del código: antes de crear el enlace todavía no hay ninguna.
+  const frase = reto && todos.social.nombres.retos[fraseDelReto(reto.code)];
   return (
-    <div ref={caja} className="reto-caja" role="group" aria-label={todos.social.nombres.reto} tabIndex={-1}>
-      <p className="reto-nombre"><SignoDeReto size={26} />{todos.social.nombres.reto}</p>
-      {reto ? (
+    <div ref={caja} className="reto-caja" role="group" aria-label={frase ?? t.boton} tabIndex={-1}>
+      <p className="reto-nombre"><SignoDeReto size={26} />{frase ?? t.boton}</p>
+      {reto && frase ? (
         <>
           <p role="status">{t.listo}</p>
-          <BotonCompartir destino={rutaDelReto(reto.code)} imagen={`${rutaDelVoto(topic, reto.candidate)}/image`} sobre={reto.name}
-                          texto={t.texto(reto.name, reto.title)}>{t.compartir}</BotonCompartir>
+          <BotonCompartir destino={rutaDelReto(reto.code)} imagen={imagenDelReto(reto)} sobre={reto.name}
+                          texto={t.texto(reto.name, reto.title, frase)}>{t.compartir}</BotonCompartir>
         </>
       ) : (
         <>
@@ -246,8 +248,8 @@ function UnReto({ reto, visto }: { reto: MiReto; visto: number }) {
         </ul>
       )}
       <div className="mi-reto-acciones">
-        <BotonCompartir breve destino={rutaDelReto(reto.code)} imagen={`${rutaDelVoto(reto.topic, reto.candidate)}/image`} sobre={reto.name}
-                        texto={todos.social.crear.texto(reto.name, reto.title)}>{todos.social.crear.compartir}</BotonCompartir>
+        <BotonCompartir breve destino={rutaDelReto(reto.code)} imagen={imagenDelReto(reto)} sobre={reto.name}
+                        texto={todos.social.crear.texto(reto.name, reto.title, todos.social.nombres.retos[fraseDelReto(reto.code)])}>{todos.social.crear.compartir}</BotonCompartir>
         {reto.answers.some((a) => !a.together) && <Enlace href={rutaDeLaSala(reto.topic)}>{todos.social.enlace.sala}</Enlace>}
         <button type="button" className="link-button" onClick={() => void cancelar()}>{t.cancelar}</button>
       </div>
