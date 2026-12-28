@@ -2,11 +2,11 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
 
-La web se puede leer en seis idiomas. El inglés es el idioma de partida; los demás se eligen con el botón de idioma de la cabecera.
+La web se puede leer en seis idiomas. Cada quien la abre en el idioma de su navegador si es uno de los seis, y si no, en inglés. El botón de idioma de la cabecera cambia a cualquiera de ellos.
 
 | Código | Idioma | Dirección |
 |---|---|---|
-| `en` | English (de partida) | `/en` |
+| `en` | English (de base) | `/en` |
 | `es` | Español | `/es` |
 | `ja` | 日本語 | `/ja` |
 | `ko` | 한국어 | `/ko` |
@@ -15,13 +15,21 @@ La web se puede leer en seis idiomas. El inglés es el idioma de partida; los de
 
 Decisiones de Juan (15 de diciembre de 2026): botón de idioma con inglés por defecto y esta lista de seis. La lista se eligió a juicio, pensando en dónde hay más comunidad de fans y de cripto; no salió de un estudio de mercado.
 
+Decisión de Juan (27 de diciembre de 2026, "Sí, por navegador"): una dirección sin idioma se abre en el idioma del navegador, para quitar fricción a quien llega por primera vez. Reemplaza lo del inglés por defecto del 15 de diciembre. Lo que se muestra al mundo se sigue escribiendo primero en inglés ([TRADUCCION.md](TRADUCCION.md)).
+
 > **Las traducciones son borradores.** El español es el texto de origen. Los otros cinco idiomas se tradujeron de una sola pasada, tuvieron una pasada de pulido el 15 de diciembre de 2026 y todavía no los ha revisado una persona nativa. Antes de anunciar la web en un idioma conviene que alguien que lo hable la recorra. Las dudas concretas para esa revisión están al final de esta página.
 
 ## Cómo funciona
 
 - **Una dirección por idioma.** Cada página vive bajo su idioma: `/en/jury-room`, `/ja/jury-room`, `/de/topic/best-fruit`. El resto de la dirección no se traduce (sigue siendo `/jury-room`, `/search`, `/guide/wallet`). Así cada idioma se puede compartir y los buscadores lo encuentran; cada página declara sus equivalentes en los demás idiomas (`hreflang`).
-- **El inglés es siempre el punto de partida.** Una dirección sin idioma (el dominio solo, un enlace de antes) se manda a la misma página en inglés. No se adivina el idioma por el navegador.
-- **El botón recuerda la elección.** Al elegir un idioma se guarda en la cookie `vr-idioma` (un año; solo guarda el código del idioma). Desde entonces las direcciones sin idioma van a ese idioma. De esto se encarga `frontend/middleware.ts`.
+- **Una dirección sin idioma se abre en el de la persona.** Es el dominio solo, un enlace de antes o el QR de un voto (`/A` y `/B`). Lleva a la misma página, y el idioma se decide en este orden:
+  1. El que eligió con el botón en ese navegador.
+  2. El primero de los idiomas de su navegador (la cabecera `Accept-Language`) que esté entre los seis, en su orden de preferencia. De una variante cuenta el idioma: `es-MX` es español y `pt-PT`, portugués.
+  3. Inglés, si ninguno está o el navegador no dice nada, como pasa con los buscadores.
+- **Una dirección que ya trae idioma no cambia.** Un enlace compartido en `/ja` se abre en japonés para todos.
+- **Del navegador no se guarda nada.** No se mira la región ni la dirección de internet, y el idioma del navegador solo sirve para esa redirección, que ningún caché guarda. Se decide en `frontend/middleware.ts`, con `idiomaDeLlegada` (`lib/i18n/idiomas.ts`).
+- **El botón recuerda la elección.** Al elegir un idioma se guarda en la cookie `vr-idioma` (un año; solo guarda el código del idioma). Desde entonces las direcciones sin idioma van a ese idioma, diga lo que diga el navegador.
+- **Con cuenta.** Quien entra a su cuenta en un navegador donde nunca usó el botón pasa al idioma que guarda su cuenta ([CUENTA.md](CUENTA.md), sección 7).
 - **El botón** (`components/SelectorDeIdioma.tsx`) muestra cada idioma escrito en su propia lengua y lleva a la misma página en el idioma elegido, con todo y lo que siga en la dirección (`?view=alltime`). Es una lista de enlaces dentro de un `<details>`: funciona con teclado, con lector de pantalla y sin JavaScript. Cada opción lleva su atributo `lang`, la actual se anuncia como "idioma actual", y se cierra con Escape o tocando fuera. Al tocar un idioma, los textos y la página empiezan a bajar a la vez (`components/idiomas/precargar.ts`) y el renglón dice "Cambiando…" hasta que llega.
 - **La letra.** Las dos letras de la identidad solo traen el alfabeto latino. El japonés y el coreano se muestran con la letra del sistema de cada persona (`--letras-cjk` en `app/globals.css`), sin descargar nada más.
 
@@ -74,7 +82,9 @@ Se cambia en `es.ts` y en los otros cinco diccionarios a la vez. Si es un texto 
 - los títulos quepan en un celular y la descripción en un resultado de búsqueda;
 - haya frase para cada código de error del foro y del lector, y descripción para cada dibujo;
 - ningún idioma se haya quedado con frases en español;
-- las direcciones con idioma se armen bien y una cookie rara no mande a ningún lado raro (`idiomas.test.ts`).
+- las direcciones con idioma se armen bien, el idioma del navegador se lea en su orden, y una cookie o una cabecera rara no mande a ningún lado raro (`idiomas.test.ts`).
+
+`npm run test:compilado` comprueba en el sitio compilado a dónde manda cada dirección sin idioma, y `npm run test:navegador`, la primera visita y el botón en Chromium (los dos en su `idiomas.test.ts`).
 
 Las pruebas no juzgan si una traducción suena bien: eso lo decide una persona que hable el idioma.
 
