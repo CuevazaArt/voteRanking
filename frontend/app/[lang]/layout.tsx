@@ -36,6 +36,7 @@ import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
 import Marca from "@/components/Marca";
 import { MedicionProvider } from "@/components/Medicion";
+import Menu from "@/components/Menu";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
@@ -121,25 +122,29 @@ export default async function RootLayout({ children, params }: Props) {
           <Enlace href="/" className="brand" aria-label={t.cabecera.inicio}>
             <Marca /> voteRanking
           </Enlace>
-          <nav aria-label={t.cabecera.principal}>
-            <ul>
-              <li><Enlace href="/#tendencias">{nav.tendencias}</Enlace></li>
-              <li><Enlace href="/#topics">{nav.topics}</Enlace></li>
-              <li><Enlace href="/galaxy">{nav.red}</Enlace></li>
-              <li><Enlace href="/search">{nav.buscar}</Enlace></li>
-              <li><Enlace href="/jury-room">{nav.foro}</Enlace></li>
-              <li><Enlace href="/guide/wallet">{nav.guia}</Enlace></li>
-            </ul>
-          </nav>
-          <div className="header-tools">
-            <Enlace href="/contribute" className="support-link">
-              <span aria-hidden="true">♥</span> <span className="corto-en-celular">{t.apoyo.boton}</span>
-            </Enlace>
-            <SelectorDeIdioma />
-            <EnlaceATrove />
-            <AccountChip />
-            <Ambiente />
-          </div>
+          <Menu>
+            <nav aria-label={t.cabecera.principal}>
+              <ul>
+                <li><Enlace href="/#tendencias">{nav.tendencias}</Enlace></li>
+                <li><Enlace href="/#topics">{nav.topics}</Enlace></li>
+                <li><Enlace href="/galaxy">{nav.red}</Enlace></li>
+                <li><Enlace href="/search">{nav.buscar}</Enlace></li>
+                <li><Enlace href="/jury-room">{nav.foro}</Enlace></li>
+                <li><Enlace href="/guide/wallet">{nav.guia}</Enlace></li>
+              </ul>
+            </nav>
+            <div className="header-tools">
+              <Enlace href="/contribute" className="support-link">
+                <span aria-hidden="true">♥</span> <span>{t.apoyo.boton}</span>
+              </Enlace>
+              <SelectorDeIdioma />
+              <EnlaceATrove />
+              <AccountChip />
+            </div>
+            {/* Lo demás, solo en el celular: en pantallas anchas está en la puerta del pie. */}
+            <nav className="solo-en-el-menu" aria-label={t.cabecera.masDelSitio}><EnlacesDelSitio t={t} enElMenu /></nav>
+          </Menu>
+          <Ambiente />
         </header>
         <main id="contenido" tabIndex={-1}><MedicionProvider><MotionRoot>{children}</MotionRoot></MedicionProvider></main>
         <footer className="footer">

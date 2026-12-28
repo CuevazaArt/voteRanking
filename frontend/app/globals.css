@@ -130,33 +130,53 @@ a:hover { text-decoration-thickness: 2px; }
   display: inline-flex; align-items: center; gap: 8px;
 }
 .brand-mark { display: block; width: 30px; height: 30px; flex: none; }
-.site-header ul { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; }
+.site-header nav ul { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; }
 .site-header nav a {
   display: inline-block; padding: 8px 4px; color: var(--muted); text-decoration: none; font-weight: 600;
 }
 .site-header nav a:hover { color: var(--text); }
 
-/* En el celular la cabecera ocupa dos renglones: el nombre con los ajustes y, debajo, los
-   enlaces en una tira que se desliza. Así la portada enseña su tema en la primera pantalla. */
-@media (max-width: 719px) {
-  .site-header { gap: 2px 8px; padding: 8px 16px 4px; }
-  .site-header .brand { font-size: 1.2rem; gap: 6px; }
-  .site-header .brand-mark { width: 26px; height: 26px; }
-  /* Los ajustes van junto al nombre y la cuenta, al final de la tira. */
-  .site-header .header-tools { display: contents; }
+/* En pantallas anchas el menú no existe: lo que guarda se pinta en la cabecera, como siempre. */
+.menu-boton { display: none; }
+@media (min-width: 720px) {
+  .menu-hoja { display: contents; color: inherit; }
+  /* El sonido va afuera del menú y se pinta pegado a los demás ajustes, donde siempre. */
+  .site-header { justify-content: flex-start; }
   .site-header .brand { margin-right: auto; }
-  /* Siempre en el segundo renglón: en un celular grande cabían arriba y el menú se quedaba sin sitio. */
-  .site-header::after { content: ""; flex-basis: 100%; }
-  .site-header .ambiente { order: 1; }
-  .site-header .wallet-slot { order: 3; }
-  .site-header nav { order: 2; flex: 1 1 0; min-width: 0; margin: 0 0 0 -16px; }
-  .site-header nav ul { flex-wrap: nowrap; gap: 0 16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
-  .site-header nav a { padding: 10px 2px; white-space: nowrap; }
-  .site-header .support-link { padding: 6px 15px; }
-  .site-header .idioma summary { padding-inline: 11px; }
-  .corto-en-celular { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-header .header-tools { margin: -8px -12px 0 0; order: 2; }
+  .site-header .ambiente { margin-top: -8px; order: 3; }
+  /* Los ajustes van siempre en su renglón, juntos: sin este corte, el sonido se podía quedar solo abajo. */
+  .site-header::before { content: ""; order: 1; flex-basis: 100%; }
 }
-@media (min-width: 720px) { .solo-en-celular { display: none; } }
+.solo-en-el-menu { display: none; }
+/* En el celular la cabecera es un renglón: el nombre, los dos ajustes de la fiesta y el menú. Así
+   la portada enseña su tema en la primera pantalla y lo demás espera a un toque (docs/PUERTAS.md). */
+@media (max-width: 719px) {
+  .site-header { flex-wrap: nowrap; gap: 8px; padding: 8px 16px 4px; }
+  .site-header .brand { font-size: 1.2rem; gap: 6px; margin-right: auto; }
+  .site-header .brand-mark { width: 26px; height: 26px; }
+  .menu-boton {
+    order: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none; margin: 0;
+    color: var(--text); background: var(--panel-2); border: 1px solid var(--line); box-shadow: none; border-radius: 50%;
+  }
+  .menu-boton path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .menu-hoja:popover-open {
+    position: fixed; inset: 58px 12px auto auto; display: grid; gap: 14px; width: min(340px, calc(100vw - 24px));
+    max-height: calc(100dvh - 58px - 16px); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 14px;
+    background: var(--bg-2); border: 1px solid var(--line-campo); border-radius: 18px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  }
+  .menu-hoja::backdrop { background: rgba(12, 8, 28, 0.6); }
+  .menu-hoja nav ul, .menu-hoja .del-sitio { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .menu-hoja nav a { display: flex; align-items: center; min-height: 44px; padding: 4px; }
+  .menu-hoja nav:first-child a { color: var(--text); font-size: 1.05rem; }
+  .menu-hoja .solo-en-el-menu { display: block; padding-top: 8px; border-top: 1px solid var(--line); font-size: 0.95rem; }
+  .menu-hoja .header-tools { gap: 8px; }
+  .menu-hoja .wallet-slot, .menu-hoja .wallet-chip { flex: 1 1 100%; justify-content: center; }
+  /* La lista de idiomas empuja lo de abajo en vez de taparlo: la hoja ya se desliza sola. */
+  .menu-hoja .idioma[open] { flex: 1 1 100%; }
+  .site-header .menu-hoja .idioma-lista { position: static; margin-top: 8px; }
+  .menu-hoja .idioma-lista::before { display: none; }
+}
 
 /* Portada */
 .hero { padding: 8px 0 8px; }
@@ -781,7 +801,7 @@ html[data-animaciones="pausadas"] *::after {
 body:has(.account-espera) main .xaman-espera { display: none; }
 /* En el celular el botón queda a la izquierda y el aviso se salía de la pantalla. Va abajo,
    al alcance del pulgar, encima de la barra de acceso rápido (app/barra.css). */
-@media (max-width: 700px) {
+@media (max-width: 719px) {
   .account-error { position: fixed; z-index: 40; inset: auto 12px 12px; width: auto; max-width: none; }
 }
 .account-sheet, .age-sheet { max-width: 480px; }
