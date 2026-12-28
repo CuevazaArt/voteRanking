@@ -532,9 +532,10 @@ export const EN: Textos = {
     arteFalla: "The ledger couldn't be read right now. Try again in a moment.",
     arteDe: (nombre: string) => `The art written into your vote for ${nombre}`,
     arteNota: "It travels inside the payment, in a second note. It never changes the count.",
-    /** El QR hacia la web que el voto lleva en la prueba (docs/QR_DEL_VOTO.md). */
+    /** El QR hacia la web que lleva el voto (docs/QR_DEL_VOTO.md). `arteQrLetras` es para el voto que quedó con el QR en letras. */
     arteQrLetras: "The QR code is part of the drawing, written in block characters. It leads to voteRanking.app.",
-    arteQrBits: "This vote also carries a QR code to voteRanking.app, in a third note of 56 bytes. It is painted here from those bytes.",
+    arteQrAbre: "Scan to open",
+    arteQrPintado: "Painted from the QR note written with this vote.",
     arteQrAlt: "QR code that leads to voteRanking.app",
   },
   red: {

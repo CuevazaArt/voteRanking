@@ -1235,21 +1235,29 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .arte-del-voto .arte-sello { color: var(--muted); }
 .arte-figura .note { margin: 6px 0 0; }
 @media (forced-colors: active) { .arte-del-voto span { color: CanvasText; } }
-/* El QR hacia la web que lleva el voto en la prueba (docs/QR_DEL_VOTO.md): cuadritos del color de la
+/* El QR hacia la web que lleva el voto (docs/QR_DEL_VOTO.md): cuadritos del color de la
    tinta sobre fondo cempasúchil. Esos dos colores no cambian con el tema ni con el modo de alto
    contraste: un QR solo se lee cuando lo claro es el fondo. */
 .arte-qr { display: block; forced-color-adjust: none; }
 .arte-qr-fondo { fill: #ffb52e; }
 .arte-qr-tinta { fill: #1a1430; }
-/* En letras: el QR ocupa el lugar exacto de sus letras, a la derecha del retrato. Con su aire de la
-   derecha el renglón mide 39 letras, así que la letra se mide para 39. */
+/* En letras, la forma que ya no se escribe pero que un voto lleva en la red: el QR ocupa el lugar exacto
+   de sus letras, a la derecha del retrato. Con su aire de la derecha el renglón mide 39 letras, así que
+   la letra se mide para 39. */
 .arte-figura[data-qr="letters"] .arte-del-voto { font-size: clamp(6px, calc((100cqi - 20px) / 24.4), 15px); }
 .arte-del-voto { --renglon: 1.05em; }   /* el alto de un renglón: el mismo de `font` arriba */
 .arte-qr-bloque { display: flex; align-items: flex-start; }
 .arte-qr-lado { white-space: pre; }
 .arte-qr-en-letras { flex: none; }
-/* En bits: el QR va aparte, debajo del dibujo, de un tamaño que una cámara lea a un brazo de distancia. */
-.arte-qr-aparte { width: min(100%, 174px); height: auto; aspect-ratio: 1; margin-top: 8px; border-radius: 10px; }
+/* En bits: el dibujo grande y, debajo, el QR chico con a dónde lleva escrito al lado. El QR no baja de
+   145 px: cuadritos de 5 px, que una cámara lee a un brazo de distancia. Donde no caben los dos, el
+   texto pasa abajo. */
+.arte-qr-aparte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
+.arte-qr-chico { flex: none; width: clamp(145px, 34cqi, 190px); height: auto; aspect-ratio: 1; border-radius: 12px; }
+.arte-qr-dice { flex: 1 1 118px; min-width: 0; margin: 0; display: grid; gap: 4px; }
+.arte-qr-abre { color: var(--muted); }
+.arte-qr-sitio { font-size: clamp(1.02rem, 5.4cqi, 1.3rem); line-height: 1.15; overflow-wrap: anywhere; }
+.arte-figura .arte-qr-dice .note { margin: 0; }
 .check-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .xaman-enlaces ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
 

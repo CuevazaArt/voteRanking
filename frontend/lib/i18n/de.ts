@@ -534,7 +534,8 @@ export const DE: Textos = {
     arteDe: (nombre: string) => `Die Kunst, die in deiner Stimme für ${nombre} steht`,
     arteNota: "Sie reist in der Zahlung mit, in einer zweiten Notiz. An der Zählung ändert sie nichts.",
     arteQrLetras: "Der QR-Code gehört zur Zeichnung: Er ist mit Blockzeichen geschrieben. Er führt zu voteRanking.app.",
-    arteQrBits: "Diese Stimme trägt außerdem einen QR-Code zu voteRanking.app, in einer dritten Notiz mit 56 Bytes. Hier wird er aus diesen Bytes gezeichnet.",
+    arteQrAbre: "Scannen und öffnen",
+    arteQrPintado: "Gezeichnet aus der QR-Notiz, die mit dieser Stimme geschrieben wurde.",
     arteQrAlt: "QR-Code, der zu voteRanking.app führt",
   },
   red: {

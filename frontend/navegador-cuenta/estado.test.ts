@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { NODOS, TEMAS } from "../lib/pruebas/catalogos.ts";
+import { QR_DEL_VOTO_EN_LETRAS, VOTO_EN_LETRAS } from "../lib/pruebas/votoEnLetras.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -87,21 +88,17 @@ const PIEZAS: Record<string, string> = JSON.parse(
 const TX_CON_ARTE = "AB".repeat(32);
 const TX_SIN_ARTE = "CD".repeat(32);
 const arteDe = (tema: string, candidato: string) => `${PIEZAS[`${tema}/${candidato}`]}\n${"\\/".repeat(19)}\nvoteRanking.app  season 1  2026-12-25`;
-// La prueba del QR (docs/QR_DEL_VOTO.md): el mismo voto con el QR hacia la web, en letras o en bits.
-const PRUEBA_QR: { letters: { pieces: Record<string, string> }; bits: { data: string; pieces: Record<string, string> } } = JSON.parse(
+// El QR hacia la web (docs/QR_DEL_VOTO.md): el mismo voto con su QR en bits, como se escribe hoy.
+const CON_QR: { bits: { data: string; pieces: Record<string, string> } } = JSON.parse(
   readFileSync(new URL("../../indexer/voteranking_indexer/arte_del_voto_qr.json", import.meta.url), "utf8"),
 );
-const SELLO_QR = "voteRanking.app  season 1  2026-12-26";
+const SELLO_QR = "voteRanking.app  season 1  2026-12-28";
 function arteConQr(forma: "letters" | "bits", tema: string, candidato: string) {
   if (forma === "bits") {
-    return { found: true, text: `${PRUEBA_QR.bits.pieces[`${tema}/${candidato}`]}\n${SELLO_QR}`, qr: { form: "bits", side: 21, data: PRUEBA_QR.bits.data } };
+    return { found: true, text: `${CON_QR.bits.pieces[`${tema}/${candidato}`]}\n${SELLO_QR}`, qr: { form: "bits", side: 21, data: CON_QR.bits.data } };
   }
-  const text = `${PRUEBA_QR.letters.pieces[`${tema}/${candidato}`]}\n\n${SELLO_QR}`;
-  const renglones = text.split("\n");
-  const con = (r: string) => r.search(/[\u2580\u2584\u2588]/);
-  const line = renglones.findIndex((r) => con(r) >= 0);
-  const col = Math.min(...renglones.slice(line, line + 11).map(con));
-  return { found: true, text, qr: { form: "letters", line, col, side: 21 } };
+  // El voto que quedó escrito con el QR en letras: lo que el lector contesta por él.
+  return { found: true, text: VOTO_EN_LETRAS, qr: QR_DEL_VOTO_EN_LETRAS };
 }
 
 const DEFENSA = {
@@ -368,13 +365,13 @@ const coloresDe = (qr: ReturnType<Page["locator"]>) => qr.evaluate((e) => ({
   fondo: getComputedStyle(e.querySelector(".arte-qr-fondo")!).fill, tinta: getComputedStyle(e.querySelector(".arte-qr-tinta")!).fill,
 }));
 
-test("Trove pinta el QR en letras en su lugar del dibujo, sobre fondo cempasúchil", async () => {
+test("Trove sigue pintando el voto que quedó con el QR en letras: en su lugar del dibujo, sobre fondo cempasúchil", async () => {
   const { contexto, pagina } = await visita({ votados: 2, arte: true, qr: "letters", ancho: 360 });
   try {
     const { tarjeta, dibujo } = await abreElArte(pagina);
     const texto = (await dibujo.textContent())!;
     assert.match(texto, /I voted for /);
-    assert.match(texto, /voteRanking\.app {2}season 1 {2}2026-12-26/);
+    assert.match(texto, /voteRanking\.app {2}season 1 {2}2026-12-28/);
     // Los medios bloques no se pintan como letras: en su lugar va el QR, con sus cuadritos.
     assert.doesNotMatch(texto, /[\u2580\u2584\u2588]/);
     const qr = dibujo.locator("svg.arte-qr");
@@ -400,7 +397,7 @@ test("Trove pinta el QR en letras en su lugar del dibujo, sobre fondo cempasúch
   }
 });
 
-test("Trove pinta el QR en bits debajo del dibujo, sobre fondo cempasúchil", async () => {
+test("Trove pinta el QR del voto debajo del dibujo: chico, sobre fondo cempasúchil, con a dónde lleva al lado", async () => {
   const { contexto, pagina } = await visita({ votados: 2, arte: true, qr: "bits", ancho: 360 });
   try {
     const { tarjeta, dibujo } = await abreElArte(pagina);
@@ -408,14 +405,23 @@ test("Trove pinta el QR en bits debajo del dibujo, sobre fondo cempasúchil", as
     const qr = tarjeta.getByRole("img", { name: "QR code that leads to voteRanking.app" });
     await qr.waitFor();
     assert.deepEqual(await coloresDe(qr), COLORES_DEL_QR);
-    const [caja, marco] = await Promise.all([qr.boundingBox(), dibujo.boundingBox()]);
-    assert.ok(caja && marco);
+    const dice = tarjeta.locator(".arte-qr-dice");
+    assert.equal((await dice.innerText()).replace(/\s+/g, " ").trim(), "Scan to open voteRanking.app Painted from the QR note written with this vote.");
+    const [caja, marco, letrero] = await Promise.all([qr.boundingBox(), dibujo.boundingBox(), dice.boundingBox()]);
+    assert.ok(caja && marco && letrero);
     // Cuadrado, debajo del dibujo y de un tamaño que una cámara lea: cuadritos de 5 px o más.
     assert.ok(Math.abs(caja.width - caja.height) <= 1 && caja.width / 29 >= 5, JSON.stringify(caja));
-    assert.ok(caja.y >= marco.y + marco.height, "el QR en bits va debajo del dibujo");
-    await tarjeta.getByText("in a third note of 56 bytes").waitFor();
+    assert.ok(caja.y >= marco.y + marco.height, "el QR va debajo del dibujo");
+    // El dibujo es lo grande y el QR lo chico; el letrero va a su derecha, sin salirse de la tarjeta.
+    assert.ok(caja.width < marco.width * 0.7, `el QR no queda chico junto al dibujo: ${caja.width} y ${marco.width}`);
+    assert.ok(letrero.x >= caja.x + caja.width && letrero.y < caja.y + caja.height, `el letrero no quedó junto al QR: ${JSON.stringify({ caja, letrero })}`);
+    assert.ok(letrero.x + letrero.width <= marco.x + Math.max(marco.width, caja.width + 16 + letrero.width) + 1);
+    assert.equal(await pagina.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, "la página no se mueve de lado");
     await dibujo.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 150));
     await captura(pagina, "9-qr-en-bits-celular");
+    // Entero, con el QR y su letrero: la captura de arriba corta el dibujo donde acaba la pantalla.
+    await qr.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().bottom + scrollY - innerHeight + 90));
+    await captura(pagina, "10-qr-en-bits-con-su-letrero");
     await cumple(pagina, "main", "el QR del voto en bits");
     // Al ocultar el arte se va también su QR.
     await tarjeta.getByRole("button", { name: /^Hide the art/ }).click();

@@ -274,8 +274,8 @@ export default function VoteSheet({
     anotar("pedir", retomado ? "resuming the request" : `asked for a ${choice.action} vote`);
     const { signal } = (corte.current = new AbortController());
     const antes = status;
-    // En la prueba del QR (docs/QR_DEL_VOTO.md) el servidor dice con qué forma va este voto: cada
-    // paso que se mide la lleva en su detalle, para comparar las dos.
+    // Cuando el voto lleva QR (docs/QR_DEL_VOTO.md) el servidor dice con qué forma va: cada paso
+    // que se mide la lleva en su detalle, para distinguir los votos con QR de los demás.
     let forma: FormaDelQr | null = null;
     const paso = (detalle: string) => conForma(detalle, forma);
     // Al retomar no hay un "antes" con qué comparar: la página pudo abrirse cuando el lector ya
