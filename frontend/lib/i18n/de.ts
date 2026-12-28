@@ -163,6 +163,10 @@ export const DE: Textos = {
     texto: "Vielleicht gibt es das Thema noch nicht, oder in der Adresse steckt ein Fehler. Such doch danach:",
     volver: "Zurück zur Startseite",
   },
+  fallo: {
+    titulo: "Diese Seite konnten wir nicht laden",
+    texto: "Die Website hat ihren Server gerade nicht erreicht. Die Stimmen sind nicht betroffen: Sie stehen im XRP Ledger. Versuch es gleich noch einmal.",
+  },
 
   portada: {
     inicio: {

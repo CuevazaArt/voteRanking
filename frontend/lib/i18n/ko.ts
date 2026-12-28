@@ -160,6 +160,10 @@ export const KO: Textos = {
     texto: "아직 없는 주제거나 주소가 잘못됐을 수 있어요. 여기서 찾아보세요:",
     volver: "홈으로 돌아가기",
   },
+  fallo: {
+    titulo: "페이지를 불러오지 못했어요",
+    texto: "지금 사이트가 서버에 연결하지 못했어요. 투표에는 영향이 없어요. 투표는 XRP Ledger에 기록되어 있어요. 잠시 후 다시 시도해 주세요.",
+  },
 
   portada: {
     inicio: {

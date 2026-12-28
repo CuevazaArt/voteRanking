@@ -162,6 +162,10 @@ export const PT: Textos = {
     texto: "Pode ser que o tema ainda não exista ou que o endereço esteja com erro. Tente buscar:",
     volver: "Voltar para a página inicial",
   },
+  fallo: {
+    titulo: "Não conseguimos carregar esta página",
+    texto: "O site não conseguiu falar com o seu servidor agora. Os votos não são afetados: estão escritos no XRP Ledger. Tente de novo daqui a pouco.",
+  },
 
   portada: {
     inicio: {

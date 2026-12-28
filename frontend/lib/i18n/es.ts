@@ -178,6 +178,11 @@ export const ES = {
     texto: "Puede que el tema todavía no exista o que la dirección tenga un error. Búscalo aquí:",
     volver: "Volver a la portada",
   },
+  /** Cuando una página no se pudo armar: casi siempre, el lector no contestó (app/[lang]/error.tsx). */
+  fallo: {
+    titulo: "No pudimos cargar esta página",
+    texto: "El sitio no alcanzó a su servidor en este momento. Los votos no se afectan: están escritos en el XRP Ledger. Intenta de nuevo en un momento.",
+  },
 
   portada: {
     inicio: {

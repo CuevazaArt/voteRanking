@@ -2,7 +2,7 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
-Cada ranking, cada candidato y cada voto tienen botones para llevar su enlace a redes y mensajeros. Las redes que ya se pueden atender van con su color, su logotipo y su nombre; las que todavía no, en gris, logotipo incluido, y con "Próximamente" escrito.
+Cada ranking, cada candidato y cada voto tienen botones para llevar su enlace a redes y mensajeros. Las redes que ya se pueden atender van con su color, su logotipo y su nombre; las que todavía no, en gris, logotipo incluido, y con "Aún no desde la web" escrito ("Not from the web yet" en inglés): no depende del sitio, sino de que esas redes no reciben enlaces desde una página.
 
 Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logremos soporte en vivos colores, los insinuados próximos en gris triste". Después, al saber que las guías de marca piden no recolorear los logotipos: "ponlos gris de todos modos".
 
@@ -25,7 +25,7 @@ En todos esos sitios se ve lo mismo (`PanelDeRedes` en `frontend/components/Comp
 
 Pedido de Juan (21 de diciembre de 2026, puntos 6, 7 y 51 de la revisión de la alpha): que el botón se entienda, que se pueda mandar la imagen y un "boton de compartir rápido [...] y un texto breve en redes sociales con retroenlace a nuestra web".
 
-- **En el teléfono** (pantalla táctil con menú de compartir), el botón abre el menú del sistema con la imagen, el texto y el enlace ya puestos. Al lado queda "Más formas de compartir", con las redes. Por ese menú la imagen llega también a Instagram, TikTok o LINE si están instaladas, sin usar sus programas; en la hoja siguen en gris como "Próximamente".
+- **En el teléfono** (pantalla táctil con menú de compartir), el botón abre el menú del sistema con la imagen, el texto y el enlace ya puestos. Al lado queda "Más formas de compartir", con las redes. Por ese menú la imagen llega también a Instagram, TikTok o LINE si están instaladas, sin usar sus programas; en la hoja siguen en gris como "Aún no desde la web".
 - **En la computadora**, el botón copia el enlace, lo dice, y abre la hoja con las redes.
 - **Salidas alternas:** si el navegador no acepta imágenes en el menú, se comparte el enlace; si la imagen tarda más de 2.5 segundos, se comparte sin ella; si el navegador ya no acepta el toque, pide otro; si el menú falla, se abre la hoja. "Guardar imagen" descarga la tarjeta para subirla a mano. Si la persona cierra el menú, no se le insiste.
 - **El enlace de vuelta no se pierde:** cuando va la imagen, el enlace viaja dentro del texto, porque varias aplicaciones ignoran el campo de la dirección si llega un archivo. Además, cada tarjeta lleva escrita al pie la dirección del sitio (`sitioALaVista`, sale de `NEXT_PUBLIC_SITE_URL`), por si la imagen viaja sola.
@@ -50,9 +50,9 @@ Falta probarlo en teléfonos de verdad (iPhone y Android) y ver qué hace cada a
 | Reddit | Activa | `https://www.reddit.com/submit?url=…&title=…` | No se pudo comprobar: las páginas de Reddit no se pudieron leer desde el entorno donde se preparó este cambio. Es el enlace de uso común |
 | Threads | Activa | `https://www.threads.com/intent/post?text=…&url=…` | Sí: https://developers.facebook.com/docs/threads/threads-web-intents |
 | Bluesky | Activa | `https://bsky.app/intent/compose?text=…` | Sí: https://docs.bsky.app/docs/advanced-guides/intent-links (300 caracteres como máximo: el texto se recorta para que la dirección quepa entera) |
-| Instagram | Próximamente | No tiene enlace para compartir desde una web | Solo recibe imágenes o video desde su aplicación |
-| TikTok | Próximamente | No tiene enlace para compartir desde una web | Solo recibe video o imágenes desde su aplicación, con su kit |
-| LINE | Próximamente | Tiene uno (`https://social-plugins.line.me/lineit/share?url=…`) | Sí, pero usarlo es aceptar las condiciones de LINE y poner su icono oficial sin tocar. Lo decide Juan |
+| Instagram | En gris: "Aún no desde la web" | No tiene enlace para compartir desde una web | Solo recibe imágenes o video desde su aplicación |
+| TikTok | En gris: "Aún no desde la web" | No tiene enlace para compartir desde una web | Solo recibe video o imágenes desde su aplicación, con su kit |
+| LINE | En gris: "Aún no desde la web" | Tiene uno (`https://social-plugins.line.me/lineit/share?url=…`) | Sí, pero usarlo es aceptar las condiciones de LINE y poner su icono oficial sin tocar. Lo decide Juan |
 
 Quedaron fuera de la lista: **KakaoTalk** (compartir pide cargar su programa, una clave de aplicación y aprobación previa de la marca) y **Discord** (no se encontró un enlace para compartir).
 

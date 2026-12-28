@@ -1,6 +1,6 @@
 // Lógica pura del explorador: sin React, sin red, sin dependencias.
 // Se prueba con `npm test` (node --test). Importa tipos, que Node borra al
-// correr las pruebas, y dos piezas también puras: fechas.ts y nombres.ts.
+// correr las pruebas, y tres piezas también puras: fechas.ts, nombres.ts y places.ts.
 import type {
   History,
   PositionChange,
@@ -11,6 +11,7 @@ import type {
 } from "./types";
 import { escribirDiaYHora, zonaValida, type TextosDeFecha } from "./fechas.ts";
 import { loDeDentro } from "./nombres.ts";
+import { withPlaces } from "./places.ts";
 
 // ---- Texto ----
 
@@ -338,6 +339,7 @@ export function describeTopic(rows: RankingRow[], view: View, t: SummaryTexts): 
   const total = rows.reduce((sum, r) => sum + r.votes, 0);
   const alltime = view === "alltime";
   if (!total) return t.sinVotos(alltime, rows.length);
-  const top = rows.slice(0, 3).map((r) => t.puesto(r.position, displayName(r), r.votes));
+  // El lugar compartido, como en la lista y el podio: dos con los mismos votos no son "2.º y 3.º".
+  const top = withPlaces(rows).slice(0, 3).map((r) => t.puesto(r.rank, displayName(r), r.votes));
   return t.conVotos(alltime, total, top);
 }

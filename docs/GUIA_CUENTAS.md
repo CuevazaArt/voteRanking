@@ -122,7 +122,7 @@ Para que el botón de votar abra Xaman desde la web publicada:
 
 ## Paso 5. Comprobar que todo está unido
 
-1. Abre la dirección de Vercel. Si la web muestra un aviso de **datos de ejemplo**, todavía no está hablando con Render: revisa `NEXT_PUBLIC_INDEXER_URL` y haz **Redeploy**.
+1. Abre la dirección de Vercel. Si las páginas dicen **"No pudimos cargar esta página"** (o, en una copia local, salen datos de ejemplo), la web todavía no está hablando con Render: revisa `NEXT_PUBLIC_INDEXER_URL` y haz **Redeploy**.
 2. Haz un voto de prueba con Xaman en Testnet.
 3. Unos segundos después, recarga la página del ranking: el voto debe aparecer.
 

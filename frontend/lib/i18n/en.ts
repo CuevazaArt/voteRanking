@@ -173,6 +173,10 @@ export const EN: Textos = {
     texto: "The topic may not exist yet, or the address may have a typo. Try searching for it:",
     volver: "Back to the home page",
   },
+  fallo: {
+    titulo: "We couldn't load this page",
+    texto: "The site couldn't reach its server just now. Votes aren't affected: they're written on the XRP Ledger. Try again in a moment.",
+  },
 
   portada: {
     inicio: {

@@ -63,6 +63,29 @@ Cómo leerlo:
 
 En esta revisión no apareció ningún defecto grande nuevo.
 
+## Revisión final del 28 de diciembre de 2026
+
+Antes de invitar a los primeros votantes se revisó todo el sitio otra vez: el código (textos en inglés y español, las seis traducciones, enlaces y rutas, cada botón, adeudos) y el sitio publicado en un navegador (67 direcciones, seis idiomas, 1280 y 500 px). No se encontró nada que pierda un voto ni que lo cobre dos veces. Lo arreglado va en un solo cambio:
+
+| Dónde | Qué pasaba | Estado |
+|-------|------------|--------|
+| Todo el sitio, con el lector caído | Sin copia guardada, el sitio publicado enseñaba el catálogo de ejemplo de `lib/demo.ts` (personajes que no son del proyecto) y los temas de verdad respondían "no existe". | Arreglado: en el sitio publicado esa lectura falla (`lib/lectorCaido.ts`), Next sigue entregando la última copia buena y, si no la hay, `app/[lang]/error.tsx` lo dice en el idioma de la página y deja reintentar. `navegador/caida.test.ts` lo vigila. |
+| Cualquier página que falle al armarse | Salía la pantalla genérica de Next, en inglés. | Arreglado: `app/[lang]/error.tsx` y `app/global-error.tsx`. |
+| `/guia`, `/guide` | Terminaban en "no existe". | Arreglado: llevan a `/guide/wallet`. |
+| Hoja del voto, paso de firmar | Tocar el fondo o Escape cancelaba la solicitud a media firma; el lector de pantalla repetía enlace, QR y botón en cada cambio; dos esperas solo tenían la ✕. | Arreglado. |
+| Trove, trofeos, comentarios, mi lugar, sorteo, barra | Seis avisos de falla sin botón para reintentar. | Arreglado: "Try again". |
+| Portada, bienvenida | "Every vote builds a piece": ya no es así desde los premios por seguir un tema. | Arreglado en los seis idiomas. |
+| Hoja del voto, después de votar | "Vote again" llevaba a pagar un Boost sin decirlo. | Arreglado: "Back to the options". |
+| Guía de la wallet y borrar la cuenta | Decían que lo escrito no se puede borrar; la Testnet se reinicia. | Arreglado. |
+| Precios de Boost | Varios salían sin decir que es XRP de prueba; el texto que se lee en Xaman no decía que no cambia el ranking. | Arreglado, en el sitio y en `firma.py`. |
+| Gráfica del pulso | Nombres cortos internos, hora del navegador, y un Boost dibujado como voto. | Arreglado. |
+| Resumen para lector de pantalla del tema | Decía "2.º y 3.º" de dos empatados. | Arreglado: el mismo lugar compartido que la lista. |
+| Japonés | Títulos y fichas cortados a media palabra. | Arreglado donde el navegador sabe cortar por frases. |
+| Formularios del equipo | Se podían enviar dos veces. | Arreglado. |
+| Textos en español, portugués y alemán | Doce errores de sentido o de gramática en español, "wallet" en portugués, "Vor 1 Tagen" en alemán. | Arreglado. |
+
+Queda abierto, para decidir (el reporte de esa revisión lo lista con sus opciones): qué se ofrece al llegar (el aviso de medición, el teatro en celular, los empates en cero), el anuncio "XRPL EVM Sidechain · Coming soon" del pie, la palabra "forever" en la descripción del sitio, los nombres de conectar y de "Support", las páginas de muestra públicas (`/animations`, `/parties`, `/theater`), y los comentarios y votos de prueba que hoy se ven. Sin arreglar por necesitar un texto nuevo o una prueba en teléfono: la caja de detalles del voto sin nombre para el lector de pantalla (`Recorrido.tsx`), la barra rápida que pinta un momento los nombres del idioma anterior, y las secciones del tema que aparecen tarde y empujan la página.
+
 ## Visto y bien (no son defectos)
 
 - Los votos de práctica salen en la lista pero no en el total de la cabecera ni en la gráfica: es a propósito, porque no van a la cadena.
