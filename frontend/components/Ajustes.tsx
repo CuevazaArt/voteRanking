@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { abrirAjustes, ajustesAbiertos, cerrarAjustes, oirAjustes } from "@/lib/instalar";
+import { abrirAjustes, ajustesAbiertos, ajustesGuardados, cerrarAjustes, oirAjustes } from "@/lib/instalar";
 import { cue } from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
@@ -34,6 +34,25 @@ export function Engranaje({ size = 20 }: { size?: number }) {
   );
 }
 
+/** La palomita de «Guardar y salir»: un momento sobre el engranaje (lib/instalar.ts, `guardarYSalir`). */
+export function Palomita() {
+  const guardado = useSyncExternalStore(oirAjustes, ajustesGuardados, () => false);
+  if (!guardado) return null;
+  return (
+    <svg className="ajustes-palomita" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16">
+      <circle cx="8" cy="8" r="8" />
+      <path d="m4.4 8.3 2.4 2.4 4.8-5.2" />
+    </svg>
+  );
+}
+
+/** Lo mismo, dicho en voz alta para quien no ve la palomita. Va una sola vez en la página. */
+function DichoAlGuardar() {
+  const t = useTextos().ajustes;
+  const guardado = useSyncExternalStore(oirAjustes, ajustesGuardados, () => false);
+  return <span className="sr-only" role="status">{guardado ? t.guardar.dicho : ""}</span>;
+}
+
 /** El engranaje. Va dos veces en la página y se ve una: en el celular fuera del menú, en la computadora junto al idioma (docs/PUERTAS.md). */
 export function BotonDeAjustes({ className }: { className: string }) {
   const t = useTextos().ajustes;
@@ -45,11 +64,12 @@ export function BotonDeAjustes({ className }: { className: string }) {
     <button type="button" className={`ajustes-boton ${className}`} aria-haspopup="dialog" aria-label={t.abrir} title={t.abrir}
             {...alAcercarse} onClick={() => { cue("tap"); abrirAjustes(); }}>
       <Engranaje />
+      <Palomita />
     </button>
   );
 }
 
-/** La hoja, una sola, cuando alguien toca el engranaje. */
+/** La hoja, una sola, cuando alguien toca el engranaje, y lo que se dice al guardar y salir. */
 export default function Ajustes() {
   const abierta = useSyncExternalStore(oirAjustes, ajustesAbiertos, () => false);
   const pagina = usePathname();
@@ -61,5 +81,10 @@ export default function Ajustes() {
     estaba.current = pagina;
   }, [pagina]);
 
-  return abierta ? <HojaDeAjustes onClose={cerrarAjustes} /> : null;
+  return (
+    <>
+      <DichoAlGuardar />
+      {abierta && <HojaDeAjustes onClose={cerrarAjustes} />}
+    </>
+  );
 }

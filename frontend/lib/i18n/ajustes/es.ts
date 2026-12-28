@@ -35,6 +35,14 @@ export const AJUSTES_ES = {
     abrir: "Abrir mi cuenta",
   },
   /** La invitación: sale una sola vez, después de un voto que ya cuenta. */
+  // El botón del pie de la hoja. Juan, 28 de diciembre de 2026: "agrega el boton guardar y salir
+  // dentro de la pagina de configuracion del engrane". Cada ajuste ya se guarda al tocarlo: el
+  // botón es la salida clara, y `dicho` lo confirma al cerrar.
+  guardar: {
+    boton: "Guardar y salir",
+    nota: "Lo que elijas se queda guardado en este aparato.",
+    dicho: "Ajustes guardados.",
+  },
   invitacion: {
     titulo: "¿Dejamos voteRanking en tu pantalla de inicio?",
     que: "Vuelve a votar con un toque. También lo encuentras en Ajustes, el engranaje de arriba.",

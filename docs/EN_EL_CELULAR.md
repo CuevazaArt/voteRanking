@@ -74,8 +74,11 @@ Abre una hoja como la del voto (`components/HojaDeAjustes.tsx`), que llega al to
 | Sonido y Animaciones | Dos interruptores. Dicen y hacen lo mismo que los dos botones de la cabecera (`docs/SONIDO_Y_ANIMACION.md`). |
 | Idioma | La misma lista del botón de idioma (`ListaDeIdiomas`, `components/SelectorDeIdioma.tsx`), en dos columnas. |
 | Tu cuenta | Solo con la cuenta abierta: un botón que abre la hoja de la cuenta, la de siempre (`docs/CUENTA.md`). |
+| Guardar y salir | El botón del pie, siempre a la vista. Cierra la hoja y el engranaje lo confirma. |
 
 La hoja no guarda nada por su cuenta: cada ajuste sigue viviendo donde vivía. Los botones de la cabecera se quedaron como estaban; si un día se quiere una cabecera más corta, ya tienen aquí su lugar.
+
+**Guardar y salir.** Juan lo pidió el 28 de diciembre de 2026: "agrega el boton guardar y salir dentro de la pagina de configuracion del engrane". Cada ajuste ya se guarda en el aparato al tocarlo, así que el botón no tiene nada pendiente que guardar: es la salida clara. Va pegado al pie de la hoja (`.ajustes-pie`, `position: sticky`), al alcance del pulgar aunque la hoja no quepa entera, y lo que tiene el foco nunca queda tapado por él (`scroll-padding-bottom`). Al tocarlo la hoja se cierra, el foco vuelve al engranaje, sale un momento una palomita sobre él y se dice "Ajustes guardados" a quien usa lector de pantalla (`guardarYSalir`, en `lib/instalar.ts`, junto a lo que abre y cierra la hoja: así el engranaje y la hoja siguen siendo piezas aparte). La ✕ y Escape siguen cerrando igual, sin palomita: tampoco se pierde nada.
 
 ## 5. El regreso desde Xaman
 
@@ -87,7 +90,7 @@ No se tocó nada de la firma (`docs/FIRMA_EN_XAMAN.md`). Lo que se espera, y lo 
 ## 6. Qué se prueba
 
 - `lib/instalar.test.ts`: el manifiesto trae lo que piden los navegadores, sus íconos existen, cada aparato recibe su forma, cuándo sale la invitación, y el guion de `<head>`.
-- `navegador/ajustes.test.ts`, en Chromium: el manifiesto se entrega sin pasar por el idioma, el engranaje cabe a 390, 360 y 320 px, la hoja en celular y computadora, los interruptores, el idioma, los pasos de iPhone, y la invitación de punta a punta con un voto de práctica. El aviso del navegador ahí es de mentira: ese Chromium no instala nada.
+- `navegador/ajustes.test.ts`, en Chromium: el manifiesto se entrega sin pasar por el idioma, el engranaje cabe a 390, 360 y 320 px, la hoja en celular y computadora, los interruptores, el idioma, los pasos de iPhone, la invitación de punta a punta con un voto de práctica, y «Guardar y salir» en un celular bajito: a la vista sin deslizar, cierra, lo confirma y lo elegido sigue al recargar. El aviso del navegador ahí es de mentira: ese Chromium no instala nada.
 
 Falta con un teléfono de verdad: que Chrome ofrezca instalar, cómo se ve el ícono recortado, la pantalla de arranque, el regreso desde Xaman y todo lo de iPhone.
 

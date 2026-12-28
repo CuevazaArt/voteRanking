@@ -27,6 +27,11 @@ export const AJUSTES_KO: typeof AJUSTES_ES = {
     que: "닉네임, 사진, 개인정보 보호, 지갑.",
     abrir: "내 계정 열기",
   },
+  guardar: {
+    boton: "저장하고 닫기",
+    nota: "선택한 내용은 이 기기에 저장돼요.",
+    dicho: "설정을 저장했어요.",
+  },
   invitacion: {
     titulo: "voteRanking을 홈 화면에 둘까요?",
     que: "다음에는 한 번의 탭으로 돌아와 투표하세요. 위쪽 톱니바퀴의 설정에서도 할 수 있어요.",

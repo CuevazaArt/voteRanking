@@ -7,8 +7,9 @@ import { ARCHIVOS_DE_ICONO } from "./iconos.ts";
 import { EN } from "./i18n/en.ts";
 import { DICCIONARIOS, rutaConIdioma } from "./i18n/index.ts";
 import {
-  CLAVE_DE_LA_INVITACION, esIphone, formaDeInstalar, FORMAS_QUE_INVITAN, GUION_DE_INSTALAR, ICONOS_DE_LA_APP, leerInvitacion,
-  manifiesto, RUTA_DEL_MANIFIESTO, tocaInvitar, trasUnVoto, type Forma,
+  abrirAjustes, ajustesAbiertos, ajustesGuardados, cerrarAjustes, CLAVE_DE_LA_INVITACION, esIphone, formaDeInstalar,
+  FORMAS_QUE_INVITAN, guardarYSalir, GUION_DE_INSTALAR, ICONOS_DE_LA_APP, leerInvitacion, manifiesto, oirAjustes,
+  RATO_DE_LA_PALOMITA, RUTA_DEL_MANIFIESTO, tocaInvitar, trasUnVoto, type Forma,
 } from "./instalar.ts";
 import { VERBENA } from "./verbena.ts";
 
@@ -153,5 +154,33 @@ test("cada idioma dice lo mismo del ícono, con los dos pasos de iPhone", () => 
     assert.ok(a.invitacion.titulo.length <= 60, `${codigo}: ${a.invitacion.titulo}`);
     assert.notEqual(a.icono.iphone.compartir, a.icono.iphone.agregar);
     for (const texto of [a.icono.titulo, a.icono.puesta, a.invitacion.titulo]) assert.ok(texto.includes("voteRanking"), `${codigo}: ${texto}`);
+    // «Guardar y salir» cabe en un botón de celular, y lo que se dice al salir no repite el botón.
+    assert.ok(a.guardar.boton.length <= 26, `${codigo}: ${a.guardar.boton}`);
+    assert.ok(a.guardar.nota && a.guardar.dicho, codigo);
+    assert.notEqual(a.guardar.dicho, a.guardar.boton);
+  }
+  // El botón lleva las palabras con que se pidió.
+  assert.equal(DICCIONARIOS.es.ajustes.guardar.boton, "Guardar y salir");
+});
+
+test("«Guardar y salir» cierra la hoja y deja dicho, un momento, que quedó guardado", () => {
+  const vistos: string[] = [];
+  const dejar = oirAjustes(() => vistos.push(`${ajustesAbiertos() ? "abierta" : "cerrada"}${ajustesGuardados() ? ", guardado" : ""}`));
+  try {
+    abrirAjustes();
+    assert.equal(ajustesAbiertos(), true);
+    assert.equal(ajustesGuardados(), false);
+    guardarYSalir();
+    assert.equal(ajustesAbiertos(), false);
+    assert.equal(ajustesGuardados(), true);
+    // Cerrar con la ✕ no dice nada, y abrir otra vez quita lo dicho.
+    abrirAjustes();
+    assert.equal(ajustesGuardados(), false);
+    cerrarAjustes();
+    assert.equal(ajustesGuardados(), false);
+    assert.deepEqual(vistos, ["abierta", "cerrada, guardado", "cerrada", "abierta", "cerrada"]);
+    assert.ok(RATO_DE_LA_PALOMITA >= 2000 && RATO_DE_LA_PALOMITA <= 4000, "la palomita dura lo justo para verse");
+  } finally {
+    dejar();
   }
 });
