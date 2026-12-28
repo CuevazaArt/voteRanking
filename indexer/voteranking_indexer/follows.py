@@ -16,8 +16,12 @@ Abrir la página no cuenta. Hacer varias cosas en la misma semana cuenta una vez
 las piezas cuentan a lo más `topics_per_week` temas por semana, los primeros.
 
 El toque es privado: `state` y `follow` solo responden a su dueño. Lo único que llega a
-ser público es cuántas semanas suma una wallet que entra a un sorteo, sin decir en qué
-temas (draws.py).
+ser público es cuántas semanas suma alguien, nunca en qué temas: las de una wallet que
+entra a un sorteo (draws.py) y, desde el 28 de diciembre de 2026, las de "Constante" en
+el ranking de fans (fans.py), donde solo sale quien lo pidió y no oculta sus votos.
+
+Volver es una sola regla (`active`): con ella cuentan sus semanas la pieza Llenar
+(missions.py) y "Constante" en el ranking de fans.
 """
 
 from __future__ import annotations
@@ -83,6 +87,16 @@ def followed(conn: Connection, chain: str, addresses: Iterable[str], until: date
         if kept is None or r["at"] < kept.at:
             mine[week, r["topic_id"]] = Follow(r["at"].astimezone(timezone.utc), r["topic_id"], week)
     return {a: sorted(mine.values(), key=lambda f: (f.at, f.topic)) for a, mine in out.items()}
+
+
+def active(follows: Iterable[Follow], votes: Iterable[datetime], posts: Iterable[datetime]) -> list[datetime]:
+    """Cada vez que el fan volvió: votó o movió su voto, dijo "Sigo con…" o escribió, en un
+    tema o fuera de uno. Es una sola regla (decisión del 28 de diciembre de 2026): con estas
+    horas cuentan sus semanas las misiones (missions.py) y el ranking de fans (fans.py).
+
+    `follows` trae el toque, y de cada tema solo lo primero de la semana; por eso se le suman
+    cada voto propio y cada mensaje a la vista, también los de fuera de un tema."""
+    return [*(f.at for f in follows), *votes, *posts]
 
 
 def counted(follows: Iterable[Follow], per_week: int) -> list[Follow]:

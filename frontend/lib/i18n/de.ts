@@ -3645,7 +3645,7 @@ export const DE: Textos = {
     reglas: {
       titulo: "So funktioniert es",
       visionary: (n: number) => `Ein Punkt, wenn du für einen Kandidaten stimmst, nach dir mindestens ${n} weitere Fans für ihn stimmen und er aufsteigt.`,
-      steady: "Ein Punkt für jede Woche, in der du abstimmst oder im Jury-Raum schreibst. Eine Woche Pause nimmt dir nichts.",
+      steady: "Ein Punkt für jede Woche, in der du abstimmst, deine Stimme änderst, im Jury-Raum schreibst oder sagst, dass du bei deinem Favoriten bleibst. Eine Woche Pause nimmt dir nichts.",
       juror: (fans: number, horas: number, dia: number) =>
         `Ein Punkt für jeden Beitrag, auf den ${fans} Fans reagieren, und einer für jeden Neuling, dem du antwortest. Sie zählen nach ${horas} Stunden, höchstens ${dia} am Tag.`,
       dinero: "Schübe zählen hier nicht, weder deine noch die von anderen.",

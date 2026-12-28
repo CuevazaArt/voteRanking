@@ -3604,7 +3604,7 @@ export const EN: Textos = {
     reglas: {
       titulo: "How it works",
       visionary: (n: number) => `One point when you vote for a candidate, at least ${n} more fans vote for it after you, and it moves up.`,
-      steady: "One point for every week you vote or post in the Jury Room. Missing a week takes nothing away.",
+      steady: "One point for every week you vote, say you're staying with your favorite, move your vote, or write in the Jury Room. Missing a week takes nothing away.",
       juror: (fans: number, horas: number, dia: number) =>
         `One point for each post that ${fans} fans react to, and one for each newcomer you answer. They count after ${horas} hours, up to ${dia} a day.`,
       dinero: "Boosts don't count here, not yours and not anyone else's.",

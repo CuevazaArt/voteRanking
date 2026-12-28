@@ -3692,7 +3692,7 @@ export const ES = {
     reglas: {
       titulo: "Cómo funciona",
       visionary: (n: number) => `Un punto cuando votas por un candidato, después votan por él al menos ${n} fans más y sube de lugar.`,
-      steady: "Un punto por cada semana en que votas o escribes en la Sala del jurado. Faltar una semana no te quita nada.",
+      steady: "Un punto por cada semana en que votas, dices que sigues con tu favorito, mueves tu voto o escribes en la Sala del jurado. Faltar una semana no te quita nada.",
       juror: (fans: number, horas: number, dia: number) =>
         `Un punto por cada mensaje al que reaccionan ${fans} fans y otro por cada recién llegado a quien le respondes. Cuentan a las ${horas} horas, hasta ${dia} al día.`,
       dinero: "Los Empujones no cuentan aquí, ni los tuyos ni los de nadie.",

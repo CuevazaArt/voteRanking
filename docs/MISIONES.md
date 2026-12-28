@@ -13,6 +13,7 @@ It comes from points 9, 14, 15 and 37 of the alpha review (December 21, 2026).
 | **The pieces reward following and taking part, not voting in many topics** | Decided on December 27, 2026: see [SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md) |
 | Boosts no longer add to any piece. This replaces the rule that paying only speeds things up | Decided on December 27, 2026 |
 | Up to three topics per week count | Decided on December 27, 2026 |
+| One single rule for the week that counts: the "I'm staying with…" tap counts in the Fan Ranking the same as here | Decided on December 28, 2026: see "How a piece grows" |
 | One own vote per ranking and season, with no limit per day, as it already was | Decided |
 | The Jury Room adds progress in the missions and never votes | Decided |
 | When the season closes: a seal and the image of the whole shelf. What is earned is not taken away | Decided |
@@ -54,6 +55,8 @@ Each piece collects **steps**. With a certain number it moves to the next stage.
 | Ledger | Read | Each own vote the fan went to read on the ledger, only once per vote |
 
 How many steps each stage of each piece asks for is in `misiones.json` (below) and not in this document, on purpose.
+
+**One rule for the week** (decided on December 28, 2026). The weeks that Fill counts are the same ones that give a point in "Steady" in the Fan Ranking ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)): a week counts if the fan voted or moved their vote, tapped "I'm staying with…" or wrote a message that is still in view. Before, the Fan Ranking did not count the tap. Both read the same list, `active` in `follows.py`, so there are not two rules to keep equal.
 
 ### The closed piece
 

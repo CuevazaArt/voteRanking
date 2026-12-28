@@ -3591,7 +3591,7 @@ export const PT: Textos = {
     reglas: {
       titulo: "Como funciona",
       visionary: (n: number) => `Um ponto quando você vota em um candidato, pelo menos mais ${n} fãs votam nele depois de você e ele sobe de lugar.`,
-      steady: "Um ponto por semana em que você vota ou escreve na Sala do júri. Faltar uma semana não tira nada.",
+      steady: "Um ponto por semana em que você vota, diz que continua com seu favorito, muda seu voto ou escreve na Sala do júri. Faltar uma semana não tira nada.",
       juror: (fans: number, horas: number, dia: number) =>
         `Um ponto por mensagem à qual ${fans} fãs reagem e outro por cada recém-chegado a quem você responde. Contam depois de ${horas} horas, até ${dia} por dia.`,
       dinero: "Os Empurrões não contam aqui, nem os seus nem os de ninguém.",
