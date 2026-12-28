@@ -49,8 +49,11 @@ export const MANUAL_ES = {
   },
 
   /**
-   * Cómo se cuidan las reglas (docs/SANCIONES.md, sección 2, lo que rige hoy). En público va solo
-   * la idea: el número de corte vive en el servidor (docs/CLEAN_COUNT.md, sección 6).
+   * Cómo se cuidan las reglas (docs/SANCIONES.md, sección 2, lo que rige hoy). Describe lo que el
+   * equipo puede hacer a mano con lo que ya está encendido, sin Clean Count: leer de la cadena qué
+   * cuenta fondeó a cada wallet y verlas agrupadas (`refresh_funders` y `overview`, en
+   * `sanciones.py`). No hay detección automática y aquí no se promete. En público va solo la idea:
+   * el número de corte vive en el servidor (docs/CLEAN_COUNT.md, sección 6).
    * `{contacto:…}` enlaza al formulario de contacto.
    */
   cuidado: {
@@ -58,9 +61,9 @@ export const MANUAL_ES = {
     entrada: "Díselo a tu persona con claridad. Nada de esto es secreto. No agregues amenazas ni promesas tuyas.",
     lista: [
       "Los votos son públicos. Cada uno es un pago en el ledger, y el equipo lee el mismo ledger que tú puedes leer.",
-      "El equipo busca patrones de una persona que actúa como muchas, por ejemplo wallets que recibieron sus primeros fondos de la misma cuenta. Un patrón es una señal, no una prueba.",
+      "El equipo puede leer en el ledger qué cuenta le dio sus primeros fondos a cada wallet que votó. Las wallets que recibieron fondos de la misma cuenta salen como un grupo. Un grupo es una señal, no una prueba.",
       "Dónde está la raya no se publica, para que nadie se quede justo por debajo.",
-      "Cada paso lo decide una persona del equipo. Hay una advertencia como máximo y después la expulsión: los votos de esas wallets dejan de contar y no pueden escribir en la Sala del jurado.",
+      "Ningún programa advierte ni expulsa a una wallet: una persona del equipo mira y decide cada paso. Hay una advertencia como máximo y después la expulsión: los votos de esas wallets dejan de contar y no pueden escribir en la Sala del jurado.",
       "Mandar más pagos no da más votos. Cuenta un voto por tema en cada temporada, y un pago que no sigue las reglas del voto no cuenta.",
       "La Sala del jurado tiene límites diarios por cuenta. Los fans pueden reportar un mensaje, también por spam, y uno que reportan varios se puede ocultar hasta que el equipo lo revise.",
       "El equipo se puede equivocar. Si tu persona cree que marcaron una wallet por error, puede decirlo por el {contacto:formulario de contacto}.",

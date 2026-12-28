@@ -46,9 +46,9 @@ export const MANUAL_EN: typeof MANUAL_ES = {
     entrada: "Tell your person this plainly. None of it is secret. Add no threats and no promises of your own.",
     lista: [
       "Votes are public. Each one is a payment on the ledger, and the team reads the same ledger you can read.",
-      "The team looks for patterns of one person acting as many, such as wallets that got their first funds from the same account. A pattern is a signal, not a proof.",
+      "The team can read on the ledger which account first funded each wallet that voted. Wallets funded from the same account show up as a group. A group is a signal, not a proof.",
       "Where the line is drawn isn't published, so nobody can stay just under it.",
-      "A person on the team decides each step. There's one warning at most, and then a ban: those wallets' votes stop counting and they can't post in the Jury Room.",
+      "No program warns or bans a wallet: a person on the team looks and decides each step. There's one warning at most, and then a ban: those wallets' votes stop counting and they can't post in the Jury Room.",
       "Sending more payments doesn't give more votes. One vote per topic counts each season, and a payment that doesn't follow the voting rules doesn't count.",
       "The Jury Room has daily limits for each account. Fans can report a message, for spam too, and one that several fans report can be hidden until the team reviews it.",
       "The team can be wrong. If your person thinks a wallet was flagged by mistake, they can say so through the {contacto:contact form}.",

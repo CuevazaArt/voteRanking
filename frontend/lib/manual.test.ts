@@ -91,6 +91,10 @@ test("el manual no nombra nada que hoy esté apagado ni promete lo que no se pue
     m.cadena.titulo, m.cadena.entrada, ...m.cadena.lista, m.cuidado.titulo, m.cuidado.entrada, ...m.cuidado.lista].join("\n");
   // Apagados en el servidor: Clean Count, la liga, el sorteo, el panel de IA, los retos y el reporte de un toque.
   assert.doesNotMatch(propio, /Clean Count|Unmasked|Keen Eye|League|Lucky Draw|Treasure|AI panel|Challenge/i);
+  // No hay detección automática: lo del origen de las wallets lo lee el equipo, a mano (sanciones.py).
+  assert.doesNotMatch(propio, /\bdetect|\bautomatic|\bmonitor|\balgorithm|looks for patterns/i);
+  assert.match(m.cuidado.lista[1], /^The team can read on the ledger/);
+  assert.match(m.cuidado.lista[3], /^No program warns or bans a wallet/);
   // Lo que el fundador dejó fuera del mensaje el 28 de diciembre de 2026: país de origen y que cualquiera puede comprobar el conteo.
   assert.doesNotMatch(propio, /Mexic|anyone can (check|verify)|can't cheat|cannot cheat/i);
   // Ninguna página del recorrido es una de las que se apagan.

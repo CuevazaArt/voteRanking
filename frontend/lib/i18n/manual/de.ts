@@ -47,9 +47,9 @@ export const MANUAL_DE: typeof MANUAL_ES = {
     entrada: "Sag das deinem Menschen klar und deutlich. Nichts davon ist geheim. Füg keine eigenen Drohungen oder Versprechen hinzu.",
     lista: [
       "Stimmen sind öffentlich. Jede ist eine Zahlung im Ledger, und das Team liest dasselbe Ledger, das auch du lesen kannst.",
-      "Das Team sucht nach Mustern, bei denen ein Mensch als viele auftritt, zum Beispiel Wallets, die ihr erstes Guthaben vom selben Konto bekommen haben. Ein Muster ist ein Hinweis, kein Beweis.",
+      "Das Team kann im Ledger nachlesen, welches Konto jeder Wallet, die abgestimmt hat, ihr erstes Guthaben geschickt hat. Wallets mit Guthaben vom selben Konto erscheinen als Gruppe. Eine Gruppe ist ein Hinweis, kein Beweis.",
       "Wo die Grenze liegt, wird nicht veröffentlicht, damit niemand knapp darunter bleibt.",
-      "Jeden Schritt entscheidet ein Mensch aus dem Team. Es gibt höchstens eine Verwarnung und danach den Ausschluss: Die Stimmen dieser Wallets zählen nicht mehr, und sie können nicht im Jury-Raum schreiben.",
+      "Kein Programm verwarnt eine Wallet oder schließt sie aus: Ein Mensch aus dem Team schaut hin und entscheidet jeden Schritt. Es gibt höchstens eine Verwarnung und danach den Ausschluss: Die Stimmen dieser Wallets zählen nicht mehr, und sie können nicht im Jury-Raum schreiben.",
       "Mehr Zahlungen bringen nicht mehr Stimmen. Pro Thema zählt in jeder Saison eine Stimme, und eine Zahlung, die den Abstimmungsregeln nicht folgt, zählt nicht.",
       "Der Jury-Raum hat Tagesgrenzen pro Konto. Fans können einen Beitrag melden, auch wegen Spam, und ein Beitrag, den mehrere melden, kann verborgen werden, bis das Team ihn geprüft hat.",
       "Das Team kann sich irren. Wenn dein Mensch glaubt, dass eine Wallet irrtümlich markiert wurde, kann er das über das {contacto:Kontaktformular} sagen.",

@@ -46,9 +46,9 @@ export const MANUAL_PT: typeof MANUAL_ES = {
     entrada: "Diga isto à sua pessoa com clareza. Nada disso é segredo. Não acrescente ameaças nem promessas suas.",
     lista: [
       "Os votos são públicos. Cada um é um pagamento no ledger, e a equipe lê o mesmo ledger que você pode ler.",
-      "A equipe procura padrões de uma pessoa agindo como muitas, por exemplo carteiras que receberam seus primeiros fundos da mesma conta. Um padrão é um sinal, não uma prova.",
+      "A equipe pode ler no ledger qual conta deu os primeiros fundos a cada carteira que votou. As carteiras que receberam fundos da mesma conta aparecem como um grupo. Um grupo é um sinal, não uma prova.",
       "Onde fica o limite não é publicado, para que ninguém fique logo abaixo dele.",
-      "Cada passo é decidido por uma pessoa da equipe. Há no máximo um aviso e depois a expulsão: os votos dessas carteiras deixam de contar e elas não podem escrever na Sala do júri.",
+      "Nenhum programa avisa nem expulsa uma carteira: uma pessoa da equipe olha e decide cada passo. Há no máximo um aviso e depois a expulsão: os votos dessas carteiras deixam de contar e elas não podem escrever na Sala do júri.",
       "Mandar mais pagamentos não dá mais votos. Conta um voto por tema em cada temporada, e um pagamento que não segue as regras do voto não conta.",
       "A Sala do júri tem limites diários por conta. Os fãs podem denunciar uma mensagem, também por spam, e uma que vários denunciam pode ficar oculta até a equipe revisar.",
       "A equipe pode errar. Se sua pessoa acha que uma carteira foi marcada por engano, ela pode dizer isso pelo {contacto:formulário de contato}.",
