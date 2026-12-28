@@ -142,7 +142,7 @@ export default function MyVotes() {
             {busy ? todos.wallet.conectando : practice ? todos.wallet.practica : todos.wallet.conectar}
           </button>
           <EsperaDeXaman />
-          <Enlace href="/">{t.irATemas}</Enlace>
+          <Enlace href="/#topics">{t.irATemas}</Enlace>
         </p>
         {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
         <EnlacesDeXaman />
@@ -164,7 +164,15 @@ export default function MyVotes() {
     );
   }
   if (estado.fase === "cargando") return <p className="note" aria-live="polite">{t.cargando}</p>;
-  if (estado.fase === "falla") return <p className="sheet-error" role="alert">{t.sinLector}</p>;
+  if (estado.fase === "falla") {
+    return (
+      <>
+        <p className="sheet-error" role="alert">{t.sinLector}</p>
+        {/* Sin este botón, la única salida era recargar la página. */}
+        <p className="my-actions"><button type="button" onClick={() => setPulso((n) => n + 1)}>{todos.acceso.elegir.otraVez}</button></p>
+      </>
+    );
+  }
 
   const { topics, antes, ahora, sancionada, fuera } = estado;
   // Una wallet expulsada no sigue temas: sus piezas y sus boletos no cuentan.
@@ -183,7 +191,7 @@ export default function MyVotes() {
         <section className="card my-door">
           {aviso}
           <p>{t.vacio}</p>
-          {!cuenta?.porVotar.length && <p className="my-actions"><Enlace href="/" className="button-link">{t.irATemas}</Enlace></p>}
+          {!cuenta?.porVotar.length && <p className="my-actions"><Enlace href="/#topics" className="button-link">{t.irATemas}</Enlace></p>}
           {practice && <p className="practice-note">{t.practica}</p>}
         </section>
         {cuenta && cuenta.porVotar.length > 0 && <PorVotar topics={cuenta.porVotar} />}

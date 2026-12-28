@@ -198,7 +198,7 @@ test("sin arrastrar: con los botones, y el primer lugar ofrece el voto de siempr
     await asentada(p);
     await captura(p, "ribbon-computadora", ".cinta");
     const voto = p.locator(".cinta-voto");
-    assert.match(await voto.innerText(), new RegExp(`${antes[2]}[\\s\\S]*costs nothing`));
+    assert.match(await voto.innerText(), new RegExp(`${antes[2]}[\\s\\S]*has no price`));
     await voto.getByRole("button", { name: "Make this my vote" }).click();
     await p.locator("dialog[open]").waitFor({ state: "visible" });
     assert.match(await p.locator("#voto-titulo").innerText(), new RegExp(antes[2]));
@@ -309,7 +309,7 @@ test("el buscador lleva la cinta hasta la pieza, y Enter la levanta", async () =
     await p.locator("#cinta-buscar").press("Enter");
     assert.equal(await pieza(p, antes.length - 1).getAttribute("aria-pressed"), "true");
     await p.locator("#cinta-buscar").fill("qqqqqq");
-    assert.match(await p.locator(".cinta-buscar").innerText(), /no piece with that name/);
+    assert.match(await p.locator(".cinta-buscar").innerText(), /no candidate with that name/);
   });
 });
 

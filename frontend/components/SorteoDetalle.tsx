@@ -74,7 +74,8 @@ export default function SorteoDetalle({ sorteo: s, cadena }: { sorteo: DetalleDe
         <h2 id="sorteo-lista-titulo">{t.detalle.lista}</h2>
         {s.list_text === null ? <p>{t.detalle.listaVacia}</p> : (
           <>
-            <pre className="sorteo-lista" tabIndex={0}>{s.list_text}</pre>
+            {/* La caja se desplaza y recibe el foco: lleva el nombre de su sección. Un grupo, no otra región con el mismo nombre. */}
+            <pre className="sorteo-lista" tabIndex={0} role="group" aria-labelledby="sorteo-lista-titulo">{s.list_text}</pre>
             <dl className="sorteo-datos">
               <dt>{t.detalle.huellaLista}</dt><dd><code className="huella">{s.list_hash}</code></dd>
               {s.closing_ledger !== null && <><dt>{t.detalle.ledgerCierre}</dt><dd>{s.closing_ledger}</dd></>}

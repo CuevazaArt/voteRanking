@@ -77,7 +77,8 @@ export default function VotoRapido({ hoja }: { hoja: HojaDelVoto }) {
 }
 
 function EnLaMesa({ mesa, hoja }: { mesa: Mesa; hoja: HojaDelVoto }) {
-  const t = useTextos().acceso.elegir;
+  const todos = useTextos();
+  const t = todos.acceso.elegir;
   const idioma = useIdioma();
   const { shown, status, paraLaHoja } = useVotar(mesa);
   const { galaxy, topic, title, rows } = mesa;
@@ -116,7 +117,8 @@ function EnLaMesa({ mesa, hoja }: { mesa: Mesa; hoja: HojaDelVoto }) {
                   <button type="button" className="secondary" onClick={() => setCandidate(r.candidate)}>
                     <PostuladoImagen slug={r.candidate} size={44} />
                     <span className="elegir-nombre">{displayName(r)}{mio && <span className="arena-mine">{t.tuVoto}</span>}</span>
-                    <span className="elegir-votos">{r.votes}</span>
+                    {/* Con su unidad y sus miles, como en la mesa: un número suelto no dice de qué es. */}
+                    <span className="elegir-votos">{todos.comun.votos(r.votes)}</span>
                   </button>
                 </li>
               );
@@ -141,12 +143,13 @@ export function ElegirTema({ hoja }: { hoja: HojaDeLaBarra }) {
   const idioma = useIdioma();
   const votados = useVotados();
   const [temas, setTemas] = useState<TopicSummary[] | "falla" | null>(null);
+  const [intento, setIntento] = useState(0); // "Intentar de nuevo" vuelve a pedir los temas
   const practica = Boolean(useWallet().connector.practice);
   useEffect(() => {
     let vivo = true;
     void fetchTopics(idioma).then((l) => { if (vivo) setTemas(l.demo && !practica ? "falla" : l.data); });
     return () => { vivo = false; };
-  }, [idioma, practica]);
+  }, [idioma, practica, intento]);
   const cerrar = () => cerrarHoja(hoja);
   const abiertos = Array.isArray(temas) ? temas.filter((r) => r.season != null && !r.is_group && r.status !== "archived") : [];
   const faltan = abiertos.filter((r) => !votados?.has(r.topic));
@@ -156,7 +159,14 @@ export function ElegirTema({ hoja }: { hoja: HojaDeLaBarra }) {
   return (
     <Hoja titulo={t.titulo} onClose={cerrar}>
       {temas === null && <p className="waiting" role="status">{t.cargando}</p>}
-      {temas === "falla" && <p className="sheet-error" role="alert">{t.falla}</p>}
+      {temas === "falla" && (
+        <>
+          <p className="sheet-error" role="alert">{t.falla}</p>
+          <div className="sheet-actions">
+            <button type="button" onClick={() => { setTemas(null); setIntento((n) => n + 1); }}>{todos.acceso.elegir.otraVez}</button>
+          </div>
+        </>
+      )}
       {Array.isArray(temas) && !faltan.length && <p>{todos.permanencia.misVotos.faltan.completo}</p>}
       {lista.length > 0 && (
         <ul className="next-list">

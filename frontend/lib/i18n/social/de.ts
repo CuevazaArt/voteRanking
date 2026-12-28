@@ -3,33 +3,36 @@ import type { SOCIAL_ES } from "./es.ts";
 
 const cuenta = (n: number, uno: string, varios: string) => `${n.toLocaleString("de-DE")} ${n === 1 ? uno : varios}`;
 
+/** El nombre del perfil público. Se escribe aquí una sola vez: las frases lo toman de esta constante. */
+const PERFIL = "voterTrove";
+
 export const SOCIAL_DE: typeof SOCIAL_ES = {
-  nombres: { perfil: "voterTrove", retos: ["Wer hält zu mir?", "Bist du dabei?", "Gleiche Wahl?"] },
+  nombres: { perfil: PERFIL, retos: ["Wer hält zu mir?", "Bist du dabei?", "Gleiche Wahl?"] },
   cuenta: {
-    titulo: "Meine Seite für andere öffnen",
+    titulo: `Meinen ${PERFIL} für andere öffnen`,
     que: "Wer den Link hat oder auf deinen Spitznamen tippt, sieht deinen Spitznamen, deinen Avatar und nur die Teile, die du einschaltest. Nie deine Wallet, dein Alter oder deine Schübe.",
     abierta: "Offen. Schalte unten ein, was du zeigen möchtest.",
-    cerrada: "Geschlossen. Dieser Link funktioniert nicht mehr. Öffnest du die Seite wieder, bekommt sie einen neuen.",
+    cerrada: `Geschlossen. Dieser Link funktioniert nicht mehr. Öffnest du deinen ${PERFIL} wieder, bekommt er einen neuen.`,
     partes: {
       jury: { titulo: "Meine Beiträge im Jury-Raum", que: "Deine öffentlichen Beiträge mit der meisten Unterstützung." },
       seasons: { titulo: "Meine Saisonsiegel", que: "In welchen Saisons du abgestimmt hast und in wie vielen Themen." },
       shelf: { titulo: "Mein Regal", que: "Jeder sieht nur die Formen, die er selbst schon erreicht hat. Der Rest bleibt im Schatten." },
       votes: { titulo: "Meine Stimmen dieser Saison", que: "Wem du in jedem Thema deine Stimme gegeben hast." },
     },
-    prendida: "Das ist jetzt auf deiner Seite zu sehen.",
-    apagada: "Das ist nicht mehr auf deiner Seite zu sehen.",
+    prendida: `Das ist jetzt in deinem ${PERFIL} zu sehen.`,
+    apagada: `Das ist nicht mehr in deinem ${PERFIL} zu sehen.`,
     conOculto: "Nicht verfügbar, solange deine Stimmen verborgen sind.",
-    ver: "Meine Seite ansehen",
-    compartir: "Meine Seite teilen",
-    texto: "Das ist meine Seite auf voteRanking.",
+    ver: `Meinen ${PERFIL} ansehen`,
+    compartir: `Meinen ${PERFIL} teilen`,
+    texto: `Das ist mein ${PERFIL} auf voteRanking.`,
     fallo: "Das ließ sich nicht ändern",
-    alOcultar: "Wenn du das einschaltest, werden auch deine Herausforderungen gelöscht, und deine Seite zeigt nichts mehr über deine Stimmen.",
-    alBorrar: "Auch deine öffentliche Seite und deine Herausforderungen samt Antworten werden gelöscht.",
+    alOcultar: `Wenn du das einschaltest, werden auch deine Herausforderungen gelöscht, und dein ${PERFIL} zeigt nichts mehr über deine Stimmen.`,
+    alBorrar: `Auch dein ${PERFIL} und deine Herausforderungen samt Antworten werden gelöscht.`,
   },
   pagina: {
     descripcion: "Was dieser Fan auf voteRanking zeigen möchte.",
-    titulo: (apodo) => `Die Seite von ${apodo}`,
-    tuya: "So sehen andere deine Seite. Was sie zeigt, änderst du in deinem Konto.",
+    titulo: (apodo) => `Der ${PERFIL} von ${apodo}`,
+    tuya: `So sehen andere deinen ${PERFIL}. Was er zeigt, änderst du in deinem Konto.`,
     tuyaEstanteria: "Hier siehst du alle deine Formen. Andere sehen nur die, die sie selbst schon erreicht haben.",
     nada: "Hier gibt es noch nichts zu sehen.",
     jurado: {

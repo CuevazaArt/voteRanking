@@ -288,7 +288,7 @@ for (const celular of [true, false]) {
       const invita = pagina.locator(".al-jurado");
       const favorito = nombre(ABIERTOS[0].candidatos[1]);
       await invita.getByRole("heading", { name: `Why ${favorito}?` }).waitFor();
-      if (celular) await invita.getByText("Back it, or write a better one").waitFor();
+      if (celular) await invita.getByText("React to it, or write a better one").waitFor();
       else await invita.getByText("it shows up right next to").waitFor();
       assert.match((await invita.getByRole("link", { name: `Make the case for ${favorito}` }).getAttribute("href"))!, /\?defend=.+#comments$/);
       await pagina.locator(".my-progress").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 110));

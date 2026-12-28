@@ -196,6 +196,11 @@ a:hover { text-decoration-thickness: 2px; }
 :lang(ko) .frase { word-break: keep-all; }
 /* En japonés no hay espacios: así "ランキング" no se parte (donde el navegador sabe hacerlo). */
 :lang(ja) .frase { font-size: 0.9em; word-break: auto-phrase; }
+/* En japonés los renglones se cortan entre frases, no a media palabra ("いちば / ん"): títulos,
+   fichas y botones se leían partidos en el celular. Donde el navegador no lo sabe hacer, queda como antes.
+   Una frase más ancha que su caja sí se parte (`overflow-wrap: anywhere`): sin eso, en una pantalla
+   angosta la página se salía de lado (lo halló navegador/liga.test.ts en /ja/agents-league). */
+:lang(ja) :is(h1, h2, h3, button, .button-link, .chip, .tile-title, .sheet p, .note) { word-break: auto-phrase; overflow-wrap: anywhere; }
 
 /* La guirnalda sobre el título (.banderines) cambia con el disfraz de la temporada: vive en app/disfraces.css. */
 
@@ -1038,6 +1043,8 @@ dialog.sheet {
   width: 100%; max-width: 560px; max-height: 92dvh; margin: auto auto 0; padding: 0;
   color: var(--text); background: var(--bg-2); border: 1px solid var(--line); border-bottom: 0;
   border-radius: 22px 22px 0 0; overflow: auto;
+  /* Al llegar al final de la hoja, el gesto no sigue en la página de atrás. */
+  overscroll-behavior: contain;
 }
 dialog.sheet[open] { animation: sheet-up 0.32s var(--ease); }
 /* Sin movimiento, la hoja aparece ya en su lugar. Acortar la animación no basta: el primer cuadro sale
@@ -1065,6 +1072,9 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .steps li[aria-current="step"] { border-top-color: var(--gold); color: var(--text); font-weight: 700; }
 .sheet-status { display: grid; gap: 10px; justify-items: start; }
 .sheet-status:empty { display: none; }
+/* El enlace, el código y "Cancelar" de la firma van en su caja, fuera de la región viva:
+   quedan a los mismos 10 px del estado que cuando iban dentro. */
+.sheet-firma { margin-top: -2px; }
 .sheet-error { border-left: 4px solid var(--rosa); padding-left: 10px; }
 .signed-line { font-weight: 700; color: var(--lima); }
 .standing { font-size: 1.05rem; }
@@ -1084,7 +1094,8 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .waiting { color: var(--muted); }
 .waiting::after { content: "…"; animation: blink 1.2s ease-in-out infinite; }
 .qr { margin: 0; }
-.qr img { display: block; background: #fff; padding: 8px; border-radius: 12px; max-width: 100%; height: auto; }
+/* El color es para el texto de respaldo: si el código no llega a cargar, se lee sobre el fondo blanco. */
+.qr img { display: block; background: #fff; color: var(--tinta); padding: 8px; border-radius: 12px; max-width: 100%; height: auto; }
 /* En el celular Xaman está en el mismo aparato: el código no sirve y tapa los botones. */
 @media (max-width: 700px) and (pointer: coarse) { .qr { display: none; } }
 /* Volver de Xaman solo tiene sentido donde está el mismo teléfono (lib/wallets/regreso.ts). */
@@ -1415,6 +1426,9 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   border: 1px solid var(--line-campo); border-radius: 10px; padding: 10px 12px; min-height: 44px;
 }
 .forum-form textarea { resize: vertical; }
+/* El grupo "¿Qué quieres abrir?": sin el marco blanco que el navegador le pone a todo fieldset. */
+.forum-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.forum-form legend { padding: 0; font-weight: 600; }
 .forum-form button { justify-self: start; }
 .inline-form { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--line); }
 

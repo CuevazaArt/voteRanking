@@ -70,6 +70,8 @@ def test_votes_and_topic(store, magos):
     fresh = client.get("/topics/most-powerful/wallet/rNadie").json()
     assert (fresh["votes"], fresh["next_cost_drops"], fresh["free_vote"]) == (0, 0, None)
     assert client.get("/topics/no-existe").status_code == 404
+    # Lo que la API le dice al mundo va en inglés, como sus vecinos.
+    assert client.get("/topics/no-existe").json() == {"detail": "That topic doesn't exist"}
     assert client.get("/health").json()["ok"] is True
 
 

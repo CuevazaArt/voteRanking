@@ -161,6 +161,10 @@ export const KO: Textos = {
     texto: "아직 없는 주제거나 주소가 잘못됐을 수 있어요. 여기서 찾아보세요:",
     volver: "홈으로 돌아가기",
   },
+  fallo: {
+    titulo: "페이지를 불러오지 못했어요",
+    texto: "지금 사이트가 서버에 연결하지 못했어요. 투표에는 영향이 없어요. 투표는 XRP Ledger에 기록되어 있어요. 잠시 후 다시 시도해 주세요.",
+  },
 
   portada: {
     inicio: {
@@ -189,8 +193,8 @@ export const KO: Textos = {
         titulo: "세 단계면 돼요",
         lista: [
           { titulo: "고르기", texto: "아무 주제에서나 좋아하는 후보를 골라요." },
-          { titulo: "투표하기", texto: "휴대폰 앱으로 \"제가 한 거예요\"라고 알려요." },
-          { titulo: "지켜보기", texto: "막대가 자라고 순위 전체가 다시 정리돼요." },
+          { titulo: "투표하기", texto: "휴대폰 앱으로 “제가 한 거예요”라고 알려요." },
+          { titulo: "지켜보기", texto: "막대가 자라고 순위가 다시 정리될 수 있어요." },
         ],
       },
       donde: {
@@ -202,7 +206,7 @@ export const KO: Textos = {
         lista: [
           { titulo: "한 표가 힘이 돼요", texto: "한 표가 팽팽한 승부를 뒤집을 수 있어요." },
           { titulo: "누구나 확인할 수 있어요", texto: "모든 표는 XRP Ledger에 기록돼요. 지금은 테스트 네트워크예요." },
-          { titulo: "남는 게 있어요", texto: "표 하나하나가 내 선반의 작품을 만들어 가요." },
+          { titulo: "남는 게 있어요", texto: "주제를 매주 따라가면 내 선반의 작품이 만들어져요." },
           { titulo: "축제예요", texto: "표를 던질 때마다 조명과 음악이 켜져요." },
         ],
       },
@@ -355,7 +359,7 @@ export const KO: Textos = {
     /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
     empujones: {
       titulo: "밀어주기",
-      nota: "돈을 내고 하는 응원이라 따로 집계돼요. 밀어주기로 순위는 바뀌지 않아요. 순위는 팬 한 명에 한 표인 팬 투표로만 정해져요.",
+      nota: "테스트용 XRP를 내고 하는 응원이라 따로 집계돼요. 밀어주기로 순위는 바뀌지 않아요. 순위는 팬 한 명에 한 표인 팬 투표로만 정해져요.",
       tabla: "후보별 밀어주기",
     },
     podio: "시상대",
@@ -486,12 +490,12 @@ export const KO: Textos = {
     preparando: "이미지를 준비하고 있어요…",
     otraVez: "준비됐어요. 한 번 더 누르면 공유할 수 있어요.",
     copiar: "링크 복사",
-    copiado: "링크를 복사했어요.",
+    copiado: "링크를 복사했어요",
     sinCopiar: "링크를 복사하지 못했어요. 주소창에서 복사해 주세요.",
     lista: "SNS와 메신저",
     en: "{red}에 공유",
     nuevaPestana: "새 탭에서 열려요",
-    proximamente: "곧 지원 예정",
+    proximamente: "웹에서는 아직",
     proximasNota: "회색으로 표시된 곳은 아직 웹에서 링크를 받지 못해요. 이미지를 저장해서 해당 앱에서 올려 주세요.",
     aviso:
       "각 서비스의 이름과 로고는 해당 권리자의 것이며, 버튼이 어디로 연결되는지 알려 드리기 위해서만 표시해요. "
@@ -658,7 +662,7 @@ export const KO: Textos = {
         ? "내 한 표를 준 후보: {nombre}. 이제 옮길 수 있어요."
         : `내 한 표를 준 후보: {nombre}. 옮길 수 있을 때까지 ${espera} 남았어요.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `밀어주기가 ${tope}회 중 ${quedan}회 남았어요. 다음 밀어주기 비용: ${costo}부터.`
+        ? `밀어주기가 ${tope}회 중 ${quedan}회 남았어요. 다음 밀어주기 비용: 테스트용 XRP로 ${costo}부터.`
         : `이 주제의 이번 시즌 밀어주기 ${tope}회를 모두 썼어요.`),
       practicaFuerte: "연습 모드.",
       practica:
@@ -678,7 +682,7 @@ export const KO: Textos = {
       votar: "투표하기",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `내 한 표: 이 주제에서 시즌마다 지갑 하나에 1표이고, 가격이 없으며 ${espera}마다 옮길 수 있어요. 순위는 이 표로만 정해져요. `
-        + `밀어주기: 이 주제에서 시즌마다 최대 ${tope}회이고, 할 때마다 이전보다 비싸지며(${precios.join(", ")}…) `
+        + `밀어주기: 이 주제에서 시즌마다 최대 ${tope}회이고 테스트용 XRP로 내요. 할 때마다 이전보다 비싸지며(${precios.join(", ")}…) `
         + "한번 주면 옮길 수 없어요. 따로 표에 나오고 순위는 바뀌지 않아요. 모두 임시 설정값이에요.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
@@ -773,7 +777,7 @@ export const KO: Textos = {
         firma: "투표에 서명하지 못했어요.",
       },
       conectar: {
-        gratis: "내 한 표에는 가격이 없어요. 네트워크의 아주 작은 수수료만 들어요.",
+        gratis: "내 한 표에는 가격이 없어요. 네트워크 최소 금액과 아주 작은 수수료만 보내요.",
         practica: "아직 Xaman과 연결되지 않아서 연습용 지갑으로 투표해요. 블록체인에는 아무것도 올라가지 않아요.",
         xaman: "투표하려면 Testnet에서 Xaman 지갑을 연결하세요.",
         conectando: "연결 중…",
@@ -801,7 +805,7 @@ export const KO: Textos = {
       estado: {
         titulo: "이 주제에서 내 한 표",
         sinUsar:
-          "여기서는 아직 내 한 표를 쓰지 않았어요. 순위에 반영되는 건 이 한 표예요. 그 밖의 응원은 밀어주기이고, 돈을 내야 하며 순위는 바뀌지 않아요.",
+          "여기서는 아직 내 한 표를 쓰지 않았어요. 순위에 반영되는 건 이 한 표예요. 그 밖의 응원은 밀어주기이고, 테스트용 XRP를 내야 하며 순위는 바뀌지 않아요.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "여기서는 내 한 표를 이미 썼어요. 내 한 표를 준 후보: {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
@@ -817,18 +821,18 @@ export const KO: Textos = {
       opciones: {
         sinLector: "블록체인에서 내 표를 읽지 못해서, 표시된 비용이 정확하지 않을 수 있어요.",
         gratis: (nombre: string) => `${nombre}에 내 한 표 주기`,
-        gratisNota: (espera: string) => `가격은 없고, 네트워크의 아주 작은 수수료만 들어요. ${espera} 뒤에 옮길 수 있어요.`,
+        gratisNota: (espera: string) => `가격은 없고, 네트워크 최소 금액과 아주 작은 수수료만 들어요. ${espera} 뒤에 옮길 수 있어요.`,
         mover: "내 한 표를 여기로 옮기기",
         pagado: (costo: string) => `밀어주기 1회 더하기 (${costo})`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `이번 시즌 밀어주기 ${tope}회 중 ${numero}번째이고, ${nombre}에 고정돼요. `
           + "할 때마다 이전보다 비싸져요. Testnet에서는 가치가 없는 테스트용 XRP로 내요.",
         /** Lo que pasa con el dinero de un voto pagado que no cuenta: se dice antes de firmar. */
-        pagadoSinContar: "가격이 먼저 오르는 등의 이유로 밀어주기가 세지지 않으면, 낸 XRP는 프로젝트에 남아요.",
+        pagadoSinContar: "가격이 먼저 오르는 등의 이유로 밀어주기가 세지지 않으면, 낸 테스트용 XRP는 프로젝트에 남아요.",
         pagadoTope: (tope: number) => `이 주제의 이번 시즌 밀어주기 ${tope}회를 모두 썼어요.`,
       },
       acciones: {
-        otraVez: "한 번 더 투표하기",
+        otraVez: "선택지로 돌아가기",
         volver: "돌아가기",
       },
       /** El texto que se comparte después de votar. */
@@ -841,7 +845,7 @@ export const KO: Textos = {
       unknown_candidate: "이 주제에서 겨루는 후보가 아니에요.",
       not_yet_member: "그 후보는 그때 아직 주제에 들어오지 않았어요.",
       retired_candidate: "그 후보는 이미 주제에서 빠졌어요.",
-      underpaid: "결제 금액이 그 표의 비용에 못 미쳤어요.",
+      underpaid: "그 결제 금액은 밀어주기에 못 미쳤어요. 이 주제의 내 한 표는 이미 썼기 때문에, 그 밖의 결제는 밀어주기로 세요.",
       same_candidate: "내 한 표가 이미 그 후보에게 있었어요.",
       cooldown: "내 한 표를 옮기기 위한 대기 시간이 아직 지나지 않았어요.",
       paid_cap: "이 주제의 이번 시즌 밀어주기를 이미 모두 썼어요.",
@@ -963,9 +967,9 @@ export const KO: Textos = {
     borrar: {
       boton: "계정 삭제",
       titulo: "계정을 삭제할까요?",
-      seVa: "닉네임, 아바타, 관심사, 언어, 반응, 리본, 저장된 미션 기록, 팬 랭킹의 자리가 삭제되고 모든 기기에서 로그아웃돼요.",
+      seVa: "닉네임, 관심사, 언어, 반응, 리본, 저장된 미션 기록, 시즌 도장, 팬 랭킹의 자리가 삭제되고 모든 기기에서 로그아웃돼요.",
       imagenes: "사진과 올린 이미지도 삭제돼요.",
-      votos: "표는 남아요. XRP Ledger에 기록돼 있어서 아무도 지울 수 없어요. 여기서 숨겨 두었다면 더 이상 숨겨지지 않아요.",
+      votos: "표는 남아요. XRP Ledger에 기록돼 있어서 거기서는 우리도 지울 수 없어요. 여기서 숨겨 두었다면 더 이상 숨겨지지 않아요.",
       mensajes: "글과 댓글은 닉네임 없이 줄인 지갑 주소와 함께 남아요. 남기고 싶지 않다면 계정을 삭제하기 전에 내려 주세요.",
       edad: "나이대는 답한 지 30일이 될 때까지 보관하고, 그다음 삭제해요.",
       confirmar: "계정 삭제",
@@ -1027,8 +1031,8 @@ export const KO: Textos = {
       espera: "검토를 기다리고 있어요. 지금은 나만 볼 수 있어요.",
     },
     arte: {
-      etiqueta: "팬 아트",
-      agregar: "팬 아트 추가",
+      etiqueta: "팬아트",
+      agregar: "팬아트 추가",
       elegir: "그림 고르기",
       describe: "이미지 설명",
       paraQue: "이미지를 볼 수 없는 사람을 위한 설명이에요.",
@@ -1200,7 +1204,7 @@ export const KO: Textos = {
       ribbon_changed: "이 주제의 후보가 바뀌었어요. 페이지를 새로고침하고 다시 시도하세요.",
       votes_hidden: "voteRanking에서 내 표를 숨기고 있어요. 팬 랭킹에 나오려면 계정에서 숨기기를 꺼 주세요.",
       social_age: "이 계정에서는 쓸 수 없어요. 내 표는 그대로 반영돼요.",
-      profile_closed: "먼저 내 페이지를 공개하세요.",
+      profile_closed: `먼저 내 ${SOCIAL_KO.nombres.perfil}를 공개하세요.`,
       no_vote: "먼저 이 주제에 투표하세요. 방금 투표했다면 표가 반영될 때까지 기다려 주세요.",
       own_challenge: "내가 만든 챌린지예요.",
       image_missing: "이미지를 골라 주세요.",
@@ -1349,8 +1353,8 @@ export const KO: Textos = {
     compartir: {
       /** `ranking` llega vacío si no es de ninguno. */
       descripcion: (topic: string) =>
-        topic ? `voteRanking 심사위원실에서 "${topic}"에 대해 나누는 대화예요.` : "voteRanking 심사위원실에서 나누는 대화예요.",
-      alt: (titulo: string) => `대화 "${titulo}" 카드`,
+        topic ? `voteRanking 심사위원실에서 “${topic}”에 대해 나누는 대화예요.` : "voteRanking 심사위원실에서 나누는 대화예요.",
+      alt: (titulo: string) => `대화 “${titulo}” 카드`,
     },
     lista: {
       herramientas: "정렬과 필터",
@@ -1678,8 +1682,8 @@ export const KO: Textos = {
     traducciones: {
       tituloDePagina: "카탈로그 번역",
       titulo: "카탈로그 번역",
-      entrada: "주제 질문과 지도 속 이름은 영어로 쓰여 있어요. 여기서 스태프가 언어별 번역을 검토해요. 검토하지 않은 번역은 사이트에 자동 번역으로 표시돼요.",
-      soloStaff: "번역 검토는 스태프만 할 수 있어요.",
+      entrada: "주제 질문과 지도 속 이름은 영어로 쓰여 있어요. 여기서 운영팀이 언어별 번역을 검토해요. 검토하지 않은 번역은 사이트에 자동 번역으로 표시돼요.",
+      soloStaff: "번역 검토는 운영팀만 할 수 있어요.",
       idioma: "언어",
       filtro: "보기",
       pendientes: "검토 대기",
@@ -2022,12 +2026,12 @@ export const KO: Textos = {
       miWallet: "내 지갑",
       yoVoto: (nombre: string) => `${nombre}에 투표해요`,
       firmar: "서명하기",
-      fuiYo: "\"네, 제가 한 거예요\"",
+      fuiYo: "“네, 제가 한 거예요”",
       clave: "비밀 키",
       claveNota: "언제나 내 곁에 남아요",
       tuVoto: "내 표",
       cuaderno: "공개 공책 하나",
-      noSeBorra: "지울 수 없어요",
+      noSeBorra: "몰래 바꿀 수 없어요",
       computadoras: "많은 컴퓨터",
       computadorasNota: "똑같은 사본을 보관해요",
       trampa: "누가 비밀 키를 달라고 하면 함정이에요. 우리라고 해도요.",
@@ -2039,8 +2043,8 @@ export const KO: Textos = {
         {
           palabra: "블록체인",
           explicacion:
-            "수천 대의 컴퓨터가 함께 쓰는 거대한 공책이에요. 한 번 적힌 내용은 지우거나 바꿀 수 없고, "
-            + "누구나 읽을 수 있어요. 그래서 아무도 표로 속임수를 쓸 수 없어요.",
+            "수천 대의 컴퓨터가 함께 쓰는 거대한 공책이에요. 적힌 내용은 아무도 몰래 바꿀 수 없고, "
+            + "누구나 읽을 수 있어요. 그래서 누구나 표를 확인할 수 있어요.",
         },
         {
           palabra: "XRPL",
@@ -2049,7 +2053,8 @@ export const KO: Textos = {
         {
           palabra: "Testnet",
           explicacion:
-            "XRPL의 연습용 복사본이에요. 똑같이 작동하지만 XRP는 장난감 돈이라 가치가 없고 무료로 받을 수 있어요.",
+            "XRPL의 연습용 복사본이에요. 똑같이 작동하지만 XRP는 장난감 돈이라 가치가 없고 무료로 받을 수 있어요. "
+            + "가끔 초기화되기 때문에 여기 적힌 내용이 영원히 남지는 않아요.",
         },
         {
           palabra: "지갑",
@@ -2070,7 +2075,7 @@ export const KO: Textos = {
         {
           palabra: "서명",
           explicacion:
-            "휴대폰으로 \"네, 제가 한 거예요\"라고 말하는 거예요. 모든 표는 Xaman에서 서명하고, 내 서명 없이는 아무도 나 대신 투표할 수 없어요.",
+            "휴대폰으로 “네, 제가 한 거예요”라고 말하는 거예요. 모든 표는 Xaman에서 서명하고, 내 서명 없이는 아무도 나 대신 투표할 수 없어요.",
         },
         {
           palabra: "포셋(faucet)",
@@ -2151,11 +2156,11 @@ export const KO: Textos = {
             + "그래서 종이에 적어 두는 거예요.",
         },
         {
-          pregunta: "\"s\"로 시작하는 키를 봤어요. 제 키인가요?",
+          pregunta: "“s”로 시작하는 키를 봤어요. 제 키인가요?",
           respuesta:
             "비밀 키는 계정을 어디서 만들었는지에 따라 세 가지 모양이 있어요. Xaman은 6자리 숫자 8줄을 줘요. "
-            + "xrpl.org 포셋에서 새 계정을 만들면 \"s\"로 시작하는 키가 나와요. 다른 지갑은 12개나 24개 단어로 된 "
-            + "문구를 줘요. Xaman에서 계정을 만들었다면 내 키는 그 숫자예요. 포셋의 \"s\" 키는 다른 계정의 키예요. "
+            + "xrpl.org 포셋에서 새 계정을 만들면 “s”로 시작하는 키가 나와요. 다른 지갑은 12개나 24개 단어로 된 "
+            + "문구를 줘요. Xaman에서 계정을 만들었다면 내 키는 그 숫자예요. 포셋의 “s” 키는 다른 계정의 키예요. "
             + "셋 다 똑같이 잘 지키고, 누구에게도 보여 주지 마세요.",
         },
         {
@@ -2229,8 +2234,8 @@ export const KO: Textos = {
         baja: "누군가 순위 하락",
         firmado: "서명된 표",
         confirmado: "확정된 표",
-        masPeso: "무게가 더 실린 표",
-        muchoPeso: "무게가 많이 실린 표",
+        masPeso: "밀어주기",
+        muchoPeso: "나중 밀어주기",
         cuentaAtras: "카운트다운",
         ultimoPaso: "카운트다운의 마지막 걸음",
         despedida: "카테고리의 작별",
@@ -2480,7 +2485,7 @@ export const KO: Textos = {
     titulo: "옷장",
     entrada:
       "사이트는 일 년 내내 밤하늘과 선명한 색, 색종이 조각을 그대로 지켜요. 계절에 따라 바뀌는 건 옷이에요. "
-      + "가랜드, 하늘, 내 리본의 띠, 그림의 테두리가 바뀌어요.",
+      + "가랜드, 하늘, 나의 리본의 띠, 그림의 테두리가 바뀌어요.",
     grupo: "옷을 입어 보세요",
     nombres: {
       base: "색종이의 밤",
@@ -2558,7 +2563,7 @@ export const KO: Textos = {
         renglon: (precio: string, nombre: string, tema: string) => `${tema}의 ${nombre}에 ${precio}`,
         edad: "알려 준 나이로는 밀어주기가 세지지 않아요. 내 한 표는 똑같이 반영돼요.",
         sinEdad: "나이 답변을 기다리고 있어요. 계정에서 답하면 그때 다시 확인할게요.",
-        dinero: "낸 XRP는 프로젝트에 남아요.",
+        dinero: "낸 테스트용 XRP는 프로젝트에 남아요.",
         soloTu: "나만 볼 수 있어요.",
       },
       titulo: "내 표",
@@ -2672,7 +2677,7 @@ export const KO: Textos = {
       dePractica: (monto: string) => `${monto} 연습 응원이었어요. 블록체인에는 아무것도 전송되지 않았어요.`,
       ver: "Testnet에서 트랜잭션 보기",
       otraVez: "다시 응원하기",
-      volver: "주제 보러 가기",
+      volver: "주제 보기",
     },
     saber: {
       titulo: "알아 두세요",
@@ -2729,12 +2734,12 @@ export const KO: Textos = {
   },
   alpha: {
     titulo: "voteRanking 알파에 오신 것을 환영해요",
-    descripcion: "모두에게 열리기 전에 voteRanking을 먼저 써 보시도록 초대합니다.",
-    entrada: "와 주셔서 고마워요! 누구보다 먼저 voteRanking을 써 보는 몇 안 되는 팬 중 한 분이에요. 모든 것이 XRPL 테스트넷에서 돌아가요. 투표는 진짜 기록이지만 XRP는 가치가 없는 테스트용 돈이에요.",
+    descripcion: "아직 알파 단계인 voteRanking을 일찍 써 보시도록 초대합니다.",
+    entrada: "와 주셔서 고마워요! voteRanking을 가장 먼저 써 보는 팬 중 한 분이에요. 모든 것이 XRPL 테스트넷에서 돌아가요. 투표는 진짜 기록이지만 XRP는 가치가 없는 테스트용 돈이에요.",
     probarTitulo: "써 볼 것",
     probar: [
       "관심 있는 주제를 골라 내 한 표를 던져 보세요. 나중에 옮길 수 있어요.",
-      "지갑에 테스트용 XRP를 받아 밀어주기를 더해 보세요. 할 때마다 이전보다 비싸져요.",
+      "지갑에 테스트용 XRP를 받아 밀어주기를 더해 보세요. 밀어주기는 돈을 내고 하는 응원으로, 따로 표에 나오고 순위는 바뀌지 않아요.",
       "주제에 댓글을 남기거나 심사위원실에 대화를 열어 보세요.",
       "마음에 드는 주제를 누군가에게 공유해 보세요.",
     ],
@@ -2742,7 +2747,7 @@ export const KO: Textos = {
     avisar: "무언가 안 되거나, 헷갈리거나, 느리면 {contacto:문의하기}에서 “문제가 있어요”를 골라 보내 주세요. 화면에 접수 번호가 보여요.",
     medirTitulo: "방문을 세어도 될까요?",
     medir: "무엇이 잘되고 무엇이 아닌지 알 수 있어요. 결정은 여러분이 하고, {privacidad:개인정보 페이지}에서 언제든 바꿀 수 있어요.",
-    empezar: "주제로 가기",
+    empezar: "주제 보기",
     guia: "먼저 지갑 준비하기",
   },
   contacto: {
@@ -2914,7 +2919,7 @@ export const KO: Textos = {
       repair: { nombre: "고치기", objeto: "명판", como: "1위가 아니어도 내 최애 곁을 지켜 보세요." },
       build: { nombre: "짓기", objeto: "다리", como: "다른 팬의 제안을 지지하고, 그 제안이 채택되면 자라요." },
       sculpt: { nombre: "조각하기", objeto: "돌덩이", como: "아직 만들고 있는 도구와 함께 나중에 찾아와요." },
-      distill: { nombre: "증류하기", objeto: "향수", como: "심사위원실에서 다른 팬들이 지지하는 글을 써 보세요." },
+      distill: { nombre: "증류하기", objeto: "향수", como: "심사위원실에서 다른 팬들이 반응하는 글을 써 보세요." },
       help: { nombre: "돕기", objeto: "수레", como: "심사위원실에 새로 온 사람에게 답글을 남겨 보세요." },
       design: { nombre: "설계하기", objeto: "제도판", como: "후보를 제안하고 승인을 받아 보세요." },
       fill: { nombre: "채우기", objeto: "나무통", como: "다른 주에 다시 와서 투표하거나, 계속 응원한다고 하거나, 이야기해 보세요." },
@@ -2942,7 +2947,7 @@ export const KO: Textos = {
     lectura: {
       boton: "원장에서 읽기",
       titulo: "원장에서 내 표 읽기",
-      entrada: (objeto: string) => `XRP Ledger는 내 표가 적혀 있는 공개 장부예요. 가서 읽고 그 번호를 가져오세요. 표를 하나 읽을 때마다 ${objeto}의 걸음이 하나 늘어요.`,
+      entrada: (objeto: string) => `XRP Ledger는 내 표가 적혀 있는 공개 공책이에요. 가서 읽고 그 번호를 가져오세요. 표를 하나 읽을 때마다 ${objeto}의 걸음이 하나 늘어요.`,
       abrir: "탐색기에서 내 표 열기",
       guia: {
         donde: "날짜와 시간 바로 밑에 있는 줄을 찾으세요: {nombre}. 조금 아래로 내려야 할 수도 있어요. 그 번호가 내 표가 적힌 페이지예요.",
@@ -2982,7 +2987,7 @@ export const KO: Textos = {
       cargando: "내 선반을 찾는 중…",
       sinLector: "지금은 선반을 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
       crecieron: (nombres: string) => `지난 방문 이후 자란 작품: ${nombres}`,
-      soloTuya: "선반은 나만 볼 수 있어요. 다른 사람은 내가 공유한 작품만 봐요.",
+      soloTuya: `${SOCIAL_KO.nombres.perfil}에서 켜지 않는 한 선반은 나만 볼 수 있어요. 내가 공유한 작품은 다른 사람도 볼 수 있어요.`,
       sancionada: "여러 사람인 척해서 추방된 지갑이에요. 이 지갑의 미션은 더 이상 세지 않아요.",
     },
     muestra: {
@@ -2995,8 +3000,8 @@ export const KO: Textos = {
       ritmo: (n: number) => `작품은 많아야 한 주에 한 번 변하고, 같은 주에 ${numero(n)}개까지 변해요. 기다리는 작품은 잃는 것이 없어요.`,
       empujones: "밀어주기로는 어떤 작품도 자라지 않아요.",
       tope: (n: number) => `작품마다 하루에 ${pasos(n)}까지 더해져요. 넘친 걸음은 다음 날부터 이어서 더해져요.`,
-      nunca: "얻은 것은 사라지지 않고, 쉬어도 손해가 없고, 운에 맡기는 것도 없어요.",
-      jurado: (horas: number, fans: number) => `심사위원실의 글은 ${horas}시간 뒤에도 남아 있고 서로 다른 팬 ${fans}명이 지지하면 세요. 참여한다고 표가 생기지는 않아요.`,
+      nunca: "쉬어도 손해는 없어요. 얻은 것은 그대로 남고, 하루 빠져도 달라지는 게 없고, 운에 맡기는 것도 없어요.",
+      jurado: (horas: number, fans: number) => `심사위원실의 글은 ${horas}시간 뒤에도 남아 있고 서로 다른 팬 ${fans}명이 반응하면 세요. 참여한다고 표가 생기지는 않아요.`,
       dibujos: "모든 조각은 연필 스케치로 시작합니다. 무엇이 되는지, 몇 번 변하는지는 비밀이고, 똑같이 자라는 조각은 없습니다. 조각마다 고유한 멜로디가 있고, 조각과 함께 자랍니다.",
     },
     trofeos: {
@@ -3030,10 +3035,10 @@ export const KO: Textos = {
     desde: "지난번 이후:",
     igual: (a: number) => `{nombre}: 그대로 ${lugar(a)}예요.`,
     recibio: (n: number) => `{nombre}: ${votos(n)}를 받았어요.`,
-    mensajes: (n: number) => `새 메시지가 ${numero(n)}개 있어요.`,
+    mensajes: (n: number) => `새 글이 ${numero(n)}개 있어요.`,
     nada: "지난번 이후로 여기서 움직인 것은 없어요.",
     sigo: (n: string) => `계속 ${n} 응원하기`,
-    cambio: "투표 바꾸기",
+    cambio: "내 한 표 옮기기",
     digo: "할 말이 있어요",
     guardando: "저장 중…",
     listo: "이번 주 인정",
@@ -3193,7 +3198,7 @@ export const KO: Textos = {
       ledgerSuerte: "행운의 레저",
       huellaLedger: "행운의 레저의 해시",
       semilla: "당첨자를 정하는 텍스트",
-      intento: (n: number) => `${n}번째 시도: 먼저 나온 사람은 이번 시즌에 이미 당첨되어 차례를 넘겼어요.`,
+      intento: (n: number) => `${n}번째 시도: 먼저 나온 티켓은 이번 시즌에 이미 당첨된 사람의 것이어서 차례가 다음으로 넘어갔어요.`,
     },
     comprobar: {
       titulo: "직접 확인하기",
@@ -3202,7 +3207,7 @@ export const KO: Textos = {
       haciendo: "계산하는 중이에요…",
       lista: { bien: "목록의 해시가 마감 때 발표된 것과 같아요.", mal: "목록의 해시가 발표된 것과 달라요." },
       boletos: { bien: (n: number) => `모든 지갑의 티켓이 주의 수와 맞아요. ${n}주마다 한 장이에요.`, mal: "티켓이 주의 수와 맞지 않는 지갑이 있어요." },
-      sellos: { bien: "발표된 키로 확인하면, 인장 때문에 제외된 것은 인장이 없던 참가뿐이에요.", mal: "인장이 발표된 키와 맞지 않아요." },
+      sellos: { bien: "발표된 키로 확인하면, 제외된 것은 사이트의 인장이 없는 참가뿐이에요.", mal: "인장이 발표된 키와 맞지 않아요." },
       ganador: { bien: (lugar: number) => `계산 결과는 ${lugar}번째 티켓이에요. 발표된 것과 같아요.`, mal: "계산 결과가 발표된 것과 다른 티켓을 가리켜요." },
       pieza: { bien: "작품은 바로 그 해시에서 나와요.", mal: "작품이 그 해시에서 나오지 않아요." },
       sinGanador: "아직 당첨자가 없어요. 목록만 확인했어요.",
@@ -3262,7 +3267,7 @@ export const KO: Textos = {
     /** La galería: la burla es a la maña, nunca a una persona, y no enseña a hacerla. */
     manas: {
       titulo: "이 수법, 이미 다 알아요",
-      entrada: "제일 먼저 걸리는 것들이에요. 끝은 다 똑같아요. 관객도 없고, 표도 한 장 없어요.",
+      entrada: "우리가 제일 먼저 찾는 것들이에요. 걸리면 끝은 다 똑같아요. 관객도 없고, 표도 한 장 없어요.",
       acaba: "이렇게 끝나요",
       crowd: {
         nombre: "혼자뿐인 군중",
@@ -3466,7 +3471,7 @@ export const KO: Textos = {
       titulo: "투표할 주제를 골라 보세요",
       cargando: "열려 있는 주제를 찾는 중",
       falla: "지금은 주제를 불러오지 못했어요. 잠시 후 다시 해 보세요.",
-      todos: "모든 주제 보기",
+      todos: "주제 보기",
     },
     elegir: {
       titulo: "누구에게 투표할까요?",
@@ -3487,7 +3492,7 @@ export const KO: Textos = {
       ultimo: "최근 댓글",
       hablaPrimero: (nombre: string) => `${nombre} 편에서 먼저 말하기`,
       abreLaConversacion: "대화 시작하기",
-      nadie: "아직 아무도 말하지 않았어요. 첫 메시지를 남겨 보세요.",
+      nadie: "아직 아무도 말하지 않았어요. 첫 글을 남겨 보세요.",
       diPorQue: (nombre: string) => `${nombre}에 투표한 이유 말하기`,
       escribeElTuyo: "내 댓글 쓰기",
       abrir: "대화 열기",
@@ -3560,10 +3565,10 @@ export const KO: Textos = {
     },
     reglas: {
       titulo: "이렇게 진행돼요",
-      visionary: (n: number) => `내가 표를 준 뒤에 팬이 ${n}명 이상 더 오고 내 최애의 순위가 오르면 1점이에요.`,
+      visionary: (n: number) => `내가 후보에게 표를 준 뒤에 팬이 ${n}명 이상 같은 후보에게 투표하고 그 후보의 순위가 오르면 1점이에요.`,
       steady: "투표하거나 심사위원실에 글을 쓴 주마다 1점이에요. 한 주 쉬어도 줄지 않아요.",
       juror: (fans: number, horas: number, dia: number) =>
-        `팬 ${fans}명이 지지한 글마다 1점, 내가 답해 준 새 팬마다 1점이에요. ${horas}시간 뒤에 세고, 하루에 ${dia}점까지예요.`,
+        `팬 ${fans}명이 반응한 글마다 1점, 내가 답해 준 새 팬마다 1점이에요. ${horas}시간 뒤에 세고, 하루에 ${dia}점까지예요.`,
       dinero: "밀어주기는 내 것도 다른 사람 것도 세지 않아요.",
       peso: "순위가 올라도 내 한 표의 무게는 그대로예요.",
       libre: "내가 원할 때만 나오고, 언제든 빠질 수 있어요.",
@@ -3584,17 +3589,17 @@ export const KO: Textos = {
   cinta: {
     titulo: "나의 리본",
     entrada: "이 주제의 후보를 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",
-    buscar: "조각 찾기",
-    noHay: "그 이름의 조각이 없어요.",
+    buscar: "후보 찾기",
+    noHay: "그 이름의 후보가 없어요.",
     mejor: "최고",
-    como: "조각을 탭하면 들어 올리고, 길게 누르면 끌 수 있어요.",
-    comoRaton: "조각을 끌어다 놓거나, 클릭해서 들어 올리세요.",
+    como: "후보를 탭하면 들어 올리고, 길게 누르면 끌 수 있어요.",
+    comoRaton: "후보를 끌어다 놓거나, 클릭해서 들어 올리세요.",
     teclado:
-      "화살표 키로 리본을 따라 움직여요. Enter로 조각을 들고, 화살표 키로 옮기고, Enter로 놓아요. Escape는 원래 자리로 돌려놓아요.",
-    pieza: (nombre: string, lugar: string, total: number) => `${nombre}, 내 리본에서 ${total}개 중 ${lugar}`,
+      "화살표 키로 리본을 따라 움직여요. Enter로 후보를 들고, 화살표 키로 옮기고, Enter로 놓아요. Escape는 원래 자리로 돌려놓아요.",
+    pieza: (nombre: string, lugar: string, total: number) => `${nombre}, 나의 리본에서 ${total}개 중 ${lugar}`,
     todos: (lugar: string) => `모두: ${lugar}`,
     tuVoto: "내 한 표가 여기 있어요",
-    nueva: "새 조각",
+    nueva: "새 후보",
     mandos: {
       grupo: (nombre: string) => `${nombre} 옮기기`,
       lugar: (lugar: string, total: number) => `${total}개 중 ${lugar}`,
@@ -3617,7 +3622,7 @@ export const KO: Textos = {
     deshacer: "되돌리기",
     empezar: "처음부터 다시",
     guardado: {
-      sola: "조각을 옮기면 저절로 저장돼요.",
+      sola: "후보를 옮기면 저절로 저장돼요.",
       navegador: "이 브라우저에 저장했어요.",
       sinLugar: "이 브라우저에서는 저장할 수 없어요. 페이지를 닫을 때까지만 남아 있어요.",
       conectar: "지갑을 연결해 내 계정에 보관하기",
@@ -3633,14 +3638,14 @@ export const KO: Textos = {
       cuenta: "내 계정의 리본",
     },
     voto: {
-      antes: "가장 좋아하는 조각을 맨 앞에 놓고, 원하면 내 한 표로 만들어 보세요.",
-      primero: "내 리본의 맨 앞: {nombre}",
+      antes: "가장 좋아하는 후보를 맨 앞에 놓고, 원하면 내 한 표로 만들어 보세요.",
+      primero: "나의 리본의 맨 앞: {nombre}",
       hacer: "이걸 내 한 표로",
       empujar: "밀어주기",
       yaEsta: "내 한 표는 이미 {nombre}에게 있어요.",
-      sinCosto: "이번 시즌의 내 한 표이고, 비용이 없어요.",
-      mueve: (de: string) => `${de}에게 준 내 한 표를 옮겨요. 비용이 없어요.`,
-      costo: (precio: string) => `밀어주기는 ${precio}예요.`,
+      sinCosto: "이번 시즌의 내 한 표이고, 가격이 없어요.",
+      mueve: (de: string) => `${de}에게 준 내 한 표를 옮겨요. 가격이 없어요.`,
+      costo: (precio: string) => `밀어주기는 테스트용 XRP로 ${precio}이고, 순위는 바뀌지 않아요.`,
       espera: (de: string, tiempo: string) => `내 한 표는 ${de}에게 있어요. ${tiempo} 뒤에 옮길 수 있어요.`,
       tope: "이 주제의 이번 시즌 밀어주기를 모두 썼어요.",
       luego: "서명하기 전에 가격을 볼 수 있어요.",
@@ -3651,7 +3656,7 @@ export const KO: Textos = {
       faltan: (nombre: string, lugar: string, total: number, votos: number) =>
         `${nombre}: ${total}개 중 ${lugar}, 맨 위까지 ${votos}표 남았어요.`,
       otraVez: "다시 보기",
-      acomodar: "내 리본 놓기",
+      acomodar: "나의 리본 놓기",
     },
   },
   historico: {
@@ -3760,14 +3765,14 @@ export const KO: Textos = {
       ver: "리본 보기",
       duelo: "무대로 돌아가기",
       titulo: "오늘 모두의 순위",
-      como: "조각을 옮기면 몇 표가 더 필요한지 보여 줘요. 투표가 아니고, 나에게만 보여요.",
+      como: "후보를 옮기면 몇 표가 더 필요한지 보여 줘요. 투표가 아니고, 나에게만 보여요.",
       pieza: (nombre: string, lugar: string, total: number) => `${nombre}, 이 리본에서 ${total}개 중 ${lugar}`,
       votos: (n: number) => votos(n),
       hoy: (a: string, b: string, n: number) => `지금 ${votos(n)}만 더 있으면 순위가 바뀌어요: ${a} → ${b} 추월.`,
-      sinVotos: "아직 표가 없어요. 첫 표가 한 조각을 맨 위로 올려요.",
+      sinVotos: "아직 표가 없어요. 첫 표가 한 후보를 맨 위로 올려요.",
       sube: (a: string, b: string, n: number) => `${a}: ${votos(n)}만 더 있으면 ${b} 추월.`,
       enTotal: (n: number) => `이 순서 전체에는 ${votos(n)}가 필요해요.`,
-      baja: (a: string, lugar: string, lista: string) => `반대표는 없어요. ${a} 조각이 ${lugar}로 가려면 다른 조각이 앞질러야 해요: ${lista}.`,
+      baja: (a: string, lugar: string, lista: string) => `반대표는 없어요. ${a} 후보가 ${lugar}로 가려면 다른 후보가 앞질러야 해요: ${lista}.`,
       leFaltan: (a: string, n: number) => `${a}에 ${votos(n)} 더`,
       masPiezas: (n: number) => `그 외 ${numero(n)}개`,
       lista: (partes: string[]) => partes.join(", "),
@@ -3809,7 +3814,7 @@ export const KO: Textos = {
     pieza: (nombre: string, lugar: string) => `${nombre}: ${lugar}`,
     mover: "옮길 순위",
     moverBoton: "옮기기",
-    recorrer: "리본을 밀거나 화살표 키로 둘러보세요. 조각을 누르면 자세한 정보가 나와요.",
+    recorrer: "리본을 밀거나 화살표 키로 둘러보세요. 후보를 누르면 자세한 정보가 나와요.",
     verTema: "이 랭킹 보기",
     volverAlMonton: "동률 목록으로 돌아가기",
   },
@@ -3845,7 +3850,7 @@ export const KO: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "투표한 뒤",
-      entrada: "내 아바타가 파티에 들어오고, 이번에 얻은 것이 나온 다음 내 리본이 이어집니다. 예시 데이터이며, 여기서는 투표되지 않습니다. 자란 조각은 비밀을 지키기 위해 여기서는 그림자로 보여요.",
+      entrada: "내 아바타가 파티에 들어오고, 이번에 얻은 것이 나온 다음 나의 리본이 이어집니다. 예시 데이터이며, 여기서는 투표되지 않습니다. 자란 조각은 비밀을 지키기 위해 여기서는 그림자로 보여요.",
       crece: "조각이 자라요",
       termina: "조각이 완성돼요",
       cerca: "거의 다 왔어요",
@@ -3933,7 +3938,7 @@ export const KO: Textos = {
       baobab: "바오밥",
       sequoia: "세쿼이아",
       jacaranda: "자카란다",
-      "montezuma-cypress": "아우에우에테",
+      "montezuma-cypress": "몬테수마 사이프러스",
       oak: "참나무",
       "weeping-willow": "수양버들",
       "olive-tree": "올리브나무",

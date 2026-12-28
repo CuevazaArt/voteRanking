@@ -272,7 +272,7 @@ test("al terminar la función, los dos rivales vuelan a su lugar y las demás pi
     await p.waitForTimeout(700);
     assert.deepEqual(await orden(p), ["Coffee", "Tea", "Hot chocolate", "Mate", "Water"]);
     assert.match(await cuenta(p), /Tea is 5 votes away from passing Coffee/);
-    assert.match(await consejo(p), /You can give it 1 today\. Invite 4 more fans\./);
+    assert.match(await consejo(p), /You can give it 1 vote today\. Invite 4 more fans\./);
     await captura(p, "teatro-3-la-cinta");
     // Se puede volver al duelo, y la cinta sigue a un botón.
     await p.getByRole("button", { name: "Back to the stage" }).click();

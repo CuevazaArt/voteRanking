@@ -61,7 +61,8 @@ test("each old address redirects for good to a page that exists, with and withou
   const idiomas = `(${CODIGOS.join("|")})`;
   for (const [vieja, nueva] of PAGINAS_MUDADAS as [string, string][]) {
     const carpeta = nueva.replace(/:(\w+)/g, "[$1]");
-    assert.ok(existsSync(join(PAGINAS, carpeta)), `${nueva} has a page`);
+    // Una carpeta sola no es una página: /guide existía como carpeta y daba 404.
+    assert.ok(["page.tsx", "route.tsx"].some((archivo) => existsSync(join(PAGINAS, carpeta, archivo))), `${nueva} has a page`);
     const sola = reglas.get(`/${vieja}`);
     const conIdioma = reglas.get(`/:lang${idiomas}/${vieja}`);
     assert.ok(sola?.permanent && sola.destination === `/${nueva}`, `/${vieja}`);
@@ -107,6 +108,15 @@ test("las direcciones que tuvo Trove llevan a su pestaña en un solo paso", asyn
     ["/my-votes", TROVE], ["/my-votes/missions", MISIONES], ["/my-votes/trophies", TROFEOS], ["/mis-votos", TROVE], ["/missions", MISIONES],
   ]) for (const idioma of ["", "/es", "/ko"]) {
     assert.deepEqual(await seguir(`${idioma}${vieja}`), { llega: `${idioma}${nueva}`, pasos: 1 });
+  }
+});
+
+test("la guía de la wallet se alcanza desde /guia y desde /guide, sin dar vueltas", async () => {
+  for (const vieja of ["/guia", "/guide", "/guia/wallet"]) for (const idioma of ["", "/es", "/ja"]) {
+    assert.deepEqual(await seguir(`${idioma}${vieja}`), { llega: `${idioma}/guide/wallet`, pasos: 1 });
+  }
+  for (const idioma of ["", "/en", "/de"]) {
+    assert.deepEqual(await seguir(`${idioma}/guide/wallet`), { llega: `${idioma}/guide/wallet`, pasos: 0 });
   }
 });
 

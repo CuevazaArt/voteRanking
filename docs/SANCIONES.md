@@ -32,7 +32,7 @@ Los términos de uso (sección 4) lo dicen en los seis idiomas del sitio.
 
 **Lo que no se guarda:** ni IP ni huella del navegador. La decisión vigente (17 de diciembre de 2026) es medir sin IP; usar IP para la lista negra es decisión de Juan y necesita abogado.
 
-**Pendiente de Juan y abogado:** qué pasa con el dinero de votos pagados de una wallet expulsada.
+**El dinero de los votos pagados de una wallet expulsada se queda en la cuenta del proyecto** (decidido por el fundador el 26 de diciembre de 2026: "Se queda, con aviso"; [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). Se vuelve a decidir antes de usar dinero real.
 
 ## 3. Escalera de alcance para el odio (`forum.py`, migración 0018)
 

@@ -54,10 +54,10 @@ En las páginas del servidor los textos se piden con `textos(lang)`; en los comp
 
 **No se traduce todavía** lo que es contenido, no interfaz:
 
-- Los títulos y descripciones de los rankings, y los nombres de candidatos, comunidades y dimensiones salen de la base de datos tal como se escribieron (hoy, en español). Con la capa de traducción (`docs/TRADUCCION.md`) el lector los manda traducidos cuando hay traducción guardada, y la web marca las que son automáticas y aún sin revisar.
+- Los títulos y descripciones de los rankings, y los nombres de candidatos, comunidades y dimensiones salen de la base de datos tal como se escribieron (hoy, en inglés, el idioma base). Con la capa de traducción (`docs/TRADUCCION.md`) el lector los manda traducidos cuando hay traducción guardada, y la web marca las que son automáticas y aún sin revisar.
 - Lo que escribe la gente en el foro se muestra en su idioma original, con un botón **Traducir** (`docs/TRADUCCION.md`).
 - Los datos de muestra que se ven cuando el lector no responde (`lib/demo.ts`).
-- Los avisos del servidor del foro: en español se muestra el aviso completo del servidor; en los demás idiomas, una frase general por tipo de aviso, sin los detalles que el servidor añade (una fecha, un límite). Un aviso de un tipo nuevo se vería en español hasta sumarlo a los diccionarios.
+- Los avisos del servidor del foro: el servidor contesta en inglés, el idioma base, con un código para cada aviso. Cada idioma, también el español, dice su propia frase por código (`foro.errores` en los diccionarios). Un aviso con un código nuevo se vería en inglés hasta sumarlo a los diccionarios.
 - Los nombres de los menús de Xaman en la guía se dejan en inglés en todos los idiomas, porque así salen en la app.
 
 ## Para sumar un idioma

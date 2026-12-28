@@ -1,10 +1,13 @@
 // 公開プロフィールとチャレンジ (docs/RETOS_Y_PERFIL.md)。BORRADOR: falta que lo revise una persona nativa.
 import type { SOCIAL_ES } from "./es.ts";
 
+/** El nombre del perfil público. Se escribe aquí una sola vez: las frases lo toman de esta constante. */
+const PERFIL = "voterTrove";
+
 export const SOCIAL_JA: typeof SOCIAL_ES = {
-  nombres: { perfil: "voterTrove", retos: ["味方はだれ？", "一緒にどう？", "推しは同じ？"] },
+  nombres: { perfil: PERFIL, retos: ["味方はだれ？", "一緒にどう？", "推しは同じ？"] },
   cuenta: {
-    titulo: "自分のページを公開する",
+    titulo: `自分の${PERFIL}を公開する`,
     que: "リンクを知っている人や、あなたのニックネームをタップした人に、ニックネーム、アバター、オンにした部分だけが見えます。ウォレット、年齢、ひと押しは表示されません。",
     abierta: "公開しました。見せたいものを下でオンにしてください。",
     cerrada: "非公開にしました。前のリンクはもう使えません。もう一度公開すると、新しいリンクになります。",
@@ -14,20 +17,20 @@ export const SOCIAL_JA: typeof SOCIAL_ES = {
       shelf: { titulo: "自分の棚", que: "見る人には、その人がすでにたどり着いた形だけが見えます。ほかは影になります。" },
       votes: { titulo: "今シーズンの票", que: "テーマごとに、だれに票を入れたか。" },
     },
-    prendida: "ページに表示されるようになりました。",
-    apagada: "ページに表示されなくなりました。",
+    prendida: `${PERFIL}に表示されるようになりました。`,
+    apagada: `${PERFIL}に表示されなくなりました。`,
     conOculto: "票を非表示にしている間は選べません。",
-    ver: "自分のページを見る",
-    compartir: "自分のページをシェア",
-    texto: "voteRankingの私のページです。",
+    ver: `自分の${PERFIL}を見る`,
+    compartir: `自分の${PERFIL}をシェア`,
+    texto: `voteRankingの私の${PERFIL}です。`,
     fallo: "変更できませんでした",
-    alOcultar: "オンにすると、チャレンジが削除され、ページに出ている票の情報もオフになります。",
-    alBorrar: "公開ページとチャレンジも、届いた答えといっしょに削除されます。",
+    alOcultar: `オンにすると、チャレンジが削除され、${PERFIL}に出ている票の情報もオフになります。`,
+    alBorrar: `${PERFIL}とチャレンジも、届いた答えといっしょに削除されます。`,
   },
   pagina: {
     descripcion: "このファンがvoteRankingで公開しているもの。",
-    titulo: (apodo) => `${apodo}さんのページ`,
-    tuya: "ほかの人にはこう見えます。表示する内容はアカウントで変えられます。",
+    titulo: (apodo) => `${apodo}さんの${PERFIL}`,
+    tuya: `ほかの人には、あなたの${PERFIL}がこう見えます。表示する内容はアカウントで変えられます。`,
     tuyaEstanteria: "ここでは自分の形がすべて見えます。ほかの人には、その人がたどり着いた形だけが見えます。",
     nada: "まだ何も公開していません。",
     jurado: {

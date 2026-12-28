@@ -381,7 +381,7 @@ def test_xaman_says_who_the_vote_is_for_and_what_it_costs(requests, x, pool, mag
     assert reads(lang="de").startswith("Deine Stimme für Vanilleeis bei „Bestes Eis“.") and "0,000001 XRP" in reads(lang="de")
     assert reads(lang="es", move=True).startswith("Mueves tu voto a ")
     boost = reads(lang="es", amount=4000)
-    assert boost.startswith("Tu Empujón para ") and "Cuesta 0.004 XRP y no se puede mover." in boost
+    assert boost.startswith("Tu Empujón para ") and "Cuesta 0.004 XRP, no se puede mover y no cambia el ranking." in boost
     assert reads("support", lang="es", amount=2_000_000).startswith("Tu apoyo a voteRanking: 2 XRP. No es un voto")
     assert reads(lang="xx").startswith("Your vote for ")
 

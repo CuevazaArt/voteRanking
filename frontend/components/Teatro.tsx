@@ -472,7 +472,8 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
       const respira = calidadRef.current === "completa" && enCursoRef.current === "completa";
       if (vistaRef.current.que === "duelo" && !enFuncionRef.current && !respira) pinta(0, "quieta");
     };
-    const alEscape = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) salta(); };
+    // Con una hoja abierta, Escape es para cerrarla: no se lleva de paso la función.
+    const alEscape = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("dialog[open]")) salta(); };
     window.addEventListener("resize", alRedimensionar);
     document.addEventListener("keydown", alEscape);
     const dejarPausa = alCambiarAnimaciones(() => {

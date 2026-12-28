@@ -41,8 +41,8 @@ export const DE: TextosLegales = {
         puntos: [
           "Installier Xaman auf deinem Handy und leg ein neues Konto an, nur zum Spielen. Schalte den {b:Developer mode} ein und wechsle zu {b:XRPL Testnet}.",
           "Hol dir Test-XRP über Xaman oder beim {grifo:offiziellen Faucet}. Das ist kostenlos und kein Geld wert.",
-          "Öffne ein Thema auf voteRanking, tipp neben deinem Favoriten auf den Abstimmen-Knopf und verbinde Xaman: "
-          + "Am Computer scannst du einen QR-Code; am Handy öffnet sich Xaman direkt von der Seite aus.",
+          "Öffne ein Thema auf voteRanking, tipp neben deinem Favoriten auf {b:Abstimmen} und dann auf {b:Mit Xaman abstimmen}. Du wirst einmal nach deinem Alter gefragt. "
+          + "Danach scannst du am Computer einen QR-Code; am Handy öffnet sich Xaman direkt von der Seite aus.",
           "Prüf in Xaman, dass dort {b:XRPL Testnet} steht, und wisch zum Signieren. Ein paar Sekunden später ist die Stimme bestätigt.",
         ],
       },
@@ -53,7 +53,7 @@ export const DE: TextosLegales = {
           "{b:Die Signaturanfrage funktioniert nicht mehr.} Anfragen von Xaman laufen nach einer Weile ab. Stimm auf der Seite noch einmal ab, dann wird eine neue erstellt.",
           "{b:Xaman sagt, dass das Konto nicht existiert.} Im Testnet existiert ein Konto erst, wenn es Test-XRP erhält. Hol dir welche beim Faucet und versuch es noch einmal.",
           "{b:Xaman ist im falschen Netzwerk.} Um heute abzustimmen, muss das Konto ein Testnet-Konto sein. In der {guia:Anleitung} steht, wie du das prüfst.",
-          "{b:Meine Stimme taucht nicht auf.} Warte ein paar Sekunden und lade die Seite neu. Deine Stimmen findest du in {misVotos:Trove}.",
+          "{b:Meine Stimme taucht nicht auf.} Warte ein paar Sekunden und lade die Seite neu. Eine Stimme zählt erst, wenn ihre Wallet hier ein Konto hat: Hast du aus einer anderen App bezahlt, verbinde diese Wallet auf voteRanking, bevor die Saison endet. Deine Stimmen findest du in {misVotos:Trove}.",
           "{b:Die Xaman-App öffnet sich nicht oder hängt.} Bei Problemen mit der App ist die {ayudaXaman:offizielle Hilfe von Xaman} die beste Anlaufstelle.",
         ],
       },

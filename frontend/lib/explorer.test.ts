@@ -8,6 +8,7 @@ import {
   duration,
   fold,
   movement,
+  nombresDeLosVotos,
   radarEnIdioma,
   rangoOficial,
   parseQuery,
@@ -39,6 +40,26 @@ test("fold ignora mayúsculas, acentos y guiones como el lector", () => {
 test("nombres visibles", () => {
   assert.equal(displayName({ candidate: "most-powerful" }), "Most powerful");
   assert.equal(displayName({ candidate: "merlin", name: "Merlín" }), "Merlín");
+});
+
+test("el pulso de la portada recibe solo los títulos y los nombres de los votos que pinta", () => {
+  const votos = [
+    { topic: "best-fruit", candidate: "mango" }, { topic: "best-fruit", candidate: "avocado" },
+    { topic: "grand-ranking", candidate: "best-fruit" }, { topic: "sin-ficha", candidate: "suelto" },
+  ];
+  const temas = [
+    { topic: "best-fruit", title: "¿Cuál es la mejor fruta?" }, { topic: "best-dessert", title: "El mejor postre" },
+    { topic: "grand-ranking", title: "Gran Ranking" }, { topic: null, title: "Sin tema" }, { topic: "sin-ficha" },
+  ];
+  const candidatos = [
+    { candidate: "mango", name: "Mango" }, { candidate: "avocado", name: "Aguacate" }, { candidate: "flan", name: "Flan" },
+    { candidate: "best-fruit", name: "La mejor fruta" }, { candidate: "mango", name: "Otro mango" }, { candidate: "suelto", name: null },
+  ];
+  assert.deepEqual(nombresDeLosVotos(votos, temas, candidatos), {
+    titulos: { "best-fruit": "¿Cuál es la mejor fruta?", "grand-ranking": "Gran Ranking" },
+    nombres: { mango: "Mango", avocado: "Aguacate", "best-fruit": "La mejor fruta" },
+  });
+  assert.deepEqual(nombresDeLosVotos([], temas, candidatos), { titulos: {}, nombres: {} });
 });
 
 test("parámetros de la dirección", () => {
@@ -165,7 +186,8 @@ test("resumen para lectores de pantalla", () => {
   const rows = standings(members, [{ candidate: "gandalf", wallet: "a", at: 1 }]);
   assert.equal(
     describeTopic(rows, "today", ES.topic.resumen),
-    "1 voto en la temporada. 1º Gandalf con 1 voto; 2º Merlín con 0 votos; 3º Dumbledore con 0 votos.",
+    "1 voto en la temporada. 1º Gandalf con 1 voto; 2º Merlín con 0 votos; 2º Dumbledore con 0 votos.",
+    "los dos que van en cero comparten lugar, como en la lista",
   );
   assert.match(describeTopic(standings(members, []), "alltime", ES.topic.resumen), /Nadie ha votado en el histórico/);
 });

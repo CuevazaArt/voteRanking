@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Cancelada } from "@/lib/espera";
 import { enlaceDeTransaccion } from "@/lib/explorador";
 import { ForumProblem, forumApi } from "@/lib/forumApi";
@@ -115,7 +115,14 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
           </>
         )}
         {mio.fase === "cargando" && <p className="note" aria-live="polite">{t.cargando}</p>}
-        {mio.fase === "falla" && <p className="sheet-error" role="alert">{t.sinLector}</p>}
+        {mio.fase === "falla" && (
+          <>
+            <p className="sheet-error" role="alert">{t.sinLector}</p>
+            <p className="my-actions">
+              <button type="button" className="secondary" onClick={() => { setMio({ fase: "cargando" }); void leer(); }}>{todos.acceso.elegir.otraVez}</button>
+            </p>
+          </>
+        )}
         {datos && (datos.banned ? <p className="sanction-notice" role="status">{t.mio.expulsada}</p> : (
           <>
             <p className="sorteo-boletos">
@@ -156,7 +163,8 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
                         {entrada && <> · <a href={entrada} target="_blank" rel="noopener noreferrer">{t.abiertos.verEntrada}</a></>}
                       </p>
                     )}
-                    {enCamino && <p className="sorteo-dentro waiting" role="status">{t.firma.firmada}</p>}
+                    {/* Sin la clase `waiting`: le ponía "…" a una frase que ya termina en punto. */}
+                    {enCamino && <p className="sorteo-dentro" role="status">{t.firma.firmada}</p>}
                     {m?.can_enter && !enCamino && firmando !== s.id && (
                       <>
                         <button type="button" disabled={Boolean(firmando)} onClick={() => void entrar(s.id)} {...acercarse}>
@@ -262,24 +270,27 @@ export function ResultadoDelSorteo({ sorteo: s }: { sorteo: Sorteo }) {
 /** Las actas de los cierres de temporada, cada una con su nota: los datos y su imagen. */
 export function ActasDelSorteo({ actas, cadena }: { actas: Acta[]; cadena: string }) {
   const t = useTextos().sorteo.actas;
+  const id = useId();
   if (actas.length === 0) return null;
   return (
     <section className="card" aria-labelledby="sorteo-actas-titulo">
       <h2 id="sorteo-actas-titulo">{t.titulo}</h2>
       <p>{t.entrada}</p>
       <ul className="sorteo-actas">
-        {actas.map((a) => {
+        {actas.map((a, i) => {
           const enlace = enlaceDeTransaccion(cadena, a.tx);
           return (
             <li key={a.closes_at}>
-              <h3><Rico frase={t.cierre} con={{ fecha: <Fecha iso={a.closes_at} /> }} /></h3>
+              <h3 id={`${id}-cierre-${i}`}><Rico frase={t.cierre} con={{ fecha: <Fecha iso={a.closes_at} /> }} /></h3>
               <p className="note">
                 {enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{t.enRed}</a> : t.sinFirmar}
                 {" · "}{t.huella}: <code className="huella">{a.hash}</code>
               </p>
               <figure className="sorteo-acta">
-                <figcaption className="note">{t.nota}</figcaption>
-                <pre className="sorteo-nota" tabIndex={0}>{a.note}</pre>
+                <figcaption className="note" id={`${id}-nota-${i}`}>{t.nota}</figcaption>
+                {/* La caja se desplaza y recibe el foco: con nombre, el lector de pantalla dice de qué acta es.
+                    Es un grupo y no una región: habría una por acta, todas con el mismo oficio. */}
+                <pre className="sorteo-nota" tabIndex={0} role="group" aria-labelledby={`${id}-cierre-${i} ${id}-nota-${i}`}>{a.note}</pre>
               </figure>
             </li>
           );

@@ -144,7 +144,10 @@ export default function HojaDelJurado({ voz, respuestas, entendido, pagina, tema
               <button type="button" className="link-button" onClick={() => { avanzarGuia("comentar"); onClose(); }}>{t.ahoraNo}</button>
             )}
           </NuevoComentario>
-        ) : cierre ? <p className="note">{cierre}</p> : voz.que !== "respuesta" && <p className="waiting" role="status">{todos.comentarios.cargando}</p>}
+        ) : cierre ? <p className="note">{cierre}</p> : voz.que !== "respuesta" && (
+          // Sin la clase `waiting`: el texto ya trae sus puntos suspensivos y salían dos veces.
+          <p className="note" role="status">{todos.comentarios.cargando}</p>
+        )}
 
       <p className="dicho-mas">
         {contestar && tema && abierta && voz.que !== "respuesta" && (
