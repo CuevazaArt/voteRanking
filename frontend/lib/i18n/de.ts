@@ -49,6 +49,8 @@ export const DE: Textos = {
     lugar,
     /** "3. Platz". */
     lugarLargo: (n: number) => `${lugar(n)} Platz`,
+    /** En vez del lugar y del "0 votes", para quien todavía no tiene votos. */
+    sinVotos: "Noch keine Stimmen",
     topics: (n: number) => cuenta(n, "Thema", "Themen"),
     cargando: "Lädt…",
     punto: " · ",
@@ -2577,8 +2579,6 @@ export const DE: Textos = {
       },
       carrera: (faltan: number, puesto: number) =>
         `Das engste Rennen: {persigue} liegt ${votos(faltan)} hinter {lider} auf dem ${lugar(puesto)} Platz.`,
-      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
-        `Das engste Rennen: ${numero(cuantos)} Kandidaten liegen ${votos(faltan)} hinter {lider} auf dem ${lugar(puesto)} Platz.`,
       carreraEmpate: (puesto: number) =>
         `Gleichstand auf dem ${lugar(puesto)} Platz zwischen {a} und {b}: Eine Stimme entscheidet.`,
     },

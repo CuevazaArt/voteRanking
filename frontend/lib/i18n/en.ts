@@ -62,6 +62,8 @@ export const EN: Textos = {
     lugar,
     /** "3rd place". */
     lugarLargo: (n: number) => `${lugar(n)} place`,
+    /** En vez del lugar y del "0 votes", para quien todavía no tiene votos. */
+    sinVotos: "No votes yet",
     topics: (n: number) => cuenta(n, "topic", "topics"),
     cargando: "Loading…",
     punto: " · ",
@@ -2550,8 +2552,6 @@ export const EN: Textos = {
       },
       carrera: (faltan: number, puesto: number) =>
         `The closest race: {persigue} is ${votos(faltan)} away from catching {lider} for ${lugar(puesto)} place.`,
-      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
-        `The closest race: ${numero(cuantos)} candidates are ${votos(faltan)} away from catching {lider} for ${lugar(puesto)} place.`,
       carreraEmpate: (puesto: number) => `A tie for ${lugar(puesto)} place between {a} and {b}: one vote breaks it.`,
     },
     siguiente: {

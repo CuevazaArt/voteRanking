@@ -50,6 +50,8 @@ export const KO: Textos = {
     lugar,
     /** En coreano "3위" ya lo dice todo. */
     lugarLargo: (n: number) => lugar(n),
+    /** En vez del lugar y del "0 votes", para quien todavía no tiene votos. */
+    sinVotos: "아직 표가 없어요",
     topics: (n: number) => `주제 ${cuenta(n, "개")}`,
     cargando: "불러오는 중…",
     punto: " · ",
@@ -2529,8 +2531,6 @@ export const KO: Textos = {
       },
       carrera: (faltan: number, puesto: number) =>
         `가장 치열한 승부: {persigue}, ${lugar(puesto)} {lider}까지 ${votos(faltan)} 남았어요.`,
-      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
-        `가장 치열한 승부: 후보 ${numero(cuantos)}명, ${lugar(puesto)} {lider}까지 ${votos(faltan)} 남았어요.`,
       carreraEmpate: (puesto: number) => `공동 ${lugar(puesto)}: {a} 대 {b}. 한 표로 갈려요.`,
     },
     siguiente: {

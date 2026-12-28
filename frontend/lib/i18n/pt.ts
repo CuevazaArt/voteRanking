@@ -50,6 +50,8 @@ export const PT: Textos = {
     lugar,
     /** "3º lugar". */
     lugarLargo: (n: number) => `${lugar(n)} lugar`,
+    /** En vez del lugar y del "0 votes", para quien todavía no tiene votos. */
+    sinVotos: "Ainda sem votos",
     topics: (n: number) => cuenta(n, "tema", "temas"),
     cargando: "Carregando…",
     punto: " · ",
@@ -2538,8 +2540,6 @@ export const PT: Textos = {
       },
       carrera: (faltan: number, puesto: number) =>
         `A disputa mais apertada: {persigue} está a ${votos(faltan)} de alcançar {lider} no ${lugar(puesto)} lugar.`,
-      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
-        `A disputa mais apertada: ${numero(cuantos)} candidatos estão a ${votos(faltan)} de alcançar {lider} no ${lugar(puesto)} lugar.`,
       carreraEmpate: (puesto: number) => `Empate no ${lugar(puesto)} lugar entre {a} e {b}: um voto desempata.`,
     },
     siguiente: {

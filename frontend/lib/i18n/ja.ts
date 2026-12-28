@@ -54,6 +54,8 @@ export const JA: Textos = {
     unidadDeVotos: (_n: number): string => "票",
     lugar,
     lugarLargo: (n: number) => lugar(n),
+    /** En vez del lugar y del "0 votes", para quien todavía no tiene votos. */
+    sinVotos: "まだ票がありません",
     topics: (n: number) => `テーマ${cuenta(n, "件")}`,
     cargando: "読み込み中…",
     punto: " · ",
@@ -2516,8 +2518,6 @@ export const JA: Textos = {
       },
       carrera: (faltan: number, puesto: number) =>
         `いちばんの接戦：{persigue}は${lugar(puesto)}の{lider}まであと${votos(faltan)}です。`,
-      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
-        `いちばんの接戦：${numero(cuantos)}候補が${lugar(puesto)}の{lider}まであと${votos(faltan)}です。`,
       carreraEmpate: (puesto: number) => `${lugar(puesto)}は{a}と{b}が同率です。1票で決まります。`,
     },
     siguiente: {

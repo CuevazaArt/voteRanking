@@ -57,6 +57,8 @@ export const ES = {
     lugar,
     /** "3º lugar". */
     lugarLargo: (n: number) => `${lugar(n)} lugar`,
+    /** En vez del lugar y del "0 votes", para quien todavía no tiene votos. */
+    sinVotos: "Sin votos todavía",
     topics: (n: number) => cuenta(n, "tema", "temas"),
     cargando: "Cargando…",
     /** Entre el nombre de una galaxia y el de una dimensión, y parecidos. */
@@ -2597,8 +2599,6 @@ export const ES = {
       /** La carrera más cerrada de la tabla. `{persigue}`, `{lider}`, `{a}` y `{b}` son nombres. */
       carrera: (faltan: number, puesto: number) =>
         `La carrera más reñida: {persigue} está a ${votos(faltan)} de alcanzar a {lider} en el ${lugar(puesto)} lugar.`,
-      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
-        `La carrera más reñida: ${numero(cuantos)} candidatos están a ${votos(faltan)} de alcanzar a {lider} en el ${lugar(puesto)} lugar.`,
       carreraEmpate: (puesto: number) => `Empate en el ${lugar(puesto)} lugar entre {a} y {b}: un voto lo rompe.`,
     },
     /** En la hoja del voto, cuando el voto queda confirmado. */
