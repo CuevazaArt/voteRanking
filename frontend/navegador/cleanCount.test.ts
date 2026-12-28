@@ -271,7 +271,7 @@ test("quien todavía no puede avisar lee por qué, y sin sesión se le ofrece en
   }
   const { contexto, pagina } = await abrir("/en/topic/best-dessert", CELULAR, { dentro: false });
   await pagina.getByRole("button", { name: "See something odd? Tell the team" }).click();
-  await pagina.locator("dialog[open]").getByText("Sign in with your wallet to send a signal.").waitFor();
+  await pagina.locator("dialog[open]").getByText("Connect your wallet to send a signal.").waitFor();
   await contexto.close();
 });
 

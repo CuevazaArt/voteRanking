@@ -373,12 +373,12 @@ test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
     await pagina.evaluate(() => localStorage.removeItem("XummPkceJwt"));
     await llegar(pagina, "/en/jury-room");
     await abrirMenu(pagina);
-    await chip(pagina).getByText("Sign in again").waitFor();
+    await chip(pagina).getByText("Connect again").waitFor();
     await abrirMenu(pagina);
     await chip(pagina).click();
     await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
     await pagina.screenshot({ path: `${CAPTURAS}computadora-5-firma-vencida.png` });
-    await hoja(pagina).getByRole("button", { name: "Sign in again" }).click();
+    await hoja(pagina).getByRole("button", { name: "Connect again" }).click();
     await hoja(pagina).getByText("Connected").waitFor();
     assert.equal(mundo.firmas.length, 2);
   } finally {

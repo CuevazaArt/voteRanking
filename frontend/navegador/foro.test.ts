@@ -372,9 +372,9 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await pagina.waitForFunction(() => (document.querySelector("#respuesta") as HTMLTextAreaElement | null)?.value.startsWith("Saturn"));
       const formulario = pagina.locator("form.card", { has: campo });
       const boton = formulario.locator('button[type="submit"]');
-      assert.equal(await boton.innerText(), "Sign in to post");
+      assert.equal(await boton.innerText(), "Connect wallet to post");
       await boton.click();
-      await formulario.getByText("You're in, and your text is still here.").waitFor();
+      await formulario.getByText("You're connected, and your text is still here.").waitFor();
       // Entrar no publica: el foco queda en el botón, que ahora sí dice publicar.
       assert.deepEqual(mandados, []);
       assert.equal(await boton.innerText(), "Post reply");

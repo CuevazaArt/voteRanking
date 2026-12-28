@@ -5,7 +5,7 @@
 import type { TextosLegales } from "./tipos.ts";
 
 export const PT: TextosLegales = {
-  enlaces: { soporte: "Suporte", terminos: "Termos", privacidad: "Privacidade" },
+  enlaces: { soporte: "Ajuda", terminos: "Termos", privacidad: "Privacidade" },
   indice: "Nesta página",
   aviso: {
     titulo: "Versão provisória",
@@ -18,7 +18,7 @@ export const PT: TextosLegales = {
   },
 
   soporte: {
-    titulo: "Suporte",
+    titulo: "Ajuda",
     descripcion:
       "Ajuda para conectar sua carteira Xaman e votar no voteRanking, que hoje funciona só na Testnet da XRPL. "
       + "Dúvidas frequentes e como escrever para a equipe.",
@@ -34,7 +34,7 @@ export const PT: TextosLegales = {
         puntos: [],
       },
       {
-        titulo: "Conectar o Xaman e votar",
+        titulo: "Conectar sua carteira e votar",
         parrafos: [
           "O {guia:guia da carteira} explica passo a passo, do zero. Resumindo:",
         ],

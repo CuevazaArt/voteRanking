@@ -125,7 +125,7 @@ test("si otra pestaña borró el comprobante, se pide conectar otra vez y no se 
   p.window.localStorage.removeItem("XummPkceJwt"); // sin avisar: esta pestaña dormía
   await tocar(/^Give my vote/);
   assert.match(texto(), /connect again before you sign/);
-  assert.ok(boton("Connect Xaman") ?? boton("Sign in again"), "el candidato sigue y se ofrece conectar");
+  assert.ok(boton("Connect wallet") ?? boton("Connect again"), "el candidato sigue y se ofrece conectar");
   assert.match(texto(), /Vote for avocado/i);
   assert.equal(xaman.creadas.length, 1, "no se pidió nada");
   await act(async () => { p.otraPestana("XummPkceJwt", antes); await respiro(80); });

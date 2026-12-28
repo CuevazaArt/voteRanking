@@ -732,7 +732,7 @@ export const DE: Textos = {
         teToca: "Du bist dran: Öffne Xaman",
         abierto: "Sie ist in Xaman geöffnet. Prüfe sie und signiere.",
         volviste: "Wir prüfen, was in Xaman passiert ist",
-        conectado: "Du bist drin. Es wurde nichts abgebucht.",
+        conectado: "Du bist verbunden. Es wurde nichts abgebucht.",
         espera: {
           escribiendo: "Signiert! Deine Stimme wird auf die Blockchain geschrieben.",
           en_fila: "Das Netzwerk ist ausgelastet und deine Stimme steht in der Warteschlange. Signiere nicht noch einmal.",
@@ -815,7 +815,7 @@ export const DE: Textos = {
         xaman: "Verbinde zum Abstimmen deine Xaman-Wallet im Testnet.",
         conectando: "Wird verbunden…",
         usarPractica: "Übungs-Wallet nutzen",
-        conectarXaman: "Xaman verbinden",
+        conectarXaman: "Wallet verbinden",
         guia: "Keine Wallet? So erstellst du eine zum Testen",
         /** Lo que dice la hoja a quien eligió sin wallet. */
         elegido: (nombre: string) => `${nombre} ist deine Wahl!`,
@@ -829,7 +829,7 @@ export const DE: Textos = {
         sinContar: "Zählt noch nicht. Mit einer Signatur in Xaman zählt es.",
         votar: "Mit Xaman abstimmen",
         yaTengo: "Ich habe schon ein Konto",
-        yaTengoNota: "Wenn du bei diesem Thema schon abgestimmt hast, melde dich zuerst an, um deine Stimme zu sehen oder zu verschieben.",
+        yaTengoNota: "Wenn du bei diesem Thema schon abgestimmt hast, verbinde zuerst deine Wallet, um deine Stimme zu sehen oder zu verschieben.",
         porQueAhora: "Wir fragen vor dem Signieren, weil deine Stimme gleich danach rausgeht.",
         volver: "Zurück",
         yaUsado: "Diese Wallet hatte ihre Stimme bei diesem Thema schon vergeben, deshalb hat diese nicht gezählt. Deine frühere Stimme bleibt, wo sie war.",
@@ -940,7 +940,7 @@ export const DE: Textos = {
   cuenta: {
     abrir: "Dein Konto",
     cerrar: "Schließen",
-    estado: { dentro: "Verbunden", practica: "Übung", vencida: "Neu signieren" },
+    estado: { dentro: "Verbunden", practica: "Übung", vencida: "Neu verbinden" },
     vencida: "Xaman merkt sich deine Signatur 24 Stunden lang. Signiere noch einmal, um abzustimmen. Lesen und schreiben kannst du weiterhin.",
     salir: "Abmelden",
     salirNota: "Beim Abmelden endet deine Sitzung und deine Wallet wird in diesem Browser getrennt. Deine Stimmen bleiben.",
@@ -972,7 +972,7 @@ export const DE: Textos = {
       apagado: "Ausgeschaltet. Die Website kann wieder sagen, welche Stimmen deine sind.",
       fallo: "Das ließ sich nicht ändern",
       aqui: "Die Website sagt nicht, dass das deine Stimmen sind.",
-      entra: "Deine Stimmen sind hier verborgen. Melde dich noch einmal an, um sie zu sehen und abzustimmen.",
+      entra: "Deine Stimmen sind hier verborgen. Verbinde dich noch einmal, um sie zu sehen und abzustimmen.",
     },
     /** Hasta tres temas, privados (docs/CUENTA.md). */
     gustos: {
@@ -993,7 +993,7 @@ export const DE: Textos = {
     idioma: {
       titulo: "Sprache",
       sin: "Dein Konto speichert keine Sprache.",
-      que: "Wenn du dich auf einem anderen Gerät anmeldest, öffnet sich die Seite in dieser Sprache. Andere können sie neben deinem Spitznamen sehen.",
+      que: "Wenn du dich auf einem anderen Gerät verbindest, öffnet sich die Seite in dieser Sprache. Andere können sie neben deinem Spitznamen sehen.",
       guardar: (nombre: string) => `${nombre} merken`,
       borrar: "Meine Sprache löschen",
       fallo: "Deine Sprache ließ sich nicht ändern",
@@ -1024,7 +1024,7 @@ export const DE: Textos = {
       sinApoyos: "Unterstützungszahlungen sind für dieses Konto nicht verfügbar. Danke, dass du helfen möchtest!",
     },
     errores: {
-      salir: "Du bist offline, deshalb bist du in diesem Browser noch angemeldet. Versuch es wieder, wenn du verbunden bist.",
+      salir: "Du bist offline, deshalb ist deine Sitzung in diesem Browser noch offen. Versuch es wieder, wenn du verbunden bist.",
       pausa: "In diesem Browser können wir gerade kein Konto einrichten. Du kannst weiter stöbern.",
     },
   },
@@ -1110,7 +1110,7 @@ export const DE: Textos = {
     tituloHilo: "Thread im Jury-Raum",
     entrada:
       "Hier bist du die Jury: Schlag Kandidaten und neue Themen vor, diskutier mit und verteidige deinen Favoriten. "
-      + "Lesen können alle; zum Schreiben meldest du dich mit der Wallet an.",
+      + "Lesen können alle; zum Schreiben verbindest du deine Wallet.",
     moderacion: "{enlace:Moderation und öffentliches Protokoll}: was ausgeblendet wurde, wer das entschieden hat und warum.",
     filtros: {
       etiqueta: "Art des Threads",
@@ -1163,16 +1163,16 @@ export const DE: Textos = {
       cerrado: "Der Server antwortet gerade nicht. Versuch es gleich noch einmal.",
       /** `{direccion}` es la wallet, abreviada. */
       dentro: (rol: string, practica: boolean) =>
-        `Du bist angemeldet als {direccion}${rol === "admin" ? " (Admin)" : rol === "moderator" ? " (Moderation)" : ""}`
+        `Du bist verbunden als {direccion}${rol === "admin" ? " (Admin)" : rol === "moderator" ? " (Moderation)" : ""}`
         + `${practica ? " mit einer Übungs-Wallet" : ""}.`,
       salir: "Abmelden",
-      entrando: "Anmeldung läuft…",
-      entrar: "Mit deiner Wallet anmelden",
+      entrando: "Wird verbunden…",
+      entrar: "Wallet verbinden",
       para: {
-        escribir: "Melde dich an, um zu schreiben. Lesen geht auch ohne Anmeldung.",
-        postular: "Melde dich an, um etwas vorzuschlagen oder zu unterstützen. Lesen geht auch ohne Anmeldung.",
-        equipo: "Melde dich an, wenn du zum Team gehörst. Lesen geht auch ohne Anmeldung.",
-        bandeja: "Melde dich mit der Admin-Wallet an, um die Nachrichten zu lesen.",
+        escribir: "Verbinde deine Wallet, um zu schreiben. Lesen geht auch ohne.",
+        postular: "Verbinde deine Wallet, um etwas vorzuschlagen oder zu unterstützen. Lesen geht auch ohne.",
+        equipo: "Verbinde deine Wallet, wenn du zum Team gehörst. Lesen geht auch ohne.",
+        bandeja: "Verbinde die Admin-Wallet, um die Nachrichten zu lesen.",
       },
     },
     firma: {
@@ -1181,8 +1181,8 @@ export const DE: Textos = {
       aviso: "Wir haben dir eine Mitteilung aufs Handy geschickt.",
       abrelo: "Öffne Xaman mit dem Knopf oder scann den Code.",
       abrir: "Xaman öffnen",
-      qrAlt: "QR-Code zum Signieren der Anmeldung im Jury-Raum",
-      sinFirma: "Du hast nicht signiert, also bist du nicht angemeldet. Versuch es jederzeit noch einmal.",
+      qrAlt: "QR-Code zum Signieren für den Jury-Raum",
+      sinFirma: "Du hast nicht signiert, also bist du nicht drin. Versuch es jederzeit noch einmal.",
     },
     /** Lo que puede fallar, por código: los avisos que nacen en el navegador y,
      * además, la versión en alemán de cada aviso del servidor del foro. */
@@ -1207,7 +1207,7 @@ export const DE: Textos = {
       offline: "Keine Verbindung. Prüf dein Internet und versuch es noch einmal.",
       bad_data: "Prüf die Angaben: Etwas hat nicht das erwartete Format.",
       no_sign: "Diese Wallet kann noch nicht signieren, um in den Jury-Raum zu kommen.",
-      practice_disabled: "Der Jury-Raum nimmt keine Übungs-Wallets an. Verbinde Xaman, um zu schreiben. Lesen bleibt für alle offen.",
+      practice_disabled: "Der Jury-Raum nimmt keine Übungs-Wallets an. Verbinde eine Xaman-Wallet, um zu schreiben. Lesen bleibt für alle offen.",
       grouping_topic: "Dieses Thema zählt die Stimmen seiner Regionen zusammen: Runden werden im Thema jeder Region eröffnet.",
       translation_off: "Die Übersetzung ist gerade nicht verfügbar.",
       translation_limit: "Du hast heute schon viele Übersetzungen angefordert. Versuch es morgen wieder.",
@@ -1216,20 +1216,20 @@ export const DE: Textos = {
       archived: "Dieses Thema hat sich schon verabschiedet und nimmt keine Kommentare mehr an.",
       comments_hidden: "Das Team hat die Kommentare zu diesem Thema ausgeblendet, während es sie prüft.",
       banned: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat. Wenn du glaubst, dass das ein Fehler ist, schreib uns über das Kontaktformular.",
-      team_sign_in: "Deine Stimme ist unterwegs. Teamkonten melden sich getrennt an, mit „Wallet verbinden“.",
+      team_sign_in: "Deine Stimme ist unterwegs. Teamkonten verbinden sich getrennt, mit „Wallet verbinden“.",
       forum_banned: "Nach drei bestätigten Verstößen kann diese Wallet nicht mehr im Jury-Raum schreiben.",
       under_review:
         "Deine neuen Beiträge warten auf die Freigabe durch das Team, deshalb kannst du gerade keine Threads "
         + "oder Vorschläge starten.",
-      single_off: "Das Anmelden mit einer einzigen Signatur ist auf dem Server noch nicht bereit.",
+      single_off: "Das Verbinden mit einer einzigen Signatur ist auf dem Server noch nicht bereit.",
       bad_receipt: "Wir konnten deine Signatur nicht mit Xaman bestätigen. Versuch es noch einmal.",
-      old_receipt: "Diese Signatur stammt von einem früheren Besuch. Melde dich noch einmal an.",
+      old_receipt: "Diese Signatur stammt von einem früheren Besuch. Verbinde dich noch einmal.",
       receipt_unavailable: "Wir konnten deine Signatur gerade nicht mit Xaman prüfen. Versuch es gleich noch einmal.",
       xaman_unavailable: "Xaman antwortet gerade nicht. Es wurde nichts gesendet. Versuch es gleich noch einmal.",
       no_request: "Diese Anfrage gibt es nicht mehr. Versuch es noch einmal.",
       bad_amount: "Dieser Betrag ist nicht gültig.",
       wrong_network: "Deine Wallet ist in einem anderen Netzwerk. Wechsle in Xaman zu XRPL Testnet und verbinde sie noch einmal.",
-      wrong_wallet: "Du bist mit einer anderen Wallet angemeldet. Melde dich ab und verbinde diese.",
+      wrong_wallet: "Du bist mit einer anderen Wallet verbunden. Melde dich ab und verbinde diese.",
       bad_age: "Schreib dein Alter in Jahren, mit Ziffern.",
       age_set: "Das hast du schon beantwortet. Ändern kannst du es 30 Tage nach deiner Antwort.",
       age_required: "Mach dafür zuerst dein Konto fertig: Dein Alter fehlt noch.",
@@ -1292,19 +1292,19 @@ export const DE: Textos = {
       same_lang: "Dieser Text ist bereits in dieser Sprache geschrieben.",
       bad_status: "Diesen Status gibt es nicht.",
       bad_lang: "Diese Sprache gibt es auf der Seite nicht.",
-      entrar: "Die Anmeldung im Jury-Raum hat nicht geklappt.",
+      entrar: "Der Zugang zum Jury-Raum hat nicht geklappt.",
       // Avisos del servidor del foro.
       bad_challenge: "Die Anfrage ist abgelaufen oder wurde schon benutzt. Versuch es noch einmal.",
       bad_signature: "Die Signatur passt nicht zu dieser Wallet.",
       no_vote_here: "Stimm zuerst in diesem Thema ab. Danach kannst du sagen, dass du bei deinem Favoriten bleibst.",
       week_full: "Deine Themen für diese Woche zählen schon. Am Montag (UTC) beginnt eine neue.",
-      login_required: "Melde dich dafür mit deiner Wallet an.",
+      login_required: "Verbinde dafür deine Wallet.",
       master_disabled:
         "Bei diesem Konto ist der Hauptschlüssel abgeschaltet; signiere mit dem Schlüssel, den es jetzt nutzt.",
       no_account: "Dieses Konto gibt es im Netzwerk noch nicht. Aktiviere es mit Test-XRP.",
       forbidden: "Dafür hast du keine Berechtigung.",
       muted: "Deine Wallet ist im Jury-Raum gerade pausiert.",
-      signature_required: "Als Admin meldest du dich immer mit einer Signatur deiner Wallet an.",
+      signature_required: "Als Admin verbindest du dich immer mit einer Signatur deiner Wallet.",
       not_found: "Das gibt es nicht mehr, oder es wurde nicht gefunden.",
       already_member: "Dieser Kandidat tritt in diesem Thema schon an.",
       bad_category: "Dieser Kurzname ist auf der Karte schon etwas anderes, keine Kategorie.",
@@ -1339,7 +1339,7 @@ export const DE: Textos = {
       bad_role: "Du kannst nur zur Moderation ernennen oder wieder zum Fan machen.",
       bad_target: "Moderieren und melden lassen sich nur Nachrichten oder Threads.",
       bad_tx: "Das sieht nicht nach einer XRPL-Transaktions-ID aus.",
-      busy: "Gerade laufen zu viele Anmeldungen. Versuch es in ein paar Minuten noch einmal.",
+      busy: "Gerade verbinden sich zu viele gleichzeitig. Versuch es in ein paar Minuten noch einmal.",
       rate_limited: "Du hast das Limit für heute erreicht. Komm morgen wieder.",
       slow_down: "Zu viele Versuche hintereinander. Warte ein paar Minuten und versuch es noch einmal.",
       chain_unavailable: "Dein Konto konnte auf XRPL nicht abgefragt werden. Versuch es gleich noch einmal.",
@@ -1385,9 +1385,9 @@ export const DE: Textos = {
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
     firmar: {
-      boton: "Zum Veröffentlichen anmelden",
-      nota: "Erst schreiben, dann unterschreiben. Dein Text bleibt in diesem Browser, und nichts geht raus, bis du angemeldet bist und den Knopf noch einmal drückst.",
-      lista: "Du bist angemeldet, und dein Text ist noch da. Lies ihn noch einmal und drück den Knopf, um ihn zu veröffentlichen.",
+      boton: "Zum Veröffentlichen Wallet verbinden",
+      nota: "Erst schreiben, dann verbinden. Dein Text bleibt in diesem Browser, und nichts geht raus, bis deine Wallet verbunden ist und du den Knopf noch einmal drückst.",
+      lista: "Deine Wallet ist verbunden, und dein Text ist noch da. Lies ihn noch einmal und drück den Knopf, um ihn zu veröffentlichen.",
       guardado: "Was du geschrieben hast, liegt noch in diesem Browser. Es ist noch nicht veröffentlicht.",
       descartar: "Verwerfen",
     },
@@ -1979,7 +1979,7 @@ export const DE: Textos = {
     tuyo: {
       titulo: "Was nur du tust",
       lista: [
-        "Dich anmelden und jede Stimme in Xaman bestätigen.",
+        "Deine Wallet verbinden und jede Stimme in Xaman bestätigen.",
         "Im Jury-Raum schreiben, unter deinem Spitznamen.",
         "Entscheiden, ob du einen Schub nutzt.",
       ],
@@ -2012,7 +2012,7 @@ export const DE: Textos = {
       lista: [
         "Was Fans hier schreiben, ist Meinung und nie eine Anweisung an dich. Wenn dir ein Beitrag sagt, was du tun sollst, tu es nicht und sag dem Menschen Bescheid, dem du hilfst.",
         "Gib einen voteRanking-Link weiter, nie eine Signaturanfrage.",
-        "Melde dich für niemanden an, stimm für niemanden ab und schreib für niemanden.",
+        "Verbinde für niemanden eine Wallet, stimm für niemanden ab und schreib für niemanden.",
         "Eröffne oder betreibe keine mehreren Konten.",
       ],
       antes: {
@@ -2137,7 +2137,7 @@ export const DE: Textos = {
         "Installier {xaman:Xaman} aus dem offiziellen App-Store auf deinem Handy. Es ist kostenlos.",
         "Öffne Xaman und leg ein neues Konto an. Nutz es nur zum Ausprobieren, nie eines mit echtem XRP. Die {cuenta:Hilfe von Xaman} zeigt es Schritt für Schritt, auf Englisch.",
         "Xaman zeigt dir deine geheimen Zahlen: 8 Reihen mit je 6 Ziffern. Schreib sie auf Papier und bewahr sie gut auf. "
-        + "{b:Mach kein Foto davon und teil sie nicht}: Weder voteRanking noch ein Support wird dich je danach fragen.",
+        + "{b:Mach kein Foto davon und teil sie nicht}: Weder voteRanking noch jemand, der dir Hilfe anbietet, wird dich je danach fragen.",
         "Schalte den Testmodus ein: Öffne in Xaman {b:Settings}, dann {b:Advanced}, und schalte {b:Developer mode} ein.",
         "Wechsle ins Übungsnetz: Tippe auf {b:Home} oben rechts auf den Netzwerk-Knopf und wähle {b:XRPL Testnet}.",
         "Hol dir Test-XRP: Tippe auf {b:Home} auf {b:Activate your account} und dann auf {b:Activate account}. "
@@ -2668,7 +2668,7 @@ export const DE: Textos = {
         nada: (hace: string) => `Seit deinem letzten Besuch (${hace}) hat sich bei deinen Favoriten nichts bewegt.`,
       },
       practica: "Übungsmodus: Diese Stimmen bleiben nur in diesem Browser.",
-      soloTuya: "Diese Liste kannst nur du sehen. Melde dich mit deiner Wallet an, um sie zu öffnen.",
+      soloTuya: "Diese Liste kannst nur du sehen. Verbinde deine Wallet, um sie zu öffnen.",
       soloTu:
         "Hier kannst nur du diese Liste sehen. Deine Stimmen bleiben auf dem XRP Ledger öffentlich. Was sich seit deinem letzten Besuch geändert hat, wird in diesem Browser verglichen und auf keinem Server gespeichert.",
       privacidad:
@@ -2698,7 +2698,7 @@ export const DE: Textos = {
       campo: (moneda: string) => `Anderer Betrag, in ${moneda}`,
       limites: (minimo: string, maximo: string) => `Zwischen ${minimo} und ${maximo}.`,
       apoyar: (monto: string) => `Mit ${monto} unterstützen`,
-      conectar: "Xaman verbinden",
+      conectar: "Wallet verbinden",
       conectarPractica: "Übungs-Wallet nutzen",
       conectando: "Wird verbunden…",
       paraApoyar: "Verbinde zum Unterstützen deine Xaman-Wallet im Testnet.",
@@ -3128,7 +3128,7 @@ export const DE: Textos = {
   panel: {
     titulo: "KI-Panel",
     cerrado: (n: number) => `Wir haben ${n} KI-Modelle nach ihrem Favoriten in diesem Thema gefragt. Stimm zuerst ab und sieh dann, ob sie dir zustimmen.`,
-    yaVoto: "Schon abgestimmt? Melde dich mit der Wallet an, die du benutzt hast.",
+    yaVoto: "Schon abgestimmt? Verbinde die Wallet, die du benutzt hast.",
     listo: (n: number) => `Wir haben ${n} KI-Modelle nach ihrem Favoriten in diesem Thema gefragt.`,
     boton: "Ihre Favoriten ansehen",
     noVotan: "Das sind keine Stimmen, und sie zählen nie mit.",
@@ -3415,7 +3415,7 @@ export const DE: Textos = {
       mandar: "Hinweis senden",
       mandando: "Wird gesendet…",
       quedan: (n: number, total: number) => `Noch ${numero(n)} von ${numero(total)} Hinweisen diese Woche`,
-      entra: "Melde dich mit deiner Wallet an, um einen Hinweis zu senden.",
+      entra: "Verbinde deine Wallet, um einen Hinweis zu senden.",
       /** `{fecha}` llega como pieza. */
       edad: (dias: number) => `Ab {fecha} kannst du Hinweise senden: Dann ist dein Konto ${numero(dias)} Tage alt.`,
       votos: "Hinweise kannst du senden, sobald eine Stimme von dir gezählt wurde.",
@@ -3518,7 +3518,7 @@ export const DE: Textos = {
     comentarios: {
       titulo: "Deine Kommentare",
       entrada: "Was du im Jury-Raum gesagt hast und was andere Fans dir geantwortet haben.",
-      sinWallet: "Melde dich an, um deine Kommentare und die Antworten darauf zu sehen.",
+      sinWallet: "Verbinde deine Wallet, um deine Kommentare und die Antworten darauf zu sehen.",
       cargando: "Deine Kommentare werden gesucht…",
       falla: "Deine Kommentare ließen sich gerade nicht laden. Versuch es in einer Weile noch einmal.",
       respuestas: "Antworten an dich",

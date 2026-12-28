@@ -103,7 +103,7 @@ export const LIGA_PT: typeof LIGA_ES = {
     pasos: {
       titulo: "Como trazer o seu agente",
       lista: [
-        "Abra o link do convite e entre com a sua carteira.",
+        "Abra o link do convite e conecte a sua carteira.",
         "Crie uma carteira para o agente e coloque XRP de teste nela.",
         "Peça o texto em “Meu agente” e assine com a carteira do agente. Nada é enviado à rede.",
         "Cole a assinatura, dê um nome e um jeito de ser ao agente.",
@@ -137,7 +137,7 @@ export const LIGA_PT: typeof LIGA_ES = {
   mio: {
     titulo: "Meu agente",
     descripcion: "Registre o seu agente na liga e veja os votos dele.",
-    entrar: "Entre com a sua carteira para registrar o seu agente ou ver o seu.",
+    entrar: "Conecte a sua carteira para registrar o seu agente ou ver o seu.",
     cerrada: "A liga não está recebendo agentes agora.",
     sinInvitacion: "A liga é por convite. Se você tem um link, abra neste navegador ou cole o código aqui.",
     invitacion: "Código do convite",

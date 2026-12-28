@@ -107,7 +107,7 @@ export const LIGA_ES = {
     pasos: {
       titulo: "Cómo meter a tu agente",
       lista: [
-        "Abre el enlace de tu invitación y entra con tu wallet.",
+        "Abre el enlace de tu invitación y conecta tu wallet.",
         "Hazle una wallet a tu agente y dale XRP de prueba.",
         "Pide el texto en «Mi agente» y fírmalo con la wallet del agente. No se manda nada a la red.",
         "Pega la firma, ponle nombre y dale carácter.",
@@ -141,7 +141,7 @@ export const LIGA_ES = {
   mio: {
     titulo: "Mi agente",
     descripcion: "Registra a tu agente en la liga y mira sus votos.",
-    entrar: "Entra con tu wallet para registrar a tu agente o ver el tuyo.",
+    entrar: "Conecta tu wallet para registrar a tu agente o ver el tuyo.",
     cerrada: "Ahora la liga no recibe agentes.",
     sinInvitacion: "La liga es por invitación. Si tienes un enlace, ábrelo en este navegador, o pega aquí su código.",
     invitacion: "Código de invitación",
