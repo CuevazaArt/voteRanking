@@ -68,7 +68,7 @@ This way the fan sees their drawing on the signing screen, in Trove and in any e
 | `I voted for …` and the title of the topic, in English | The catalog. It goes first so that it can be read even where the drawing comes out run together. |
 | Bunting `\/\/\/` | The site's base: party bunting and confetti. |
 | The portrait | The candidate's own drawing (`frontend/public/candidates`). The main patch is written with the letters of its name; each of the other patches gets a texture different from its neighbors; the edges get the symbol whose shape fits best. In the whole portrait there are no letters other than those of the name. |
-| The tagline | The candidate's description in the catalog. |
+| The motto | The candidate's description in the catalog. |
 | More bunting and the seal | The server adds them when it requests the signature: the bunting fills what is left over, and the seal says `voteRanking.app`, the season and the date (UTC). |
 
 The 82 that have no drawing of their own (57 candidates and the 25 categories) carry **their name in large letters inside a frame**, each large letter written with its own letter. A word of more than nine letters does not fit and is split where the break is heard (CRYPTO-GRAPHY).
@@ -84,7 +84,7 @@ The network measures the notes once they are serialized: each note with its wrap
 - The vote's note weighs 20 bytes plus its text: from 47 to 92, counting the 8 that are added when the vote is moved.
 - The art note weighs 24 bytes plus its text. The text is left with between 907 and 952 bytes, depending on the topic and the candidate.
 - There is one piece for each of the 393 possible votes, made to fit its space. The one that fills the least uses 93%, and on average they fill 99%. The heaviest note reaches exactly 1,024.
-- `best-editor/vs-code` is the only piece without a tagline: its name takes three lines of large letters.
+- `best-editor/vs-code` is the only piece without a motto: its name takes three lines of large letters.
 
 `indexer/tests/test_arte.py` checks that each possible vote has its piece, that it also fits when the vote is moved, and that the fill does not drop below 92%.
 

@@ -46,7 +46,7 @@ Voting for Astronomy in the Grand Ranking is not voting inside Astronomy. They a
 
 **AI Panel** (in Spanish, Panel de IA) is the set of favorites that three AI models gave in a topic. They are not votes, so they are never called a vote, a ranking or a jury ([PANEL_DE_IA.md](PANEL_DE_IA.md)). In the other languages: AIパネル, AI 패널, Painel de IA, KI-Panel.
 
-**For internal use**, never shown to the fan: cohort (cohorte), division (división), link (vínculo). The label of a candidate (title, tagline, image) is called a **card** (ficha).
+**For internal use**, never shown to the fan: cohort (cohorte), division (división), link (vínculo). The label of a candidate (title, motto, image) is called a **card** (ficha).
 
 ## 4. In the six languages
 
