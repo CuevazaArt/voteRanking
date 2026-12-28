@@ -64,3 +64,5 @@ Las reglas de arriba valen igual en ese camino (`lib/wallets/servidor.ts` usa la
 ## 5. Lo que falta verificar
 
 Con Xaman y un teléfono de verdad: que al firmar abra la página del tema (así lo dice su documentación), que acepte `expire` desde el navegador, que deje cancelar y consultar la solicitud con un comprobante nuevo, y cómo vuelve en iPhone. Las pruebas usan un Xaman de mentira.
+
+Con el sitio puesto como ícono en el teléfono ([EN_EL_CELULAR.md](EN_EL_CELULAR.md), sección 5): que en Android Xaman vuelva al ícono, y qué pasa en iPhone, donde el ícono no comparte nada con Safari.

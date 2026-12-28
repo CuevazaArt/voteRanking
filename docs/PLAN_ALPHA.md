@@ -115,8 +115,8 @@ Cada hito termina con algo que se puede usar. No se fijan fechas: el ritmo depen
 | **0. Cimientos** | PR de `primera-version` a `main`; pruebas automáticas en GitHub; vista previa en Vercel; lector en Render; base en Neon | Cada cambio sale publicado solo y las pruebas pasan |
 | **1. Datos en red** | Esquema en Postgres con nodos y relaciones, temporadas, fotos por temporada, historia de posiciones y voto vigente contra histórico; migración desde SQLite. **Construido en diciembre de 2026:** ver [DATOS_EN_RED.md](DATOS_EN_RED.md) | El lector guarda votos en Postgres y se puede reconstruir todo leyendo la Testnet |
 | **2. Explorador** | Portada con tendencias, buscador, páginas de ranking con barras, línea de tiempo, radar y vista de red. **Construido en diciembre de 2026**, con el paradigma provisional de temporadas trimestrales y 7 días de espera (ver [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.8) | Alguien sin wallet encuentra un ranking y entiende su historia |
-| **3. Voto y fiesta** | Flujo de voto con Xaman pulido, mover el voto gratis con tiempo de espera, guía para crear wallet de prueba, celebración en dos tiempos, imagen para compartir. **Construido en diciembre de 2026 sin cuentas:** se vota en "modo práctica" hasta que haya clave de Xaman, y falta la prueba real con Xaman y la Testnet (ver [VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). Subhito: identidad visual propia y sonidos con archivos sobre la base de [SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md) | Un fan nuevo vota en pocos toques desde el celular |
-| **4. Foro y ciclo** | Inicio de sesión con wallet, postulación, curado, moderación, huella de la lista final en XRPL, rondas para miembros nuevos. **Construido en diciembre de 2026 sin cuentas:** la huella va en un AccountSet sin cambios (un pago a sí misma no se puede en XRPL) y falta la prueba real con Xaman (ver [FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Un ranking recorre el ciclo completo de punta a punta |
+| **3. Voto y fiesta** | Flujo de voto con Xaman pulido, mover el voto gratis con tiempo de espera, guía para crear wallet de prueba, celebración en dos tiempos, imagen para compartir. **Construido en diciembre de 2026.** Desde el 17 de diciembre se vota con Xaman en la Testnet en el sitio publicado ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)). El "modo práctica" queda solo para cuando falta la clave de Xaman, como al trabajar en local (ver [VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). Subhito: identidad visual propia y sonidos con archivos sobre la base de [SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md) | Un fan nuevo vota en pocos toques desde el celular |
+| **4. Foro y ciclo** | Inicio de sesión con wallet, postulación, curado, moderación, huella de la lista final en XRPL, rondas para miembros nuevos. **Construido en diciembre de 2026:** la huella va en un AccountSet sin cambios (un pago a sí misma no se puede en XRPL). Lo que falta verificar con Xaman de verdad está en [FORO_Y_CICLO.md](FORO_Y_CICLO.md), sección 7 | Un ranking recorre el ciclo completo de punta a punta |
 | **5. Alpha cerrada** | Revisión de accesibilidad, avisos legales en borrador, medición con consentimiento, prueba con un grupo pequeño de fans. **Arrancado en diciembre de 2026:** qué está, qué falta y qué decide el fundador en [ALPHA_CERRADA.md](ALPHA_CERRADA.md) | Hay aprendizajes medidos para decidir la beta |
 
 Después de la alpha: beta pública en Testnet o red principal, según lo aprendido, con revisión legal previa y las decisiones fiscales pendientes.
@@ -142,7 +142,7 @@ Notas:
 - Si Neon Free se queda corto, su plan de pago no tiene mínimo mensual.
 
 ### 6.2 Costos únicos o anuales
-- **Dominio:** Cloudflare Registrar cobra el precio del registro sin margen; para un `.com` suele rondar los $10 a $12 al año, pero el monto exacto no se pudo verificar hoy en su página.
+- **Dominio:** `voteranking.app` se compró el 23 de diciembre de 2026 en Cloudflare ([DOMINIO.md](DOMINIO.md)). Cloudflare Registrar cobra el precio del registro sin margen; lo que se pagó no está anotado en las guías.
 - **Revisión legal** (términos, privacidad, licencia, forma legal): por cotizar con un abogado; no hay precio de referencia confiable.
 - **Registro de marca** del nombre, si se decide: por cotizar.
 
@@ -162,7 +162,7 @@ El desarrollo se hace con **Claude Duet** mientras dure el crédito disponible, 
 
 1. Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto.
 2. El alcance de la alpha (sección 4): qué sumar o quitar.
-3. Si se abre ya el PR de `primera-version` a `main` (hito 0).
+3. Si se abre ya el PR de `primera-version` a `main` (hito 0). Hecho: se fusionó el 13 de diciembre de 2026 (PR 1).
 
 ## Fuentes (consultadas el 13 de diciembre de 2026)
 

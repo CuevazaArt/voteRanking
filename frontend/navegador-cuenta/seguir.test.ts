@@ -153,7 +153,7 @@ test("quien vuelve a un tema ve qué cambió y dice que sigue con su favorito, c
     await tarjeta(pagina).getByRole("heading", { name: t.titulo("Merlin") }).waitFor();
     const texto = await tarjeta(pagina).innerText();
     assert.match(texto, /Gandalf received 4 votes\./);
-    assert.match(texto, /There are 3 new messages\./);
+    assert.match(texto, /There are 3 new posts\./);
     assert.match(texto, /1 of 3 topics this week\./);
     // Dice, ahí mismo, que es privado, qué se guarda y que no es un voto.
     assert.ok(texto.includes(t.guarda));

@@ -497,7 +497,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                               common_funders=settings.common_funders, min_cluster=settings.min_group,
                               cases=CleanCases(store.pool, forum.chain, enabled=settings.clean_count))
     clean_cases = sanctions.cases
-    store.neutral_reasons = clean_cases.enabled
+    store.only_owner = clean_cases.enabled
     clean_signals = CleanSignals(store.pool, forum, clean_cases)
     # Quien abre su cuenta con votos en espera los ve contar en ese momento (engine.py).
     forum.on_account_opened = lambda address: store.open_account(address, forum.chain)
@@ -720,7 +720,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     def found(value):
         if value is None:
-            raise HTTPException(404, "Ese tema no existe")
+            raise HTTPException(404, "That topic doesn't exist")
         return value
 
     @app.get("/health")
@@ -796,13 +796,16 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         Entonces `read_until` dice hasta qué ledger lleva leído: si pasa del último
         en el que el pago podía entrar, ya no entra (docs/FIRMA_EN_XAMAN.md). Y se
         adelanta la siguiente lectura de la cadena (ingest.py, Bell).
+
+        Con Clean Count, de un pago que ya se leyó solo dice eso (`private`): si
+        contó lo lee su dueño, con sesión, en /jury-room/account/payments/{tx}.
         """
         # Primero hasta dónde se leyó y después el pago: al revés, un voto que
         # entra entre las dos preguntas se daría por perdido.
         read_until = store.last_block(chain)
         verdict = store.vote_verdict(tx_hash[:128], chain[:64])
         if verdict is not None:
-            return {"found": True, **verdict}
+            return {"found": True, "private": True} if store.only_owner else {"found": True, **verdict}
         if vote_awaited is not None and read_until is not None and TX_HASH.fullmatch(tx_hash):
             vote_awaited()
         return {"found": False} if read_until is None else {"found": False, "read_until": read_until}
@@ -1063,6 +1066,14 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def own_status(topic: str, authorization: str | None = Auth) -> dict:
         """Cómo va quien pregunta en un ranking, esté oculto o no su voto."""
         return store.wallet_status(owner(authorization), topic, forum.chain)
+
+    @app.get("/jury-room/account/payments/{tx_hash}")
+    def own_payment(tx_hash: str, authorization: str | None = Auth) -> dict:
+        """El veredicto de un pago de voto de quien pregunta. El de otra wallet no se dice."""
+        verdict = store.own_verdict(owner(authorization), tx_hash[:128], forum.chain)
+        if verdict is None:
+            return {"found": False}
+        return {"found": True, **(verdict or {"private": True})}
 
     # ---- Las misiones (missions.py, docs/MISIONES.md) ----
 

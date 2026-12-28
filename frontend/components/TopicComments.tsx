@@ -264,6 +264,14 @@ export function NuevoComentario({ base, clave, maximo, candidatos, defiende, rot
   const [aviso, setAviso] = useState("");
   const [busy, setBusy] = useState(false);
   const restan = quedan(texto, maximo);
+  // Al lector de pantalla no se le dice el contador en cada tecla (el campo ya lo lleva en su
+  // descripción): solo el momento en que se pasa del tope. Con la tecla siguiente se calla.
+  const [pasado, setPasado] = useState("");
+  const restaban = useRef(restan);
+  useEffect(() => {
+    setPasado(restan < 0 && restaban.current >= 0 ? t.quedan(restan) : "");
+    restaban.current = restan;
+  }, [restan]);
   const arte = useFanArt(() => setProblema(""));
 
   async function mandar(event: FormEvent) {
@@ -299,9 +307,10 @@ export function NuevoComentario({ base, clave, maximo, candidatos, defiende, rot
       />
       <p className="comment-form-help">
         <span id={`${id}-ayuda`} className="note">{t.ayuda(maximo)}</span>
-        <span id={`${id}-quedan`} className={restan < 0 ? "comment-left is-over" : "comment-left"} aria-live="polite">
+        <span id={`${id}-quedan`} className={restan < 0 ? "comment-left is-over" : "comment-left"}>
           {t.quedan(restan)}
         </span>
+        <span className="sr-only" role="status">{pasado}</span>
       </p>
       <ElegirFavorito id={`${id}-favorito`} candidatos={candidatos} valor={favorito} onCambio={(favorito) => borrador.cambiar({ favorito })} />
       {arte.campo}

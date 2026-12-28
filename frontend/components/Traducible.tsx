@@ -43,7 +43,8 @@ export function useTraducible(kind: "post" | "thread", id: number, idiomaDelText
   const controles = distinto ? (
     <span className="traducible">
       <span className="traducible-idioma" lang={origen}>{t.escritoEn} {nombreDe(origen)}</span>
-      <button type="button" className="link-button" onClick={alternar} disabled={busy} aria-pressed={viendo}>
+      {/* El texto del botón ya dice qué hará: marcarlo además como pulsado se leía "Ver el original, pulsado". */}
+      <button type="button" className="link-button" onClick={alternar} disabled={busy}>
         {busy ? t.traduciendo : viendo ? t.verOriginal : t.traducir}
       </button>
       {viendo && traduccion?.auto && <span className="traducible-auto">{t.automatica}</span>}

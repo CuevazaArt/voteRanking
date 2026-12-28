@@ -17,11 +17,19 @@ import { useAlAcercarse, useWallet } from "./WalletProvider";
 // tema donde votó. Son de quien tiene la sesión abierta.
 
 export default function Trofeos() {
-  const t = useTextos().misiones;
+  const todos = useTextos();
+  const t = todos.misiones;
   const estado = useMisiones();
   if (estado.fase === "visita") return <Puerta />;
   if (estado.fase === "cargando") return <p className="note" aria-live="polite">{t.estanteria.cargando}</p>;
-  if (estado.fase === "falla") return <p className="sheet-error" role="alert">{t.estanteria.sinLector}</p>;
+  if (estado.fase === "falla") {
+    return (
+      <>
+        <p className="sheet-error" role="alert">{t.estanteria.sinLector}</p>
+        <p className="my-actions"><button type="button" onClick={estado.reintentar}>{todos.acceso.elegir.otraVez}</button></p>
+      </>
+    );
+  }
   if (estado.datos.banned) return <p className="sanction-notice" role="status">{t.estanteria.sancionada}</p>;
   return (
     <>

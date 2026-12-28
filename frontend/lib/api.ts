@@ -1,6 +1,7 @@
 // Cliente de la API del lector. Si la API no responde, usa datos de ejemplo
 // (lib/demo.ts) para que la interfaz se pueda ver mientras se desarrolla, y
-// la página avisa que son de ejemplo.
+// la página avisa que son de ejemplo. En el sitio publicado esos ejemplos no
+// se enseñan: ahí la lectura falla (lib/lectorCaido.ts).
 import {
   demoHistory,
   demoHome,
@@ -39,10 +40,11 @@ import type { Medida, Periodo, TablaDeFans } from "./fans";
 import type { WalletVotes } from "./misVotos";
 import { esCodigo, type Perfil, type Reto } from "./social";
 import type { DetalleDelSorteo, Sorteos } from "./sorteo";
-import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
+import { emptyStatus, SOLO_SU_DUENO, type VoteVerdict, type WalletStatus } from "./vote";
 import type { Respuesta } from "./veredicto";
 import { conIdioma } from "./traduccion";
 import { traerAlDia } from "./alDia";
+import { ejemplo, esDeEjemplo, LectorCaido, sinEjemplos } from "./lectorCaido";
 import { esArteDelVoto } from "./arteDelVoto";
 import { qrDelVoto, type QrDelVoto } from "./qrDelVoto";
 
@@ -79,8 +81,19 @@ async function get<T>(path: string, fallback: () => T, revalidate = REVALIDATE_S
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
   } catch {
-    return { data: fallback(), demo: true };
+    return { data: respaldo(path, fallback), demo: true };
   }
+}
+
+/**
+ * Lo que se entrega cuando el lector no contesta. En el sitio publicado, un
+ * respaldo de ejemplo no se entrega: la lectura falla y la página lo dice.
+ */
+function respaldo<T>(path: string, fallback: () => T): T {
+  const publicado = typeof window === "undefined"
+    && sinEjemplos({ VERCEL: process.env.VERCEL, NEXT_PHASE: process.env.NEXT_PHASE }, false);
+  if (publicado && esDeEjemplo(fallback)) throw new LectorCaido(path);
+  return fallback();
 }
 
 /** Como `get`, pero un 404 de la API es "no existe" (null), no una falla. */
@@ -91,7 +104,7 @@ async function getOrMissing<T>(path: string, fallback: () => T | null): Promise<
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
   } catch {
-    return { data: fallback(), demo: true };
+    return { data: respaldo(path, fallback), demo: true };
   }
 }
 
@@ -99,60 +112,61 @@ const part = (s: string) => encodeURIComponent(s);
 const topicPath = (topic: string) => `/topics/${part(topic)}`;
 
 // `lang` pide los textos del catálogo traducidos (docs/TRADUCCION.md).
-export const fetchTopics = (lang?: string) => get<TopicSummary[]>(conIdioma("/topics", lang), demoTopics);
+export const fetchTopics = (lang?: string) => get<TopicSummary[]>(conIdioma("/topics", lang), ejemplo(demoTopics));
 
 /** Todos los candidatos con sus votos de hoy (docs/CINTA_DE_TODOS.md). null: el lector que responde es anterior a esta página, o no responde. */
 export const fetchEveryone = async (lang?: string): Promise<TodosLosCandidatos | null> =>
   (await getOrMissing<TodosLosCandidatos>(conIdioma("/everyone", lang), () => null)).data;
 
 export const fetchTrends = (days = 7, limit = 6, lang?: string) =>
-  get<Trends>(conIdioma(`/trends?days=${days}&limit=${limit}`, lang), () => demoTrends(days, limit));
+  get<Trends>(conIdioma(`/trends?days=${days}&limit=${limit}`, lang), ejemplo(() => demoTrends(days, limit)));
 
 // La portada: el Gran Ranking y el pulso para la fiesta.
-export const fetchHome = (lang?: string) => get<Home>(conIdioma("/home", lang), demoHome);
+export const fetchHome = (lang?: string) => get<Home>(conIdioma("/home", lang), ejemplo(demoHome));
 
 // `ids` pide también la ficha de lo que ya encontró la web (lib/busqueda.ts):
 // "node:12", "ranking:3". Un lector que no los conoce los ignora.
 export const fetchSearch = (query: string, lang?: string, ids: string[] = []) =>
   get<SearchResult>(
     conIdioma(`/search?q=${part(query)}&limit=50${ids.length ? `&ids=${part(ids.join(","))}` : ""}`, lang),
-    () => demoSearch(query),
+    ejemplo(() => demoSearch(query)),
   );
 
 export const fetchNetwork = (lang?: string, revalidate?: number) =>
-  get<Network>(conIdioma("/network", lang), demoNetwork, revalidate);
+  get<Network>(conIdioma("/network", lang), ejemplo(demoNetwork), revalidate);
 
 // Las votaciones que ya terminaron (docs/HISTORICO.md). null: el lector que
 // responde es anterior a esta página y todavía no las sabe contar.
 export const fetchPastVotes = (query: string, lang?: string) =>
-  getOrMissing<PastVotes>(conIdioma(`/past-votes${query}`, lang), () => demoPastVotes(query));
+  getOrMissing<PastVotes>(conIdioma(`/past-votes${query}`, lang), ejemplo(() => demoPastVotes(query)));
 
 // Solo los votos vigentes: un voto gratis que se movió ya no suma donde estaba.
+// Los Boosts tampoco van: se cuentan aparte y el pulso dice "cada punto es un voto".
 // La dirección de quien votó no se dibuja, así que tampoco viaja en la página.
 export const fetchTimeline = async (lang?: string, limit?: number): Promise<Loaded<TimelineVote[]>> => {
-  const loaded = await get<TimelineVote[]>(conIdioma(`/timeline${limit ? `?limit=${limit}` : ""}`, lang), demoTimeline);
-  return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false).map(({ wallet: _, ...voto }) => voto) };
+  const loaded = await get<TimelineVote[]>(conIdioma(`/timeline${limit ? `?limit=${limit}` : ""}`, lang), ejemplo(demoTimeline));
+  return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false && v.kind !== "paid").map(({ wallet: _, ...voto }) => voto) };
 };
 
 export function fetchRanking(topic: string, view: View = "today", season?: number, lang?: string) {
   const query = view === "alltime" ? "?view=alltime" : season ? `?season=${season}` : "";
-  return get<RankingRow[]>(conIdioma(`${topicPath(topic)}${query}`, lang), () => demoRanking(topic, view));
+  return get<RankingRow[]>(conIdioma(`${topicPath(topic)}${query}`, lang), ejemplo(() => demoRanking(topic, view)));
 }
 
 /** La ficha de un tema. null: no existe. */
 export const fetchTopicInfo = (topic: string, lang?: string) =>
-  getOrMissing<TopicInfo>(conIdioma(`${topicPath(topic)}/info`, lang), () => demoInfo(topic));
+  getOrMissing<TopicInfo>(conIdioma(`${topicPath(topic)}/info`, lang), ejemplo(() => demoInfo(topic)));
 
 export const fetchHistory = (topic: string, season?: number, lang?: string) =>
   get<History>(
     conIdioma(`${topicPath(topic)}/history${season ? `?season=${season}` : ""}`, lang),
-    () => demoHistory(topic),
+    ejemplo(() => demoHistory(topic)),
   );
 
 export const fetchRadar = (topic: string, view: View = "today", lang?: string) =>
   getOrMissing<Radar>(
     conIdioma(`${topicPath(topic)}/radar${view === "alltime" ? "?view=alltime" : ""}`, lang),
-    () => demoRadar(topic, view),
+    ejemplo(() => demoRadar(topic, view)),
   );
 
 /**
@@ -349,6 +363,15 @@ export async function fetchWalletVotes(
   }
 }
 
+/** Con Clean Count, si un voto contó lo lee solo su dueño: con su sesión, por el puente. */
+async function deSuDueno(txHash: string): Promise<Respuesta> {
+  const res = await fetch(`${PUENTE}/account/payments/${part(txHash)}`, { cache: "no-store", signal: AbortSignal.timeout?.(10_000) });
+  // Sin sesión todavía (la misma firma la abre enseguida) o de otra wallet: el pago llegó, y no se dice más.
+  const data = res.ok ? (await res.json()) as { found: boolean; private?: boolean } & Partial<VoteVerdict> : null;
+  if (data && !data.private) return { veredicto: data.found ? data as VoteVerdict : null };
+  return res.ok || res.status === 401 || res.status === 403 ? { veredicto: { ...SOLO_SU_DUENO } } : { veredicto: null };
+}
+
 // El veredicto de un pago de voto, o hasta dónde lleva leída la cadena el lector.
 export async function fetchVoteVerdict(chain: string, txHash: string): Promise<Respuesta> {
   const nada: Respuesta = { veredicto: null };
@@ -358,7 +381,8 @@ export async function fetchVoteVerdict(chain: string, txHash: string): Promise<R
       cache: "no-store", signal: AbortSignal.timeout?.(10_000), // una pregunta colgada no detiene la espera
     });
     if (!res.ok) return nada;
-    const data = (await res.json()) as { found: boolean; read_until?: number } & Partial<VoteVerdict>;
+    const data = (await res.json()) as { found: boolean; private?: boolean; read_until?: number } & Partial<VoteVerdict>;
+    if (data.found && data.private) return await deSuDueno(txHash);
     return data.found ? { veredicto: data as VoteVerdict } : { veredicto: null, leido: data.read_until };
   } catch {
     return nada;

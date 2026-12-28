@@ -61,7 +61,7 @@ El que agrupa va primero y no lleva candidatos ni temporadas. Cada hermano dice 
 
 ## 4. Lo que falta y lo que le toca decidir a Juan
 
-- **Cargar la primera familia en el catálogo real.** Hoy no hay ninguna, así que las pantallas de una familia solo se pueden ver con los datos de ejemplo (la familia "postres" de `frontend/lib/demo.ts`, que aparece cuando el lector no responde). Qué tema estrena la familia y qué candidatos lleva cada región es decisión de Juan.
+- **Cargar la primera familia en el catálogo real.** Hoy no hay ninguna, así que las pantallas de una familia solo se pueden ver con los datos de ejemplo (la familia "postres" de `frontend/lib/demo.ts`, que aparece en una copia local sin lector; el sitio publicado no enseña esos datos). Qué tema estrena la familia y qué candidatos lleva cada región es decisión de Juan.
 - **La portada no se tocó.** Sigue en espera por decisión de Juan. Cuando exista una familia, la lista "Todos los rankings" de la portada mostrará a los hermanos y al que agrupa como temas sueltos, sin el orden "primero tu región", y la cuenta de temas de su categoría subirá. Ordenar la portada por región queda para cuando Juan cierre la discusión de la portada.
 - **Elegir la región a mano.** Hoy la decide el idioma de la dirección. Si se quiere un selector propio de región, solo cambia `regionDeIdioma` en `frontend/lib/regiones.ts`.
 - **Los nombres de las regiones** son los de los idiomas (English, Español, 日本語, 한국어, Português, Deutsch). Las traducciones de los textos nuevos son borradores, como las demás.

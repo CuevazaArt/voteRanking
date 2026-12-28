@@ -182,7 +182,7 @@ La segunda parte de lo que Juan pidió imitar de los mejores foros: una cita que
 
 **Con un lector anterior** no hay duelo ni aviso, y todo lo demás sigue igual.
 
-Piezas: `duels.py` y `answers_to` en el lector; `components/Duelo.tsx`, `PrepararDuelo.tsx`, `TeContestaron.tsx` y `lib/respuestas.ts` en la web. Pruebas: `indexer/tests/test_duelo_y_respuestas.py`, `lib/respuestas.test.ts` y `navegador/foro.test.ts`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
+Piezas: `duels.py` y `answers_to` en el lector; `components/Duelo.tsx`, `PrepararDuelo.tsx`, `useTeContestaron.ts` y `lib/respuestas.ts` en la web. Pruebas: `indexer/tests/test_duelo_y_respuestas.py`, `lib/respuestas.test.ts` y `navegador/foro.test.ts`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
 
 ## 13. La mejor defensa junto a cada candidato (24 de diciembre de 2026)
 

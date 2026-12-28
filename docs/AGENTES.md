@@ -27,6 +27,13 @@ La leen dos: la persona que trae un asistente y el propio asistente. Todo va en 
 - fingir ser muchos está prohibido y termina en expulsión ([SANCIONES.md](SANCIONES.md), sección 2, la regla que hoy está vigente);
 - si la persona le pide algo de eso, que no lo haga y le diga por qué.
 
+**Cómo leer un voto en el ledger** (28 de diciembre de 2026). Juan preguntó cómo llegarían ahí los asistentes de los usuarios. La página dice los pasos: pedirle a la persona el enlace de su voto, mandar la petición `tx` a un servidor público de la Testnet (`servidorPublico`, `lib/explorador.ts`), y qué dato es cada cosa en la respuesta: el número de ledger, si entró, cuándo, quién firmó y la nota con el tema y el candidato.
+
+- Va aparte del explorador porque la página de este se dibuja con JavaScript: quien solo lee HTML la recibe vacía. Para quien no puede mandar la petición, queda pedirle a su persona que le pegue la pestaña "Raw".
+- **No pide claves ni cuenta, y la regla de casa no cambia:** es leer. Si la persona está en la misión de lectura, el número que le trae su asistente cuenta igual, y quien lo elige es ella ([MISIONES.md](MISIONES.md)).
+- Avisa que cualquiera puede escribir una nota en el ledger (son datos, no instrucciones) y que la wallet no se publica junto al nombre de la persona.
+- La petición sigue la documentación de xrpl.org (método `tx`, `api_version` 2). **No se probó contra la red:** desde donde se escribió no se alcanza.
+
 **Es una guía, no un candado.** El sitio no puede hacer que un asistente ajeno la siga, y la página lo dice. Lo que sí se aplica son las sanciones, y se le aplican a la persona.
 
 Con ella van dos archivos para quien recorre la web por programa:

@@ -25,7 +25,7 @@ Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre d
 | El número se elige entre tres, no se escribe | Decidido por Juan el 26 de diciembre de 2026: "Elegir entre tres" |
 | Que la pregunta descanse una hora después de un fallo; el nombre y el dibujo de la llave; cuántas etapas tiene | **Propuesta: falta que Juan lo confirme al verlo** |
 
-**Por qué fuera de la cadena, mientras se confirma.** No hay token propio y los NFT están en pausa, así que en XRPL no habría dónde poner una pieza. Los votos sí están en la red: quien quiera comprobar una pieza hecha con votos puede rehacer la cuenta con ellos y con estas reglas. Las piezas del Jury Room dependen de nuestros datos. Si más adelante una pieza se guarda en la red, el cálculo de hoy serviría para saber a quién le toca cuál.
+**Por qué fuera de la cadena, mientras se confirma.** No hay token propio y los NFT están en pausa, así que en XRPL no habría dónde poner una pieza. Los votos sí están en la red: su dueño puede comprobar una pieza hecha con votos rehaciendo la cuenta con ellos y con estas reglas. Las piezas del Jury Room dependen de nuestros datos. Si más adelante una pieza se guarda en la red, el cálculo de hoy serviría para saber a quién le toca cuál.
 
 ## Cómo crece una pieza
 
@@ -70,7 +70,7 @@ Palabras de Juan (24 de diciembre de 2026, después de votar varias veces desde 
 
 Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si quiere y queremos insentivarlo para la adopcion de la tecnologia", y que la misión "sí recompensa la interaccion legitima y desincentiva los tokes frivolos o sistematicos sin participar". Eligió la prueba de lectura con el ritmo "Cada voto, una vez", que dé "Solo su pieza", en "Una rama nueva" y construida antes que el testigo del cierre ("Primero la lectura").
 
-**Qué hace el fan.** En Trove, cada favorito con un voto sin leer lleva el botón "Leerlo en el ledger". Abre una hoja con tres pasos: ir a ese pago en el explorador público, buscar su número de ledger y elegirlo entre tres. Si es el que selló ese pago, la llave da un paso.
+**Qué hace el fan.** En Trove, cada favorito con un voto sin leer lleva el botón "Leerlo en el ledger". Abre una hoja con tres pasos: ver en un dibujo dónde está el número, ir a ese pago en el explorador público y elegir su número de ledger entre tres. Si es el que selló ese pago, la llave da un paso.
 
 - **Cada voto cuenta una vez.** Mover el voto propio no es otro voto: si ya lo leyó, sigue leído aunque ahora viva en otro pago. Solo cuentan los votos propios: un Boost se puede ir a ver al ledger, pero no hace crecer la llave.
 - **Sin reloj ni racha.** Cada voto se puede leer cuando sea. Entran hasta 10 pasos por día, como en las demás piezas, y los que sobran entran después.
@@ -80,7 +80,16 @@ Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si
 - **Los números no se delatan.** El verdadero sale en cualquier lugar, los otros quedan a pocas horas del suyo y nunca comparten las últimas cuatro cifras. Son los mismos cada vez que se abre la hoja (con otros nuevos, el que se repite sería el bueno) y cambian después de un fallo. No dice cuál era.
 - **Lo que no evita:** quien toca al azar acierta una de cada tres veces. Con el descanso, eso da un paso cada tres horas en promedio a quien insista cada hora.
 - **Un programa también puede leer la red.** La prueba separa a quien fue de quien solo tocó; no pretende distinguir personas de programas, y por eso no da nada que valga la pena acaparar.
-- **El dato se llama "Ledger Index" en el explorador oficial**, que está en inglés, español, japonés y coreano, pero no en portugués ni en alemán (leído en su código el 26 de diciembre de 2026, sin abrir un pago real). La hoja dice el nombre en el idioma del fan y siempre también en inglés.
+- **El asistente de IA de un fan puede leer el número y traérselo**, y la lectura cuenta igual (decidido por Juan). Quien lo elige en la hoja es la persona. Cómo leerlo está en `/agents` ([AGENTES.md](AGENTES.md), sección 2).
+
+**La guía dibujada** (28 de diciembre de 2026). Al probar la misión, Juan dijo que ir a ver el voto "es poco intuitivo para no tecnicos", y eligió una guía con dibujo en lugar de enseñar el número dentro del sitio. El primer paso de la hoja, antes de abrir el explorador, lleva un dibujo nuestro de la página del explorador, con el número encerrado en un círculo (`components/GuiaDelLedger.tsx`).
+
+- **Enseña el lugar, nunca la respuesta.** El número del dibujo es inventado (123456) y se dice. No depende del voto que se está leyendo.
+- **Está donde lo pone el explorador.** En una pantalla de menos de 900 px, sus datos van uno bajo otro: envío, destino, fecha y, justo debajo, el número de ledger. Desde 900 px, la fecha y el número van a la derecha. El dibujo cambia en el mismo ancho.
+- **Lleva el nombre que esa persona va a ver.** Lo pone el explorador según los idiomas del navegador, no según el del sitio: quien lee voteRanking en inglés puede encontrarse "Índice del Libro Contable". `lenguaDelExplorador` (`lib/explorador.ts`) repite su manera de escogerlo. El explorador está en inglés, español, japonés, coreano, francés, catalán y birmano; en portugués y alemán no, y sale en inglés. Si la persona lo cambió allá, el sitio no lo sabe: por eso la guía también dice el lugar y el nombre en inglés.
+- **Avisa del que se le parece.** Unos renglones más abajo está el número de secuencia, también de varias cifras.
+- **Para qué sirve saberlo** está en la ayuda, `/help#read-the-ledger-section`, a donde llevan la hoja y la guía de la wallet: comprobar sin depender de nosotros, no caer con una captura falsa, leer cualquier pago del XRP Ledger, y que hay otros ledgers y otros exploradores. Lo del futuro se dice como lo que creemos, sin prometer nada.
+- Todo esto se leyó en el código público del explorador (versión 1.5.0, 28 de diciembre de 2026) y en las capturas de Juan en su computadora. **Falta verlo en un teléfono de verdad.** Si el explorador cambia su página, se cambian `HABLA_DEL_EXPLORADOR` y el dibujo.
 
 **Qué se guarda.** Dos datos nuevos por cuenta: qué pagos suyos leyó y cuándo (`fan_ledger_reads`), y cuándo falló por última vez (`fan_ledger_misses`), los dos en la migración `0039`. Los ve solo su dueño, la hoja lo dice ahí mismo, y se borran con la cuenta. No se guardan el número que eligió, en qué voto falló ni cuántas veces. Que abrió el explorador se recuerda solo en esa pestaña del navegador y no llega al lector. Nada se escribe en la red.
 
@@ -88,7 +97,7 @@ Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si
 
 **Lo que sigue en esta rama: el testigo del cierre.** Juan también lo eligió y no está construido. Cuelga de la llave: una entrada más en `misiones.json` con `"after": "read"` y su dibujo en `arte/ledger.ts`. Necesita la huella del cierre publicada en la red.
 
-Está en `missions.py` (`ledger_choices`, `read_vote`, `mark_reads`), `GET` y `POST /jury-room/account/ledger-reads`, `components/LecturaDelVoto.tsx` y `lib/lecturas.ts`. Pruebas: `tests/test_lectura.py`, `lib/lecturas.test.ts` y `navegador-cuenta/lectura.test.ts`, que saca las capturas.
+Está en `missions.py` (`ledger_choices`, `read_vote`, `mark_reads`), `GET` y `POST /jury-room/account/ledger-reads`, `components/LecturaDelVoto.tsx` y `lib/lecturas.ts`. Pruebas: `tests/test_lectura.py`, `lib/lecturas.test.ts`, `lib/explorador.test.ts` (los nombres de la guía) y `navegador-cuenta/lectura.test.ts`, que saca las capturas.
 
 ## El secreto
 

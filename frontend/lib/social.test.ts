@@ -97,7 +97,12 @@ test("los nombres viven en un solo lugar", () => {
   for (const [idioma, t] of Object.entries(DICCIONARIOS)) {
     const { nombres, ...resto } = t.social;
     const textos = JSON.stringify(resto, (_, v) => (typeof v === "function" ? String(v) : v));
-    for (const nombre of [nombres.perfil, ...nombres.retos]) assert.ok(!textos.includes(nombre), `${idioma}: "${nombre}" también está en otra frase`);
+    for (const nombre of nombres.retos) assert.ok(!textos.includes(nombre), `${idioma}: "${nombre}" también está en otra frase`);
+    // El nombre del perfil sí se dice en otras frases ("See my voterTrove"), pero se escribe una sola
+    // vez por idioma: las frases lo toman de esa constante, y cambiarlo sigue siendo cambiar una línea.
+    const fuente = (archivo: string) => readFileSync(join(import.meta.dirname, "i18n", archivo), "utf8");
+    assert.equal(fuente(`social/${idioma}.ts`).split(nombres.perfil).length - 1, 1, `${idioma}: el nombre del perfil se escribe una sola vez`);
+    assert.ok(!fuente(`${idioma}.ts`).includes(nombres.perfil), `${idioma}: el diccionario toma el nombre de social/${idioma}.ts`);
   }
 });
 

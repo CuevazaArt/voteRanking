@@ -41,7 +41,7 @@ export const PT: TextosLegales = {
         puntos: [
           "Instale o Xaman no seu celular e crie uma conta nova, só para brincar. Ative o {b:Developer mode} e mude para {b:XRPL Testnet}.",
           "Consiga XRP de teste pelo próprio Xaman ou na {grifo:torneira oficial}. É grátis e não vale dinheiro.",
-          "Abra um tema no voteRanking, toque no botão de votar ao lado do seu favorito e conecte o Xaman: "
+          "Abra um tema no voteRanking, toque em {b:Votar} ao lado do seu favorito e depois em {b:Votar com o Xaman}. Perguntamos sua idade uma única vez. Depois, "
           + "no computador, você escaneia um QR code; no celular, o Xaman abre a partir da página.",
           "Confira no Xaman se aparece {b:XRPL Testnet} e deslize para assinar. O voto é confirmado alguns segundos depois.",
         ],
@@ -53,7 +53,7 @@ export const PT: TextosLegales = {
           "{b:O pedido de assinatura não serve mais.} Os pedidos do Xaman expiram depois de um tempo. Vote de novo pelo site e um novo será criado.",
           "{b:O Xaman diz que a conta não existe.} Na Testnet, uma conta só passa a existir quando recebe XRP de teste. Peça na torneira e tente outra vez.",
           "{b:O Xaman está na rede errada.} Para votar hoje, a conta precisa ser da Testnet. O {guia:guia} mostra como conferir.",
-          "{b:Meu voto não aparece.} Espere alguns segundos e recarregue. Você pode conferir seus votos em {misVotos:Trove}.",
+          "{b:Meu voto não aparece.} Espere alguns segundos e recarregue. Um voto só conta quando a carteira dele já tem conta aqui: se você pagou por outro app, conecte essa carteira no voteRanking antes do fim da temporada. Você pode conferir seus votos em {misVotos:Trove}.",
           "{b:O app do Xaman não abre ou trava.} Para problemas do app, a {ayudaXaman:ajuda oficial do Xaman} é o melhor lugar.",
         ],
       },
@@ -78,6 +78,32 @@ export const PT: TextosLegales = {
         ],
       },
     ],
+    ledger: {
+      titulo: "Leia seu voto no ledger",
+      entrada:
+        "O ledger é o caderno público onde cada voto é escrito. Ele não é nosso: muitos computadores guardam a mesma cópia. Por isso você não precisa acreditar na gente: pode ir lá ver.",
+      como: {
+        titulo: "Como encontrar seu voto",
+        pasos: [
+          "No {misVotos:Trove}, toque em {botonLeer} ao lado de um dos seus votos. Se já leu esse voto, toque em {botonVer}.",
+          "O explorador se abre: uma página pública que mostra seu pagamento exatamente como foi escrito.",
+          "Quer ver para quem é o voto? Abra a segunda aba, {b:Detailed}, e olhe a nota: ela diz o tema e o candidato.",
+        ],
+      },
+      para: {
+        titulo: "O que você ganha com isso",
+        puntos: [
+          "{b:Você mesmo confere.} Vê quando seu voto entrou e qual carteira o assinou, sem depender da gente.",
+          "{b:Fica mais difícil enganar você.} A captura de tela de um pagamento pode ser falsificada. Procure o pagamento em um explorador que você mesmo abriu, não em um link que mandaram.",
+          "{b:Serve fora do voteRanking.} Todos os pagamentos do XRP Ledger são lidos do mesmo jeito, venham do app que vierem.",
+          "{b:É uma habilidade com futuro.} Acreditamos que essa tecnologia veio para ficar e que saber lê-la será cada vez mais útil.",
+        ],
+      },
+      otros:
+        "O XRP Ledger não é o único. Bitcoin e Ethereum têm seus próprios ledgers, com seus próprios exploradores. O XRP Ledger também tem vários: {exploradores:o xrpl.org publica uma lista}, em inglês. Para seus votos, use o que indicamos, porque hoje eles estão na Testnet, a rede de prática.",
+      cuidado:
+        "Ler é grátis e não é preciso conectar sua carteira nem digitar nenhuma chave. Se um explorador pedir sua chave secreta, é golpe. O ledger é público para todos: quem conhece seu endereço pode ver seus votos. E a Testnet é reiniciada de vez em quando. Depois disso, os votos antigos não aparecem mais lá.",
+    },
     relacionadas: "Você também pode ler os {terminos:termos de uso} e o {privacidad:aviso de privacidade}.",
   },
 

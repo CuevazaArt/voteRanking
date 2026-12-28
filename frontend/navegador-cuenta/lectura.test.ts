@@ -64,14 +64,14 @@ const TEMAS: { galaxy: string; galaxy_name: string; topic: string; title: string
 ];
 
 /** `lectorAnterior`: uno que todavía no sabe de lecturas. */
-async function visita({ leidos = [] as string[], idioma = "en", ancho = 390, lectorAnterior = false, crece = true, descanso = 0, fuera = [] as object[] } = {}) {
+async function visita({ leidos = [] as string[], idioma = "en", ancho = 390, lectorAnterior = false, crece = true, descanso = 0, fuera = [] as object[], locale = "en-US" } = {}) {
   const yaLeidos = new Map(leidos.map((tx) => [tx, "2026-12-20T18:00:00Z"]));
   const mandados: { tx: string; ledger: number }[] = [];
   /** Hasta cuándo descansa la pregunta después de un fallo. */
   let abre = Date.now() + descanso * 1000;
   const espera = () => Math.max(0, Math.ceil((abre - Date.now()) / 1000));
   const contexto = await navegador!.newContext({
-    locale: "en-US", reducedMotion: "reduce", viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: ancho < 700, hasTouch: ancho < 700,
+    locale, reducedMotion: "reduce", viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: ancho < 700, hasTouch: ancho < 700,
   });
   await contexto.addInitScript((c) => {
     localStorage.setItem("vr_medicion", "no");
@@ -192,6 +192,11 @@ test("lee su voto: va al explorador, elige su número entre tres y la llave crec
     await hoja(pagina).getByText("Open your vote first.").waitFor();
     assert.equal(await hoja(pagina).getByRole("radio").count(), 0);
     await captura(pagina, "2-hoja-celular");
+    // La guía dibujada: dónde está el número, con otro que no es el suyo.
+    const guia = hoja(pagina).getByRole("img", { name: /the line “Ledger Index” has its number circled/ });
+    assert.doesNotMatch(await hoja(pagina).innerText(), /14209981/);
+    await guia.scrollIntoViewIfNeeded();
+    await captura(pagina, "2b-guia-celular");
     await cumple(pagina, "dialog.sheet[open]", "la hoja de lectura");
     await vaYVuelve(contexto, pagina);
     const numeros = hoja(pagina).getByRole("group", { name: "Which number did you read?" }).getByRole("radio");
@@ -302,6 +307,35 @@ test("la rama del ledger en las misiones, y de ahí a sus votos", async () => {
   }
 });
 
+test("la guía dice el nombre que esa persona verá en el explorador, aunque lea el sitio en otro idioma", async () => {
+  for (const [locale, idioma, ledger, secuencia, ancho] of [
+    ["es-MX", "en", "Índice del Libro Contable", "Número de Secuencia", 390], ["pt-BR", "pt", "Ledger Index", "Sequence Number", 390],
+    ["es-ES", "es", "Índice del Libro Contable", "Número de Secuencia", 1280],
+  ] as const) {
+    const { contexto, pagina } = await visita({ locale, idioma, ancho });
+    try {
+      await pagina.locator(".leer-voto").first().click();
+      const guia = hoja(pagina).locator(".gled");
+      assert.equal(await guia.locator(".gled-este span").innerText(), ancho < 900 ? ledger : ledger.toUpperCase());
+      assert.deepEqual(await guia.locator("p strong").allInnerTexts(), [ledger, secuencia]);
+      assert.equal(await guia.locator("p span[lang=en]").count(), ledger === "Ledger Index" ? 0 : 1);
+      // Como allá: en un celular va bajo el destino; en una pantalla ancha, a su derecha.
+      const [destino, fila] = await Promise.all([".gled-datos > div:first-child", ".gled-este"].map((q) => guia.locator(q).boundingBox()));
+      if (ancho < 900) assert.ok(fila!.y >= destino!.y + destino!.height - 1); else assert.ok(fila!.x >= destino!.x + destino!.width - 1);
+      await cumple(pagina, "dialog.sheet[open]", `la guía con el navegador en ${locale}`);
+      await guia.scrollIntoViewIfNeeded();
+      await captura(pagina, `10-guia-${idioma}-navegador-${locale}`);
+      // Para qué sirve: lleva a su apartado de la ayuda.
+      const ayuda = hoja(pagina).locator('a[href$="/help#read-the-ledger-section"]');
+      await ayuda.click();
+      await pagina.locator("#read-the-ledger").waitFor();
+      assert.ok(pagina.url().endsWith(`/${idioma}/help#read-the-ledger-section`));
+    } finally {
+      await contexto.close();
+    }
+  }
+});
+
 test("cabe en un celular angosto en los seis idiomas", async () => {
   for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
     const { contexto, pagina } = await visita({ idioma, ancho: 320, crece: false });
@@ -344,7 +378,7 @@ test("un Empujón que no contó por la edad se lo dice solo a su dueño, en Trov
     const aviso = pagina.getByRole("region", { name: "Boosts that didn't count" });
     await aviso.getByText("1 XRP for Octopus in What is the most amazing animal?").waitFor();
     await aviso.getByText("Boosts don't count for the age you gave us.").waitFor();
-    await aviso.getByText("The XRP you paid stays with the project. Only you can see this.").waitFor();
+    await aviso.getByText("The test XRP you paid stays with the project. Only you can see this.").waitFor();
     assert.equal(await aviso.getByText("They're waiting for your age.").count(), 0);
     await captura(pagina, "9-empujon-fuera-celular");
     await cumple(pagina, "main", "Trove con un Empujón que no contó");

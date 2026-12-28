@@ -1,10 +1,13 @@
 // 공개 프로필과 챌린지 (docs/RETOS_Y_PERFIL.md). BORRADOR: falta que lo revise una persona nativa.
 import type { SOCIAL_ES } from "./es.ts";
 
+/** El nombre del perfil público. Se escribe aquí una sola vez: las frases lo toman de esta constante. */
+const PERFIL = "voterTrove";
+
 export const SOCIAL_KO: typeof SOCIAL_ES = {
-  nombres: { perfil: "voterTrove", retos: ["나랑 같은 편은 누구?", "너도 함께할래?", "우리 같은 선택?"] },
+  nombres: { perfil: PERFIL, retos: ["나랑 같은 편은 누구?", "너도 함께할래?", "우리 같은 선택?"] },
   cuenta: {
-    titulo: "내 페이지 공개하기",
+    titulo: `내 ${PERFIL} 공개하기`,
     que: "링크가 있거나 내 닉네임을 누른 사람은 닉네임, 아바타, 그리고 내가 켠 부분만 볼 수 있어요. 지갑, 나이, 밀어주기는 절대 보이지 않아요.",
     abierta: "공개했어요. 보여 주고 싶은 것을 아래에서 켜세요.",
     cerrada: "비공개로 바꿨어요. 이전 링크는 더 이상 열리지 않아요. 다시 공개하면 새 링크가 생겨요.",
@@ -14,20 +17,20 @@ export const SOCIAL_KO: typeof SOCIAL_ES = {
       shelf: { titulo: "내 선반", que: "보는 사람은 자신이 이미 도달한 모습만 볼 수 있어요. 나머지는 그림자로 보여요." },
       votes: { titulo: "이번 시즌 내 표", que: "주제마다 누구에게 표를 줬는지 보여요." },
     },
-    prendida: "이제 내 페이지에 보여요.",
-    apagada: "이제 내 페이지에 보이지 않아요.",
+    prendida: `이제 내 ${PERFIL}에 보여요.`,
+    apagada: `이제 내 ${PERFIL}에 보이지 않아요.`,
     conOculto: "표를 숨기는 동안에는 쓸 수 없어요.",
-    ver: "내 페이지 보기",
-    compartir: "내 페이지 공유하기",
-    texto: "voteRanking에 있는 내 페이지예요.",
+    ver: `내 ${PERFIL} 보기`,
+    compartir: `내 ${PERFIL} 공유하기`,
+    texto: `voteRanking에 있는 내 ${PERFIL}예요.`,
     fallo: "바꾸지 못했어요",
-    alOcultar: "켜면 내 챌린지가 지워지고, 페이지에 보이던 표 정보도 꺼져요.",
-    alBorrar: "공개 페이지와 챌린지도 받은 답과 함께 지워져요.",
+    alOcultar: `켜면 내 챌린지가 지워지고, ${PERFIL}에 보이던 표 정보도 꺼져요.`,
+    alBorrar: `${PERFIL}와 챌린지도 받은 답과 함께 지워져요.`,
   },
   pagina: {
     descripcion: "이 팬이 voteRanking에서 공개한 것들이에요.",
-    titulo: (apodo) => `${apodo}님의 페이지`,
-    tuya: "다른 사람에게는 이렇게 보여요. 보여 줄 내용은 계정에서 바꿀 수 있어요.",
+    titulo: (apodo) => `${apodo}님의 ${PERFIL}`,
+    tuya: `다른 사람에게는 내 ${PERFIL}가 이렇게 보여요. 보여 줄 내용은 계정에서 바꿀 수 있어요.`,
     tuyaEstanteria: "여기서는 내 모습이 모두 보여요. 다른 사람은 자신이 이미 도달한 모습만 볼 수 있어요.",
     nada: "아직 공개한 것이 없어요.",
     jurado: {

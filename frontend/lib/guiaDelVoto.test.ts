@@ -36,7 +36,7 @@ test("si ya votó en todos, la guía termina en compartir", () => {
 });
 
 test("donde no hay Jury Room empieza en compartir", () => {
-  assert.equal(paso(guiaDe(voto, { sinForo: true })), "compartir");
+  assert.equal(paso(guiaDe(voto, { sinComentar: true })), "compartir");
 });
 
 test("el siguiente de otro voto no toca a esta guía", () => {

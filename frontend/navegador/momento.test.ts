@@ -250,7 +250,7 @@ test("la mejor defensa va junto a su candidato, en lugar de las voces, y lleva a
     const { pagina, errores } = await abrir("/en/topic/most-powerful", vista, false, defensas);
     const merlin = pagina.locator(".arena-list li", { hasText: "Merlin" }).first();
     await merlin.locator("a.defensa").waitFor();
-    assert.match((await merlin.locator("a.defensa").innerText()).replace(/\s+/g, " "), /Best defense.*The original\. Everyone else is a remix\..*4 people back it/);
+    assert.match((await merlin.locator("a.defensa").innerText()).replace(/\s+/g, " "), /Best defense.*The original\. Everyone else is a remix\..*4 people reacted/);
     assert.equal(await merlin.locator("a.defensa").getAttribute("href"), "#comment-12");
     assert.equal(await merlin.locator("a.voces").count(), 0);
     // La de un hilo lleva a su conversación. Una larga se corta.

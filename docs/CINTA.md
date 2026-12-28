@@ -21,7 +21,7 @@
 
 ## 3. Cómo se usa
 
-Está en la página de cada ranking con temporada abierta, debajo de la tabla (`#my-ribbon`).
+Está en la página de cada ranking con temporada abierta, detrás de su puerta, debajo del podio (`#my-ribbon`, [PUERTAS.md](PUERTAS.md)).
 
 | Con | Se hace |
 | --- | --- |

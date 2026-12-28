@@ -33,16 +33,19 @@ La temporada siguiente empieza limpia: la invitación de la anterior ya no cuent
 
 | Dónde | Con Clean Count encendido |
 | --- | --- |
-| El veredicto de un pago (`/votes/{cadena}/{tx}`) | Todo lo que depende de la cuenta sale con un solo motivo, `not_counted`, y con los mismos datos: una expulsión, un grupo que cuenta como una persona, una cuenta sin abrir y un Boost que la cuenta no puede dar. Lo que depende del pago (monto, espera, tema archivado…) se sigue diciendo |
+| El veredicto de un pago (`/votes/{cadena}/{tx}`) | Solo dice que ya se leyó (`private`), igual si contó que si no |
+| Una wallet en un tema (`/topics/{tema}/wallet/{wallet}`) | Contesta como si su dueño ocultara sus votos |
+| La historia de un tema y el pulso de votos (`/topics/{tema}/history`, `/timeline`) | Van por día, sin el pago ni la wallet. Con la hora exacta, el ledger diría cuál pago contó |
+| La hora del último voto (`/home`, `/trends`) | Es la del último pago que llegó, haya contado o no |
 | La wallet en `/wallets/{wallet}/votes` | No dice si está expulsada |
 | La marca junto a sus mensajes | Solo la ve el equipo |
 | El registro de moderación | Dice cuántas wallets, sin direcciones ni motivo. De una invitación o de un voto por tema no dice nada |
 
-**Quien es dueño de la wallet lee su motivo exacto**, con su sesión, en Trove ("Your standing"). Una wallet expulsada ya no puede entrar: lo lee al intentarlo.
+**Si un voto contó, y por qué no, lo lee solo su dueño.** Decidido por el fundador el 28 de diciembre de 2026. Lo lee con su sesión: al votar (la hoja pregunta en `/jury-room/account/payments/{tx}`) y en Trove ("Your standing"). A quien vota y entra con la misma firma no le cambia nada, porque esa firma abre su sesión. Una wallet expulsada ya no puede entrar: lo lee al intentarlo. Quien publica su página de fan, un reto o su entrada a un sorteo enseña lo que él mismo decidió enseñar.
 
-**Lo que no se puede evitar:** los pagos están en el ledger. Quien rehaga todo el conteo puede ver qué votos dejó fuera el sitio y, con trabajo, descartar algún motivo. También puede buscar de dónde nació una wallet. El sitio no se lo dice, pero no puede borrarlo.
+**El precio:** alguien de fuera ya no puede rehacer el conteo completo ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1). Volver a abrirlo es fácil; retirar lo que ya se vio, no.
 
-**Por decidir antes de encenderlo:** si el veredicto de cada voto lo puede leer cualquiera, como hoy, o solo su dueño. Lo segundo cierra esa fuga y le quita a los de afuera la forma de rehacer el conteo ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
+**Lo que no se puede evitar:** los pagos están en el ledger y los totales de cada tema son públicos. Quien los compare puede ver que en un tema llegaron más pagos que los que cuentan. Cuando hay pocos votos, o mirando el total justo cuando llega un pago, puede saber cuál no contó. Nunca lee por qué. También puede buscar de dónde nació una wallet.
 
 ## 3. La señal de un fan
 
@@ -91,7 +94,7 @@ Apagarlo otra vez esconde las páginas, la señal y el panel. Los casos quedan g
 | Señales, estado de la cuenta y sellos | `clean_signals.py` |
 | Las decisiones del admin | `sanciones.py`, `decide` |
 | Tablas | `migrations/0070_clean_count.sql` y `0071_casos_sin_direcciones.sql` |
-| El motivo público | `engine.py`, `public_reason` |
+| Lo que solo lee el dueño | `store.py`, `only_owner` |
 | Páginas | `frontend/app/[lang]/clean-count/` |
 | Dibujos, originales | `frontend/components/DibujosDeCleanCount.tsx` |
 | Textos en seis idiomas | `limpio`, en `frontend/lib/i18n/` |

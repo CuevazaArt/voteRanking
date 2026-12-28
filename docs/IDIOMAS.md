@@ -30,7 +30,7 @@ Decisión de Juan (27 de diciembre de 2026, "Sí, por navegador"): una direcció
 - **Del navegador no se guarda nada.** No se mira la región ni la dirección de internet, y el idioma del navegador solo sirve para esa redirección, que ningún caché guarda. Se decide en `frontend/middleware.ts`, con `idiomaDeLlegada` (`lib/i18n/idiomas.ts`).
 - **El botón recuerda la elección.** Al elegir un idioma se guarda en la cookie `vr-idioma` (un año; solo guarda el código del idioma). Desde entonces las direcciones sin idioma van a ese idioma, diga lo que diga el navegador.
 - **Con cuenta.** Quien entra a su cuenta en un navegador donde nunca usó el botón pasa al idioma que guarda su cuenta ([CUENTA.md](CUENTA.md), sección 7).
-- **El botón** (`components/SelectorDeIdioma.tsx`) muestra cada idioma escrito en su propia lengua y lleva a la misma página en el idioma elegido, con todo y lo que siga en la dirección (`?view=alltime`). Es una lista de enlaces dentro de un `<details>`: funciona con teclado, con lector de pantalla y sin JavaScript. Cada opción lleva su atributo `lang`, la actual se anuncia como "idioma actual", y se cierra con Escape o tocando fuera. Al tocar un idioma, los textos y la página empiezan a bajar a la vez (`components/idiomas/precargar.ts`) y el renglón dice "Cambiando…" hasta que llega.
+- **El botón** (`components/SelectorDeIdioma.tsx`) muestra cada idioma escrito en su propia lengua y lleva a la misma página en el idioma elegido, con todo y lo que siga en la dirección (`?view=alltime`). Es una lista de enlaces dentro de un `<details>`: funciona con teclado, con lector de pantalla y sin JavaScript. Cada opción lleva su atributo `lang`, la actual se anuncia como "idioma actual", y se cierra con Escape o tocando fuera. Al tocar un idioma, los textos y la página empiezan a bajar a la vez (`components/idiomas/precargar.ts`) y el renglón dice "Cambiando…" hasta que llega. La misma lista (`ListaDeIdiomas`) sale también en Ajustes, la hoja del engranaje ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)).
 - **La letra.** Las dos letras de la identidad solo traen el alfabeto latino. El japonés y el coreano se muestran con la letra del sistema de cada persona (`--letras-cjk` en `app/globals.css`), sin descargar nada más.
 
 ## Dónde viven los textos
@@ -54,10 +54,10 @@ En las páginas del servidor los textos se piden con `textos(lang)`; en los comp
 
 **No se traduce todavía** lo que es contenido, no interfaz:
 
-- Los títulos y descripciones de los rankings, y los nombres de candidatos, comunidades y dimensiones salen de la base de datos tal como se escribieron (hoy, en español). Con la capa de traducción (`docs/TRADUCCION.md`) el lector los manda traducidos cuando hay traducción guardada, y la web marca las que son automáticas y aún sin revisar.
+- Los títulos y descripciones de los rankings, y los nombres de candidatos, comunidades y dimensiones salen de la base de datos tal como se escribieron (hoy, en inglés, el idioma base). Con la capa de traducción (`docs/TRADUCCION.md`) el lector los manda traducidos cuando hay traducción guardada, y la web marca las que son automáticas y aún sin revisar.
 - Lo que escribe la gente en el foro se muestra en su idioma original, con un botón **Traducir** (`docs/TRADUCCION.md`).
 - Los datos de muestra que se ven cuando el lector no responde (`lib/demo.ts`).
-- Los avisos del servidor del foro: en español se muestra el aviso completo del servidor; en los demás idiomas, una frase general por tipo de aviso, sin los detalles que el servidor añade (una fecha, un límite). Un aviso de un tipo nuevo se vería en español hasta sumarlo a los diccionarios.
+- Los avisos del servidor del foro: el servidor contesta en inglés, el idioma base, con un código para cada aviso. Cada idioma, también el español, dice su propia frase por código (`foro.errores` en los diccionarios). Un aviso con un código nuevo se vería en inglés hasta sumarlo a los diccionarios.
 - Los nombres de los menús de Xaman en la guía se dejan en inglés en todos los idiomas, porque así salen en la app.
 
 ## Para sumar un idioma

@@ -15,6 +15,7 @@ import { ES, type Textos } from "../lib/i18n/es.ts";
 import { JA } from "../lib/i18n/ja.ts";
 import { KO } from "../lib/i18n/ko.ts";
 import { PT } from "../lib/i18n/pt.ts";
+import { abrirMenu } from "../navegador/menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -52,11 +53,11 @@ before(async () => {
 after(async () => { await navegador?.close(); servidor?.kill(); });
 
 type Solicitud = { candidato: string; edad: number; firmada: boolean; usada: boolean; cancelada: boolean };
-type Mundo = { dentro: boolean; solicitudes: Solicitud[]; contado: boolean; llamadas: string[] };
+type Mundo = { dentro: boolean; solicitudes: Solicitud[]; contado: boolean; llamadas: string[]; veredicto: object | null; cerrada: boolean };
 
-/** `lenta`: la página se ve y su programa no llega hasta `soltar()`. `sinContestar`: no ha dicho nada de la medición. */
-async function visita({ celular = true, idioma = "en", lenta = false, sinContestar = false } = {}) {
-  const m: Mundo = { dentro: false, solicitudes: [], contado: false, llamadas: [] };
+/** `reservado`: si un voto contó lo lee solo su dueño, por el puente (docs/CLEAN_COUNT.md). `lenta`: la página se ve y su programa no llega hasta `soltar()`. `sinContestar`: no ha dicho nada de la medición. */
+async function visita({ celular = true, idioma = "en", lenta = false, sinContestar = false, reservado = false } = {}) {
+  const m: Mundo = { dentro: false, solicitudes: [], contado: false, llamadas: [], veredicto: null, cerrada: false };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
     ...(celular ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
@@ -118,16 +119,19 @@ async function visita({ celular = true, idioma = "en", lenta = false, sinContest
           by_candidate: v ? [{ candidate: v.candidato, votes: 1, free: true, last_tx: "TX1" }] : [],
         });
       }
+      case "account/payments/TX1":
+        return m.dentro && !m.cerrada ? dar({ found: true, ...veredicto() }) : dar({ error: "login_required", detail: "" }, 401);
       default: return dar({ error: "not_found", detail: "" }, 404);
     }
   });
+  const veredicto = () => m.veredicto ?? {
+    accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
+    candidate: m.solicitudes[0].candidato, position: 1, rank: 1, candidate_votes: 9,
+  };
   await contexto.route("http://localhost:8000/**", (ruta) => {
     const camino = new URL(ruta.request().url()).pathname;
     if (!camino.startsWith("/votes/")) return ruta.fulfill({ status: 503, headers: CORS, json: {} }); // lo demás, como si no hubiera lector
-    return ruta.fulfill({ headers: CORS, json: m.contado ? {
-      found: true, accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
-      candidate: m.solicitudes[0].candidato, position: 1, rank: 1, candidate_votes: 9,
-    } : { found: false } });
+    return ruta.fulfill({ headers: CORS, json: !m.contado ? { found: false } : reservado ? { found: true, private: true } : { found: true, ...veredicto() } });
   });
   // Los datos de muestra no traen la cuenta del proyecto, y sin ella no se vota.
   await contexto.route(`${SITIO}/${idioma}/topic/most-powerful**`, async (ruta) => {
@@ -201,9 +205,36 @@ test("un fan nuevo vota con un solo viaje a Xaman, y queda dentro", async () => 
     await cumple(pagina, "confirmado");
     await pagina.screenshot({ path: `${CAPTURAS}una-firma-5-confirmado.png` });
     await pagina.keyboard.press("Escape");
-    await pagina.locator(".account-chip").getByText("Violet Axolotl").waitFor();
+    await pagina.locator(".account-chip").getByText("Violet Axolotl").waitFor({ state: "attached" });
   } finally {
     await contexto.close();
+  }
+});
+
+test("si un voto contó lo lee solo su dueño: quien acaba de votar lo ve igual, con su motivo exacto", async () => {
+  const noConto = { accepted: false, reason: "group_one_vote", kind: null, moved: false, moved_from: null, vote_number: null, cost_drops: null, candidate: "" };
+  for (const [nombre, veredicto, cerrada, dice] of [
+    ["contó", null, false, T.titulo.confirmado],
+    ["no contó", noConto, false, EN.voto.rechazos.group_one_vote],
+    ["sin sesión", noConto, true, EN.voto.rechazos.private],
+  ] as const) {
+    const { m, contexto, pagina } = await visita({ reservado: true });
+    try {
+      Object.assign(m, { veredicto, cerrada });
+      await abrirHoja(pagina);
+      await hoja(pagina).getByRole("button", { name: T.unaFirma.votar }).click();
+      await hoja(pagina).getByRole("textbox").fill("30");
+      await hoja(pagina).getByRole("button", { name: EN.cuenta.edad.seguir }).click();
+      await hoja(pagina).getByRole("link", { name: T.firma.abrir }).waitFor();
+      m.solicitudes[0].firmada = true;
+      m.contado = true;
+      await hoja(pagina).getByText(dice).first().waitFor({ timeout: 60_000 });
+      if (cerrada) assert.equal(await hoja(pagina).getByText(EN.voto.rechazos.group_one_vote).count(), 0, "sin sesión no se dice si contó");
+      await cumple(pagina, nombre);
+      if (cerrada) await pagina.screenshot({ path: `${CAPTURAS}una-firma-solo-su-dueno.png` });
+    } finally {
+      await contexto.close();
+    }
   }
 });
 
@@ -319,6 +350,7 @@ test("Connect wallet, tocado tres veces antes de cargar, pide una sola firma", a
   const { m, contexto, pagina, soltar } = await visita({ lenta: true });
   try {
     const boton = pagina.locator(".wallet-chip");
+    await abrirMenu(pagina); // el menú abre sin JavaScript
     await boton.waitFor();
     for (let i = 0; i < 3; i += 1) await boton.tap();
     soltar();

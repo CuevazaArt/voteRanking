@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { displayName } from "@/lib/explorer";
 import { coincidencias, pedirPanel, sePuedeVer, type PanelDeIA as Datos, type PickDeIA } from "@/lib/panel";
 import { cue } from "@/lib/sound";
@@ -48,9 +48,14 @@ export default function PanelDeIA({ galaxy, topic, modelos, seVota, lider }: Pro
     if (!llego) return setFase("falla");
     medir("ai_panel_open", seVota ? "voted" : "closed");
     setDatos(llego);
-    // El botón se va: el foco pasa a lo que salió en su lugar.
-    requestAnimationFrame(() => lista.current?.focus());
   };
+
+  // El botón se va: el foco pasa a lo que salió en su lugar. Se le da al pintarse
+  // la lista y no «en el siguiente cuadro»: si ese cuadro llegaba antes que la
+  // lista, no había a quién dárselo y el foco se quedaba en la nada.
+  useLayoutEffect(() => {
+    if (datos) lista.current?.focus();
+  }, [datos]);
 
   return (
     <section className="card panel-ia" aria-labelledby="panel-ia-titulo">
@@ -84,7 +89,10 @@ function Favoritos({ datos, tuyo, lider, lista }: {
       <ul className="panel-ia-lista" ref={lista} tabIndex={-1} aria-labelledby="panel-ia-titulo">
         {datos.picks.map((p, i) => (
           <li key={p.model} data-igual={p.state === "picked" && p.candidate === tuyo}>
-            <span className="panel-ia-modelo"><Robot forma={i} />{p.model_name}</span>
+            <span className="panel-ia-modelo">
+              <Robot forma={i} />
+              <span className="panel-ia-nombre">{p.model_name}{p.maker && <small>{p.maker}</small>}</span>
+            </span>
             <Eleccion pick={p} nombre={nombre} />
             {p.state === "picked" && p.candidate === tuyo && <span className="panel-ia-igual">{t.igualQueTu}</span>}
           </li>
@@ -98,6 +106,7 @@ function Favoritos({ datos, tuyo, lider, lista }: {
       <details>
         <summary>{t.como}</summary>
         <p className="note">{t.simulacion} {t.porQue}</p>
+        {datos.served_by && <p className="note">{t.servidoPor(datos.served_by)}</p>}
         <h3>{t.pregunta}</h3>
         <blockquote lang="en">{datos.question}</blockquote>
         <h3>{t.instrucciones}</h3>

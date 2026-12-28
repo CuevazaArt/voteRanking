@@ -112,8 +112,9 @@ def start_panel(panel) -> None:
         return
     from .ai_panel import run_forever as run_panel
 
-    log.info("Panel de IA: encendido con %s. Tope del mes: %s USD y %s preguntas",
-             ", ".join(panel.models), panel.limits.month_usd, panel.limits.month_asks)
+    log.info("Panel de IA: encendido con %s, por %s. Tope del mes: %s USD y %s preguntas",
+             ", ".join(panel.models), getattr(panel.asker, "served_by", "") or "su proveedor",
+             panel.limits.month_usd, panel.limits.month_asks)
     threading.Thread(target=run_panel, args=(panel,), name="panel", daemon=True).start()
 
 
@@ -123,7 +124,8 @@ def panel_command(settings: Settings, args: list[str]) -> None:
 
     if args and (len(args) != 2 or args[0] != "otra-vez"):
         raise SystemExit(__doc__)
-    panel = AiPanel(open_store(settings).pool, settings.panel_asker(), settings.panel_models, settings.panel_limits())
+    panel = AiPanel(open_store(settings).pool, settings.panel_asker(), settings.panel_models, settings.panel_limits(),
+                    prices=settings.panel_prices())
     if args:
         try:
             print(f"{args[1]}: {panel.ask_again(args[1])}")
@@ -137,11 +139,32 @@ def panel_command(settings: Settings, args: list[str]) -> None:
     r = panel.report()
     missing = ([] if settings.panel else ["VR_PANEL=1"]) + settings.panel_missing()
     print(f"Panel de IA: {'encendido' if r['enabled'] else 'apagado. Falta: ' + ', '.join(missing)}")
-    print(f"Modelos: {', '.join(r['models'])}")
+    print(f"Los sirve: {settings.panel_served_by}")
+    for line in panel_prices_lines(r):
+        print(line)
     print(f"Temas que se votan hoy: {r['topics']}. Una vuelta son {r['asks']} preguntas; faltan {r['pending']}.")
-    low, middle, high = r["season_usd"]
-    print(f"Una vuelta costaría unos {middle} USD (de {low} con respuestas muy cortas a {high} si todas llegan al límite).")
+    if r["season_usd"]:
+        low, middle, high = r["season_usd"]
+        print(f"Una vuelta costaría unos {middle} USD (de {low} con respuestas muy cortas a {high} si todas llegan al límite).")
+    else:
+        print("Sin el precio de los tres no se puede calcular cuánto costaría una vuelta, y a un modelo sin precio no se le pregunta.")
     print(f"Este mes: {r['month_asks']} preguntas y {r['month_usd']:.4f} USD.")
+
+
+def panel_prices_lines(report: dict) -> list[str]:
+    """Un renglón por modelo, con su precio o con lo que le falta."""
+    lines = []
+    for model in report["models"]:
+        if model not in report["prices"]:
+            lines.append(f"  {model}: sin revisar")
+        elif report["prices"][model] is None:
+            lines.append(f"  {model}: SIN PRECIO. No está en la lista del proveedor, o está sin precio: no se le preguntaría")
+        else:
+            paid_in, paid_out = report["prices"][model]
+            lines.append(f"  {model}: {paid_in:g} / {paid_out:g} USD por millón de tokens, entrada / salida")
+    if report["no_list"]:
+        lines.append(f"  No se pudo leer la lista de precios del proveedor ({report['no_list']}).")
+    return lines
 
 
 def try_assistant(settings: Settings) -> None:

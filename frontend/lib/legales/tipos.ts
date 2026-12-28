@@ -42,6 +42,17 @@ export type TextosLegales = {
     fecha: string;
   };
   soporte: Pagina & {
+    /** Cómo leer un voto en el ledger y para qué sirve saberlo (docs/MISIONES.md, "La guía dibujada"). */
+    ledger: {
+      titulo: string;
+      entrada: string;
+      /** El dibujo de dónde está el número va dentro del segundo paso. */
+      como: { titulo: string; pasos: string[] };
+      para: { titulo: string; puntos: string[] };
+      /** Que hay otros ledgers y otros exploradores. */
+      otros: string;
+      cuidado: string;
+    };
     /** La línea final con los enlaces a términos y privacidad. */
     relacionadas: string;
   };

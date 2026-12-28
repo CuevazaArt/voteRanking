@@ -106,9 +106,11 @@ const DEFENSA = {
   excerpt: "Merlin taught a king and planned a whole kingdom. Gandalf had an army; Merlin only had advice.",
 };
 
-async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false, qr }: {
+async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false, qr, defendio = [] }: {
   aqui?: ReturnType<typeof estado>; votados?: number; tarda?: number; defensa?: boolean; celular?: boolean; ancho?: number; arte?: boolean;
   qr?: "letters" | "bits";
+  /** A quiénes ya defendió Ana en los comentarios. */
+  defendio?: string[];
 }) {
   const contexto = await navegador!.newContext({
     locale: "en-US", reducedMotion: "reduce",
@@ -139,9 +141,9 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
       return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics, voted: mios.map(({ galaxy, topic }) => ({ galaxy, topic })) });
     }
     if (/^topics\/.+\/defenses$/.test(camino)) return dar({ defenses: defensa ? [{ ...DEFENSA, candidate: ABIERTOS[0].candidatos[1], excerpt: "It was found in the Sun before anyone found it on Earth. No other element made that trip." }] : [] });
-    if (camino === "topics/most-powerful/comments") {
+    if (/^topics\/.+\/comments$/.test(camino)) {
       return dar({
-        topic: { galaxy: "wizards", slug: "most-powerful", title: "" }, thread_id: 7, hidden: false, locked: false, open: true, count: 0, more: false,
+        defended: defendio, topic: { galaxy: "wizards", slug: camino.split("/")[1], title: "" }, thread_id: 7, hidden: false, locked: false, open: true, count: 0, more: false,
         max_length: 500, replies: true, comments: [], candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"].map((candidate) => ({ candidate })),
       });
     }
@@ -237,7 +239,7 @@ test("mientras no se sabe cómo va su voto, la hoja no ofrece nada que firmar", 
   const { contexto, pagina } = await visita({ aqui: estado("gandalf"), tarda: 3000 });
   try {
     await pagina.goto(`${SITIO}${RANKING}`, { waitUntil: "domcontentloaded" });
-    await pagina.locator(".account-chip").waitFor();
+    await pagina.locator(".account-chip").waitFor({ state: "attached" });
     await pagina.locator(".arena").getByRole("button", { name: "Vote for Merlin" }).click();
     await hoja(pagina).getByText("Checking your vote in this topic").waitFor();
     assert.equal(await hoja(pagina).locator("ul.choices button").count(), 0);
@@ -283,7 +285,7 @@ for (const celular of [true, false]) {
       const invita = pagina.locator(".al-jurado");
       const favorito = nombre(ABIERTOS[0].candidatos[1]);
       await invita.getByRole("heading", { name: `Why ${favorito}?` }).waitFor();
-      if (celular) await invita.getByText("Back it, or write a better one").waitFor();
+      if (celular) await invita.getByText("React to it, or write a better one").waitFor();
       else await invita.getByText("it shows up right next to").waitFor();
       assert.match((await invita.getByRole("link", { name: `Make the case for ${favorito}` }).getAttribute("href"))!, /\?defend=.+#comments$/);
       await pagina.locator(".my-progress").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 110));
@@ -306,6 +308,25 @@ for (const celular of [true, false]) {
     }
   });
 }
+
+test("a quien ya dijo por qué, ni Trove ni la hoja se lo vuelven a pedir", async () => {
+  const favorito = ABIERTOS[0].candidatos[1];
+  const { contexto, pagina } = await visita({ aqui: estado("merlin"), votados: 4, defendio: [favorito, "merlin"] });
+  try {
+    const leidos = pagina.waitForResponse((r) => r.url().includes(`/topics/${ABIERTOS[0].topic}/comments`));
+    await pagina.goto(`${SITIO}/en/trove`, { waitUntil: "networkidle" });
+    await leidos;
+    assert.equal(await pagina.locator(".my-ranking").count(), 4);
+    assert.equal(await pagina.locator(".al-jurado").count(), 0);
+    await pagina.locator(".my-progress").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 110));
+    await captura(pagina, "5-sin-invitacion-celular");
+    await abrirHoja(pagina, "Merlin");
+    await hoja(pagina).getByText("You've already used your vote here").waitFor();
+    assert.equal(await hoja(pagina).getByRole("link", { name: /Make the case/ }).count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});
 
 test("con más de 30 temas votados la lista no se corta y se sigue sabiendo cuántos faltan", async () => {
   const { contexto, pagina } = await visita({ votados: 40, ancho: 320 });

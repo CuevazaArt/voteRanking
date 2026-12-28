@@ -15,7 +15,7 @@ Entre el teatro y el gran ranking va la sección de bienvenida (`components/Bien
 | Tres pasos | Pick, Vote, Watch |
 | Dónde vive | En una página web, y cada voto en un cuaderno público |
 | Por qué participar | Cuenta, se puede comprobar, te llevas algo, es una fiesta |
-| Botones | "Pick your favorite" baja a la mesa de votación; "Set up a wallet" abre la guía |
+| Botones | "Pick your favorite" lleva a los temas del frente; "Set up a wallet" abre la guía |
 
 - La tercera razón ("You keep something") habla de la estantería de las misiones ([MISIONES.md](MISIONES.md)), que ya existe.
 - La segunda dice "Today, on its test network": mientras el sitio viva en la Testnet, hay que decirlo.

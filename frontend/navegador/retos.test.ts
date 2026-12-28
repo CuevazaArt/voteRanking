@@ -18,6 +18,7 @@ import {
   CODIGO_DEL_PERFIL, CODIGO_DEL_RETO, CODIGOS_POR_FRASE, miPerfilDePrueba, miRetoDePrueba, misRetosDePrueba, perfilDePrueba, retoDePrueba, YO,
 } from "../lib/retosDePrueba.ts";
 import { fraseDelReto, imagenDelReto, type MiPerfil, type MisRetos, type Reto } from "../lib/social.ts";
+import { abrirMenu } from "./menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -121,6 +122,7 @@ async function cumple(p: Page, contexto: string, donde?: string) {
 
 const hoja = (p: Page) => p.locator("dialog.sheet[open]");
 const cuenta = async (p: Page) => {
+  await abrirMenu(p);
   await p.locator(".account-chip").click();
   await hoja(p).waitFor();
   return hoja(p);
