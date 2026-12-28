@@ -24,7 +24,7 @@ export type TextosDeFecha = {
 };
 
 export type OpcionesDeFecha = {
-  /** La zona de quien visita (p. ej. "America/Mexico_City"), o null en el servidor. */
+  /** La zona de quien visita (p. ej. "America/Chicago"), o null en el servidor. */
   zona?: string | null;
   /** Escribir la hora. "auto": solo si no es medianoche UTC. */
   hora?: boolean | "auto";

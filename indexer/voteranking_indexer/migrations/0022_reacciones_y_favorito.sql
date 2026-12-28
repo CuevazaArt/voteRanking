@@ -1,7 +1,7 @@
 -- 0022: reacciones a un mensaje y el favorito que defiende.
 --
--- Decidido por el fundador el 21 de diciembre de 2026: "Reacciones y su
--- favorito" (punto 47 de la revisión de la alpha). docs/FORO_Y_CICLO.md,
+-- Decidido por el fundador el 21 de diciembre de 2026: reacciones y un
+-- favorito (punto 47 de la revisión de la alpha). docs/FORO_Y_CICLO.md,
 -- sección 10.
 --
 -- Solo agrega: lo ya escrito queda sin favorito y sin reacciones. Para quitarlo:

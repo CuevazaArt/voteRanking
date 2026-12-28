@@ -26,7 +26,7 @@ from .store import _iso
 
 @dataclass(frozen=True)
 class ChallengeRules:
-    """PROVISIONAL: números de partida. Los 30 días sí son decisión de Juan."""
+    """PROVISIONAL: números de partida. Los 30 días sí están decididos."""
 
     days: int = 30
     per_day: int = 10

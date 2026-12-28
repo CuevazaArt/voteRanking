@@ -1,6 +1,6 @@
 -- 0027: los resultados finales, a salvo de un reinicio de la red de pruebas.
 --
--- Decisión de Juan (21 de diciembre de 2026): "Guardarlos aparte". Las fotos
+-- Decisión del 21 de diciembre de 2026: los resultados se guardan aparte. Las fotos
 -- de 0003 son estado calculado: cuando la Testnet se reinicia, el lector
 -- olvida la bitácora y ellas se van con ella (Store.forget_chain). Justo
 -- antes, el resultado de cada temporada cerrada se copia aquí, y aquí se queda.

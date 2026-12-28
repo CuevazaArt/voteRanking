@@ -70,9 +70,9 @@ def team(pool, forum):
 
 
 def _votes():
-    """La granja vota gratis por merlin; los fans reales por gandalf."""
+    """La granja vota gratis por merlin; los fans reales por faust."""
     out = [vote(f"G{i}", w, "merlin", 1_784_000_000 + i) for i, w in enumerate(FARM)]
-    out += [vote(f"R{i}", w, "gandalf", 1_784_000_100 + i) for i, w in enumerate(REAL)]
+    out += [vote(f"R{i}", w, "faust", 1_784_000_100 + i) for i, w in enumerate(REAL)]
     return out
 
 
@@ -123,9 +123,9 @@ def test_one_warning_then_a_ban_with_blacklist(store, magos, sanctions, team, po
     assert exc.value.code == "forbidden"
     out = sanctions.ban(admin, FARM, "Granja de wallets tras la advertencia", case=FARMER, funder=FARMER)
     assert out["banned"] == 4 and out["funder_blacklisted"] is True
-    # Sus votos dejan de contar desde siempre: gandalf queda primero.
+    # Sus votos dejan de contar desde siempre: faust queda primero.
     rows = {r["candidate"]: r["votes"] for r in store.ranking("most-powerful")}
-    assert rows == {"gandalf": 3, "merlin": 0, "dumbledore": 0}
+    assert rows == {"faust": 3, "merlin": 0, "circe": 0}
     assert verdicts(pool)["G0"] == (False, engine.SANCTIONED, None)
     # Marca pública, fuera del foro y sin sesión abierta.
     assert sanctions.status_of(FARM[0])["status"] == "banned"
@@ -161,11 +161,11 @@ def test_admin_can_undo_a_mistake_and_votes_come_back(store, magos, sanctions, t
     admin, mod = team
     store.ingest("xrpl-testnet", _votes(), None)
     sanctions.ban(admin, [REAL[0]], "Error del equipo", require_warning=False)
-    assert {r["candidate"]: r["votes"] for r in store.ranking("most-powerful")}["gandalf"] == 2
+    assert {r["candidate"]: r["votes"] for r in store.ranking("most-powerful")}["faust"] == 2
     with pytest.raises(ForumError):
         sanctions.lift(mod, REAL[0], "no soy admin")
     sanctions.lift(admin, REAL[0], "Grupo mal armado")
-    assert {r["candidate"]: r["votes"] for r in store.ranking("most-powerful")}["gandalf"] == 3
+    assert {r["candidate"]: r["votes"] for r in store.ranking("most-powerful")}["faust"] == 3
     with pytest.raises(ForumError):
         sanctions.ban(admin, [ADMIN], "no va", require_warning=False)
 

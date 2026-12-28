@@ -15,7 +15,7 @@ from voteranking_indexer.receipts import ProofError, Proven
 
 pytestmark = pytest.mark.new_accounts
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 ANA = "rFanAnaXXXXXXXXXXXXXXXXXXXXXXX"
 LEO = "rFanLeoXXXXXXXXXXXXXXXXXXXXXXX"
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)

@@ -1,7 +1,7 @@
 -- 0015: medición propia, solo con permiso.
 --
--- Decidido por Juan el 17 de diciembre de 2026 para la alpha cerrada ("Sí,
--- sigue así" a la recomendación de docs/ALPHA_CERRADA.md): medición propia en
+-- Decidido el 17 de diciembre de 2026 para la alpha cerrada (se aceptó
+-- la recomendación de docs/ALPHA_CERRADA.md): medición propia en
 -- Neon, solo de quien dice que sí, sin dirección IP y borrada a los 90 días.
 -- Nada de servicios de terceros (docs/MEDICION.md).
 --

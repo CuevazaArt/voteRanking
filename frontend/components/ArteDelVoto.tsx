@@ -16,7 +16,7 @@ type Leido = Awaited<ReturnType<typeof fetchVoteArt>>;
  * El voto puede llevar además un QR hacia la web (docs/QR_DEL_VOTO.md), en una
  * nota aparte, en bits. Aquí se pinta con cuadritos de verdad, oscuros sobre
  * fondo cempasúchil, debajo del dibujo: el dibujo grande y el QR chico, con a
- * dónde lleva escrito al lado. Es la forma que Juan eligió el 28 de diciembre
+ * dónde lleva escrito al lado. Es la forma elegida el 28 de diciembre
  * de 2026. La otra, con el QR en letras dentro del dibujo, ya no se escribe,
  * pero un voto quedó así en la red: ese se sigue pintando en su lugar del texto.
  */
@@ -116,7 +116,7 @@ function ConQrEnLetras({ texto, qr }: { texto: string; qr: Extract<QrDelVoto, { 
 
 /**
  * Un QR pintado con sus cuadritos: oscuros sobre fondo cempasúchil, el color
- * que Juan eligió el 26 de diciembre de 2026 ("usa el fondo cempasuchil"). Un
+ * elegido el 26 de diciembre de 2026. Un
  * QR se lee cuando lo claro es el fondo, y ese fondo lo rodea como su aire.
  */
 function QrPintado({ cuadritos, aire = 0, izq = aire, der = aire, arriba = aire, abajo = aire, className, estilo, nombre }: {

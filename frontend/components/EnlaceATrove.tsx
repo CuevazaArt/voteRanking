@@ -13,10 +13,10 @@ export function useEnTrove(): "page" | "true" | undefined {
 }
 
 /**
- * El botón de Trove en la cabecera (docs/ACCESO_RAPIDO.md). Juan, 24 de diciembre
- * de 2026: "la seccion mi voto deberia estar en el encabezado de la app". Solo en
+ * El botón de Trove en la cabecera (docs/ACCESO_RAPIDO.md). Decisión del 24 de
+ * diciembre de 2026: la sección del voto propio va en el encabezado. Solo en
  * pantallas anchas: en el celular lo lleva la barra, con su avatar, y la cabecera
- * se queda como él la dejó.
+ * se queda como estaba.
  */
 export default function EnlaceATrove() {
   const { trove: t, social } = useTextos();

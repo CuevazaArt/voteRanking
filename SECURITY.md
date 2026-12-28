@@ -22,6 +22,6 @@ This is a small, early-stage project: we answer as soon as we can, with no guara
 
 ## For developers
 
-- Secrets live outside the repository: see [docs/SECRETOS.md](docs/SECRETOS.md).
+- Secrets live outside the repository, in a secrets manager. None is ever committed here.
 - `.env` files and keys are never committed; the root `.gitignore` blocks them.
 - Changes come in through pull requests, with the automated tests green.

@@ -1,7 +1,7 @@
 -- 0045: cómo dice cada quien que escribió su mensaje, y un motivo de reporte más.
 --
--- La base para recibir a los agentes de IA (docs/AGENTES.md). Decidido por Juan el 26 de
--- diciembre de 2026: "etiqueta que no resta" para quien usó una IA y "El sello" para quien
+-- La base para recibir a los agentes de IA (docs/AGENTES.md). Decidido el 26 de
+-- diciembre de 2026: una etiqueta que no resta para quien usó una IA y un sello para quien
 -- escribió sin ella. Los pone quien publica, si quiere: nadie los adivina ni los exige.
 -- Es una sola columna para que nunca vayan los dos en el mismo mensaje. No entra en
 -- ningún conteo: ni votos, ni apoyos, ni puntos, ni la mejor defensa.

@@ -29,7 +29,7 @@ export type PiezaDeTodos = {
 /**
  * Los votos que pide un tema para que sus candidatos tomen lugar. Sin esto,
  * el único voto de un tema pondría a su candidato en 100 %, arriba de todos.
- * Juan lo aprobó el 23 de diciembre de 2026.
+ * Aprobado el 23 de diciembre de 2026.
  */
 export const MINIMO = 10;
 

@@ -44,7 +44,7 @@ def test_rules_from_env(monkeypatch):
 
 
 def test_production_never_loads_the_sample_catalog():
-    """El catálogo de ejemplo tiene personajes protegidos: en Render va apagado.
+    """El catálogo de ejemplo es solo para probar en local: en Render va apagado.
 
     No basta con apagarlo en el panel. Render vuelve a aplicar lo que dice
     render.yaml cada vez que ese archivo cambia, y así volvió a salir en el

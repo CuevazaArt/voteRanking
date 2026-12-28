@@ -2,7 +2,7 @@
 // tema que los agrupa. Lógica pura: sin React, sin red y sin dependencias.
 // Se prueba con `npm test` (familia.test.ts).
 //
-// Las cinco elecciones que Juan aceptó el 16 de diciembre de 2026
+// Las cinco elecciones aceptadas el 16 de diciembre de 2026
 // (docs/REGIONES.md):
 //   1. El tema que agrupa suma los votos de sus hermanos; no recibe votos.
 //   2. Suma voto por voto: cada voto pesa lo mismo, venga de la región que venga.

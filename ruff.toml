@@ -1,0 +1,8 @@
+# ruff revisa el Python del lector y de las herramientas en modo aviso
+# (.github/workflows/ci.yml): cuenta lo que encuentra y nunca pone un cambio en
+# rojo. No formatea ni corrige nada. Solo las reglas que señalan errores comunes.
+target-version = "py313"
+line-length = 160
+
+[lint]
+select = ["E4", "E7", "E9", "F"]

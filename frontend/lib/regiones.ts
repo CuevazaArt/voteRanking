@@ -2,9 +2,9 @@
 // Lógica pura: sin React, sin red y sin dependencias. Se prueba con
 // `npm test` (regiones.test.ts).
 //
-// Juan decidió el 15 de diciembre de 2026 que un mismo tema puede tener
-// hermanos por región y uno que los agrupe ("ranking hermanos y uno que los
-// agrupe"). Todo sigue disponible para todos: la región solo decide el orden
+// El 15 de diciembre de 2026 se decidió que un mismo tema puede tener
+// hermanos por región y uno que los agrupe.
+// Todo sigue disponible para todos: la región solo decide el orden
 // en que se muestra cada lista. Primero los de tu región, después los que son
 // para todos y al final los de las demás regiones (la cola larga).
 //

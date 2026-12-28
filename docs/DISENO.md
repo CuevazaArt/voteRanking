@@ -8,7 +8,7 @@
 
 ## 1. Visión
 
-voteRanking quiere ser **"el Polymarket del rankeo"**: una plataforma de **clasificación y ordenación colectiva**. [Decidido]
+voteRanking es una plataforma de **clasificación y ordenación colectiva**: los fans votan el orden de las cosas y cada voto es una transacción pública en el XRP Ledger. [Decidido] Su frase de entrada es "Vote on the order of things. Open every vote on the XRP Ledger.", elegida el 28 de diciembre de 2026. Ese día se retiró la comparación con un mercado de predicciones que abría este documento: aquí nadie gana dinero por acertar.
 
 - Las **comunidades de fans** crean rankings sobre lo que les importa. El tema puede ser trivial ("¿qué mago de la memorabilia es más poderoso?"): la relevancia la pone el fan.
 - Los fans **postulan** candidatos en el foro de la web durante un periodo, se **curan y discuten**, y después se **votan** en la cadena (sección 3 bis). [Decidido el 13 de diciembre de 2026; reemplaza la regla anterior de "cualquiera postula en cualquier momento"]
@@ -33,7 +33,7 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 - Arrancamos en la **Testnet** para que nadie gaste XRP real mientras se construye. El código **solo acepta Testnet o Devnet**; no hay camino a la red principal habilitado. [Decidido]
 - Los contratos inteligentes pueden llegar más adelante; la primera versión no los necesita.
 
-**Sin token propio.** [Decidido el 13 de diciembre de 2026] En palabras del fundador: *"no token propio, usamos el de xrp, incluso el de su sidechain en vez de crear uno"*. Los votos se pagan en XRP; si algún día se usa la XRPL EVM Sidechain, también con su XRP. Las recompensas al fan siguen siendo cosas no negociables (posición en el ranking de fans, insignias), no un token.
+**Sin token propio.** [Decidido el 13 de diciembre de 2026] No se crea un token: se usa el de XRP. Los votos se pagan en XRP; si algún día se usa la XRPL EVM Sidechain, también con su XRP. Las recompensas al fan siguen siendo cosas no negociables (posición en el ranking de fans, insignias), no un token.
 
 ## 3. Cómo funciona un voto
 
@@ -52,7 +52,7 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 {"t": "most-fascinating-planet", "c": "saturn"}
 ```
 
-`t` tema, `c` candidato. **La nota no nombra la galaxia ni la categoría** [Decidido el 24 de diciembre de 2026: "Solo tema y candidato"]: así un tema puede cambiar de categoría, y una categoría de galaxia, sin tocar un voto. Por eso el nombre corto de un tema es único en todo el sitio, y es permanente desde su primer voto (migración 0035).
+`t` tema, `c` candidato. **La nota no nombra la galaxia ni la categoría** [Decidido el 24 de diciembre de 2026]: así un tema puede cambiar de categoría, y una categoría de galaxia, sin tocar un voto. Por eso el nombre corto de un tema es único en todo el sitio, y es permanente desde su primer voto (migración 0035).
 
 **Mover el voto gratis.** [Decidido el 13 de diciembre de 2026] Para cambiar de candidato el voto gratis, la nota lo pide de forma explícita: lleva además `"a": "m"`. Sin esa marca, un segundo voto siempre es un voto pagado.
 
@@ -60,7 +60,7 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 {"t": "most-fascinating-planet", "c": "mars", "a": "m"}
 ```
 
-**Las notas anteriores ya no cuentan.** [Decidido el 24 de diciembre de 2026: "Formato nuevo del voto"] `voteRanking/v0` y `v1` nombraban también la comunidad. Siguen en la cadena, donde nadie puede borrarlas, y el lector las ignora.
+**Las notas anteriores ya no cuentan.** [Decidido el 24 de diciembre de 2026] `voteRanking/v0` y `v1` nombraban también la comunidad. Siguen en la cadena, donde nadie puede borrarlas, y el lector las ignora.
 
 **Las dimensiones no cambian el memo.** [Decidido el 13 de diciembre de 2026] Cada dimensión (voz, baile) es un ranking hermano del general, con su propio nombre; se vota igual que cualquier ranking. Detalle y ejemplos en `DATOS_EN_RED.md`.
 
@@ -70,7 +70,7 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 - **Revotar cuesta de forma cuadrática** en drops, lo que frena el spam. [Decidido] En el código de prueba el voto *n* cuesta `UNIDAD × (n-1)²` drops; la fórmula real está [Abierto].
 - **Contra las multicarteras** no ponemos barreras propias. Las desincentivan tres cosas que ya existen: la **reserva de XRP** que XRPL bloquea al activar cada cuenta, el **costo cuadrático** y el **peso ganado** del fan (sección 6). [Decidido]
   - Nota técnica: el voto cuadrático por sí solo premia repartir votos entre varias wallets; el contrapeso real es la reserva de cada cuenta. Conviene medirlo cuando haya datos.
-  - Actualización (19 de diciembre de 2026, revisión de ataques): Juan aprobó el **freno por candidato** (el precio sube también con los votos pagados que el candidato ya tiene, de cualquier wallet) y la línea pública: prohibido fingir ser muchos (granjas, bots, cuentas falsas), permitido gastar mucho desde la propia wallet a precio creciente. Pena: una advertencia y luego expulsión con lista negra. Ver DATOS_EN_RED.md y SANCIONES.md.
+  - Actualización (19 de diciembre de 2026, revisión de ataques): se aprobó el **freno por candidato** (el precio sube también con los votos pagados que el candidato ya tiene, de cualquier wallet) y la línea pública: prohibido fingir ser muchos (granjas, bots, cuentas falsas), permitido gastar mucho desde la propia wallet a precio creciente. Pena: una advertencia y luego expulsión con lista negra. Ver DATOS_EN_RED.md y SANCIONES.md.
 - **El voto gratis es movible.** [Decidido el 13 de diciembre de 2026] Es como una ficha que el fan puede cambiar de candidato. Al moverlo, el candidato anterior baja exactamente lo que valía ese voto y el nuevo sube lo mismo. En XRPL un voto nunca se borra: moverlo es un voto nuevo que el conteo toma como el vigente, y el anterior queda en la historia. Entre un cambio y otro hay un **tiempo de espera** para evitar abusos (duración [Abierto]).
 - **Los votos pagados (revotos) son fijos por temporada.** [Decidido el 13 de diciembre de 2026]
 - **El orden oficial sale solo de los votos gratis, uno por fan; los pagados van en una tabla al lado.** [Decidido el 27 de diciembre de 2026] Ver DATOS_EN_RED.md, 4.2.
@@ -85,7 +85,7 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 1. **Postulación:** en el foro de la web convencional (fuera de la cadena), abierta por un periodo de tiempo.
 2. **Curado y discusión:** también en el foro; se juntan duplicados, se filtra el spam y se discute cada propuesta.
 3. **Votación de apertura:** en su momento, ya en la cadena, con las wallets.
-4. **Ranking consolidado:** en palabras del fundador, *"el ranking ya consolidado se podrá votar eternamente según las reglas (los miembros del ranking pueden subir o bajar de posiciones a lo largo de la historia y quedaría su historia también registrada)"*.
+4. **Ranking consolidado:** se vota sin fecha de fin, según las reglas. Sus miembros suben o bajan de posición con el tiempo, y esa historia queda registrada.
 
 Propuestas de Claude, sin decidir todavía: [Propuesta]
 - **Huella de la lista final:** guardar en XRPL un hash de la lista final de postulados antes de votar, para que nadie pueda decir que se cambió.
@@ -145,13 +145,13 @@ Lo que gana el fan es **su propia posición en un ranking de fans**. [Decidido]
 
 ## 7. Interfaz
 
-**La web es la página insignia y el explorador de voteRanking.** [Decidido el 13 de diciembre de 2026] En palabras del fundador: *"la web misma sería un explorador del voteranking de forma más accesible, ahí se podría interactuar principalmente, y hacer comunidad y sería la página insignia del proyecto con una especie de buscador y tendencias de lo más popular"*.
+**La web es la página insignia y el explorador de voteRanking.** [Decidido el 13 de diciembre de 2026] Es la forma más accesible de explorar voteRanking: ahí ocurre casi toda la interacción y se hace comunidad, con un buscador y las tendencias de lo más popular.
 
 - **Se navega sin wallet:** buscar, leer y discutir no pide conectar nada; la wallet aparece solo al momento de votar. Cuida la prioridad de accesibilidad (sección 1 bis). [Decidido]
 - **Buscador y tendencias** de lo más popular. [Decidido]
 - **Índice fuera de la cadena:** el buscador y las tendencias necesitan una base de datos rápida, alimentada por el lector en Python leyendo XRPL; cualquiera podría comprobar los datos contra la cadena. [Propuesta; detalle en `RECURSOS_Y_STACK.md`]
 - Interactiva, **colorida y llena de gráficas**.
-- **Paradigma visual: "Verbena"**, una noche de feria con papel picado, banderines y marimba. [Decidido por Juan el 15 de diciembre de 2026, entre tres direcciones; reemplaza a la paleta tipo Darcula del 14 de diciembre] Fondo de noche morada; texto color papel; cempasúchil, turquesa y rosa para los tres primeros lugares. Todo texto cumple contraste AA. El detalle está en `IDENTIDAD.md`.
+- **Paradigma visual: "Verbena"**, una noche de feria con papel picado, banderines y marimba. [Decidido el 15 de diciembre de 2026, entre tres direcciones; reemplaza a la paleta tipo Darcula del 14 de diciembre] Fondo de noche morada; texto color papel; cempasúchil, turquesa y rosa para los tres primeros lugares. Todo texto cumple contraste AA. El detalle está en `IDENTIDAD.md`.
 - Pantalla principal: **línea de tiempo** con todos los participantes votados y su ranking mundial.
 - Por ranking: barras con el orden actual, evolución de votos y radar por candidato.
 - Celebración con papel picado al votar (sección 4).
@@ -194,12 +194,12 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 
 ## 10 bis. Gobernanza: descentralización progresiva (idea anotada)
 
-[Idea anotada el 13 de diciembre de 2026, sin implementar] En palabras del fundador: *"registra esta iniciativa para que emerja en su momento, por ahora solo anota la idea"*.
+[Idea anotada el 13 de diciembre de 2026, sin implementar] Queda registrada para retomarla cuando llegue su momento.
 
-- **Al inicio todo es centralizado**, *"hasta entender los efectos de segundo y tercer orden del proyecto y el comportamiento común de la comunidad"*. Los votos son públicos y verificables en la cadena desde el primer día.
-- **Eventualmente**, *"dejar en manos del fandom la moderación y vigilancia de la discusión civilizada de los tópicos y propuestas"*.
+- **Al inicio todo es centralizado**, hasta que se entiendan los efectos de segundo y tercer orden del proyecto y cómo suele comportarse la comunidad. Cada voto es una transacción pública que cualquiera puede abrir en la cadena desde el primer día; el conteo lo hace el servidor ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
+- **Eventualmente**, la moderación pasa al fandom, que cuida que los temas y las propuestas se discutan con civilidad.
 - **El modelo de recompensas para esos moderadores queda pendiente.** [Abierto]
-- Ideas de la conversación, para cuando se retome: el primer poder de la comunidad podría ser proponer y aprobar rankings nuevos; la tesorería y las decisiones del proyecto siguen con el fundador hasta madurar. Riesgos a revisar entonces: forma legal en México, que un token de gobernanza cuente como valor, captura por grandes tenedores, lentitud, accesibilidad, y que XRPL no tiene contratos inteligentes como Ethereum.
+- Ideas de la conversación, para cuando se retome: el primer poder de la comunidad podría ser proponer y aprobar rankings nuevos; la tesorería y las decisiones del proyecto siguen con el fundador hasta madurar. Riesgos a revisar entonces: forma legal, que un token de gobernanza cuente como valor, captura por grandes tenedores, lentitud, accesibilidad, y que XRPL no tiene contratos inteligentes como Ethereum.
 
 ## 11. Arquitectura
 

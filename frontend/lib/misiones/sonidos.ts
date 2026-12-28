@@ -1,5 +1,5 @@
-// El sonido de cada pieza (docs/MISIONES.md, "El arte"). Palabras de Juan:
-// las piezas "incluso pueden estar animados y con sonidos y o musica".
+// El sonido de cada pieza (docs/MISIONES.md, "El arte"). Lo pedido: las
+// piezas pueden incluso estar animadas y llevar sonidos o música.
 //
 // Cada pieza tiene su tonada, de nueve notas. Como el dibujo, empieza
 // primitiva y madura: en boceto suena un solo golpe de madera, y cada etapa

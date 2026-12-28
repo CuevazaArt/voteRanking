@@ -69,20 +69,20 @@ def test_the_list_shows_what_each_thread_is_about(magos, forum, store):  # noqa:
     from conftest import vote
 
     galaxy, topic = magos
-    store.record_vote(vote("V1", "w1", "gandalf", "2026-08-01 10:00"))
+    store.record_vote(vote("V1", "w1", "faust", "2026-08-01 10:00"))
     ana, beto, admin = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW), enter(forum, ADMIN, NOW)
     old = NOW - timedelta(days=3)
-    wizard = forum.create_thread(ana, "discussion", "Magos", "Gandalf no llega tarde", topic, now=old)["id"]
+    wizard = forum.create_thread(ana, "discussion", "Magos", "Faust no llega tarde", topic, now=old)["id"]
     loose = forum.create_thread(ana, "topic_proposal", "Dragones", "x" * 400, now=NOW)["id"]
     for n in range(2):
         forum.reply(beto, wizard, f"De acuerdo {n}", now=later(n + 1))
 
     by_id = {t["id"]: t for t in forum.threads(now=later(10))}
-    assert by_id[wizard]["excerpt"] == "Gandalf no llega tarde" and len(by_id[loose]["excerpt"]) == 280
-    assert (by_id[wizard]["people"], by_id[wizard]["posts_today"], by_id[wizard]["face"]) == (2, 2, "gandalf")
+    assert by_id[wizard]["excerpt"] == "Faust no llega tarde" and len(by_id[loose]["excerpt"]) == 280
+    assert (by_id[wizard]["people"], by_id[wizard]["posts_today"], by_id[wizard]["face"]) == (2, 2, "faust")
     assert by_id[loose]["face"] is None
     # Al abrirlo lleva el mismo dibujo.
-    assert forum.thread(wizard)["face"] == "gandalf"
+    assert forum.thread(wizard)["face"] == "faust"
 
     order = lambda sort: [t["id"] for t in forum.threads(sort=sort, now=later(10))]  # noqa: E731
     assert order("active") == [wizard, loose] and order("new") == [loose, wizard] and order("replies") == [wizard, loose]

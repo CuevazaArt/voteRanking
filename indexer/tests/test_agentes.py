@@ -55,11 +55,11 @@ def test_every_place_where_a_fan_writes_is_cleaned(magos, forum, pool):  # noqa:
     _, topic = magos
     ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
     thread = forum.create_thread(ana, "discussion", f"Who{SECRET}?", f"Merlin{SECRET}", now=NOW)
-    forum.reply(beto, thread["id"], f"Gandalf{SECRET}", now=NOW)
-    comment = forum.comment(beto, topic, f"Gandalf{SECRET}", now=NOW)
+    forum.reply(beto, thread["id"], f"Faust{SECRET}", now=NOW)
+    comment = forum.comment(beto, topic, f"Faust{SECRET}", now=NOW)
     forum.report(beto, "thread", thread["id"], "agent_orders", f"Look{SECRET}", now=NOW)
     seen = forum.thread(thread["id"])
-    assert (seen["title"], [p["body"] for p in seen["posts"]], comment["body"]) == ("Who?", ["Merlin", "Gandalf"], "Gandalf")
+    assert (seen["title"], [p["body"] for p in seen["posts"]], comment["body"]) == ("Who?", ["Merlin", "Faust"], "Faust")
     with pool.connection() as conn:
         assert conn.execute("SELECT note FROM forum_reports").fetchone()["note"] == "Look"
     # Un mensaje que solo lleva texto invisible está vacío, y el largo se mide sobre lo que se ve.
@@ -106,7 +106,7 @@ def test_the_mark_changes_no_count(store, magos, forum):  # noqa: F811
     points, defenses, then = [], [], at("2026-07-05 00:00")
     wallets = [f"rJurado{i}" + "X" * 20 for i in range(3)]
     # El apoyo que da puntos es el de quien ya votó, y se cuenta pasadas unas horas.
-    store.ingest(forum.chain, [vote(f"J{i}", w, "gandalf", f"2026-07-02 10:0{i}") for i, w in enumerate(wallets)], None)
+    store.ingest(forum.chain, [vote(f"J{i}", w, "faust", f"2026-07-02 10:0{i}") for i, w in enumerate(wallets)], None)
     jury = [enter(forum, w, then) for w in wallets]
     for n, mark in enumerate((None, *WRITTEN)):
         who = enter(forum, f"rAutor{n}" + "X" * 20, then)

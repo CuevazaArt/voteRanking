@@ -114,13 +114,13 @@ def test_search(store, example):
     assert [r["topic"] for r in carisma["topics"]] == ["most-charismatic"]
     assert [(n["slug"], n["kind"], n["topics"]) for n in carisma["nodes"]] == [("charisma", "dimension", 1)]
     # Una clase cuenta los rankings donde compite lo que hay dentro (defecto M2).
-    assert {n["slug"]: n["topics"] for q in ("fantasy", "comics") for n in store.search(q)["nodes"]} == {
-        "fantasy-literature": 2, "comics": 2}
+    assert {n["slug"]: n["topics"] for q in ("epics", "classic") for n in store.search(q)["nodes"]} == {
+        "epics-and-legends": 2, "classic-theater": 2}
     # Una categoría es candidata del Gran Ranking.
-    formula = store.search("formula 1")["candidates"][0]
-    assert (formula["kind"], [r["topic"] for r in formula["topics"]]) == ("category", ["grand-ranking"])
+    races = store.search("great chariot races")["candidates"][0]
+    assert (races["kind"], [r["topic"] for r in races["topics"]]) == ("category", ["grand-ranking"])
     # Lo que empieza con el texto sale primero.
-    assert [c["slug"] for c in store.search("ga")["candidates"]][:2] == ["gamera", "gandalf"]
+    assert [c["slug"] for c in store.search("fa")["candidates"]][:2] == ["fafnir", "faust"]
 
 
 def test_search_adds_what_the_site_already_found(store, example):
@@ -134,7 +134,7 @@ def test_search_adds_what_the_site_already_found(store, example):
     assert found["candidates"][0]["topics"][0]["position"] >= 1
     assert [r["topic"] for r in found["topics"]] == ["greatest-of-all-time"]
     # Lo pedido va antes que lo que coincide, aunque el límite sea corto.
-    found = client.get("/search", params={"v": "2", "q": "ga", "limit": 1, "ids": merlin}).json()
+    found = client.get("/search", params={"v": "2", "q": "fa", "limit": 1, "ids": merlin}).json()
     assert [c["slug"] for c in found["candidates"]] == ["merlin"]
     # Lo que no es un id no rompe nada ni trae nada.
     for raro in ("node:", "node:x", "topic:9999999999999999999999", "otra:1", "node:²", ",,", "node:999999"):
@@ -144,8 +144,8 @@ def test_search_adds_what_the_site_already_found(store, example):
 
 def test_fold_keeps_japanese_and_korean_letters():
     assert fold("  Más-Poderoso ÑANDÚ ") == "mas poderoso nandu"
-    # "ガンダルフ" no es "カンタルフ", y una sílaba coreana sigue siendo una.
-    assert fold("ガンダルフ") == "ガンダルフ"
+    # "グレンデル" no es "クレンテル", y una sílaba coreana sigue siendo una.
+    assert fold("グレンデル") == "グレンデル"
     assert fold("고양이") == "고양이"
 
 
@@ -168,12 +168,12 @@ def live(pool):
             "nodes": [{"kind": "galaxy", "slug": "wizards", "name": "Magos"},
                       {"kind": "galaxy", "slug": "kaiju", "name": "Kaiju"}]
                      + [{"kind": "candidate", "slug": s} for s in
-                        ("merlin", "gandalf", "dumbledore", "godzilla", "mothra")],
+                        ("merlin", "faust", "circe", "grendel", "nidhogg")],
             "topics": [
                 {"galaxy": "wizards", "slug": "most-powerful", "title": "¿Qué mago es el más poderoso?",
-                 "seasons": season, "candidates": ["merlin", "gandalf", "dumbledore"]},
+                 "seasons": season, "candidates": ["merlin", "faust", "circe"]},
                 {"galaxy": "kaiju", "slug": "most-fearsome", "title": "¿Qué kaiju es el más temible?",
-                 "seasons": season, "candidates": ["godzilla", "mothra"]},
+                 "seasons": season, "candidates": ["grendel", "nidhogg"]},
             ],
         })
     return int(time.time())
@@ -184,18 +184,18 @@ def test_trends(store, live):
     # Hace 10 días Merlín toma la punta en magos; kaiju tiene más votos viejos.
     store.record_vote(vote("A", "w1", "merlin", now - 10 * DAY))
     for i, wallet in enumerate(("k1", "k2", "k3")):
-        store.record_vote(vote(f"K{i}", wallet, "godzilla", now - 20 * DAY, galaxy="kaiju",
+        store.record_vote(vote(f"K{i}", wallet, "grendel", now - 20 * DAY, galaxy="kaiju",
                                topic="most-fearsome"))
-    # En la última semana Dumbledore sube del 3º al 1º.
-    store.record_vote(vote("B", "w2", "dumbledore", now - 2 * DAY))
-    store.record_vote(vote("C", "w3", "dumbledore", now - 1 * DAY))
+    # En la última semana Circe sube del 3º al 1º.
+    store.record_vote(vote("B", "w2", "circe", now - 2 * DAY))
+    store.record_vote(vote("C", "w3", "circe", now - 1 * DAY))
     trends = TestClient(create_app(store)).get("/trends", params={"v": "2", "days": 7}).json()
     first, second = trends["topics"]
     assert (first["topic"], first["recent_votes"], first["recent_fans"], first["votes"]) == (
         "most-powerful", 2, 2, 3)
     assert [(p["candidate"], p["votes"]) for p in first["podium"]] == [
-        ("dumbledore", 2), ("merlin", 1), ("gandalf", 0)]
-    assert first["mover"] == {"candidate": "dumbledore", "name": "Dumbledore", "from": 3, "to": 1, "gain": 2}
+        ("circe", 2), ("merlin", 1), ("faust", 0)]
+    assert first["mover"] == {"candidate": "circe", "name": "Circe", "from": 3, "to": 1, "gain": 2}
     assert first["season"] == 1 and first["galaxy_name"] == "Magos"
     # Kaiju no tuvo votos esta semana: queda detrás y sin nadie que suba.
     assert (second["topic"], second["recent_votes"], second["votes"], second["mover"]) == (
@@ -219,19 +219,19 @@ def test_trends_without_votes(store, example):
 
 def test_radar(store, example):
     at = "2026-12-05 12:00"
-    store.record_vote(vote("A", "w1", "senna", at, galaxy="drivers", topic="greatest-of-all-time"))
-    store.record_vote(vote("B", "w2", "fangio", at, galaxy="drivers", topic="greatest-of-all-time"))
-    store.record_vote(vote("C", "w1", "senna", at, galaxy="drivers", topic="fastest"))
+    store.record_vote(vote("A", "w1", "phaethon", at, galaxy="drivers", topic="greatest-of-all-time"))
+    store.record_vote(vote("B", "w2", "diomedes", at, galaxy="drivers", topic="greatest-of-all-time"))
+    store.record_vote(vote("C", "w1", "phaethon", at, galaxy="drivers", topic="fastest"))
     client = TestClient(create_app(store))
     radar = client.get("/topics/greatest-of-all-time/radar", params={"view": "alltime"}).json()
     assert [(a["topic"], a["label"], a["total"]) for a in radar["axes"]] == [
         ("greatest-of-all-time", "Main", 2), ("fastest", "Speed", 1),
         ("most-consistent", "Consistency", 0)]
     values = {c["candidate"]: c["values"] for c in radar["candidates"]}
-    assert values["senna"] == [50.0, 100.0, 0]
-    assert values["fangio"] == [50.0, 0.0, 0]
+    assert values["phaethon"] == [50.0, 100.0, 0]
+    assert values["diomedes"] == [50.0, 0.0, 0]
     # Desde una dimensión se ve la misma familia, con el general primero.
     sibling = store.radar("fastest", "alltime")
     assert [a["topic"] for a in sibling["axes"]] == ["greatest-of-all-time", "fastest", "most-consistent"]
-    assert sibling["candidates"][0]["candidate"] == "senna"
+    assert sibling["candidates"][0]["candidate"] == "phaethon"
     assert client.get("/topics/no-existe/radar").status_code == 404

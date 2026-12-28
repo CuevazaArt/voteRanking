@@ -135,10 +135,19 @@ test("la guirnalda de la fiesta del voto sigue al disfraz: papel picado solo con
   for (const id of ["base", "verbena", "winter-lights"]) {
     await conPagina("/en/parties", ESCRITORIO, async (p) => {
       await p.locator(".fiestas-voto button").nth(3).click();
-      await p.locator(`${LIENZO}[data-guirnalda="${id}"]`).waitFor({ state: "attached" });
-      await p.waitForTimeout(1_300);
+      const GUIRNALDA = `${LIENZO}[data-guirnalda="${id}"]`;
+      await p.locator(GUIRNALDA).waitFor({ state: "attached" });
+      // Como en la prueba de arriba: la fiesta tarda en llenar el lienzo, y en una máquina lenta, más.
+      // Se mira varias veces hasta verla pintada, en vez de medirla una sola vez a los 1,300 ms. La
+      // captura sigue saliendo a los 1,300 ms o después.
+      const inicio = Date.now();
+      let pintado = 0;
+      while ((pintado <= 0.05 || Date.now() - inicio < 1_300) && Date.now() - inicio < 5_000) {
+        await p.waitForTimeout(150);
+        pintado = Math.max(pintado, await llenura(p, GUIRNALDA));
+      }
       await captura(p, `voto-guirnalda-${id}`);
-      assert.ok(await llenura(p, LIENZO) > 0.05, `${id}: hay fiesta pintada`);
+      assert.ok(pintado > 0.05, `${id}: hay fiesta pintada (se llenó ${pintado})`);
     }, id);
   }
 });

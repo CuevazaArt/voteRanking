@@ -24,7 +24,7 @@ from voteranking_indexer.xaman import WalletRequests, XamanApi, XamanDown
 
 pytestmark = pytest.mark.new_accounts
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 PROJECT = "rProyectoXXXXXXXXXXXXXXXXXXXX"
 ANA = "rFanAnaXXXXXXXXXXXXXXXXXXXXXXX"
 LEO = "rFanLeoXXXXXXXXXXXXXXXXXXXXXXX"

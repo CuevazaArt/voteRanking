@@ -8,7 +8,7 @@
 // 2. Solo va "activa" una red cuyo enlace funciona hoy desde la web. Las
 //    demás van como "Próximamente", con el estado escrito y en gris.
 // 3. El nombre de la red va escrito, junto a su logotipo (lib/logosDeRedes.ts).
-//    Las que esperan llevan el logotipo en gris por decisión de Juan, aunque
+//    Las que esperan llevan el logotipo en gris por decisión del proyecto, aunque
 //    casi todas las guías de marca piden no recolorearlo: queda para el
 //    abogado antes de la red principal (docs/COMPARTIR.md).
 // 4. El color es el de la red y la tinta que va encima se lee (contraste AA).
@@ -139,7 +139,7 @@ export const REDES: readonly Red[] = [
   { id: "instagram", nombre: "Instagram", estado: "proximamente", motivo: "imagen" },
   { id: "tiktok", nombre: "TikTok", estado: "proximamente", motivo: "imagen" },
   // LINE tiene enlace, pero usarlo es aceptar sus condiciones y poner su icono
-  // oficial sin tocar: lo decide Juan.
+  // oficial sin tocar: es una decisión pendiente.
   { id: "line", nombre: "LINE", estado: "proximamente", motivo: "condiciones" },
 ];
 

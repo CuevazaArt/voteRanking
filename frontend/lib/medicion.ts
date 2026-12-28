@@ -1,6 +1,6 @@
 // Medición propia de la alpha, solo con permiso (docs/MEDICION.md).
 //
-// Decidido por Juan el 17 de diciembre de 2026 ("Sí, sigue así" a las
+// Decidido el 17 de diciembre de 2026 (se aceptaron las
 // recomendaciones de docs/ALPHA_CERRADA.md): contar en casa, en Neon, sin
 // servicios de terceros, sin dirección IP y borrando a los 90 días.
 //

@@ -1,7 +1,7 @@
 // Cuándo el sitio se niega a enseñar el catálogo de ejemplo.
 //
 // lib/demo.ts existe para ver la interfaz mientras se desarrolla, sin lector:
-// trae magos, kaiju y pilotos, personajes que no son del proyecto. En el sitio
+// trae magos, monstruos y aurigas de leyenda, que no son el contenido del sitio. En el sitio
 // publicado eso no se enseña nunca (render.yaml dice lo mismo del lado del
 // lector). Si ahí el lector no contesta y no hay nada guardado, la página falla
 // a propósito: Next sigue entregando la última copia buena y, si no la hay,

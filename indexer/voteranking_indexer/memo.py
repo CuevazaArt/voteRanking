@@ -6,7 +6,7 @@ El lector entiende una sola versión:
   `"a": "m"`, "mueve mi voto gratis a este candidato".
 
 Las notas v0 y v1 nombraban también la galaxia y dejaron de contar al empezar
-limpio (decisión de Juan, 24 de diciembre de 2026). Siguen en la cadena, donde
+limpio (decisión del 24 de diciembre de 2026). Siguen en la cadena, donde
 nadie puede borrarlas; aquí se ignoran como cualquier otro pago.
 
 Un apoyo voluntario al proyecto (docs/APOYO.md) llega a la misma cuenta, pero

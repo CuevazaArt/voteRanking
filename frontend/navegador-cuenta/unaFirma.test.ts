@@ -350,6 +350,9 @@ test("Connect wallet, tocado tres veces antes de cargar, pide una sola firma", a
   const { m, contexto, pagina, soltar } = await visita({ lenta: true });
   try {
     const boton = pagina.locator(".wallet-chip");
+    // La visita lenta vuelve en cuanto la página empieza a llegar. `abrirMenu` mira una sola vez si
+    // el botón del menú se ve: si todavía no está pintado, no lo toca y el menú se queda cerrado.
+    await pagina.locator(".menu-boton").waitFor();
     await abrirMenu(pagina); // el menú abre sin JavaScript
     await boton.waitFor();
     for (let i = 0; i < 3; i += 1) await boton.tap();

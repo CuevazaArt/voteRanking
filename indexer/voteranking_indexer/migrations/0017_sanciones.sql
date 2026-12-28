@@ -1,9 +1,9 @@
 -- 0017: la pena para quien finge ser muchos (granjas de wallets).
 --
--- Decidido por el fundador el 19 de diciembre de 2026 (revisión de ataques,
--- "Sí, apruebo ambos"; punto de partida ajustable en la alfa): en los
--- términos se prohíbe fingir ser muchos y "solo habra una advertencia luego
--- castigo sin remedio". docs/SANCIONES.md lo explica.
+-- Decidido por el fundador el 19 de diciembre de 2026 (revisión de ataques;
+-- punto de partida ajustable en la alfa): en los términos se prohíbe fingir
+-- ser muchos, y hay una sola advertencia antes de un castigo sin remedio.
+-- docs/SANCIONES.md lo explica.
 --
 --   - wallet_funders: quién fondeó (activó) cada wallet que votó, leído de la
 --     cadena. Es público en XRPL. Sirve para ver grupos de wallets con el

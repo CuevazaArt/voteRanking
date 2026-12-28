@@ -4,8 +4,8 @@ import BotonCompartir from "./Compartir";
 import { Enlace, useTextos } from "./Idioma";
 import { rutaDeLaSala } from "@/lib/rutas";
 
-// Compartir y conversar, juntos y a la vista (Juan, 23 de diciembre de 2026:
-// "acerca botones al foro y compartir en redes cercanos en esa interface").
+// Compartir y conversar, juntos y a la vista (pedido del 23 de diciembre de 2026:
+// los botones del foro y de compartir en redes van cerca, en esa interfaz).
 // Los dos hablan del mismo tema: van en el teatro de la portada, en su
 // cinta y en la hoja del voto.
 type Props = {

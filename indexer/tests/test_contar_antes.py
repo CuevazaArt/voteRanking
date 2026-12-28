@@ -84,7 +84,7 @@ def test_reading_before_a_ledger_closes_is_not_an_error(store, magos):
         assert adapter.fetch_since(1000) == ([], [], 1000)  # y el voto ya leído no se repite
         assert read_round([adapter], store, watch) is True
     node.validated = 1001
-    node.txs.append(payment(OTHER_TX, "rFan2", "gandalf", 1, ledger=1001))
+    node.txs.append(payment(OTHER_TX, "rFan2", "faust", 1, ledger=1001))
     assert sync_once(adapter, store, watch) == 1 and chain_rows(store) == 2
 
 
