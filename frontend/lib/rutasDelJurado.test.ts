@@ -19,6 +19,12 @@ test("un perfil y un reto se piden solo con un código de verdad", () => {
   for (const mal of ["1", "../me", "abcd2345wxy", "abcd2345wxyzz", "ABCD2345WXYZ", "abcd2345wxl0"]) assert.equal(rutaDelLector(["profiles", mal]), null, mal);
 });
 
+test("un pago se pide solo con su identificador entero", () => {
+  const pago = "ab12".repeat(16);
+  assert.equal(rutaDelLector(["account", "payments", pago]), `account/payments/${pago}`);
+  for (const mal of ["1", "../me", pago.slice(1), `${pago}0`, "z".repeat(64)]) assert.equal(rutaDelLector(["account", "payments", mal]), null, mal);
+});
+
 test("lo que no está en la lista no llega al lector", () => {
   assert.equal(rutaDelLector(["hilos"]), null);
   assert.equal(rutaDelLector(["rankings", "wizards", "most-powerful", "comments"]), null);
@@ -37,7 +43,7 @@ test("las rutas del puente están en inglés", () => {
 test("cada ruta del puente existe en el lector", () => {
   const api = readFileSync(join(import.meta.dirname, "../../indexer/voteranking_indexer/api.py"), "utf8");
   const delLector = new Set([...api.matchAll(/@app\.\w+\("\/jury-room\/([^"]+)"/g)].map((m) => m[1].replace(/\{[^}]+\}/g, "X")));
-  for (const ruta of RUTAS_DEL_PUENTE) assert.ok(delLector.has(ruta.replace(/:[ntc]/g, "X")), ruta);
+  for (const ruta of RUTAS_DEL_PUENTE) assert.ok(delLector.has(ruta.replace(/:[ntcx]/g, "X")), ruta);
 });
 
 // El 24 de diciembre las direcciones de los temas cambiaron, y el comentario de después de votar
