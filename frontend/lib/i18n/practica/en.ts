@@ -11,7 +11,6 @@ export const PRACTICA_EN: typeof PRACTICA_ES = {
   deVerdad: "When you vote for real, this is where Xaman asks you to sign and your vote is written on the ledger.",
   votar: "Vote for real",
   aqui: "Your practice vote here is with {nombre}. It doesn't count.",
-  marca: "Practice vote",
   quitar: "Remove my practice vote",
   trove: {
     titulo: "Practice votes",

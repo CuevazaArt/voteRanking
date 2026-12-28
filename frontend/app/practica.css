@@ -1,7 +1,7 @@
 /* Los votos de práctica por wallet (docs/PRACTICA.md, components/Practica.tsx). Todo lo suyo lleva
    el mismo borde punteado turquesa, para que nunca se confunda con un voto, que es dorado. */
 .practica-oferta .link-button, .practica-botones .link-button, .practica-guardada .link-button { min-height: 44px; }
-.arena-mine.practica-marca { background: none; color: var(--text); border: 1.5px dashed var(--turquesa); overflow-wrap: normal; }
+.arena-mine.practica-marca { background: none; color: var(--text); border: 1.5px dashed var(--turquesa); overflow-wrap: normal; white-space: nowrap; }
 
 .practica-oferta { display: grid; gap: 8px; justify-items: stretch; margin-top: 14px; padding-top: 14px; border-top: 1.5px dashed var(--turquesa); }
 .practica-oferta p { margin: 0; }

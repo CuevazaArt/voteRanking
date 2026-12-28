@@ -11,7 +11,6 @@ export const PRACTICA_PT: typeof PRACTICA_ES = {
   deVerdad: "Quando você vota de verdade, é aqui que o Xaman pede sua assinatura e o voto fica escrito no ledger.",
   votar: "Votar de verdade",
   aqui: "Seu voto de treino aqui está com {nombre}. Ele não conta.",
-  marca: "Voto de treino",
   quitar: "Tirar meu voto de treino",
   trove: {
     titulo: "Votos de treino",

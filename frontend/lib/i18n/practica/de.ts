@@ -11,7 +11,6 @@ export const PRACTICA_DE: typeof PRACTICA_ES = {
   deVerdad: "Wenn du wirklich abstimmst, bittet dich Xaman hier um deine Signatur, und deine Stimme wird ins Ledger geschrieben.",
   votar: "Wirklich abstimmen",
   aqui: "Deine Übungsstimme liegt hier bei {nombre}. Sie zählt nicht.",
-  marca: "Übungsstimme",
   quitar: "Meine Übungsstimme entfernen",
   trove: {
     titulo: "Übungsstimmen",

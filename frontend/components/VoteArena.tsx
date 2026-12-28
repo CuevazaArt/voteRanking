@@ -308,7 +308,7 @@ export default function VoteArena({
                         .filter(Boolean).join(todos.comun.punto)}
                     </span>
                   )}
-                  {practicado === r.candidate && <span className="arena-mine practica-marca">{todos.practica.marca}</span>}
+                  {practicado === r.candidate && <span className="arena-mine practica-marca">{todos.practica.sello}</span>}
                   {!mine && eleccion?.candidate === r.candidate && (
                     <span className="arena-mine arena-pick">{t.tuEleccion} · {t.eleccionSinContar}</span>
                   )}

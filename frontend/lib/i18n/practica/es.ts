@@ -5,7 +5,7 @@ export const PRACTICA_ES = {
   boton: (n: string) => `Practicar con ${n}`,
   nota: "Prueba el voto antes: no se firma, no cuesta y no cuenta.",
   guardando: "Guardando…",
-  /** Con la práctica guardada: el título, el sello, cómo quedó y qué cambia en un voto de verdad. */
+  /** Con la práctica guardada: el título, el sello (también junto al candidato, en la mesa), cómo quedó y qué cambia en un voto de verdad. */
   titulo: "Voto de práctica guardado",
   sello: "Práctica",
   quedo: (n: string) => `Tu voto de práctica en este tema está con ${n}. No cuenta y no mueve ningún lugar.`,
@@ -13,7 +13,6 @@ export const PRACTICA_ES = {
   votar: "Votar de verdad",
   /** En la mesa del tema y en la hoja. `{nombre}` llega como pieza. */
   aqui: "Tu voto de práctica aquí está con {nombre}. No cuenta.",
-  marca: "Voto de práctica",
   quitar: "Quitar mi voto de práctica",
   /** Su parte en Trove, aparte de los votos. */
   trove: {
