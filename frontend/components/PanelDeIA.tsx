@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { displayName } from "@/lib/explorer";
 import { coincidencias, pedirPanel, sePuedeVer, type PanelDeIA as Datos, type PickDeIA } from "@/lib/panel";
 import { cue } from "@/lib/sound";
@@ -48,9 +48,14 @@ export default function PanelDeIA({ galaxy, topic, modelos, seVota, lider }: Pro
     if (!llego) return setFase("falla");
     medir("ai_panel_open", seVota ? "voted" : "closed");
     setDatos(llego);
-    // El botón se va: el foco pasa a lo que salió en su lugar.
-    requestAnimationFrame(() => lista.current?.focus());
   };
+
+  // El botón se va: el foco pasa a lo que salió en su lugar. Se le da al pintarse
+  // la lista y no «en el siguiente cuadro»: si ese cuadro llegaba antes que la
+  // lista, no había a quién dárselo y el foco se quedaba en la nada.
+  useLayoutEffect(() => {
+    if (datos) lista.current?.focus();
+  }, [datos]);
 
   return (
     <section className="card panel-ia" aria-labelledby="panel-ia-titulo">
