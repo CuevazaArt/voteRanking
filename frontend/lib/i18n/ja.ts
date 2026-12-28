@@ -61,6 +61,44 @@ export const JA: Textos = {
     punto: " · ",
   },
 
+  /**
+   * La hoja que pregunta antes de borrar (components/HojaDeConfirmar.tsx): una sola para todo el
+   * sitio (decisión del 28 de diciembre de 2026). Aquí van los letreros que comparte y las preguntas
+   * de lo que antes borraba sin preguntar; las que ya existían siguen en la sección de cada cosa.
+   * Cada pregunta es corta: qué se va a hacer y qué pasa después.
+   */
+  confirmar: {
+    /** El botón que no hace nada. */
+    cancelar: "キャンセル",
+    /** El mismo botón cuando la acción ya se llama "cancelar": así no hay dos que digan lo mismo. */
+    conservar: "そのままにする",
+    respuesta: "答えを取り消しますか？答えは削除されます。",
+    cinta: "最初からやり直しますか？リボンはみんなの順番に戻ります。",
+    borrador: { accion: "書いた内容を破棄する", texto: "書いた内容を破棄しますか？元には戻せません。" },
+    apodo: "ニックネームを削除しますか？自動の名前に変わります。",
+    gustos: "好きな分野を削除しますか？ホームで最初に表示されなくなります。",
+    idioma: "言語を削除しますか？アカウントはこの言語を覚えなくなります。",
+    practica: "練習の票を消しますか？このブラウザから消去されます。",
+    /** Lo que sigue lo usa el equipo. */
+    mensaje: { accion: "この投稿を削除する", texto: "この投稿を削除しますか？本文は完全に削除され、違反として数えられます。" },
+    imagen: {
+      rechazar: "画像を却下する",
+      retirar: "画像を取り下げる",
+      rechazarTexto: "この画像を却下しますか？ファイルは完全に消去されます。",
+      retirarTexto: "この画像を取り下げますか？ファイルは完全に消去されます。",
+    },
+    duelo: "この対決を中止しますか？元には戻せません。スレッドがすでに始まっている場合、スレッドは残ります。",
+    invitacion: { accion: "招待を取り消す", texto: "この招待を取り消しますか？リンクは使えなくなります。" },
+    expulsar: "これらのウォレットを追放する",
+    sancion: { accion: "制裁を解除する", texto: "このウォレットの制裁を解除しますか？制裁は削除され、チームの誤りとして記録されます。" },
+    listaNegra: {
+      accion: "ブラックリストから外す",
+      texto: "この資金元をブラックリストから外しますか？チームの誤りとして記録され、すべての票が数え直されます。",
+    },
+    moderador: "このウォレットをモデレーターから外しますか？ファンに戻ります。",
+    apodoDelEquipo: "このニックネームをリセットしますか？選ばれた名前は削除され、自動の名前に変わります。",
+  },
+
   tiempo: {
     dias,
     horas,

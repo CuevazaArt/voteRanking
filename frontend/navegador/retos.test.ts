@@ -18,6 +18,7 @@ import {
   CODIGO_DEL_PERFIL, CODIGO_DEL_RETO, CODIGOS_POR_FRASE, miPerfilDePrueba, miRetoDePrueba, misRetosDePrueba, perfilDePrueba, retoDePrueba, YO,
 } from "../lib/retosDePrueba.ts";
 import { fraseDelReto, imagenDelReto, type MiPerfil, type MisRetos, type Reto } from "../lib/social.ts";
+import { decirQueNo, decirQueSi, laPregunta } from "./confirmar.ts";
 import { abrirMenu } from "./menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -337,7 +338,18 @@ test("quien ya contestó ve si coincidieron, y puede quitar su respuesta", async
     await pagina.getByText(T.enlace.distintos("Violet Axolotl", "Faust")).waitFor();
     await captura(pagina, "10-no-coincidieron");
     await cumple(pagina, "el resultado");
-    await pagina.getByRole("button", { name: T.enlace.quitar }).click();
+    // Quitar la respuesta la borra: pregunta antes, y sin el sí no se manda nada.
+    const quitar = pagina.getByRole("button", { name: T.enlace.quitar });
+    await quitar.click();
+    const pregunta = await laPregunta(pagina, T.enlace.quitar);
+    assert.ok((await pregunta.innerText()).includes(DICCIONARIOS.es.confirmar.respuesta), "la hoja no dice qué pasa");
+    await cumple(pagina, "la pregunta antes de quitar la respuesta", "dialog.confirm-sheet[open]");
+    await captura(pagina, "10b-pregunta-antes-de-quitar");
+    await decirQueNo(pagina);
+    assert.deepEqual(mandados(`challenges/${CODIGO_DEL_RETO}/answer`), [], "decir que no la borró");
+    assert.ok(await quitar.evaluate((b) => b === document.activeElement), "el foco no volvió al botón");
+    await quitar.click();
+    await decirQueSi(pagina, T.enlace.quitar);
     await pagina.getByText(T.enlace.quitada).waitFor();
     assert.deepEqual(mandados(`challenges/${CODIGO_DEL_RETO}/answer`), ["DELETE"]);
   } finally {
@@ -364,8 +376,11 @@ test("a quien retó le avisa el botón de Trove, y su lista dice quién contest�
     assert.equal(await lista.locator(".mi-dicho-nueva").count(), 2, "lo nuevo sigue marcado mientras se lee");
     await captura(pagina, "13-tus-retos");
     await cumple(pagina, "la lista de retos");
-    pagina.on("dialog", (d) => void d.accept());
+    // Cancelar el reto pregunta en la hoja del sitio; como la acción ya se llama "cancelar", el otro botón dice otra cosa.
     await lista.getByRole("button", { name: T.mios.cancelar }).first().click();
+    const pregunta = await laPregunta(pagina, T.mios.cancelar);
+    assert.equal(await pregunta.locator("button.secondary").innerText(), DICCIONARIOS.es.confirmar.conservar);
+    await decirQueSi(pagina);
     await lista.getByText("Copper Otter").waitFor({ state: "detached" });
     assert.deepEqual(mandados(`account/challenges/${CODIGO_DEL_RETO}`), ["DELETE"]);
     assert.deepEqual(errores, []);

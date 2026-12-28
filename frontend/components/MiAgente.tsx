@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { confirmar } from "@/lib/confirmar";
 import { enlaceDeTransaccion } from "@/lib/explorador";
 import { forumApi, type ForumProblem } from "@/lib/forumApi";
 import {
@@ -271,7 +272,7 @@ function Suyo({ mio, agente, lee }: { mio: Mio; agente: NonNullable<Mio["agent"]
       {jugando && (
         <p className="my-actions">
           <button type="button" className="secondary" disabled={ocupado}
-                  onClick={() => { if (window.confirm(t.retirarConfirma)) void hace("account/agent/withdraw"); }}>{t.retirar}</button>
+                  onClick={async () => { if (await confirmar({ accion: t.retirar, texto: t.retirarConfirma })) void hace("account/agent/withdraw"); }}>{t.retirar}</button>
         </p>
       )}
     </>

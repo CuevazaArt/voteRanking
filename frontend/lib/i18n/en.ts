@@ -69,6 +69,44 @@ export const EN: Textos = {
     punto: " · ",
   },
 
+  /**
+   * La hoja que pregunta antes de borrar (components/HojaDeConfirmar.tsx): una sola para todo el
+   * sitio (decisión del 28 de diciembre de 2026). Aquí van los letreros que comparte y las preguntas
+   * de lo que antes borraba sin preguntar; las que ya existían siguen en la sección de cada cosa.
+   * Cada pregunta es corta: qué se va a hacer y qué pasa después.
+   */
+  confirmar: {
+    /** El botón que no hace nada. */
+    cancelar: "Cancel",
+    /** El mismo botón cuando la acción ya se llama "cancelar": así no hay dos que digan lo mismo. */
+    conservar: "Keep it",
+    respuesta: "Take back your answer? It will be deleted.",
+    cinta: "Start over? Your ribbon goes back to everyone's order.",
+    borrador: { accion: "Discard what I wrote", texto: "Discard what you wrote? It can't be recovered." },
+    apodo: "Delete your nickname? You'll get an automatic one.",
+    gustos: "Clear your interests? Your home page will stop putting them first.",
+    idioma: "Delete your language? Your account will no longer remember it.",
+    practica: "Delete your practice votes? They're erased from this browser.",
+    /** Lo que sigue lo usa el equipo. */
+    mensaje: { accion: "Remove this post", texto: "Remove this post? Its text is deleted forever, and it counts as a strike." },
+    imagen: {
+      rechazar: "Reject image",
+      retirar: "Take down image",
+      rechazarTexto: "Reject this image? The file is erased for good.",
+      retirarTexto: "Take down this image? The file is erased for good.",
+    },
+    duelo: "Call off this duel? It can't be brought back. If its thread already started, the thread stays.",
+    invitacion: { accion: "Cancel invitation", texto: "Cancel this invitation? Its link will stop working." },
+    expulsar: "Ban these wallets",
+    sancion: { accion: "Lift the sanction", texto: "Lift the sanction on this wallet? The sanction is deleted and recorded as a team mistake." },
+    listaNegra: {
+      accion: "Take off the blacklist",
+      texto: "Take this funder off the blacklist? It's recorded as a team mistake, and every vote gets recounted.",
+    },
+    moderador: "Remove this wallet as moderator? It goes back to being a fan.",
+    apodoDelEquipo: "Reset this nickname? The chosen one is deleted and an automatic one takes its place.",
+  },
+
   tiempo: {
     dias,
     horas,

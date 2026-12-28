@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
 import { hallar, nuevas, PASO, PIEZA } from "@/lib/cinta";
+import { confirmar } from "@/lib/confirmar";
 import { displayName } from "@/lib/explorer";
 import type { RankingRow } from "@/lib/types";
 import { useCinta } from "@/lib/usarCinta";
@@ -125,7 +126,11 @@ export default function Cinta({ galaxy, topic, rows, status, statusKnown, now, c
         <button type="button" className="secondary" disabled={!c.puedeDeshacer} onClick={() => { c.deshacer(); mando.current?.bajar(); mando.current?.avisar(t.avisos.deshecho); }}>
           {t.deshacer}
         </button>
-        <button type="button" className="secondary" disabled={!c.suya} onClick={() => { c.cambiar(null); mando.current?.bajar(); mando.current?.avisar(t.avisos.vacia); }}>
+        {/* Empezar de nuevo quita el orden que la persona armó: pregunta antes. */}
+        <button type="button" className="secondary" disabled={!c.suya} onClick={async () => {
+          if (!(await confirmar({ accion: t.empezar, texto: todos.confirmar.cinta }))) return;
+          c.cambiar(null); mando.current?.bajar(); mando.current?.avisar(t.avisos.vacia);
+        }}>
           {t.empezar}
         </button>
       </div>

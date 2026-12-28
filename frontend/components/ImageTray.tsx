@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { confirmar } from "@/lib/confirmar";
 import { forumApi } from "@/lib/forumApi";
 import { enEspera, MOTIVOS_DE_IMAGEN, type Bandeja, type EnBandeja } from "@/lib/fotos";
 import { ago, can } from "@/lib/forum";
@@ -90,6 +91,16 @@ function Tarjeta({ imagen, onLista }: { imagen: EnBandeja; onLista: (frase: stri
 
   async function decidir(decision: "publish" | "reject" | "remove") {
     if (decision !== "publish" && !motivo) return setProblema(t.elige);
+    // Rechazar o quitar borra el archivo: con el motivo ya elegido, pregunta antes. La que se
+    // sella no se borra, y la pregunta dice lo que de verdad pasa con ella.
+    if (decision !== "publish") {
+      const p = todos.confirmar.imagen;
+      const si = await confirmar({
+        accion: decision === "reject" ? p.rechazar : p.retirar,
+        texto: motivo === "child_abuse" ? t.sellar : decision === "reject" ? p.rechazarTexto : p.retirarTexto,
+      });
+      if (!si) return;
+    }
     setOcupado(true); setProblema("");
     try {
       await forumApi(`moderation/images/${imagen.id}`, { method: "POST", body: { decision, reason: decision === "publish" ? "" : motivo } });

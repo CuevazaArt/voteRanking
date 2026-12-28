@@ -51,12 +51,37 @@ Two tests watch it. `frontend/lib/afuera.test.ts` reads the code: a hand-written
 
 To add a link to another site, use `<EnlaceAfuera href="https://…">`; never write `target` or `rel` by hand.
 
+## One confirmation sheet, and deleting always asks first
+
+Rule since December 28, 2026: **the site confirms in one single style, and everything that deletes asks before deleting.** Before that date some places asked with the browser's own `window.confirm`, deleting the account had its own box inside the account sheet, and several actions deleted without asking.
+
+**Where it lives.** The sheet is `frontend/components/HojaDeConfirmar.tsx`. It is mounted once, in the page template (`frontend/app/[lang]/layout.tsx`), and any component opens it with `confirmar()` from `frontend/lib/confirmar.ts`, which answers `true` only if the person pressed the button that does it:
+
+```ts
+if (!(await confirmar({ accion: t.quitar, texto: t.confirmar }))) return;
+```
+
+- `accion` is the label of the button that does it. It says what it does ("Delete photo"), never "OK". Unless `titulo` is given, it is also the title of the sheet.
+- `texto` says what happens next: one short sentence or, for deleting the account, the list of what goes and what stays.
+- `quedarse` replaces "Cancel" on the button that does nothing. It is used when the action itself is called "cancel" (cancel a challenge, call off a duel, cancel a reply), so that the two buttons never say the same thing.
+
+**How it behaves.** It is a native modal `<dialog>`, like the other sheets, with `role="alertdialog"`: its name is its title and its description is its text. When it opens, the focus goes to the button that does nothing, never to the one that deletes. Tab does not reach the page behind. Escape, the button that does nothing and a tap outside close it without doing anything, and the focus returns to the control that opened it. With "reduce motion" it appears already in place. Its two buttons stay pinned to the bottom, so a long text never pushes them out of view, and it fits a phone 320 px wide. Going to another page answers "no".
+
+**What asks.** For a fan: removing a comment or a post, withdrawing a proposal, canceling a challenge, taking back an answer to a challenge, deleting the photo or a fan-art image, deleting the nickname, the interests, the saved language or the account, "Start over" on the ribbon, deleting the practice votes, discarding what was written and not posted (also when "Cancel" would throw away a reply that already has text), and taking an agent out of the league. For the team: removing a post, rejecting or taking down an image, calling off a duel, canceling an invitation, taking an agent out, opening the league, banning, lifting a sanction, taking a funder off the blacklist, removing a moderator, resetting a nickname, each step of a Clean Count case and closing the final list. Where the team writes a reason first, the question comes after the reason.
+
+**What does not ask.** Switches that the same control turns back with one tap (following a topic, hiding the votes, the Fan Ranking, the public page and its parts, a reaction, each interest), asking for another automatic nickname, taking a notice or a not-yet-cast choice out of view, signing out, and stopping the visit count on the Privacy page, which stays one tap like giving the permission.
+
+**Tests.** `frontend/lib/confirmar.test.ts` reads the source and fails if `window.confirm(` comes back to `frontend/components` or `frontend/app`, if a screen sends a `DELETE` without calling `confirmar()`, or if the sheet is mounted more than once. In a real browser, `frontend/navegador/foro.test.ts` opens the sheet by removing a comment, on a computer and on a 320 px phone: axe, the size of the buttons, Tab, Escape, Enter, "Cancel", the focus back on the control and, only with the button that says so, the removal. The other browser tests answer the sheet with the helpers in `frontend/navegador/confirmar.ts`, which check on every question that it is an alert dialog with a name, a description and the focus on the button that does nothing.
+
+**New questions** go in the `confirmar` section of each dictionary (`frontend/lib/i18n/`), right after `comun`: a short question that says what will be done and what happens next.
+
 ## What is already done by hand
 
 - A "Skip to content" link, named regions (header, navigation, main, footer) and a single `h1` per page.
 - Visible focus on everything that can be pressed (a 3 px marigold outline), and in Windows high contrast mode.
 - Each chart comes with a summary in words and its data in a table (`components/ChartFigure.tsx`).
 - The vote sheet is a native `<dialog>`: it traps the focus, closes with Escape, moves the focus to the title at each step and announces the state with `role="status"`.
+- One confirmation sheet for the whole site, also a native `<dialog>`: everything that deletes asks there first (see above).
 - Sound switched off on arrival, a button to pause animations, and respect for "reduce motion".
 - A trends carousel with pause, named buttons and keyboard arrow keys.
 

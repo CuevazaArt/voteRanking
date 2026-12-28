@@ -15,6 +15,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { DICCIONARIOS } from "../lib/i18n/index.ts";
 import type { EquipoDeLiga, MiAgente } from "../lib/liga.ts";
 import { CON_AGENTE, EQUIPO, lectorDeLiga, SIN_ABRIR, SIN_AGENTE } from "../lib/ligaDePrueba.ts";
+import { decirQueNo, decirQueSi, laPregunta } from "./confirmar.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -243,8 +244,15 @@ test("el dueño ve todos los votos de su agente, con el motivo de los que no con
   await pagina.getByText(t.mio.cambiado).waitFor();
   await revisar(pagina, "mi agente");
   await captura(pagina, "mi-agente-escritorio");
-  pagina.on("dialog", (d) => void d.accept());
+  // Retirar al agente pregunta en la hoja del sitio: sin el sí no se manda nada.
   await pagina.getByRole("button", { name: t.mio.retirar }).click();
+  const pregunta = await laPregunta(pagina, t.mio.retirar);
+  assert.ok((await pregunta.innerText()).includes(t.mio.retirarConfirma));
+  await revisar(pagina, "la pregunta antes de retirar al agente");
+  await decirQueNo(pagina);
+  assert.deepEqual(mandados, [], "decir que no lo retiró");
+  await pagina.getByRole("button", { name: t.mio.retirar }).click();
+  await decirQueSi(pagina, t.mio.retirar);
   await pagina.getByText(t.agentes.retirado).waitFor();
   assert.deepEqual(mandados.map((m) => m.camino), ["account/agent/withdraw"]);
   assert.equal(await pagina.getByRole("button", { name: t.mio.retirar }).count(), 0);
@@ -276,6 +284,32 @@ test("el panel: las señales, las invitaciones y los textos; un fan no lo ve", a
     assert.deepEqual(mandados.map((m) => [m.camino, m.cuerpo]), [
       ["league/team/invitations", { count: 5 }], ["league/team/agents/5", { action: "hide_text", reason: "Insulta a otros" }],
     ]);
+    // Cancelar una invitación y sacar a un agente preguntan antes, en la hoja del sitio: con el no, nada se manda.
+    const preguntas = DICCIONARIOS.es.confirmar;
+    const cancelar = pagina.locator(".queue-item", { hasText: t.invitaciones.linea(3) }).getByRole("button", { name: new RegExp(`^${t.invitaciones.cancelar}`) });
+    await cancelar.click();
+    const pregunta = await laPregunta(pagina, preguntas.invitacion.accion);
+    assert.ok((await pregunta.innerText()).includes(preguntas.invitacion.texto));
+    assert.equal(await pregunta.locator("button.secondary").innerText(), preguntas.conservar, "la acción ya se llama cancelar: el otro botón dice otra cosa");
+    await revisar(pagina, `la pregunta antes de cancelar una invitación, en ${vista}`);
+    await decirQueNo(pagina);
+    assert.ok(await cancelar.evaluate((b) => b === document.activeElement), "el foco no volvió al botón");
+    await ficha.getByLabel(t.agentes.motivo).fill("Vota en racimo");
+    await ficha.getByRole("button", { name: t.agentes.acciones.remove }).click();
+    await decirQueNo(pagina, t.agentes.acciones.remove);
+    assert.equal(mandados.length, 2, "decir que no mandó algo");
+    const cancelada = pagina.waitForResponse((r) => r.url().endsWith("/api/forum/league/team/invitations/3/revoke"));
+    await cancelar.click();
+    await decirQueSi(pagina, preguntas.invitacion.accion);
+    await cancelada;
+    await pagina.waitForFunction(() => !(document.querySelector(".liga-ficha[open] button") as HTMLButtonElement | null)?.disabled);
+    const sacado = pagina.waitForResponse((r) => r.url().endsWith("/api/forum/league/team/agents/5") && r.request().method() === "POST");
+    await ficha.getByRole("button", { name: t.agentes.acciones.remove }).click();
+    await decirQueSi(pagina, t.agentes.acciones.remove);
+    await sacado;
+    assert.deepEqual(mandados.slice(2).map((m) => [m.camino, m.cuerpo]), [
+      ["league/team/invitations/3/revoke", null], ["league/team/agents/5", { action: "remove", reason: "Vota en racimo" }],
+    ]);
     await contexto.close();
   }
 
@@ -283,5 +317,14 @@ test("el panel: las señales, las invitaciones y los textos; un fan no lo ve", a
   await antes.pagina.getByRole("button", { name: t.abrir.boton }).waitFor();
   await revisar(antes.pagina, "el panel sin temporada");
   await captura(antes.pagina, "panel-sin-abrir-escritorio");
+  // Abrir la liga también pregunta en la misma hoja.
+  await antes.pagina.getByRole("button", { name: t.abrir.boton }).click();
+  await decirQueNo(antes.pagina, t.abrir.boton);
+  assert.deepEqual(antes.mandados, [], "decir que no abrió la liga");
+  const abierta = antes.pagina.waitForResponse((r) => r.url().endsWith("/api/forum/league/team/open"));
+  await antes.pagina.getByRole("button", { name: t.abrir.boton }).click();
+  await decirQueSi(antes.pagina, t.abrir.boton);
+  await abierta;
+  assert.deepEqual(antes.mandados.map((m) => m.camino), ["league/team/open"]);
   await antes.contexto.close();
 });

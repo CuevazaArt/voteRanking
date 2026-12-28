@@ -56,6 +56,44 @@ export const DE: Textos = {
     punto: " · ",
   },
 
+  /**
+   * La hoja que pregunta antes de borrar (components/HojaDeConfirmar.tsx): una sola para todo el
+   * sitio (decisión del 28 de diciembre de 2026). Aquí van los letreros que comparte y las preguntas
+   * de lo que antes borraba sin preguntar; las que ya existían siguen en la sección de cada cosa.
+   * Cada pregunta es corta: qué se va a hacer y qué pasa después.
+   */
+  confirmar: {
+    /** El botón que no hace nada. */
+    cancelar: "Abbrechen",
+    /** El mismo botón cuando la acción ya se llama "cancelar": así no hay dos que digan lo mismo. */
+    conservar: "So lassen",
+    respuesta: "Deine Antwort zurücknehmen? Sie wird gelöscht.",
+    cinta: "Neu anfangen? Dein Band zeigt wieder die Reihenfolge von allen.",
+    borrador: { accion: "Meinen Text verwerfen", texto: "Deinen Text verwerfen? Er lässt sich nicht wiederherstellen." },
+    apodo: "Deinen Spitznamen löschen? Du bekommst einen automatischen.",
+    gustos: "Deine Interessen löschen? Deine Startseite zeigt sie dann nicht mehr zuerst.",
+    idioma: "Deine Sprache löschen? Dein Konto merkt sie sich dann nicht mehr.",
+    practica: "Deine Übungsstimmen löschen? Sie werden aus diesem Browser gelöscht.",
+    /** Lo que sigue lo usa el equipo. */
+    mensaje: { accion: "Diesen Beitrag entfernen", texto: "Diesen Beitrag entfernen? Sein Text wird für immer gelöscht, und es zählt als Verstoß." },
+    imagen: {
+      rechazar: "Bild ablehnen",
+      retirar: "Bild entfernen",
+      rechazarTexto: "Dieses Bild ablehnen? Die Datei wird endgültig gelöscht.",
+      retirarTexto: "Dieses Bild entfernen? Die Datei wird endgültig gelöscht.",
+    },
+    duelo: "Dieses Duell absagen? Es lässt sich nicht zurückholen. Hat sein Thread schon begonnen, bleibt der Thread.",
+    invitacion: { accion: "Einladung zurückziehen", texto: "Diese Einladung zurückziehen? Ihr Link funktioniert dann nicht mehr." },
+    expulsar: "Diese Wallets ausschließen",
+    sancion: { accion: "Sanktion aufheben", texto: "Die Sanktion für diese Wallet aufheben? Die Sanktion wird gelöscht und als Fehler des Teams vermerkt." },
+    listaNegra: {
+      accion: "Von der schwarzen Liste nehmen",
+      texto: "Dieses finanzierende Konto von der schwarzen Liste nehmen? Das wird als Fehler des Teams vermerkt, und alle Stimmen werden neu gezählt.",
+    },
+    moderador: "Diese Wallet aus der Moderation nehmen? Sie ist dann wieder Fan.",
+    apodoDelEquipo: "Diesen Spitznamen zurücksetzen? Der gewählte wird gelöscht, und ein automatischer tritt an seine Stelle.",
+  },
+
   tiempo: {
     dias,
     horas,

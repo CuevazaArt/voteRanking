@@ -6,6 +6,7 @@ import { displayName, duration } from "@/lib/explorer";
 import { ponerMesa } from "@/lib/hojaDeLaBarra";
 import { colorEn } from "@/lib/palette";
 import { clearPractice } from "@/lib/practice";
+import { confirmar } from "@/lib/confirmar";
 import { carreraConVotos, rivalidad } from "@/lib/rivalidad";
 import { unir, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
@@ -270,7 +271,10 @@ export default function VoteArena({
         <p className="practice-note">
           <strong>{t.practicaFuerte}</strong> {t.practica}{" "}
           {ledger.length > 0 && (
-            <button type="button" className="link-button" onClick={clearPractice}>{t.borrar}</button>
+            <button type="button" className="link-button" onClick={async () => {
+              // Borra de este navegador los votos de práctica: pregunta antes.
+              if (await confirmar({ accion: t.borrar, texto: todos.confirmar.practica })) clearPractice();
+            }}>{t.borrar}</button>
           )}
         </p>
       )}

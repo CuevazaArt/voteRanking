@@ -7,6 +7,7 @@ import { useNombre } from "@/components/Identidad";
 import { useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { medir } from "@/components/Medicion";
 import Rico from "@/components/Rico";
+import { confirmar } from "@/lib/confirmar";
 import { aLaVista, type Rama } from "@/lib/conversacion";
 import { checkLength, type Candidato, type Post } from "@/lib/forum";
 import { cue } from "@/lib/sound";
@@ -130,6 +131,7 @@ export function CampoDeRespuesta({ a, clave, enfocar = true, ruta, limite, medid
 }) {
   const todos = useTextos().foro;
   const t = todos.conversacion;
+  const preguntas = useTextos().confirmar;
   const idioma = useIdioma();
   const decir = useDecir();
   const id = useId();
@@ -142,7 +144,12 @@ export function CampoDeRespuesta({ a, clave, enfocar = true, ruta, limite, medid
   const [problema, setProblema] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (enfocar) campo.current?.focus(); }, [enfocar]);
-  const cancelar = () => { borrador.limpiar(); onCancelar(); };
+  // Cancelar con algo escrito lo borra: pregunta antes. Sin nada escrito no hay qué preguntar.
+  const cancelar = async () => {
+    if (texto.trim() && !(await confirmar({ ...preguntas.borrador, quedarse: preguntas.conservar }))) return;
+    borrador.limpiar();
+    onCancelar();
+  };
 
   async function mandar(event: FormEvent) {
     event.preventDefault();
@@ -165,14 +172,14 @@ export function CampoDeRespuesta({ a, clave, enfocar = true, ruta, limite, medid
 
   return (
     <form className="forum-form reply-form" onSubmit={mandar} noValidate
-          onKeyDown={(e) => { if (e.key === "Escape" && !texto.trim()) cancelar(); }}>
+          onKeyDown={(e) => { if (e.key === "Escape" && !texto.trim()) void cancelar(); }}>
       <label htmlFor={id}>{t.responderA(quien)}</label>
       <textarea id={id} ref={campo} rows={3} value={texto} maxLength={limite[1]} onChange={(e) => borrador.cambiar({ texto: e.target.value })} />
       <ElegirFavorito id={`${id}-favorito`} candidatos={candidatos} valor={favorito} onCambio={(favorito) => borrador.cambiar({ favorito })} />
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
       <PieDePublicar entrada={entrada} borrador={borrador} ocupado={busy}
                      publicar={todos.hilo.responder.publicar} publicando={todos.hilo.responder.publicando}>
-        <button type="button" className="secondary" onClick={cancelar}>{t.cancelar}</button>
+        <button type="button" className="secondary" onClick={() => void cancelar()}>{t.cancelar}</button>
       </PieDePublicar>
     </form>
   );

@@ -16,6 +16,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import type { CasoDelEquipo, MiEstado, PaginaDelCaso, Tablero } from "../lib/cleanCount.ts";
 import { CODIGOS } from "../lib/i18n/idiomas.ts";
 import { muestra } from "../lib/misiones/index.ts";
+import { decirQueNo, decirQueSi, laPregunta } from "./confirmar.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -333,11 +334,17 @@ test("el equipo ve cada caso con lo que ayuda a decidir, y nada pasa sin su conf
   await captura(pagina, "equipo-caso", "section:has(#granjas-titulo)");
   await captura(pagina, "equipo-senales", "section:has(#senales-fans-titulo)");
   const boton = casos.getByRole("button", { name: "They stopped: one vote per topic" });
-  pagina.once("dialog", (d) => void d.dismiss());
+  // Pregunta en la hoja del sitio, y el botón que sí lo hace dice lo mismo que el que se tocó.
   await boton.click();
+  const pregunta = await laPregunta(pagina, "They stopped: one vote per topic");
+  assert.match(await pregunta.innerText(), /The whole group will count as one person/);
+  await revisar(pagina, "la pregunta antes de decidir un caso");
+  await captura(pagina, "equipo-caso-pregunta", "dialog.confirm-sheet[open]");
+  await decirQueNo(pagina);
   assert.equal(mandados.length, 0, "si no confirma, no se manda");
-  pagina.once("dialog", (d) => void d.accept());
+  assert.ok(await boton.evaluate((b) => b === document.activeElement), "el foco no volvió al botón");
   await boton.click();
+  await decirQueSi(pagina, "They stopped: one vote per topic");
   await casos.getByText("Done.").waitFor();
   assert.deepEqual(mandados, [{ camino: "sanctions/cases/9", cuerpo: { action: "one_vote", reason: "They stopped after the invitation", trick: "" } }]);
   await pagina.getByRole("button", { name: /^Not proven/ }).click();
@@ -351,8 +358,8 @@ test("publicar pide la maña y es un paso aparte de la expulsión", async () => 
   await pagina.getByLabel("Which trick was it?").selectOption({ label: "The Robot Choir" });
   await revisar(pagina, "publicar");
   await captura(pagina, "equipo-publicar", "section:has(#granjas-titulo)");
-  pagina.once("dialog", (d) => void d.accept());
   await pagina.getByRole("button", { name: "Publish the case" }).click();
+  await decirQueSi(pagina, "Publish the case");
   await pagina.locator(".casos-equipo").getByText("Done.").waitFor();
   assert.deepEqual(mandados.map((m) => m.cuerpo), [{ action: "publish", reason: "", trick: "choir" }]);
   await contexto.close();
