@@ -22,6 +22,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { entrarComoAdmin } from "./admin.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -56,6 +57,8 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es/contribute",
   "/en/grand-ribbon",
   "/en/parties",
+  "/es/animations",
+  "/en/theater",
   "/en/help",
   "/en/privacy",
   "/en/alpha",
@@ -71,6 +74,13 @@ export const PAGINAS_CELULAR: readonly string[] = [
   "/en/archive",
   "/en/alpha",
 ];
+
+/**
+ * Las páginas de muestra abren solo para el admin (components/SoloElAdmin.tsx). Estas dos se revisan
+ * con la muestra pintada, entrando como admin; cada una dice aquí algo que solo pinta su muestra.
+ * /en/theater se revisa sin entrar: es lo que ve todo el que no es admin, la página de "no existe".
+ */
+const MUESTRAS: Record<string, string> = { "/en/parties": ".fiestas-voto", "/es/animations": ".escenas canvas" };
 
 const RANKING = "/es/topic/most-powerful";
 
@@ -98,9 +108,11 @@ async function revisar(pagina: Page, dentroDe?: string): Promise<Falla[]> {
 /** Abre una página y espera a que termine de cargar y de dibujar las gráficas. */
 async function abrir(navegador: Browser, ruta: string, opciones: BrowserContextOptions): Promise<Page> {
   const contexto = await navegador.newContext({ ...opciones, locale: ruta.split("/")[1] });
+  if (MUESTRAS[ruta]) await entrarComoAdmin(contexto);
   const pagina = await contexto.newPage();
   const res = await pagina.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
   assert.equal(res?.status(), 200, `${ruta} no respondió 200`);
+  if (MUESTRAS[ruta]) await pagina.locator(MUESTRAS[ruta]).first().waitFor({ state: "attached" });
   // Las gráficas se dibujan en el navegador después de cargar.
   await pagina.waitForTimeout(800);
   return pagina;
