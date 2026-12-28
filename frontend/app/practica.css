@@ -1,0 +1,27 @@
+/* Los votos de práctica por wallet (docs/PRACTICA.md, components/Practica.tsx). Todo lo suyo lleva
+   el mismo borde punteado turquesa, para que nunca se confunda con un voto, que es dorado. */
+.practica-oferta .link-button, .practica-botones .link-button, .practica-guardada .link-button { min-height: 44px; }
+.arena-mine.practica-marca { background: none; color: var(--text); border: 1.5px dashed var(--turquesa); overflow-wrap: normal; }
+
+.practica-oferta { display: grid; gap: 8px; justify-items: stretch; margin-top: 14px; padding-top: 14px; border-top: 1.5px dashed var(--turquesa); }
+.practica-oferta p { margin: 0; }
+.practica-oferta .link-button { justify-self: start; }
+
+.practica-guardada { display: grid; gap: 10px; }
+.practica-guardada p { margin: 0; }
+.practica-guardada .stamp { border-color: var(--turquesa); border-style: dashed; color: var(--turquesa); }
+
+.practicas { margin-top: 28px; }
+.practicas h2:focus { outline: none; }
+.practicas ul { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
+.practicas li {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px 12px; align-items: center;
+  padding: 12px; border: 1.5px dashed var(--turquesa); border-radius: 14px;
+}
+.practica-dato { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.practica-botones { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+@media (min-width: 760px) {
+  .practicas li { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .practica-botones { grid-column: auto; }
+}
+@media (forced-colors: active) { .practicas li, .arena-mine.practica-marca { border-color: CanvasText; } }
