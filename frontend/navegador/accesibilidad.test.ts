@@ -317,3 +317,70 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
     }
   });
 }
+
+// Decisión del 28 de diciembre de 2026 (docs/ACCESIBILIDAD.md, "Links that leave the site"): todo enlace
+// a otro sitio abre en otra pestaña, lo dice en su nombre y no le cuenta al otro sitio de dónde viene la
+// persona. Los avisos son los de cada diccionario (compartir.nuevaPestana).
+const AVISOS: Record<string, string> = {
+  en: "opens in a new tab", es: "se abre en otra pestaña", pt: "abre em outra aba",
+  de: "öffnet sich in einem neuen Tab", ja: "新しいタブで開きます", ko: "새 탭에서 열려요",
+};
+
+test("un enlace del pie, uno de una página legal y el de Contacto salen en otra pestaña y lo avisan", async () => {
+  const casos = [
+    { ruta: "/en", dentro: "footer", nombre: /Runs on XRP Ledger.*On the test network \(Testnet\) \(opens in a new tab\)$/, href: "https://xrpl.org" },
+    { ruta: "/en/help", dentro: "main", nombre: /^Xaman's official help \(opens in a new tab\)$/, href: "https://help.xaman.app" },
+    { ruta: "/es/contact", dentro: "main", nombre: /^cómo avisar \(se abre en otra pestaña\)$/, href: "https://github.com/CuevazaArt/voteRanking/security/policy" },
+  ];
+  for (const caso of casos) {
+    const pagina = await abrir(navegador!, caso.ruta, ESCRITORIO);
+    try {
+      // El nombre con que lo anuncia un lector de pantalla lleva el aviso.
+      const enlace = pagina.locator(caso.dentro).getByRole("link", { name: caso.nombre }).first();
+      assert.equal(await enlace.getAttribute("href"), caso.href, caso.ruta);
+      assert.equal(await enlace.getAttribute("target"), "_blank", caso.ruta);
+      assert.equal(await enlace.getAttribute("rel"), "noopener noreferrer", caso.ruta);
+    } finally {
+      await pagina.context().close();
+    }
+  }
+});
+
+test("al tocar un enlace del pie se abre otra pestaña y la página se queda donde estaba", async () => {
+  const pagina = await abrir(navegador!, "/en/topic/most-powerful", ESCRITORIO);
+  try {
+    const contexto = pagina.context();
+    // El otro sitio no se abre de verdad: se contesta en su lugar.
+    await contexto.route("https://xrpl.org/**", (ruta) => ruta.fulfill({ contentType: "text/html", body: "<title>XRPL</title>" }));
+    const [otra] = await Promise.all([contexto.waitForEvent("page"), pagina.locator("footer a.indicativo").first().click()]);
+    await otra.waitForLoadState();
+    assert.equal(new URL(otra.url()).hostname, "xrpl.org");
+    // La otra página no recibe esta pestaña ni sabe de dónde viene la persona.
+    assert.deepEqual(await otra.evaluate(() => [window.opener === null, document.referrer]), [true, ""]);
+    assert.ok(pagina.url().endsWith("/en/topic/most-powerful"), "la página del voto se fue");
+    assert.equal(contexto.pages().length, 2);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+// En los seis idiomas, ningún enlace a otro sitio queda sin su otra pestaña, su rel y su aviso.
+for (const ruta of ["/en", "/es/contact", "/pt/help", "/de/terms", "/ja/privacy", "/ko/guide/wallet"]) {
+  test(`${ruta}: todos sus enlaces a otro sitio abren otra pestaña y lo avisan en su idioma`, async () => {
+    const pagina = await abrir(navegador!, ruta, ESCRITORIO);
+    try {
+      const fuera = await pagina.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
+        .filter((a) => /^https?:$/.test(a.protocol) && a.host !== location.host)
+        .map((a) => ({ href: a.href, target: a.target, rel: a.rel, nombre: a.getAttribute("aria-label") ?? a.textContent ?? "" })));
+      // Los tres indicativos del pie salen en todas las páginas.
+      assert.ok(fuera.length >= 3, `${ruta}: ${fuera.length} enlaces a otro sitio`);
+      const aviso = `(${AVISOS[ruta.split("/")[1]]})`;
+      const sueltos = fuera.filter((a) => a.target !== "_blank" || a.rel !== "noopener noreferrer" || !a.nombre.trimEnd().endsWith(aviso));
+      assert.deepEqual(sueltos, [], ruta);
+      const fallas = await revisar(pagina);
+      assert.equal(fallas.length, 0, `axe encontró problemas en ${ruta}:\n${enPalabras(fallas)}`);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}

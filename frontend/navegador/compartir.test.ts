@@ -132,6 +132,12 @@ test("en el celular, las redes siguen a un toque, en «Más formas de compartir�
     await hoja.waitFor({ state: "visible" });
     await pagina.waitForTimeout(400);
     assert.equal(await hoja.locator("a.red").count(), 7);
+    // Cada red sale del sitio: otra pestaña, sin decir de dónde viene la persona, y lo avisa en su nombre.
+    assert.deepEqual(
+      await hoja.locator("a.red").evaluateAll((redes) => redes.map((a) => [a.getAttribute("target"), a.getAttribute("rel"), a.className,
+        /^Share on .+ \(opens in a new tab\)$/.test(a.getAttribute("aria-label") ?? "")].join(" | "))),
+      Array(7).fill("_blank | noopener noreferrer | red | true"),
+    );
     assert.equal(await hoja.locator('[data-estado="proximamente"]').count(), 3);
     await captura(pagina, "celular-hoja");
     await sinFallas(pagina, "dialog[open]");

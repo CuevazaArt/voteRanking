@@ -98,6 +98,15 @@ h3 { font-size: 1.3rem; margin: 0 0 8px; }
 
 a { color: var(--link); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
+/* Un enlace a otro sitio abre en otra pestaña y lo dice con una flecha chica, del color
+   del enlace (components/EnlaceAfuera.tsx, docs/ACCESIBILIDAD.md). No la llevan los que
+   parecen botón o traen su dibujo. A quien no ve se lo dice el texto oculto del enlace. */
+.va-afuera::after {
+  content: ""; display: inline-block; flex: none; width: 0.6em; height: 0.6em; margin-inline-start: 0.25em;
+  background: currentColor;
+  clip-path: polygon(25% 0, 100% 0, 100% 75%, 84% 75%, 84% 27.3%, 11.3% 100%, 0 88.7%, 72.7% 16%, 25% 16%);
+}
+@media (forced-colors: active) { .va-afuera::after { forced-color-adjust: none; background: LinkText; } }
 
 :focus-visible {
   outline: 3px solid var(--focus);

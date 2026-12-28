@@ -6,6 +6,7 @@ import {
   CARACTER_MAX, codigoDeInvitacion, GUIA_DE_LIGA, MODELO_MAX, NOMBRE_MAX, rutaDeAgente, rutaDeTemaEnLiga,
   type MiAgente as Mio, type RetoDeAgente,
 } from "@/lib/liga";
+import EnlaceAfuera from "./EnlaceAfuera";
 import { ForumDoor, useForum } from "./ForumSession";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import { QuienLoEligio } from "./PiezasDeLiga";
@@ -246,7 +247,7 @@ function Suyo({ mio, agente, lee }: { mio: Mio; agente: NonNullable<Mio["agent"]
                     <QuienLoEligio quien={b.picked_by} t={liga} />
                     <span>{b.counts ? t.cuenta : b.moved ? t.cambiado : (liga.rechazos as Record<string, string>)[b.reason ?? ""] ?? b.reason}</span>
                     {enlace && (
-                      <a href={enlace} target="_blank" rel="noopener noreferrer">{liga.tema.enLaRed}<span className="sr-only"> ({tema})</span></a>
+                      <EnlaceAfuera href={enlace}>{liga.tema.enLaRed}<span className="sr-only"> ({tema})</span></EnlaceAfuera>
                     )}
                   </li>
                 );

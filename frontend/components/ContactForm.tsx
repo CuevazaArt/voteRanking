@@ -1,4 +1,5 @@
 "use client";
+import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ForumProblem, forumApi, useForum } from "@/components/ForumSession";
@@ -274,7 +275,7 @@ export default function ContactForm() {
           <li>
             <Rico
               frase={t.antes.seguridad}
-              con={{ enlace: (texto) => <a href={AVISO_DE_SEGURIDAD} rel="noopener noreferrer">{texto}</a> }}
+              con={{ enlace: (texto) => <EnlaceAfuera href={AVISO_DE_SEGURIDAD}>{texto}</EnlaceAfuera> }}
             />
           </li>
         </ul>
