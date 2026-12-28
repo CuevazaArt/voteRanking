@@ -33,8 +33,8 @@ const RATO_DE_LA_RESPUESTA = 7_000;
 /**
  * La invitación a poner el ícono. Sale una sola vez, en el celular, cuando un
  * voto de la persona ya cuenta y nada más le está pidiendo algo: ni una hoja,
- * ni una firma, ni el paso que señala la guía de después de votar. Juan, 28 de
- * diciembre de 2026: "la cantidad de interacciones posibles ya abruma". Por eso
+ * ni una firma, ni el paso que señala la guía de después de votar. Lo visto el 28
+ * de diciembre de 2026: ya hay demasiadas interacciones posibles. Por eso
  * no vuelve: lo mismo queda siempre en Ajustes, el engranaje de la cabecera.
  *
  * No es una hoja: no tapa la página ni se lleva el foco. Va encima de la barra

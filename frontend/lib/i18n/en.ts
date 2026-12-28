@@ -1521,7 +1521,7 @@ export const EN: Textos = {
     },
   },
 
-  /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases los decide Juan. */
+  /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases quedan por decidir. */
   asistente: {
     nombre: "Proposal assistant",
     aviso: "An AI reads your text before it's posted and tells you if it fits. It only gets the text, never your wallet. It can be wrong: a person always has the last word.",

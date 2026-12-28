@@ -19,7 +19,7 @@ from voteranking_indexer.sanciones import Sanctions
 
 from conftest import vote
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 ANA = "rFanAnaXXXXXXXXXXXXXXXXXXXXXXX"
 LEO = "rFanLeoXXXXXXXXXXXXXXXXXXXXXXX"
 EVA = "rFanEvaXXXXXXXXXXXXXXXXXXXXXXX"

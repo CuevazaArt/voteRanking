@@ -1,6 +1,6 @@
 """El orden oficial sale solo de los votos gratis, uno por fan (migración 0120).
 
-Juan, 27 de diciembre de 2026: "Solo los gratis". Pagar se puede y se ve, pero no
+Decisión del 27 de diciembre de 2026. Pagar se puede y se ve, pero no
 mueve lugares, empates, campeones ni ningún otro orden del sitio.
 """
 

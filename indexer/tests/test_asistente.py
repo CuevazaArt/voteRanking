@@ -25,7 +25,7 @@ from voteranking_indexer.proposal_rules import (
 
 from conftest import cat
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 MOD = "rModeradoraAnaXXXXXXXXXXXXXXX"
 FAN = "rFanPropone1XXXXXXXXXXXXXXXXX"
 OTHER = "rFanPropone2XXXXXXXXXXXXXXXXX"

@@ -93,7 +93,7 @@ test("el estado del voto: sin usar, con otro, aquí, y cuánto falta para moverl
   assert.deepEqual(estadoDelVoto(emptyStatus(), "merlin", 0), { usado: false });
   const { ledger } = play([["A", "w1", "merlin", 1000], ["B", "w1", "faust", 1500, { amount: 1000 }]]);
   const status = practiceStatus(ledger, "w1", rules, 2);
-  // El caso de Juan del 24 de diciembre: su voto con uno, un Empujón con otro, y abre la hoja de un tercero.
+  // El caso del 24 de diciembre: un voto con uno, un Empujón con otro, y se abre la hoja de un tercero.
   assert.deepEqual(estadoDelVoto(status, "circe", 1600),
     { usado: true, con: "merlin", aqui: false, espera: HOUR - 600, empujones: 1, tope: 10 });
   assert.equal((estadoDelVoto(status, "merlin", 1600) as { aqui: boolean }).aqui, true);

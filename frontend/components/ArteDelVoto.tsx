@@ -104,7 +104,7 @@ function ConQrEnLetras({ texto, qr }: { texto: string; qr: Extract<QrDelVoto, { 
 
 /**
  * Un QR pintado con sus cuadritos: oscuros sobre fondo cempasúchil, el color
- * que Juan eligió el 26 de diciembre de 2026 ("usa el fondo cempasuchil"). Un
+ * elegido el 26 de diciembre de 2026. Un
  * QR se lee cuando lo claro es el fondo, y ese fondo lo rodea como su aire.
  */
 function QrPintado({ cuadritos, aire = 0, izq = aire, der = aire, arriba = aire, abajo = aire, className, estilo, nombre }: {

@@ -1,7 +1,7 @@
 // El primer toque en un teléfono lento (docs/ABRIR_AL_TOQUE.md, "El primer toque").
 //
 // La página se ve antes de que termine de cargar su programa. Un toque en ese
-// rato no hacía nada. Decidido por Juan el 27 de diciembre de 2026: se guarda y
+// rato no hacía nada. Decidido el 27 de diciembre de 2026: se guarda y
 // se responde al terminar de cargar. Vale para "Connect wallet" y "Vote".
 //
 //  - El botón lleva `data-toque` y va dentro de algo con `data-toques`.

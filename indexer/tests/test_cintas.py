@@ -22,7 +22,7 @@ ALL = ["circe", "merlin", "faust"]
 
 @pytest.fixture
 def site(store, pool, magos):
-    forum = Forum(pool, admin_wallets=("rFundadorJuanAdminXXXXXXXXXXX",))
+    forum = Forum(pool, admin_wallets=("rFundadorAdminXXXXXXXXXXXXXXX",))
     client = TestClient(create_app(store, forum=forum, sanctions=Sanctions(pool, forum, rebuild=store.rebuild)))
     store.ingest("xrpl-testnet", [vote("LLL1", LEO, "merlin", "2026-08-01 11:00")], None)
     client.store, client.forum = store, forum

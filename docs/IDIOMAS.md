@@ -13,9 +13,9 @@ La web se puede leer en seis idiomas. Cada quien la abre en el idioma de su nave
 | `pt` | Português (Brasil) | `/pt` |
 | `de` | Deutsch | `/de` |
 
-Decisiones de Juan (15 de diciembre de 2026): botón de idioma con inglés por defecto y esta lista de seis. La lista se eligió a juicio, pensando en dónde hay más comunidad de fans y de cripto; no salió de un estudio de mercado.
+Decisiones del 15 de diciembre de 2026: botón de idioma con inglés por defecto y esta lista de seis. La lista se eligió a juicio, pensando en dónde hay más comunidad de fans y de cripto; no salió de un estudio de mercado.
 
-Decisión de Juan (27 de diciembre de 2026, "Sí, por navegador"): una dirección sin idioma se abre en el idioma del navegador, para quitar fricción a quien llega por primera vez. Reemplaza lo del inglés por defecto del 15 de diciembre. Lo que se muestra al mundo se sigue escribiendo primero en inglés ([TRADUCCION.md](TRADUCCION.md)).
+Decisión del 27 de diciembre de 2026: una dirección sin idioma se abre en el idioma del navegador, para quitar fricción a quien llega por primera vez. Reemplaza lo del inglés por defecto del 15 de diciembre. Lo que se muestra al mundo se sigue escribiendo primero en inglés ([TRADUCCION.md](TRADUCCION.md)).
 
 > **Las traducciones son borradores.** El inglés es el idioma de base: lo que se muestra al mundo se escribe primero en inglés. El archivo `es.ts` sigue siendo el diccionario de origen del código, el que define la forma que copian los demás, porque los textos nacieron en español. Los otros cinco idiomas, también el inglés, se tradujeron de una sola pasada, tuvieron una pasada de pulido el 15 de diciembre de 2026 y todavía no los ha revisado una persona nativa. Antes de anunciar la web en un idioma conviene que alguien que lo hable la recorra. Las dudas concretas para esa revisión están al final de esta página.
 
@@ -105,11 +105,11 @@ Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son e
 
 **El lema, en los seis idiomas**
 
-- Juan eligió el 21 de diciembre de 2026 "Rank what you love. Together, live." y "Ordena lo que amas. Entre todos, en vivo.". En japonés, coreano, portugués y alemán es un borrador: 「好きなものを、みんなで、ライブでランキング。」, "좋아하는 것을 다 함께, 실시간으로 랭킹하세요.", "Ordene o que você ama. Juntos, ao vivo." y "Ordne, was du liebst. Gemeinsam, live.".
+- El 21 de diciembre de 2026 se eligieron "Rank what you love. Together, live." y "Ordena lo que amas. Entre todos, en vivo.". En japonés, coreano, portugués y alemán es un borrador: 「好きなものを、みんなで、ライブでランキング。」, "좋아하는 것을 다 함께, 실시간으로 랭킹하세요.", "Ordene o que você ama. Juntos, ao vivo." y "Ordne, was du liebst. Gemeinsam, live.".
 
 **Las tres frases de los retos**
 
-- Juan eligió el 27 de diciembre de 2026 "Who's with me?", "You in?" y "Same pick?". En los otros cinco idiomas son borradores: la lista está en [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
+- El 27 de diciembre de 2026 se eligieron "Who's with me?", "You in?" y "Same pick?". En los otros cinco idiomas son borradores: la lista está en [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
 
 **Inglés**
 

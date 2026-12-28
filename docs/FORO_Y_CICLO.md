@@ -2,16 +2,16 @@
 
 > **Palabras:** las de [GLOSARIO.md](GLOSARIO.md). Lo que se propone es un **postulado** hasta que la curación lo aprueba; lo que se vota es un **tema**.
 
-> **Nombre visible.** Desde el 21 de diciembre de 2026 el foro se llama **Jury Room** (Sala del jurado), por decisión de Juan: ahí el fan es el jurado que propone, discute y defiende a su favorito. Aquí se le sigue diciendo "foro", que es como se llama en parte del código. Desde el 24 de diciembre su dirección es `/jury-room`; `/forum` redirige. Ver la sección 9.
+> **Nombre visible.** Desde el 21 de diciembre de 2026 el foro se llama **Jury Room** (Sala del jurado), como se decidió: ahí el fan es el jurado que propone, discute y defiende a su favorito. Aquí se le sigue diciendo "foro", que es como se llama en parte del código. Desde el 24 de diciembre su dirección es `/jury-room`; `/forum` redirige. Ver la sección 9.
 
 El foro propio de voteRanking y el ciclo de vida de cada tema, de la propuesta a la lista final con su huella en XRPL. Construido en diciembre de 2026. Lo que todavía falta probar con Xaman de verdad está en "Lo que falta verificar".
 
-## 1. Lo que decidió Juan (13 de diciembre de 2026, "Construye con las cuatro")
+## 1. Lo decidido (13 de diciembre de 2026)
 
 1. **Dónde vive.** El foro está en el mismo servicio de Python (Render) y la misma base PostgreSQL. La web habla con él a través de un puente en `/api/forum/...`, así la sesión es una cookie del propio sitio (HttpOnly) y nunca queda en JavaScript.
 2. **Inicio de sesión con wallet.** El servidor da un reto de un solo uso; la wallet lo firma sin enviarlo ni pagar; el servidor revisa la firma y abre una sesión de 30 días. **Desde el 21 de diciembre de 2026, con Xaman basta la firma que conecta la wallet:** ver [CUENTA.md](CUENTA.md).
 3. **Moderación.** Roles fan, moderación y admin. El admin se define por wallet (`VR_ADMIN_WALLETS`) y nombra a moderación. Se publica primero y se modera después: con 3 reportes (de wallets con algo de antigüedad, ver la sección 3) un mensaje se oculta hasta que alguien lo revise; nada se borra, solo se oculta, y todo queda en un registro público. Hay límite diario por wallet.
-4. **Qué va a la cadena.** Solo la huella SHA-256 de la lista final de cada ronda, firmada por Juan desde Xaman con la cuenta del proyecto. El contenido del foro nunca va a la cadena. Es también la regla 2 de las [reglas de uso del ledger](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger).
+4. **Qué va a la cadena.** Solo la huella SHA-256 de la lista final de cada ronda, firmada desde Xaman con la cuenta del proyecto. El contenido del foro nunca va a la cadena. Es también la regla 2 de las [reglas de uso del ledger](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger).
 
 **Corrección importante:** se habló de publicar la huella con "un pago de 1 drop a sí misma", pero XRPL rechaza un pago a la misma cuenta. Se publica con un **AccountSet sin cambios** que lleva la huella en el memo. Solo cuesta la comisión de red (unos 0.00001 XRP en la Testnet) y no cambia nada de la cuenta; el lector rechaza un AccountSet que cambie algo.
 
@@ -84,7 +84,7 @@ Punto 47 de la revisión de la alpha.
 
 **Con un lector anterior** la web sigue funcionando: sin `reply_to` no se ofrece contestar a un mensaje, y el orden y el filtro los hace el navegador.
 
-**Reacciones y favorito:** Juan los aprobó el mismo día; ver la sección 10.
+**Reacciones y favorito:** se aprobaron el mismo día; ver la sección 10.
 
 Piezas: `lib/conversacion.ts` (ramas, orden, lo nuevo), `components/Conversacion.tsx`, `components/ThreadCard.tsx`, `ForumHome.tsx`, `ForumThread.tsx`. Pruebas: `lib/conversacion.test.ts`, `navegador/foro.test.ts` e `indexer/tests/test_conversacion.py`.
 
@@ -100,7 +100,7 @@ Piezas: `lib/conversacion.ts` (ramas, orden, lo nuevo), `components/Conversacion
 
 ## 10. Reacciones y el favorito que defiende cada mensaje (21 de diciembre de 2026)
 
-Juan lo aprobó con estas palabras: "Reacciones y su favorito".
+Se aprobaron las dos partes: las reacciones y el favorito.
 
 **Reacciones.** Cuatro propias: aplauso, buen punto, me convenciste y qué divertido. **Ninguna es negativa**; para lo que no va están los reportes. Cada persona pone una de cada tipo por mensaje y la puede quitar. Se ve cuántas hay, nunca de quién son. No se reacciona a lo propio ni a algo oculto, retirado, en espera o cerrado.
 
@@ -129,7 +129,7 @@ Piezas: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.t
 
 ## 11. Antes de invitar fans (24 de diciembre de 2026)
 
-Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de foros exitosos". Esto es lo primero de la lista: que quien llega encuentre conversación y que nadie se quede sin respuesta.
+Después de ver el estudio de foros se decidió imitar las funciones que mejor les sirvieron a los foros que triunfaron. Esto es lo primero de la lista: que quien llega encuentre conversación y que nadie se quede sin respuesta.
 
 **Esperan una primera respuesta.** Un botón en la portada del Jury Room deja solo los hilos en los que nadie más ha escrito. Las tarjetas lo dicen con "Sé quien conteste primero". Cuenta la respuesta de otra persona que se pueda leer: contestarse a uno mismo no cuenta, ni un mensaje oculto, retirado, plegado o en espera. En los comentarios de un tema lo que espera es cada comentario, no el tema: la tarjeta lo dice junto al comentario que enseña, y con el filtro puesto enseña el más viejo de los que esperan.
 
@@ -137,9 +137,9 @@ Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de 
 
 **Escribe primero, firma después.** Los campos se ven sin haber entrado. Lo escrito se guarda en el navegador (`vr-borradores`), y al entrar con la wallet sigue ahí. **Nada se publica solo**: entrar no manda el texto, hay que pulsar otra vez el botón. Si el favorito elegido ya no compite, el borrador lo suelta. **Al cerrar sesión o borrar la cuenta se borra todo**, también en las otras pestañas, para que no lo vea quien use después ese teléfono. Decir "Ahora no" a la pregunta de la edad no lo borra: esa persona no terminó de entrar.
 
-**Las reglas a la vista.** Tres frases arriba de la portada y junto a cada campo: defiende a tu favorito, discute ideas y no personas, recibe bien a quien llega. **El texto es provisional**: falta que Juan lo confirme.
+**Las reglas a la vista.** Tres frases arriba de la portada y junto a cada campo: defiende a tu favorito, discute ideas y no personas, recibe bien a quien llega. **El texto es provisional**: falta confirmarlo.
 
-**Compartir una conversación.** Cada hilo tiene su título, su primera frase y una imagen de 1200 × 630 con el dibujo en medallón, como todas las tarjetas (`/{idioma}/jury-room/thread/{id}/image`). Un hilo oculto, retirado, plegado o en espera no tiene ni una ni otra. Las páginas de hilos llevan `noindex`: abrir las conversaciones a los buscadores es una decisión de arquitectura de Juan que sigue pendiente.
+**Compartir una conversación.** Cada hilo tiene su título, su primera frase y una imagen de 1200 × 630 con el dibujo en medallón, como todas las tarjetas (`/{idioma}/jury-room/thread/{id}/image`). Un hilo oculto, retirado, plegado o en espera no tiene ni una ni otra. Las páginas de hilos llevan `noindex`: abrir las conversaciones a los buscadores es una decisión de arquitectura que sigue pendiente.
 
 | Qué (provisional) | Valor | Dónde se cambia |
 | --- | --- | --- |
@@ -157,7 +157,7 @@ Piezas: `lib/borradores.ts`, `components/Borrador.tsx`, `ForumHome.tsx`, `Thread
 
 ## 12. El duelo de la semana y "te contestaron" (24 de diciembre de 2026)
 
-La segunda parte de lo que Juan pidió imitar de los mejores foros: una cita que vuelve cada semana y una razón para regresar.
+La segunda parte de lo que se pidió imitar de los mejores foros: una cita que vuelve cada semana y una razón para regresar.
 
 **El duelo.** Dos candidatos de un mismo tema, siete días y una conversación fijada arriba del Jury Room, con los dos frente a frente, quién va arriba y cuánta gente conversa. Al cerrar dice qué pasó y se queda en chico una semana más. Uno a la vez.
 
@@ -168,7 +168,7 @@ La segunda parte de lo que Juan pidió imitar de los mejores foros: una cita que
 - **Al cancelarlo**, la conversación que ya había se queda como una más. Si moderación oculta el hilo, el duelo también se quita.
 - **La cuenta final se guarda una hora después del cierre**, para que alcancen a llegar los votos de última hora, y sobrevive a un reinicio de la Testnet.
 
-**"Te contestaron".** En la mitad del Jury Room de la barra de abajo ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), solo para quien entró y solo dentro del sitio: sin correo ni avisos del sistema, que son una decisión de arquitectura de Juan. Avisa cuando otra persona contesta un mensaje suyo o escribe en el hilo que abrió, y lleva directo a la respuesta, o deja contestarla ahí mismo. Lo que ya no se puede leer no avisa. El lector solo dice qué le contestaron; **qué ya vio se queda en su navegador** (`vr-respuestas`), así que en otro equipo puede volver a salir.
+**"Te contestaron".** En la mitad del Jury Room de la barra de abajo ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), solo para quien entró y solo dentro del sitio: sin correo ni avisos del sistema, que son una decisión de arquitectura pendiente. Avisa cuando otra persona contesta un mensaje suyo o escribe en el hilo que abrió, y lleva directo a la respuesta, o deja contestarla ahí mismo. Lo que ya no se puede leer no avisa. El lector solo dice qué le contestaron; **qué ya vio se queda en su navegador** (`vr-respuestas`), así que en otro equipo puede volver a salir.
 
 | Qué (provisional) | Valor | Dónde se cambia |
 | --- | --- | --- |

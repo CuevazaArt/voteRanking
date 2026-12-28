@@ -15,7 +15,7 @@ import { useYaDefendio } from "./Voces";
  * Lo que sigue después de votar (docs/ACCESO_RAPIDO.md): decir por qué, compartir
  * y otro tema. Los tres son opcionales y se pueden tocar en cualquier orden; la
  * guía señala uno a la vez. Compartir y la Sala del jurado siguen juntos, como
- * pidió Juan el 23 de diciembre de 2026. A quien ya dijo por qué no se le vuelve a pedir.
+ * se pidió el 23 de diciembre de 2026. A quien ya dijo por qué no se le vuelve a pedir.
  */
 export default function LoQueSigue({ topic, candidate, nombre, destino, texto, alComentar, alSalir }: {
   topic: string; candidate: string; nombre: string;

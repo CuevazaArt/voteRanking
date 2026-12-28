@@ -1,7 +1,7 @@
 // El arte de las misiones (docs/MISIONES.md, "El arte"; punto 8 de la revisión
-// de la alpha). Palabras de Juan: "los diferentes assets empiesan siendo muy
-// primitivos y al ir votando se van llenando de detalles y avanzando en
-// complegidad y madurez, incluso pueden estar animados y con sonidos".
+// de la alpha). Pedido de la revisión de la alpha: las piezas empiezan muy
+// primitivas y, al ir votando, se llenan de detalles y avanzan en
+// complejidad y madurez; incluso pueden estar animadas y llevar sonidos.
 //
 // Cinco aspectos, por los que una pieza madura:
 //   1 Boceto  unas cuantas formas a lápiz, con sus líneas de guía.
@@ -12,7 +12,7 @@
 //             (lib/misiones/sonidos.ts).
 //
 // Pero cada pieza tiene su propio número de etapas, de 4 a 9, y su propio
-// camino por esos aspectos (lib/misiones/arte/caminos.ts): Juan pidió, el 22
+// camino por esos aspectos (lib/misiones/arte/caminos.ts): se pidió, el 22
 // de diciembre de 2026, que la evolución sea secreta e irregular. Una etapa
 // intermedia (madurez 2.5) se dibuja como el aspecto de abajo y ya trae la
 // mitad de lo que agrega el de arriba.

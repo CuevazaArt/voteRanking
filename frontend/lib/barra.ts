@@ -1,6 +1,6 @@
 // Qué enseña cada mitad de la barra (docs/ACCESO_RAPIDO.md): cómo está tu voto
 // con lo último que tocaste, qué comentario del Jury Room te toca y a qué tema
-// sigue ir. Son las reglas de la muestra que Juan aprobó el 24 de diciembre de
+// sigue ir. Son las reglas de la muestra aprobada el 24 de diciembre de
 // 2026. Lógica pura, sin React. Se prueba en barra.test.ts.
 import type { Comentario } from "./comentarios.ts";
 import type { Respuesta } from "./forum.ts";
@@ -52,7 +52,7 @@ export type Voz =
 /** Lo que cualquiera puede ver: ni oculto, ni retirado, ni en espera. */
 const publico = (c: Comentario) => !c.hidden && !c.deleted && !c.pending && !c.removed && !c.folded && Boolean(c.body?.trim());
 
-/** Qué comentario sale, en el orden que eligió Juan: te contestaron, el tuyo, la mejor defensa, lo último. */
+/** Qué comentario sale, en el orden elegido: te contestaron, el tuyo, la mejor defensa, lo último. */
 export function vozQueToca({ respuestas = [], comentarios = [], defensas = [], candidato = null }: {
   /** Las que le faltan por ver, de la más nueva a la más vieja. */
   respuestas?: readonly Respuesta[];

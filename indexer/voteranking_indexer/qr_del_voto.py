@@ -1,8 +1,8 @@
 """La prueba del QR dentro de cada voto (docs/QR_DEL_VOTO.md).
 
-Juan pidió el 26 de diciembre de 2026 un QR hacia la web del proyecto dentro de cada voto, y
-probar un tiempo sus dos formas para elegir con datos ("si probamos los 2 un tiempo telemetramos
-y con datos nos decantamos con lo mas funcional?"). Las dos formas, sobre el arte del voto (arte.py):
+El 26 de diciembre de 2026 se pidió un QR hacia la web del proyecto dentro de cada voto, y
+probar un tiempo sus dos formas, midiéndolas, para elegir con datos la que mejor funcione.
+Las dos formas, sobre el arte del voto (arte.py):
 
 - **letters**: el QR va dibujado con medios bloques dentro del texto del arte, junto a un retrato
   chico. Se ve como QR donde se enseñe el texto. Ya no es ASCII: viaja en `voteRanking/art/v2`.

@@ -6,7 +6,7 @@ import { useTextos } from "./Idioma";
 
 // El dibujo de en qué va el voto: una papeleta que viaja entre esta página,
 // Xaman y la cadena (docs/FASES_DEL_VOTO.md, sección 5; los movimientos, en
-// app/estados.css). Es la muestra que Juan aprobó el 24 de diciembre de 2026.
+// app/estados.css). Es la muestra aprobada el 24 de diciembre de 2026.
 // Va siempre junto al texto del estado, que es el que dice las cosas: el lector
 // de pantalla no lo oye.
 

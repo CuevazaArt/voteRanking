@@ -22,7 +22,7 @@ import { rutaDelTema, TROVE } from "@/lib/rutas";
 // abierta es una muestra con las catorce en boceto. Sus sellos son la pestaña de
 // los trofeos (components/Trofeos.tsx).
 // La página nunca enseña en qué se convierte una pieza ni cuántas etapas tiene
-// (Juan, 22 de diciembre de 2026: "debe ser secreto ... debe ser misterioso").
+// (decisión del 22 de diciembre de 2026: es un secreto y un misterio).
 
 export default function Misiones() {
   const t = useTextos().misiones;

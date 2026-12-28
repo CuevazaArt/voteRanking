@@ -82,10 +82,10 @@ test("temporadas: la fecha oficial lleva la etiqueta UTC y al lado la hora de qu
   assert.equal(rangoOficial(ini, fin, EN), "Dec 1, 2026 – Feb 28, 2027 (UTC)");
   // Donde UTC y la zona local van igual, no se repite nada.
   assert.equal(rangoOficial(ini, fin, ES, "Europe/London"), "del 1 dic 2026 al 28 feb 2027 (UTC)");
-  // En la Ciudad de México la temporada empieza la víspera, a las 6 de la tarde,
+  // En la hora del centro de Estados Unidos la temporada empieza la víspera, a las 6 de la tarde,
   // y la 2 empieza (la 1 termina) el 28 de febrero a la misma hora.
   assert.match(
-    rangoOficial(ini, fin, ES, "America/Mexico_City"),
+    rangoOficial(ini, fin, ES, "America/Chicago"),
     /^del 1 dic 2026 al 28 feb 2027 \(UTC; en tu hora: del 30 nov 2026\D+6:00\s?p\.\s?m\. al 28 feb 2027\D+6:00\s?p\.\s?m\.\)$/,
   );
   assert.match(rangoOficial(ini, null, ES, "Asia/Tokyo"), /^desde el 1 dic 2026, sin fecha de fin \(UTC; en tu hora: desde el 1 dic 2026\D+9:00/);

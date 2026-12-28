@@ -10,7 +10,7 @@ const INICIO_T2 = "2027-03-01T00:00:00Z";
 
 test("el día se escribe en UTC aunque en otra zona sea la víspera", () => {
   assert.equal(escribirDia(INICIO_T2, "es-MX"), "1 de marzo de 2027");
-  assert.equal(escribirDia(INICIO_T2, "es-MX", "America/Mexico_City"), "28 de febrero de 2027");
+  assert.equal(escribirDia(INICIO_T2, "es-MX", "America/Chicago"), "28 de febrero de 2027");
 });
 
 test("la fecha oficial lleva la etiqueta UTC en los seis idiomas", () => {
@@ -20,7 +20,7 @@ test("la fecha oficial lleva la etiqueta UTC en los seis idiomas", () => {
     assert.match(texto, /1/, codigo);
     assert.doesNotMatch(texto, /28/, `${codigo}: ${texto}`);
     // Con la zona de quien visita, la equivalencia va al lado y sí dice el 28.
-    const conZona = fechaOficial(INICIO_T2, DICCIONARIOS[codigo], { zona: "America/Mexico_City" });
+    const conZona = fechaOficial(INICIO_T2, DICCIONARIOS[codigo], { zona: "America/Chicago" });
     assert.ok(conZona.startsWith(texto.replace(/[)）]$/, "")), `${codigo}: ${conZona}`);
     assert.match(conZona, /28/, `${codigo}: ${conZona}`);
   }
@@ -37,7 +37,7 @@ test("la equivalencia local solo aparece cuando dice algo nuevo", () => {
   // Otro día en su zona: se dice.
   // (La hora sale con las reglas del idioma: en es-MX, "6:00 p.m.".)
   assert.match(
-    fechaOficial(INICIO_T2, ES, { zona: "America/Mexico_City" }),
+    fechaOficial(INICIO_T2, ES, { zona: "America/Chicago" }),
     /^1 de marzo de 2027 \(UTC; en tu hora: 28 de febrero de 2027\D+6:00\s?p\.\s?m\.\)$/,
   );
   // El mismo día y sin hora: no hace falta.
@@ -62,7 +62,7 @@ test("la hora se escribe si no es medianoche UTC, o si se pide", () => {
 });
 
 test("las zonas se reconocen antes de usarlas", () => {
-  assert.equal(zonaValida("America/Mexico_City"), true);
+  assert.equal(zonaValida("America/Chicago"), true);
   assert.equal(zonaValida("Marte/Olimpo"), false);
   assert.equal(zonaValida(""), false);
   assert.equal(zonaValida(null), false);
@@ -70,6 +70,6 @@ test("las zonas se reconocen antes de usarlas", () => {
 
 test("la hora se escribe con espacios comunes, igual en el servidor y en cualquier navegador", () => {
   for (const t of Object.values(DICCIONARIOS)) {
-    assert.doesNotMatch(fechaOficial(INICIO_T2, t, { zona: "America/Mexico_City", hora: true, estilo: "corto" }), /[\u00a0\u202f]/);
+    assert.doesNotMatch(fechaOficial(INICIO_T2, t, { zona: "America/Chicago", hora: true, estilo: "corto" }), /[\u00a0\u202f]/);
   }
 });

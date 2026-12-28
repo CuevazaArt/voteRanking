@@ -35,8 +35,8 @@ export const AJUSTES_ES = {
     abrir: "Abrir mi cuenta",
   },
   /** La invitación: sale una sola vez, después de un voto que ya cuenta. */
-  // El botón del pie de la hoja. Juan, 28 de diciembre de 2026: "agrega el boton guardar y salir
-  // dentro de la pagina de configuracion del engrane". Cada ajuste ya se guarda al tocarlo: el
+  // El botón del pie de la hoja. Pedido del 28 de diciembre de 2026: un botón de guardar y salir
+  // dentro de la página de ajustes del engranaje. Cada ajuste ya se guarda al tocarlo: el
   // botón es la salida clara, y `dicho` lo confirma al cerrar.
   guardar: {
     boton: "Guardar y salir",

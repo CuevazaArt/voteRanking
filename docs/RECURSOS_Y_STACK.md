@@ -6,7 +6,7 @@
 >
 > **Propuesta**, 13 de diciembre de 2026. Nada de esto está decidido ni cambiado en el código. La elección final del stack es una decisión grande de arquitectura y la toma el fundador.
 >
-> Pedido del fundador: la suma de recursos y tecnologías, *"de forma suficiente incluso elástica y lo más importante escalable de forma natural y sencilla"*. Precios revisados el 13 de diciembre de 2026 en las páginas oficiales citadas al final; cambian seguido, así que conviene revisarlos de nuevo antes de contratar.
+> Pedido del fundador: una suma de recursos y tecnologías suficiente, elástica y, sobre todo, que escale de forma natural y sencilla. Precios revisados el 13 de diciembre de 2026 en las páginas oficiales citadas al final; cambian seguido, así que conviene revisarlos de nuevo antes de contratar.
 
 ## 1. Principios
 

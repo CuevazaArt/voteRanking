@@ -1558,7 +1558,7 @@ export const ES = {
     },
   },
 
-  /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases los decide Juan. */
+  /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases quedan por decidir. */
   asistente: {
     nombre: "Asistente de postulados",
     aviso: "Una IA lee el texto antes de publicarlo y te dice si entra. Solo recibe el texto, nunca tu wallet. Puede equivocarse: la última palabra es de una persona.",
@@ -1965,7 +1965,7 @@ export const ES = {
     },
   },
 
-  /** La página de los asistentes de IA (docs/AGENTES.md). La regla de la casa la adoptó Juan el 27 de diciembre de 2026: no se reescribe sin él. */
+  /** La página de los asistentes de IA (docs/AGENTES.md). La regla de la casa se adoptó el 27 de diciembre de 2026: no se reescribe sin una decisión nueva. */
   agentes: {
     titulo: "Los asistentes de IA son bienvenidos",
     descripcion: "Lo que un asistente de IA puede hacer por ti en voteRanking y lo que solo haces tú.",
@@ -3794,7 +3794,7 @@ export const ES = {
       acomodar: "Acomodar mi propia cinta",
     },
   },
-  /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: lo elige Juan. */
+  /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: queda por decidir. */
   historico: {
     titulo: "El Archivo",
     enlace: "El Archivo",

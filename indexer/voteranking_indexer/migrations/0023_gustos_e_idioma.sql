@@ -1,7 +1,7 @@
 -- 0023: tres gustos, el idioma y borrar la cuenta.
 --
--- Decidido por el fundador el 21 de diciembre de 2026 ("Tres gustos e
--- idioma"): hasta tres temas del catálogo, voluntarios, que ordenan el inicio
+-- Decidido por el fundador el 21 de diciembre de 2026 (tres gustos e
+-- idioma): hasta tres temas del catálogo, voluntarios, que ordenan el inicio
 -- de esa persona, y el idioma en que usa el sitio. No se piden correo, país ni
 -- cómo se enteró. Los gustos los elige la persona: nunca se deducen de sus
 -- votos. Ver docs/CUENTA.md.

@@ -1,7 +1,7 @@
 """El comprobante de entrada: quién firmó, según la wallet que lo comprobó.
 
-Decidido por el fundador el 21 de diciembre de 2026 ("Una sola firma" y
-"Xaman por ahora"). En el navegador, Xaman solo acepta solicitudes nuestras
+Decidido por el fundador el 21 de diciembre de 2026: una sola firma, y
+Xaman por ahora. En el navegador, Xaman solo acepta solicitudes nuestras
 después de que la persona ya firmó con ellos. Pedir además nuestro propio
 reto serían dos firmas. Por eso, en la alpha, la persona firma una vez con
 Xaman y este servidor revisa el comprobante que Xaman emite: un JWT firmado

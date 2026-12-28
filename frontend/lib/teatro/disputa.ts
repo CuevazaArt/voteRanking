@@ -5,8 +5,8 @@
 // (`escenaDe`): el duelo de los dos de arriba o el desfile de todos.
 //
 // Siempre hay función, también con 0 votos, y nunca con votos inventados: lo
-// que se ve y lo que se lee sale de la tabla de hoy (Juan, 26 de diciembre de
-// 2026: "Un tema real").
+// que se ve y lo que se lee sale de la tabla de hoy (decisión del 26 de
+// diciembre de 2026: va un tema real).
 // Lógica pura, sin React, con prueba (disputa.test.ts).
 import { cimaDe } from "../frente.ts";
 import type { History, RankingRow } from "../types.ts";
@@ -42,7 +42,7 @@ export const CRITERIO_DE_DUELO = {
 } as const;
 
 /**
- * Cómo se presenta la función. Provisional, le toca a Juan:
+ * Cómo se presenta la función. Provisional, queda por decidir:
  *  - unaVezPorVisita: false = sale en cada carga de la portada; true = una
  *    sola vez por pestaña (después queda el reposo, y "Ver otra vez").
  *  - tema: las luces de temporada ("invierno": posadas; "primavera": jacarandas).

@@ -1,6 +1,6 @@
 """La nota de un apoyo: un dibujo de gracias, el mismo para todos (docs/APOYO.md).
 
-Decidido por Juan el 26 de diciembre de 2026: la nota iba vacía y ahora se llena
+Decidido el 26 de diciembre de 2026: la nota iba vacía y ahora se llena
 con calidad, como pide la regla 1 del ledger, sin decir nada de quien apoya, como
 pide la regla 2 (docs/DATOS_EN_RED.md). El dibujo está hecho de antemano, en
 `gracias.txt`: no lleva nombre, monto, fecha ni mensaje.

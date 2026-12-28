@@ -1,7 +1,7 @@
 // Los colgantes de cada disfraz (lib/guirnaldas.ts), dibujados en un lienzo:
 // así la guirnalda que baja en la fiesta del voto y la del teatro son las
 // mismas que cuelgan sobre el título de la página (docs/DISFRACES.md, 5).
-// Decisión de Juan del 23 de diciembre de 2026: "Que cambie".
+// Decisión del 23 de diciembre de 2026: la guirnalda cambia con el disfraz.
 //
 // Con Verbena no pasa por aquí: quien la cuelga dibuja su papel picado de
 // siempre, y `colgantesDe` contesta null.

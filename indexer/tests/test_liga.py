@@ -383,7 +383,7 @@ def ages(pool, n: int, age: str) -> None:
 
 
 def test_an_owner_from_13_to_17_plays_like_the_rest_and_nothing_public_tells_the_age(store, league, admin, forum, pool):
-    """Desde los 13 (Juan, 27 de diciembre de 2026). Su apodo no sale, aunque llegue pedido, y su
+    """Desde los 13 (decisión del 27 de diciembre de 2026). Su apodo no sale, aunque llegue pedido, y su
     agente se lee igual que el de un adulto que prefirió no salir."""
     enter(forum, owner(0), NOW)
     ages(pool, 0, "teen")

@@ -51,7 +51,7 @@ def test_the_rules_make_sense():
         if p["after"] is not None:
             assert seen[p["after"]] in ("root", p["branch"])
         seen[p["id"]] = p["branch"]
-    # Cada pieza crece a su manera: no todas tienen las mismas etapas (22 dic 2026: "debe ser misterioso").
+    # Cada pieza crece a su manera: no todas tienen las mismas etapas (decisión del 22 dic 2026: debe ser un misterio).
     assert len({len(p["stages"]) for p in pieces}) >= 5
     # Cinco ramas que se abren a la vez, y el Ribbon todavía no existe.
     assert len([p for p in pieces if p["after"] == "evolve"]) == 5
@@ -68,7 +68,7 @@ BEFORE = {
 
 
 def test_the_new_numbers_keep_every_form():
-    """Los números que aprobó Juan el 27 de diciembre de 2026 ("Tres por semana"). Ninguna
+    """Los números aprobados el 27 de diciembre de 2026 (tres temas por semana). Ninguna
     pieza cambia de número de formas ni pide más que antes, y ningún Boost aparece en ellas."""
     stages_of = {p["id"]: p["stages"] for p in RULES["pieces"]}
     assert (RULES["topics_per_week"], RULES["changes_per_week"]) == (3, 2)
@@ -172,7 +172,7 @@ def test_a_vote_opens_every_branch(store, magos, misiones):
 
 
 def test_a_boost_moves_no_piece(store, magos, misiones):
-    """Palabras de Juan (27 dic 2026) sobre los Boosts en las piezas: "Ya no suman"."""
+    """Decisión del 27 dic 2026 sobre los Boosts en las piezas: ya no suman."""
     store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
     alone = {p["piece"]: (p["steps"], p["stage"], p["waiting"]) for p in misiones(ME, "2026-07-20 12:00")["pieces"]}
     store.ingest(XRPL, [vote(f"P{n}", ME, "faust", f"2026-07-{n + 3:02d} 10:00", amount=1_000_000) for n in range(10)], None)

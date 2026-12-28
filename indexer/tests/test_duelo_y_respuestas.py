@@ -36,7 +36,7 @@ def votes(duel) -> list[tuple]:
 def test_next_monday_is_never_today():
     assert next_monday(NOW) == MONDAY
     assert next_monday(MONDAY) == MONDAY + timedelta(days=7)
-    # Domingo por la noche en México ya es lunes en UTC.
+    # Domingo por la noche en América ya es lunes en UTC.
     assert next_monday(datetime(2027, 1, 10, 20, tzinfo=timezone(timedelta(hours=-6)))) == MONDAY + timedelta(days=7)
 
 

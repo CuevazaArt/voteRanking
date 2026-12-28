@@ -1,6 +1,6 @@
 -- 0039: qué votos suyos fue a leer cada fan en el ledger.
 --
--- Misión de lectura, elegida por Juan el 26 de diciembre de 2026: el fan busca su
+-- Misión de lectura, elegida el 26 de diciembre de 2026: el fan busca su
 -- voto en el explorador público y elige su número de ledger entre tres. Cada voto cuenta una
 -- vez, sin plazo, y solo hace crecer su pieza. docs/MISIONES.md, "La prueba de lectura".
 --

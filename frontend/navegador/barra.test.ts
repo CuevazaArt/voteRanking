@@ -203,7 +203,7 @@ test("en el celular, de la primera visita al siguiente tema, sin salir de la pá
     await laHojaCumple(pagina, "el voto contado");
     await pagina.keyboard.press("Escape");
 
-    // La guía: un solo destello, en el orden que eligió Juan.
+    // La guía: un solo destello, en el orden elegido.
     const destellos = pagina.locator(".barra .destello");
     await pagina.locator(".barra-jurado.destello").waitFor();
     assert.equal(await destellos.count(), 1);

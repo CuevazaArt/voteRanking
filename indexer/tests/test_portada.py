@@ -190,7 +190,7 @@ def test_without_general_topic_loading_changes_nothing(pool):
 def test_a_forum_topic_joins_when_its_voting_opens(pool, portada):
     from voteranking_indexer.forum import Forum
 
-    admin_wallet = "rFundadorJuanAdminXXXXXXXXXXX"
+    admin_wallet = "rFundadorAdminXXXXXXXXXXXXXXX"
     fan_wallets = ["rFanUnoXXXXXXXXXXXXXXXXXXXXX", "rFanDosXXXXXXXXXXXXXXXXXXXXX"]
     forum = Forum(pool, admin_wallets=(admin_wallet,), practice_login=True)
     t0 = (datetime.now(timezone.utc) - timedelta(days=22)).replace(microsecond=0)

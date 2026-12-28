@@ -124,7 +124,7 @@ def same_but_saved(before: dict) -> dict:
 
 
 def test_the_results_survive_a_network_restart(pasado):
-    """Decisión de Juan (21 dic 2026): los resultados se guardan aparte."""
+    """Decisión del 21 dic 2026: los resultados se guardan aparte."""
     june, july = past_votes(pasado.pool, "2026-06-01"), past_votes(pasado.pool, "2026-07-01")
     life = past_votes(pasado.pool, galaxy="dragons", topic="fiercest")
     assert not any(r["saved"] for r in june["results"] + july["results"])

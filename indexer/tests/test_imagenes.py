@@ -19,7 +19,7 @@ from voteranking_indexer.forum import Forum, ForumError
 from voteranking_indexer.images import ImageRules, Images, prepare
 from voteranking_indexer.storage import PUBLIC_CACHE_SECONDS, R2Storage
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 MOD = "rModeradoraXXXXXXXXXXXXXXXXXXX"
 ANA = "rFanAnaXXXXXXXXXXXXXXXXXXXXXXX"
 LEO = "rFanLeoXXXXXXXXXXXXXXXXXXXXXXX"
@@ -109,7 +109,7 @@ def seen(images, forum, post_id, viewer) -> dict | None:
 def test_what_we_keep_is_a_new_file_without_hidden_data():
     exif = Image.Exif()
     exif[0x010F] = "MarcaDeCamara"
-    exif.get_ifd(0x8825)[2] = (19.0, 25.0, 57.0)  # GPS: Ciudad de México
+    exif.get_ifd(0x8825)[2] = (19.0, 25.0, 57.0)  # GPS: una latitud de ejemplo
     original = picture((900, 600), exif=exif, comment=b"secreto")
     assert b"MarcaDeCamara" in original and b"secreto" in original
     kept = prepare(original, "fan_art", RULES)

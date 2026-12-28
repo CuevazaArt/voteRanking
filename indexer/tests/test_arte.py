@@ -82,7 +82,7 @@ def test_every_possible_vote_has_its_piece_and_it_is_plain_text_that_fits_xaman(
 
 
 def test_every_vote_fits_and_fills_what_the_network_leaves_free():
-    """La regla de Juan (25 de diciembre de 2026): usar cada recurso hasta su límite. Todas
+    """La regla del proyecto (25 de diciembre de 2026): usar cada recurso hasta su límite. Todas
     las piezas caben junto a su voto, también al mover el voto, y llenan al menos el 92%."""
     art = VoteArt("1")
     fill = []

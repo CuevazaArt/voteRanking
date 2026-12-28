@@ -119,7 +119,7 @@ def test_every_possible_vote_has_a_piece_in_each_form():
 
 
 def test_every_vote_fits_in_both_forms_and_fills_what_is_left():
-    """La regla de Juan (25 de diciembre de 2026): usar cada recurso hasta su límite. Con el QR
+    """La regla del proyecto (25 de diciembre de 2026): usar cada recurso hasta su límite. Con el QR
     también: las dos formas caben junto a su voto, también al moverlo, y llenan casi todo."""
     test = VoteQr("1")
     fill: dict[str, list[float]] = {form: [] for form in FORMS}

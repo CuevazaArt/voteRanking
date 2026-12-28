@@ -13,7 +13,7 @@ from voteranking_indexer.forum import Forum, ForumError, ForumRules
 
 from conftest import cat, vote
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 MOD = "rModeradoraAnaXXXXXXXXXXXXXXX"
 FANS = [f"rFan{n}XXXXXXXXXXXXXXXXXXXXXXXX"[:30] for n in "ABCDE"]
 PROJECT = "rProyectoVoteRankingXXXXXXXXX"

@@ -15,7 +15,7 @@ const tarjeta = cache((id: number, lang: string) => fetchThreadCard(id, lang));
 
 // El enlace de una conversación lleva su título y su propia imagen. No se pide
 // a los buscadores que la guarden: abrirles el Jury Room es una decisión aparte
-// que Juan todavía no toma (docs/FORO_Y_CICLO.md, sección 11).
+// que todavía no se toma (docs/FORO_Y_CICLO.md, sección 11).
 export async function generateMetadata({ params }: Props) {
   const { lang, id } = await params;
   const idioma = idiomaDe(lang);
