@@ -54,7 +54,7 @@ Pedido de Juan (21 de diciembre de 2026, punto 32 de la revisión de la alpha): 
 
 - **"Mira tu voto en la cadena"**, al confirmarse el voto y en cada favorito de Trove: el pago del voto en el explorador público de la red. En Trove sale el pago vigente más reciente (`last_tx`, que manda el lector en `by_candidate`). Un voto de práctica no tiene pago y no lo muestra. Mientras le falte leer un voto ahí, en su lugar va "Leerlo en el ledger", que lleva al mismo pago y pide su número ([MISIONES.md](MISIONES.md), "La prueba de lectura").
 - **"Comprueba el conteo"**, en cada ranking: la cuenta que recibe los votos. No sale con datos de ejemplo.
-- **"¿Te dio curiosidad?"**, en la guía de wallet: el glosario y el curso básico de XRPL, y el explorador.
+- **"¿Te dio curiosidad?"**, en la guía de wallet: el glosario y el curso básico de XRPL, y el explorador. Desde el 28 de diciembre de 2026 lleva también a la ayuda para leer ahí el propio voto ([MISIONES.md](MISIONES.md), "La guía dibujada").
 
 El explorador enseña la dirección de la wallet y todo lo que ha firmado: se avisa en una línea antes de abrirlo. Hay que volver a pensarlo junto con ocultar la wallet y con el voto oculto (puntos 24 y 28 de la revisión).
 

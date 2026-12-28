@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import DibujoLegal, { type CualDibujo } from "@/components/DibujosLegales";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
+import { FUERA } from "@/lib/explorador";
 import { textos } from "@/lib/i18n";
 import { ANCLA_DE_CONTENIDO, AYUDA_XAMAN, GRIFO, RUTAS_LEGALES, textosLegales, type Bloque } from "@/lib/legales";
 import { TROVE } from "@/lib/rutas";
@@ -12,7 +13,8 @@ import { TROVE } from "@/lib/rutas";
 
 /** Las piezas de cada {marca} de los textos (lib/legales/index.ts, MARCAS_LEGALES). */
 function piezas(lang: string) {
-  const motivos = textos(lang).contacto.formulario.motivos;
+  const todos = textos(lang);
+  const motivos = todos.contacto.formulario.motivos;
   return {
     b: (texto: string) => <strong>{texto}</strong>,
     guia: (texto: string) => <Enlace href="/guide/wallet">{texto}</Enlace>,
@@ -23,6 +25,9 @@ function piezas(lang: string) {
     misVotos: (texto: string) => <Enlace href={TROVE}>{texto}</Enlace>,
     ayudaXaman: (texto: string) => <a href={AYUDA_XAMAN} rel="noopener noreferrer">{texto}</a>,
     grifo: (texto: string) => <a href={GRIFO} rel="noopener noreferrer">{texto}</a>,
+    exploradores: (texto: string) => <a href={FUERA.exploradores} rel="noopener noreferrer">{texto}</a>,
+    botonLeer: <strong>{todos.misiones.lectura.boton}</strong>,
+    botonVer: <strong>{todos.cadena.verVoto}</strong>,
     motivoDatos: <strong>{motivos.privacy}</strong>,
     motivoRetiro: <strong>{motivos.takedown}</strong>,
     motivoFalla: <strong>{motivos.support}</strong>,
@@ -68,7 +73,7 @@ type Props = {
   /** La fecha del texto, si no es la de los términos. */
   fecha?: string;
   /** Los grupos de apartados del índice; cada uno puede llevar un encabezado. */
-  indice: { titulo?: string; id?: string; apartados: Apartado[] }[];
+  indice: { titulo?: string; id?: string; apartados: Pick<Apartado, "id" | "titulo">[] }[];
   children: ReactNode;
 };
 

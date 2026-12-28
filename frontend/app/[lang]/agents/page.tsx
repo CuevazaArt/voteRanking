@@ -4,7 +4,9 @@ import DibujoDelAsistente from "@/components/DibujoDelAsistente";
 import { ReglaDeLaLiga } from "@/components/EnlaceALaLiga";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
+import { DEFAULT_CHAIN } from "@/lib/chains";
 import { ESCRITURAS } from "@/lib/escritura";
+import { servidorPublico } from "@/lib/explorador";
 import { alternativas, textos } from "@/lib/i18n";
 import { AGENTES, rutaDelTema, rutaDelVotoPreparado, SALA } from "@/lib/rutas";
 import { sitioALaVista } from "@/lib/vistaPrevia";
@@ -27,6 +29,14 @@ function Lista({ id, titulo, lista, children }: { id: string; titulo: string; li
   );
 }
 
+const CODIGO = { c: (texto: string) => <code>{texto}</code> };
+
+/** La petición con que se lee un pago en un servidor público de la red, tal como se manda. */
+const peticion = (servidor: string, id: string) => `POST ${servidor}
+Content-Type: application/json
+
+{"method": "tx", "params": [{"transaction": "${id}", "api_version": 2}]}`;
+
 // La página de los asistentes de IA (docs/AGENTES.md). La leen dos: la persona
 // que trae uno y el propio asistente. Todo está en el HTML, sin JavaScript:
 // muchos asistentes leen la página sin abrirla en un navegador.
@@ -35,6 +45,7 @@ export default async function AgentsPage({ params }: { params: Params }) {
   const t = textos(lang).agentes;
   const p = t.preparado;
   const sitio = sitioALaVista();
+  const servidor = servidorPublico(DEFAULT_CHAIN);
   return (
     <article className="guide agentes">
       <header className="legal-cabeza">
@@ -84,6 +95,23 @@ export default async function AgentsPage({ params }: { params: Params }) {
         <ul>{t.asistente.antes.lista.map((x) => <li key={x}>{x}</li>)}</ul>
         <p className="note">{t.asistente.antes.nota}</p>
       </Lista>
+
+      {servidor && (
+        <section className="card agentes-leer" aria-labelledby="leer-titulo">
+          <h2 id="leer-titulo">{t.leer.titulo}</h2>
+          <p>{t.leer.entrada}</p>
+          <ol>
+            {t.leer.pasos.map((paso, i) => (
+              <li key={paso}>
+                <Rico frase={paso} con={CODIGO} />
+                {i === 1 && <pre><code>{peticion(servidor, t.leer.identificador)}</code></pre>}
+              </li>
+            ))}
+          </ol>
+          <h3>{t.leer.ojo.titulo}</h3>
+          <ul>{t.leer.ojo.lista.map((x) => <li key={x}>{x}</li>)}</ul>
+        </section>
+      )}
       <p><Rico frase={t.reporta} con={{ sala: (x: string) => <Enlace href={SALA}>{x}</Enlace> }} /></p>
     </article>
   );

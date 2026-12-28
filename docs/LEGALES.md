@@ -24,7 +24,7 @@ Los términos tienen una **tercera parte, la del Lucky Draw** (`docs/legal/sorte
 
 Si cambia un borrador de `docs/legal/`, se cambia también `frontend/lib/legales/es.ts` y los otros cinco idiomas. La prueba `lib/legales/legales.test.ts` avisa si un borrador gana un apartado que la página no tiene.
 
-Soporte no es un texto legal: ayuda a conectar Xaman y votar en la Testnet, dice qué hacer cuando algo falla y lleva a la guía de wallet, a la ayuda oficial de Xaman y al formulario de contacto. No lleva el aviso.
+Soporte no es un texto legal: ayuda a conectar Xaman y votar en la Testnet, dice qué hacer cuando algo falla y lleva a la guía de wallet, a la ayuda oficial de Xaman y al formulario de contacto. No lleva el aviso. Desde el 28 de diciembre de 2026 explica también cómo leer un voto en el ledger y para qué sirve saberlo (`soporte.ledger`, con su propia ancla, `#read-the-ledger-section`): ver "La guía dibujada" en [MISIONES.md](MISIONES.md).
 
 ## El aviso de privacidad dice lo que hay
 
@@ -51,7 +51,7 @@ Líneas que faltan, para cuando se encienda o se publique cada cosa:
 - **Las páginas:** `frontend/app/[lang]/help`, `terms` y `privacy`, sobre el armazón `components/PaginaLegal.tsx` (título con dibujo, aviso, índice de apartados y una tarjeta por apartado).
 - **Los dibujos:** `components/DibujosLegales.tsx`, propios y con la identidad Verbena: un farolito que alumbra un celular con palomita (soporte), un pergamino de papel picado con un lápiz que escribe (términos) y un candado con cempasúchil junto a tres bloques de cadena (privacidad). Se mueven solo con CSS (clases `.dl-*`), así que obedecen el botón de pausar animaciones y el "reducir movimiento" del sistema; quietos se ven completos.
 
-Las frases pueden traer marcas (`lib/i18n/rico.ts`): `{b:…}` para negritas, `{guia:…}`, `{contacto:…}`, `{terminos:…}`, `{privacidad:…}`, `{politica:…}`, `{misVotos:…}`, `{ayudaXaman:…}`, `{grifo:…}` para enlaces, y `{motivoDatos}`, `{motivoRetiro}`, `{motivoFalla}`, que se cambian por el nombre del motivo tal como sale en el formulario de contacto.
+Las frases pueden traer marcas (`lib/i18n/rico.ts`): `{b:…}` para negritas, `{guia:…}`, `{contacto:…}`, `{terminos:…}`, `{privacidad:…}`, `{politica:…}`, `{misVotos:…}`, `{ayudaXaman:…}`, `{grifo:…}`, `{exploradores:…}` para enlaces, y `{motivoDatos}`, `{motivoRetiro}`, `{motivoFalla}`, que se cambian por el nombre del motivo tal como sale en el formulario de contacto, y `{botonLeer}`, `{botonVer}`, por el de los botones de Trove.
 
 ## Pruebas
 

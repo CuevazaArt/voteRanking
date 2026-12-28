@@ -357,8 +357,9 @@ export default function VoteSheet({
         if (live()) { setStep("choose"); setTx(undefined); setAviso({ estado: "no_entro", texto: t.errores.noEntro }); }
         return;
       }
-      anotar("contar", !outcome ? "no answer in time" : outcome.accepted ? "counted" : `not counted: ${outcome.reason ?? "unknown"}`);
-      terminar(!outcome ? "sin_saber" : outcome.accepted ? "exito" : "no_conto");
+      const reservado = outcome?.reason === "private"; // llegó, y sin su sesión no se dice si contó
+      anotar("contar", !outcome ? "no answer in time" : reservado ? "only its owner can see it" : outcome.accepted ? "counted" : `not counted: ${outcome.reason ?? "unknown"}`);
+      terminar(!outcome || reservado ? "sin_saber" : outcome.accepted ? "exito" : "no_conto");
       if (outcome && outcome.accepted) {
         olvidarEleccion(galaxy, topic); // el voto ya cuenta: la elección en espera se cumple
         // Qué hacer después, paso por paso (lib/guiaDelVoto.ts). Con la hoja abierta, espera a que acabe la fiesta.
@@ -367,6 +368,7 @@ export default function VoteSheet({
       if (!live()) return;
       if (!outcome) { medir("vote_failed", paso("late")); return setStep("late"); }
       setVerdict(outcome);
+      if (reservado) return setStep("late");
       if (!outcome.accepted) { medir("vote_failed", paso("rejected")); return setStep("rejected"); }
       // Segundo tiempo: la cadena lo confirmó.
       setStep("done");
@@ -578,7 +580,7 @@ export default function VoteSheet({
             {/* El voto sin precio solo queda corto si esa wallet ya lo había usado aquí. */}
             {step === "rejected" && <EstadoDelRecorrido estado="no_conto" texto={libre && verdict?.reason === "underpaid" ? t.unaFirma.yaUsado : rejectionText(verdict?.reason, todos.voto.rechazos)} />}
             {step === "late" && (
-              <EstadoDelRecorrido estado="tarda" texto={t.tarde} />
+              <EstadoDelRecorrido estado="tarda" texto={verdict?.reason === "private" ? todos.voto.rechazos.private : t.tarde} />
             )}
             {aviso && !ESTADOS[aviso.estado].interrumpe && <EstadoDelRecorrido estado={aviso.estado} texto={aviso.texto} />}
             {sinSesion && !wallet.account && <p className="note">{sinSesion}</p>}
