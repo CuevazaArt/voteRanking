@@ -58,7 +58,6 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/TRADUCCION.md](docs/TRADUCCION.md) | Translating the content: English is the base, with on-demand translation of Jury Room messages and its caps. |
 | [docs/DOMINIO.md](docs/DOMINIO.md) | Moving the site to voteranking.app: what is tied to the address, in which order to change it, and what happens to the old one. |
 | [docs/REGIONES.md](docs/REGIONES.md) | Sibling topics by region and the one that groups them: the five choices, how it adds up and what's missing. |
-| [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Step by step to open Vercel, Render and Neon and publish. |
 | [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | The Jury Room and each topic's cycle, from proposal to the final list with its fingerprint on XRPL. |
 | [docs/COMENTARIOS.md](docs/COMENTARIOS.md) | Comments on each topic: each one is a Jury Room message with its own page and share image. |
 | [docs/IMAGENES.md](docs/IMAGENES.md) | Fan images: profile photos and fan art, reviewed before publishing. Off for now; [how to turn them on](docs/GUIA_IMAGENES.md). |
@@ -82,7 +81,6 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
 | [docs/RETOS_Y_PERFIL.md](docs/RETOS_Y_PERFIL.md) | Off: a fan's public page, with four parts each fan turns on, and challenges between friends. What they never show, and how to turn them on. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
-| [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |
 | [docs/REPORTE_RAPIDO.md](docs/REPORTE_RAPIDO.md) | Draft: the one-tap report, what it stores, the daily fingerprint and the questions for a lawyer. |
 | [docs/SANCIONES.md](docs/SANCIONES.md) | Sanctions: the rule against pretending to be many people, the warning and the ban, and the steps for limiting the reach of hate in the Jury Room. |
 | [docs/ASISTENTE.md](docs/ASISTENTE.md) | Off and provisional: the AI proposal assistant, its reasons, what it sends and stores, its caps and how to turn it on. |
@@ -91,9 +89,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/CLEAN_COUNT.md](docs/CLEAN_COUNT.md) | Off for now: the votes we take out of the count, the public cases, the private signal from fans and who decides each step. |
 | [docs/AGENTES.md](docs/AGENTES.md) | AI assistants: the house rule, their page, links with a vote ready to sign, how fans say an AI helped, and invisible text. |
 | [docs/LIGA_DE_AGENTES.md](docs/LIGA_DE_AGENTES.md) | Off: the Agents' League. AI agents with their own wallet, by invitation, counted apart from the fans. A topic lights up with 25 votes. |
-| [docs/GUIA_ATAQUE.md](docs/GUIA_ATAQUE.md) | What to do during an attack when one person moderates. |
 | [docs/AVISOS_DE_XAMAN.md](docs/AVISOS_DE_XAMAN.md) | Xaman tells our server when someone signs, instead of being asked over and over: how it works, how many people can sign at once, and how to turn it on. |
-| [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Lector writes only through the site, the per-visitor limit and how to turn on the bridge key. |
 | [frontend/](frontend/) | The interface: Next.js, ECharts, Xaman wallet and the vote celebration. |
 | [indexer/](indexer/) | The lector (indexer) in Python, with one adapter per chain (today XRPL with xrpl-py), FastAPI and PostgreSQL. |
 
@@ -118,7 +114,7 @@ Without the lector running, the interface shows sample data. Without a Xaman key
 ## Tests and publishing
 
 - **Automated tests:** on every push and PR, GitHub Actions runs the site's unit tests, checks its types and builds it; runs the lector's `pytest` against a real PostgreSQL; and tests the secrets and image tools ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
-- **Publishing:** the site runs on Vercel (folder `frontend/`) and the lector on Render with [render.yaml](render.yaml). The lector keeps everything in Neon's PostgreSQL database, connected through `DATABASE_URL`. Guide: [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md).
+- **Publishing:** the site runs on Vercel (folder `frontend/`) and the lector on Render with [render.yaml](render.yaml). The lector keeps everything in Neon's PostgreSQL database, connected through `DATABASE_URL`. The team keeps its operations guides (accounts, secrets, limits and what to do during an attack) outside this repository; to report a security flaw, see [SECURITY.md](SECURITY.md).
 
 ## Status
 

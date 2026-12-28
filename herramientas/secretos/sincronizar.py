@@ -19,7 +19,7 @@ Variables que lee de tu sesión (nunca de un archivo del repositorio):
 
 El script nunca imprime valores de secretos. Solo usa la biblioteca estándar de
 Python y llama al CLI ``bws`` como programa aparte (no usa el SDK de Bitwarden).
-Guía completa: docs/SECRETOS.md
+La guía completa es del equipo y no vive en este repositorio.
 """
 
 from __future__ import annotations

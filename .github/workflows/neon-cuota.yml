@@ -1,6 +1,6 @@
 # Aviso de cuota de Neon (revisión de ataques, hallazgo A3, 19 de diciembre de 2026).
 # Cada día lee cuántas horas de cómputo lleva la base en el mes. Si pasa la
-# mitad de la cuota gratis, o al ritmo actual se acabaría antes de fin de mes,
+# mitad de la cuota, o al ritmo actual se acabaría antes de fin de mes,
 # abre un issue (uno a la vez). Necesita los secretos NEON_API_KEY y
 # NEON_PROJECT_ID (primero en Bitwarden); sin ellos no hace nada.
 name: Cuota de Neon
@@ -38,6 +38,6 @@ jobs:
           if [ "$abiertos" = "0" ]; then
             gh api "repos/${GITHUB_REPOSITORY}/labels" -f name=neon-cuota -f color=ff5fa8 >/dev/null 2>&1 || true
             gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="La base de Neon va por más de la mitad de su cuota" \
-              -f body="$TEXTO Revisa si un bot la mantiene despierta (caché y límite de lecturas del lector) o si conviene subir de plan." \
+              -f body="$TEXTO Los pasos a seguir están en la guía de operación del equipo." \
               -f "labels[]=neon-cuota" >/dev/null
           fi
