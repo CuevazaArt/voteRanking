@@ -146,22 +146,6 @@ def test_reading_and_rebuilding_agree(comprado):
     assert _saved(comprado.pool) == before
 
 
-def test_a_boost_still_feeds_its_missions(store, magos, pool):
-    """Las piezas de Trove no cambian aquí: un pagado sigue sumando en Escalar y Reparar,
-    aunque ya no sea él quien sube al candidato."""
-    store.ingest("xrpl-testnet", [
-        vote("A", "w1", "merlin", "2026-08-01 10:00"), vote("B", "w2", "merlin", "2026-08-01 10:05"),
-        vote("C", "me", "merlin", "2026-08-01 10:10"),
-        vote("D", "me", "dumbledore", "2026-08-01 11:00", amount=1000),    # el último, en cero
-        vote("E", "w3", "dumbledore", "2026-08-01 12:00"),                 # con este voto pasa a gandalf
-    ], None)
-    with pool.connection() as conn:
-        mine = {v["kind"]: v for v in Missions(pool, "xrpl-testnet")._read_votes(conn, "me", datetime(2026, 9, 1, tzinfo=timezone.utc)).votes}
-    assert mine["paid"]["fewest"] is True
-    assert mine["paid"]["climbed_at"] == datetime(2026, 8, 1, 12, tzinfo=timezone.utc)
-    assert mine["free"]["climbed_at"] is None
-
-
 def test_the_seals_of_trove_count_votes_not_boosts(store, magos, pool):
     """El sello de una temporada dice cuántos votos dio, y el del tema, quién es su favorito."""
     store.ingest("xrpl-testnet", [

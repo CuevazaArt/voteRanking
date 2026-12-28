@@ -34,6 +34,7 @@ Aquí una huella es un código calculado a partir de otro dato, no algo de tu cu
 - **Tu rango de edad**: de 13 a 17, o 18 o más. Nunca tu edad exacta ni tu fecha de nacimiento. El sitio no se lo muestra a nadie más. Si dices que tienes menos de 13, no abrimos la cuenta ni guardamos tu respuesta.
 - **Tus temas**, hasta tres, si eliges alguno.
 - **Tus cintas y tus misiones**: el orden que le das a un ranking, y las etapas y los sellos que has ganado. Una cinta no es un voto.
+- **Cuándo dijiste "Sigo con…"**: el tema y el día, para contar tus misiones y tus boletos. Solo lo ves tú, y se borra con tu cuenta.
 - **Tus reacciones y las postulaciones que apoyas**. Los demás solo ven cuántas hay.
 - **Los reportes que envías**: qué reportaste, el motivo y tu nota. Los lee el equipo, y el sitio nunca muestra que son tuyos.
 - **Tus entradas**: una huella de la llave de cada sesión y sus fechas. Una sesión dura hasta 30 días, pero su registro se queda hasta que borras tu cuenta. También guardamos cerca de un día una huella del comprobante que nos da Xaman, para que no se use dos veces.

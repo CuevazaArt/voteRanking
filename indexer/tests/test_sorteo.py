@@ -19,6 +19,7 @@ from voteranking_indexer.arte import MEMOS_LIMIT, memos_size
 from voteranking_indexer.chains import ChainDrawEntry
 from voteranking_indexer.chains.xrpl import copy_entry, parse_draw_entry, parse_entry
 from voteranking_indexer.draws import DrawRules, Draws
+from voteranking_indexer.follows import Follows
 from voteranking_indexer.forum import Forum, ForumError
 from voteranking_indexer.idiomas import SITE_LANGS
 from voteranking_indexer.memo import (MEMO_TYPE_DRAW, MEMO_TYPE_TICKET, VoteMemo, build_draw_memo, build_memo,
@@ -169,9 +170,10 @@ def draws(pool, forum, store, ledgers, cielo):
     return make(pool, forum, store, ledgers)
 
 
-def cast(store, who: int, n: int, when: str = "2026-12-20 10:00", candidate: str = "alpha", **kwargs) -> None:
-    """La wallet `who` vota gratis en los primeros `n` temas."""
-    store.ingest(CHAIN, [vote(tx("vote", who, i), fan(who), candidate, when, topic=TOPICS[i], **kwargs) for i in range(n)], None)
+def cast(store, who: int, weeks: int = 3, first: str = "2026-12-02 10:00", topics: list[str] = TOPICS) -> None:
+    """La wallet `who` sigue temas `weeks` semanas seguidas: vota gratis en uno nuevo cada semana."""
+    store.ingest(CHAIN, [vote(tx("vote", who, i), fan(who), "alpha", ts(first) + 7 * 86400 * i, topic=topics[i])
+                         for i in range(weeks)], None)
 
 
 def enter(store, ledgers, who: int, draw: str = WEEK, when: str = "2026-12-29 10:00", *, n: int = 0, amount: int = 1,
@@ -199,9 +201,9 @@ def row(pool, draw: str = WEEK) -> dict:
 
 def entrants(pool, draw: str = WEEK) -> dict[str, tuple]:
     with pool.connection() as conn:
-        rows = conn.execute("SELECT w.address, n.own_votes, n.tickets, n.left_out FROM draw_entrants n "
+        rows = conn.execute("SELECT w.address, n.weeks, n.tickets, n.left_out FROM draw_entrants n "
                             "JOIN wallets w ON w.id = n.wallet_id WHERE n.draw_id = %s", (draw,)).fetchall()
-    return {r["address"]: (r["own_votes"], r["tickets"], r["left_out"]) for r in rows}
+    return {r["address"]: (r["weeks"], r["tickets"], r["left_out"]) for r in rows}
 
 
 def fails(call, *args, **kwargs) -> str:
@@ -211,10 +213,10 @@ def fails(call, *args, **kwargs) -> str:
 
 
 def week_with(store, ledgers, draws, people: int = 5) -> None:
-    """Una semana con `people` fans de 10 votos que ya entraron, lista para cerrar."""
+    """Una semana con `people` fans con tres semanas que ya entraron, lista para cerrar."""
     draws.tick(at("2026-12-28 12:00"))
     for who in range(1, people + 1):
-        cast(store, who, 10)
+        cast(store, who)
         enter(store, ledgers, who, when=f"2026-12-29 10:{who:02d}")
 
 
@@ -320,7 +322,7 @@ def test_the_reader_tells_an_entry_from_everything_else():
 
 def test_the_ticket_fits_in_one_payment_and_states_the_rules():
     longest = "topic-2027-03-01-" + "a" * 64
-    memos = sorteo.entry_memos(draw_id=longest, title="Topic: " + "a" * 64, address=fan(1), own_votes=43, tickets=4,
+    memos = sorteo.entry_memos(draw_id=longest, title="Topic: " + "a" * 64, address=fan(1), weeks=13, tickets=4,
                                closes_at=SEASON_END, wait_ledgers=1000, seal="0123456789abcdef")
     assert memos_size(memos) <= MEMOS_LIMIT and len(memos) == 2
     assert parse_draw_memo(memos) == (longest, "0123456789abcdef")
@@ -328,12 +330,12 @@ def test_the_ticket_fits_in_one_payment_and_states_the_rules():
     assert bytes.fromhex(memos[0]["Memo"]["MemoType"]).decode() == MEMO_TYPE_TICKET
     lines = ticket.split("\n")
     assert all(len(line) <= sorteo.WIDTH + 2 for line in lines)
-    for said in ("LUCKY DRAW", "I enter this draw of my own will.", "Tickets: 4   My own votes: 43", "List closes Mar 1, 2027, 00:00 UTC",
+    for said in ("LUCKY DRAW", "I enter this draw of my own will.", "Tickets: 4   My weeks: 13", "List closes Mar 1, 2027, 00:00 UTC",
                  "Lucky ledger: closing ledger +1000", "voteRanking charges nothing.", "The prize has no cash value."):
         assert said in ticket
     # El talón sale de la wallet y del sorteo: otra wallet, otro talón.
-    other = sorteo.ticket_text(draw_id=WEEK, title="Week", address=fan(2), own_votes=10, tickets=1, closes_at=SEASON_END, wait_ledgers=1000)
-    mine = sorteo.ticket_text(draw_id=WEEK, title="Week", address=fan(1), own_votes=10, tickets=1, closes_at=SEASON_END, wait_ledgers=1000)
+    other = sorteo.ticket_text(draw_id=WEEK, title="Week", address=fan(2), weeks=3, tickets=1, closes_at=SEASON_END, wait_ledgers=1000)
+    mine = sorteo.ticket_text(draw_id=WEEK, title="Week", address=fan(1), weeks=3, tickets=1, closes_at=SEASON_END, wait_ledgers=1000)
     assert other != mine and "ADMIT ONE FAN  *  1 TICKET" in mine and "1 TICKETS" not in mine
 
 
@@ -403,7 +405,7 @@ def test_the_weekly_draw_closes_next_monday(pool, draws):
     assert (seen["kind"], seen["state"], seen["closes_at"], seen["season_number"], seen["season_ends_at"]) == \
         ("weekly", "open", at("2027-01-04 00:00"), 1, SEASON_END)
     # Las reglas quedan escritas en el sorteo: cambiar los números después no lo toca.
-    assert (seen["votes_per_ticket"], seen["min_people"], seen["first_vote_days"], seen["wait_ledgers"]) == (10, 5, 7, 1000)
+    assert (seen["weeks_per_ticket"], seen["min_people"], seen["first_vote_days"], seen["wait_ledgers"]) == (3, 5, 7, 1000)
     # Solo valen las entradas del sitio. La huella de la llave de los sellos se publica
     # desde el anuncio; la llave, hasta que cierra la lista.
     assert seen["site_entries_only"] is True and seen["seal_key"] is None
@@ -435,14 +437,14 @@ def test_the_season_close_opens_one_draw_per_topic_and_the_crown(pool, draws):
 def test_who_gets_tickets_and_who_is_left_out(pool, store, ledgers, draws):
     draws.tick(at("2026-12-28 12:00"))
     for who in range(1, 6):
-        cast(store, who, 10)
-    cast(store, 6, 9)                                   # no junta 10 votos propios
-    cast(store, 7, 12, when="2026-12-29 09:00")         # su primer voto no tiene 7 días al cerrar
-    cast(store, 8, 10)                                  # expulsada
-    cast(store, 9, 10)                                  # mismo origen que la 1
-    cast(store, 10, 10)                                 # firma, pero su pago falla en la red
-    cast(store, 11, 10)                                 # firma tarde
-    # Los Empujones no dan boletos: la 6 paga nueve votos más y sigue sin boleto.
+        cast(store, who)
+    cast(store, 6, 2)                                   # no junta tres semanas
+    cast(store, 7, 1, first="2026-12-29 09:00")         # su primer voto no tiene 7 días al cerrar
+    cast(store, 8)                                      # expulsada
+    cast(store, 9)                                      # mismo origen que la 1
+    cast(store, 10)                                     # firma, pero su pago falla en la red
+    cast(store, 11)                                     # firma tarde
+    # Los Boosts no dan boletos: la 6 paga dos en otra semana y sigue sin boleto.
     store.ingest(CHAIN, [vote(tx("boost", 6, i), fan(6), "alpha", "2026-12-21 10:00", amount=1000 * (i + 1) ** 2, topic=TOPICS[0])
                          for i in range(3)], None)
     with pool.connection() as conn:
@@ -460,8 +462,8 @@ def test_who_gets_tickets_and_who_is_left_out(pool, store, ledgers, draws):
 
     assert close_week(store, ledgers, draws)["closed"] == 1
     assert entrants(pool) == {
-        fan(1): (10, 1, None), fan(2): (10, 1, None), fan(3): (10, 1, None), fan(4): (10, 1, None), fan(5): (10, 1, None),
-        fan(6): (9, 0, "no_ticket"), fan(7): (12, 0, "too_new"), fan(8): (10, 0, "banned"), fan(9): (10, 0, "same_person"),
+        fan(1): (3, 1, None), fan(2): (3, 1, None), fan(3): (3, 1, None), fan(4): (3, 1, None), fan(5): (3, 1, None),
+        fan(6): (2, 0, "no_ticket"), fan(7): (1, 0, "too_new"), fan(8): (3, 0, "banned"), fan(9): (3, 0, "same_person"),
     }
     seen = row(pool)
     closing = Ledgers.first_at(at("2027-01-04 00:00"))
@@ -472,17 +474,31 @@ def test_who_gets_tickets_and_who_is_left_out(pool, store, ledgers, draws):
     assert seen["list_hash"] == hashlib.sha256(seen["list_text"].encode()).hexdigest()
 
 
-def test_every_ten_own_votes_is_a_ticket_and_moving_a_vote_keeps_it(pool, store, ledgers, draws):
+def test_every_three_weeks_following_a_topic_is_a_ticket(pool, forum, store, ledgers, draws):
+    """Palabras de Juan (27 dic 2026): "Cada tres semanas". Cuenta volver, no cuántos temas."""
     draws.tick(at("2026-12-28 12:00"))
     for who in range(1, 5):
-        cast(store, who, 10)
+        cast(store, who)
         enter(store, ledgers, who, when=f"2026-12-29 10:{who:02d}")
-    cast(store, 5, 12)
-    # Mover el voto gratis de un tema no lo vuelve dos votos.
-    store.ingest(CHAIN, [vote(tx("move", 5), fan(5), "beta", "2026-12-27 10:00", topic=TOPICS[0], move=True)], None)
+    # La 6 votó en los doce temas la misma tarde: es una semana.
+    store.ingest(CHAIN, [vote(tx("vote", 6, i), fan(6), "alpha", "2026-12-20 10:00", topic=t) for i, t in enumerate(TOPICS)], None)
+    # La 5 votó en un solo tema y volvió: movió su voto, escribió y dijo que sigue. Lo que
+    # haga de más en la misma semana no suma, y lo de la semana del cierre tampoco.
+    store.ingest(CHAIN, [vote(tx("vote", 5), fan(5), "alpha", "2026-12-02 10:00", topic=TOPICS[0]),
+                         vote(tx("move", 5), fan(5), "beta", "2026-12-09 11:00", topic=TOPICS[0], move=True)], None)
+    ana = session(forum, 5, at("2026-12-09 12:00"))
+    follows = Follows(pool, CHAIN, 3)
+    assert follows.follow(ana, TOPICS[0], at("2026-12-09 12:00"))["added"] is False
+    forum.comment(ana, TOPICS[0], "Beta shines all year", now=at("2026-12-15 10:00"))
+    assert follows.follow(session(forum, 5, at("2026-12-23 10:00")), TOPICS[0], at("2026-12-23 10:00"))["added"] is True
+    assert follows.follow(session(forum, 5, at("2027-01-04 00:00")), TOPICS[0], at("2027-01-04 00:00"))["added"] is True
     enter(store, ledgers, 5)
+    enter(store, ledgers, 6, when="2026-12-29 11:00")
     close_week(store, ledgers, draws)
-    assert entrants(pool)[fan(5)] == (12, 1, None)
+    assert entrants(pool)[fan(5)] == (4, 1, None) and entrants(pool)[fan(6)] == (1, 0, "no_ticket")
+    # Lo que se publica es cuántas semanas, nunca en qué tema ni de qué manera.
+    shown = next(e for e in draws.detail(WEEK)["entrants"] if e["wallet"] == fan(5))
+    assert set(shown) == {"wallet", "tx", "at", "weeks", "tickets", "left_out", "seal"} and shown["weeks"] == 4
 
 
 def test_with_fewer_than_five_people_there_is_no_draw(pool, store, ledgers, draws):
@@ -517,7 +533,7 @@ def test_same_origin_is_read_from_the_network_when_the_list_closes(pool, forum, 
     close_week(store, ledgers, draws)
     seen = entrants(pool)
     # Entra la wallet que firmó primero; la otra del mismo origen queda fuera.
-    assert seen[fan(1)] == (10, 1, None) and seen[fan(2)] == (10, 0, "same_person")
+    assert seen[fan(1)] == (3, 1, None) and seen[fan(2)] == (3, 0, "same_person")
     assert (row(pool)["people"], row(pool)["tickets"]) == (5, 5)
 
 
@@ -525,7 +541,6 @@ def test_same_origin_is_read_from_the_network_when_the_list_closes(pool, forum, 
 
 def test_the_lucky_ledger_picks_the_winner_and_the_piece_is_born(pool, store, ledgers, draws):
     week_with(store, ledgers, draws, people=6)
-    cast(store, 6, 12)  # doce votos propios: sigue siendo un boleto
     close_week(store, ledgers, draws)
     # Antes de que cierre el ledger de la suerte no pasa nada.
     read_to(store, ledgers, "2027-01-04 00:30")
@@ -627,13 +642,13 @@ def test_waiting_does_not_wake_the_database(pool, store, ledgers, draws):
 # ================= El cierre de temporada y su acta =================
 
 def season_close(pool, forum, store, ledgers, signer=None) -> Draws:
-    """Seis fans con 10 votos (temas 1 a 10) y uno con 12 entran a la Season Crown y a
+    """Seis fans con tres semanas (temas 1 a 3) y uno que además votó en el 11 entran a la Season Crown y a
     las piezas de los temas 1 y 11. En el tema 11 solo votó uno: ahí no hay sorteo."""
     draws = make(pool, forum, store, ledgers, signer=signer)
     draws.tick(at("2027-02-15 00:00:01"))
     for who in range(1, 7):
-        cast(store, who, 10)
-    cast(store, 7, 12)
+        cast(store, who)
+    cast(store, 7, topics=[TOPICS[0], TOPICS[1], TOPICS[10]])
     for who in range(1, 8):
         enter(store, ledgers, who, draw="crown-2027-03-01", when=f"2027-02-20 10:{who:02d}")
         enter(store, ledgers, who, draw="topic-2027-03-01-sky-01", when=f"2027-02-20 11:{who:02d}")
@@ -644,12 +659,12 @@ def season_close(pool, forum, store, ledgers, signer=None) -> Draws:
 
 
 def test_topic_treasures_are_one_ticket_each_and_the_crown_takes_them_all(pool, forum, store, ledgers, cielo):
-    # Con un boleto cada 6 votos propios, los 12 de la wallet 7 son dos boletos en la Season Crown.
-    draws = make(pool, forum, store, ledgers, rules=DrawRules(votes_per_ticket=6))
+    # Las seis semanas de la wallet 7 son dos boletos en la Season Crown.
+    draws = make(pool, forum, store, ledgers)
     draws.tick(at("2027-02-15 00:00:01"))
     for who in range(1, 7):
-        cast(store, who, 10)
-    cast(store, 7, 12)
+        cast(store, who)
+    cast(store, 7, 6, topics=[*TOPICS[:5], TOPICS[10]])
     for who in range(1, 8):
         enter(store, ledgers, who, draw="crown-2027-03-01", when=f"2027-02-20 10:{who:02d}")
         enter(store, ledgers, who, draw="topic-2027-03-01-sky-01", when=f"2027-02-20 11:{who:02d}")
@@ -659,13 +674,13 @@ def test_topic_treasures_are_one_ticket_each_and_the_crown_takes_them_all(pool, 
     # Sin sorteo: once piezas de tema y el semanal del 22 de febrero, al que nadie entró.
     assert (done["closed"], done["void"]) == (2, 12)
     crown, topic = entrants(pool, "crown-2027-03-01"), entrants(pool, "topic-2027-03-01-sky-01")
-    assert crown[fan(1)] == (10, 1, None) and crown[fan(7)] == (12, 2, None)
+    assert crown[fan(1)] == (3, 1, None) and crown[fan(7)] == (6, 2, None)
     assert row(pool, "crown-2027-03-01")["tickets"] == 8
     # En la pieza de un tema, un boleto por persona, tenga los que tenga.
-    assert topic[fan(7)] == (12, 1, None) and row(pool, "topic-2027-03-01-sky-01")["tickets"] == 7
+    assert topic[fan(7)] == (6, 1, None) and row(pool, "topic-2027-03-01-sky-01")["tickets"] == 7
     # La pieza de un tema es para quien votó en ese tema.
     eleven = entrants(pool, "topic-2027-03-01-sky-11")
-    assert eleven[fan(1)] == (10, 0, "not_in_topic") and eleven[fan(7)] == (12, 1, None)
+    assert eleven[fan(1)] == (3, 0, "not_in_topic") and eleven[fan(7)] == (6, 1, None)
     assert row(pool, "topic-2027-03-01-sky-11")["void_reason"] == "not_enough_people"
     assert row(pool, "topic-2027-03-01-sky-05")["void_reason"] == "not_enough_people"  # nadie entró
 
@@ -847,7 +862,7 @@ def session(forum, who: int, when: datetime, method: str = "wallet") -> dict:
 def test_the_site_builds_the_entry_and_the_fan_only_signs(pool, forum, store, ledgers, draws, requests, x):
     now = at("2026-12-29 12:00")
     draws.tick(at("2026-12-28 12:00"))
-    cast(store, 1, 10)
+    cast(store, 1)
     ana = session(forum, 1, now)
     asked = requests.create(ana, "draw", draw=WEEK, lang="es", now=now)
     body = x.made[asked["uuid"]]["body"]
@@ -857,7 +872,7 @@ def test_the_site_builds_the_entry_and_the_fan_only_signs(pool, forum, store, le
     assert memos_size(sent["Memos"]) <= MEMOS_LIMIT
     assert parse_draw_memo(sent["Memos"]) == (WEEK, site_seal(WEEK, 1))
     ticket = bytes.fromhex(sent["Memos"][0]["Memo"]["MemoData"]).decode("ascii")
-    assert "Week of Jan 4, 2027" in ticket and "Tickets: 1   My own votes: 10" in ticket
+    assert "Week of Jan 4, 2027" in ticket and "Tickets: 1   My weeks: 3" in ticket
     # El lector la reconoce cuando llega a la red.
     read = parse_draw_entry({"hash": "E" * 64, "ledger_index": 5, "validated": True, "close_time_iso": "2026-12-29T12:00:10Z",
                              "tx_json": {**sent, "date": 1}, "meta": {"TransactionResult": "tesSUCCESS", "delivered_amount": "1"}},
@@ -871,9 +886,9 @@ def test_the_site_builds_the_entry_and_the_fan_only_signs(pool, forum, store, le
 def test_who_cannot_ask_for_an_entry(pool, forum, store, ledgers, draws, requests, x):
     now = at("2026-12-29 12:00")
     draws.tick(at("2026-12-28 12:00"))
-    cast(store, 1, 10)
-    cast(store, 2, 9)
-    cast(store, 3, 10, when="2026-12-29 09:00")
+    cast(store, 1)
+    cast(store, 2, 2)
+    cast(store, 3, 1, first="2026-12-29 09:00")
     ana = session(forum, 1, now)
     assert fails(requests.create, None, "draw", draw=WEEK, now=now) == "login_required"
     assert fails(requests.create, session(forum, 2, now), "draw", draw=WEEK, now=now) == "draw_no_ticket"
@@ -900,10 +915,10 @@ def test_who_cannot_ask_for_an_entry(pool, forum, store, ledgers, draws, request
 def test_what_each_fan_sees(pool, forum, store, ledgers, draws):
     now = at("2026-12-29 12:00")
     draws.tick(at("2026-12-28 12:00"))
-    cast(store, 1, 12)
+    cast(store, 1, 4)
     ana = session(forum, 1, now)
     seen = draws.mine(ana, now)
-    assert (seen["own_votes"], seen["tickets"], seen["votes_per_ticket"], seen["banned"], seen["treasures"]) == (12, 1, 10, False, [])
+    assert (seen["weeks"], seen["tickets"], seen["weeks_per_ticket"], seen["banned"], seen["treasures"]) == (4, 1, 3, False, [])
     assert [(d["id"], d["mine"]) for d in seen["draws"]] == [
         (WEEK, {"entered": False, "tx": None, "tickets": 1, "can_enter": True, "why_not": None})]
     found = enter(store, ledgers, 1)
@@ -911,14 +926,14 @@ def test_what_each_fan_sees(pool, forum, store, ledgers, draws):
     assert again["mine"] == {"entered": True, "tx": found, "tickets": 1, "can_enter": False, "why_not": None} and again["entries"] == 1
     # Quien todavía no vota ve por qué no puede entrar, sin error.
     new = draws.mine(session(forum, 5, now), now)
-    assert (new["own_votes"], new["tickets"]) == (0, 0) and new["draws"][0]["mine"]["why_not"] == "no_ticket"
+    assert (new["weeks"], new["tickets"]) == (0, 0) and new["draws"][0]["mine"]["why_not"] == "no_ticket"
     assert fails(draws.mine, None) == "login_required"
 
 
 def test_only_entries_born_on_the_site_count(pool, forum, store, ledgers, draws):
     draws.tick(at("2026-12-28 12:00"))
     for who in range(1, 9):
-        cast(store, who, 10)
+        cast(store, who)
     for who in range(1, 6):
         enter(store, ledgers, who, when=f"2026-12-29 10:{who:02d}")
     assert all(draws.seal(WEEK, fan(who)) == site_seal(WEEK, who) for who in range(1, 9))
@@ -930,8 +945,8 @@ def test_only_entries_born_on_the_site_count(pool, forum, store, ledgers, draws)
     close_week(store, ledgers, draws)
     seen = entrants(pool)
     # El pago directo no participa. No se borra ni se sanciona: sale en la lista de quienes firmaron, marcado.
-    assert seen[fan(6)] == (10, 0, "not_from_site") and seen[fan(7)] == (10, 0, "not_from_site")
-    assert seen[fan(8)] == (10, 1, None) and f"{sealed}:1" in row(pool)["list_text"]
+    assert seen[fan(6)] == (3, 0, "not_from_site") and seen[fan(7)] == (3, 0, "not_from_site")
+    assert seen[fan(8)] == (3, 1, None) and f"{sealed}:1" in row(pool)["list_text"]
     assert (row(pool)["tickets"], row(pool)["people"], row(pool)["entries"]) == (6, 6, 8)
     with pool.connection() as conn:
         assert conn.execute("SELECT count(*) AS n FROM chain_draw_entries").fetchone()["n"] == 9
@@ -951,10 +966,10 @@ def test_with_the_rule_off_a_direct_payment_counts_too(pool, forum, store, ledge
     draws.tick(at("2026-12-28 12:00"))
     assert row(pool)["site_entries_only"] is False
     for who in range(1, 6):
-        cast(store, who, 10)
+        cast(store, who)
         enter(store, ledgers, who, when=f"2026-12-29 10:{who:02d}", seal="")
     close_week(store, ledgers, draws)
-    assert all(seen == (10, 1, None) for seen in entrants(pool).values()) and row(pool)["tickets"] == 5
+    assert all(seen == (3, 1, None) for seen in entrants(pool).values()) and row(pool)["tickets"] == 5
     assert DrawRules().site_entries_only is True  # lo que eligió Juan
 
 
@@ -978,7 +993,7 @@ def test_the_public_routes(pool, store, ledgers, draws, site):
     week_with(store, ledgers, draws, people=6)
     seen = site.get("/draws").json()
     assert seen["enabled"] is True and seen["project_account"] == PROJECT and seen["memo_type"] == "voteRanking/draw/v1"
-    assert seen["rules"]["votes_per_ticket"] == 10 and seen["record_account"] is None
+    assert seen["rules"]["weeks_per_ticket"] == 3 and seen["record_account"] is None
     assert [(d["id"], d["entries"], d["state"]) for d in seen["open"]] == [(WEEK, 6, "open")]
     one = site.get(f"/draws/{WEEK}").json()
     assert [e["wallet"] for e in one["entrants"]] == [fan(n) for n in range(1, 7)] and one["list"] == []
@@ -998,11 +1013,11 @@ def test_the_public_routes(pool, store, ledgers, draws, site):
 def test_the_fan_routes(pool, store, ledgers, draws, site, x):
     draws.tick(at("2026-12-28 12:00"))
     draws.clock = lambda: at("2026-12-29 12:00")  # las rutas miran el reloj del servidor
-    cast(store, 1, 10)
+    cast(store, 1)
     ana = bearer(site.forum, 1)
     assert site.get("/jury-room/me", headers=ana).json()["draws"] is True
     mine = site.get("/jury-room/account/draws", headers=ana).json()
-    assert (mine["own_votes"], mine["tickets"], mine["draws"][0]["mine"]["can_enter"]) == (10, 1, True)
+    assert (mine["weeks"], mine["tickets"], mine["draws"][0]["mine"]["can_enter"]) == (3, 1, True)
     asked = site.post("/jury-room/wallet-requests", headers=ana, json={"kind": "draw", "draw": WEEK, "lang": "en"})
     assert asked.status_code == 200 and parse_draw_memo(x.made[asked.json()["uuid"]]["body"]["txjson"]["Memos"])[0] == WEEK
     refused = site.post("/jury-room/wallet-requests", headers=ana, json={"kind": "draw", "draw": "weekly-1999-01-04"})
@@ -1076,15 +1091,15 @@ def test_the_reader_reads_entries_only_when_the_draw_is_on(pool, store, cielo):
 @pytest.mark.real_accounts
 def test_votes_waiting_for_an_account_earn_no_tickets(pool, store, ledgers, draws, forum):
     """El sorteo cuenta los mismos votos que el ranking: los de una wallet sin cuenta esperan
-    (migración 0060), y dan boleto desde que la abre."""
+    (migración 0060) y valen desde que la abre, así que juntos son una sola semana."""
     forum.on_account_opened = store.open_account
-    cast(store, 1, 10)
+    cast(store, 1)
 
-    def own_votes() -> int:
+    def weeks() -> int:
         with pool.connection() as conn:
             wallet = conn.execute("SELECT id FROM wallets WHERE address = %s", (fan(1),)).fetchone()["id"]
-            return draws._standing(conn, [wallet], datetime.now(timezone.utc) + timedelta(days=1))[wallet]["own_votes"]
+            return draws._standing(conn, [wallet], datetime.now(timezone.utc) + timedelta(days=1))[wallet]["weeks"]
 
-    assert own_votes() == 0
+    assert weeks() == 0
     forum.open_signed(forum.new_sign_in_nonce()["nonce"], fan(1), "huella")
-    assert own_votes() == 10
+    assert weeks() == 1

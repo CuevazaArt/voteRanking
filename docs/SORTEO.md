@@ -4,7 +4,7 @@
 
 Juan pidió el 26 de diciembre un sorteo cuyos premios fueran *"assets únicos dentro de la web"*, eligió sus 18 puntos sobre el diseño (`sorteo-de-piezas-unicas.html`, en los archivos del proyecto) y dijo *"constrúyelo ya"*. El 27 eligió tres cosas más: el acta lleva *"lo necesario y en sí mismo una imagen para celebrarlo"*, valen *"solo las del sitio"* y el cierre de temporada son *"dos transacciones"*.
 
-En una frase: cada 10 votos propios dan un boleto; con una firma en Xaman el fan entra a un sorteo; la huella de un ledger que todavía no existe elige el boleto ganador, y de esa misma huella sale un **Treasure**: un dibujo y una tonada que nadie más tiene.
+En una frase: cada 3 semanas de seguir algún tema dan un boleto; con una firma en Xaman el fan entra a un sorteo; la huella de un ledger que todavía no existe elige el boleto ganador, y de esa misma huella sale un **Treasure**: un dibujo y una tonada que nadie más tiene.
 
 **El premio no tiene valor económico** (no es dinero, XRP, un token ni un NFT; no se transfiere, no se vende, no se canjea) **y entrar no cuesta nada más que lo que pide la red** (un pago de 1 drop y la comisión). Lo dicen el boleto que firma el fan, el texto que lee en Xaman, la página y los términos.
 
@@ -12,7 +12,7 @@ En una frase: cada 10 votos propios dan un boleto; con una firma en Xaman el fan
 
 | Regla | Valor | De dónde sale |
 |---|---|---|
-| Boleto | 1 por cada 10 votos propios vigentes de la temporada, al cerrar la lista. Sin tope. Los Boosts no dan boletos | Elección de Juan |
+| Boleto | 1 por cada 3 semanas de la temporada en las que siguió algún tema ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)), al cerrar la lista. Seguir uno o tres temas en una semana cuenta igual. Los Boosts no dan boletos | Elección de Juan, 27 de diciembre ("Cada tres semanas"). Antes eran 10 votos propios, y con 8 temas al frente nadie juntaba ni uno |
 | Entrar | Una firma por sorteo: un pago de 1 drop a la cuenta del proyecto, con dos notas | Elección de Juan |
 | Qué entradas valen | Solo las que nacen de una solicitud del sitio (sección 3) | Elección de Juan, 27 de diciembre |
 | Antigüedad | El primer voto contado debe tener 7 días al cerrar la lista | Elección de Juan |
@@ -26,7 +26,7 @@ En una frase: cada 10 votos propios dan un boleto; con una firma en Xaman el fan
 
 Los números viven en `DrawRules` (`indexer/voteranking_indexer/draws.py`). Cada sorteo guarda los suyos al anunciarse y ya no cambian: van escritos en el boleto que firma cada fan.
 
-**Dos supuestos** que conviene que Juan confirme: los votos que cuentan son los de la temporada en curso, y en el sorteo de un tema cada persona lleva un solo boleto.
+**Dos supuestos** que conviene que Juan confirme: las semanas que cuentan son las de la temporada en curso, y en el sorteo de un tema cada persona lleva un solo boleto.
 
 ## 2. Lo que se escribe en la red
 
@@ -42,7 +42,7 @@ Un pago de 1 drop a la cuenta del proyecto con dos notas. La primera es el bolet
 |  Weekly Treasure                     |
 |--------------------------------------|
 |  I enter this draw of my own will.   |
-|  Tickets: 3   My own votes: 34       |
+|  Tickets: 3   My weeks: 10           |
 |  List closes Jan 11, 2027, 00:00 UTC |
 |  Lucky ledger: closing ledger +1000  |
 |  voteRanking charges nothing.        |
@@ -65,7 +65,7 @@ Un pago de 1 drop a la cuenta del proyecto con dos notas. La primera es el bolet
 {"d":"weekly-2027-01-11","s":"8e73b9f5f7cc3b13"}
 ```
 
-Tipos: `voteRanking/ticket/v1` y `voteRanking/draw/v1`. Este ejemplo ocupa 997 de los 1,024 bytes que admite la red. El talón del centro sale de la wallet y del sorteo; si el boleto no cabe, se le quitan renglones al talón, nunca a las reglas.
+Tipos: `voteRanking/ticket/v1` y `voteRanking/draw/v1`. Este ejemplo llena casi por completo los 1,024 bytes que admite la red. El talón del centro sale de la wallet y del sorteo; si el boleto no cabe, se le quitan renglones al talón, nunca a las reglas.
 
 ### El acta del cierre de temporada, que firma el servidor
 
@@ -137,16 +137,18 @@ Con `VR_SORTEO_SOLO_DEL_SITIO=0` valdría cualquier pago con la nota. Es decisi�
 
 Si el ganador ya ganó un semanal en la temporada, se repite la cuenta con el intento siguiente. Si la red ya no guarda el ledger necesario pasados 3 días, o la red de pruebas se reinicia, el sorteo se anula.
 
+**Los boletos de cada quien también se comprueban.** La lista pública dice, de cada wallet, cuántas semanas lleva y cuántos boletos le tocaron. "Check it yourself" repite la división (semanas entre 3) y revisa que en la lista esté justo ese número de boletos de cada entrada. **Lo que no se puede comprobar desde fuera es cuántas semanas siguió cada wallet:** las cuenta el sitio, porque el toque "Sigo con…" y los mensajes no están en la red. Antes, con votos, cualquiera podía contarlos en el ledger. La página lo dice con esas palabras.
+
 La misma cuenta está escrita dos veces, en el lector (`draws.py`) y en el navegador (`frontend/lib/sorteo.ts`), y las pruebas usan los mismos ejemplos en los dos lados.
 
 ## 5. Dónde vive
 
 - **Lector:** `draws.py` (reglas, lista, sorteo, acta), `actas.py` (la wallet de actas), `memo.py` y `chains/xrpl.py` (leer la entrada), `firma.py` (lo que se lee en Xaman), `xaman.py` (la solicitud), `api.py` (`GET /draws`, `GET /draws/<sorteo>`, `GET /jury-room/account/draws`).
-- **Base:** migración 0041, cinco tablas nuevas: `draws`, `chain_draw_entries`, `draw_entrants`, `treasures` y `draw_records`. No toca ninguna tabla que ya exista.
+- **Base:** migración 0110 (las semanas en lugar de los votos) y migración 0041, cinco tablas nuevas: `draws`, `chain_draw_entries`, `draw_entrants`, `treasures` y `draw_records`. No toca ninguna tabla que ya exista.
 - **Sitio:** `/lucky-draw` y `/lucky-draw/<sorteo>` (`components/Sorteo.tsx`, `SorteoDetalle.tsx`, `Treasure.tsx`), el estante en Trophies (`components/Tesoros.tsx`) y la tercera parte de `/terms`.
 - **Términos:** [legal/sorteo.md](legal/sorteo.md), en seis idiomas en `frontend/lib/legales/`.
 
-Lo público a propósito: la wallet de quien entra, cuántos votos propios y boletos lleva, y la wallet que ganó. **Por quién votó nunca se dice** ([VOTO_OCULTO.md](VOTO_OCULTO.md)); quien oculta sus votos lo lee antes de firmar. Las páginas no salen en buscadores.
+Lo público a propósito: la wallet de quien entra, cuántas semanas y boletos lleva, y la wallet que ganó. **Por quién votó y qué temas sigue nunca se dice** ([VOTO_OCULTO.md](VOTO_OCULTO.md)); quien oculta sus votos lo lee antes de firmar. Las páginas no salen en buscadores.
 
 ## 6. Apagado, y cómo se enciende
 

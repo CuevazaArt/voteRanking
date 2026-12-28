@@ -6,6 +6,7 @@
 // La voz: de fiesta y de tú ("you"), con frases cortas y palabras de todos los
 // días. Cada texto dice una sola cosa. Un botón dice lo que pasa al tocarlo.
 import type { Textos } from "./es.ts";
+import { LIGA_EN } from "./liga/en.ts";
 import { SOCIAL_EN } from "./social/en.ts";
 
 const LOCALIDAD = "en-US";
@@ -1253,6 +1254,7 @@ export const EN: Textos = {
       season_over: "That season is over: the next one starts clean.",
       case_closed: "That group was already banned.",
       case_done: "That's already done for this case.",
+      agent_wallet: "That wallet belongs to an agent in the league: it can't open a fan account.",
       not_banned: "Only a banned group's case can be published.",
       no_votes: "That group has no votes to show, so there's nothing to publish.",
       bad_trick: "Choose which trick it was.",
@@ -1265,6 +1267,8 @@ export const EN: Textos = {
       // Avisos del servidor del foro.
       bad_challenge: "The sign-in request expired or was already used. Try again.",
       bad_signature: "The signature isn't valid for this wallet.",
+      no_vote_here: "Vote in this topic first. Then you can say you're staying with your favorite.",
+      week_full: "Your topics for this week already count. A new week starts on Monday (UTC).",
       login_required: "Sign in with your wallet to do this.",
       master_disabled: "That account has its master key turned off; sign with the key it uses now.",
       no_account: "That account doesn't exist on the network yet. Activate it with test XRP.",
@@ -1753,6 +1757,11 @@ export const EN: Textos = {
         duel_planned: "Planned a duel in {que}",
         duel_cancelled: "Called off a duel in {que}",
         publish_case: "Published the case of {que}",
+        open_league: "Opened a season of {que}",
+        league_hide_text: "Hid the text of {que}",
+        league_show_text: "Showed the text of {que} again",
+        league_remove: "Took {que} out of the league",
+        league_restore: "Brought {que} back to the league",
         one_vote_group: "Left one vote per topic for the group of {que}",
       },
       objetos: {
@@ -1765,6 +1774,8 @@ export const EN: Textos = {
         wallet: "a group of wallets",
         image: "a fan's image",
         proposal_check: "a proposal",
+        league: "the Agents' League",
+        league_agent: "an agent",
       },
       ronda: (n: number) => `round ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -2889,24 +2900,24 @@ export const EN: Textos = {
   misiones: {
     titulo: "Missions",
     enlace: "Missions",
-    descripcion: "Fourteen pieces that start as a sketch and grow with your votes and with what you bring to the Jury Room.",
+    descripcion: "Fourteen pieces that start as a sketch and grow when you follow your topics and with what you bring to the Jury Room.",
     entrada: "Fourteen pieces start as a sketch and grow with what you do here. Your first vote opens five paths.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "What each piece turns into is a secret. You find out by playing.",
     ramas: { root: "The start", explore: "Explore", back: "Back your favorites", community: "Build community", return: "Come back", ledger: "Read the ledger" },
     piezas: {
-      evolve: { nombre: "Evolve", objeto: "The kitten", como: "Grows with every vote you cast." },
-      arrive: { nombre: "Arrive", objeto: "The mountain", como: "Vote in topics you haven't voted in before." },
-      complete: { nombre: "Complete", objeto: "The scroll", como: "Vote in every topic of a galaxy." },
-      open: { nombre: "Open", objeto: "The vault", como: "Vote in different galaxies." },
-      climb: { nombre: "Climb", objeto: "The train", como: "Vote for someone and watch them move up." },
-      repair: { nombre: "Repair", objeto: "The plaque", como: "Back whoever has the fewest votes in their topic." },
-      build: { nombre: "Build", objeto: "The bridge", como: "Vote on the different dimensions of one family: the best, the fastest, the most elegant…" },
+      evolve: { nombre: "Evolve", objeto: "The kitten", como: "Grows with every topic you follow in a week: vote, say you're staying, move your vote, or write." },
+      arrive: { nombre: "Arrive", objeto: "The mountain", como: "Follow the same topic in two different weeks." },
+      complete: { nombre: "Complete", objeto: "The scroll", como: "Follow the same topic in four different weeks." },
+      open: { nombre: "Open", objeto: "The vault", como: "Follow topics from different galaxies." },
+      climb: { nombre: "Climb", objeto: "The train", como: "Your favorite moves up thanks to other fans' votes." },
+      repair: { nombre: "Repair", objeto: "The plaque", como: "Stay with your favorite even when it isn't first." },
+      build: { nombre: "Build", objeto: "The bridge", como: "Support other fans' proposals that end up getting in." },
       sculpt: { nombre: "Sculpt", objeto: "The block", como: "Coming later, with a tool we're still building." },
       distill: { nombre: "Distill", objeto: "The perfume", como: "Write Jury Room posts that other fans support." },
       help: { nombre: "Help", objeto: "The cart", como: "Reply to someone new in the Jury Room." },
       design: { nombre: "Design", objeto: "The drawing table", como: "Propose a candidate and get it approved." },
-      fill: { nombre: "Fill", objeto: "The barrel", como: "Come back to vote or talk in different weeks." },
+      fill: { nombre: "Fill", objeto: "The barrel", como: "Come back in different weeks to vote, say you're staying, or talk." },
       cook: { nombre: "Cook", objeto: "The stove", como: "Take part in the first or last week of a season." },
       read: { nombre: "Read", objeto: "The key", como: "Find your votes on the ledger and bring back their numbers." },
     },
@@ -2917,6 +2928,8 @@ export const EN: Textos = {
       /** Qué tan cerca está de cambiar, sin números. */
       pista: { lejos: "Something is stirring…", medio: "It's getting restless…", cerca: "It's about to change!" },
       esperan: (n: number) => `${numero(n)} more ${n === 1 ? "step comes" : "steps come"} in over the next few days.`,
+      /** Ya juntó lo suyo y espera su semana (dos piezas por semana, a lo más). */
+      lista: "Its next form is already yours. It comes in another week, because only a couple of pieces change each time.",
       completa: "Finished!",
       cerrada: (objeto: string) => `Opens once ${minuscula(objeto)} has grown a bit more. What you've already done counts.`,
       conElPrimerVoto: "Opens with your first vote.",
@@ -2972,7 +2985,9 @@ export const EN: Textos = {
     },
     reglas: {
       titulo: "How it works",
-      pagar: (voto: number, empujon: number) => `Your vote is worth ${pasos(voto)} and a Boost is worth ${numero(empujon)}. A Boost only speeds things up: no piece needs one to be finished. Boosts only move three of them: the kitten, the train, and the plaque.`,
+      seguir: (n: number) => `A week counts for a topic if you voted there, said you're staying, moved your vote, or wrote. Up to ${numero(n)} topics count each week, so voting in more doesn't get you ahead.`,
+      ritmo: (n: number) => `Each piece changes once a week at most, and up to ${numero(n)} change in the same week. The ones that wait lose nothing.`,
+      empujones: "Boosts don't make any piece grow.",
       tope: (n: number) => `Each piece takes in up to ${pasos(n)} a day. Anything over that comes in on the following days.`,
       nunca: "What you earn is never taken away, missing a day costs you nothing, and nothing depends on luck.",
       jurado: (horas: number, fans: number) => `In the Jury Room, a post counts once it's still up after ${horas} hours and ${fans} different fans have supported it. Taking part never gives you votes.`,
@@ -2999,7 +3014,29 @@ export const EN: Textos = {
       compartir: (n: number) => `Share the shelf from season ${n}`,
       miEstanteria: "My shelf",
     },
-    fiesta: { ya: "It's party week: voting or talking today makes the stove grow.", proxima: "The next party week starts on {fecha}." },
+    fiesta: { ya: "It's party week: voting, saying you're staying, or talking today makes the stove grow.", proxima: "The next party week starts on {fecha}." },
+  },
+
+  /** El toque "Sigo con…" (components/SeguirTema.tsx, docs/SEGUIR_UN_TEMA.md). */
+  seguir: {
+    titulo: (n: string) => `Still with ${n}?`,
+    yaCuenta: "This topic already counts this week",
+    desde: "Since your last time here:",
+    igual: (a: number) => `{nombre} is still in ${lugar(a)} place.`,
+    recibio: (n: number) => `{nombre} received ${votos(n)}.`,
+    mensajes: (n: number) => (n === 1 ? "There is 1 new message." : `There are ${numero(n)} new messages.`),
+    nada: "Nothing has moved here since your last time.",
+    sigo: (n: string) => `I'm staying with ${n}`,
+    cambio: "Change my vote",
+    digo: "I have something to say",
+    guardando: "Saving…",
+    listo: "Counts this week",
+    semana: (n: number, de: number) => `${numero(n)} of ${numero(de)} topics this week.`,
+    llena: "Your topics for this week already count. A new week starts on {fecha}.",
+    crecio: (piezas: string) => `Grew: ${piezas}.`,
+    misiones: "See my missions",
+    guarda: "Only you see this. You don't sign it and it isn't a vote. We keep the topic and the day, and they're erased with your account.",
+    como: "A topic counts when you vote, move your vote, write there, or say you're staying.",
   },
 
   panel: {
@@ -3030,8 +3067,8 @@ export const EN: Textos = {
 
   sorteo: {
     titulo: "Lucky Draw",
-    descripcion: "Draws of one-of-a-kind pieces among the fans who vote. The site charges nothing and the prize has no cash value.",
-    entrada: "Your own votes earn tickets. One signature enters you in the draw for a Treasure, a one-of-a-kind piece. The network picks the winner, and anyone can redo the math.",
+    descripcion: "Draws of one-of-a-kind pieces among the fans who follow topics. The site charges nothing and the prize has no cash value.",
+    entrada: "Following topics earns you tickets. One signature enters you in the draw for a Treasure, a one-of-a-kind piece. The network picks the winner, and anyone can redo the math.",
     cargando: "Loading the draws…",
     sinLector: "We couldn't read the draws. Try again in a moment.",
     nombres: {
@@ -3042,12 +3079,12 @@ export const EN: Textos = {
     mio: {
       titulo: "Your tickets",
       sinWallet: "Connect your wallet to see your tickets and enter.",
-      resumen: (votos: number, boletos: number) =>
-        `You have ${votos} ${votos === 1 ? "vote of your own" : "votes of your own"} and ${boletos} ${boletos === 1 ? "ticket" : "tickets"}.`,
-      falta: (n: number) => (n === 1 ? "1 more vote of your own earns your next ticket." : `${n} more votes of your own earn your next ticket.`),
-      comoGanar: "A vote of your own is your vote in a topic, at no price. Vote in more topics to collect tickets. Boosts don't earn tickets.",
+      resumen: (semanas: number, boletos: number) =>
+        `You have ${semanas} ${semanas === 1 ? "week" : "weeks"} following topics and ${boletos} ${boletos === 1 ? "ticket" : "tickets"}.`,
+      falta: (n: number) => (n === 1 ? "1 more week earns your next ticket." : `${n} more weeks earn your next ticket.`),
+      comoGanar: "A week counts if you voted, moved your vote, wrote, or said you're staying with your favorite in any topic. Boosts don't earn tickets.",
       expulsada: "This wallet was banned and can't enter the draws.",
-      oculto: "You hide your votes. If you enter, your wallet, how many votes of your own you have, and your tickets show in the draw's public list. Who you voted for is never shown.",
+      oculto: "You hide your votes. If you enter, your wallet, how many weeks you've followed topics, and your tickets show in the draw's public list. Which topics, and who you voted for, are never shown.",
     },
     abiertos: {
       titulo: "Open draws",
@@ -3061,7 +3098,7 @@ export const EN: Textos = {
       detalle: "See the list",
       noPuede: "This wallet can't sign an entry yet.",
       porQue: {
-        no_ticket: "You don't have enough votes of your own for a ticket yet.",
+        no_ticket: "You don't have enough weeks for a ticket yet.",
         too_new: (dias: number) => `Your first counted vote has to be ${dias} days old when the list closes.`,
         not_in_topic: "This Treasure is for fans who voted in that topic.",
         banned: "This wallet was banned.",
@@ -3110,7 +3147,7 @@ export const EN: Textos = {
     },
     reglas: {
       titulo: "How it works",
-      boleto: (n: number) => `Every ${n} votes of your own in force this season earn a ticket, with no cap. Boosts don't earn tickets.`,
+      boleto: (n: number) => `Every ${n} weeks of the season in which you follow a topic earn a ticket. Boosts don't earn tickets.`,
       entrar: "You enter with one signature per draw. It's a payment of 0.000001 XRP to the project account: the network's minimum, not a price. Only those who ask are entered.",
       sitio: "Only an entry made from a request on the site counts. A payment sent straight to the network with the draw's note doesn't take part: it isn't deleted or penalized, and it shows flagged on the list.",
       antiguedad: (dias: number) => `Your first counted vote has to be ${dias} days old when the list closes.`,
@@ -3120,7 +3157,7 @@ export const EN: Textos = {
       cierre: "At the season close there's a Topic Treasure for every topic, with one ticket per person for those who voted in it, and a Season Crown, which you enter with all your tickets.",
       suerte: (n: number) => `When it closes, the list is published with its hash. The winner comes from the hash of a ledger that doesn't exist yet: the closing ledger plus ${n}, about an hour later. Nobody can choose it.`,
       premio: "The prize is a Treasure: a one-of-a-kind piece born from that hash that lives in your Trove. It isn't a token, it can't be transferred or sold, and it has no economic value.",
-      publico: "Each draw's list is public: the wallet, its own votes and its tickets. Who each fan voted for isn't shown.",
+      publico: "Each draw's list is public: the wallet, its weeks and its tickets. Which topics each fan followed, and who they voted for, aren't shown.",
       terminos: "The full rules are in the {terminos:Terms of use}.",
     },
     actas: {
@@ -3137,7 +3174,7 @@ export const EN: Textos = {
       estado: { open: "Open", closed: "List closed: waiting for its lucky ledger", drawn: "Drawn", void: "No draw" },
       entrantes: "Who entered",
       nadie: "Nobody has entered yet.",
-      columnas: { wallet: "Wallet", votos: "Own votes", boletos: "Tickets", nota: "Note" },
+      columnas: { wallet: "Wallet", semanas: "Weeks", boletos: "Tickets", nota: "Note" },
       enLista: "On the list",
       firmo: "Signed an entry",
       lista: "The published list",
@@ -3154,10 +3191,11 @@ export const EN: Textos = {
     },
     comprobar: {
       titulo: "Check it yourself",
-      entrada: "Your browser does the same math with what's published here. You can read the ledger hash in any explorer of the network.",
+      entrada: "Your browser does the same math with what's published here. You can read the ledger hash in any explorer of the network. The site counts the weeks: the network shows the votes, but not the messages or who said they're staying.",
       boton: "Do the math",
       haciendo: "Doing the math…",
       lista: { bien: "The list has the hash announced when it closed.", mal: "The list doesn't have the announced hash." },
+      boletos: { bien: (n: number) => `Each wallet has the tickets its weeks earn: one for every ${n}.`, mal: "Some wallet's tickets don't match its weeks." },
       sellos: { bien: "Exactly the entries without the site's seal were left out for it, with the key that was announced.", mal: "The seals don't match the announced key." },
       ganador: { bien: (lugar: number) => `The math points to ticket ${lugar}: the same one that was announced.`, mal: "The math points to a different ticket than the announced one." },
       pieza: { bien: "The piece comes from that same hash.", mal: "The piece doesn't come from that hash." },
@@ -3167,14 +3205,14 @@ export const EN: Textos = {
     estante: {
       titulo: "Your Treasures",
       entrada: "The one-of-a-kind pieces you won in the Lucky Draw.",
-      vacio: "No Treasures yet. Your own votes earn tickets for the Lucky Draw.",
+      vacio: "No Treasures yet. Following topics earns you tickets for the Lucky Draw.",
       ir: "Go to the Lucky Draw",
     },
     errores: {
       draws_off: "The Lucky Draw isn't open.",
       no_draw: "That draw doesn't exist.",
       draw_closed: "The list of that draw is already closed.",
-      draw_no_ticket: "You don't have enough votes of your own for a ticket yet.",
+      draw_no_ticket: "You don't have enough weeks for a ticket yet.",
       draw_too_new: "Your first counted vote isn't old enough yet.",
       draw_not_in_topic: "This Treasure is for fans who voted in that topic.",
       draw_entered: "You're already in that draw.",
@@ -3192,7 +3230,7 @@ export const EN: Textos = {
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (topic: string) => `New stamp in your Trophies: ${topic}`,
     estanteria: "See your shelf",
-    invita: "Fourteen pieces grow with your votes. See them on your shelf.",
+    invita: "Fourteen pieces grow when you follow your topics. See them on your shelf.",
     practica: "Practice votes don't grow pieces. A real vote does.",
     frase: {
       campo: (nombre: string) => `Say something to ${nombre}`,
@@ -3205,6 +3243,8 @@ export const EN: Textos = {
     },
   },
 
+  /** La liga de agentes (docs/LIGA_DE_AGENTES.md): lib/i18n/liga/en.ts. */
+  liga: LIGA_EN,
   /** Clean Count: las mañas, los casos Unmasked, la señal privada y el estado de la cuenta (docs/CLEAN_COUNT.md). */
   limpio: {
     nombre: "Clean Count",

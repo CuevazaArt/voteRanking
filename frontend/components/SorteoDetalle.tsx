@@ -40,7 +40,7 @@ export default function SorteoDetalle({ sorteo: s, cadena }: { sorteo: DetalleDe
               <thead>
                 <tr>
                   <th scope="col">{t.detalle.columnas.wallet}</th>
-                  <th scope="col">{t.detalle.columnas.votos}</th>
+                  <th scope="col">{t.detalle.columnas.semanas}</th>
                   <th scope="col">{t.detalle.columnas.boletos}</th>
                   <th scope="col">{t.detalle.columnas.nota}</th>
                 </tr>
@@ -54,7 +54,7 @@ export default function SorteoDetalle({ sorteo: s, cadena }: { sorteo: DetalleDe
                       <th scope="row" title={e.wallet}>
                         {cuenta ? <a href={cuenta} target="_blank" rel="noopener noreferrer">{walletCorta(e.wallet)}</a> : walletCorta(e.wallet)}
                       </th>
-                      <td>{e.own_votes ?? "·"}</td>
+                      <td>{e.weeks ?? "·"}</td>
                       <td>{e.tickets ?? "·"}</td>
                       <td>
                         {e.left_out ? <PorQueFuera motivo={e.left_out} reglas={s.rules} /> : e.tickets === null ? t.detalle.firmo : t.detalle.enLista}
@@ -127,6 +127,7 @@ function Comprobar({ sorteo }: { sorteo: DetalleDelSorteo }) {
           <ul className="sorteo-cuenta">
             <Paso bien={r.lista}>{r.lista ? t.lista.bien : t.lista.mal}</Paso>
             {r.sellos !== null && <Paso bien={r.sellos}>{r.sellos ? t.sellos.bien : t.sellos.mal}</Paso>}
+            {r.boletos !== null && <Paso bien={r.boletos}>{r.boletos ? t.boletos.bien(sorteo.rules.weeks_per_ticket) : t.boletos.mal}</Paso>}
             {r.ganador === null ? <li>{t.sinGanador}</li> : (
               <Paso bien={r.ganador}>{r.ganador ? t.ganador.bien((r.lugar ?? 0) + 1) : t.ganador.mal}</Paso>
             )}
@@ -149,7 +150,7 @@ export function ReglasDelSorteoEnBreve({ reglas }: { reglas: ReglasDelSorteo }) 
     <section className="card sorteo-reglas" aria-labelledby="sorteo-reglas-titulo">
       <h2 id="sorteo-reglas-titulo">{t.titulo}</h2>
       <ul>
-        <li>{t.boleto(reglas.votes_per_ticket)}</li>
+        <li>{t.boleto(reglas.weeks_per_ticket)}</li>
         <li>{t.entrar}</li>
         {reglas.site_entries_only && <li>{t.sitio}</li>}
         <li>{t.antiguedad(reglas.first_vote_days)}</li>

@@ -182,6 +182,10 @@ class Settings:
     # Clean Count (clean_cases.py, clean_signals.py, docs/CLEAN_COUNT.md). APAGADO
     # hasta que el fundador lo encienda con VR_CLEAN_COUNT=1.
     clean_count: bool = False
+    # La liga de agentes (league.py, docs/LIGA_DE_AGENTES.md). APAGADA hasta que el
+    # fundador la encienda con VR_LIGA=1. `league_seats`: cuántos agentes caben por edición.
+    league: bool = False
+    league_seats: int = 50
     # Las imágenes de los fans (images.py, docs/IMAGENES.md). APAGADAS mientras
     # falte cualquiera de estos datos. Encenderlas es decisión del fundador.
     images: tuple[str, ...] = ()  # "avatar", "fan_art"
@@ -252,6 +256,8 @@ class Settings:
                                  if w.strip()),
             min_group=parse_group(os.environ.get("VR_GRUPO_MINIMO", "")),
             clean_count=os.environ.get("VR_CLEAN_COUNT", "").strip().lower() in {"1", "true", "si", "sí"},
+            league=os.environ.get("VR_LIGA", "").strip().lower() in {"1", "true", "si", "sí"},
+            league_seats=int(os.environ.get("VR_LIGA_LUGARES", "").strip() or "50"),
             images=tuple(k.strip() for k in os.environ.get("VR_IMAGENES", "").split(",") if k.strip()),
             images_filter_on=os.environ.get("VR_IMAGENES_FILTRO", "").strip().lower() == "encendido",
             images_url=os.environ.get("VR_IMAGENES_URL", "").strip().rstrip("/"),

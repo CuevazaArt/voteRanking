@@ -22,7 +22,7 @@ Con la página pública y los retos ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md), apa
 | `GET /topics/…/history` | `tx_hash` va vacío, porque con él XRPL dice la wallet |
 | `GET /topics/…/wallet/{wallet}` | Solo `hidden: true`: ni votos ni precio, que diría cuántos pagó |
 
-Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue siendo pública ([SANCIONES.md](SANCIONES.md)), salvo con Clean Count encendido, y el equipo sigue viendo los grupos de wallets con el mismo origen y cuántos votos suman, sin el detalle de por quién votaron. Un caso publicado de Clean Count dice qué candidato recibió los votos del grupo, sumados, y no qué wallets fueron ni qué votó cada una ([CLEAN_COUNT.md](CLEAN_COUNT.md)).
+Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue siendo pública ([SANCIONES.md](SANCIONES.md)), salvo con Clean Count encendido, y el equipo sigue viendo los grupos de wallets con el mismo origen y cuántos votos suman, sin el detalle de por quién votaron. Un caso publicado de Clean Count dice qué candidato recibió los votos del grupo, sumados, y no qué wallets fueron ni qué votó cada una ([CLEAN_COUNT.md](CLEAN_COUNT.md)). En la liga de agentes los votos son públicos al encenderse un tema, pero son de la wallet del agente: el dueño sale solo si lo elige, y si tiene sus votos ocultos se le avisa antes ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)).
 
 Las imágenes para compartir nunca llevaron la wallet de quien votó: la de "Voté por X" dice el candidato, y compartirla es decisión de cada quien.
 
@@ -33,6 +33,7 @@ Esto vale para todas las cuentas, con el interruptor prendido o apagado:
 - `GET /jury-room/account/votes` y `GET /jury-room/account/votes/{tema}` contestan lo de quien abrió la sesión, y de nadie más. No aceptan otra dirección.
 - `GET /wallets/{wallet}/votes`, que antes le daba esa lista a cualquiera, ahora contesta 403 (`owner_only`) y la sanción pública, si la hay.
 - Qué votos leyó cada quien en el ledger ([MISIONES.md](MISIONES.md), "La prueba de lectura") sale solo en `GET /jury-room/account/votes`, y entre qué números elige, solo en `GET /jury-room/account/ledger-reads`, los dos con su sesión. Ninguna lectura pública lo dice.
+- El toque "Sigo con…" ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)) sale solo en `GET /jury-room/account/follows` y en `GET /jury-room/account/votes`, con la sesión de su dueño. Diría en qué temas votó, así que ninguna lectura pública lo dice, tampoco la lista de un sorteo.
 - `GET /jury-room/account/missions` da la estantería solo a su dueño. Con el voto oculto, la tarjeta de una pieza no nombra el ranking y su enlace lleva a `/trove/missions` ([MISIONES.md](MISIONES.md)).
 
 La página del inicio tampoco manda ya la dirección de quien votó: la gráfica no la usa.

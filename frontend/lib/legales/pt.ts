@@ -306,7 +306,7 @@ export const PT: TextosLegales = {
             "Para entrar, você assina na sua carteira um pagamento de {b:0,000001 XRP} (1 drop) para a conta do projeto. É o mínimo que a rede admite para "
             + "deixar sua entrada escrita no ledger, mais a taxa da própria rede. Não é um preço, e é igual para todos.",
             "Enquanto o projeto operar na {b:Testnet}, esse pagamento e essa taxa são XRP de teste, sem valor.",
-            "Os bilhetes vêm só dos seus votos sem preço: hoje, cada 10 votos próprios em vigor na temporada rendem um bilhete. "
+            "Os bilhetes vêm de seguir temas, o que não custa nada: hoje, cada 3 semanas da temporada em que você seguiu algum tema rendem um bilhete. "
             + "{b:Os Empurrões não rendem bilhetes}: pagar não melhora a sua sorte.",
           ],
         },
@@ -337,9 +337,9 @@ export const PT: TextosLegales = {
           titulo: "S6. O que fica público",
           parrafos: [],
           puntos: [
-            "Ao entrar, {b:sua carteira, quantos votos próprios você tem e seus bilhetes} ficam na lista pública do sorteio, e sua entrada fica escrita no ledger, "
+            "Ao entrar, {b:sua carteira, há quantas semanas você segue temas e seus bilhetes} ficam na lista pública do sorteio, e sua entrada fica escrita no ledger, "
             + "que é público e permanente. Se você ganhar, sua carteira aparece como ganhadora.",
-            "{b:Em quem você votou não é publicado.} Se você oculta seus votos, o site avisa antes de você assinar.",
+            "{b:Em quem você votou e quais temas segue não é publicado.} Se você oculta seus votos, o site avisa antes de você assinar.",
             "No fechamento de cada temporada, o site escreve no ledger uma ata com o hash das listas e dos resultados.",
           ],
         },
@@ -395,6 +395,7 @@ export const PT: TextosLegales = {
           + "Se você disser que tem menos de 13, não abrimos a conta nem guardamos sua resposta.",
           "{b:Seus temas}, até três, se você escolher algum.",
           "{b:Suas fitas e suas missões}: a ordem que você dá a um ranking, e as etapas e os selos que ganhou. Uma fita não é um voto.",
+          "{b:Quando você disse \"Continuo com…\"}: o tema e o dia, para contar suas missões e seus bilhetes. Só você vê, e isso é apagado com sua conta.",
           "{b:Suas reações e as indicações que você apoia}. As outras pessoas só veem quantas são.",
           "{b:As denúncias que você envia}: o que denunciou, o motivo e a sua nota. A equipe as lê, e o site nunca mostra que são suas.",
           "{b:Suas entradas}: uma impressão da chave de cada sessão e as datas dela. Uma sessão dura até 30 dias, mas o registro fica até você apagar a conta. "

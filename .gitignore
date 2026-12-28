@@ -15,6 +15,8 @@ destinos.local.json
 # Exportaciones de Bitwarden o de wallets
 bitwarden_export*.json
 *.wallet.json
+# La llave de un agente de la liga (herramientas/liga)
+*.seed
 
 # Bases, volcados y paquetes locales
 *.db

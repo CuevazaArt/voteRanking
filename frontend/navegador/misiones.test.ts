@@ -31,7 +31,7 @@ const RANKING = { galaxy: "languages", galaxy_name: "Languages", topic: "best-pr
 function estanteria(): Misiones {
   const cambios: Partial<Record<string, Partial<Pieza>>> = {
     evolve: { stage: 4, steps: 20, waiting: 7, next: { stage: 5, at: 21, missing: 1 }, reached: [{ stage: 4, at: "2026-12-20T00:00:00Z", topic: RANKING }] },
-    arrive: { stage: 1, steps: 8, next: { stage: 2, at: 9, missing: 1 }, reached: [{ stage: 1, at: "2026-12-19T00:00:00Z", topic: RANKING }] },
+    arrive: { stage: 1, steps: 9, ready: true, next: { stage: 2, at: 9, missing: 0 }, reached: [{ stage: 1, at: "2026-12-19T00:00:00Z", topic: RANKING }] },
     climb: { stage: 0, steps: 0, next: { stage: 1, at: 1, missing: 1 } },
     cook: { stage: 5, steps: 10 },
   };
@@ -121,6 +121,8 @@ test("la estantería dice qué creció y qué tan cerca está el cambio, sin nú
   assert.equal(await gatito.locator(".mision-peldanos i[data-misterio]").count(), 1);
   assert.ok(await gatito.getByText("7 more steps come in over the next few days.").isVisible());
   assert.ok(await gatito.getByText("It grew!").isVisible());
+  // La que ya ganó su siguiente forma y espera su semana lo dice, sin decir en qué se convierte.
+  assert.equal(await pagina.getByText("Its next form is already yours.").count(), 1);
   assert.ok(await pagina.getByText("Since your last visit, this grew: The kitten.").isVisible());
   assert.ok(await pagina.getByText("Opens once the mountain has grown a bit more.").isVisible());
   // La estufa llegó a su última etapa: lo dice, y ya no le late ningún peldaño.

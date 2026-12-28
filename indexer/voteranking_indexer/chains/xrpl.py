@@ -119,6 +119,23 @@ def parse_draw_entry(entry: dict, project_account: str, chain_id: str) -> ChainD
     )
 
 
+def read_payment(entry: dict) -> dict | None:
+    """Quién pagó, cuántos drops llegaron y con qué notas, de una transacción ya copiada.
+    None si no es un pago en XRP. Uno que la red no cumplió (tec*) se lee con monto 0.
+
+    No mira a quién le llegó: solo se copia lo que toca la cuenta del proyecto, así que lo
+    que manda cualquier otra wallet le llegó a ella (`copy_entry`)."""
+    tx = entry.get("tx_json") or entry.get("tx") or {}
+    meta = entry.get("meta") or {}
+    if tx.get("TransactionType") != "Payment":
+        return None
+    done = meta.get("TransactionResult") == "tesSUCCESS"
+    delivered = meta.get("delivered_amount", tx.get("Amount"))
+    if done and not (isinstance(delivered, str) and delivered.isdigit()):
+        return None
+    return {"wallet": tx.get("Account"), "amount": int(delivered) if done else 0, "memos": tx.get("Memos")}
+
+
 def copy_entry(entry: dict, project_account: str, chain_id: str) -> ChainCopy | None:
     """La copia entera de una transacción de account_tx, o None si no es nuestra.
 

@@ -257,6 +257,7 @@ export const LOG_ACTIONS = [
   "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
   "nickname_reset", "image_removed", "check_approved", "check_declined", "duel_planned", "duel_cancelled",
   "publish_case", "one_vote_group",
+  "open_league", "league_hide_text", "league_show_text", "league_remove", "league_restore",
 ] as const;
 
 /** Por qué el equipo retira un mensaje al recibir el aviso (escalera de alcance). */
@@ -279,12 +280,12 @@ export const FORUM_CODES = [
   "bad_decision", "bad_kind", "bad_length", "bad_merge", "bad_reason", "bad_role", "bad_target", "bad_tx", "busy",
   "rate_limited", "slow_down", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
   "grouping_topic", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
-  "archived", "comments_hidden", "banned", "forum_banned", "under_review",
+  "archived", "comments_hidden", "agent_wallet", "banned", "forum_banned", "under_review",
   "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "xaman_unavailable", "no_request", "bad_amount", "wrong_network", "wrong_wallet",
   "bad_age", "age_set", "age_required", "pay_age",
   "too_many_tastes", "bad_taste",
   "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",
-  "ribbon_changed", "votes_hidden", "social_age", "profile_closed", "no_vote", "own_challenge",
+  "ribbon_changed", "votes_hidden", "no_vote_here", "week_full", "social_age", "profile_closed", "no_vote", "own_challenge",
   "image_missing", "image_too_big", "image_too_large", "image_too_small", "image_bad", "image_not_declared", "image_alt",
   "image_exists", "image_decided", "images_off", "images_new", "images_day", "images_full", "images_blocked",
   "images_busy", "images_down",

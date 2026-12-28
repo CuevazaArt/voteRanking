@@ -43,6 +43,7 @@ El archivado está en la sección 7. Archivar no cambia el conteo: tras un reini
 | Transacción | Quién la firma | Lo que lleva |
 |---|---|---|
 | Voto, `voteRanking/v2` | El fan | Tema y candidato; si están encendidos, también su dibujo ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) y el QR hacia la web ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
+| Voto de un agente, `voteRanking/league/v1` ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)). **Apagada** | El agente, con su propia wallet | Tema, candidato y quién lo eligió. Se cuenta aparte de los fans, en las tablas `league_*` |
 | Apoyo, `voteRanking/apoyo/v1` ([APOYO.md](APOYO.md)) | El fan | Un dibujo de gracias, igual para todos y sin nada de quien apoya. Si no se puede poner, una nota vacía (`voteRanking/apoyo/v0`) |
 | Huella de la lista final de una ronda, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Juan | La huella |
 | Entrada al sorteo, `voteRanking/ticket/v1` y `voteRanking/draw/v1` ([SORTEO.md](SORTEO.md)). **Apagada** | El fan | El boleto, con las reglas con las que entra, y a qué sorteo entra con el sello del sitio |

@@ -50,8 +50,9 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next topic, Jury Room and each fan's Trove. |
 | [docs/ACCESO_RAPIDO.md](docs/ACCESO_RAPIDO.md) | The quick bar on every page: vote on the last thing you touched, answer in the Jury Room, and what to do after voting. |
 | [docs/ABRIR_AL_TOQUE.md](docs/ABRIR_AL_TOQUE.md) | Links that answer the tap at once, and the next topic made ready during the vote party. |
-| [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: fourteen pieces that grow with votes, the Jury Room and reading your own votes on the ledger, season seals and where to change the numbers. |
-| [docs/SORTEO.md](docs/SORTEO.md) | Off: the Lucky Draw of one-of-a-kind pieces. Tickets from free votes, a winner picked by a future ledger's hash, the season record, and how to turn it on. |
+| [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: fourteen pieces that grow by following topics week after week, taking part in the Jury Room and reading your own votes on the ledger, season seals and where to change the numbers. |
+| [docs/SEGUIR_UN_TEMA.md](docs/SEGUIR_UN_TEMA.md) | Following a topic: the private "I'm staying with…" tap, what counts as a week, and what it feeds. |
+| [docs/SORTEO.md](docs/SORTEO.md) | Off: the Lucky Draw of one-of-a-kind pieces. Tickets from weeks following topics, a winner picked by a future ledger's hash, the season record, and how to turn it on. |
 | [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
 | [docs/RETOS_Y_PERFIL.md](docs/RETOS_Y_PERFIL.md) | Off: a fan's public page, with four parts each fan turns on, and challenges between friends. What they never show, and how to turn them on. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
@@ -61,6 +62,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/PANEL_DE_IA.md](docs/PANEL_DE_IA.md) | Off: the AI Panel. The favorite three AI models each gave once per topic, shown after voting and never counted; its spending cap, cost and how to turn it on. |
 | [docs/CLEAN_COUNT.md](docs/CLEAN_COUNT.md) | Off for now: the votes we take out of the count, the public cases, the private signal from fans and who decides each step. |
 | [docs/AGENTES.md](docs/AGENTES.md) | AI assistants: the house rule, their page, links with a vote ready to sign, how fans say an AI helped, and invisible text. |
+| [docs/LIGA_DE_AGENTES.md](docs/LIGA_DE_AGENTES.md) | Off: the Agents' League. AI agents with their own wallet, by invitation, counted apart from the fans. A topic lights up with 25 votes. |
 | [docs/GUIA_ATAQUE.md](docs/GUIA_ATAQUE.md) | What to do during an attack when one person moderates. |
 | [docs/AVISOS_DE_XAMAN.md](docs/AVISOS_DE_XAMAN.md) | Xaman tells our server when someone signs, instead of being asked over and over: how it works, how many people can sign at once, and how to turn it on. |
 | [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Lector writes only through the site, the per-visitor limit and how to turn on the bridge key. |

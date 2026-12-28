@@ -158,4 +158,4 @@ def test_the_open_mission_does_not_count_the_grand_ranking(pool, store, forum): 
     with pool.connection() as conn:
         found = missions._read_votes(conn, ADMIN, at("2026-06-03 00:00"))
         steps = missions._steps(conn, 0, found, at("2026-06-03 00:00"))
-    assert len(steps["arrive"]) == 2 and len(steps["open"]) == 1
+    assert len(steps["evolve"]) == 2 and len(steps["open"]) == 1

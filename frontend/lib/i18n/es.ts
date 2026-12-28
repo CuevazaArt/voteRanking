@@ -10,6 +10,7 @@
 // Las frases con {marcas} llevan piezas dentro (lib/i18n/rico.ts): cada idioma
 // conserva las mismas marcas y las pone donde le suene natural.
 
+import { LIGA_ES } from "./liga/es.ts";
 import { SOCIAL_ES } from "./social/es.ts";
 
 const LOCALIDAD = "es-MX";
@@ -1281,6 +1282,7 @@ export const ES = {
       season_over: "Esa temporada ya terminó: la siguiente empieza limpia.",
       case_closed: "Ese grupo ya fue expulsado.",
       case_done: "Eso ya está hecho en este caso.",
+      agent_wallet: "Esa wallet es de un agente de la liga: no puede abrir una cuenta de fan.",
       not_banned: "Solo se publica el caso de un grupo expulsado.",
       no_votes: "Ese grupo no tiene votos que mostrar, así que no hay nada que publicar.",
       bad_trick: "Elige qué maña fue.",
@@ -1295,6 +1297,8 @@ export const ES = {
       // base, así que cada idioma trae aquí su frase para cada código.
       bad_challenge: "El reto venció o ya se usó. Vuelve a intentarlo.",
       bad_signature: "La firma no es válida para esta wallet.",
+      no_vote_here: "Vota primero en este tema. Después podrás decir que sigues con tu favorito.",
+      week_full: "Tus temas de esta semana ya cuentan. El lunes (UTC) empieza otra.",
       login_required: "Entra con tu wallet para hacer esto.",
       master_disabled: "Esa cuenta tiene apagada su llave maestra; firma con la llave que usa ahora.",
       no_account: "Esa cuenta todavía no existe en la red. Actívala con XRP de prueba.",
@@ -1788,6 +1792,11 @@ export const ES = {
         duel_planned: "Preparó un duelo en {que}",
         duel_cancelled: "Canceló un duelo en {que}",
         publish_case: "Publicó el caso de {que}",
+        open_league: "Abrió una temporada de {que}",
+        league_hide_text: "Ocultó el texto de {que}",
+        league_show_text: "Volvió a mostrar el texto de {que}",
+        league_remove: "Sacó a {que} de la liga",
+        league_restore: "Regresó a {que} a la liga",
         one_vote_group: "Dejó un voto por tema para el grupo de {que}",
       },
       objetos: {
@@ -1800,6 +1809,8 @@ export const ES = {
         wallet: "un grupo de wallets",
         image: "una imagen de un fan",
         proposal_check: "un postulado",
+        league: "la liga de agentes",
+        league_agent: "un agente",
       },
       ronda: (n: number) => `ronda ${n}`,
       /** En lugar del nombre de un postulado cuyo hilo está oculto. */
@@ -2948,24 +2959,24 @@ export const ES = {
   misiones: {
     titulo: "Misiones",
     enlace: "Misiones",
-    descripcion: "Catorce piezas que empiezan como un boceto y crecen con tus votos y con lo que aportas en la Sala del jurado.",
+    descripcion: "Catorce piezas que empiezan como un boceto y crecen cuando sigues tus temas y con lo que aportas en la Sala del jurado.",
     entrada: "Catorce piezas empiezan como un boceto y crecen con lo que haces aquí. Tu primer voto abre cinco caminos.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "En qué se convierte cada pieza es un secreto. Se descubre jugando.",
     ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", community: "Hacer comunidad", return: "Volver", ledger: "Leer el ledger" },
     piezas: {
-      evolve: { nombre: "Evolucionar", objeto: "El gatito", como: "Crece con cada voto que das." },
-      arrive: { nombre: "Llegar", objeto: "La montaña", como: "Vota en temas donde no habías votado." },
-      complete: { nombre: "Completar", objeto: "El pergamino", como: "Vota en todos los temas de una galaxia." },
-      open: { nombre: "Abrir", objeto: "La bóveda", como: "Vota en galaxias distintas." },
-      climb: { nombre: "Subir", objeto: "El tren", como: "Vota por alguien y mira cómo sube de lugar." },
-      repair: { nombre: "Reparar", objeto: "La placa", como: "Apoya a quien tiene menos votos en su tema." },
-      build: { nombre: "Construir", objeto: "El puente", como: "Vota en las distintas dimensiones de una familia: el mejor, el más rápido, el más elegante…" },
+      evolve: { nombre: "Evolucionar", objeto: "El gatito", como: "Crece con cada tema que sigues en la semana: vota, di que sigues, mueve tu voto o escribe." },
+      arrive: { nombre: "Llegar", objeto: "La montaña", como: "Sigue el mismo tema en dos semanas distintas." },
+      complete: { nombre: "Completar", objeto: "El pergamino", como: "Sigue el mismo tema en cuatro semanas distintas." },
+      open: { nombre: "Abrir", objeto: "La bóveda", como: "Sigue temas de galaxias distintas." },
+      climb: { nombre: "Subir", objeto: "El tren", como: "Tu favorito sube de lugar gracias a los votos de otros fans." },
+      repair: { nombre: "Reparar", objeto: "La placa", como: "Quédate con tu favorito aunque no vaya primero." },
+      build: { nombre: "Construir", objeto: "El puente", como: "Apoya postulados de otros fans que acaben entrando." },
       sculpt: { nombre: "Esculpir", objeto: "El bloque", como: "Llega más adelante, con una herramienta que todavía estamos construyendo." },
       distill: { nombre: "Destilar", objeto: "El perfume", como: "Escribe en la Sala del jurado mensajes que otros fans apoyen." },
       help: { nombre: "Ayudar", objeto: "El carro", como: "Respóndele a alguien nuevo en la Sala del jurado." },
       design: { nombre: "Diseñar", objeto: "La mesa de dibujo", como: "Postula a un candidato y logra que lo aprueben." },
-      fill: { nombre: "Llenar", objeto: "El barril", como: "Vuelve a votar o a conversar en semanas distintas." },
+      fill: { nombre: "Llenar", objeto: "El barril", como: "Vuelve en semanas distintas a votar, a decir que sigues o a conversar." },
       cook: { nombre: "Cocinar", objeto: "La estufa", como: "Participa en la primera o la última semana de una temporada." },
       read: { nombre: "Leer", objeto: "La llave", como: "Busca tus votos en el ledger y trae su número." },
     },
@@ -2976,6 +2987,8 @@ export const ES = {
       /** Qué tan cerca está de cambiar, sin números. */
       pista: { lejos: "Algo se mueve…", medio: "Se está inquietando…", cerca: "¡Está por cambiar!" },
       esperan: (n: number) => `${n === 1 ? "1 paso más entra" : `${numero(n)} pasos más entran`} en los próximos días.`,
+      /** Ya juntó lo suyo y espera su semana (dos piezas por semana, a lo más). */
+      lista: "Su siguiente forma ya es tuya. Llega otra semana, porque solo cambian un par de piezas cada vez.",
       completa: "¡Completa!",
       cerrada: (objeto: string) => `Se abre cuando ${minuscula(objeto)} crezca un poco más. Lo que ya hiciste cuenta.`,
       conElPrimerVoto: "Se abre con tu primer voto.",
@@ -3032,7 +3045,9 @@ export const ES = {
     },
     reglas: {
       titulo: "Cómo funciona",
-      pagar: (voto: number, empujon: number) => `Tu voto vale ${pasos(voto)} y un Empujón, ${numero(empujon)}. El Empujón solo acelera: ninguna pieza lo necesita para completarse. Solo mueve tres: el gatito, el tren y la placa.`,
+      seguir: (n: number) => `Una semana cuenta para un tema si ahí votaste, dijiste que sigues, moviste tu voto o escribiste. Cuentan hasta ${numero(n)} temas por semana, así que votar en más no adelanta.`,
+      ritmo: (n: number) => `Cada pieza cambia a lo más una vez por semana, y hasta ${numero(n)} en la misma semana. Las que esperan no pierden nada.`,
+      empujones: "Los Empujones no hacen crecer ninguna pieza.",
       tope: (n: number) => `Cada pieza recibe hasta ${pasos(n)} al día. Lo que pase de ahí entra en los días siguientes.`,
       nunca: "Lo que ganas no se te quita, faltar no te cuesta nada y nada depende de la suerte.",
       jurado: (horas: number, fans: number) => `En la Sala del jurado, un mensaje cuenta cuando sigue a la vista después de ${horas} horas y lo apoyaron ${fans} fans distintos. Participar nunca da votos.`,
@@ -3059,7 +3074,29 @@ export const ES = {
       compartir: (n: number) => `Compartir la estantería de la temporada ${n}`,
       miEstanteria: "Mi estantería",
     },
-    fiesta: { ya: "Es semana de fiesta: votar o conversar hoy hace crecer la estufa.", proxima: "La próxima semana de fiesta empieza el {fecha}." },
+    fiesta: { ya: "Es semana de fiesta: votar, decir que sigues o conversar hoy hace crecer la estufa.", proxima: "La próxima semana de fiesta empieza el {fecha}." },
+  },
+
+  /** El toque "Sigo con…" (components/SeguirTema.tsx, docs/SEGUIR_UN_TEMA.md). */
+  seguir: {
+    titulo: (n: string) => `¿Sigues con ${n}?`,
+    yaCuenta: "Este tema ya cuenta esta semana",
+    desde: "Desde tu última vez aquí:",
+    igual: (a: number) => `{nombre} sigue en el ${lugar(a)} lugar.`,
+    recibio: (n: number) => `{nombre} recibió ${votos(n)}.`,
+    mensajes: (n: number) => (n === 1 ? "Hay 1 mensaje nuevo." : `Hay ${numero(n)} mensajes nuevos.`),
+    nada: "Nada se ha movido aquí desde tu última vez.",
+    sigo: (n: string) => `Sigo con ${n}`,
+    cambio: "Cambio mi voto",
+    digo: "Tengo algo que decir",
+    guardando: "Guardando…",
+    listo: "Cuenta esta semana",
+    semana: (n: number, de: number) => `${numero(n)} de ${numero(de)} temas esta semana.`,
+    llena: "Tus temas de esta semana ya cuentan. Otra empieza el {fecha}.",
+    crecio: (piezas: string) => `Creció: ${piezas}.`,
+    misiones: "Ver mis misiones",
+    guarda: "Solo tú ves esto. No se firma y no es un voto. Guardamos el tema y el día, y se borran con tu cuenta.",
+    como: "Un tema cuenta cuando votas, mueves tu voto, escribes ahí o dices que sigues.",
   },
 
   /** El panel de IA de cada tema (docs/PANEL_DE_IA.md). No son votos. */
@@ -3096,8 +3133,8 @@ export const ES = {
    * "Topic Treasure" y "Season Crown" son nombres propios, como Trove: no se traducen. */
   sorteo: {
     titulo: "Lucky Draw",
-    descripcion: "Sorteos de piezas únicas entre los fans que votan. El sitio no cobra y el premio no tiene valor en dinero.",
-    entrada: "Tus votos propios te dan boletos. Con una firma entras al sorteo de un Treasure, una pieza única. La red elige al ganador y cualquiera puede repetir la cuenta.",
+    descripcion: "Sorteos de piezas únicas entre los fans que siguen temas. El sitio no cobra y el premio no tiene valor en dinero.",
+    entrada: "Seguir temas te da boletos. Con una firma entras al sorteo de un Treasure, una pieza única. La red elige al ganador y cualquiera puede repetir la cuenta.",
     cargando: "Cargando los sorteos…",
     sinLector: "No se pudieron leer los sorteos. Intenta de nuevo en un momento.",
     /** Cómo se nombra cada sorteo en una lista. */
@@ -3109,12 +3146,12 @@ export const ES = {
     mio: {
       titulo: "Tus boletos",
       sinWallet: "Conecta tu wallet para ver tus boletos y entrar.",
-      resumen: (votos: number, boletos: number) =>
-        `Tienes ${votos} ${votos === 1 ? "voto propio" : "votos propios"} y ${boletos} ${boletos === 1 ? "boleto" : "boletos"}.`,
-      falta: (n: number) => (n === 1 ? "Te falta 1 voto propio para tu siguiente boleto." : `Te faltan ${n} votos propios para tu siguiente boleto.`),
-      comoGanar: "Un voto propio es tu voto sin precio en un tema. Vota en más temas para juntar boletos. Los Empujones no dan boletos.",
+      resumen: (semanas: number, boletos: number) =>
+        `Llevas ${semanas} ${semanas === 1 ? "semana" : "semanas"} siguiendo temas y tienes ${boletos} ${boletos === 1 ? "boleto" : "boletos"}.`,
+      falta: (n: number) => (n === 1 ? "Te falta 1 semana para tu siguiente boleto." : `Te faltan ${n} semanas para tu siguiente boleto.`),
+      comoGanar: "Una semana cuenta si en algún tema votaste, moviste tu voto, escribiste o dijiste que sigues con tu favorito. Los Empujones no dan boletos.",
       expulsada: "Esta wallet fue expulsada y no entra a los sorteos.",
-      oculto: "Ocultas tus votos. Si entras, tu wallet, cuántos votos propios tienes y tus boletos salen en la lista pública del sorteo. Por quién votaste no se dice nunca.",
+      oculto: "Ocultas tus votos. Si entras, tu wallet, cuántas semanas llevas siguiendo temas y tus boletos salen en la lista pública del sorteo. En qué temas y por quién votaste no se dice nunca.",
     },
     abiertos: {
       titulo: "Sorteos abiertos",
@@ -3128,7 +3165,7 @@ export const ES = {
       detalle: "Ver la lista",
       noPuede: "Esta wallet todavía no puede firmar una entrada.",
       porQue: {
-        no_ticket: "Todavía no juntas los votos propios de un boleto.",
+        no_ticket: "Todavía no juntas las semanas de un boleto.",
         too_new: (dias: number) => `Tu primer voto contado tiene que tener ${dias} días cuando cierre la lista.`,
         not_in_topic: "Este Treasure es para quienes votaron en ese tema.",
         banned: "Esta wallet fue expulsada.",
@@ -3177,7 +3214,7 @@ export const ES = {
     },
     reglas: {
       titulo: "Cómo funciona",
-      boleto: (n: number) => `Cada ${n} votos propios vigentes de la temporada dan un boleto, sin tope. Los Empujones no dan boletos.`,
+      boleto: (n: number) => `Cada ${n} semanas de la temporada en que sigues algún tema dan un boleto. Los Empujones no dan boletos.`,
       entrar: "Entras con una firma por sorteo. Es un pago de 0.000001 XRP a la cuenta del proyecto: el mínimo de la red, no un precio. Solo entra quien lo pide.",
       sitio: "Solo vale la entrada que nace de una solicitud del sitio. Un pago mandado directo a la red con la nota del sorteo no participa: no se borra ni se sanciona, y sale marcado en la lista.",
       antiguedad: (dias: number) => `Tu primer voto contado tiene que tener ${dias} días cuando cierra la lista.`,
@@ -3187,7 +3224,7 @@ export const ES = {
       cierre: "Al cerrar la temporada hay un Topic Treasure por cada tema, con un boleto por persona para quien votó en ese tema, y una Season Crown, a la que entras con todos tus boletos.",
       suerte: (n: number) => `Al cerrar, la lista se publica con su huella. El ganador sale de la huella de un ledger que todavía no existe: el de cierre más ${n}, cerca de una hora después. Nadie puede elegirlo.`,
       premio: "El premio es un Treasure: una pieza única que nace de esa huella y vive en tu Trove. No es un token, no se puede transferir ni vender, y no tiene valor económico.",
-      publico: "La lista de cada sorteo es pública: la wallet, sus votos propios y sus boletos. Por quién votó cada quien no se dice.",
+      publico: "La lista de cada sorteo es pública: la wallet, sus semanas y sus boletos. En qué temas y por quién votó cada quien no se dice.",
       terminos: "Las reglas completas están en los {terminos:Términos de uso}.",
     },
     actas: {
@@ -3204,7 +3241,7 @@ export const ES = {
       estado: { open: "Abierto", closed: "Lista cerrada: espera su ledger de la suerte", drawn: "Sorteado", void: "Sin sorteo" },
       entrantes: "Quién entró",
       nadie: "Todavía no entra nadie.",
-      columnas: { wallet: "Wallet", votos: "Votos propios", boletos: "Boletos", nota: "Nota" },
+      columnas: { wallet: "Wallet", semanas: "Semanas", boletos: "Boletos", nota: "Nota" },
       enLista: "En la lista",
       firmo: "Firmó su entrada",
       lista: "La lista publicada",
@@ -3221,10 +3258,11 @@ export const ES = {
     },
     comprobar: {
       titulo: "Repite la cuenta",
-      entrada: "Tu navegador hace la misma cuenta con lo que está publicado aquí. La huella del ledger la puedes leer en cualquier explorador de la red.",
+      entrada: "Tu navegador hace la misma cuenta con lo que está publicado aquí. La huella del ledger la puedes leer en cualquier explorador de la red. Las semanas las cuenta el sitio: la red enseña los votos, pero no los mensajes ni quién dijo que sigue.",
       boton: "Hacer la cuenta",
       haciendo: "Haciendo la cuenta…",
       lista: { bien: "La lista tiene la huella que se anunció al cerrar.", mal: "La lista no tiene la huella anunciada." },
+      boletos: { bien: (n: number) => `Cada wallet tiene los boletos que le dan sus semanas: uno por cada ${n}.`, mal: "Los boletos de alguna wallet no cuadran con sus semanas." },
       sellos: { bien: "Quedó fuera por su sello justo quien no lo traía, con la llave que se anunció.", mal: "Los sellos no cuadran con la llave anunciada." },
       ganador: { bien: (lugar: number) => `La cuenta señala el boleto ${lugar}: el mismo que se anunció.`, mal: "La cuenta señala otro boleto que el anunciado." },
       pieza: { bien: "La pieza sale de esa misma huella.", mal: "La pieza no sale de esa huella." },
@@ -3234,14 +3272,14 @@ export const ES = {
     estante: {
       titulo: "Tus Treasures",
       entrada: "Las piezas únicas que ganaste en el Lucky Draw.",
-      vacio: "Todavía no tienes ningún Treasure. Tus votos propios te dan boletos para el Lucky Draw.",
+      vacio: "Todavía no tienes ningún Treasure. Seguir temas te da boletos para el Lucky Draw.",
       ir: "Ir al Lucky Draw",
     },
     errores: {
       draws_off: "El Lucky Draw no está abierto.",
       no_draw: "Ese sorteo no existe.",
       draw_closed: "La lista de ese sorteo ya cerró.",
-      draw_no_ticket: "Todavía no juntas los votos propios de un boleto.",
+      draw_no_ticket: "Todavía no juntas las semanas de un boleto.",
       draw_too_new: "Tu primer voto contado todavía no tiene los días que se piden.",
       draw_not_in_topic: "Este Treasure es para quienes votaron en ese tema.",
       draw_entered: "Ya entraste a ese sorteo.",
@@ -3259,7 +3297,7 @@ export const ES = {
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (topic: string) => `Sello nuevo en tus Trofeos: ${topic}`,
     estanteria: "Ver tu estantería",
-    invita: "Catorce piezas crecen con tus votos. Míralas en tu estantería.",
+    invita: "Catorce piezas crecen cuando sigues tus temas. Míralas en tu estantería.",
     practica: "Los votos de práctica no hacen crecer piezas. Un voto de verdad, sí.",
     frase: {
       campo: (nombre: string) => `Dile algo a ${nombre}`,
@@ -3274,6 +3312,8 @@ export const ES = {
 
   /** Trove, la página de cada quien (docs/ACCESO_RAPIDO.md): sus votos, sus misiones, sus trofeos y sus comentarios.
    * Es un nombre propio: va igual en los seis idiomas (docs/GLOSARIO.md). */
+  /** La liga de agentes (docs/LIGA_DE_AGENTES.md): lib/i18n/liga/es.ts. */
+  liga: LIGA_ES,
   /** Clean Count: las mañas, los casos Unmasked, la señal privada y el estado de la cuenta (docs/CLEAN_COUNT.md). */
   limpio: {
     nombre: "Clean Count",

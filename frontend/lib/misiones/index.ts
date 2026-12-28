@@ -11,9 +11,9 @@ export type Rama = "root" | "explore" | "back" | "community" | "return" | "ledge
 export type IdDePieza =
   | "evolve" | "arrive" | "complete" | "open" | "climb" | "repair" | "build" | "sculpt"
   | "distill" | "help" | "design" | "fill" | "cook" | "read";
-export type Regla = { id: IdDePieza; branch: Rama; after: IdDePieza | null; stages: number[]; boost: boolean; soon?: boolean };
+export type Regla = { id: IdDePieza; branch: Rama; after: IdDePieza | null; stages: number[]; soon?: boolean };
 export type Reglas = {
-  steps_per_vote: number; steps_per_boost: number; steps_per_day: number; opens_at_stage: number;
+  topics_per_week: number; changes_per_week: number; arrive_weeks: number; complete_weeks: number; supports_per_round: number; steps_per_day: number; opens_at_stage: number;
   post_wait_hours: number; post_supporters: number; newcomer_days: number; reading_rest_minutes: number; party_days: number; pieces: Regla[];
 };
 export const REGLAS = REGLAS_JSON as unknown as Reglas;
@@ -27,6 +27,8 @@ export type Pieza = {
   steps: number;
   /** Pasos ganados que entran en los próximos días, por el tope diario. */
   waiting: number;
+  /** Ya ganó su siguiente forma y espera su semana (docs/MISIONES.md, "El ritmo"). */
+  ready?: boolean;
   state: "open" | "locked" | "soon";
   /** 0: todavía nada. De 1 en adelante: sus etapas, que no son las mismas en cada pieza (de 4 a 9). */
   stage: number;

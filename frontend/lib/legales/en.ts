@@ -301,7 +301,7 @@ export const EN: TextosLegales = {
             "To enter, you sign in your wallet a payment of {b:0.000001 XRP} (1 drop) to the project account. It's the minimum the network allows for "
             + "writing your entry on the ledger, plus the network's own fee. It isn't a price, and it's the same for everyone.",
             "While the project runs on the {b:Testnet}, that payment and that fee are test XRP with no value.",
-            "Tickets come only from your free votes: today, every 10 votes of your own in force during the season earn one ticket. "
+            "Tickets come from following topics, which is free: today, every 3 weeks of the season in which you followed a topic earn one ticket. "
             + "{b:Boosts don't earn tickets}: paying doesn't improve your luck.",
           ],
         },
@@ -332,9 +332,9 @@ export const EN: TextosLegales = {
           titulo: "S6. What stays public",
           parrafos: [],
           puntos: [
-            "When you enter, {b:your wallet, how many votes of your own you have, and your tickets} go on the draw's public list, and your entry is written on the ledger, "
+            "When you enter, {b:your wallet, how many weeks you've been following topics, and your tickets} go on the draw's public list, and your entry is written on the ledger, "
             + "which is public and permanent. If you win, your wallet shows as the winner.",
-            "{b:Who you voted for isn't published.} If you hide your votes, the site tells you this before you sign.",
+            "{b:Who you voted for and which topics you follow aren't published.} If you hide your votes, the site tells you this before you sign.",
             "At each season close, the site writes a record on the ledger with the hash of the lists and the results.",
           ],
         },
@@ -390,6 +390,7 @@ export const EN: TextosLegales = {
           + "If you say you're under 13, we don't open an account or keep your answer.",
           "{b:Your topics}, up to three, if you choose any.",
           "{b:Your ribbons and your missions}: the order you give a ranking, and the stages and seals you've earned. A ribbon isn't a vote.",
+          "{b:When you said \"I'm staying with…\"}: the topic and the day, to count your missions and your tickets. Only you see it, and it's erased with your account.",
           "{b:Your reactions and the nominations you support}. Other people only see how many there are.",
           "{b:The reports you send}: what you reported, the reason, and your note. The team reads them, and the site never shows that they came from you.",
           "{b:Your sign-ins}: a fingerprint of the key to each session, and its dates. A session lasts up to 30 days, but its record stays until you delete your account. "

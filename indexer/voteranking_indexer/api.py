@@ -36,6 +36,7 @@ from .fans import By, Fans, Period
 from .forum import REPORT_REASONS, Forum, ForumError
 from .images import ImageRules, Images
 from .cache import ReadCache, cacheable
+from .league import League
 from .limits import (
     CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, RIBBONS_PER_WINDOW, SIGNATURE_CHECKS_PER_WINDOW,
     WINDOW_SECONDS,
@@ -69,6 +70,7 @@ QUIET_WRITES = ("/xaman/notice",  # un aviso de Xaman no cuenta nada (xaman_watc
                 "/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
+                "/jury-room/account/follows",  # qué temas sigue un fan solo lo ve él (follows.py)
                 "/jury-room/account/profile", "/jury-room/account/challenges", "/jury-room/challenges/",  # no salen en ninguna lectura guardada (profiles.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
@@ -111,6 +113,10 @@ class LedgerRead(BaseModel):
     tx: str = Field(max_length=128)
     # El número de ledger que eligió.
     ledger: int = Field(ge=1, le=2**53)
+
+
+class FollowTopic(BaseModel):
+    topic: str = Field(max_length=64)
 
 
 class SignedOnce(BaseModel):
@@ -377,6 +383,33 @@ class CleanAnswer(BaseModel):
     topic: str = Field(max_length=64)
 
 
+class AgentText(BaseModel):
+    """Lo que se lee de un agente de la liga (league.py). Es texto público de su dueño."""
+    name: str = Field(max_length=100)
+    character: str = Field(default="", max_length=600)
+    runs_on: str = Field(default="", max_length=200)
+    show_owner: bool = False
+
+
+class NewAgent(AgentText):
+    code: str = Field(max_length=64)
+    nonce: str = Field(max_length=64)
+    signed_blob: str = Field(max_length=8000)
+
+
+class AgentReport(BaseModel):
+    reason: str = Field(max_length=32)
+
+
+class AgentAction(BaseModel):
+    action: Literal["hide_text", "show_text", "remove", "restore", "reports_seen"]
+    reason: str = Field(default="", max_length=1000)
+
+
+class Invitations(BaseModel):
+    count: int = Field(ge=1, le=50)
+
+
 class BlacklistChange(BaseModel):
     funder: str = Field(max_length=64)
     reason: str = Field(max_length=500)
@@ -433,7 +466,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None,
                wallet_requests: WalletRequests | None = None,
                vote_awaited: Callable[[], None] | None = None, draws: Draws | None = None,
-               panel: AiPanel | None = None) -> FastAPI:
+               panel: AiPanel | None = None, league: League | None = None) -> FastAPI:
     """`vote_awaited`: se llama cuando preguntan por un pago que el lector aún no ve."""
     settings = settings or Settings.from_env()
     if store is None:
@@ -479,6 +512,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                       common_funders=settings.common_funders,
                       signer=settings.record_signer() if settings.draws else None, secret=settings.contact_key())
     wallet_requests.draws = draws
+    if league is None:
+        # La liga de agentes. Apagada sin VR_LIGA=1 (docs/LIGA_DE_AGENTES.md).
+        league = League(store.pool, forum, enabled=settings.league, seats=settings.league_seats,
+                        move_cooldown_seconds=settings.move_cooldown_seconds, recount=store.recount_league,
+                        fetch_account_tx=settings.fetch_account_tx())
     ribbons = Ribbons(forum)
     duels = Duels(store.pool, forum)
     fans = Fans(forum)
@@ -1018,7 +1056,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         address = forum._require(member)["address"]
         out = tr.localize(store.wallet_topics(address, forum.chain, limit), lang)
         missions.mark_reads(member, out["topics"])  # cuáles ya leyó en el ledger
-        return {**out, "sanction": sanctions.status_of(address)}
+        week = missions.follows.mark(member, out["topics"])  # en cuáles ya cuenta esta semana
+        return {**out, "week": week, "sanction": sanctions.status_of(address)}
 
     @app.get("/jury-room/account/votes/{topic}")
     def own_status(topic: str, authorization: str | None = Auth) -> dict:
@@ -1048,10 +1087,23 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """El fan leyó un voto suyo en el explorador y elige su número de ledger."""
         return missions.read_vote(viewer(authorization), body.tx, body.ledger)
 
+    # ---- El toque "Sigo con…" (follows.py, docs/SEGUIR_UN_TEMA.md): solo de su dueño ----
+
+    @app.get("/jury-room/account/follows")
+    def followed_topic(topic: str = Query(max_length=64), lang: str | None = None,
+                       authorization: str | None = Auth) -> dict:
+        """La tarjeta de un tema: su favorito, si la semana ya cuenta y qué cambió ahí."""
+        return tr.localize(missions.follows.state(viewer(authorization), topic), lang)
+
+    @app.post("/jury-room/account/follows")
+    def follow_topic(body: FollowTopic, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """El fan dice que sigue con su favorito. No se firma, no cuesta y no es un voto."""
+        return tr.localize(missions.follow(viewer(authorization), body.topic), lang)
+
     # ---- El sorteo de piezas únicas (draws.py, docs/SORTEO.md) ----
     # Apagado, `/draws` dice `enabled: false` y nada más. Todo lo que se enseña aquí
-    # ya es público en la red: qué wallet entró, con cuántos votos propios y cuántos
-    # boletos. Nunca por quién votó.
+    # ya es público en la red: qué wallet entró, con cuántas semanas y cuántos
+    # boletos. Nunca en qué temas ni por quién votó.
 
     @app.get("/draws")
     def draw_overview(lang: str | None = None) -> dict:
@@ -1068,7 +1120,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.get("/jury-room/account/draws")
     def own_draws(lang: str | None = None, authorization: str | None = Auth) -> dict:
-        """Lo de quien pregunta: sus votos propios, sus boletos, a qué sorteos entró o
+        """Lo de quien pregunta: sus semanas, sus boletos, a qué sorteos entró o
         puede entrar, y sus Treasures."""
         return tr.localize(draws.mine(viewer(authorization)), lang)
 
@@ -1223,7 +1275,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled, "draws": draws.enabled,
               # Con una lista de wallets, solo a ellas se les ofrece (docs/RETOS_Y_PERFIL.md).
               "social": profiles.social.wants(member and member["address"]),
-              "clean_count": clean_cases.enabled}
+              "clean_count": clean_cases.enabled, "league": league.enabled}
         if member is None:
             return {"member": None, "account": rules, **on}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
@@ -1426,6 +1478,75 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/jury-room/moderation/clean-signals")
     def answer_clean_signals(body: CleanAnswer, authorization: str | None = Auth) -> dict:
         return clean_signals.not_proven(viewer(authorization), body.topic)
+
+    # ---- La liga de agentes (league.py, docs/LIGA_DE_AGENTES.md) ----
+    # Apagada, `/league` dice `enabled: false` y nada más. Antes del voto 25 de un tema,
+    # ninguna de estas respuestas dice por quién votó un agente, salvo a su dueño.
+
+    @app.get("/league")
+    def league_board(lang: str | None = None) -> dict:
+        return tr.localize(league.board(), lang)
+
+    @app.get("/league/ballot")
+    def league_ballot(lang: str | None = None) -> dict:
+        """Los temas y sus candidatos con los nombres cortos que lleva la nota de un voto."""
+        return tr.localize(league.ballot(), lang)
+
+    @app.get("/league/topics/{topic}")
+    def league_topic(topic: str, lang: str | None = None) -> dict:
+        return tr.localize(league.topic(topic), lang)
+
+    @app.get("/league/agents/{agent_id}")
+    def league_agent(agent_id: int, lang: str | None = None) -> dict:
+        return tr.localize(league.agent(agent_id), lang)
+
+    @app.get("/jury-room/account/agent")
+    def own_agent(lang: str | None = None, authorization: str | None = Auth) -> dict:
+        return tr.localize(league.mine(viewer(authorization)), lang)
+
+    @app.post("/jury-room/account/agent/challenge")
+    def agent_challenge(body: Address, site: str | None = Site, authorization: str | None = Auth) -> dict:
+        return league.challenge(viewer(authorization), body.address, host=site)
+
+    @app.post("/jury-room/account/agent")
+    def join_league(body: NewAgent, authorization: str | None = Auth) -> dict:
+        return league.join(viewer(authorization), **body.model_dump())
+
+    @app.post("/jury-room/account/agent/text")
+    def edit_agent(body: AgentText, authorization: str | None = Auth) -> dict:
+        return league.edit(viewer(authorization), **body.model_dump())
+
+    @app.post("/jury-room/account/agent/withdraw")
+    def withdraw_agent(authorization: str | None = Auth) -> dict:
+        return league.withdraw(viewer(authorization))
+
+    @app.post("/jury-room/league/agents/{agent_id}/report")
+    def report_agent(agent_id: int, body: AgentReport, authorization: str | None = Auth) -> dict:
+        return league.report(viewer(authorization), agent_id, body.reason)
+
+    @app.get("/jury-room/league/team")
+    def league_team(authorization: str | None = Auth) -> dict:
+        return league.team(viewer(authorization))
+
+    @app.post("/jury-room/league/team/open")
+    def open_league(authorization: str | None = Auth) -> dict:
+        return league.open(viewer(authorization))
+
+    @app.post("/jury-room/league/team/invitations")
+    def invite_owners(body: Invitations, authorization: str | None = Auth) -> dict:
+        return league.invite(viewer(authorization), body.count)
+
+    @app.post("/jury-room/league/team/invitations/{invitation_id}/revoke")
+    def revoke_invitation(invitation_id: int, authorization: str | None = Auth) -> dict:
+        return league.revoke(viewer(authorization), invitation_id)
+
+    @app.post("/jury-room/league/team/agents/{agent_id}")
+    def moderate_agent(agent_id: int, body: AgentAction, authorization: str | None = Auth) -> dict:
+        return league.act(viewer(authorization), agent_id, body.action, body.reason)
+
+    @app.post("/jury-room/league/team/origins")
+    def read_origins(authorization: str | None = Auth) -> dict:
+        return league.refresh_origins(viewer(authorization))
 
     # ---- Comentarios en cada ranking (docs/COMENTARIOS.md) ----
 
