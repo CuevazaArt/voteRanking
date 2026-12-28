@@ -3010,11 +3010,10 @@ export const DE: Textos = {
       entrada: (objeto: string) => `Das XRP Ledger ist das öffentliche Buch, in dem deine Stimme steht. Lies sie dort nach und bring ihre Nummer mit. Jede gelesene Stimme ist ein Schritt: ${objeto} wächst mit.`,
       abrir: "Meine Stimme im Explorer öffnen",
       guia: {
-        donde: "Scroll zu der Zeile direkt unter Datum und Uhrzeit: {nombre}. Diese Nummer ist die Seite, auf der deine Stimme steht.",
+        donde: "Such die Zeile direkt unter Datum und Uhrzeit: {nombre}. Vielleicht musst du etwas nach unten scrollen. Diese Nummer ist die Seite, auf der deine Stimme steht.",
         dibujo: "Eine Zeichnung der Explorer-Seite einer Zahlung. Direkt unter Datum und Uhrzeit ist in der Zeile „{nombre}“ die Nummer eingekreist.",
         enIngles: "Auf Englisch heißt sie {ingles}.",
-        inventado: "Die Nummer in der Zeichnung ist erfunden. Deine ist eine andere.",
-        ojo: "Öffnet sich der Explorer in einer anderen Sprache, ändert sich der Name, aber nicht die Stelle. {parecido} sieht ähnlich aus, ist es aber nicht.",
+        ojo: "Die Nummer in der Zeichnung ist erfunden. {parecido} sieht ähnlich aus, ist es aber nicht.",
       },
       paraQue: "Was bringt es mir, das lesen zu können?",
       primero: "Öffne zuerst deine Stimme. Wenn du zurückkommst, stehen hier drei Nummern zur Auswahl.",

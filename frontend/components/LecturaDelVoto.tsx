@@ -157,7 +157,9 @@ function HojaDeLectura({ cadena, tx, nombre, tema, onClose }: {
       ) : (
         <>
           <p>{t.entrada(objeto)}</p>
+          {/* Primero qué va a buscar: en un celular, el explorador tapa la hoja. */}
           <ol className="lectura-pasos">
+            <li><GuiaDelLedger /></li>
             <li>
               <a className="button-link" href={enlaceDeTransaccion(cadena, tx)!} target="_blank" rel="noopener noreferrer"
                  onClick={fue} onAuxClick={fue}>
@@ -165,7 +167,6 @@ function HojaDeLectura({ cadena, tx, nombre, tema, onClose }: {
               </a>
               <span className="note">{todos.cadena.aviso}</span>
             </li>
-            <li><GuiaDelLedger /></li>
             <li>
               {espera > 0 ? (
                 <p className="lectura-descansa" ref={aviso} tabIndex={-1}>{(fallo ? t.no : t.descansa)(minutos(espera))}</p>

@@ -2956,11 +2956,10 @@ export const PT: Textos = {
       entrada: (objeto: string) => `O XRP Ledger é o livro público onde seu voto está escrito. Vá ler e traga o número dele: a cada voto que você lê, ${minuscula(objeto)} dá um passo.`,
       abrir: "Abrir meu voto no explorador",
       guia: {
-        donde: "Desça até a linha logo abaixo da data e da hora: {nombre}. Esse número é a página onde seu voto foi escrito.",
+        donde: "Procure a linha logo abaixo da data e da hora: {nombre}. Talvez você precise descer um pouco. Esse número é a página onde seu voto foi escrito.",
         dibujo: "Um desenho da página de um pagamento no explorador. Logo abaixo da data e da hora, a linha “{nombre}” tem seu número circulado.",
         enIngles: "Em inglês, chama-se {ingles}.",
-        inventado: "O número do desenho é inventado. O seu é outro.",
-        ojo: "Se o explorador abrir em outro idioma, o nome muda, mas o lugar não. {parecido} é parecido, mas não é esse.",
+        ojo: "O número do desenho é inventado. {parecido} é parecido, mas não é esse.",
       },
       paraQue: "Para que serve saber ler isso?",
       primero: "Abra primeiro seu voto. Quando voltar, haverá aqui três números para você escolher.",

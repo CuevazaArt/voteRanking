@@ -41,7 +41,6 @@ export default function GuiaDelLedger() {
         {lang !== "en-US" && <> <Rico frase={t.enIngles} con={{ ingles: <span lang="en">{HABLA_DEL_EXPLORADOR["en-US"].ledger}</span> }} /></>}
       </p>
       <div className="gled-pagina" role="img" aria-label={rellenar(t.dibujo, { nombre: n.ledger })}>
-        <div className="gled-ventana"><i /><i /><i /></div>
         <div className="gled-cabeza">
           <b>Payment</b>
           <svg viewBox="0 0 28 18" aria-hidden="true" focusable="false"><rect width="28" height="18" rx="9" /><path d="M9 9.5l3.5 3.5 6.500-7" /></svg>
@@ -68,7 +67,6 @@ export default function GuiaDelLedger() {
           </div>
         </div>
       </div>
-      <p className="note">{t.inventado}</p>
       <p className="note"><Rico frase={t.ojo} con={{ parecido: enSuLengua(n.secuencia) }} /></p>
     </div>
   );

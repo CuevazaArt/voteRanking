@@ -3031,12 +3031,11 @@ export const ES = {
       abrir: "Abrir mi voto en el explorador",
       /** Dónde está el número en el explorador. `{nombre}` y `{parecido}`: como él llama a esos renglones (lib/explorador.ts). */
       guia: {
-        donde: "Baja hasta el renglón que va justo debajo de la fecha y la hora: {nombre}. Ese número es la página donde quedó escrito tu voto.",
+        donde: "Busca el renglón que va justo debajo de la fecha y la hora: {nombre}. Quizá tengas que bajar un poco. Ese número es la página donde quedó escrito tu voto.",
         dibujo: "Un dibujo de la página de un pago en el explorador. Justo debajo de la fecha y la hora, el renglón «{nombre}» tiene su número encerrado en un círculo.",
         /** Solo si a esta persona el explorador no le sale en inglés. */
         enIngles: "En inglés se llama {ingles}.",
-        inventado: "El número del dibujo es inventado. El tuyo es otro.",
-        ojo: "Si el explorador se abre en otro idioma, cambia el nombre, pero no el lugar. {parecido} se parece, pero no es ese.",
+        ojo: "El número del dibujo es inventado. {parecido} se parece, pero no es ese.",
       },
       paraQue: "¿Para qué me sirve saber leerlo?",
       primero: "Abre primero tu voto. Al volver, aquí habrá tres números para que elijas.",

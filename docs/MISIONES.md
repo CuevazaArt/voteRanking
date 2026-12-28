@@ -70,7 +70,7 @@ Palabras de Juan (24 de diciembre de 2026, después de votar varias veces desde 
 
 Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si quiere y queremos insentivarlo para la adopcion de la tecnologia", y que la misión "sí recompensa la interaccion legitima y desincentiva los tokes frivolos o sistematicos sin participar". Eligió la prueba de lectura con el ritmo "Cada voto, una vez", que dé "Solo su pieza", en "Una rama nueva" y construida antes que el testigo del cierre ("Primero la lectura").
 
-**Qué hace el fan.** En Trove, cada favorito con un voto sin leer lleva el botón "Leerlo en el ledger". Abre una hoja con tres pasos: ir a ese pago en el explorador público, buscar su número de ledger y elegirlo entre tres. Si es el que selló ese pago, la llave da un paso.
+**Qué hace el fan.** En Trove, cada favorito con un voto sin leer lleva el botón "Leerlo en el ledger". Abre una hoja con tres pasos: ver en un dibujo dónde está el número, ir a ese pago en el explorador público y elegir su número de ledger entre tres. Si es el que selló ese pago, la llave da un paso.
 
 - **Cada voto cuenta una vez.** Mover el voto propio no es otro voto: si ya lo leyó, sigue leído aunque ahora viva en otro pago. Solo cuentan los votos propios: un Boost se puede ir a ver al ledger, pero no hace crecer la llave.
 - **Sin reloj ni racha.** Cada voto se puede leer cuando sea. Entran hasta 10 pasos por día, como en las demás piezas, y los que sobran entran después.
@@ -82,7 +82,7 @@ Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si
 - **Un programa también puede leer la red.** La prueba separa a quien fue de quien solo tocó; no pretende distinguir personas de programas, y por eso no da nada que valga la pena acaparar.
 - **El asistente de IA de un fan puede leer el número y traérselo**, y la lectura cuenta igual (decidido por Juan). Quien lo elige en la hoja es la persona. Cómo leerlo está en `/agents` ([AGENTES.md](AGENTES.md), sección 2).
 
-**La guía dibujada** (28 de diciembre de 2026). Al probar la misión, Juan dijo que ir a ver el voto "es poco intuitivo para no tecnicos", y eligió una guía con dibujo en lugar de enseñar el número dentro del sitio. El segundo paso de la hoja lleva un dibujo nuestro de la página del explorador, con el número encerrado en un círculo (`components/GuiaDelLedger.tsx`).
+**La guía dibujada** (28 de diciembre de 2026). Al probar la misión, Juan dijo que ir a ver el voto "es poco intuitivo para no tecnicos", y eligió una guía con dibujo en lugar de enseñar el número dentro del sitio. El primer paso de la hoja, antes de abrir el explorador, lleva un dibujo nuestro de la página del explorador, con el número encerrado en un círculo (`components/GuiaDelLedger.tsx`).
 
 - **Enseña el lugar, nunca la respuesta.** El número del dibujo es inventado (123456) y se dice. No depende del voto que se está leyendo.
 - **Está donde lo pone el explorador.** En una pantalla de menos de 900 px, sus datos van uno bajo otro: envío, destino, fecha y, justo debajo, el número de ledger. Desde 900 px, la fecha y el número van a la derecha. El dibujo cambia en el mismo ancho.

@@ -2969,11 +2969,10 @@ export const EN: Textos = {
       entrada: (objeto: string) => `The XRP Ledger is the public book where your vote is written. Go read it and bring back its number: every vote you read moves ${minuscula(objeto)} one step.`,
       abrir: "Open my vote in the explorer",
       guia: {
-        donde: "Scroll down to the line right under the date and time: {nombre}. That number is the page where your vote was written.",
+        donde: "Look for the line right under the date and time: {nombre}. You may need to scroll down. That number is the page where your vote was written.",
         dibujo: "A drawing of the explorer's page for a payment. Right under the date and time, the line “{nombre}” has its number circled.",
         enIngles: "In English it's called {ingles}.",
-        inventado: "The number in the drawing is made up. Yours is a different one.",
-        ojo: "If the explorer opens in another language, the name changes but the place doesn't. {parecido} looks alike, but it's not the one.",
+        ojo: "The number in the drawing is made up. {parecido} looks alike, but it's not the one.",
       },
       paraQue: "What's the point of knowing how to read it?",
       primero: "Open your vote first. When you come back, three numbers will be here for you to choose from.",
