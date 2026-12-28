@@ -187,6 +187,8 @@ test("la página pública nace cerrada, y cada parte se prende por separado", as
     await h.getByText(T.cuenta.alOcultar).waitFor();
     await oculto.click();
     await h.locator(".mi-perfil-partes [aria-disabled=true]").nth(2).waitFor();
+    // El bloqueo llega antes que la respuesta con la que se apagan: se espera a que quede una sola prendida.
+    await h.locator(".mi-perfil-partes [aria-checked=true]").nth(1).waitFor({ state: "detached" });
     assert.equal(await h.getByRole("switch", { name: T.cuenta.partes.votes.titulo }).getAttribute("aria-checked"), "false");
     assert.equal(await h.getByRole("switch", { name: T.cuenta.partes.jury.titulo }).getAttribute("aria-checked"), "true");
     await h.getByRole("switch", { name: T.cuenta.partes.votes.titulo }).click({ force: true });

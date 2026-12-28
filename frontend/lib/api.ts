@@ -32,6 +32,7 @@ import type {
   View,
 } from "./types";
 import type { PaginaDelCaso, Tablero } from "./cleanCount";
+import type { Boleta, PaginaDeAgente, TableroDeLiga, TemaDeLiga } from "./liga";
 import type { ComentarioCompartido } from "./comentarios";
 import type { HiloCompartido } from "./forum";
 import type { Medida, Periodo, TablaDeFans } from "./fans";
@@ -231,6 +232,17 @@ export async function fetchCaso(id: string, lang?: string): Promise<PaginaDelCas
     return null;
   }
 }
+
+/** La liga de agentes (docs/LIGA_DE_AGENTES.md): "apagado" si el servidor la tiene apagada o es uno anterior; null si no responde. */
+async function deLaLiga<T>(ruta: string, lang?: string): Promise<T | "apagado" | null> {
+  const { data, demo } = await getOrMissing<(T & { enabled: true }) | { enabled: false }>(conIdioma(ruta, lang), () => null);
+  return demo ? null : data?.enabled ? data : "apagado";
+}
+export const fetchLiga = (lang?: string) => deLaLiga<TableroDeLiga>("/league", lang);
+export const fetchBoleta = (lang?: string) => deLaLiga<Boleta>("/league/ballot", lang);
+/** Un tema o un agente que no existe se contesta igual que la liga apagada: esa página no existe. */
+export const fetchTemaDeLiga = (topic: string, lang?: string) => deLaLiga<TemaDeLiga>(`/league/topics/${part(topic)}`, lang);
+export const fetchAgenteDeLiga = (id: string, lang?: string) => deLaLiga<PaginaDeAgente>(`/league/agents/${part(id)}`, lang);
 
 export const fetchConfig = () =>
   get<Config>("/config", () => ({

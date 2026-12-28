@@ -19,6 +19,7 @@ votos o, si no llegan, cada `cursor_save_seconds`.
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 import unicodedata
@@ -30,11 +31,13 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from . import draws, engine, housekeeping, paradigma
+from . import draws, engine, housekeeping, league_count, paradigma
 from .chains import ChainCopy, ChainDrawEntry, ChainVote
 from .cost import paid_vote_cost_drops
 from .engine import Rules
 from .memo import VERSION as MEMO_VERSION
+
+log = logging.getLogger(__name__)
 
 # Margen para dar por leída la cadena hasta cierta hora antes de cerrar una
 # temporada: los últimos bloques pueden tardar un poco en llegar.
@@ -132,6 +135,8 @@ class Store:
         # Pagos recién leídos de wallets sin cuenta, por si se firmaron para votar y
         # entrar a la vez y el navegador no volvió (xaman.py, settle_votes).
         self.just_waiting: set[str] = set()
+        # La liga de agentes quedó a medias por una falla: se rehace en la siguiente lectura.
+        self._league_behind = False
         # Posiciones guardadas con la regla de antes de la migración 0120: se rehacen una vez.
         with pool.connection() as conn:
             engine.lock(conn)
@@ -215,6 +220,8 @@ class Store:
                         self._keep_copy(conn, copy)
                     for entry in draw_entries:
                         draws.record_entry(conn, entry)
+                    # La liga de agentes cuenta aparte (league_count.py): nada de aquí es un voto de fan.
+                    self._read_league(conn, copies, leaving)
                     if cursor is not None:
                         conn.execute(
                             "INSERT INTO cursors (chain, block, whole_copy) VALUES (%s, %s, %s) "
@@ -316,8 +323,31 @@ class Store:
         with self._lock, self.pool.connection() as conn:
             return self._rebuild(conn)
 
+    def _read_league(self, conn: Connection, copies: list[ChainCopy], leaving: bool) -> None:
+        """La liga nunca detiene la lectura de los votos de los fans: si su conteo falla, se
+        deshace solo lo suyo y en la siguiente lectura se rehace entero desde la copia."""
+        try:
+            with conn.transaction():
+                if self._league_behind:
+                    league_count.rebuild(conn, self._read_until())
+                else:
+                    league_count.ingest(conn, copies, self._read_until(), left=leaving)
+            self._league_behind = False
+        except Exception:  # noqa: BLE001
+            self._league_behind = True
+            log.exception("La liga de agentes no se pudo contar; se rehace en la siguiente lectura")
+
+    def recount_league(self) -> None:
+        """Vuelve a contar la liga de agentes, sin tocar el conteo de los fans."""
+        with self._lock, self.pool.connection() as conn:
+            engine.lock(conn)
+            league_count.rebuild(conn, self._read_until())
+        self.version += 1
+
     def _rebuild(self, conn: Connection) -> dict:
         summary = engine.rebuild(conn, self.rules, self._read_until())
+        self._league_behind = True
+        self._read_league(conn, [], False)
         self.version += 1
         self._exits = engine.Exits(conn)
         self._exits.settled_until = self._read_until()
@@ -344,6 +374,7 @@ class Store:
             archived = engine.archive_votes(conn, chain, read_to, network_block)
             # Las entradas al sorteo también quedan archivadas, sin borrarse (draws.py).
             draws.archive_entries(conn)
+            league_count.forget(conn)
             conn.execute(
                 "TRUNCATE votes, standings, position_history, season_snapshot_rows, "
                 "season_snapshots, chain_votes, cursors RESTART IDENTITY"

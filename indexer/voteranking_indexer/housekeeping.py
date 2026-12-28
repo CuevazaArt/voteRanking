@@ -29,6 +29,9 @@ def sweep(pool: ConnectionPool, now: datetime | None = None) -> None:
             quick_reports.purge(conn, now)  # reportes de un toque y sales de la huella diaria
             proposal_assistant.purge(conn, now)
             clean_signals.purge(conn, now)
+            conn.execute("DELETE FROM league_challenges WHERE expires_at < %s", (now,))
+            # Un aviso sobre un agente ya atendido no hace falta más de 30 días.
+            conn.execute("DELETE FROM league_reports WHERE resolved_at < %s", (now - timedelta(days=30),))
             Forum.forget_expired(conn, now)  # comprobantes usados y cuentas borradas
             conn.execute("DELETE FROM measure_events WHERE created_at < %s",
                          (now - timedelta(days=MeasureRules.keep_days),))

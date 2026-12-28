@@ -111,19 +111,19 @@ def challenge_is_for(message: str, site: str, chain: str) -> bool:
     return f"Site: {site}" in lines and f"Network: {chain}" in lines
 
 
-def challenge_memo(message: str) -> dict:
+def challenge_memo(message: str, memo_type: str = CHALLENGE_MEMO_TYPE) -> dict:
     """El memo que la wallet debe firmar, en el formato de XRPL (hexadecimal)."""
     return {"Memo": {
-        "MemoType": CHALLENGE_MEMO_TYPE.encode().hex().upper(),
+        "MemoType": memo_type.encode().hex().upper(),
         "MemoData": message.encode().hex().upper(),
     }}
 
 
-def _memo_text(tx: dict) -> str | None:
+def _memo_text(tx: dict, memo_type: str) -> str | None:
     for wrapper in tx.get("Memos") or []:
         memo = wrapper.get("Memo", wrapper)
         try:
-            if bytes.fromhex(memo.get("MemoType", "")).decode() != CHALLENGE_MEMO_TYPE:
+            if bytes.fromhex(memo.get("MemoType", "")).decode() != memo_type:
                 continue
             return bytes.fromhex(memo.get("MemoData", "")).decode()
         except (ValueError, UnicodeDecodeError):
@@ -131,7 +131,8 @@ def _memo_text(tx: dict) -> str | None:
     return None
 
 
-def read_signed_challenge(signed_blob: str, chain: str = "xrpl-testnet") -> tuple[str, str]:
+def read_signed_challenge(signed_blob: str, chain: str = "xrpl-testnet",
+                          memo_type: str = CHALLENGE_MEMO_TYPE) -> tuple[str, str]:
     """Revisa la transacción firmada. Devuelve (wallet, texto del memo).
 
     Lanza AuthError si la firma no vale o la transacción podría cambiar algo.
@@ -170,7 +171,7 @@ def read_signed_challenge(signed_blob: str, chain: str = "xrpl-testnet") -> tupl
         raise AuthError("The signature isn't valid")
     if derive_classic_address(public_key) != tx.get("Account"):
         raise AuthError("For now you can only sign in with the wallet's master key")
-    text = _memo_text(tx)
+    text = _memo_text(tx, memo_type)
     if text is None:
         raise AuthError("The signature doesn't carry the sign-in challenge")
     return tx["Account"], text

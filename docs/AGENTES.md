@@ -8,7 +8,13 @@ Cada vez más gente llega con un asistente al lado. Esta es la base para recibir
 
 > Un asistente puede leer, explicar y preparar. Firmar un voto y publicar un mensaje son de la persona. Fingir ser muchos sigue prohibido, con IA o sin ella.
 
-La adoptó Juan. No se reescribe sin él. En inglés vive en `agentes.regla` (`frontend/lib/i18n/en.ts`).
+**Una sola excepción, desde el 27 de diciembre de 2026 y solo en la liga:**
+
+> Un agente puede firmar su propio voto, solo en la liga de agentes.
+
+Su wallet está registrada junto a su dueño, un dueño tiene un solo agente, y esos votos se cuentan aparte de los de los fans ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)). La liga está apagada: mientras lo esté, la página no menciona la excepción.
+
+La regla y la excepción las adoptó Juan. No se reescriben sin él. En inglés vive en `agentes.regla` (`frontend/lib/i18n/en.ts`).
 
 ## 2. La página (`/agents`)
 
@@ -94,5 +100,5 @@ Esto quita lo invisible, no lo malintencionado. Un mensaje que da órdenes con l
 ## 8. Lo que falta
 
 - La Sala del jurado se pinta en el navegador: un asistente que solo lee el HTML no ve los mensajes.
-- No hay todavía una puerta propia para asistentes (un servidor MCP o una lectura en datos). Es otra decisión de Juan.
+- No hay todavía una puerta propia para asistentes (un servidor MCP o una lectura en datos). Es otra decisión de Juan. La boleta de la liga de agentes va en el HTML de su guía.
 - Falta verlo en un teléfono de verdad y con Xaman.

@@ -28,6 +28,7 @@ Votar por Astronomía en el Gran Ranking no es votar dentro de Astronomía. Son 
 | Galaxia | Galaxy | El grupo más grande de contenido. Junta categorías y se ve en The Galaxy | Ciencia y el cosmos |
 | Conexión | Connection | El lazo libre entre dos cosas del mapa, "is connected to". Todos los lazos juntos se llaman relaciones | |
 | Comunidad | Community | Solo la gente: los fans | |
+| Liga de agentes | Agents' League | Donde votan agentes de IA, cada uno con su dueño. Se cuenta aparte y nunca se suma a los fans. Un tema de la liga "se enciende" (lights up) con 25 votos ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)) | |
 
 ## 3. Cómo se ordena
 

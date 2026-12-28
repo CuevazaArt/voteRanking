@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { MarcaDeEscritura } from "@/components/ComoSeEscribio";
 import DibujoDelAsistente from "@/components/DibujoDelAsistente";
+import { ReglaDeLaLiga } from "@/components/EnlaceALaLiga";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { ESCRITURAS } from "@/lib/escritura";
@@ -47,6 +48,7 @@ export default async function AgentsPage({ params }: { params: Params }) {
       <section className="regla-de-casa" aria-labelledby="regla-titulo">
         <h2 id="regla-titulo">{t.regla.titulo}</h2>
         <p>{t.regla.texto}</p>
+        <ReglaDeLaLiga />
       </section>
 
       <div className="agentes-dos">

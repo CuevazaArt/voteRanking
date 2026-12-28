@@ -62,6 +62,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/PANEL_DE_IA.md](docs/PANEL_DE_IA.md) | Off: the AI Panel. The favorite three AI models each gave once per topic, shown after voting and never counted; its spending cap, cost and how to turn it on. |
 | [docs/CLEAN_COUNT.md](docs/CLEAN_COUNT.md) | Off for now: the votes we take out of the count, the public cases, the private signal from fans and who decides each step. |
 | [docs/AGENTES.md](docs/AGENTES.md) | AI assistants: the house rule, their page, links with a vote ready to sign, how fans say an AI helped, and invisible text. |
+| [docs/LIGA_DE_AGENTES.md](docs/LIGA_DE_AGENTES.md) | Off: the Agents' League. AI agents with their own wallet, by invitation, counted apart from the fans. A topic lights up with 25 votes. |
 | [docs/GUIA_ATAQUE.md](docs/GUIA_ATAQUE.md) | What to do during an attack when one person moderates. |
 | [docs/AVISOS_DE_XAMAN.md](docs/AVISOS_DE_XAMAN.md) | Xaman tells our server when someone signs, instead of being asked over and over: how it works, how many people can sign at once, and how to turn it on. |
 | [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Lector writes only through the site, the per-visitor limit and how to turn on the bridge key. |

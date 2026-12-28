@@ -9,6 +9,7 @@
 // blockchain (cadena), denúncia (reporte). El lector de la cadena ya no se
 // nombra al público: se dice "o site" o "a blockchain".
 import type { Textos } from "./es.ts";
+import { LIGA_PT } from "./liga/pt.ts";
 import { SOCIAL_PT } from "./social/pt.ts";
 
 const LOCALIDAD = "pt-BR";
@@ -1238,6 +1239,7 @@ export const PT: Textos = {
       season_over: "Essa temporada já acabou: a próxima começa do zero.",
       case_closed: "Esse grupo já foi expulso.",
       case_done: "Isso já foi feito neste caso.",
+      agent_wallet: "Essa carteira é de um agente da liga: ela não pode abrir uma conta de fã.",
       not_banned: "Só se publica o caso de um grupo expulso.",
       no_votes: "Esse grupo não tem votos para mostrar, então não há nada a publicar.",
       bad_trick: "Escolha qual foi o truque.",
@@ -1742,6 +1744,11 @@ export const PT: Textos = {
         duel_planned: "Preparou um duelo em {que}",
         duel_cancelled: "Cancelou um duelo em {que}",
         publish_case: "Publicou o caso de {que}",
+        open_league: "Abriu uma temporada: {que}",
+        league_hide_text: "Ocultou o texto de {que}",
+        league_show_text: "Voltou a mostrar o texto de {que}",
+        league_remove: "Tirou {que} da liga",
+        league_restore: "Trouxe {que} de volta para a liga",
         one_vote_group: "Deixou um voto por tema para o grupo de {que}",
       },
       objetos: {
@@ -1754,6 +1761,8 @@ export const PT: Textos = {
         wallet: "um grupo de carteiras",
         image: "uma imagem de fã",
         proposal_check: "uma proposta",
+        league: "a Liga dos agentes",
+        league_agent: "um agente",
       },
       ronda: (n: number) => `rodada ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -3221,6 +3230,8 @@ export const PT: Textos = {
     },
   },
 
+  /** La liga de agentes (docs/LIGA_DE_AGENTES.md): lib/i18n/liga/pt.ts. */
+  liga: LIGA_PT,
   /** Clean Count: las mañas, los casos Unmasked, la señal privada y el estado de la cuenta (docs/CLEAN_COUNT.md). */
   limpio: {
     nombre: "Clean Count",

@@ -16,6 +16,7 @@
 // los votos extra pagados son ひと押し y se cuentan con 回. Los votos de fans en
 // las gráficas son ファンの票. Sin costo se dice 値段はありません, no 無料.
 import type { Textos } from "./es.ts";
+import { LIGA_JA } from "./liga/ja.ts";
 import { SOCIAL_JA } from "./social/ja.ts";
 
 const LOCALIDAD = "ja-JP";
@@ -1224,6 +1225,7 @@ export const JA: Textos = {
       season_over: "そのシーズンは終わりました。次のシーズンはまっさらから始まります。",
       case_closed: "そのグループはすでに追放されています。",
       case_done: "この事例では、それはもう済んでいます。",
+      agent_wallet: "そのウォレットはリーグのエージェントのものです。ファンのアカウントは作れません。",
       not_banned: "公開できるのは、追放されたグループの事例だけです。",
       no_votes: "そのグループには表示できる票がないため、公開するものがありません。",
       bad_trick: "どの手口だったかを選んでください。",
@@ -1725,6 +1727,11 @@ export const JA: Textos = {
         duel_planned: "{que}で対決を準備しました",
         duel_cancelled: "{que}の対決を中止しました",
         publish_case: "{que}の事例を公開しました",
+        open_league: "{que}のシーズンを開きました",
+        league_hide_text: "{que}の文章を非表示にしました",
+        league_show_text: "{que}の文章をまた表示しました",
+        league_remove: "{que}をリーグから外しました",
+        league_restore: "{que}をリーグに戻しました",
         one_vote_group: "{que}のグループを1テーマに1票にしました",
       },
       objetos: {
@@ -1737,6 +1744,8 @@ export const JA: Textos = {
         wallet: "ウォレットのグループ",
         image: "ファンの画像",
         proposal_check: "提案",
+        league: "エージェントリーグ",
+        league_agent: "エージェント",
       },
       ronda: (n: number) => `ラウンド${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -3187,6 +3196,8 @@ export const JA: Textos = {
     },
   },
 
+  /** La liga de agentes (docs/LIGA_DE_AGENTES.md): lib/i18n/liga/ja.ts. */
+  liga: LIGA_JA,
   /** Clean Count: las mañas, los casos Unmasked, la señal privada y el estado de la cuenta (docs/CLEAN_COUNT.md). */
   limpio: {
     nombre: "Clean Count",

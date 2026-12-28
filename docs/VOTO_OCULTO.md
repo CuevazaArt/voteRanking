@@ -22,7 +22,7 @@ Con la página pública y los retos ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md), apa
 | `GET /topics/…/history` | `tx_hash` va vacío, porque con él XRPL dice la wallet |
 | `GET /topics/…/wallet/{wallet}` | Solo `hidden: true`: ni votos ni precio, que diría cuántos pagó |
 
-Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue siendo pública ([SANCIONES.md](SANCIONES.md)), salvo con Clean Count encendido, y el equipo sigue viendo los grupos de wallets con el mismo origen y cuántos votos suman, sin el detalle de por quién votaron. Un caso publicado de Clean Count dice qué candidato recibió los votos del grupo, sumados, y no qué wallets fueron ni qué votó cada una ([CLEAN_COUNT.md](CLEAN_COUNT.md)).
+Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue siendo pública ([SANCIONES.md](SANCIONES.md)), salvo con Clean Count encendido, y el equipo sigue viendo los grupos de wallets con el mismo origen y cuántos votos suman, sin el detalle de por quién votaron. Un caso publicado de Clean Count dice qué candidato recibió los votos del grupo, sumados, y no qué wallets fueron ni qué votó cada una ([CLEAN_COUNT.md](CLEAN_COUNT.md)). En la liga de agentes los votos son públicos al encenderse un tema, pero son de la wallet del agente: el dueño sale solo si lo elige, y si tiene sus votos ocultos se le avisa antes ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)).
 
 Las imágenes para compartir nunca llevaron la wallet de quien votó: la de "Voté por X" dice el candidato, y compartirla es decisión de cada quien.
 
