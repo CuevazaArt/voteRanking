@@ -124,7 +124,7 @@ voteRanking is built with the help of AI assistants. Automated tests run on ever
 
 Alpha under construction. The data model already has the network, dimensions, seasons and history ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); the interface shows them and voting works ([docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md)). The Jury Room and each topic's cycle are built ([docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md)). Votes with Xaman on the Testnet, accounts, missions and the Fan Ranking work today ([docs/CUENTA.md](docs/CUENTA.md), [docs/MISIONES.md](docs/MISIONES.md), [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md)). Only votes from wallets with an account here count. The economics will be decided later.
 
-The Lucky Draw, a draw of one-of-a-kind pieces among fans who follow topics, is built and switched off, in the code and on the published site. It only runs when the reader is started with `VR_SORTEO=1` ([docs/SORTEO.md](docs/SORTEO.md)).
+A draw of one-of-a-kind pieces among fans who follow topics is built and switched off, in the code and on the published site. It only runs when the reader is started with `VR_SORTEO=1` ([docs/SORTEO.md](docs/SORTEO.md)).
 
 ## Notice
 
