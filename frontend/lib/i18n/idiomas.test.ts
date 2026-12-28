@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  alternativas, CODIGOS, conIdioma, enOtroIdioma, esIdioma, IDIOMA_POR_DEFECTO, idiomaDe, idiomaDeRuta, IDIOMAS,
-  rutaConIdioma, sinIdioma,
+  alternativas, CODIGOS, conIdioma, enOtroIdioma, esIdioma, IDIOMA_POR_DEFECTO, idiomaDe, idiomaDeLlegada, idiomaDelNavegador,
+  idiomaDeRuta, IDIOMAS, rutaConIdioma, sinIdioma,
 } from "./idiomas.ts";
 
 test("el inglés es el idioma de partida y va primero en el botón", () => {
@@ -53,14 +53,63 @@ test("el botón lleva a la misma página en otro idioma", () => {
   assert.equal(enOtroIdioma("/perdida", "pt"), "/pt/perdida");
 });
 
-test("una dirección sin idioma va al inglés, o al idioma elegido con el botón", () => {
+test("el idioma del navegador: manda su orden de preferencia y las variantes cuentan", () => {
+  const casos: [string, string | null][] = [
+    ["es-MX,es;q=0.9,en;q=0.8", "es"],
+    ["pt-BR,pt;q=0.9,en-US;q=0.8", "pt"],
+    ["pt-PT", "pt"],
+    ["en-US,en;q=0.9,es;q=0.8", "en"],
+    ["ko-KR", "ko"],
+    ["JA", "ja"],
+    ["de-CH-1996", "de"],
+    // El orden lo da la preferencia, no el lugar; en un empate, el que va antes.
+    ["en;q=0.5, de;q=0.9", "de"],
+    ["ja;q=0.8, ko;q=0.8", "ja"],
+    // El primero que esté en la lista, aunque prefiera otro que no está.
+    ["fr-FR,fr;q=0.9,de;q=0.7,en;q=0.5", "de"],
+    ["ca,es;q=0.9,en;q=0.8", "es"],
+    // Un idioma rechazado (q=0) no se usa.
+    ["es;q=0,en;q=0.5", "en"],
+    ["es;q=0", null],
+    // Ninguno de los nuestros.
+    ["fr-FR,fr;q=0.9", null],
+    ["zh-CN,zh;q=0.9", null],
+    ["*", null],
+    ["fr,*;q=0.5", null],
+    ["", null],
+  ];
+  for (const [cabecera, idioma] of casos) assert.equal(idiomaDelNavegador(cabecera), idioma, cabecera);
+  assert.equal(idiomaDelNavegador(null), null);
+  assert.equal(idiomaDelNavegador(undefined), null);
+});
+
+test("una cabecera de idioma rara no manda a ningún lado raro", () => {
+  for (const rara of [
+    "../x", "https://otro.example", "//otro.example", "es/../../x", "espacio", "e s", "__proto__", "constructor", ";;;,,,", ";q=1", "q=1",
+    "es;q=abc", "es;q=9", "es;q=-1", "es;q=1e9", "es;q=NaN", "es_MX", "\u0000es",
+  ]) assert.equal(idiomaDeLlegada(undefined, rara), "en", rara);
+  // Lo mal escrito se salta y lo demás cuenta.
+  assert.equal(idiomaDelNavegador("es;q=abc,,;, ko ; q=0.4"), "ko");
+  assert.equal(idiomaDelNavegador(`${"x-y,".repeat(50_000)}de`), "de");
+});
+
+test("lo elegido con el botón manda siempre sobre el navegador, y sin ninguno se abre en inglés", () => {
+  assert.equal(idiomaDeLlegada("en", "es-MX,es;q=0.9"), "en");
+  assert.equal(idiomaDeLlegada("ja", "es-MX,es;q=0.9"), "ja");
+  assert.equal(idiomaDeLlegada(undefined, "es-MX,es;q=0.9"), "es");
+  assert.equal(idiomaDeLlegada(undefined, "fr-FR"), "en");
+  // Los buscadores piden sin decir idioma.
+  assert.equal(idiomaDeLlegada(undefined, null), "en");
+  // Una cookie rara es como no tenerla.
+  assert.equal(idiomaDeLlegada("../x", null), "en");
+  assert.equal(idiomaDeLlegada("https://otro.example", "de"), "de");
+});
+
+test("una dirección sin idioma va a la misma página en el idioma de llegada", () => {
   assert.equal(rutaConIdioma("/"), "/en");
   assert.equal(rutaConIdioma("/jury-room"), "/en/jury-room");
   assert.equal(rutaConIdioma("/jury-room", "ja"), "/ja/jury-room");
   assert.equal(rutaConIdioma("/", "es"), "/es");
-  // Una cookie rara no manda a ningún lado raro.
-  assert.equal(rutaConIdioma("/jury-room", "../x"), "/en/jury-room");
-  assert.equal(rutaConIdioma("/jury-room", "https://otro.example"), "/en/jury-room");
   // Lo que ya trae idioma, y lo que no lo necesita, se queda como está.
   assert.equal(rutaConIdioma("/es/jury-room", "ja"), null);
   assert.equal(rutaConIdioma("/api/forum/threads"), null);

@@ -3,9 +3,10 @@
 //
 // Cada idioma tiene su propia ruta: /en, /es, /ja, /ko, /pt y /de. Una
 // dirección sin idioma (un enlace viejo, o escribir solo el dominio) se manda
-// a la misma página en el idioma que la persona eligió con el botón, o en
-// inglés si no ha elegido ninguno. No se adivina el idioma por el navegador:
-// el inglés es siempre el punto de partida.
+// a la misma página en el idioma que la persona eligió con el botón. Si no ha
+// elegido ninguno, en el primero de los suyos, según su navegador, que esté en
+// la lista; y si ninguno está, en inglés. No se mira la región ni la dirección
+// de internet, y lo que diga el navegador no se guarda.
 //
 // Para sumar un idioma: una línea en IDIOMAS, su diccionario en este
 // directorio (copiando es.ts), su entrada en index.ts y su proveedor para el
@@ -39,6 +40,36 @@ export function esIdioma(valor: unknown): valor is Idioma {
 /** El idioma pedido si existe; si no, el de partida. */
 export function idiomaDe(valor: unknown): Idioma {
   return esIdioma(valor) ? valor : IDIOMA_POR_DEFECTO;
+}
+
+/**
+ * El idioma preferido de la persona según su navegador (la cabecera
+ * `Accept-Language`, como "es-MX,es;q=0.9,en;q=0.8"), o null si no dice
+ * ninguno de los nuestros. Manda el orden de preferencia (`q`; en un empate,
+ * el que va antes) y de cada variante solo cuenta el idioma: es-MX es español
+ * y pt-BR es portugués. Lo que venga mal escrito se salta.
+ */
+export function idiomaDelNavegador(cabecera: string | null | undefined): Idioma | null {
+  let mejor: Idioma | null = null;
+  let preferencia = 0; // q=0 quiere decir "este no": nunca gana.
+  for (const parte of (cabecera ?? "").split(",")) {
+    const [etiqueta, ...parametros] = parte.split(";").map((x) => x.trim().toLowerCase());
+    const codigo = etiqueta.split("-")[0];
+    if (!esIdioma(codigo)) continue;
+    const peso = parametros.find((x) => x.startsWith("q="));
+    if (peso && !/^q=(0(\.\d*)?|1(\.0*)?)$/.test(peso)) continue;
+    const q = peso ? Number(peso.slice(2)) : 1;
+    if (q > preferencia) [mejor, preferencia] = [codigo, q];
+  }
+  return mejor;
+}
+
+/**
+ * En qué idioma abrir una dirección que no lo trae: el elegido con el botón
+ * (la cookie) manda siempre; sin él, el del navegador; y si no, inglés.
+ */
+export function idiomaDeLlegada(elegido: unknown, cabecera: string | null | undefined): Idioma {
+  return esIdioma(elegido) ? elegido : idiomaDelNavegador(cabecera) ?? IDIOMA_POR_DEFECTO;
 }
 
 /** El idioma con el que empieza una ruta ("/ja/jury-room" -> "ja"), o null si no trae. */
@@ -82,11 +113,10 @@ const SIN_IDIOMA = /^\/(api|_next|candidates|brands|icons|scenes|music|postulado
 
 /**
  * A dónde mandar una dirección que llegó sin idioma, o null si ya lo trae o
- * no lo necesita. `elegido` es lo que diga la cookie del botón, si existe.
+ * no lo necesita. `idioma` es el de `idiomaDeLlegada`.
  */
-export function rutaConIdioma(ruta: string, elegido?: string | null): string | null {
+export function rutaConIdioma(ruta: string, idioma: Idioma = IDIOMA_POR_DEFECTO): string | null {
   if (SIN_IDIOMA.test(ruta) || idiomaDeRuta(ruta)) return null;
-  const idioma = idiomaDe(elegido);
   return ruta === "/" || ruta === "" ? `/${idioma}` : `/${idioma}${ruta}`;
 }
 
