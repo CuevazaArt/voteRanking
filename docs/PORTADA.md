@@ -4,7 +4,22 @@ La página principal de voteRanking. Construida el 14 de diciembre de 2026. Todo
 
 ## 0. Con qué abre: un tema de verdad y ocho al frente
 
-Juan lo decidió el 26 de diciembre de 2026: "Un tema real", en vez del concurso de muestra que abría la portada cuando ningún tema tenía pelea; y "Sí, esos ocho", para que los primeros invitados, que son gente de XRPL, encuentren ocho temas y no 43. Los demás siguen abiertos, más abajo, en "More topics".
+Se decidió el 26 de diciembre de 2026: la portada abre con un tema real, en vez del concurso de muestra que abría cuando ningún tema tenía pelea; y van ocho temas al frente, para que los primeros invitados, que son gente de XRPL, encuentren ocho temas y no 43. Los demás siguen abiertos, más abajo, en "More topics".
+
+El 28 de diciembre de 2026 se decidió que el tema de frases cripto no va al frente y que el frente lleva los temas más afines a las comunidades donde empieza la difusión, que es gente técnica de XRPL. Los ocho de hoy, en su orden:
+
+| # | Tema | Por qué va |
+|---|---|---|
+| 1 | `best-consensus` | Es la discusión propia de quien construye en una red; entre sus candidatos está el consenso por lista de validadores |
+| 2 | `most-elegant-crypto-idea` | Firmas, multifirma y árboles de Merkle son el trabajo diario de ese público |
+| 3 | `worst-crypto-nightmare` | Sustos que conoce quien usa una wallet, como olvidar la etiqueta de destino |
+| 4 | `most-fearsome-bug` | Le habla a quien busca fallas |
+| 5 | `best-programming-language` | La discusión más larga del oficio |
+| 6 | `best-data-structure` | Fundamentos que todo programador defiende |
+| 7 | `most-beautiful-algorithm` | Lo mismo, con algoritmos clásicos |
+| 8 | `tabs-or-spaces` | Cuatro opciones: el primer voto más rápido |
+
+Salieron del frente las frases cripto, los planetas y los postres. Siguen en el catálogo y en "More topics", con sus votos.
 
 **La lista se cambia en un solo lugar:** `TEMAS_AL_FRENTE`, en `frontend/lib/frente.ts`. Son los nombres cortos de los temas y el orden cuenta. De ahí salen la portada, su teatro, la bienvenida de la alpha y la hoja de elegir tema. No hace falta tocar datos.
 
@@ -125,7 +140,7 @@ Falta la revisión con navegador, lector de pantalla y Axe, prevista para la alp
 | Gran Ranking en la web | `frontend/components/GrandRanking.tsx` (usa `VoteArena`), detrás de `PuertaDelGranRanking.tsx` |
 | Pedir los datos cada 15 segundos | `frontend/components/PortadaAlDia.tsx` |
 | Carrusel | `frontend/components/TrendCarousel.tsx` |
-| Los temas del frente y cuál abre | `frontend/lib/frente.ts`, `frente.test.ts`; se ven en `frontend/components/AlFrente.tsx` |
+| Los temas del frente y cuál abre | `frontend/lib/frente.ts`, `frente.test.ts`; se ven en `frontend/components/AlFrente.tsx`; con el catálogo de verdad, `frontend/navegador/frente.test.ts` |
 | Teatro | `frontend/components/Teatro.tsx`, `EligeFavorito.tsx`, `TeatroSinDatos.tsx`; `frontend/lib/teatro/`, con `disputa.test.ts`; en un navegador, `frontend/navegador/teatro.test.ts` |
 
 ## 7. Pendiente

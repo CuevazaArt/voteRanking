@@ -15,6 +15,14 @@ test("los ocho temas del frente, sin repetir, y todos existen en el catálogo", 
   for (const slug of TEMAS_AL_FRENTE) assert.ok(catalogo.includes(`"${slug}"`), slug);
 });
 
+test("el frente es para gente técnica de XRPL: va primero el consenso, y las frases cripto ya no van", () => {
+  // Decidido el 28 de diciembre de 2026: el tema de frases cripto sigue en el catálogo, fuera del frente.
+  assert.equal(TEMAS_AL_FRENTE[0], "best-consensus", "con los mismos votos abre el primero de la lista");
+  assert.ok(!TEMAS_AL_FRENTE.includes("most-iconic-crypto-phrase"));
+  // La criptografía queda a la vista: es el tema con el que un invitado técnico prueba su primer voto.
+  assert.ok(TEMAS_AL_FRENTE.includes("most-elegant-crypto-idea"));
+});
+
 test("frentePrimero: los de la lista van en su orden y no se pierde ninguno", () => {
   const temas = ["z", "b", "a", "y"];
   assert.deepEqual(frentePrimero(temas, (t) => t, ["a", "no-existe", "b"]), { frente: ["a", "b"], resto: ["z", "y"] });
