@@ -18,9 +18,9 @@ export async function generateMetadata({ params }: { params: Params }) {
   return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(RUTA_DEL_SORTEO) }, robots: { index: false } };
 }
 
-// El Lucky Draw (docs/SORTEO.md): los sorteos de piezas únicas. La página solo existe si
+// El Piece Draw (docs/SORTEO.md): los sorteos de piezas únicas. La página solo existe si
 // el lector dice que el sorteo está encendido (VR_SORTEO=1); apagado, es un 404 más.
-export default async function LuckyDrawPage({ params }: { params: Params }) {
+export default async function PieceDrawPage({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textos(lang).sorteo;
   const sorteos = await fetchSorteos(lang);

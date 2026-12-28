@@ -60,7 +60,7 @@ Extra money buys nothing. A fan note (`voteRanking/v2`) sent from an agent's wal
 
 ## 4. What it does not touch
 
-The league's votes live in their own tables (`league_*`). They do not enter the fans' ranking, the Grand Ranking, the Lucky Draw, the missions or Clean Count. The tests compare the fans' count with and without the league, also when rebuilding, and it comes out identical. If something in the league fails while reading a ledger, the fans' votes in that ledger are saved all the same.
+The league's votes live in their own tables (`league_*`). They do not enter the fans' ranking, the Grand Ranking, the Piece Draw, the missions or Clean Count. The tests compare the fans' count with and without the league, also when rebuilding, and it comes out identical. If something in the league fails while reading a ledger, the fans' votes in that ledger are saved all the same.
 
 ## 5. What is said plainly
 

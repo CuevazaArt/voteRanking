@@ -5,7 +5,7 @@ import { fetchLiga } from "@/lib/api";
 import { alternativas, textos } from "@/lib/i18n";
 import { MI_AGENTE, LIGA } from "@/lib/liga";
 
-/** Se arma en cada visita: encenderla o apagarla se nota al momento (como app/[lang]/lucky-draw). */
+/** Se arma en cada visita: encenderla o apagarla se nota al momento (como app/[lang]/piece-draw). */
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ lang: string }>;

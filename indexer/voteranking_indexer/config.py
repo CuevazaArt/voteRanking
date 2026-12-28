@@ -428,7 +428,7 @@ class Settings:
 
     def fetch_ledger(self):
         """Lee un ledger validado de XRPL: su número, su huella y su hora de cierre
-        (para cerrar la lista de un sorteo y leer su ledger de la suerte, draws.py)."""
+        (para cerrar la lista de un sorteo y leer su ledger del sorteo, draws.py)."""
         url = self.xrpl_url
 
         def fetch(index: int | None = None) -> dict | None:
