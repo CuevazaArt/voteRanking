@@ -1,79 +1,79 @@
-# Permanencia: qué invita a quedarse y a volver
+# Retention: what invites people to stay and to come back
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Antes, al confirmarse un voto solo había tres caminos: compartir, votar otra vez o cerrar. Aquí están las cuatro ideas que dan una razón para seguir en la web y para volver.
+Before, when a vote was confirmed there were only three paths: share, vote again or close. Here are the four ideas that give a reason to stay on the site and to come back.
 
-Pedido de Juan (15 de diciembre de 2026): "agrega todas las ideas de esfurso medio y chico" y "si enlace de cada ranking a su conversacion en el foro". La quinta idea, los avisos por correo o notificación, queda fuera: pide una decisión de arquitectura que es suya (ver "Lo que no está").
+Request of December 15, 2026: add all the ideas of medium and small effort, and link each ranking to its conversation in the forum. The fifth idea, notices by email or notification, is left out: it needs a pending architecture decision (see "What is not here").
 
-## Qué hay
+## What there is
 
-| Idea | Dónde se ve | Qué dice |
+| Idea | Where it is seen | What it says |
 | --- | --- | --- |
-| Rivalidad | Sobre la tabla de cada ranking; en la fila de cada candidato donde tengo votos; en la hoja de voto, antes y después de votar; en Trove | A cuántos votos está un candidato de alcanzar al de arriba, con cuánta ventaja lidera, o que está empatado y un voto lo decide |
-| Siguiente ranking | En la hoja de voto, cuando el voto queda confirmado ("Sigue votando"). En pantallas anchas va al lado de la confirmación, para verse sin desplazarse; en teléfono, detrás de su nombre, porque "Lo que sigue" ya propone el primero ([PUERTAS.md](PUERTAS.md)) | Hasta tres invitaciones: el ranking del tema que se votó en la portada, el general y las otras dimensiones del mismo ranking, y lo que está en tendencia |
-| Conversación en el foro | En la página de cada ranking (sección "Conversación"), en la hoja de voto y en Trove | Los últimos tres hilos ligados a ese ranking y la puerta al foro ya filtrado por él |
-| Trove, en sus votos | Página `/trove`, la primera de sus cuatro pestañas. Se llega desde su avatar en la barra de abajo y su botón en la cabecera de la computadora ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), desde la hoja de la cuenta, desde el resumen de la tabla, desde la hoja de voto y desde el pie | Los rankings donde la wallet tiene votos vigentes esta temporada, cómo va cada favorito, su rivalidad y qué cambió desde la última visita. Con un botón, los rankings abiertos donde le falta votar. Y la invitación a defender a su favorito |
-| Misiones | La pestaña `/trove/missions` | Catorce piezas que crecen al seguir temas ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)), con el Jury Room y la lectura de los votos propios en el ledger, cuánto falta para cada etapa y el sello de cada temporada ([MISIONES.md](MISIONES.md)) |
-| Ranking de fans | `/fans`, la pestaña de trofeos (`/trove/trophies`) y la hoja de la cuenta | El lugar del fan, si quiere salir, y cuánto subió desde su última visita ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)) |
+| Rivalry | Above the table of each ranking; in the row of each candidate where I have votes; in the vote sheet, before and after voting; in Trove | How many votes a candidate is from catching the one above, by how much it leads, or that it is tied and one vote decides it |
+| Next ranking | In the vote sheet, when the vote is confirmed ("Keep voting"). On wide screens it goes next to the confirmation, so that it is seen without scrolling; on a phone, behind its name, because "What's next" already suggests the first one ([PUERTAS.md](PUERTAS.md)) | Up to three invitations: the ranking of the topic that was voted for on the home page, the general one and the other dimensions of the same ranking, and what is trending |
+| Conversation in the forum | On the page of each ranking ("Conversation" section), in the vote sheet and in Trove | The last three threads linked to that ranking and the door to the forum already filtered by it |
+| Trove, in its votes | Page `/trove`, the first of its four tabs. It is reached from the person's avatar in the bottom bar and its button in the computer header ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), from the account sheet, from the summary of the table, from the vote sheet and from the footer | The rankings where the wallet has votes in force this season, how each favorite is doing, its rivalry and what changed since the last visit. With a button, the open rankings where the person still has to vote. And the invitation to defend their favorite |
+| Missions | The `/trove/missions` tab | Fourteen pieces that grow by following topics ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)), with the Jury Room and the reading of one's own votes on the ledger, how much is left for each stage and the seal of each season ([MISIONES.md](MISIONES.md)) |
+| Fan Ranking | `/fans`, the trophies tab (`/trove/trophies`) and the account sheet | The fan's place, if the fan wants to appear, and how much it rose since the last visit ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)) |
 
-La cabecera del celular no crece. En la de la computadora, Trove tiene su botón junto a la cuenta.
+The phone header does not grow. In the computer header, Trove has its button next to the account.
 
-## Cómo se calcula
+## How it is calculated
 
-Todo el cálculo es lógica pura con sus pruebas, sin React:
+All the calculation is pure logic with its tests, without React:
 
-- `frontend/lib/rivalidad.ts`: la rivalidad de un candidato y la carrera más cerrada de una tabla. Un candidato solo, o una tabla sin votos, no tiene rivalidad.
-- `frontend/lib/siguiente.ts`: qué rankings se proponen y en qué orden, sin repetir y sin proponer el que se está viendo. Las tendencias de ejemplo (cuando el lector no responde) no se proponen junto a datos reales.
-- `frontend/lib/misVotos.ts`: lo que muestra Trove, el modo práctica y la comparación con la visita anterior.
+- `frontend/lib/rivalidad.ts`: a candidate's rivalry and the closest race in a table. A lone candidate, or a table without votes, has no rivalry.
+- `frontend/lib/siguiente.ts`: which rankings are suggested and in what order, without repeats and without suggesting the one being viewed. The sample trends (when the reader does not respond) are not suggested alongside real data.
+- `frontend/lib/misVotos.ts`: what Trove shows, practice mode and the comparison with the previous visit.
 
-Los textos están en la sección `permanencia` de cada diccionario (`frontend/lib/i18n`). Las traducciones al inglés, japonés, coreano, portugués y alemán son borradores, como el resto.
+The texts are in the `permanencia` section of each dictionary (`frontend/lib/i18n`). The translations into English, Japanese, Korean, Portuguese and German are drafts, like the rest.
 
-## La ruta nueva del lector
+## The reader's new route
 
-`GET /jury-room/account/votes?limit=100` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. `limit` corta solo ese detalle, con 100 como máximo (`MY_VOTES_MAX`); `voted` dice siempre todos los rankings donde ya votó. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas. `left_out_boosts` trae los votos pagados que no cuentan por la edad de la cuenta, con el motivo exacto ([CUENTA.md](CUENTA.md), sección 6).
+`GET /jury-room/account/votes?limit=100` returns, for the session's wallet, each ranking where it has votes in force in the current season: the wallet's status there and the table of that season. `limit` cuts only that detail, with 100 as the maximum (`MY_VOTES_MAX`); `voted` always lists all the rankings where it has already voted. It does not count the free votes that were already moved, or the closed seasons. `left_out_boosts` carries the paid votes that do not count because of the account's age, with the exact reason ([CUENTA.md](CUENTA.md), section 6).
 
-La web la llama solo desde el navegador, por el puente, cuando alguien abre Trove con su sesión, y no la guarda en caché. Al principio era una ruta pública por wallet; desde el 21 de diciembre de 2026 es solo de su dueño ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
+The site calls it only from the browser, through the bridge, when someone opens Trove with their session, and does not cache it. At first it was a public route per wallet; since December 21, 2026 it belongs only to its owner ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
 
-## Tu voto en la hoja, lo que falta y la invitación
+## Your vote in the sheet, what is left and the invitation
 
-Pedido de Juan (24 de diciembre de 2026). Al votar por un segundo candidato creyó que se le cobraba de más: la hoja abría con el precio de un Empujón y dejaba al final, en letra chica, que su voto ya estaba con otro. Sus palabras: "crear lo reqierifo para orientar de su status en cada ranking que ha participado, en ka sevcion de usuario podria haber un registro de lo que ya voto y lo que falta por votar, de la misma manera invitarlo a participar en el juryroom con calidad". Las reglas de precio y de temporada no cambiaron.
+Request of December 24, 2026. On voting for a second candidate it looked as if the charge was more than it should be: the sheet opened with the price of a Boost and left for the end, in small print, that the vote was already with another candidate. The request was to guide the fan on how they stand in each ranking where they have taken part, with a record, in their section, of what they have already voted on and what they still have left, and also to invite them to take part with quality in the Jury Room. The price and season rules did not change.
 
-- **La hoja dice primero cómo va tu voto** (`EstadoDelVoto.tsx`): si ya lo usaste en ese ranking, con quién está, desde cuándo se puede mover y cuántos Empujones llevas. El Empujón va después, como botón secundario, y dice antes que es apoyo pagado y que no cambia el ranking.
-- **Mientras el lector no contesta cómo vas, la hoja no ofrece nada que firmar.** Antes, en ese instante ofrecía el voto a quien ya lo había usado, y ese pago no habría contado.
-- **Los votos en Trove son dos listas** con su número y una barra de avance: donde ya votaste y donde te falta (`PorVotar.tsx`), en el orden del lector. Los rankings que agrupan a sus hermanos por región no cuentan: ahí no se vota.
-- **Un voto cuyo candidato se retiró sigue en la lista.** Antes ese ranking desaparecía y se contaba como pendiente.
-- **La invitación a la Sala del jurado** (`InvitacionAlJurado.tsx`) pide una razón por el favorito de tu último voto, con tres consejos. Si ya tiene una mejor defensa, la enseña para apoyarla o superarla; si no, dice que la tuya puede salir junto a él. Lleva a los comentarios del ranking con el favorito ya elegido (`?defend=…#comments`). También sale en la hoja, a quien ya tiene ahí su voto. **A quien ya dio su razón no se le vuelve a pedir**, ni aquí, ni en la hoja, ni en la guía de después de votar: el lector dice a quiénes de ese tema ya defendió (`defended`, [COMENTARIOS.md](COMENTARIOS.md)). Si mueve su voto a otro candidato, o retira lo que escribió, la invitación vuelve.
-- Se corrigió el tope de 30, que estaba en la web y en el lector: con 43 rankings abiertos, quien votaba en más de 30 veía la lista cortada y nadie le decía cuántos le faltaban.
+- **The sheet first says how your vote stands** (`EstadoDelVoto.tsx`): whether you already used it in that ranking, who it is with, from when it can be moved and how many Boosts you have. The Boost comes afterwards, as a secondary button, and it first says that it is paid support and that it does not change the ranking.
+- **While the reader has not answered how you stand, the sheet offers nothing to sign.** Before, at that moment it offered the vote to someone who had already used it, and that payment would not have counted.
+- **The votes in Trove are two lists** with their number and a progress bar: where you already voted and where you still have to (`PorVotar.tsx`), in the reader's order. The rankings that group their siblings by region do not count: there is no voting there.
+- **A vote whose candidate withdrew stays in the list.** Before, that ranking disappeared and was counted as pending.
+- **The invitation to the Jury Room** (`InvitacionAlJurado.tsx`) asks for a reason for the favorite of your latest vote, with three tips. If the favorite already has a best defense, it shows it so that you can support it or beat it; if not, it says that yours can appear next to the favorite. It leads to the ranking's comments with the favorite already chosen (`?defend=…#comments`). It also appears in the sheet, for someone who already has their vote there. **Someone who already gave their reason is not asked again**, not here, not in the sheet and not in the after-voting guide: the reader says which candidates of that topic the person already defended (`defended`, [COMENTARIOS.md](COMENTARIOS.md)). If the person moves their vote to another candidate, or withdraws what they wrote, the invitation comes back.
+- The cap of 30, which was in the site and in the reader, was fixed: with 43 open rankings, someone who voted in more than 30 saw the list cut off and nobody told them how many were left.
 
-No guarda datos nuevos: todo sale de los votos que ya están en la cadena y del catálogo. Pruebas: `lib/misVotos.test.ts`, `lib/vote.test.ts`, `indexer/tests/test_mis_votos.py` y `navegador-cuenta/estado.test.ts`, que también saca las capturas.
+It stores no new data: everything comes from the votes that are already on the chain and from the catalog. Tests: `lib/misVotos.test.ts`, `lib/vote.test.ts`, `indexer/tests/test_mis_votos.py` and `navegador-cuenta/estado.test.ts`, which also takes the screenshots.
 
-## Ver el voto en la cadena
+## Seeing the vote on the chain
 
-Pedido de Juan (21 de diciembre de 2026, punto 32 de la revisión de la alpha): "algun enlace a la exploracion de la blockchain". Tres enlaces, cada uno donde da curiosidad (`frontend/lib/explorador.ts`):
+Request of December 21, 2026 (point 32 of the alpha review): that there be some link to explore the chain. Three links, each one where curiosity arises (`frontend/lib/explorador.ts`):
 
-- **"Mira tu voto en la cadena"**, al confirmarse el voto y en cada favorito de Trove: el pago del voto en el explorador público de la red. En Trove sale el pago vigente más reciente (`last_tx`, que manda el lector en `by_candidate`). Un voto de práctica no tiene pago y no lo muestra. Mientras le falte leer un voto ahí, en su lugar va "Leerlo en el ledger", que lleva al mismo pago y pide su número ([MISIONES.md](MISIONES.md), "La prueba de lectura").
-- **"Comprueba el conteo"**, en cada ranking: la cuenta que recibe los votos. No sale con datos de ejemplo.
-- **"¿Te dio curiosidad?"**, en la guía de wallet: el glosario y el curso básico de XRPL, y el explorador. Desde el 28 de diciembre de 2026 lleva también a la ayuda para leer ahí el propio voto ([MISIONES.md](MISIONES.md), "La guía dibujada").
+- **"See your vote on the ledger"**, when the vote is confirmed and on each favorite in Trove: the vote payment in the network's public explorer. In Trove the most recent payment in force appears (`last_tx`, which the reader sends in `by_candidate`). A practice vote has no payment and does not show it. While the person still has to read a vote there, "Read it on the ledger" goes in its place, which leads to the same payment and asks for its number ([MISIONES.md](MISIONES.md), "The reading test").
+- **"Check the count"**, on each ranking: the account that receives the votes. It does not appear with sample data.
+- **"Curious?"**, in the wallet guide: the XRPL glossary and basic course, and the explorer. Since December 28, 2026 it also leads to the help for reading one's own vote there ([MISIONES.md](MISIONES.md), "The drawn guide").
 
-El explorador enseña la dirección de la wallet y todo lo que ha firmado: se avisa en una línea antes de abrirlo. Hay que volver a pensarlo junto con ocultar la wallet y con el voto oculto (puntos 24 y 28 de la revisión).
+The explorer shows the wallet's address and everything it has signed: a one-line notice says so before opening it. This has to be thought through again together with hiding the wallet and with the hidden vote (points 24 and 28 of the review).
 
-## Privacidad
+## Privacy
 
-- La lista de votos de cada quien solo la ve su dueño. Los votos siguen siendo públicos en la cadena, y ranking por ranking en el lector si la persona no los oculta.
-- "Qué cambió desde tu última visita" se compara en el navegador. La foto de cómo iban los favoritos se guarda solo ahí (`localStorage`, clave `vr-mis-votos:{wallet}`); ningún servidor sabe cuándo fue la última visita. Dentro de la misma pestaña se conserva la foto anterior, para que recargar la página no borre los cambios.
-- En modo práctica, Trove se arma con los votos guardados en el navegador y no llama a la ruta nueva.
-- La página `/trove` pide a los buscadores que no la indexen: sin wallet no dice nada propio.
+- Each person's list of votes is seen only by its owner. The votes are still public on the chain, and ranking by ranking in the reader if the person does not hide them.
+- "What changed since your last visit" is compared in the browser. The snapshot of how the favorites were doing is stored only there (`localStorage`, key `vr-mis-votos:{wallet}`); no server knows when the last visit was. Within the same tab the previous snapshot is kept, so that reloading the page does not erase the changes.
+- In practice mode, Trove is built with the votes stored in the browser and does not call the new route.
+- The `/trove` page asks search engines not to index it: without a wallet it says nothing of its own.
 
-## El foro por ranking
+## The forum by ranking
 
-`/jury-room?topic=…` muestra solo los hilos ligados a ese ranking y dice de cuál se trata, con un enlace para ver el foro entero. Una conversación abierta desde ahí queda ligada al ranking; una propuesta de ranking nuevo no. El lector ya sabía ligar un hilo a un ranking y filtrar por él: no cambió.
+`/jury-room?topic=…` shows only the threads linked to that ranking and says which one it is, with a link to see the whole forum. A conversation opened from there stays linked to the ranking; a proposal for a new ranking does not. The reader already knew how to link a thread to a ranking and filter by it: it did not change.
 
-La sección "Conversación" de cada ranking no aparece cuando el foro no tiene servidor.
+The "Conversation" section of each ranking does not appear when the forum has no server.
 
-## Lo que no está
+## What is not here
 
-- **Avisos** (cuando rebasan a un favorito o cierra una temporada). Para avisar fuera de la web hace falta un correo o permiso de notificaciones, un servicio de envío y guardar a quién avisar: decisión de arquitectura y de privacidad de Juan.
-- **Comentarios en cada ranking.** La sección "Conversación" es el lugar natural para ellos; hoy solo enlaza al foro.
-- **Recompensas por hitos de participación.** Van por separado.
-- No se ha visto en un navegador ni en un teléfono, y ninguna de las cuatro ideas se ha probado con una wallet real de Xaman.
+- **Notices** (when a favorite is overtaken or a season closes). Notifying outside the site requires an email or notification permission, a sending service and storing whom to notify: a pending architecture and privacy decision.
+- **Comments on each ranking.** The "Conversation" section is the natural place for them; today it only links to the forum.
+- **Rewards for participation milestones.** They are handled separately.
+- It has not been seen in a browser or on a phone, and none of the four ideas has been tested with a real Xaman wallet.

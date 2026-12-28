@@ -1,200 +1,200 @@
-# Foro y ciclo
+# Forum and cycle
 
-> **Palabras:** las de [GLOSARIO.md](GLOSARIO.md). Lo que se propone es un **postulado** hasta que la curación lo aprueba; lo que se vota es un **tema**.
+> **Words:** those in [GLOSARIO.md](GLOSARIO.md). What is proposed is a **proposal** until curation approves it; what is voted on is a **topic**.
 
-> **Nombre visible.** Desde el 21 de diciembre de 2026 el foro se llama **Jury Room** (Sala del jurado), como se decidió: ahí el fan es el jurado que propone, discute y defiende a su favorito. Aquí se le sigue diciendo "foro", que es como se llama en parte del código. Desde el 24 de diciembre su dirección es `/jury-room`; `/forum` redirige. Ver la sección 9.
+> **Visible name.** Since December 21, 2026 the forum is called **Jury Room** (Sala del jurado), as decided: there the fan is the jury that proposes, discusses and defends their favorite. Here it is still called "forum", which is what part of the code calls it. Since December 24 its address is `/jury-room`; `/forum` redirects. See section 9.
 
-El foro propio de voteRanking y el ciclo de vida de cada tema, de la propuesta a la lista final con su huella en XRPL. Construido en diciembre de 2026. Lo que todavía falta probar con Xaman de verdad está en "Lo que falta verificar".
+voteRanking's own forum and the life cycle of each topic, from the proposal to the final list with its fingerprint on XRPL. Built in December 2026. What still has to be tested with the real Xaman is in "What is left to verify".
 
-## 1. Lo decidido (13 de diciembre de 2026)
+## 1. What was decided (December 13, 2026)
 
-1. **Dónde vive.** El foro está en el mismo servicio de Python (Render) y la misma base PostgreSQL. La web habla con él a través de un puente en `/api/forum/...`, así la sesión es una cookie del propio sitio (HttpOnly) y nunca queda en JavaScript.
-2. **Inicio de sesión con wallet.** El servidor da un reto de un solo uso; la wallet lo firma sin enviarlo ni pagar; el servidor revisa la firma y abre una sesión de 30 días. **Desde el 21 de diciembre de 2026, con Xaman basta la firma que conecta la wallet:** ver [CUENTA.md](CUENTA.md).
-3. **Moderación.** Roles fan, moderación y admin. El admin se define por wallet (`VR_ADMIN_WALLETS`) y nombra a moderación. Se publica primero y se modera después: con 3 reportes (de wallets con algo de antigüedad, ver la sección 3) un mensaje se oculta hasta que alguien lo revise; nada se borra, solo se oculta, y todo queda en un registro público. Hay límite diario por wallet.
-4. **Qué va a la cadena.** Solo la huella SHA-256 de la lista final de cada ronda, firmada desde Xaman con la cuenta del proyecto. El contenido del foro nunca va a la cadena. Es también la regla 2 de las [reglas de uso del ledger](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger).
+1. **Where it lives.** The forum is in the same Python service (Render) and the same PostgreSQL database. The site talks to it through a bridge at `/api/forum/...`, so the session is a cookie of the site itself (HttpOnly) and never ends up in JavaScript.
+2. **Sign-in with a wallet.** The server gives a single-use challenge; the wallet signs it without sending it or paying; the server checks the signature and opens a 30-day session. **Since December 21, 2026, with Xaman the signature that connects the wallet is enough:** see [CUENTA.md](CUENTA.md).
+3. **Moderation.** Roles: fan, moderation and admin. The admin is defined by wallet (`VR_ADMIN_WALLETS`) and appoints moderation. Publishing comes first and moderating afterwards: with 3 reports (from wallets with some age, see section 3) a message is hidden until someone reviews it; nothing is deleted, only hidden, and everything stays in a public log. There is a daily limit per wallet.
+4. **What goes to the chain.** Only the SHA-256 fingerprint of the final list of each round, signed from Xaman with the project's account. The forum's content never goes to the chain. It is also rule 2 of the [rules for using the ledger](DATOS_EN_RED.md#1-bis-the-three-rules-for-using-the-ledger).
 
-**Corrección importante:** se habló de publicar la huella con "un pago de 1 drop a sí misma", pero XRPL rechaza un pago a la misma cuenta. Se publica con un **AccountSet sin cambios** que lleva la huella en el memo. Solo cuesta la comisión de red (unos 0.00001 XRP en la Testnet) y no cambia nada de la cuenta; el lector rechaza un AccountSet que cambie algo.
+**Important correction:** there was talk of publishing the fingerprint with "a payment of 1 drop to itself", but XRPL rejects a payment to the same account. It is published with an **AccountSet with no changes** that carries the fingerprint in the memo. It only costs the network fee (about 0.00001 XRP on the Testnet) and changes nothing in the account; the reader rejects an AccountSet that changes something.
 
-## 2. Decisiones menores (provisionales, se ajustan con la experiencia)
+## 2. Minor decisions (provisional, adjusted with experience)
 
-- **Curación:** 7 días después de los 14 de propuesta.
-- **Límites diarios por wallet:** 5 hilos, 40 mensajes, 5 propuestas, 20 reportes.
-- **Lista fundadora:** necesita al menos 2 candidatos aprobados.
-- **Rondas de miembros nuevos:** se abren solas al empezar cada temporada (desde la 2), cuando alguien visita el foro o el tema, no desde el lector de la cadena, para que la base pueda dormir.
-- **Entrada de práctica:** solo con `VR_FORUM_PRACTICE=1`. Apagada por defecto y nunca en Render. Sin firma nadie tiene poderes de equipo: el admin no puede entrar así, quien entra así es fan en esa sesión, y al apagar la práctica esas sesiones dejan de valer.
-- Solo se aceptan firmas con la **llave maestra** de la wallet (no llaves regulares todavía). Al entrar, el lector consulta la cuenta en XRPL: debe existir y no tener la llave maestra desactivada.
-- **Retos de entrada:** uno vivo por wallet (pedir otro reemplaza al anterior) y un tope total, para que nadie llene la base pidiendo retos.
+- **Curation:** 7 days after the 14 of proposal.
+- **Daily limits per wallet:** 5 threads, 40 messages, 5 proposals, 20 reports.
+- **Founding list:** it needs at least 2 approved candidates.
+- **Rounds of new members:** they open by themselves when each season starts (from season 2 on), when someone visits the forum or the topic, not from the chain reader, so that the database can sleep.
+- **Practice entry:** only with `VR_FORUM_PRACTICE=1`. Off by default and never on Render. Without a signature nobody has team powers: the admin cannot enter this way, whoever enters this way is a fan in that session, and when practice is switched off those sessions stop being valid.
+- Only signatures with the wallet's **master key** are accepted (no regular keys yet). On sign-in, the reader looks up the account on XRPL: it must exist and must not have the master key disabled.
+- **Sign-in challenges:** one live per wallet (asking for another replaces the previous one) and a total cap, so that nobody fills the database by asking for challenges.
 
-## 3. Moderación más firme (15 de diciembre de 2026)
+## 3. Firmer moderation (December 15, 2026)
 
-Decisiones del dueño para que la moderación no dependa de cuentas recién creadas ni de un moderador que se sale de su papel:
+The founder's decisions so that moderation does not depend on freshly created accounts or on a moderator who steps out of their role:
 
-1. **Solo cuentan los reportes con antigüedad.** Un reporte suma al umbral de 3 para ocultar solo si, al momento de reportar, quien reporta cumple una de dos: su miembro del foro existe desde hace **al menos 7 días**, o ya tiene **al menos un voto contado** por el lector (un voto aceptado de esa misma wallet en esa misma cadena). Los reportes de wallets nuevas **se guardan igual**: la moderación los ve en la cola (con cuántos no suman), pero no ocultan nada por sí solos. La regla es **provisional** y vive en las constantes `REPORTER_MIN_AGE_DAYS` y `REPORTER_MIN_COUNTED_VOTES` de `forum.py` (y en `ForumRules`). El ocultado automático queda en el registro con cuántos reportes hubo y cuántos contaron.
-2. **Pausas.** Un moderador puede pausar fans. **Solo el admin** pausa o quita la pausa a un moderador; al admin no lo pausa nadie. Si alguien de moderación lo intenta, el servidor responde `admin_only` (o `is_admin` si se trata del admin).
-3. **Un moderador en pausa no modera.** Mientras dura su pausa, en su sesión cuenta como fan: no ve la cola ni lo oculto, no oculta, no cura propuestas y no pausa a nadie (el servidor responde `muted`). En la lista del equipo sigue apareciendo como moderador, con su pausa. Al terminar la pausa recupera sus poderes.
-4. **Postulados ocultos.** Si se oculta el hilo de una propuesta (a mano o por reportes), su nombre deja de mostrarse al público: en la lista de propuestas del tema aparece oculto, sin nombre corto, sin motivo y sin enlace a su hilo; en el registro público de moderación, sus entradas siguen ahí pero sin el nombre ni el motivo (que suele nombrarla). El admin y los moderadores lo siguen viendo todo. Si se restaura el hilo, el nombre vuelve a verse. No cambia el esquema: se calcula a partir de si el hilo está oculto.
+1. **Only reports with some age count.** A report adds to the threshold of 3 for hiding only if, at the moment of reporting, the reporter meets one of two conditions: their forum member has existed for **at least 7 days**, or they already have **at least one vote counted** by the reader (an accepted vote from that same wallet on that same chain). Reports from new wallets **are stored all the same**: moderation sees them in the queue (with how many do not add up), but they hide nothing by themselves. The rule is **provisional** and lives in the constants `REPORTER_MIN_AGE_DAYS` and `REPORTER_MIN_COUNTED_VOTES` of `forum.py` (and in `ForumRules`). The automatic hiding stays in the log with how many reports there were and how many counted.
+2. **Pauses.** A moderator can pause fans. **Only the admin** pauses a moderator or lifts their pause; nobody pauses the admin. If someone from moderation tries, the server answers `admin_only` (or `is_admin` if it is about the admin).
+3. **A paused moderator does not moderate.** While their pause lasts, in their session they count as a fan: they do not see the queue or what is hidden, do not hide, do not curate proposals and do not pause anyone (the server answers `muted`). In the team list they still appear as a moderator, with their pause. When the pause ends they recover their powers.
+4. **Hidden proposals.** If the thread of a proposal is hidden (by hand or by reports), its name stops being shown to the public: in the topic's list of proposals it appears hidden, with no short name, no reason and no link to its thread; in the public moderation log, its entries are still there but without the name or the reason (which usually names it). The admin and the moderators still see everything. If the thread is restored, the name is seen again. The schema does not change: it is calculated from whether the thread is hidden.
 
-Cada una de estas acciones (pausas, ocultados, decisiones) sigue quedando en el registro de moderación, que es de solo agregar.
+Each of these actions (pauses, hidings, decisions) still stays in the moderation log, which is append-only.
 
-## 4. El ciclo de un tema
+## 4. The cycle of a topic
 
-1. El admin crea el tema desde Moderación, dentro de una categoría (si es nueva, dice también su galaxia). Se abre la **ronda 1 (fundadora)**: 14 días para proponer y 7 para curar.
-2. Cualquier fan con sesión **propone** candidatos (se abre un hilo para cada uno) y **apoya** los que le gustan. Proponer y apoyar es gratis y no toca la cadena.
-3. Moderación **cura**: aprueba (con el nombre corto que usarán los votos), junta duplicados o rechaza, siempre con un motivo público.
-4. Terminada la curación, el admin **cierra la lista**. Los aprobados se vuelven candidatos y la primera temporada empieza; el servidor guarda el texto de la lista y su huella.
-5. El admin **publica la huella** desde Xaman. El servidor revisa la transacción en la Testnet y la marca como verificada. Cualquiera puede rehacer la huella con el texto de la lista.
-6. Al empezar cada temporada siguiente se abre una **ronda de miembros nuevos**. Quienes entran empiezan desde abajo de la tabla.
+1. The admin creates the topic from Moderation, inside a category (if it is new, the admin also says its galaxy). **Round 1 (founding)** opens: 14 days to propose and 7 to curate.
+2. Any fan with a session **proposes** candidates (a thread is opened for each one) and **supports** the ones they like. Proposing and supporting are free and do not touch the chain.
+3. Moderation **curates**: it approves (with the short name the votes will use), merges duplicates or rejects, always with a public reason.
+4. Once curation ends, the admin **closes the list**. The approved ones become candidates and the first season starts; the server stores the text of the list and its fingerprint.
+5. The admin **publishes the fingerprint** from Xaman. The server checks the transaction on the Testnet and marks it as verified. Anyone can redo the fingerprint with the text of the list.
+6. When each following season starts, a **round of new members** opens. Those who enter start from the bottom of the table.
 
-## 5. Dónde está cada cosa
+## 5. Where everything is
 
-- Lector: `indexer/voteranking_indexer/forum.py` (foro y ciclo), `auth.py` (reto y firma), `ciclo.py` (plazos, huella, revisión de la transacción), migración `0005_foro_y_ciclo.sql`.
-- API: rutas `/jury-room/...` en `api.py` (entrar, hilos, mensajes, reportes, moderación, equipo, ciclo, propuestas, cierre y huella).
-- Web: `/jury-room`, `/jury-room/thread/[id]`, `/jury-room/moderation`, la sección "ciclo" en cada tema y el puente `app/api/forum/[...path]/route.ts`.
-- Comentarios en cada tema: viven en el foro como un hilo de tipo `comments` por tema (docs/COMENTARIOS.md).
-- Pruebas: `indexer/tests/test_foro.py`, `test_auth.py`, `test_ciclo.py` y `frontend/lib/forum.test.ts`. El recorrido completo de un tema (proponer, curar, cerrar, votar, huella, ronda nueva) está en `test_foro.py`.
+- Reader: `indexer/voteranking_indexer/forum.py` (forum and cycle), `auth.py` (challenge and signature), `ciclo.py` (deadlines, fingerprint, review of the transaction), migration `0005_foro_y_ciclo.sql`.
+- API: routes `/jury-room/...` in `api.py` (sign-in, threads, messages, reports, moderation, team, cycle, proposals, closing and fingerprint).
+- Site: `/jury-room`, `/jury-room/thread/[id]`, `/jury-room/moderation`, the "cycle" section in each topic and the bridge `app/api/forum/[...path]/route.ts`.
+- Comments in each topic: they live in the forum as one thread of type `comments` per topic (docs/COMENTARIOS.md).
+- Tests: `indexer/tests/test_foro.py`, `test_auth.py`, `test_ciclo.py` and `frontend/lib/forum.test.ts`. The full journey of a topic (propose, curate, close, vote, fingerprint, new round) is in `test_foro.py`.
 
-## 6. Variables nuevas
+## 6. New variables
 
-| Variable | Dónde | Para qué |
+| Variable | Where | What for |
 | --- | --- | --- |
-| `VR_ADMIN_WALLETS` | Render (lector) | Direcciones del admin, separadas por comas |
-| `VR_FORUM_PRACTICE` | Solo local | `1` permite entrar sin firmar, para probar |
-| `INDEXER_URL` | Vercel (web, opcional) | Dirección del lector para el puente; si falta usa `NEXT_PUBLIC_INDEXER_URL` |
+| `VR_ADMIN_WALLETS` | Render (reader) | The admin's addresses, separated by commas |
+| `VR_FORUM_PRACTICE` | Local only | `1` allows entering without signing, for testing |
+| `INDEXER_URL` | Vercel (site, optional) | The reader's address for the bridge; if it is missing it uses `NEXT_PUBLIC_INDEXER_URL` |
 
-## 7. Lo que falta verificar
+## 7. What is left to verify
 
-- Que Xaman con `submit: false` devuelva la transacción firmada (`hex`) para el inicio de sesión.
-- La publicación real de la huella desde Xaman y su revisión en la Testnet.
-- El aspecto en pantalla de las páginas del foro y de la cinta del ciclo.
-- Wallets que firman con llave regular: hoy no pueden entrar.
+- That Xaman with `submit: false` returns the signed transaction (`hex`) for the sign-in.
+- The real publication of the fingerprint from Xaman and its review on the Testnet.
+- How the forum's pages and the cycle's strip look on screen.
+- Wallets that sign with a regular key: today they cannot sign in.
 
-## 8. Conversaciones fáciles de seguir (21 de diciembre de 2026)
+## 8. Conversations that are easy to follow (December 21, 2026)
 
-Punto 47 de la revisión de la alpha.
+Point 47 of the alpha review.
 
-**La portada del foro.** Cada hilo es una tarjeta con el color de su galaxia y el dibujo de quien va arriba hoy en su tema. Se ve cómo empieza, cuántas personas conversan, cuántos mensajes hubo en el último día y cuántos son nuevos para quien mira. Se filtra por tipo y por tema, y se ordena por actividad, por fecha o por número de mensajes.
+**The forum's home page.** Each thread is a card with the color of its galaxy and the drawing of whoever is on top today in its topic. It shows how it starts, how many people are talking, how many messages there were in the last day and how many are new for whoever is looking. It can be filtered by type and by topic, and sorted by activity, by date or by number of messages.
 
-**Un hilo.** Un mensaje y todo lo que se le contestó forman una **rama**, con un solo nivel de sangría: con más, en un celular no queda ancho para leer. Cuando alguien contesta a otra respuesta, se dice en palabras ("contesta a rAbC…wXyZ") con un enlace. Una rama larga enseña tres respuestas y un botón para las demás. Las ramas se pliegan una por una o todas, se ordenan de tres maneras, y un botón lleva de un mensaje nuevo al siguiente. Cada mensaje tiene su dirección (`#m123`).
+**A thread.** A message and everything that was answered to it form a **branch**, with a single level of indentation: with more, on a phone there is no width left to read. When someone replies to another reply, it is said in words ("replying to rAbC…wXyZ") with a link. A long branch shows three replies and a button for the rest. Branches fold one by one or all at once, are sorted in three ways, and a button leads from one new message to the next. Each message has its address (`#m123`).
 
-**Qué cambia en la base.** La migración `0020_respuestas.sql` agrega dos columnas a `forum_posts`: `reply_to` (a cuál contesta) y `branch_id` (cuál abrió la rama). Solo agrega; los mensajes de antes quedan sin respuesta asignada. Para quitarla, las instrucciones están dentro del archivo. Contestar al mensaje que abre el hilo es contestar al hilo.
+**What changes in the database.** Migration `0020_respuestas.sql` adds two columns to `forum_posts`: `reply_to` (which one it replies to) and `branch_id` (which one opened the branch). It only adds; earlier messages are left with no reply assigned. To remove it, the instructions are inside the file. Replying to the message that opens the thread is replying to the thread.
 
-**Lo nuevo desde la última visita** se guarda solo en el navegador (`vr-foro-visto`, hasta 200 hilos). Ningún servidor sabe qué leyó cada quien.
+**What is new since the last visit** is stored only in the browser (`vr-foro-visto`, up to 200 threads). No server knows what each person read.
 
-**No cambió:** leer sin wallet, los límites diarios, los reportes, la moderación, la escalera de alcance y la traducción. No se puede contestar a un mensaje oculto, retirado o en espera.
+**Unchanged:** reading without a wallet, the daily limits, the reports, moderation, the reach ladder and translation. It is not possible to reply to a message that is hidden, withdrawn or on hold.
 
-**Con un lector anterior** la web sigue funcionando: sin `reply_to` no se ofrece contestar a un mensaje, y el orden y el filtro los hace el navegador.
+**With an earlier reader** the site keeps working: without `reply_to` replying to a message is not offered, and the browser does the sorting and the filtering.
 
-**Reacciones y favorito:** se aprobaron el mismo día; ver la sección 10.
+**Reactions and favorite:** they were approved the same day; see section 10.
 
-Piezas: `lib/conversacion.ts` (ramas, orden, lo nuevo), `components/Conversacion.tsx`, `components/ThreadCard.tsx`, `ForumHome.tsx`, `ForumThread.tsx`. Pruebas: `lib/conversacion.test.ts`, `navegador/foro.test.ts` e `indexer/tests/test_conversacion.py`.
+Pieces: `lib/conversacion.ts` (branches, order, what is new), `components/Conversacion.tsx`, `components/ThreadCard.tsx`, `ForumHome.tsx`, `ForumThread.tsx`. Tests: `lib/conversacion.test.ts`, `navegador/foro.test.ts` and `indexer/tests/test_conversacion.py`.
 
-## 9. El nombre: Jury Room
+## 9. The name: Jury Room
 
-| Inglés | Español | Japonés | Coreano | Portugués | Alemán |
+| English | Spanish | Japanese | Korean | Portuguese | German |
 | --- | --- | --- | --- | --- | --- |
 | Jury Room | Sala del jurado | 審査員ルーム | 심사위원실 | Sala do júri | Jury-Raum |
 
-- Las traducciones son **borradores**: falta el oído de alguien nativo.
-- **Textos legales: borrador pendiente.** Los términos, la privacidad y la política de contenido (`frontend/lib/legales/` y `docs/legal/`) todavía dicen "foro". No se cambiaron aquí; quien los revise debe decidir si dicen "Jury Room (el foro)" y dónde.
-- Los avisos que el lector manda en inglés como respaldo siguen diciendo "forum"; la web enseña los suyos.
+- The translations are **drafts**: the ear of a native speaker is still missing.
+- **Legal texts: pending draft.** The terms, the privacy notice and the content policy (`frontend/lib/legales/` and `docs/legal/`) still say "forum". They were not changed here; whoever reviews them must decide whether they say "Jury Room (the forum)" and where.
+- The notices the reader sends in English as a fallback still say "forum"; the site shows its own.
 
-## 10. Reacciones y el favorito que defiende cada mensaje (21 de diciembre de 2026)
+## 10. Reactions and the favorite each message defends (December 21, 2026)
 
-Se aprobaron las dos partes: las reacciones y el favorito.
+Both parts were approved: the reactions and the favorite.
 
-**Reacciones.** Cuatro propias: aplauso, buen punto, me convenciste y qué divertido. **Ninguna es negativa**; para lo que no va están los reportes. Cada persona pone una de cada tipo por mensaje y la puede quitar. Se ve cuántas hay, nunca de quién son. No se reacciona a lo propio ni a algo oculto, retirado, en espera o cerrado.
+**Reactions.** Four of our own: Applause, Good point, You convinced me and Fun. **None is negative**; for what does not belong there are the reports. Each person puts one of each type per message and can remove it. How many there are is shown, never whose they are. There is no reacting to one's own messages or to something hidden, withdrawn, on hold or closed.
 
-**Lo más apoyado.** La lista de hilos y cada conversación se pueden ordenar así. El apoyo cuenta personas, no toques: quien pone tres reacciones suma una. En una rama manda su mensaje más apoyado, así una buena respuesta también la sube. Los comentarios de un tema siguen del más nuevo al más viejo.
+**The most supported.** The list of threads and each conversation can be sorted this way. This support counts people, not taps: whoever puts three reactions adds one. In a branch its most supported message rules, so a good reply also lifts it. A topic's comments still go from newest to oldest.
 
-**El favorito.** Al escribir en un hilo o en los comentarios de un tema se puede elegir a quién se defiende. El mensaje lleva su dibujo y su color, que marcan al favorito y no a la persona. Arriba del hilo se ve a quién se defiende y cuántas personas lo hacen; cada una cuenta con lo último que eligió.
+**The favorite.** When writing in a thread or in a topic's comments one can choose whom one defends. The message carries the favorite's drawing and color, which mark the favorite and not the person. At the top of the thread it shows who is defended and how many people do so; each one counts with the last one they chose.
 
-**Cruce con el voto oculto.** El favorito empieza siempre vacío, se puede dejar así y **nunca se llena con los votos de nadie**, ni como sugerencia. El campo lo dice.
+**Crossing with the hidden vote.** The favorite always starts empty, can be left that way and **is never filled with anyone's votes**, not even as a suggestion. The field says so.
 
-**Contra el abuso (provisional).**
+**Against abuse (provisional).**
 
-| Qué | Valor | Dónde se cambia |
+| What | Value | Where it is changed |
 | --- | --- | --- |
-| Cambios de reacción al día por wallet (poner y quitar cuentan) | 300 | `ForumRules.reactions_per_day` |
-| Wallets fondeadas por la misma cuenta | Cuentan como una sola | `_SAME_PERSON` en `forum.py` |
-| Wallets expulsadas | Sus reacciones no cuentan | `BANNED_SQL` |
-| Quien está en pausa o fuera | No reacciona | `_writer` |
+| Reaction changes per day per wallet (putting and removing both count) | 300 | `ForumRules.reactions_per_day` |
+| Wallets funded by the same account | They count as a single one | `_SAME_PERSON` in `forum.py` |
+| Banned wallets | Their reactions do not count | `BANNED_SQL` |
+| Whoever is paused or out | Does not react | `_writer` |
 
-**Qué cambia en la base.** La migración `0022_reacciones_y_favorito.sql` solo agrega: la columna `forum_posts.backs_id` y las tablas `forum_reactions` y `forum_reaction_quota`. Trae adentro cómo quitarla. Retirar un mensaje borra sus reacciones y su favorito.
+**What changes in the database.** Migration `0022_reacciones_y_favorito.sql` only adds: the column `forum_posts.backs_id` and the tables `forum_reactions` and `forum_reaction_quota`. It carries inside how to remove it. Withdrawing a message deletes its reactions and its favorite.
 
-**Privacidad.** El aviso ya nombra las reacciones y el favorito (apartados 2, 3 y 9 de [legal/privacidad.md](legal/privacidad.md)). Lo revisa el abogado.
+**Privacy.** The notice already names the reactions and the favorite (sections 2, 3 and 9 of [legal/privacidad.md](legal/privacidad.md)). The lawyer reviews it.
 
-Piezas: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.tsx`. Pruebas: `indexer/tests/test_reacciones.py`, `lib/reacciones.test.ts` y `navegador/foro.test.ts`.
+Pieces: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.tsx`. Tests: `indexer/tests/test_reacciones.py`, `lib/reacciones.test.ts` and `navegador/foro.test.ts`.
 
-**Cómo se escribió.** Desde el 27 de diciembre de 2026, quien escribe puede decir que lo hizo con sus propias palabras o con ayuda de una IA. Es opcional y no cambia nada del conteo. Ese día se sumó también el motivo de reporte "Intenta darle órdenes a un asistente de IA" y la limpieza del texto invisible. Todo está en [AGENTES.md](AGENTES.md).
+**How it was written.** Since December 27, 2026, whoever writes can say that they did it in their own words or with the help of an AI. It is optional and changes nothing in the count. That day the report reason "It tries to give orders to an AI assistant" and the cleaning of invisible text were also added. Everything is in [AGENTES.md](AGENTES.md).
 
-## 11. Antes de invitar fans (24 de diciembre de 2026)
+## 11. Before inviting fans (December 24, 2026)
 
-Después de ver el estudio de foros se decidió imitar las funciones que mejor les sirvieron a los foros que triunfaron. Esto es lo primero de la lista: que quien llega encuentre conversación y que nadie se quede sin respuesta.
+After seeing the study of forums it was decided to imitate the features that best served the forums that succeeded. This is the first on the list: that whoever arrives finds conversation and that nobody is left without a reply.
 
-**Esperan una primera respuesta.** Un botón en la portada del Jury Room deja solo los hilos en los que nadie más ha escrito. Las tarjetas lo dicen con "Sé quien conteste primero". Cuenta la respuesta de otra persona que se pueda leer: contestarse a uno mismo no cuenta, ni un mensaje oculto, retirado, plegado o en espera. En los comentarios de un tema lo que espera es cada comentario, no el tema: la tarjeta lo dice junto al comentario que enseña, y con el filtro puesto enseña el más viejo de los que esperan.
+**Waiting for a first reply.** A button on the Jury Room's home page leaves only the threads in which nobody else has written. The cards say so with "Be the first to reply". What counts is a reply from another person that can be read: replying to oneself does not count, nor does a message that is hidden, withdrawn, folded or on hold. In a topic's comments what waits is each comment, not the topic: the card says so next to the comment it shows, and with the filter on it shows the oldest of those waiting.
 
-**Una sola plaza.** Los comentarios de cada tema también salen en la portada, con **una tarjeta por tema** que enseña el comentario más nuevo y lleva directo a él (`#comment-41`). Si ese comentario ya no está en la primera página, se pide aparte (`include`). No salen los de un tema archivado ni las secciones sin nada que leer. Los comentarios siguen viviendo en el tema.
+**A single square.** The comments of each topic also appear on the home page, with **one card per topic** that shows the newest comment and leads straight to it (`#comment-41`). If that comment is no longer on the first page, it is requested separately (`include`). Those of an archived topic do not appear, nor do sections with nothing to read. The comments still live in the topic.
 
-**Escribe primero, firma después.** Los campos se ven sin haber entrado. Lo escrito se guarda en el navegador (`vr-borradores`), y al entrar con la wallet sigue ahí. **Nada se publica solo**: entrar no manda el texto, hay que pulsar otra vez el botón. Si el favorito elegido ya no compite, el borrador lo suelta. **Al cerrar sesión o borrar la cuenta se borra todo**, también en las otras pestañas, para que no lo vea quien use después ese teléfono. Decir "Ahora no" a la pregunta de la edad no lo borra: esa persona no terminó de entrar.
+**Write first, sign afterwards.** The fields are visible without having signed in. What is written is stored in the browser (`vr-borradores`), and on signing in with the wallet it is still there. **Nothing is published by itself**: signing in does not send the text, the button has to be pressed again. If the chosen favorite no longer competes, the draft lets go of it. **On signing out or deleting the account everything is erased**, in the other tabs too, so that whoever uses that phone afterwards does not see it. Saying "Not now" to the age question does not erase it: that person did not finish signing in.
 
-**Las reglas a la vista.** Tres frases arriba de la portada y junto a cada campo: defiende a tu favorito, discute ideas y no personas, recibe bien a quien llega. **El texto es provisional**: falta confirmarlo.
+**The rules in plain sight.** Three sentences at the top of the home page and next to each field: defend your favorite, argue with ideas and not with people, welcome whoever arrives. **The text is provisional**: it still has to be confirmed.
 
-**Compartir una conversación.** Cada hilo tiene su título, su primera frase y una imagen de 1200 × 630 con el dibujo en medallón, como todas las tarjetas (`/{idioma}/jury-room/thread/{id}/image`). Un hilo oculto, retirado, plegado o en espera no tiene ni una ni otra. Las páginas de hilos llevan `noindex`: abrir las conversaciones a los buscadores es una decisión de arquitectura que sigue pendiente.
+**Sharing a conversation.** Each thread has its title, its first sentence and a 1200 × 630 image with the drawing in a medallion, like all the cards (`/{lang}/jury-room/thread/{id}/image`). A thread that is hidden, withdrawn, folded or on hold has neither. Thread pages carry `noindex`: opening the conversations to search engines is an architecture decision that is still pending.
 
-| Qué (provisional) | Valor | Dónde se cambia |
+| What (provisional) | Value | Where it is changed |
 | --- | --- | --- |
-| Cuánto se guarda un borrador | 7 días, hasta 12 | `lib/borradores.ts` |
-| Tarjetas por tema en la portada | Una | `threads()` en `forum.py` |
-| Las tres reglas | Ver arriba | `foro.reglas` en cada diccionario |
+| How long a draft is kept | 7 days, up to 12 | `lib/borradores.ts` |
+| Cards per topic on the home page | One | `threads()` in `forum.py` |
+| The three rules | See above | `foro.reglas` in each dictionary |
 
-**Qué cambia en la base.** Nada: no hay migración.
+**What changes in the database.** Nothing: there is no migration.
 
-**Con un lector anterior** la portada sigue como estaba: sin `waiting` no se ofrece el botón y los comentarios no salen.
+**With an earlier reader** the home page stays as it was: without `waiting` the button is not offered and the comments do not appear.
 
-**Para el abogado.** El borrador se queda en el navegador de cada quien y ningún servidor lo recibe hasta que se publica. El aviso de privacidad ya lo dice (sección 6, "Lo que se queda en tu navegador"); falta su visto bueno.
+**For the lawyer.** The draft stays in each person's browser and no server receives it until it is published. The privacy notice already says so (section 6, "What stays in your browser"); the lawyer's approval is still missing.
 
-Piezas: `lib/borradores.ts`, `components/Borrador.tsx`, `ForumHome.tsx`, `ThreadCard.tsx`, `TopicComments.tsx`, `app/[lang]/jury-room/thread/[id]/` y, en el lector, `threads`, `shared_thread` y `comments` de `forum.py`. Pruebas: `lib/borradores.test.ts`, `navegador/foro.test.ts` e `indexer/tests/test_portada_del_foro.py`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
+Pieces: `lib/borradores.ts`, `components/Borrador.tsx`, `ForumHome.tsx`, `ThreadCard.tsx`, `TopicComments.tsx`, `app/[lang]/jury-room/thread/[id]/` and, in the reader, `threads`, `shared_thread` and `comments` of `forum.py`. Tests: `lib/borradores.test.ts`, `navegador/foro.test.ts` and `indexer/tests/test_portada_del_foro.py`. The translations into Japanese, Korean, Portuguese and German are drafts.
 
-## 12. El duelo de la semana y "te contestaron" (24 de diciembre de 2026)
+## 12. The duel of the week and "Someone replied to you" (December 24, 2026)
 
-La segunda parte de lo que se pidió imitar de los mejores foros: una cita que vuelve cada semana y una razón para regresar.
+The second part of what was asked to be imitated from the best forums: an appointment that comes back every week and a reason to return.
 
-**El duelo.** Dos candidatos de un mismo tema, siete días y una conversación fijada arriba del Jury Room, con los dos frente a frente, quién va arriba y cuánta gente conversa. Al cerrar dice qué pasó y se queda en chico una semana más. Uno a la vez.
+**The duel.** Two candidates of the same topic, seven days and a conversation pinned at the top of the Jury Room, with the two face to face, who is ahead and how many people are talking. On closing it says what happened and stays in small size one more week. One at a time.
 
-- **No es otra votación.** Cuenta los votos gratis que cada uno recibe en su tema durante la semana y siguen ahí al cerrar. Escribir no da votos, y la tarjeta lo dice.
-- **Solo totales.** Nunca dice quién votó ni por quién: hay quien lo ocultó.
-- **Lo prepara el admin** en la página de moderación: tema, los dos candidatos, título, mensaje y día. Sin día, abre el lunes que viene a las 00:00 UTC. Preparar y cancelar quedan en el registro público.
-- **La conversación nace con la primera visita** de la semana, a nombre de quien preparó el duelo. Si el tema se archivó o uno de los dos se retiró antes, no abre, y la página de moderación lo avisa.
-- **Al cancelarlo**, la conversación que ya había se queda como una más. Si moderación oculta el hilo, el duelo también se quita.
-- **La cuenta final se guarda una hora después del cierre**, para que alcancen a llegar los votos de última hora, y sobrevive a un reinicio de la Testnet.
+- **It is not another vote.** It counts the free votes that each one receives in its topic during the week and that are still there at closing. Writing gives no votes, and the card says so.
+- **Only totals.** It never says who voted or for whom: some people have hidden it.
+- **The admin prepares it** on the moderation page: topic, the two candidates, title, message and day. With no day, it opens next Monday at 00:00 UTC. Preparing and canceling stay in the public log.
+- **The conversation is born with the first visit** of the week, in the name of whoever prepared the duel. If the topic was archived or one of the two was withdrawn before that, it does not open, and the moderation page gives notice.
+- **On canceling it**, the conversation that already existed stays as one more. If moderation hides the thread, the duel is removed too.
+- **The final count is stored one hour after closing**, so that last-minute votes have time to arrive, and it survives a Testnet reset.
 
-**"Te contestaron".** En la mitad del Jury Room de la barra de abajo ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), solo para quien entró y solo dentro del sitio: sin correo ni avisos del sistema, que son una decisión de arquitectura pendiente. Avisa cuando otra persona contesta un mensaje suyo o escribe en el hilo que abrió, y lleva directo a la respuesta, o deja contestarla ahí mismo. Lo que ya no se puede leer no avisa. El lector solo dice qué le contestaron; **qué ya vio se queda en su navegador** (`vr-respuestas`), así que en otro equipo puede volver a salir.
+**"Someone replied to you".** In the Jury Room half of the bottom bar ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), only for whoever signed in and only inside the site: no email and no system notifications, which are a pending architecture decision. It gives notice when another person replies to a message of theirs or writes in the thread they opened, and leads straight to the reply, or lets them answer it right there. What can no longer be read gives no notice. The reader only says what was replied to them; **what they have already seen stays in their browser** (`vr-respuestas`), so on another device it can come up again.
 
-| Qué (provisional) | Valor | Dónde se cambia |
+| What (provisional) | Value | Where it is changed |
 | --- | --- | --- |
-| Cuánto dura un duelo | 7 días | `DAYS` en `duels.py` |
-| Cuándo abre si no se dice | El lunes que viene, 00:00 UTC | `next_monday` en `duels.py` |
-| Cuánto se enseña el resultado | 7 días | `SHOW_RESULT` en `duels.py` |
-| De cuántos días atrás avisa | 14, hasta 20 respuestas | `ForumRules.answers_days` y `answers_shown` |
-| Cada cuánto se vuelve a preguntar | 5 minutos como mínimo | `PAUSA_ENTRE_PREGUNTAS` en `lib/respuestas.ts` |
+| How long a duel lasts | 7 days | `DAYS` in `duels.py` |
+| When it opens if not said | Next Monday, 00:00 UTC | `next_monday` in `duels.py` |
+| How long the result is shown | 7 days | `SHOW_RESULT` in `duels.py` |
+| How many days back it gives notice | 14, up to 20 replies | `ForumRules.answers_days` and `answers_shown` |
+| How often it asks again | 5 minutes at least | `PAUSA_ENTRE_PREGUNTAS` in `lib/respuestas.ts` |
 
-**Qué cambia en la base.** La migración `0033_duelo_de_la_semana.sql` solo agrega: la tabla `weekly_duels` y un índice en `forum_posts`. Trae adentro cómo quitarla.
+**What changes in the database.** Migration `0033_duelo_de_la_semana.sql` only adds: the table `weekly_duels` and an index on `forum_posts`. It carries inside how to remove it.
 
-**Con un lector anterior** no hay duelo ni aviso, y todo lo demás sigue igual.
+**With an earlier reader** there is no duel and no notice, and everything else stays the same.
 
-Piezas: `duels.py` y `answers_to` en el lector; `components/Duelo.tsx`, `PrepararDuelo.tsx`, `useTeContestaron.ts` y `lib/respuestas.ts` en la web. Pruebas: `indexer/tests/test_duelo_y_respuestas.py`, `lib/respuestas.test.ts` y `navegador/foro.test.ts`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
+Pieces: `duels.py` and `answers_to` in the reader; `components/Duelo.tsx`, `PrepararDuelo.tsx`, `useTeContestaron.ts` and `lib/respuestas.ts` on the site. Tests: `indexer/tests/test_duelo_y_respuestas.py`, `lib/respuestas.test.ts` and `navegador/foro.test.ts`. The translations into Japanese, Korean, Portuguese and German are drafts.
 
-## 13. La mejor defensa junto a cada candidato (24 de diciembre de 2026)
+## 13. The best defense next to each candidate (December 24, 2026)
 
-En la página de un tema, junto a cada candidato, va el mensaje que más gente apoyó entre los que lo defienden, con quién lo escribió y cuántas personas lo apoyan. Lleva directo a él. Donde hay una, toma el lugar de las voces (docs/MOMENTO_DEL_FAN.md); donde no, siguen las voces.
+On a topic's page, next to each candidate, goes the message that the most people supported among those that defend it, with who wrote it and how many people support it. It leads straight to it. Where there is one, it takes the place of the voices (docs/MOMENTO_DEL_FAN.md); where there is not, the voices stay.
 
-- **Hacen falta tres personas distintas.** Varias wallets de una misma cuenta son una sola, quien lo escribió no cuenta ni con otra wallet, y una wallet expulsada tampoco. Varias reacciones de la misma persona suman una.
-- **Sale de los comentarios y de los hilos de ese tema**, y solo si quien escribe eligió a quién defiende. Nunca sale de sus votos.
-- **Solo lo que cualquiera puede leer:** ni oculto, ni plegado, ni en espera, ni retirado. Un candidato retirado o un tema archivado no llevan ninguna.
-- Dice cuántas personas la apoyan, nunca quiénes. Con el mismo apoyo se queda la más vieja.
+- **Three different people are needed.** Several wallets of the same account are a single one, whoever wrote it does not count, not even with another wallet, and neither does a banned wallet. Several reactions from the same person add one.
+- **It comes from the comments and the threads of that topic**, and only if whoever writes chose whom they defend. It never comes from their votes.
+- **Only what anyone can read:** not hidden, not folded, not on hold, not withdrawn. A withdrawn candidate or an archived topic carries none.
+- It says how many people support it, never who. With the same support the oldest one stays.
 
-| Qué (provisional) | Valor | Dónde se cambia |
+| What (provisional) | Value | Where it is changed |
 | --- | --- | --- |
-| Personas que hacen falta | 3 | `ForumRules.defense_people` |
+| People needed | 3 | `ForumRules.defense_people` |
 
-No cambia la base. Con un lector anterior siguen las voces. Piezas: `best_defenses` en `forum.py`, `MejorDefensa` en `components/Voces.tsx`. Pruebas: `indexer/tests/test_mejor_defensa.py` y `navegador/momento.test.ts`.
+It does not change the database. With an earlier reader the voices stay. Pieces: `best_defenses` in `forum.py`, `MejorDefensa` in `components/Voces.tsx`. Tests: `indexer/tests/test_mejor_defensa.py` and `navegador/momento.test.ts`.

@@ -1,60 +1,60 @@
-# El voto oculto: "Hidden on voteRanking"
+# The hidden vote: "Hidden on voteRanking"
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Decidido por Juan el 21 de diciembre de 2026 ("Sí, así"). Un interruptor para toda la cuenta, **apagado de origen**. El voto cuenta igual, pero el sitio no dice de quién es.
+Decided on December 21, 2026. One switch for the whole account, **switched off by default**. The vote counts the same, but the site does not say whose it is.
 
-No se llama "secreto" en ningún idioma, porque no lo es: en XRP Ledger cualquiera que conozca la dirección lo ve. El interruptor lo dice ahí mismo.
+It is not called "secret" in any language, because it is not: on the XRP Ledger anyone who knows the address can see it. The switch says so right there.
 
-## Qué cambia al prenderlo
+## What changes when it is switched on
 
-Cubre los votos de antes y los que vengan. Apagarlo los vuelve a mostrar.
+It covers the earlier votes and the ones to come. Switching it off shows them again.
 
-También saca a la persona del ranking de fans ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)), porque sus puntos salen de sus votos. Apagarlo no la regresa: volver a entrar es otra decisión suya.
+It also takes the person out of the Fan Ranking ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)), because their points come from their votes. Switching it off does not bring them back: joining again is another decision of theirs.
 
-Con la página pública y los retos ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md), apagados), apaga las partes que salen de los votos y borra los retos y las respuestas de la persona. Puede volver a retar, pero solo después de leer que ese voto se verá.
+With the public page and the challenges ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md), switched off), it switches off the parts that come from the votes and deletes the person's challenges and answers. They can challenge again, but only after reading that this vote will be seen.
 
-| Dónde | Qué pasa con el voto oculto |
+| Where | What happens with the hidden vote |
 | --- | --- |
-| Tablas, historia, tendencias, portada, "The Galaxy" | Nada: cuenta igual |
-| `GET /timeline` (el pulso de votos) | El punto se queda y `wallet` va vacía |
-| `GET /votes/{cadena}/{tx}` | El veredicto se queda y `wallet` va vacía |
-| `GET /topics/…/history` | `tx_hash` va vacío, porque con él XRPL dice la wallet |
-| `GET /topics/…/wallet/{wallet}` | Solo `hidden: true`: ni votos ni precio, que diría cuántos pagó |
+| Tables, history, trends, home page, "The Galaxy" | Nothing: it counts the same |
+| `GET /timeline` (the pulse of votes) | The point stays and `wallet` is empty |
+| `GET /votes/{chain}/{tx}` | The verdict stays and `wallet` is empty |
+| `GET /topics/…/history` | `tx_hash` is empty, because with it XRPL reveals the wallet |
+| `GET /topics/…/wallet/{wallet}` | Only `hidden: true`: neither votes nor price, which would tell how many votes were paid for |
 
-Con Clean Count encendido, esas rutas contestan así para todas las wallets, y la historia y el pulso van además por día ([CLEAN_COUNT.md](CLEAN_COUNT.md), sección 2).
+With Clean Count switched on, those routes answer this way for all wallets, and the history and the pulse are also given by day ([CLEAN_COUNT.md](CLEAN_COUNT.md), section 2).
 
-Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue siendo pública ([SANCIONES.md](SANCIONES.md)), salvo con Clean Count encendido, y el equipo sigue viendo los grupos de wallets con el mismo origen y cuántos votos suman, sin el detalle de por quién votaron. Un caso publicado de Clean Count dice qué candidato recibió los votos del grupo, sumados, y no qué wallets fueron ni qué votó cada una ([CLEAN_COUNT.md](CLEAN_COUNT.md)). En la liga de agentes los votos son públicos al encenderse un tema, pero son de la wallet del agente: el dueño sale solo si lo elige, y si tiene sus votos ocultos se le avisa antes ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)).
+What does **not** change, on purpose: the sanction of a banned wallet is still public ([SANCIONES.md](SANCIONES.md)), except with Clean Count switched on, and the team still sees the groups of wallets with the same funding account and how many votes they add up to, without the detail of who they voted for. A published Clean Count case says which candidate received the group's votes, added together, and not which wallets they were or what each one voted ([CLEAN_COUNT.md](CLEAN_COUNT.md)). In the Agents' League the votes are public when a topic lights up, but they belong to the agent's wallet: the owner appears only if they choose to, and if they have their votes hidden they are warned beforehand ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)).
 
-Las imágenes para compartir nunca llevaron la wallet de quien votó: la de "Voté por X" dice el candidato, y compartirla es decisión de cada quien.
+The share images never carried the wallet of the voter: the "I voted for X" image names the candidate, and sharing it is each person's decision.
 
-## La lista de votos es solo de su dueño
+## The list of votes belongs only to its owner
 
-Esto vale para todas las cuentas, con el interruptor prendido o apagado:
+This applies to all accounts, with the switch on or off:
 
-- `GET /jury-room/account/votes` y `GET /jury-room/account/votes/{tema}` contestan lo de quien abrió la sesión, y de nadie más. No aceptan otra dirección.
-- `GET /wallets/{wallet}/votes`, que antes le daba esa lista a cualquiera, ahora contesta 403 (`owner_only`) y la sanción pública, si la hay.
-- Qué votos leyó cada quien en el ledger ([MISIONES.md](MISIONES.md), "La prueba de lectura") sale solo en `GET /jury-room/account/votes`, y entre qué números elige, solo en `GET /jury-room/account/ledger-reads`, los dos con su sesión. Ninguna lectura pública lo dice.
-- El toque "Sigo con…" ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)) sale solo en `GET /jury-room/account/follows` y en `GET /jury-room/account/votes`, con la sesión de su dueño. Diría en qué temas votó, así que ninguna lectura pública lo dice, tampoco la lista de un sorteo.
-- `GET /jury-room/account/missions` da la estantería solo a su dueño. Con el voto oculto, la tarjeta de una pieza no nombra el ranking y su enlace lleva a `/trove/missions` ([MISIONES.md](MISIONES.md)).
+- `GET /jury-room/account/votes` and `GET /jury-room/account/votes/{topic}` answer with the data of whoever opened the session, and of nobody else. They do not accept another address.
+- `GET /wallets/{wallet}/votes`, which used to give that list to anyone, now answers 403 (`owner_only`) and the public sanction, if there is one.
+- Which votes each person read on the ledger ([MISIONES.md](MISIONES.md), "The reading test") appears only in `GET /jury-room/account/votes`, and which numbers they choose between, only in `GET /jury-room/account/ledger-reads`, both with their session. No public read says it.
+- The "I'm staying with…" tap ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)) appears only in `GET /jury-room/account/follows` and in `GET /jury-room/account/votes`, with its owner's session. It would say in which topics they voted, so no public read says it, not even the list of a draw.
+- `GET /jury-room/account/missions` gives the shelf only to its owner. With the hidden vote, the card of a piece does not name the ranking and its link leads to `/trove/missions` ([MISIONES.md](MISIONES.md)).
 
-La página del inicio tampoco manda ya la dirección de quien votó: la gráfica no la usa.
+The home page no longer sends the address of the voter either: the chart does not use it.
 
-## Lo que no alcanza a tapar
+## What it cannot cover
 
-- **XRPL.** Quien tenga la dirección ve los pagos con su ranking y su candidato.
-- **Atar cabos.** El pulso muestra la hora de cada voto. Alguien que compare esas horas con la cadena llega a la misma respuesta que ya tenía en XRPL.
-- **Lo que ya se copió** antes de prenderlo.
-- Si la persona borra su cuenta, el interruptor se borra con ella y sus votos dejan de estar ocultos aquí.
+- **XRPL.** Whoever has the address sees the payments, each with its ranking and its candidate.
+- **Connecting the dots.** The pulse shows the time of each vote. Someone who compares those times with the chain reaches the same answer they already had on XRPL.
+- **What was already copied** before it was switched on.
+- If the person deletes their account, the switch is deleted with it and their votes stop being hidden here.
 
-## Cómo está hecho
+## How it is built
 
-`forum_members.votes_hidden` (migración `0021`). En `store.py`, `HIDDEN` y `VISIBLE_WALLET` son el único lugar que decide si se dice de quién es un voto: **toda lectura pública nueva que lleve la wallet o el pago de un voto debe usarlos**.
+`forum_members.votes_hidden` (migration `0021`). In `store.py`, `HIDDEN` and `VISIBLE_WALLET` are the only place that decides whether to say whose a vote is: **every new public read that carries the wallet or the payment of a vote must use them**.
 
-El ranking de fans lleva además un candado en la base: con `votes_hidden` prendido, `fan_ranking_at` tiene que estar vacío (migración `0029`).
+The Fan Ranking also has a lock in the database: with `votes_hidden` switched on, `fan_ranking_at` has to be empty (migration `0029`).
 
-La prueba `test_no_public_read_says_who_voted` recorre sola todas las lecturas sin sesión del lector, también las que se agreguen después, y falla si una dice la wallet o el pago de quien se ocultó.
+The test `test_no_public_read_says_who_voted` goes through all the reader's sessionless reads by itself, including the ones that are added later, and fails if one says the wallet or the payment of someone who is hidden.
 
-La web pregunta con la sesión si el lector lo anuncia (`owner_votes` en `/jury-room/me`). Con un lector anterior usa la ruta de antes y no enseña el interruptor.
+With the session, the site asks whether the reader announces it (`owner_votes` in `/jury-room/me`). With an earlier reader it uses the old route and does not show the switch.
 
-Si alguien oculta sus votos y su sesión se cierra, la hoja de voto le pide entrar antes de ofrecerle un voto: sin saber qué lleva, podría ofrecerle como gratis uno que ya no lo es.
+If someone hides their votes and their session closes, the vote sheet asks them to sign in before offering them a vote: without knowing what they already have, it could offer as free a vote that no longer is.
