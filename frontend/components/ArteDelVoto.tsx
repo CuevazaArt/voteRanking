@@ -13,10 +13,12 @@ type Leido = Awaited<ReturnType<typeof fetchVoteArt>>;
  * fijo, igual que lo enseña la wallet al firmar. Para un lector de pantalla es
  * una imagen con su descripción: el dibujo no se lee letra por letra.
  *
- * En la prueba del QR (docs/QR_DEL_VOTO.md) el voto lleva además un QR hacia
- * la web. Aquí siempre se pinta con cuadritos de verdad, oscuros sobre fondo
- * cempasúchil: en letras, en el mismo lugar que ocupa en el texto; en bits,
- * debajo del dibujo.
+ * El voto puede llevar además un QR hacia la web (docs/QR_DEL_VOTO.md), en una
+ * nota aparte, en bits. Aquí se pinta con cuadritos de verdad, oscuros sobre
+ * fondo cempasúchil, debajo del dibujo: el dibujo grande y el QR chico, con a
+ * dónde lleva escrito al lado. Es la forma que Juan eligió el 28 de diciembre
+ * de 2026. La otra, con el QR en letras dentro del dibujo, ya no se escribe,
+ * pero un voto quedó así en la red: ese se sigue pintando en su lugar del texto.
  */
 export default function ArteDelVoto({ cadena, tx, de }: { cadena: string; tx: string | null | undefined; de: string }) {
   const t = useTextos().cadena;
@@ -51,10 +53,17 @@ export default function ArteDelVoto({ cadena, tx, de }: { cadena: string; tx: st
               {qr?.forma === "letters" ? <ConQrEnLetras texto={arte.texto} qr={qr} /> : <Renglones renglones={renglonesDelArte(arte.texto)} />}
             </pre>
             {qr?.forma === "bits" && (
-              <QrPintado cuadritos={qr.cuadritos} aire={4} className="arte-qr-aparte" nombre={t.arteQrAlt} />
+              <div className="arte-qr-aparte">
+                <QrPintado cuadritos={qr.cuadritos} aire={2} className="arte-qr-chico" nombre={t.arteQrAlt} />
+                <p className="arte-qr-dice">
+                  <span className="arte-qr-abre">{t.arteQrAbre}</span>
+                  <strong className="arte-qr-sitio">{SITIO}</strong>
+                  <span className="note">{t.arteQrPintado}</span>
+                </p>
+              </div>
             )}
             <figcaption className="note">
-              {t.arteNota}{qr && <> {qr.forma === "letters" ? t.arteQrLetras : t.arteQrBits}</>}
+              {t.arteNota}{qr?.forma === "letters" && <> {t.arteQrLetras}</>}
             </figcaption>
           </figure>
         )}
@@ -62,6 +71,9 @@ export default function ArteDelVoto({ cadena, tx, de }: { cadena: string; tx: st
     </div>
   );
 }
+
+/** A dónde lleva el QR, como se escribe la marca: igual en todos los idiomas. */
+const SITIO = "voteRanking.app";
 
 function Renglones({ renglones }: { renglones: RenglonDeArte[] }) {
   return <>{renglones.map((r, i) => <span key={i} className={`arte-${r.tipo}`}>{r.texto}{"\n"}</span>)}</>;
