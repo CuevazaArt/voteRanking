@@ -7,6 +7,8 @@ export type PickDeIA = {
   /** El modelo exacto que contestó, y su nombre para leer. */
   model: string;
   model_name: string;
+  /** Quién hizo el modelo, que con los modelos abiertos no es quien lo sirve. Puede faltar. */
+  maker?: string;
   asked_at: string;
   /** picked: dio un favorito. declined: no quiso contestar. failed: no hubo respuesta que sirviera. */
   state: "picked" | "declined" | "failed";
@@ -27,6 +29,8 @@ export type PanelDeIA = {
   /** Candidatos que entraron después y los modelos no vieron. */
   newer: number;
   candidates: { candidate: string; name: string | null }[];
+  /** Quién sirve los modelos: Anthropic, o Nebius Token Factory con los abiertos. Puede faltar. */
+  served_by?: string;
   picks: PickDeIA[];
 };
 
