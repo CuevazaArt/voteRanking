@@ -2,9 +2,11 @@
 
 > Working name.
 
+**Vote on the order of things. Open every vote on the XRP Ledger.**
+
 > ⚠️ **Experimental prototype, XRPL Testnet only.** It uses no real money and no XRP with value. It is offered **as is, with no warranty** of any kind. It is not an offer, a bet or an investment. Mainnet is not enabled in the code.
 
-**The Polymarket of ranking:** a platform for collective ranking where fan communities vote on the order of the things they care about. Nobody wins money for being right: the prize is putting your pick above another and earning your own standing as a fan.
+voteRanking is a platform for collective ranking where fan communities vote on the order of the things they care about. Every vote that counts is a transaction the fan signs in their own wallet, so anyone can open it in a public ledger explorer. [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md) lists everything the site writes on the ledger. Nobody wins money for being right: the prize is putting your pick above another and earning your own standing as a fan.
 
 ## Key ideas
 
