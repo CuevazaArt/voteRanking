@@ -366,6 +366,7 @@ test("sin casos lo dice, y el pie enlaza la página", async () => {
     await pagina.reload({ waitUntil: "networkidle" });
     return (await pagina.locator("main").innerText()).includes("None yet.");
   });
+  await pagina.locator("footer .pie-mas > summary").click();
   assert.equal(await pagina.locator("footer").getByRole("link", { name: "Clean Count" }).count(), 1);
   await revisar(pagina, "sin casos");
   await captura(pagina, "sin-casos");

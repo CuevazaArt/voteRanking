@@ -146,13 +146,14 @@ test("si se arrepiente y vuelve, se queda donde volvió", async () => {
 test("otra vista del mismo tema no tapa lo que ya se ve", async () => {
   tarda.set("view=alltime", 900);
   await en("/en/topic/uno", async (p) => {
-    const vista = 'a[href="/en/topic/uno?view=alltime"]';
+    const vista = 'a[href="/en/topic/uno?view=alltime#charts"]';
     assert.ok(await tocar(p, vista) < 200);
     for (let i = 0; i < 5; i += 1) {
       assert.equal(await p.locator(".silueta").count(), 0);
       await p.waitForTimeout(100);
     }
-    await p.waitForURL("**/en/topic/uno?view=alltime");
+    await p.waitForURL("**/en/topic/uno?view=alltime#charts");
+    assert.ok(await p.locator(vista).isVisible(), "la puerta de las gráficas quedó abierta en la otra vista");
   });
 });
 

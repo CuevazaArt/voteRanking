@@ -124,7 +124,7 @@ button.destello:not(.secondary, .barra-voto, .barra-jurado) .chispa { fill: var(
    llegaban unos cuadros después que ella. Aquí la visibilidad no se anima. */
 .barra, .barra * { transition-property: transform, box-shadow, filter, opacity, color, background-color, border-color; }
 /* El aviso de la wallet, que en el celular también va abajo, se pone encima. */
-@media (max-width: 700px) { .account-error { bottom: calc(var(--barra) + 8px); } }
+@media (max-width: 719px) { .account-error { bottom: calc(var(--barra) + 8px); } }
 @media (max-width: 339px) { .barra-voto .barra-sello, .barra-jurado .barra-sello { display: none; } }
 /* En pantallas anchas no se estira: queda al centro, al alcance. */
 @media (min-width: 760px) {

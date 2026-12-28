@@ -1,6 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { alternarGusto, faltaLaEdad, idiomaDeLaCuenta, leerEdad } from "@/lib/cuenta";
 import { anotar } from "@/lib/fases";
 import type { Member } from "@/lib/forum";
@@ -14,6 +15,7 @@ import Cofre from "./Cofre";
 import { FotoDeCuenta } from "./Fotos";
 import EsperaDeXaman from "./EsperaDeXaman";
 import Interruptor from "./Interruptor";
+import { cerrarMenu } from "./Menu";
 import MiPerfil from "./MiPerfil";
 import { precargarIdioma } from "./idiomas/precargar";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
@@ -23,7 +25,19 @@ import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 // La cuenta del fan en la cabecera (docs/CUENTA.md): conectar, ver quién está
 // dentro y en qué estado, y abrir la hoja de la cuenta con el apodo, la
-// dirección completa y la salida.
+// dirección completa y la salida. En el celular el botón vive en el menú, que se cierra:
+// por eso las hojas y los avisos cuelgan del cuerpo de la página y no de él.
+
+const nunca = () => () => {};
+const useMontada = () => useSyncExternalStore(nunca, () => true, () => false);
+const ANGOSTA = "(max-width: 719px)";
+const alCambiarElAncho = (avisa: () => void) => {
+  const m = window.matchMedia(ANGOSTA);
+  m.addEventListener("change", avisa);
+  return () => m.removeEventListener("change", avisa);
+};
+/** ¿La cuenta está dentro del menú? */
+const useEnElMenu = () => useSyncExternalStore(alCambiarElAncho, () => window.matchMedia(ANGOSTA).matches, () => false);
 
 export function AccountChip() {
   const { account, address, member, state, busy, error, connector, connect, ready } = useWallet();
@@ -35,6 +49,8 @@ export function AccountChip() {
   const used = useRef(false); // la persona acaba de usar el botón: el foco se queda en él
   const [abierta, setAbierta] = useState(false);
   const [desdeAqui, setDesdeAqui] = useState(false); // la conexión empezó en la cabecera
+  const montada = useMontada();
+  const enElMenu = useEnElMenu();
 
   // Quien tocó "Connect wallet" antes de que cargara la página conecta ahora, si no resulta que ya había entrado.
   useToqueGuardado(root, ready && (Boolean(account) || !member), { vale: !address });
@@ -51,11 +67,25 @@ export function AccountChip() {
   const nombre = member?.nickname ?? (address ? walletLabel(address) : "");
   const estado = state === "vencida" ? t.estado.vencida : connector.practice ? t.estado.practica : t.estado.dentro;
 
+  const cerrada = () => {
+    setAbierta(false);
+    used.current = true;
+    // El botón que la abrió se quedó en el menú cerrado: el foco vuelve al del menú.
+    if (enElMenu) requestAnimationFrame(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>(".menu-boton")?.focus(); });
+  };
+  // Conectar desde la cabecera no tenía dónde decir qué falló.
+  const avisos = (
+    <>
+      {busy && desdeAqui && <span className="account-error account-espera"><EsperaDeXaman /></span>}
+      {error && !busy && !abierta && <span className="account-error" role="alert">{error}</span>}
+    </>
+  );
+
   return (
     <span ref={root} className="wallet-slot" data-toques>
       {!address ? (
         <button type="button" className="wallet-chip" data-toque disabled={busy} {...acercarse}
-                onClick={() => { used.current = true; setDesdeAqui(true); void connect().finally(() => setDesdeAqui(false)); }}>
+                onClick={() => { used.current = !enElMenu; cerrarMenu(); setDesdeAqui(true); void connect().finally(() => setDesdeAqui(false)); }}>
           {busy ? todos.wallet.conectando : connector.practice ? todos.wallet.practica : todos.wallet.conectar}
         </button>
       ) : (
@@ -72,14 +102,14 @@ export function AccountChip() {
           </span>
         </button>
       )}
-      {/* Conectar desde la cabecera no tenía dónde decir qué falló. */}
-      {busy && desdeAqui && <span className="account-error account-espera"><EsperaDeXaman /></span>}
-      {error && !busy && !abierta && <span className="account-error" role="alert">{error}</span>}
-      {address && (
-        <HojaDeCuenta abierta={abierta} address={address} nombre={nombre} estado={estado}
-                      puedeVotar={Boolean(account)} onClose={() => { setAbierta(false); used.current = true; }} />
-      )}
-      <PreguntaDeEdad />
+      {enElMenu ? montada && createPortal(avisos, document.body) : avisos}
+      {montada && createPortal(
+        <>
+          {address && (
+            <HojaDeCuenta abierta={abierta} address={address} nombre={nombre} estado={estado} puedeVotar={Boolean(account)} onClose={cerrada} />
+          )}
+          <PreguntaDeEdad />
+        </>, document.body)}
     </span>
   );
 }

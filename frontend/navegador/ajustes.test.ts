@@ -87,7 +87,7 @@ async function visita(opciones: BrowserContextOptions, mundo: Mundo = {}) {
   return { contexto, pagina, errores, ir };
 }
 
-const engranaje = (p: Page) => p.locator(".site-header .ajustes-boton");
+const engranaje = (p: Page) => p.locator(".site-header .ajustes-boton:visible");
 const hoja = (p: Page) => p.locator("dialog.sheet[open]");
 const invitacion = (p: Page) => p.locator(".invitacion-icono");
 const guardada = (p: Page) => p.evaluate((clave) => localStorage.getItem(clave), CLAVE_DE_LA_INVITACION);
@@ -163,24 +163,24 @@ test("en el celular, el engranaje cabe en el primer renglón y abre Ajustes con 
   try {
     await ir("/en");
     assert.equal(await engranaje(pagina).getAttribute("aria-label"), T.abrir);
-    // Junto al idioma, en el renglón del nombre, también en un celular angosto.
+    // En el renglón del nombre, con el sonido, la pausa y el menú, también en un celular angosto.
     for (const width of [390, 360, 320]) {
       await pagina.setViewportSize({ width, height: 844 });
       await quieta(pagina);
       const mide = await pagina.evaluate(() => {
         const de = (s: string) => document.querySelector(`.site-header ${s}`)!.getBoundingClientRect();
-        const [e, i, n, menu] = [de(".ajustes-boton"), de(".idioma summary"), de(".brand"), de("nav")];
+        const [e, a, n, menu] = [de(".ajustes-en-el-celular"), de(".ambiente"), de(".brand"), de(".menu-boton")];
         return {
-          ancho: e.width, alto: e.height, derecha: e.right, conElIdioma: Math.abs((e.top + e.bottom) / 2 - (i.top + i.bottom) / 2),
-          enElRenglonDelNombre: e.top < n.bottom && e.bottom > n.top, menuAbajo: menu.top >= n.bottom - 1, menu: menu.width,
+          ancho: e.width, alto: e.height, enSuLugar: n.right <= a.left && a.right <= e.left && e.right <= menu.left,
+          enElRenglonDelNombre: e.top < n.bottom && e.bottom > n.top, derecha: menu.right,
           cabecera: document.querySelector<HTMLElement>(".site-header")!.offsetHeight,
           sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
       assert.ok(mide.ancho >= 43.5 && mide.alto >= 43.5, `${width}: el engranaje mide ${mide.ancho} por ${mide.alto} px`);
-      assert.ok(mide.conElIdioma <= 1.5 && mide.enElRenglonDelNombre, `${width}: el engranaje no quedó junto al idioma ${JSON.stringify(mide)}`);
+      assert.ok(mide.enSuLugar && mide.enElRenglonDelNombre, `${width}: el engranaje no quedó en su lugar ${JSON.stringify(mide)}`);
       assert.ok(mide.derecha <= width + 0.5 && mide.sobra <= 0, `${width}: se sale de lado ${JSON.stringify(mide)}`);
-      assert.ok(mide.menuAbajo && mide.menu >= 50 && mide.cabecera <= 112, `${width}: la cabecera dejó de tener dos renglones ${JSON.stringify(mide)}`);
+      assert.ok(mide.cabecera <= 64, `${width}: la cabecera dejó de ser un renglón ${JSON.stringify(mide)}`);
       if (width === 320) await captura(pagina, "02-engranaje-en-320");
     }
     await pagina.setViewportSize({ width: 390, height: 844 });

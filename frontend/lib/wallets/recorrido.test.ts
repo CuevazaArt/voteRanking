@@ -100,8 +100,9 @@ function Pagina() {
     onClose: () => setQuien(null),
   });
 }
-const caja = p.window.document.getElementById("raiz")!;
-const raiz = createRoot(caja);
+// Las hojas de la cuenta cuelgan del cuerpo de la página, no de la cabecera (docs/PUERTAS.md).
+const caja = p.window.document.body;
+const raiz = createRoot(p.window.document.getElementById("raiz")!);
 await act(async () => {
   const todo = h(WalletProvider, { children: [h(AccountChip, { key: 1 }), h(Pagina, { key: 3 }), h(BarraRapida, { key: 2 })] });
   raiz.render(h(AppRouterContext.Provider, { value: { refresh() {}, push() {}, replace() {}, prefetch() {} } as never },

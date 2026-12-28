@@ -24,7 +24,9 @@ Juan lo decidió el 26 de diciembre de 2026: "Un tema real", en vez del concurso
 - "Se rebasaron dos veces" se cuenta voto por voto con la historia del tema, no por días.
 - Hasta que termina la función no se ve quién gana. El lector de pantalla y quien tiene las animaciones en pausa lo leen desde el principio.
 - **La tira de candidatos** (`components/EligeFavorito.tsx`) va arriba del escenario: cada uno abre la hoja de votar con él ya elegido. Van por nombre y no por votos, para no adelantar el resultado ni darle ventaja a quien ya va arriba.
-- En el celular, el tema y la tira caben en la primera pantalla: la cabecera ocupa dos renglones y el lema, uno.
+- En el celular, el tema y la tira caben en la primera pantalla: la cabecera y el lema ocupan un renglón cada uno.
+
+**Lo demás espera detrás de puertas con su nombre**, desde el 28 de diciembre de 2026: los demás temas, las tendencias, el Gran Ranking, el pulso y la prueba de la fiesta ([PUERTAS.md](PUERTAS.md)).
 
 ## 1. Qué ordena el Gran Ranking
 
@@ -120,7 +122,8 @@ Falta la revisión con navegador, lector de pantalla y Axe, prevista para la alp
 | Despedida de categorías | `catalog.archive_topic` y `catalog.add_topic` (empiezan la cuenta atrás al archivar), `catalog.farewell_categories`, `engine.settle_retirements` (anota la salida en su momento), migración `0007_despedida_de_temas.sql`; pruebas en `indexer/tests/test_despedida.py` |
 | Portada y tendencias en la API | `store.home`, `store.trends`; `GET /home`, `GET /trends`; pruebas en `indexer/tests/test_portada.py` |
 | Reposo, fiesta, puntaje y tiempos del carrusel | `frontend/lib/portada.ts`, `portada.test.ts` |
-| Gran Ranking en la web | `frontend/components/GrandRanking.tsx` (usa `VoteArena`) |
+| Gran Ranking en la web | `frontend/components/GrandRanking.tsx` (usa `VoteArena`), detrás de `PuertaDelGranRanking.tsx` |
+| Pedir los datos cada 15 segundos | `frontend/components/PortadaAlDia.tsx` |
 | Carrusel | `frontend/components/TrendCarousel.tsx` |
 | Los temas del frente y cuál abre | `frontend/lib/frente.ts`, `frente.test.ts`; se ven en `frontend/components/AlFrente.tsx` |
 | Teatro | `frontend/components/Teatro.tsx`, `EligeFavorito.tsx`, `TeatroSinDatos.tsx`; `frontend/lib/teatro/`, con `disputa.test.ts`; en un navegador, `frontend/navegador/teatro.test.ts` |

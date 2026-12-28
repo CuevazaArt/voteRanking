@@ -64,7 +64,7 @@ Sin almacenamiento en el navegador no se invita: no habría cómo saber que ya s
 
 ## 4. El engranaje y la hoja de Ajustes
 
-El engranaje va en la cabecera, junto al botón de idioma, en todas las páginas (`components/Ajustes.tsx`). En el celular queda en el primer renglón, con el nombre; en uno de menos de 360 px, el botón de idioma suelta su globo para hacerle sitio (`app/ajustes.css`).
+El engranaje va en la cabecera, junto al botón de idioma, en todas las páginas (`components/Ajustes.tsx`). En el celular va en el renglón del nombre, con el sonido, la pausa y el menú ([PUERTAS.md](PUERTAS.md)); en uno de menos de 360 px, el nombre suelta su dibujo para hacerle sitio (`app/ajustes.css`).
 
 Abre una hoja como la del voto (`components/HojaDeAjustes.tsx`), que llega al tocarlo y no viaja con la página. Reúne lo que cada quien acomoda en su aparato:
 

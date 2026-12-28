@@ -103,14 +103,15 @@ const T = EN.voto.hoja;
 let w!: ReturnType<typeof useWallet>;
 const Mira = () => { w = useWallet(); return null; };
 p.window.document.documentElement.lang = "en";
-const caja = p.window.document.getElementById("raiz")!;
+// Las hojas de la cuenta cuelgan del cuerpo de la página, no de la cabecera (docs/PUERTAS.md).
+const caja = p.window.document.body;
 let raiz: ReturnType<typeof createRoot> | null = null;
 const fila = (candidate: string, position: number) => ({ candidate, name: candidate, votes: 3, position, rank: position }) as never;
 /** Abre la página del tema, como lo hace también la pestaña que abre Xaman al volver. */
 async function cargar(ms = 80) {
   await act(async () => {
     raiz?.unmount();
-    raiz = createRoot(caja);
+    raiz = createRoot(p.window.document.getElementById("raiz")!);
     const mesa = h(VoteArena, {
       galaxy: "flavors", topic: "best-fruit", title: "Best fruit", rows: [fila("mango", 1), fila("avocado", 2)], season: 1,
       projectAccount: "rProyecto", costUnit: 1000, cooldownSeconds: 600, maxPaid: 10, key: 1,

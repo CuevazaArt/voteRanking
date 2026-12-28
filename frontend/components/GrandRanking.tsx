@@ -1,5 +1,4 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { celebrateConfirmed, celebrateSigned } from "@/lib/celebrate";
 import { displayName } from "@/lib/explorer";
@@ -10,7 +9,6 @@ import type { Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { Home, RankingRow } from "@/lib/types";
 import CuentaAtras from "./CuentaAtras";
-import Despedidas from "./Despedidas";
 import { Enlace, useTextos } from "./Idioma";
 import Rico from "./Rico";
 import VoteArena from "./VoteArena";
@@ -27,9 +25,6 @@ type Props = {
   siguientes?: Sugerencia[];
 };
 
-// La portada se vuelve a pedir cada 15 segundos (igual que su caché), solo
-// mientras la pestaña está a la vista.
-const REFRESH_MS = 15_000;
 // Cuánto dura la clase de la fiesta sobre el tema.
 const PARTY_CLASS_MS: Record<PartyLevel, number> = { 0: 0, 1: 1400, 2: 2600, 3: 4200, 4: 6000 };
 const nowSeconds = () => Math.floor(Date.now() / 1000);
@@ -40,7 +35,6 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 export default function GrandRanking({ home, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid, siguientes }: Props) {
   const t = useTextos();
   const T = t.portada.granRanking;
-  const router = useRouter();
   const [now, setNow] = useState(0);
   const [localVoteAt, setLocalVoteAt] = useState<number | null>(null);
   const [party, setParty] = useState<{ level: PartyLevel; candidate?: string } | null>(null);
@@ -51,15 +45,12 @@ export default function GrandRanking({ home, projectAccount, costUnit, priceScal
   const pulse = useRef({ votesLast10m: home.votes_last_10m ?? 0 });
   pulse.current.votesLast10m = home.votes_last_10m ?? 0;
 
-  // Reloj para el reposo, y refresco de los datos mientras la página se ve.
+  // Reloj para el reposo. Los datos los refresca la portada entera (PortadaAlDia).
   useEffect(() => {
     setNow(nowSeconds());
     const clock = setInterval(() => setNow(nowSeconds()), 30_000);
-    const refresh = setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
-    }, REFRESH_MS);
-    return () => { clearInterval(clock); clearInterval(refresh); };
-  }, [router]);
+    return () => clearInterval(clock);
+  }, []);
 
   useEffect(() => () => { if (partyTimer.current) clearTimeout(partyTimer.current); }, []);
 
@@ -141,7 +132,6 @@ export default function GrandRanking({ home, projectAccount, costUnit, priceScal
         siguientes={siguientes} siguienteDe={siguienteDe}
       />
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
-      <Despedidas departed={home.departed ?? []} />
     </>
   );
 }

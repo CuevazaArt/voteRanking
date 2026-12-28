@@ -65,6 +65,12 @@ after(async () => {
   servidor?.kill();
 });
 
+/** La cinta espera detrás de su puerta (docs/PUERTAS.md). */
+async function abrirCinta(p: Page) {
+  await p.locator("#my-ribbon > details > summary").click();
+  await p.locator(".cinta-pieza").first().waitFor();
+}
+
 async function conPagina(opciones: BrowserContextOptions, prueba: (p: Page) => Promise<void>, antes?: (p: Page) => Promise<void>) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
   const p = await contexto.newPage();
@@ -73,6 +79,7 @@ async function conPagina(opciones: BrowserContextOptions, prueba: (p: Page) => P
   try {
     await antes?.(p);
     await p.goto(`${SITIO}${RUTA}`, { waitUntil: "networkidle" });
+    await abrirCinta(p);
     await p.locator(".cinta-riel").scrollIntoViewIfNeeded();
     await prueba(p);
     assert.deepEqual(errores, [], "la página tiró errores");
@@ -141,6 +148,7 @@ test("con el ratón: la pieza se levanta, las vecinas se abren y se queda donde 
     // Sigue ahí al volver a la página.
     const quedo = await orden(p);
     await p.reload({ waitUntil: "networkidle" });
+    await abrirCinta(p);
     assert.deepEqual(await orden(p), quedo);
     assert.match(await p.locator(".cinta-guardado").innerText(), /Saved in this browser/);
     // Empezar de nuevo se puede deshacer.
@@ -380,7 +388,7 @@ test("con dos cintas distintas pregunta con cuál quedarse, y no pisa ninguna an
 
 /** Vota en modo práctica por el candidato de una fila. */
 async function votar(p: Page, fila: number) {
-  await p.locator(".arena-list li button:not(.arena-share)").nth(fila).click();
+  await p.locator(".arena-list li button").nth(fila).click();
   const hoja = p.locator("dialog[open]");
   const conectar = hoja.locator(".choices > button");
   if (await conectar.count()) await conectar.first().click();
@@ -473,6 +481,7 @@ test("cabe y se lee en los seis idiomas en un celular angosto", async () => {
   try {
     for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
       await p.goto(`${SITIO}/${idioma}/topic/most-powerful`, { waitUntil: "networkidle" });
+      await abrirCinta(p);
       await pieza(p, 1).click();
       await p.waitForTimeout(400);
       const sobra = await p.locator(".cinta").evaluate((c) => [...c.querySelectorAll("button, a, p, input")].filter((e) => {
@@ -491,7 +500,7 @@ test("cabe y se lee en los seis idiomas en un celular angosto", async () => {
 test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vista, antes y después de votar", async () => {
   await conPagina({ ...CELULAR, reducedMotion: "reduce" }, async (p) => {
     const foro = "/en/jury-room?topic=most-powerful";
-    await p.locator(".arena-list li button:not(.arena-share)").first().click();
+    await p.locator(".arena-list li button").first().click();
     const hoja = p.locator("dialog.sheet[open]");
     await hoja.waitFor();
     const juntos = hoja.locator(".juntos");

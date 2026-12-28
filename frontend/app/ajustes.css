@@ -90,10 +90,15 @@ body:has(dialog .ajustes) .ajustes-boton .engranaje { transform: rotate(60deg); 
 @keyframes invitacion-sube { from { opacity: 0; transform: translateY(18px); } }
 @media (forced-colors: active) { .invitacion-icono { border-color: CanvasText; } }
 
-/* En un celular angosto el engranaje sigue en el primer renglón, junto al idioma: el botón de
-   idioma suelta su globo y los vecinos se juntan un poco (app/globals.css, "Cabecera"). */
+/* Se ve un solo engranaje: el de la cabecera del celular o el que va junto al idioma (docs/PUERTAS.md). */
+@media (min-width: 720px) { .ajustes-en-el-celular { display: none; } }
+@media (max-width: 719px) {
+  .ajustes-en-la-computadora { display: none; }
+  .site-header .ajustes-en-el-celular { order: 1; }
+}
+/* En un celular angosto, el nombre suelta su dibujo para que todo siga en un renglón. */
 @media (max-width: 359px) {
-  .site-header { column-gap: 6px; }
-  .site-header .idioma summary svg { display: none; }
-  .site-header .support-link { padding-inline: 12px; }
+  .site-header { column-gap: 5px; }
+  .site-header .brand { font-size: 1.05rem; }
+  .site-header .brand-mark { display: none; }
 }

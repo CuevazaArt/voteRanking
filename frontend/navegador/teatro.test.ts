@@ -477,6 +477,9 @@ test("los temas del frente van primero, en su orden, y los demás más abajo", a
     assert.deepEqual(await p.locator("#topics li strong").allInnerTexts(), [FRENTE.title, OTRO_DEL_FRENTE.title]);
     assert.equal(await p.locator("#topics .frente-va").first().innerText(), t.portada.frente.va("HODL", 1));
     assert.equal(await p.locator("#topics .frente-va").count(), 1, "de un tema que no llegó con sus votos no se dice nada");
+    // Los demás esperan detrás de su puerta (docs/PUERTAS.md).
+    assert.doesNotMatch(await p.locator("#more-topics").innerText(), /mejor fruta/);
+    await p.locator("#more-topics > details > summary").click();
     assert.match(await p.locator("#more-topics").innerText(), /mejor fruta/);
     assert.doesNotMatch(await p.locator("#more-topics").innerText(), /iconic phrase/);
     assert.ok(await p.evaluate(() => document.querySelector("#topics")!.getBoundingClientRect().top < document.querySelector("#more-topics")!.getBoundingClientRect().top));

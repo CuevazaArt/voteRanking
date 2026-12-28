@@ -13,11 +13,11 @@ export function ConFechas({ frase, ...fechas }: { frase: string } & Record<strin
   return <Rico frase={frase} con={Object.fromEntries(Object.entries(fechas).map(([k, iso]) => [k, <Dia key={k} iso={iso} />]))} />;
 }
 
-/** El enlace del pie. Con Clean Count apagado no sale: la página no existe. */
-export function EnlaceACleanCount({ antes }: { antes: string }) {
+/** Su lugar en la lista del sitio. Con Clean Count apagado no sale: la página no existe. */
+export function EnlaceACleanCount() {
   const { cleanCount } = useWallet();
   const { nombre } = useTextos().limpio;
-  return cleanCount ? <><Enlace href={CLEAN_COUNT}>{nombre}</Enlace>{antes}</> : null;
+  return cleanCount ? <li><Enlace href={CLEAN_COUNT}>{nombre}</Enlace></li> : null;
 }
 
 /**

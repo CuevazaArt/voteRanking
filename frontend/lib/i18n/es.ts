@@ -104,6 +104,9 @@ export const ES = {
     saltar: "Saltar al contenido",
     inicio: "voteRanking, inicio",
     principal: "Principal",
+    /** El botón del celular y, adentro y en el pie, la lista de lo demás (docs/PUERTAS.md). */
+    menu: "Menú",
+    masDelSitio: "Más de voteRanking",
     /** Los enlaces principales, en el orden en que se muestran. */
     navegacion: {
       tendencias: "Tendencias",
@@ -368,6 +371,8 @@ export const ES = {
   },
 
   topic: {
+    /** La puerta que guarda las gráficas y las temporadas (docs/PUERTAS.md). */
+    puerta: { titulo: "Gráficas y temporadas", nota: "El orden de hoy en gráficas, cómo se movió y las temporadas pasadas" },
     /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
     empujones: {
       titulo: "Empujones",
@@ -865,7 +870,6 @@ export const ES = {
         pagadoTope: (tope: number) => `Ya usaste tus ${tope} Empujones de esta temporada en este tema.`,
       },
       acciones: {
-        compartir: "Compartir",
         otraVez: "Votar otra vez",
         volver: "Volver",
       },
