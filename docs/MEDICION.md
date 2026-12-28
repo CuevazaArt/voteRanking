@@ -1,98 +1,98 @@
-# Medición propia, solo con permiso
+# Our own measurement, only with permission
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Para la alpha cerrada (hito 6) contamos visitas y acciones para saber qué
-funciona y qué no. Lo decidió el dueño del proyecto el 2026-12-17: medición
-propia en Neon, sin IP, borrada a los 90 días, sin terceros. Nada se cuenta
-hasta que la persona dice que sí.
+For the closed alpha (milestone 6) we count visits and actions to learn what
+works and what does not. The founder decided it on December 17, 2026: our own
+measurement in Neon, with no IP address, deleted after 90 days, with no third parties. Nothing is counted
+until the person says yes.
 
-## Qué ve la persona
+## What the person sees
 
-- Un aviso **al final de la página**, dentro de `<main>` y antes del pie (no flota, no tapa el foco):
-  "Help us improve the alpha?" con **Yes, count my visits** y **No thanks**
-  (en español: "¿Nos ayudas a mejorar la alpha?", "Sí, cuenta mis visitas",
-  "No, gracias"), y un enlace al apartado 5 del aviso de privacidad.
-- **La misma pregunta sale en la hoja del voto, después del primero que cuenta**, al final y sin
-  interrumpir la fiesta. Una vez por visita: si no contesta, no se insiste en el siguiente voto.
-  Los votos de práctica no la sacan.
-- Al contestar, la pregunta se cambia por lo que quedó elegido, con un enlace para cambiarlo, y el
-  foco pasa ahí. Contestar en un lado vale para el otro.
-- El aviso no sale en `/privacy` ni en `/alpha`: esas páginas tienen la
-  elección dentro (tarjeta "Your measurement choice"), con el estado actual y un botón
-  para activar o para dejar de contar y borrar lo guardado.
-- Si el navegador pide no rastrear (Global Privacy Control o Do Not Track),
-  no se pregunta ni se cuenta nada; la tarjeta lo explica.
-- La respuesta se guarda en el propio navegador (`localStorage`, clave
-  `vr_medicion`: `si:<código>` o `no`). Decir que no después de un sí borra el
-  código y pide al lector que borre todo lo de ese código.
+- A notice **at the end of the page**, inside `<main>` and before the footer (it does not float and does not cover the focus):
+  "Help us improve the alpha?" with **Yes, count my visits** and **No thanks**
+  (in Spanish: "¿Nos ayudas a mejorar la alpha?", "Sí, cuenta mis visitas",
+  "No, gracias"), and a link to section 5 of the privacy notice.
+- **The same question appears on the vote sheet, after the first vote that counts**, at the end and without
+  interrupting the party. Once per visit: if the person does not answer, the next vote does not ask again.
+  Practice votes do not bring it up.
+- On answering, the question is replaced by what was chosen, with a link to change it, and the
+  focus moves there. Answering in one place counts for the other.
+- The notice does not appear on `/privacy` or on `/alpha`: those pages have the
+  choice inside (the "Your measurement choice" card), with the current state and a button
+  to switch it on, or to stop counting and delete what was stored.
+- If the browser asks not to be tracked (Global Privacy Control or Do Not Track),
+  nothing is asked and nothing is counted; the card explains it.
+- The answer is stored in the browser itself (`localStorage`, key
+  `vr_medicion`: `si:<código>` or `no`). Saying no after a yes deletes the
+  code and asks the reader to delete everything under that code.
 
-Estaba arriba de todo. Lo bajó Juan el 27 de diciembre de 2026: con el menú llenaba más de la mitad
-de la primera pantalla de un celular. **Lo que cuesta:** quien llega y se va sin votar casi nunca lo ve,
-así que las visitas contadas son sobre todo de quienes ya votaron. El voto que saca la pregunta tampoco
-se cuenta: se cuenta desde que dice que sí.
+It used to be at the very top. It was moved down on December 27, 2026: together with the menu it filled more than half
+of the first screen of a phone. **What it costs:** someone who arrives and leaves without voting almost never sees it,
+so the visits counted are mostly from people who have already voted. The vote that brings up the question is not
+counted either: counting starts from the moment the person says yes.
 
-## Qué se cuenta
+## What is counted
 
-Solo estos eventos (lista cerrada en `measure.py` y en la última migración que la toca, hoy la 0080):
+Only these events (a closed list in `measure.py` and in the latest migration that touches it, today number 0080):
 
-| Evento | Cuándo |
+| Event | When |
 |---|---|
-| `page_view` | Cada cambio de página |
-| `alpha_welcome` | Al llegar a `/alpha` con permiso |
-| `wallet_connected` | Al conectar una wallet |
-| `vote_open` | Al abrir la hoja de voto |
-| `vote_signed` | Al firmar en la wallet (detalle: `free`, `move` o `paid`) |
-| `vote_failed` | Si el voto no llega (detalle: `cancelled` si se canceló la firma, `rejected` si el lector lo rechazó, `late` si la confirmación tardó, `error` si falló la wallet o la red) |
-| `vote_free` / `vote_paid` | Cuando la cadena confirma el voto (detalle: el tipo) |
-| `share` | Al compartir (detalle: red, `copy`, `menu` o `image` si se guardó la tarjeta) |
-| `comment_post` | Al publicar un comentario en un ranking |
-| `forum_post` | Al abrir un tema o responder en el foro |
-| `contact_sent` | Al enviar el formulario de contacto |
-| `ai_panel_open` | Al abrir el panel de IA de un tema (detalle: `voted`, o `closed` si el tema ya no recibe votos; [PANEL_DE_IA.md](PANEL_DE_IA.md)) |
+| `page_view` | On each page change |
+| `alpha_welcome` | On arriving at `/alpha` with permission |
+| `wallet_connected` | On connecting a wallet |
+| `vote_open` | On opening the vote sheet |
+| `vote_signed` | On signing in the wallet (detail: `free`, `move` or `paid`) |
+| `vote_failed` | If the vote does not arrive (detail: `cancelled` if the signature was cancelled, `rejected` if the reader rejected it, `late` if the confirmation took too long, `error` if the wallet or the network failed) |
+| `vote_free` / `vote_paid` | When the chain confirms the vote (detail: the type) |
+| `share` | On sharing (detail: the network, `copy`, `menu`, or `image` if the card was saved) |
+| `comment_post` | On posting a comment on a ranking |
+| `forum_post` | On starting a thread or replying in the forum |
+| `contact_sent` | On sending the contact form |
+| `ai_panel_open` | On opening the AI panel of a topic (detail: `voted`, or `closed` if the topic no longer receives votes; [PANEL_DE_IA.md](PANEL_DE_IA.md)) |
 
-Para el QR dentro del voto ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) no hay eventos propios: los eventos de un voto con QR llevan su forma al final del detalle (`free-bits`, `cancelled-bits`), `vote_open` con detalle `qr-bits` dice que la solicitud de firma quedó lista, y quien llega por el QR de un voto cuenta como una `page_view` de `/B`. Mientras se probaron dos formas hubo también `-letters` y `/A`; desde el 28 de diciembre de 2026 solo se escribe la de bits.
+For the QR inside the vote ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) there are no events of its own: the events of a vote with a QR carry its form at the end of the detail (`free-bits`, `cancelled-bits`), `vote_open` with detail `qr-bits` says that the signature request is ready, and someone who arrives through the QR of a vote counts as a `page_view` of `/B`. While two forms were being tried there were also `-letters` and `/A`; since December 28, 2026 only the form in bits is written.
 
-Con cada evento van: la ruta limpia (sin `?` ni `#`; las direcciones XRPL
-salen como `:wallet` y los hashes como `:tx`), el idioma del sitio y el grupo
-(`alpha` si llegó por la invitación, vacío si no). **Nunca** la dirección de la
-wallet, la IP, el texto escrito ni el navegador.
+With each event go: the clean path (without `?` or `#`; XRPL addresses
+come out as `:wallet` and hashes as `:tx`), the language of the site and the group
+(`alpha` if the person arrived through the invitation, empty if not). **Never** the wallet
+address, the IP address, the text written or the browser.
 
-## Cómo se guarda
+## How it is stored
 
-- El navegador crea un código al azar de 32 cifras hexadecimales y lo manda
-  con cada lote. El lector **no guarda el código**: guarda una huella firmada
-  (HMAC) con la llave del servidor. Sin la llave no se puede volver al código.
-- La llave es `VR_CONTACT_SECRET` (la misma del formulario de contacto). Si no
-  está puesta, sale de la URL de la base: cambiar la contraseña de Neon cambia
-  las huellas y todos parecen visitantes nuevos desde ese día.
-- La IP solo la usa el limitador en memoria (40 lotes por ventana por
-  visitante, aparte del cupo del foro). No se escribe en ningún lado.
-- Topes diarios que cortan en silencio, sin error para la persona: 2000 eventos
-  por visitante y 50 000 en total. Máximo 25 eventos por lote.
-- Cada vez que llega un lote se borran las filas de más de 90 días. Si no llega ninguno, las borra el lector cada hora (`housekeeping.py`).
+- The browser creates a random code of 32 hexadecimal digits and sends it
+  with each batch. The reader **does not store the code**: it stores a signed fingerprint
+  (HMAC) made with the server's key. Without the key there is no way back to the code.
+- The key is `VR_CONTACT_SECRET` (the same one as the contact form). If it is not
+  set, it is derived from the database URL: changing the Neon password changes
+  the fingerprints and everyone looks like a new visitor from that day on.
+- The IP address is used only by the in-memory rate limiter (40 batches per window per
+  visitor, separate from the forum's quota). It is not written anywhere.
+- Daily caps that cut off silently, with no error for the person: 2000 events
+  per visitor and 50 000 in total. At most 25 events per batch.
+- Every time a batch arrives, the rows older than 90 days are deleted. If none arrives, the reader deletes them every hour (`housekeeping.py`).
 
-## Rutas del lector
+## Routes of the reader
 
-| Ruta | Para qué |
+| Route | What for |
 |---|---|
-| `POST /jury-room/measure` | Guarda un lote `{visitor, events, lang, cohort}` |
-| `POST /jury-room/measure/forget` | Borra todo lo de un código `{visitor}` |
-| `GET /jury-room/measure/summary?days=30` | Resumen, solo admin (sesión de wallet admin) |
+| `POST /jury-room/measure` | Stores a batch `{visitor, events, lang, cohort}` |
+| `POST /jury-room/measure/forget` | Deletes everything under a code `{visitor}` |
+| `GET /jury-room/measure/summary?days=30` | Summary, admin only (admin wallet session) |
 
-Desde el sitio se llega por el puente: `/api/forum/measure`,
-`/api/forum/measure/forget` y `/api/forum/measure/summary`.
+From the site they are reached through the bridge: `/api/forum/measure`,
+`/api/forum/measure/forget` and `/api/forum/measure/summary`.
 
-## Leerlo
+## Reading it
 
-El resumen da visitantes, visitantes de la alpha, cuántos volvieron otro día,
-visitantes y eventos por día, eventos por nombre, las 20 páginas más vistas y, de quienes votaron, cuántos
-abrieron el panel de IA (`ai_panel`).
-Todavía no hay pantalla: se pide con la sesión admin o se lee en Neon, por
-ejemplo:
+The summary gives visitors, alpha visitors, how many came back on another day,
+visitors and events per day, events by name, the 20 most viewed pages and, of those who voted, how many
+opened the AI panel (`ai_panel`).
+There is no screen yet: it is requested with the admin session or read in Neon, for
+example:
 
 ```sql
--- Visitantes por día en las últimas dos semanas
+-- Visitors per day over the last two weeks
 SELECT date_trunc('day', created_at)::date AS dia,
        count(DISTINCT visitor_hash) AS visitantes,
        count(DISTINCT visitor_hash) FILTER (WHERE cohort = 'alpha') AS alpha
@@ -100,25 +100,25 @@ FROM measure_events
 WHERE created_at > now() - interval '14 days'
 GROUP BY 1 ORDER BY 1;
 
--- En qué paso del voto se queda la gente
+-- At which step of the vote people stop
 SELECT name, detail, count(DISTINCT visitor_hash) AS visitantes FROM measure_events
 WHERE name IN ('page_view', 'wallet_connected', 'vote_open', 'vote_signed',
                'vote_failed', 'vote_free', 'vote_paid')
 GROUP BY name, detail ORDER BY name, detail;
 ```
 
-## Código
+## Code
 
-- Lector: `indexer/voteranking_indexer/measure.py`, rutas en `api.py`,
-  tabla en `migrations/0015_medicion.sql`, pruebas en `tests/test_medicion.py`.
-- Sitio: lógica pura en `frontend/lib/medicion.ts` (con pruebas),
-  componentes en `frontend/components/Medicion.tsx`, página de bienvenida en
+- Reader: `indexer/voteranking_indexer/measure.py`, routes in `api.py`,
+  table in `migrations/0015_medicion.sql`, tests in `tests/test_medicion.py`.
+- Site: pure logic in `frontend/lib/medicion.ts` (with tests),
+  components in `frontend/components/Medicion.tsx`, welcome page in
   `frontend/app/[lang]/alpha/page.tsx`.
-- Aviso de privacidad: apartado 5 en los seis idiomas
-  (`frontend/lib/legales/*.ts`) y en `docs/legal/privacidad.md`.
+- Privacy notice: section 5 in the six languages
+  (`frontend/lib/legales/*.ts`) and in `docs/legal/privacidad.md`.
 
-## Pendiente
+## Pending
 
-- Revisión del abogado antes de salir de la alpha (va junto con el resto del
-  aviso de privacidad).
-- Una pantalla de admin para el resumen, si hace falta más allá de Neon.
+- Review by the lawyer before leaving the alpha (it goes together with the rest of the
+  privacy notice).
+- An admin screen for the summary, if more than Neon is needed.

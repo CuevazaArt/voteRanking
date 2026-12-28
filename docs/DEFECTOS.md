@@ -1,101 +1,101 @@
-# Registro de defectos
+# Defect log
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Salió de la revisión del sitio publicado del 16 de diciembre de 2026 (main en `c6e8115`): enlace por enlace, formulario por formulario y botón por botón, en escritorio (1440 px) y en teléfono (500 px), con la wallet de práctica. Sirve para atacarlos en orden.
+It came out of the review of the published site on December 16, 2026 (main at `c6e8115`): link by link, form by form and button by button, on desktop (1440 px) and on a phone (500 px), with the practice wallet. It is for tackling them in order.
 
-Cómo leerlo:
+How to read it:
 
-- **Esfuerzo:** pequeño (texto o estilo, menos de una hora), mediano (lógica o datos, unas horas), grande (cambio de arquitectura o de dependencias, días).
-- **Estado:** *arreglado en PR N* (abierto, sin fusionar), *pendiente* (nadie lo ha tocado), *decisión tuya* (hace falta que elijas antes de tocarlo), *por confirmar* (lo vi una vez y hay que reproducirlo).
-- **Repaso del 23 de diciembre de 2026**, sobre `revision-alpha` (`422692a`): los que seguían abiertos se volvieron a probar en Chromium (1440, 1280, 500 y 390 px) con los datos de ejemplo, y contra las relaciones reales de la base (solo lectura). Lo que ya está en main se marcó así. `frontend/navegador/defectos.test.ts` vigila P11, P12, M2 y M3.
-- Cuando se fusione un PR, se marca aquí como *en main* y se quita en la siguiente limpieza.
+- **Effort:** small (text or style, less than an hour), medium (logic or data, a few hours), large (a change of architecture or of dependencies, days).
+- **Status:** *fixed in PR N* (open, not merged), *pending* (nobody has touched it), *pending decision* (a choice is needed before touching it), *to confirm* (seen once, and it has to be reproduced).
+- **Second pass on December 23, 2026**, on `revision-alpha` (`422692a`): the ones still open were tried again in Chromium (1440, 1280, 500 and 390 px) with the sample data, and against the real relations in the database (read only). What is already in main was marked that way. `frontend/navegador/defectos.test.ts` watches P11, P12, M2 and M3.
+- When a PR is merged, it is marked here as *in main* and removed in the next cleanup.
 
-## Pequeño
+## Small
 
-| # | Página | Qué pasa | Estado |
+| # | Page | What happens | Status |
 |---|--------|----------|--------|
-| P1 | Rankings y podio | Mientras el número cuenta hasta su valor se lee "0 voto" o "1 votes": la unidad se calculaba con el valor final y no con el que se ve. | En main (PR 52) |
-| P2 | Foro | El filtro elegido (Todo, Conversaciones…) se ve igual que los demás: el estilo solo cubría los chips que son enlaces. | En main (PR 52) |
-| P3 | Foro | Al entrar con la wallet de práctica, el aviso dice "Conecta Xaman", pero Xaman todavía no está listo en la web. Ahora dice que hará falta Xaman y que leer sigue abierto. | En main (PR 52) |
-| P4 | Bandeja de contacto | Junto al botón dice "Para leer no hace falta", pero la bandeja solo la lee el admin. | En main (PR 52) |
-| P5 | Mis votos | "Desde tu última visita (hace 37 minutos) Nada se movió…": dos frases pegadas. Ahora es una sola frase. | En main (PR 52) |
-| P6 | Guía de wallet | El enlace al grifo de XRPL usa una dirección vieja que redirige. | En main (PR 52) |
-| P7 | La red | La leyenda de abajo tapa algunos nodos. Se deja libre esa franja. | En main (PR 52) |
-| P8 | Página que no existe | La pestaña dice "No existe" sin el nombre del sitio. | En main (PR 51) |
-| P9 | Buscar y 404 en teléfono | El texto de ejemplo del buscador se corta. | En main (PR 51) |
-| P10 | Pie de página | El pie queda unos 8 px desalineado del contenido en escritorio. | En main (PR 51) |
-| P11 | Apoyar | Si escribes un monto fuera de rango (por ejemplo 5000) no aparece aviso mientras escribes; solo la pista "Entre 0.1 XRP y 1,000 XRP". El aviso tras pulsar no se pudo probar porque pulsar paga. Seguía el 23 de diciembre. Ahora avisa al escribir, sin regañar a medio número ("0" camino de "0.5"), y al salir del campo. | En main (PR 118) |
-| P12 | Portada en inglés | Un texto corto de la portada se parte en dos líneas. El registro no decía cuál; en el repaso apareció uno: a 1440 y 1280 px "on-chain" quedaba como "on-" y "chain" en dos renglones de la entrada. Las palabras cortas con guion ya no se parten ahí. | En main (PR 118) |
-| P13 | Catálogo de magos | "Merlín" con tilde en Carisma y "Merlin" sin tilde en Más poderoso. | Ya no pasa: el nombre es uno solo ("Merlin", y "Merlín" en español) y los magos no están en el catálogo publicado |
-| P14 | Ranking, después de votar | Recién votado, el panel decía "lo podrás mover en 8 días" y la hoja "en 7 días": el reloj de la página iba hasta 30 segundos atrasado. | En main (PR 55) |
-| P15 | Portada | Con lector de pantalla había dos regiones llamadas "Tendencias": la sección y su carrusel. El carrusel pasa a ser un grupo dentro de la sección. Lo encontró la prueba de accesibilidad (docs/ACCESIBILIDAD.md). | En main (PR 64) |
-| P16 | Vista previa al compartir | Todas las tarjetas de vista previa (portada y rankings) respondían 500: Satori no acepta `transform: none` en el confeti. Además el tercer escalón cortaba sus votos, el confeti asomaba detrás de los dibujos y el coreano se partía a media palabra. Lo encontraron las capturas locales; ahora lo vigila `frontend/compilado/imagenes.test.ts`. | En main (PR 66) |
-| P17 | Cuenta | Al salir desde la hoja de la cuenta y volver a conectar sin recargar, esa hoja se abría sola, debajo de la pregunta de la edad. | Arreglado (27 de diciembre de 2026) |
-| P18 | Hojas, sin movimiento | Con "reducir movimiento" la hoja salía 28 px más abajo y saltaba a su lugar: un toque en ese instante caía fuera del botón. Era también la falla suelta de `navegador-cuenta/cuenta.test.ts`. | Arreglado (27 de diciembre de 2026) |
-| P19 | Vista previa al compartir | Si Google Fonts no entregaba ninguna letra en 1.5 s, la imagen no se dibujaba y el sitio cortaba la conexión: la red social se quedaba sin vista previa. Ahora sale con la letra genérica. Era también la falla suelta de `compilado/imagenes.test.ts`. | Arreglado (27 de diciembre de 2026) |
+| P1 | Rankings and podium | While the number counts up to its value it reads "0 voto" or "1 votes": the unit was computed with the final value and not with the one shown. | In main (PR 52) |
+| P2 | Forum | The chosen filter (All, Conversations…) looks the same as the others: the style only covered the chips that are links. | In main (PR 52) |
+| P3 | Forum | On signing in with the practice wallet, the notice says "Connect Xaman", but Xaman is not ready on the site yet. Now it says that Xaman will be needed and that reading stays open. | In main (PR 52) |
+| P4 | Contact inbox | Next to the button it says "Not needed for reading", but only the admin reads the inbox. | In main (PR 52) |
+| P5 | My votes | "Since your last visit (37 minutes ago) Nothing moved…": two sentences stuck together. Now it is a single sentence. | In main (PR 52) |
+| P6 | Wallet guide | The link to the XRPL faucet uses an old address that redirects. | In main (PR 52) |
+| P7 | The network | The legend at the bottom covers some nodes. That strip is left free. | In main (PR 52) |
+| P8 | Page that does not exist | The tab says "Not found" without the site's name. | In main (PR 51) |
+| P9 | Search and 404 on a phone | The search box's example text is cut off. | In main (PR 51) |
+| P10 | Footer | The footer is about 8 px out of line with the content on desktop. | In main (PR 51) |
+| P11 | Support | If you type an amount out of range (for example 5000) no notice appears while you type; only the hint "Between 0.1 XRP and 1,000 XRP". The notice after pressing could not be tried because pressing pays. It was still there on December 23. Now it warns while typing, without scolding halfway through a number ("0" on the way to "0.5"), and on leaving the field. | In main (PR 118) |
+| P12 | Home page in English | A short text on the home page breaks into two lines. The log did not say which; in the second pass one showed up: at 1440 and 1280 px "on-chain" was left as "on-" and "chain" on two lines of the intro. Short hyphenated words no longer break there. | In main (PR 118) |
+| P13 | Wizards catalog | "Merlín" with an accent in Charisma and "Merlin" without one in Most powerful. | It no longer happens: there is only one name ("Merlin", and "Merlín" in Spanish) and the wizards are not in the published catalog |
+| P14 | Ranking, after voting | Right after voting, the panel said "you can move it in 8 days" and the sheet "in 7 days": the page's clock ran up to 30 seconds behind. | In main (PR 55) |
+| P15 | Home page | With a screen reader there were two regions called "Trends": the section and its carousel. The carousel becomes a group inside the section. The accessibility test found it (docs/ACCESIBILIDAD.md). | In main (PR 64) |
+| P16 | Preview when sharing | Every preview card (home page and rankings) answered 500: Satori does not accept `transform: none` in the confetti. In addition, the third step cut off its votes, the confetti showed behind the drawings and Korean broke in the middle of a word. The local screenshots found it; now `frontend/compilado/imagenes.test.ts` watches it. | In main (PR 66) |
+| P17 | Account | On signing out from the account sheet and connecting again without reloading, that sheet opened by itself, under the age question. | Fixed (December 27, 2026) |
+| P18 | Sheets, without motion | With "reduce motion" the sheet came out 28 px lower and jumped into place: a tap at that instant landed outside the button. It was also the flaky failure of `navegador-cuenta/cuenta.test.ts`. | Fixed (December 27, 2026) |
+| P19 | Preview when sharing | If Google Fonts delivered no font within 1.5 s, the image was not drawn and the site cut the connection: the social network was left without a preview. Now it comes out with the generic font. It was also the flaky failure of `compilado/imagenes.test.ts`. | Fixed (December 27, 2026) |
 
-## Mediano
+## Medium
 
-| # | Página | Qué pasa | Estado |
+| # | Page | What happens | Status |
 |---|--------|----------|--------|
-| M1 | Rankings, Buscar, voto para compartir, imagen del voto, confirmación | Con empates se mostraba el orden interno (1º, 2º, 3º, 4º) en vez del lugar compartido. | En main (PR 50) |
-| M2 | Buscar | La categoría "Fórmula 1" dice "0 rankings" aunque hay rankings de pilotos. Hay que ver cómo cuenta el lector. Causa: la web y el lector solo sumaban los rankings que cuelgan del grupo, no aquellos donde compite lo que tiene dentro. En el catálogo publicado les pasaba a 15 grupos (Flores, Árboles, Planetas, Aves, Lenguajes web…). Ahora suman los dos, sin repetir y sin los archivados. Una comunidad sigue contando los suyos. En el catálogo de ejemplo, los pilotos y los kaiju no estaban dentro de Fórmula 1 ni de Películas de monstruos: ya están. | En main (PR 118) |
-| M3 | Identidad | "Ver la despedida" no mostró nada visible en la captura; las otras dos muestras sí. | No se repite: el 23 de diciembre baja la guirnalda y cae el papel, en computadora y en teléfono. Con las animaciones en pausa ninguna de las tres muestra nada, a propósito |
-| M4 | Rankings (modo práctica) | Al pulsar Salir y volver a conectar, la wallet de práctica es otra, pero los votos de práctica siguen ahí porque se guardan por navegador y no por wallet. Sigue igual. | Decisión tuya (¿por navegador o por wallet?) |
-| M5 | Contacto | La política de seguridad enlazada pide pulsar "Report a vulnerability", pero ese botón no aparecía porque el aviso privado de vulnerabilidades estaba apagado en GitHub. | Resuelto el 24 de diciembre: ya está encendido |
-| M6 | Página que no existe | Next 15 la manda como un cascarón vacío, sin idioma ni contenido, y la pinta el navegador al cargar. Con JavaScript se ve bien; sin él, o para un lector que llega antes de que cargue, la página está en blanco y sin idioma. Hay que probar a mano en un navegador antes de cambiar cómo se arma el 404. Probado el 23 de diciembre: con JavaScript se ve completa y en su idioma; sin él, en blanco. Es de Next, no del sitio: Next 16 hace lo mismo, así que G1 no lo cierra. Ver "M6, a detalle". | Decisión tuya |
-| M7 | Conectar, en un aparato lento | Con el procesador frenado 4 veces y varias páginas a la vez, 5 de 30 toques en "Connect wallet" no hicieron nada. Era eso: el botón ya se veía antes de que la página cargara su programa. Ahora el toque se guarda y se responde al terminar de cargar, en "Connect wallet" y en "Vote" ([ABRIR_AL_TOQUE.md](ABRIR_AL_TOQUE.md), "El primer toque"). Lo vigila `frontend/navegador-cuenta/unaFirma.test.ts`. | Arreglado (27 de diciembre de 2026) |
+| M1 | Rankings, Search, vote to share, vote image, confirmation | With ties the internal order was shown (1st, 2nd, 3rd, 4th) instead of the shared place. | In main (PR 50) |
+| M2 | Search | A category of the sample catalog says "0 rankings" although there are rankings of its candidates. How the reader counts has to be looked at. Cause: the site and the reader only added up the rankings that hang from the group, not those where what it contains competes. In the published catalog it happened to 15 groups (Flowers, Trees, Planets, Birds, Web languages…). Now they add up both, without repeating and without the archived ones. A community still counts its own. In the sample catalog, the drivers and the kaiju were not inside Formula 1 or Monster movies: now they are. | In main (PR 118) |
+| M3 | Identity | "See the farewell" showed nothing visible in the screenshot; the other two samples did. | It does not happen again: on December 23 the garland comes down and the paper falls, on a computer and on a phone. With animations paused none of the three shows anything, on purpose |
+| M4 | Rankings (practice mode) | On pressing Sign out and connecting again, the practice wallet is a different one, but the practice votes are still there because they are saved per browser and not per wallet. It is still the same. | Pending decision (per browser or per wallet?) |
+| M5 | Contact | The linked security policy asks to press "Report a vulnerability", but that button did not appear because private vulnerability reporting was off on GitHub. | Resolved on December 24: it is now on |
+| M6 | Page that does not exist | Next 15 sends it as an empty shell, with no language or content, and the browser paints it on loading. With JavaScript it looks fine; without it, or for a reader that arrives before it loads, the page is blank and has no language. It has to be tried by hand in a browser before changing how the 404 is built. Tried on December 23: with JavaScript it shows complete and in its language; without it, blank. It comes from Next, not from the site: Next 16 does the same, so G1 does not close it. See "M6, in detail". | Pending decision |
+| M7 | Connecting, on a slow device | With the processor slowed down 4 times and several pages at once, 5 of 30 taps on "Connect wallet" did nothing. That was it: the button was already visible before the page loaded its program. Now the tap is saved and answered when loading finishes, on "Connect wallet" and on "Vote" ([ABRIR_AL_TOQUE.md](ABRIR_AL_TOQUE.md), "The first tap"). `frontend/navegador-cuenta/unaFirma.test.ts` watches it. | Fixed (December 27, 2026) |
 
-### M6, a detalle
+### M6, in detail
 
-- **A quién le toca:** solo a quien entra sin JavaScript a una dirección que no existe. La respuesta ya es 404 y dice a los buscadores que no la guarden.
-- **La salida probada en local:** que la página que atrapa las direcciones desconocidas se escriba completa, en su idioma, y que `middleware.ts` le ponga el 404 comparando con la lista de páginas, que se saca sola al compilar.
-- **Lo que no cubre:** un ranking, un candidato, un hilo o un comentario que no existe. Eso solo lo sabe su página, y Next la vacía igual.
-- **El riesgo:** no se puede confirmar en local que Vercel respete el 404 puesto desde `middleware.ts`. Si no lo hace, esas direcciones responderían 200.
-- **Recomendación:** dejarlo así por ahora.
+- **Who it affects:** only someone who arrives without JavaScript at an address that does not exist. The response is already 404 and tells search engines not to store it.
+- **The way out tried locally:** that the page that catches unknown addresses be written out complete, in its language, and that `middleware.ts` give it the 404 by comparing with the list of pages, which is produced automatically at build time.
+- **What it does not cover:** a ranking, a candidate, a thread or a comment that does not exist. Only its page knows that, and Next empties it all the same.
+- **The risk:** it cannot be confirmed locally that Vercel respects the 404 set from `middleware.ts`. If it does not, those addresses would answer 200.
+- **Recommendation:** leave it as it is for now.
 
-## Grande
+## Large
 
-| # | Dónde | Qué pasa | Estado |
+| # | Where | What happens | Status |
 |---|-------|----------|--------|
-| G1 | Dependencias | Los cuatro avisos de postcss, que llega por Next 15, se cerraron sin subir Next: `overrides` en `frontend/package.json` le da una versión sin ellos, y el CSS sale idéntico. Queda uno, de ECharts 5: solo toca a las series "lines" con globo y con nombre, y la única del sitio (las luces de The Galaxy) no tiene ninguno de los dos, así que hoy no nos alcanza. Se cierra pasando a ECharts 6. | postcss, arreglado; ECharts 6 y Next 16, decisión tuya |
+| G1 | Dependencies | The four postcss advisories, which arrive through Next 15, were closed without upgrading Next: `overrides` in `frontend/package.json` gives it a version without them, and the CSS comes out identical. One is left, from ECharts 5: it only affects "lines" series with a tooltip and a name, and the only one on the site (the lights of The Galaxy) has neither, so today it does not reach us. It is closed by moving to ECharts 6. | postcss, fixed; ECharts 6 and Next 16, pending decision |
 
-En esta revisión no apareció ningún defecto grande nuevo.
+No new large defect showed up in this review.
 
-## Revisión final del 28 de diciembre de 2026
+## Final review of December 28, 2026
 
-Antes de invitar a los primeros votantes se revisó todo el sitio otra vez: el código (textos en inglés y español, las seis traducciones, enlaces y rutas, cada botón, adeudos) y el sitio publicado en un navegador (67 direcciones, seis idiomas, 1280 y 500 px). No se encontró nada que pierda un voto ni que lo cobre dos veces. Lo arreglado va en un solo cambio:
+Before inviting the first voters the whole site was reviewed again: the code (texts in English and Spanish, the six translations, links and routes, every button, leftovers) and the published site in a browser (67 addresses, six languages, 1280 and 500 px). Nothing was found that loses a vote or charges for it twice. What was fixed goes in a single change:
 
-| Dónde | Qué pasaba | Estado |
+| Where | What happened | Status |
 |-------|------------|--------|
-| Todo el sitio, con el lector caído | Sin copia guardada, el sitio publicado enseñaba el catálogo de ejemplo de `lib/demo.ts` (personajes que no son del proyecto) y los temas de verdad respondían "no existe". | Arreglado: en el sitio publicado esa lectura falla (`lib/lectorCaido.ts`), Next sigue entregando la última copia buena y, si no la hay, `app/[lang]/error.tsx` lo dice en el idioma de la página y deja reintentar. `navegador/caida.test.ts` lo vigila. |
-| Cualquier página que falle al armarse | Salía la pantalla genérica de Next, en inglés. | Arreglado: `app/[lang]/error.tsx` y `app/global-error.tsx`. |
-| `/guia`, `/guide` | Terminaban en "no existe". | Arreglado: llevan a `/guide/wallet`. |
-| Hoja del voto, paso de firmar | Tocar el fondo o Escape cancelaba la solicitud a media firma; el lector de pantalla repetía enlace, QR y botón en cada cambio; dos esperas solo tenían la ✕. | Arreglado. |
-| Trove, trofeos, comentarios, mi lugar, sorteo, barra | Seis avisos de falla sin botón para reintentar. | Arreglado: "Try again". |
-| Portada, bienvenida | "Every vote builds a piece": ya no es así desde los premios por seguir un tema. | Arreglado en los seis idiomas. |
-| Hoja del voto, después de votar | "Vote again" llevaba a pagar un Boost sin decirlo. | Arreglado: "Back to the options". |
-| Guía de la wallet y borrar la cuenta | Decían que lo escrito no se puede borrar; la Testnet se reinicia. | Arreglado. |
-| Precios de Boost | Varios salían sin decir que es XRP de prueba; el texto que se lee en Xaman no decía que no cambia el ranking. | Arreglado, en el sitio y en `firma.py`. |
-| Gráfica del pulso | Nombres cortos internos, hora del navegador, y un Boost dibujado como voto. | Arreglado. |
-| Resumen para lector de pantalla del tema | Decía "2.º y 3.º" de dos empatados. | Arreglado: el mismo lugar compartido que la lista. |
-| Japonés | Títulos y fichas cortados a media palabra. | Arreglado donde el navegador sabe cortar por frases. |
-| Formularios del equipo | Se podían enviar dos veces. | Arreglado. |
-| Textos en español, portugués y alemán | Doce errores de sentido o de gramática en español, "wallet" en portugués, "Vor 1 Tagen" en alemán. | Arreglado. |
+| The whole site, with the reader down | With no saved copy, the published site showed the sample catalog from `lib/demo.ts` (characters that are not the project's) and the real topics answered "not found". | Fixed: on the published site that read fails (`lib/lectorCaido.ts`), Next keeps serving the last good copy and, if there is none, `app/[lang]/error.tsx` says so in the page's language and lets the person retry. `navegador/caida.test.ts` watches it. |
+| Any page that fails while being built | Next's generic screen came out, in English. | Fixed: `app/[lang]/error.tsx` and `app/global-error.tsx`. |
+| `/guia`, `/guide` | They ended in "not found". | Fixed: they lead to `/guide/wallet`. |
+| Vote sheet, signing step | Tapping the background or Escape canceled the request in the middle of signing; the screen reader repeated the link, the QR and the button on every change; two waits only had the ✕. | Fixed. |
+| Trove, trophies, comments, my place, draw, bar | Six failure notices with no button to retry. | Fixed: "Try again". |
+| Home page, welcome | "Every vote builds a piece": that is no longer so since the prizes for following a topic. | Fixed in the six languages. |
+| Vote sheet, after voting | "Vote again" led to paying for a Boost without saying so. | Fixed: "Back to the options". |
+| Wallet guide and deleting the account | They said that what is written cannot be erased; the Testnet is reset. | Fixed. |
+| Boost prices | Several appeared without saying that it is test XRP; the text read in Xaman did not say that it does not change the ranking. | Fixed, on the site and in `firma.py`. |
+| Pulse chart | Internal short names, the browser's time, and a Boost drawn as a vote. | Fixed. |
+| Screen reader summary of the topic | It said "2nd and 3rd" for two that were tied. | Fixed: the same shared place as the list. |
+| Japanese | Titles and cards cut in the middle of a word. | Fixed where the browser knows how to break by phrases. |
+| Team forms | They could be sent twice. | Fixed. |
+| Texts in Spanish, Portuguese and German | Twelve errors of meaning or grammar in Spanish, "wallet" in Portuguese, "Vor 1 Tagen" in German. | Fixed. |
 
-Queda abierto, para decidir (el reporte de esa revisión lo lista con sus opciones): qué se ofrece al llegar (el aviso de medición, el teatro en celular, los empates en cero), el anuncio "XRPL EVM Sidechain · Coming soon" del pie, la palabra "forever" en la descripción del sitio, los nombres de conectar y de "Support", las páginas de muestra públicas (`/animations`, `/parties`, `/theater`), y los comentarios y votos de prueba que hoy se ven. Sin arreglar por necesitar un texto nuevo o una prueba en teléfono: la caja de detalles del voto sin nombre para el lector de pantalla (`Recorrido.tsx`), la barra rápida que pinta un momento los nombres del idioma anterior, y las secciones del tema que aparecen tarde y empujan la página.
+Still open, to be decided (the report of that review lists it with its options): what is offered on arrival (the measurement notice, the theater on a phone, the ties at zero), the "XRPL EVM Sidechain · Coming soon" notice in the footer, the word "forever" in the site's description, the names for connecting and for "Support", the public sample pages (`/animations`, `/parties`, `/theater`), and the test comments and votes that show today. Not fixed because they need a new text or a test on a phone: the vote details box with no name for the screen reader (`Recorrido.tsx`), the quick bar that paints the previous language's names for a moment, and the topic sections that appear late and push the page.
 
-## Visto y bien (no son defectos)
+## Seen and fine (not defects)
 
-- Los votos de práctica salen en la lista pero no en el total de la cabecera ni en la gráfica: es a propósito, porque no van a la cadena.
-- El contador de Contacto no cuenta los espacios ("Prueba corta" pide 29 más con mínimo de 40).
-- "Borrar mis votos de práctica" borra los de todos los rankings, no solo el de la página.
+- Practice votes appear in the list but not in the header's total or in the chart: that is on purpose, because they do not go to the chain.
+- The Contact counter does not count spaces ("Prueba corta" asks for 29 more with a minimum of 40).
+- "Delete my practice votes" deletes those of all rankings, not only the one on the page.
 
-## No se pudo probar
+## Could not be tested
 
-- Voto real con Xaman, foro con sesión y bandeja con la wallet del admin: en esa revisión faltaba la clave de Xaman. El 17 de diciembre de 2026 se hicieron en el sitio publicado los primeros votos reales con Xaman ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)). La bandeja sigue sin verse de punta a punta ([CONTACTO.md](CONTACTO.md), sección 6).
-- Envío real de Contacto y del apoyo: mandarían datos o pagarían.
-- Sonido: el navegador de prueba no se oye.
-- Teléfono físico y lector de pantalla.
-- Pantallas de familia por región: no hay familia cargada.
+- A real vote with Xaman, the forum with a session and the inbox with the admin's wallet: in that review the Xaman key was missing. On December 17, 2026 the first real votes with Xaman were made on the published site ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)). The inbox has still not been seen end to end ([CONTACTO.md](CONTACTO.md), section 6).
+- Real sending of Contact and of support: they would send data or pay.
+- Sound: the test browser cannot be heard.
+- A physical phone and a screen reader.
+- Family screens by region: no family is loaded.

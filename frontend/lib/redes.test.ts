@@ -143,7 +143,7 @@ test("cada red tiene su logotipo, copiado sin tocar de su archivo", () => {
   // El uso en gris va contra varias guías: la documentación lo dice y lo deja al abogado.
   const doc = leer("../../docs/COMPARTIR.md");
   assert.match(doc, /Simple Icons 16\.41\.0/);
-  assert.match(doc, /abogado/);
+  assert.match(doc, /lawyer/);
   for (const r of REDES) assert.ok(doc.includes(`${r.id}.svg`), `${r.id}.svg en la documentación`);
 });
 

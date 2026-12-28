@@ -1,116 +1,116 @@
-# El acceso rápido: votar y conversar desde cualquier página
+# Quick access: voting and talking from any page
 
-Una barra fija al pie, de un solo renglón, con las dos acciones que más se repiten y la página de cada quien. Sale en todas las páginas.
+A bar fixed at the foot, a single row, with the two actions that are repeated the most and each person's own page. It appears on every page.
 
-Pedido de Juan (24 de diciembre de 2026): "considero que misiones deberia estar dentro de mis votos; ... casi desde cualquier lugar deberia enlazar al voto que es la accion mas frecuente seguido de onteractuar en el juryroom, diseña de forma tal que estas dos acciones esten siempre al alzance desde virtualmente cualquier parte de la app ... (deberia precargar para votar el ultimo elemento votable con el que el usuario interactuo y dar de forma perseptiva info de si ya voto o no ... y el comentario del juryroom mas relevante ... si es el del usuario mejor)". Y sobre lo que sigue al voto: "que se retroalimente al usuario acia el siguiente boton u accion opcional a continuacion, a manera de guia como algun destello discreto, puede estar acompañado de un sonidito bonito ... queremos que el user vote una y otra vez, y entre cada voto comente y comparta idealmente".
+Request of December 24, 2026: that Missions sit inside My votes, and that the two most frequent actions, voting and then taking part in the Jury Room, are always within reach from almost any part of the app. The bar must bring, ready to vote, the last votable thing the person touched, show whether they already voted or not, and show the most relevant Jury Room comment, preferably their own. About what follows the vote: a guide that points to the next optional button or action with a discreet flash, which can come with a pleasant sound. The aim is for the person to vote again and again and, between one vote and the next, to comment and share.
 
-## Sus nueve decisiones
+## The nine decisions
 
-| Pregunta | Lo que eligió |
+| Question | What was chosen |
 | --- | --- |
-| Forma | Barra compacta de un renglón |
-| Su página en la barra | Con su avatar, que abre Mis votos (hoy Trove) |
-| Misiones dentro de Mis votos | Pestañas: Votos, Misiones y Trofeos |
-| Dónde se recuerda lo último que tocó (arquitectura) | Solo en el navegador |
-| Qué cuenta como tocar | Todo: abrir un tema, tocar a un candidato, votar o comentar. Gana lo más reciente |
-| Qué comentario sale | Te contestaron, el tuyo, la mejor defensa, lo último |
-| Sin wallet | La misma barra, sin decir si ya votó |
-| La dirección de Misiones | Lleva a su pestaña, para siempre |
-| La guía después de votar | Comentar, compartir, siguiente tema |
+| Shape | Compact one-row bar |
+| The person's page in the bar | With their avatar, which opens My votes (now Trove) |
+| Missions inside My votes | Tabs: Votes, Missions and Trophies |
+| Where the last thing the person touched is remembered (architecture) | Only in the browser |
+| What counts as touching | Everything: opening a topic, tapping a candidate, voting or commenting. The most recent wins |
+| Which comment appears | Replied to you, your own, the best defense, the latest |
+| Without a wallet | The same bar, without saying whether the person already voted |
+| The Missions address | It leads to its tab, permanently |
+| The guide after voting | Comment, share, next topic |
 
-La cabecera del celular no cambió con la barra ni con Trove (15 de diciembre de 2026: "Déjala así"). Desde el 28 de diciembre es un renglón con un menú ([PUERTAS.md](PUERTAS.md)).
+The mobile header did not change with the bar or with Trove (decision of December 15, 2026: leave it as it was). Since December 28 it is one row with a menu ([PUERTAS.md](PUERTAS.md)).
 
-## La mitad del voto
+## The vote half
 
-Lleva cargado el par tema y candidato. Al tocarla se abre **la misma hoja del voto** que en la página del tema (`VoteSheet`), con ese candidato puesto y un botón para elegir a otro. No hay una segunda manera de votar: las reglas, la firma y la espera son las de siempre.
+It comes loaded with the topic and candidate pair. Tapping it opens **the same vote sheet** as on the topic page (`VoteSheet`), with that candidate set and a button to pick another one. There is no second way of voting: the rules, the signature and the wait are the usual ones.
 
-| Estado | Cuándo | Cómo se ve |
+| State | When | How it looks |
 | --- | --- | --- |
-| `nuevo` | Todavía no toca nada | Un más, "Elige un tema" |
-| `neutro` | Sin wallet, o mientras se averigua | Una papeleta, "Votar por X" |
-| `libre` | Aún no vota ahí | Dorada, con un pulso. Es el llamado principal |
-| `aqui` | Su voto está ahí | Sello verde con palomita |
-| `otro` | Su voto está con otro candidato de ese tema | Flechas turquesa y con quién está |
-| `camino`, `contado`, `problema` | Un voto firmado, con la hoja cerrada | Lo que antes decía la tira ([FASES_DEL_VOTO.md](FASES_DEL_VOTO.md)). Al tocarla abre el recorrido completo |
+| `nuevo` | The person has not touched anything yet | A plus sign, "Pick a topic" |
+| `neutro` | Without a wallet, or while it is being found out | A ballot, "Vote for X" |
+| `libre` | The person has not voted there yet | Golden, with a pulse. It is the main call to action |
+| `aqui` | Their vote is there | Green seal with a check mark |
+| `otro` | Their vote is with another candidate of that topic | Turquoise arrows and who it is with |
+| `camino`, `contado`, `problema` | A signed vote, with the sheet closed | What the strip used to say ([FASES_DEL_VOTO.md](FASES_DEL_VOTO.md)). Tapping it opens the full journey |
 
-Cada estado cambia de dibujo, de color y de palabras: ninguno depende solo del color.
+Each state changes its drawing, its color and its words: none depends on color alone.
 
-Si el tema ya no se vota, la hoja lo dice, la barra lo suelta y ofrece otro.
+If the topic is no longer open to votes, the sheet says so, and the bar lets go of it and offers another one.
 
-Si firma lejos de la página del tema, Xaman lo regresa a donde estaba y la barra abre ahí la hoja para retomar ese voto. Como en el tema, si el lector ya lo cuenta sale confirmado aunque Xaman no conteste ([FIRMA_EN_XAMAN.md](FIRMA_EN_XAMAN.md)). La cuenta de cada tema se guarda quince segundos, y se tira en cuanto vota ahí.
+If the person signs away from the topic page, Xaman sends them back to where they were and the bar opens the sheet there to resume that vote. As on the topic page, if the reader already counts it, it appears confirmed even if Xaman does not answer ([FIRMA_EN_XAMAN.md](FIRMA_EN_XAMAN.md)). The count of each topic is kept for fifteen seconds, and is discarded as soon as the person votes there.
 
-## La mitad del Jury Room
+## The Jury Room half
 
-La cara de quien habla, de qué se trata y el arranque del mensaje. Al tocarla se abre una hoja con ese mensaje y el campo para contestar o para escribir el propio, sin salir de la página. Son los mismos formularios y el mismo borrador de la página del tema.
+The face of whoever is speaking, what it is about and the start of the message. Tapping it opens a sheet with that message and the field to reply or to write one's own, without leaving the page. They are the same forms and the same draft as on the topic page.
 
-"Te contestaron" ([FORO_Y_CICLO.md](FORO_Y_CICLO.md), sección 12) vive aquí, con un punto que dice cuántas respuestas faltan por ver.
+"Replied to you" ([FORO_Y_CICLO.md](FORO_Y_CICLO.md), section 12) lives here, with a dot that says how many replies are still unseen.
 
-## Lo último que tocaste
+## The last thing you touched
 
-`vr-ultimo`, en el almacenamiento del navegador: el tema, el candidato, sus nombres y cuándo. Lo anotan la página de un tema, sus cintas, la gran cinta, la del teatro, La Galaxia, la página "Voté por X" y la propia barra; también votar y comentar.
+`vr-ultimo`, in the browser's storage: the topic, the candidate, their names and when. It is written by a topic page, its ribbons, The Grand Ribbon, the theater ribbon, The Galaxy, the "I voted for X" page and the bar itself; voting and commenting write it too.
 
-- **Ningún servidor sabe qué miró nadie.** El lector solo recibe las mismas preguntas que al abrir la página de un tema: sus comentarios, su mejor defensa y, con sesión, cómo está su voto.
-- **No guarda si ya votó.** Eso lo dice el lector solo a su dueño ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
-- **Se borra al salir de la cuenta**, como el texto sin publicar, y se olvida solo a los noventa días.
-- No lo sigue a otro dispositivo.
+- **No server knows what anyone looked at.** The reader only receives the same questions as when a topic page is opened: its comments, its best defense and, with a session, how the person's vote stands.
+- **It does not store whether the person already voted.** The reader says that only to its owner ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
+- **It is deleted on signing out of the account**, like unpublished text, and it is forgotten on its own after ninety days.
+- It does not follow the person to another device.
 
-## La guía de después de votar
+## The after-voting guide
 
-Al confirmarse el voto, y cuando acaba la fiesta, un destello señala **un solo paso a la vez**: decir por qué votó, compartir y el siguiente tema donde aún no vota. Sale en la hoja del voto ("Lo que sigue") y, al cerrarla, en la barra.
+When the vote is confirmed, and when the party ends, a flash points to **only one step at a time**: saying why they voted, sharing and the next topic where they have not voted yet. It appears in the vote sheet ("What's next") and, when the sheet is closed, in the bar.
 
-- **Todo es opcional.** Cada paso se puede saltar o hacer en otro orden.
-- A quien ya dijo por qué ese es su favorito no se le vuelve a preguntar: la guía empieza en compartir.
-- Señalar es un brillo que cruza tres veces y una chispa que se queda. Con las animaciones en pausa queda solo la chispa.
-- Cada paso suena con dos teclas de marimba, un poco más arriba cada vez (`guideNotes` en `lib/sound.ts`). Sigue a los interruptores de sonido que ya había. No vibra: el voto ya lo hizo.
-- El voto sin costo es uno por tema, así que votar otra vez es en otro tema: primero los cercanos y luego el que más se mueve.
-- Se termina al ir al siguiente tema, al irse a otro o al salir de la cuenta. Vive en la memoria de la página: no se guarda.
+- **Everything is optional.** Each step can be skipped or done in another order.
+- Whoever already said why that one is their favorite is not asked again: the guide starts at sharing.
+- Pointing is a shine that crosses three times and a spark that stays. With animations paused only the spark remains.
+- Each step sounds with two marimba keys, a little higher each time (`guideNotes` in `lib/sound.ts`). It follows the sound switches that already existed. It does not vibrate: the vote already did.
+- The vote at no cost is one per topic, so voting again happens in another topic: first the nearby ones and then the one that moves the most.
+- It ends on going to the next topic, on leaving for another one or on signing out of the account. It lives in the page's memory: it is not saved.
 
-## Trove, la página de cada quien
+## Trove, each person's own page
 
-Nació como "Mis votos". Juan le puso nombre el 24 de diciembre de 2026, tras ver varias opciones: "usa de momento Trove es original y poco usado, en segundo lugar si Loot, pero me gusta mas Trove... ojala ascienda bien en otros idiomas, dejalo Trove". Es un nombre propio y va igual en los seis idiomas ([GLOSARIO.md](GLOSARIO.md)). Lo que guarda, en sus palabras: "sus logros trofeos e historial de votos y acceso a sus comentarios y respuestas en el foro JuryRoom".
+It was born as "My votes". The name was chosen on December 24, 2026, after seeing several options: Trove, because it is original and little used, with Loot in second place. It stays for now, waiting to see how it works in other languages. It is a proper name and stays the same in the six languages ([GLOSARIO.md](GLOSARIO.md)). What it holds: each person's achievements, trophies and vote history, and access to their comments and replies in the Jury Room.
 
-**Su signo es un cofre** (`components/Cofre.tsx`), con el mismo trazo que los dibujos de la barra. La tapa se levanta al pasar por su botón y se queda abierta dentro de Trove. Se llega desde:
+**Its sign is a chest** (`components/Cofre.tsx`), with the same stroke as the drawings in the bar. The lid lifts when the pointer passes over its button and stays open inside Trove. It is reached from:
 
-- la barra, en el celular y en la computadora: el avatar con el cofre chico y el nombre debajo;
-- la cabecera, solo desde 900 px de ancho, donde cabe sin sumarle un renglón en ningún idioma: un botón con el cofre y el nombre ("la seccion mi voto deberia estar en el encabezado de la app");
-- la hoja de la cuenta, el pie, la mesa del tema, la hoja del voto y la página de ayuda.
+- the bar, on a phone and on a computer: the avatar with the small chest and the name below;
+- the header, only from 900 px wide, where it fits without adding a row in any language: a button with the chest and the name (the request was that this section be in the app's header);
+- the account sheet, the footer, the topic's table, the vote sheet and the help page.
 
-Arriba de la página van el avatar, el nombre y el apodo. Debajo, cuatro pestañas con su propia dirección, de dos en dos en un celular:
+At the top of the page go the avatar, the name and the nickname. Below, four tabs each with its own address, two by two on a phone:
 
-| Pestaña | Dirección | Qué hay |
+| Tab | Address | What is there |
 | --- | --- | --- |
-| Votos | `/trove` | Dónde están sus votos, cuánto le falta y un botón para votar en el siguiente ([PERMANENCIA.md](PERMANENCIA.md)) |
-| Misiones | `/trove/missions` | La estantería, los caminos y las reglas ([MISIONES.md](MISIONES.md)) |
-| Trofeos | `/trove/trophies` | Los sellos de temporada, los de sus temas y su lugar en el Ranking de fans |
-| Comentarios | `/trove/comments` | Lo que le contestaron y lo que dijo en la Sala del jurado, con el enlace a su lugar en cada conversación |
+| Votes | `/trove` | Where their votes are, how much they have left to go and a button to vote in the next one ([PERMANENCIA.md](PERMANENCIA.md)) |
+| Missions | `/trove/missions` | The shelf, the paths and the rules ([MISIONES.md](MISIONES.md)) |
+| Trophies | `/trove/trophies` | The season seals, the stamps of their topics and their place in the Fan Ranking |
+| Comments | `/trove/comments` | The replies they got and what they said in the Jury Room, with the link to its place in each conversation |
 
-`/my-votes`, sus pestañas, `/mis-votos` y `/missions` redirigen para siempre a la suya (`next.config.mjs`).
+`/my-votes`, its tabs, `/mis-votos` and `/missions` redirect permanently to their own tab (`next.config.mjs`).
 
-### La pestaña de comentarios
+### The comments tab
 
-- **Lo que le contestaron** es lo mismo que enseña la barra ([FORO_Y_CICLO.md](FORO_Y_CICLO.md), sección 12): lo de los últimos días, visto o no. Lo que falta por ver va marcado, y darlo por visto en un lado lo quita del otro.
-- **Lo que dijo** se junta en el navegador (`lib/misComentarios.ts`), porque el lector no entrega una lista de lo que escribió una persona: dice qué conversaciones hay y, en cada una, cuáles mensajes son de quien pregunta. Al abrir la pestaña se piden la lista y seis conversaciones, primero las que empezó y luego las más activas. Si no aparece nada suyo se leen otras seis; después, un botón sigue con las demás. Las otras páginas no piden nada de esto.
-- Los comentarios de un tema archivado no salen: el lector no los pone en la lista.
-- Es de su dueño: sin entrar, la página solo invita a entrar.
+- **The replies they got** are the same that the bar shows ([FORO_Y_CICLO.md](FORO_Y_CICLO.md), section 12): those of the last few days, seen or not. What is still unseen is marked, and marking it as seen in one place removes it from the other.
+- **What they said** is put together in the browser (`lib/misComentarios.ts`), because the reader does not serve a list of what one person wrote: it says which conversations exist and, in each one, which messages belong to whoever is asking. When the tab is opened, the list and six conversations are requested, first the ones the person started and then the most active ones. If nothing of theirs shows up, another six are read; after that, a button continues with the rest. The other pages request none of this.
+- The comments of an archived topic do not appear: the reader does not put them in the list.
+- It belongs to its owner: without signing in, the page only invites the person to sign in.
 
-**Propuesta sin construir:** una ruta del lector que entregue lo que escribió quien pregunta, de una vez. Con ella la pestaña haría una sola petición y el botón de seguir buscando sobraría.
+**Proposal not built:** a route of the reader that serves what the person asking wrote, in one go. With it the tab would make a single request and the button to keep searching would no longer be needed.
 
-## Accesibilidad
+## Accessibility
 
-- Es un `nav` con nombre. Los botones miden 44 px o más y el foco se ve por dentro.
-- Lo que cambia solo (en qué va el voto, que se publicó, cuál es el paso que sigue) se dice en una región viva. Con una hoja abierta, lo dice la hoja.
-- Al cerrar una hoja el foco vuelve a la barra.
-- La página deja su alto libre (`--barra`), también al llegar con el teclado, para que nunca tape lo que tiene el foco.
-- En el celular se quita mientras se escribe: con el teclado abierto estorbaría.
+- It is a `nav` with a name. The buttons measure 44 px or more and the focus is visible on the inside.
+- What changes on its own (where the vote stands, that something was published, which step comes next) is said in a live region. With a sheet open, the sheet says it.
+- When a sheet is closed the focus returns to the bar.
+- The page leaves its height free (`--barra`), also when arriving with the keyboard, so that it never covers what has the focus.
+- On a phone it is removed while the person types: with the keyboard open it would be in the way.
 
-## Dónde está
+## Where it is
 
-- `frontend/lib/ultimo.ts`, `barra.ts`, `guiaDelVoto.ts`, `mesa.ts`: las reglas, sin React y con pruebas. `hojaDeLaBarra.ts` dice qué hoja está abierta.
-- `frontend/components/BarraRapida.tsx` y las hojas que abre: `VotoRapido.tsx`, `HojaDelJurado.tsx`, `HojaDelRecorrido.tsx`, `PasoCompartir.tsx`. No viajan con la página: llegan al acercarse a la barra.
-- `frontend/components/LoQueSigue.tsx`: los tres pasos en la hoja del voto. `useVotar.ts`: lo que la página del tema y la barra comparten para votar.
+- `frontend/lib/ultimo.ts`, `barra.ts`, `guiaDelVoto.ts`, `mesa.ts`: the rules, without React and with tests. `hojaDeLaBarra.ts` says which sheet is open.
+- `frontend/components/BarraRapida.tsx` and the sheets it opens: `VotoRapido.tsx`, `HojaDelJurado.tsx`, `HojaDelRecorrido.tsx`, `PasoCompartir.tsx`. They do not travel with the page: they arrive when the person comes close to the bar.
+- `frontend/components/LoQueSigue.tsx`: the three steps in the vote sheet. `useVotar.ts`: what the topic page and the bar share for voting.
 - Trove: `frontend/components/MiPagina.tsx`, `EnlaceATrove.tsx`, `Cofre.tsx`, `MisComentarios.tsx`, `Trofeos.tsx`; `frontend/lib/misComentarios.ts`; `frontend/app/barra.css`.
-- Pruebas: `lib/barraRapida.test.ts` recorre la barra entera en una página simulada; `navegador/barra.test.ts`, en Chromium, con accesibilidad y capturas; `navegador/trove.test.ts` y `lib/misComentarios.test.ts`, Trove; `navegador-cuenta/atasco.test.ts`, con un voto firmado.
+- Tests: `lib/barraRapida.test.ts` walks through the whole bar in a simulated page; `navegador/barra.test.ts`, in Chromium, with accessibility and screenshots; `navegador/trove.test.ts` and `lib/misComentarios.test.ts`, Trove; `navegador-cuenta/atasco.test.ts`, with a signed vote.
 
-## Provisional: propuestas que Juan vio en la muestra y no decidió una por una
+## Provisional: proposals seen in the sample and not decided one by one
 
-Que se borre al salir de la cuenta, los noventa días, las tres pasadas del destello, que la hoja de la barra sea la del voto, y que la barra se quite al escribir. Tampoco se ha visto en un teléfono de verdad ni se ha oído el sonido.
+That it is deleted on signing out of the account, the ninety days, the three passes of the flash, that the bar's sheet is the vote sheet, and that the bar is removed while typing. It has also not been seen on a real phone, and the sound has not been heard.

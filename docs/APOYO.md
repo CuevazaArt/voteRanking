@@ -1,36 +1,36 @@
-# Apoyar al proyecto
+# Supporting the project
 
-El botón "Apoyar": un aporte voluntario a voteRanking, firmado con la wallet igual que un voto. Construido en diciembre de 2026 con **solo XRP en la red de prueba**. Lo que depende de Xaman y de la Testnet está escrito pero **falta probarlo de verdad** (ver la sección 7).
+The "Support" button: a voluntary contribution to voteRanking, signed with the wallet just like a vote. Built in December 2026 with **only XRP on the Testnet**. What depends on Xaman and on the Testnet is written but **still has to be tested for real** (see section 7).
 
-Juan pidió el 15 de diciembre de 2026 empezar por este botón, dejar la puerta abierta a "cualquier cripto o los principales medios de pago", y tratar el tema del dinero como un tema entero y aparte, después de que el proyecto funcione. Por eso aquí hay una sola forma de apoyo encendida y nada de lo demás.
+On December 15, 2026 the request was to start with this button, to leave the door open to other cryptos and to the main payment methods, and to treat the subject of money as a whole subject of its own, after the project works. That is why there is a single form of support switched on here and none of the rest.
 
-## 1. Qué ve el fan
+## 1. What the fan sees
 
-1. En la cabecera hay un botón rosa, **♥ Apoyar**, y un enlace en el pie. Los dos llevan a `/apoyar`.
-2. La página ofrece tres montos (1, 5 y 20 XRP; 5 viene marcado) y "Otro monto", entre 0.1 y 1,000 XRP.
-3. Si no hay wallet conectada, el botón la conecta primero. Después dice exactamente lo que va a pasar: "Apoyar con 5 XRP".
-4. Se firma en Xaman: un botón en el celular, un código QR en la computadora.
-5. Al enviarse suena la marimba de gracias, vuela papel picado y aparece el sello "Gracias", con un enlace para ver el apoyo en el explorador público.
+1. In the header there is a pink button, **♥ Support**, and a link in the footer. Both lead to `/apoyar`.
+2. The page offers three amounts (1, 5 and 20 XRP; 5 comes selected) and "Other amount", between 0.1 and 1,000 XRP.
+3. If no wallet is connected, the button connects it first. After that it says exactly what is going to happen: "Support with 5 XRP".
+4. It is signed in Xaman: a button on a phone, a QR code on a computer.
+5. When it is sent, the thank-you marimba plays, cut paper flies and the "Thank you" seal appears, with a link to see the Support payment in the public explorer.
 
-La página dice siempre cuatro cosas: es voluntario y no da votos, lugares ni ventajas; queda a la vista de todos; no se puede deshacer; y por ahora es XRP de prueba, que no vale dinero.
+The page always says four things: it is voluntary and gives no votes, places or advantages; it stays in plain view of everyone; it cannot be undone; and for now it is test XRP, which is not worth any money.
 
-En **modo práctica** (sin clave de Xaman) el recorrido es el mismo, pero no se envía nada y la página lo dice antes y después.
+In **practice mode** (without a Xaman key) the path is the same, but nothing is sent and the page says so before and after.
 
-## 2. Un apoyo no es un voto
+## 2. A Support payment is not a vote
 
-Los votos y los apoyos llegan a la misma cuenta del proyecto. Lo que los distingue es la nota (memo) del pago:
+Votes and Support payments arrive at the same project account. What tells them apart is the payment's note (memo):
 
-| Pago | Tipo de nota | Datos |
+| Payment | Note type | Data |
 |---|---|---|
-| Voto | `voteRanking/v2` | tema y candidato |
-| Apoyo | `voteRanking/apoyo/v1` | Un dibujo de gracias, igual para todos |
-| Apoyo sin dibujo | `voteRanking/apoyo/v0` | `{}` (vacío) |
+| Vote | `voteRanking/v2` | topic and candidate |
+| Support | `voteRanking/apoyo/v1` | A thank-you drawing, the same for everyone |
+| Support without a drawing | `voteRanking/apoyo/v0` | `{}` (empty) |
 
-El lector solo cuenta como voto un pago con nota de voto (`indexer/voteranking_indexer/memo.py`). Un apoyo no suma votos, no gasta el voto gratis y no entra en la bitácora de votos. Su transacción sí se guarda entera en la copia del sitio ([DATOS_EN_RED.md](DATOS_EN_RED.md), sección 1 bis). Hay pruebas de las dos partes: en la web (`frontend/lib/apoyo.test.ts`) y en el lector (`indexer/tests/test_memo.py`, `test_votes.py`, `test_gracias.py`).
+The reader only counts as a vote a payment with a vote note (`indexer/voteranking_indexer/memo.py`). A Support payment adds no votes, does not use up the free vote and does not enter the vote log. Its transaction is, however, stored whole in the site's copy ([DATOS_EN_RED.md](DATOS_EN_RED.md), section 1 bis). There are tests for both parts: on the site (`frontend/lib/apoyo.test.ts`) and in the reader (`indexer/tests/test_memo.py`, `test_votes.py`, `test_gracias.py`).
 
-### El dibujo de gracias
+### The thank-you drawing
 
-Hasta el 26 de diciembre de 2026 la nota iba vacía. Ese día Juan decidió ponerle un dibujo de gracias (*"Sí, el dibujo"*): cumple a la vez dos de las [reglas del ledger](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger), porque llena con calidad el espacio de una transacción que ya existe (regla 1) y no dice nada de quien apoya (regla 2).
+Until December 26, 2026 the note was empty. That day it was decided to put a thank-you drawing in it: it meets two of the [ledger rules](DATOS_EN_RED.md#1-bis-the-three-rules-for-using-the-ledger) at once, because it fills with quality the space of a transaction that already exists (rule 1) and says nothing about whoever supports (rule 2).
 
 ```
  Thank you for supporting voteRanking
@@ -62,80 +62,80 @@ The same heart for everyone who lends
            voteRanking.app
 ```
 
-- **Es el mismo para todos.** No lleva nombre, monto, fecha, mensaje ni candidato. El monto y la wallet sí se ven en el pago, como en cualquier pago de XRPL.
-- **Llena la nota.** El dibujo pesa 987 bytes de los 997 que caben: la red admite 1,024 y 27 son de la envoltura y del tipo.
-- **Se lee al firmar.** Es texto ASCII de 38 letras de ancho, como el [arte de cada voto](ARTE_DEL_VOTO.md#2-por-qué-es-texto-de-38-letras-de-ancho), para que Xaman lo enseñe tal cual en un celular.
-- **El apoyo nunca falla por el dibujo.** Si falta, no cabe o no es ASCII, el pago sale con la nota vacía de antes.
-- **No tiene interruptor.** Va en todos los apoyos en cuanto se publica. La variable del arte de los votos (`VR_ARTE_DEL_VOTO`) no lo toca.
+- **It is the same for everyone.** It carries no name, amount, date, message or candidate. The amount and the wallet are visible in the payment, as in any XRPL payment.
+- **It fills the note.** The drawing weighs 987 bytes of the 997 that fit: the network allows 1,024 and 27 belong to the wrapper and the type.
+- **It is read when signing.** It is ASCII text 38 characters wide, like the [art of each vote](ARTE_DEL_VOTO.md#2-why-it-is-text-38-characters-wide), so that Xaman shows it as it is on a phone.
+- **The Support payment never fails because of the drawing.** If it is missing, does not fit or is not ASCII, the payment goes out with the earlier empty note.
+- **It has no switch.** It goes in every Support payment as soon as it is published. The variable for the art of the votes (`VR_ARTE_DEL_VOTO`) does not touch it.
 
-**Para cambiarlo:** escribir el nuevo en un archivo de texto y correr `python herramientas/arte/gracias.py archivo.txt`. Lo revisa y lo deja en los dos lugares que lo usan: el servidor, que arma el pago (`gracias.txt`), y la web, que lo arma cuando el servidor no pide las firmas (`gracias.ts`). Los apoyos ya firmados conservan el suyo.
+**To change it:** write the new one in a text file and run `python herramientas/arte/gracias.py archivo.txt`. The script checks it and leaves it in the two places that use it: the server, which builds the payment (`gracias.txt`), and the site, which builds it when the server does not ask for the signatures (`gracias.ts`). Support payments that are already signed keep their own.
 
-## 3. Cómo sumar otra forma de apoyo
+## 3. How to add another form of support
 
-Las formas de apoyo viven en una lista, `FORMAS_DE_APOYO`, en `frontend/lib/apoyo.ts`. Hoy tiene una entrada:
+The forms of support live in a list, `FORMAS_DE_APOYO`, in `frontend/lib/apoyo.ts`. Today it has one entry:
 
 ```ts
 { id: "xrp-testnet", tipo: "wallet", cadena: "xrpl-testnet", moneda: "XRP", ... activa: true }
 ```
 
-La página no nombra XRP ni la Testnet en su lógica: lee la lista. Para sumar otra forma hay que:
+The page does not name XRP or the Testnet in its logic: it reads the list. To add another form, this is what has to be done:
 
-1. **Otra moneda en una cadena con wallet** (por ejemplo otra red de XRPL, o más adelante otra cadena): agregar una entrada con `tipo: "wallet"`, su cadena (debe existir en `frontend/lib/chains.ts`), su unidad mínima, sus montos y sus límites. Si la cadena no es XRPL, también hace falta su forma de armar la transacción (hoy `transaccionDeApoyo` arma un pago de XRPL) y un conector de wallet para esa cadena (`frontend/lib/wallets/`).
-2. **Un medio de pago que no es una wallet** (tarjeta, transferencia, un procesador de pagos): agregar un `tipo` nuevo a `FormaDeApoyo` y su propio paso en `SupportPanel.tsx`. Lo demás de la página (montos, textos, gracias, fiesta) se reutiliza.
-3. Poner `activa: false` apaga una forma sin borrarla.
+1. **Another currency on a chain with a wallet** (for example another XRPL network, or later on another chain): add an entry with `tipo: "wallet"`, its chain (it must exist in `frontend/lib/chains.ts`), its smallest unit, its amounts and its limits. If the chain is not XRPL, its own way of building the transaction is also needed (today `transaccionDeApoyo` builds an XRPL payment) and a wallet connector for that chain (`frontend/lib/wallets/`).
+2. **A payment method that is not a wallet** (card, bank transfer, a payment processor): add a new `tipo` to `FormaDeApoyo` and its own step in `SupportPanel.tsx`. The rest of the page (amounts, texts, thanks, party) is reused.
+3. Setting `activa: false` switches a form off without deleting it.
 
-Con más de una forma activa hará falta un selector de forma en la página; hoy no existe porque solo hay una.
+With more than one active form, the page will need a form selector; today it does not exist because there is only one.
 
-**Nada de esto está integrado ni decidido.** Sumar una cadena o un procesador de pagos es una decisión de Juan, con revisión fiscal y de abogado antes de mainnet.
+**None of this is integrated or decided.** Adding a chain or a payment processor is a pending decision, with a tax review and a lawyer's review before Mainnet.
 
-## 4. Dónde está cada cosa
+## 4. Where each thing is
 
-| Qué | Dónde |
+| What | Where |
 |---|---|
-| Formas de apoyo, lectura del monto, nota y transacción, con pruebas | `frontend/lib/apoyo.ts`, `apoyo.test.ts` |
-| Todos los textos del apoyo, en los seis idiomas, con pruebas | sección `apoyo` de cada diccionario en `frontend/lib/i18n/` (`es.ts` es el de origen), `i18n/apoyo.test.ts` |
-| Página, una por idioma (`/en/apoyar`, `/es/apoyar`…) | `frontend/app/[lang]/contribute/page.tsx` |
-| Panel para elegir, firmar y agradecer | `frontend/components/SupportPanel.tsx` |
-| Botón de la cabecera y enlace del pie | `frontend/app/[lang]/layout.tsx` |
-| Sonido y fiesta de gracias | `thanks` en `frontend/lib/sound.ts`, `celebrateSupport` en `frontend/lib/celebrate.ts` |
-| Estilos | bloque "Apoyar al proyecto" en `frontend/app/globals.css` |
-| El dibujo de gracias y la nota que arma el servidor, con pruebas | `indexer/voteranking_indexer/gracias.txt`, `gracias.py`, `indexer/tests/test_gracias.py` |
-| El mismo dibujo, para la web | `frontend/lib/gracias.ts` (lo escribe `herramientas/arte/gracias.py`) |
-| Los tipos de nota de un apoyo, del lado del lector | `MEMO_TYPE_THANKS` y `MEMO_TYPE_SUPPORT` en `indexer/voteranking_indexer/memo.py` |
+| Forms of support, reading the amount, note and transaction, with tests | `frontend/lib/apoyo.ts`, `apoyo.test.ts` |
+| All the Support texts, in the six languages, with tests | the `apoyo` section of each dictionary in `frontend/lib/i18n/` (`es.ts` is the source one), `i18n/apoyo.test.ts` |
+| Page, one per language (`/en/apoyar`, `/es/apoyar`…) | `frontend/app/[lang]/contribute/page.tsx` |
+| Panel to choose, sign and give thanks | `frontend/components/SupportPanel.tsx` |
+| Header button and footer link | `frontend/app/[lang]/layout.tsx` |
+| Thank-you sound and party | `thanks` in `frontend/lib/sound.ts`, `celebrateSupport` in `frontend/lib/celebrate.ts` |
+| Styles | the "Apoyar al proyecto" block in `frontend/app/globals.css` |
+| The thank-you drawing and the note the server builds, with tests | `indexer/voteranking_indexer/gracias.txt`, `gracias.py`, `indexer/tests/test_gracias.py` |
+| The same drawing, for the site | `frontend/lib/gracias.ts` (written by `herramientas/arte/gracias.py`) |
+| The note types of a Support payment, on the reader's side | `MEMO_TYPE_THANKS` and `MEMO_TYPE_SUPPORT` in `indexer/voteranking_indexer/memo.py` |
 
-Los textos viven en el sistema de idiomas ([IDIOMAS.md](IDIOMAS.md)): la sección `apoyo` de cada diccionario, más dos textos de la página de muestra de la identidad (`identidad.sonidos`): "Gracias por un apoyo" y "Ver las gracias por un apoyo". Para cambiar un texto se cambia en `es.ts` y en los otros cinco idiomas. Las traducciones son borradores, como las del resto de la web: falta que las revise alguien que hable cada idioma. En ningún idioma se usa la palabra equivalente a "donación"; lo vigila `i18n/apoyo.test.ts`. Los montos se escriben como en el idioma de la página ("2.5 XRP" o "2,5 XRP") y el campo acepta punto o coma.
+The texts live in the language system ([IDIOMAS.md](IDIOMAS.md)): the `apoyo` section of each dictionary, plus two texts of the identity's sample page (`identidad.sonidos`): "Thank-you for support" and "See the thank-you for support". To change a text, it is changed in `es.ts` and in the other five languages. The translations are drafts, like those of the rest of the site: someone who speaks each language still has to review them. In no language is the word equivalent to "donation" used; `i18n/apoyo.test.ts` watches over this. Amounts are written as in the page's language ("2.5 XRP" or "2,5 XRP") and the field accepts a point or a comma.
 
-## 5. Accesibilidad
+## 5. Accessibility
 
-- Es una página con su propia dirección, no una ventana encima de otra: se puede enlazar, y funciona con teclado y lector de pantalla sin trampas de foco.
-- Los montos son un grupo de opciones nativo (`fieldset` con botones de radio): se recorren con las flechas y el lector dice cuál está elegido. El elegido lleva una palomita además del color.
-- El campo de "Otro monto" tiene etiqueta visible, dice sus límites y, si algo está mal, explica qué hacer; el error se anuncia. Avisa mientras se escribe si seguir tecleando ya no lo arregla ("5000"), y si no, al salir del campo ("0").
-- En cada cambio de paso el foco va al título del paso.
-- Controles de al menos 44 píxeles. El corazón del botón solo late al pasar el cursor o el foco, y no late con "reducir movimiento".
-- Con "reducir movimiento" no hay papel picado ni vibración: quedan el sonido (si está encendido) y el sello fijo.
-- El rosa del botón con tinta de noche encima pasa el contraste AA (los colores de la identidad tienen sus pruebas en `frontend/lib/verbena.test.ts`).
+- It is a page with its own address, not a window on top of another one: it can be linked to, and it works with a keyboard and a screen reader without focus traps.
+- The amounts are a native group of options (a `fieldset` with radio buttons): they are moved through with the arrow keys and the screen reader says which one is selected. The selected one carries a check mark in addition to the color.
+- The "Other amount" field has a visible label, says its limits and, if something is wrong, explains what to do; the error is announced. It warns while the person types if typing more will no longer fix it ("5000"), and otherwise on leaving the field ("0").
+- At each change of step, the focus goes to the step's title.
+- Controls of at least 44 pixels. The heart on the button only beats on hover or focus, and it does not beat with "reduce motion".
+- With "reduce motion" there is no cut paper and no vibration: the sound (if it is switched on) and the fixed seal remain.
+- The pink of the button with night ink on top passes AA contrast (the identity's colors have their tests in `frontend/lib/verbena.test.ts`).
 
-Se revisó sobre el código. Falta verlo en un navegador de verdad, con lector de pantalla y con Axe.
+It was reviewed on the code. It still has to be seen in a real browser, with a screen reader and with Axe.
 
-## 6. Decisiones de Juan [Abierto]
+## 6. Open decisions
 
-Lo que se construyó usa valores razonables para poder probar. Nada de esto está decidido:
+What was built uses reasonable values so that it can be tested. None of this is decided:
 
-1. **A qué cuenta llega el apoyo.** Hoy llega a la cuenta del proyecto, la misma de los votos. Separar una cuenta de tesorería es una decisión de dinero y de contabilidad.
-2. **Si se llevan las cuentas de los apoyos.** Hoy el lector los ignora: no hay total recibido, lista de apoyos ni muro de agradecimientos. Los pagos son públicos en la cadena, así que se puede construir después sin perder ninguno.
-3. **Otras criptos y medios de pago.** Cuáles, en qué orden y con qué proveedor.
-4. **La palabra.** La web dice "apoyo" y "apoyar". "Donación" y "donativo" tienen consecuencias fiscales en México, así que se dejaron fuera hasta que lo vea un abogado (hay una prueba que lo cuida).
-5. **El texto legal.** Qué debe decir la página con dinero de verdad: reembolsos, menores de edad, comprobantes, impuestos.
-6. **Montos y límites.** 1, 5 y 20 XRP, entre 0.1 y 1,000, son provisionales.
-7. **Todo antes de mainnet.** El botón solo funciona en redes de prueba. Encenderlo con dinero real necesita revisión fiscal y de abogado.
+1. **Which account the Support payment reaches.** Today it reaches the project account, the same one as the votes. Separating a treasury account is a decision about money and accounting.
+2. **Whether a tally of the Support payments is kept.** Today the reader ignores them: there is no total received, no list of Support payments and no thank-you wall. The payments are public on the chain, so it can be built later without losing any of them.
+3. **Other cryptos and payment methods.** Which ones, in what order and with which provider.
+4. **The word.** The site says "Support" and "to support". "Donación" and "donativo" (donation) have tax consequences, so they were left out until a lawyer looks at it (there is a test that guards this).
+5. **The legal text.** What the page must say with real money: refunds, minors, receipts, taxes.
+6. **Amounts and limits.** 1, 5 and 20 XRP, between 0.1 and 1,000, are provisional.
+7. **Everything before Mainnet.** The button only works on test networks. Switching it on with real money needs a tax review and a lawyer's review.
 
-## 7. Lo que falta verificar
+## 7. What still has to be verified
 
-Nada de esto se pudo probar desde donde se construyó:
+None of this could be tested from where it was built:
 
-- La página en un navegador de verdad y en un celular.
-- Un apoyo real con Xaman en la Testnet: que la solicitud de firma llegue, que el pago salga a la cuenta del proyecto con su nota y que el lector no lo cuente como voto en la base real.
-- Cómo se ve el dibujo de gracias en Xaman, en un celular de verdad, antes de firmar.
-- Que el enlace al explorador (`https://testnet.xrpl.org/transactions/…`) abra la transacción. La dirección se escribió según el explorador oficial de XRPL, pero no se pudo abrir.
-- La web no espera la confirmación de la cadena: dice "firmado y enviado" cuando Xaman lo reporta, y deja el enlace para comprobarlo. Si se quiere confirmar en la página, el lector tendría que leer los apoyos (punto 2 de la sección anterior).
-- Una persona podría armar a mano un pago con nota de apoyo y nota de voto a la vez. Ese pago se lee como voto, con las reglas de siempre (el monto debe alcanzar). La web nunca arma un pago así.
+- The page in a real browser and on a phone.
+- A real Support payment with Xaman on the Testnet: that the signature request arrives, that the payment goes out to the project account with its note and that the reader does not count it as a vote in the real database.
+- How the thank-you drawing looks in Xaman, on a real phone, before signing.
+- That the link to the explorer (`https://testnet.xrpl.org/transactions/…`) opens the transaction. The address was written according to the official XRPL explorer, but it could not be opened.
+- The site does not wait for the chain's confirmation: it says "signed and sent" when Xaman reports it, and leaves the link to check it. If confirmation on the page is wanted, the reader would have to read the Support payments (point 2 of the previous section).
+- A person could build by hand a payment with a Support note and a vote note at the same time. That payment is read as a vote, with the usual rules (the amount must be enough). The site never builds a payment like that.

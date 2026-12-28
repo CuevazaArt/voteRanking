@@ -1,12 +1,12 @@
-# El arte de cada voto
+# The art of each vote
 
-> Escrito el 25 de diciembre de 2026. **Apagado por omisión.** Encenderlo para todos cambia lo que queda escrito en la red con cada voto: es una decisión de Juan.
+> Written on December 25, 2026. **Switched off by default.** Switching it on for everyone changes what is written on the network with each vote: it is a pending decision.
 
-Cada voto es un pago de XRPL con una nota que dice para quién es. Todas las notas de un pago pueden pesar hasta 1,024 bytes, y la del voto usa menos de 100. Juan pidió el 25 de diciembre usar ese espacio que ya se paga: *"la política del proyecto busca siempre usar más los recursos, usarlos cabalmente en sus límites máximos"*, con arte *"temático del voto"*, y que *"se llene el contenido potencial, con calidad"*.
+Each vote is an XRPL payment with a note (memo) that says who it is for. All the notes of a payment together can weigh up to 1,024 bytes, and the vote's note uses fewer than 100. On December 25 the request was to use that space, which is already paid for: it is the project's policy to use its resources up to their limit. The art must be about the vote's topic and fill the available space with quality.
 
-Lo que se hizo: cada voto lleva una **segunda nota**, de puro texto, con el candidato dibujado con las letras de su nombre.
+What was done: each vote carries a **second note**, plain text only, with the candidate drawn with the letters of its name.
 
-> Encima de esto va, también apagado, el mismo arte con un QR hacia la web en una nota aparte ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)).
+> On top of this, also switched off, goes the same art with a QR pointing to the site in a separate note ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)).
 
 ```
          I voted for Octopus
@@ -38,82 +38,82 @@ for themselves and no bone to hold it
 voteRanking.app  season 1  2026-12-25
 ```
 
-Ese texto pesa 891 bytes. Con la nota del voto, el pago lleva 977 de los 1,024 que admite la red.
+That text weighs 891 bytes. With the vote's note, the payment carries 977 of the 1,024 that the network allows.
 
-> El apoyo no es un voto y no lleva este arte: lleva un dibujo de gracias, igual para todos ([APOYO.md](APOYO.md#el-dibujo-de-gracias)).
+> Support is not a vote and does not carry this art: it carries a thank-you drawing, the same for everyone ([APOYO.md](APOYO.md#the-thank-you-drawing)).
 
-## 1. Las reglas
+## 1. The rules
 
-1. **El conteo no cambia.** El lector solo lee la nota `voteRanking/v2` (`memo.py`), que va primero y no se toca. La del arte (`voteRanking/art/v1`) la ignora. Un pago que solo trae arte no es un voto.
-2. **El voto nunca falla por el arte.** Si la pieza no existe, no cabe, no es ASCII o algo se rompe al armarla, el voto se pide sin ella (`arte.py`, `WalletRequests._art`). La temporada del sello se recuerda diez minutos: el arte no le suma una consulta a cada voto. Armar la nota tarda unas 7 millonésimas de segundo.
-3. **Solo piezas nuestras.** Salen de los dibujos propios del sitio y de los textos del catálogo, hechas de antemano (`herramientas/arte`). Nunca texto libre de los fans.
-4. **Solo Testnet**, como todo lo demás por ahora.
-5. **Apagado hasta que alguien lo encienda** (sección 4).
+1. **The count does not change.** The reader only reads the note `voteRanking/v2` (`memo.py`), which goes first and is not touched. It ignores the art note (`voteRanking/art/v1`). A payment that only carries art is not a vote.
+2. **The vote never fails because of the art.** If the piece does not exist, does not fit, is not ASCII or something breaks while building it, the vote is requested without it (`arte.py`, `WalletRequests._art`). The season for the seal is remembered for ten minutes: the art does not add a query to each vote. Building the note takes about 7 millionths of a second.
+3. **Only our own pieces.** They come from the site's own drawings and from the catalog texts, made in advance (`herramientas/arte`). Never free text from fans.
+4. **Testnet only**, like everything else for now.
+5. **Switched off until someone switches it on** (section 4).
 
-## 2. Por qué es texto de 38 letras de ancho
+## 2. Why it is text 38 characters wide
 
-La primera idea era guardar el dibujo comprimido, en tonos. Se cambió al leer el código público de Xaman (versión 5.5.0), porque el fan ve cada nota **antes de firmar**:
+The first idea was to store the drawing compressed, in tones. That changed after reading Xaman's public code (version 5.5.0), because the fan sees each note **before signing**:
 
-- Una nota que es texto se enseña tal cual, con letra de ancho fijo (Ubuntu Mono Bold) y sin límite de renglones.
-- Una nota que no es texto válido sale como un muro de letras y números (su hexadecimal).
-- En el teléfono de Juan caben unas 44 letras por renglón; en un iPhone, unas 40. Por eso cada pieza mide 38.
-- Xaman no le agrega notas al pago que firma. Su comisión de servicio, cuando la cobra, va en otro pago.
+- A note that is text is shown as it is, in a fixed-width font (Ubuntu Mono Bold) and with no limit on the number of lines.
+- A note that is not valid text comes out as a wall of letters and digits (its hexadecimal).
+- On a test phone about 44 characters fit per line; on an iPhone, about 40. That is why each piece is 38 wide.
+- Xaman does not add notes to the payment it signs. Its service fee, when it charges one, goes in a separate payment.
 
-Así el fan ve su dibujo en la pantalla de la firma, en Trove y en cualquier explorador que lea las notas como texto. Solo se usa ASCII imprimible: el explorador oficial convierte cada byte en una letra, sin UTF-8, y además pega los renglones en uno solo, así que ahí se lee bien la primera frase y el dibujo sale corrido.
+This way the fan sees their drawing on the signing screen, in Trove and in any explorer that reads notes as text. Only printable ASCII is used: the official explorer turns each byte into one character, without UTF-8, and also joins the lines into a single one, so there the first sentence reads well and the drawing comes out run together.
 
-## 3. Qué lleva una pieza
+## 3. What a piece contains
 
-| Parte | De dónde sale |
+| Part | Where it comes from |
 | --- | --- |
-| `I voted for …` y el título del tema, en inglés | El catálogo. Va primero para que se lea hasta donde el dibujo sale corrido. |
-| Banderines `\/\/\/` | La base del sitio: banderines de fiesta y confeti. |
-| El retrato | El dibujo propio del candidato (`frontend/public/candidates`). La mancha principal se escribe con las letras de su nombre; cada una de las demás lleva una textura distinta de sus vecinas; las orillas, el signo cuya forma calza mejor. En todo el retrato no hay más letras que las del nombre. |
-| El lema | La descripción del candidato en el catálogo. |
-| Más banderines y el sello | Los pone el servidor al pedir la firma: los banderines llenan lo que sobra, y el sello dice `voteRanking.app`, la temporada y la fecha (UTC). |
+| `I voted for …` and the title of the topic, in English | The catalog. It goes first so that it can be read even where the drawing comes out run together. |
+| Bunting `\/\/\/` | The site's base: party bunting and confetti. |
+| The portrait | The candidate's own drawing (`frontend/public/candidates`). The main patch is written with the letters of its name; each of the other patches gets a texture different from its neighbors; the edges get the symbol whose shape fits best. In the whole portrait there are no letters other than those of the name. |
+| The motto | The candidate's description in the catalog. |
+| More bunting and the seal | The server adds them when it requests the signature: the bunting fills what is left over, and the seal says `voteRanking.app`, the season and the date (UTC). |
 
-Los 82 que no tienen dibujo propio (57 candidatos y las 25 categorías) llevan **su nombre en letras grandes dentro de un marco**, cada letra grande escrita con su propia letra. Una palabra de más de nueve letras no cabe y se parte por donde se oye (CRYPTO-GRAPHY).
+The 82 that have no drawing of their own (57 candidates and the 25 categories) carry **their name in large letters inside a frame**, each large letter written with its own letter. A word of more than nine letters does not fit and is split where the break is heard (CRYPTO-GRAPHY).
 
-Las piezas siguen la base del sitio y no llevan símbolos de una temporada: el 23 de diciembre Juan eligió que el papel picado salga solo con Verbena (*"Que cambie"*, [DISFRACES.md](DISFRACES.md)), y un voto se queda escrito para siempre.
+The pieces follow the site's base and carry no symbols of a season: on December 23 it was chosen that the cut-paper banners appear only with Verbena ([DISFRACES.md](DISFRACES.md)), and a vote stays written forever.
 
-Juan eligió este estilo el 25 de diciembre (*"Sí, ese estilo"*) y vio la lámina de avance (*"si es bueno"*).
+This style was chosen on December 25, and the progress sheet was seen and approved.
 
-## 4. Cuánto cabe y cuánto llena
+## 4. How much fits and how much it fills
 
-La red mide las notas ya serializadas: cada nota con su envoltura (2 bytes) y, por cada campo, su marca, su largo y sus datos. Pasarse de 1,024 es perder el pago (*"The memo exceeds the maximum allowed size"*). La regla está en el código público de la red (`isMemoOkay`, en `STTx.cpp`) y `arte.memos_size` la repite; una prueba la compara con el codificador oficial.
+The network measures the notes once they are serialized: each note with its wrapper (2 bytes) and, for each field, its marker, its length and its data. Going over 1,024 means losing the payment (*"The memo exceeds the maximum allowed size"*). The rule is in the network's public code (`isMemoOkay`, in `STTx.cpp`) and `arte.memos_size` repeats it; a test compares it with the official encoder.
 
-- La nota del voto pesa 20 bytes más su texto: de 47 a 92, contando los 8 que se suman cuando el voto se mueve.
-- La del arte pesa 24 bytes más su texto. Al texto le quedan entre 907 y 952 bytes, según el tema y el candidato.
-- Hay una pieza para cada uno de los 393 votos posibles, hecha a la medida de su espacio. La que menos llena usa el 93% y en promedio llenan el 99%. La nota más pesada llega justo a 1,024.
-- `best-editor/vs-code` es la única pieza sin lema: su nombre ocupa tres renglones de letras grandes.
+- The vote's note weighs 20 bytes plus its text: from 47 to 92, counting the 8 that are added when the vote is moved.
+- The art note weighs 24 bytes plus its text. The text is left with between 907 and 952 bytes, depending on the topic and the candidate.
+- There is one piece for each of the 393 possible votes, made to fit its space. The one that fills the least uses 93%, and on average they fill 99%. The heaviest note reaches exactly 1,024.
+- `best-editor/vs-code` is the only piece without a motto: its name takes three lines of large letters.
 
-`indexer/tests/test_arte.py` revisa que cada voto posible tenga su pieza, que quepa también al mover el voto y que el llenado no baje del 92%.
+`indexer/tests/test_arte.py` checks that each possible vote has its piece, that it also fits when the vote is moved, and that the fill does not drop below 92%.
 
-## 5. Cómo se enciende
+## 5. How it is switched on
 
-Con la variable `VR_ARTE_DEL_VOTO` del lector, en Render:
+With the reader's variable `VR_ARTE_DEL_VOTO`, in Render:
 
-| Valor | Qué pasa |
+| Value | What happens |
 | --- | --- |
-| vacía o sin poner | Apagado: los votos van como hasta hoy. |
-| una o varias wallets, separadas por comas | Solo los votos de esas wallets llevan arte. Sirve para verlo en un teléfono antes de abrirlo. |
-| `1` | Todos los votos llevan arte. |
+| empty or not set | Switched off: votes go as they have until today. |
+| one or more wallets, separated by commas | Only the votes of those wallets carry art. This is useful to see it on a phone before opening it. |
+| `1` | All votes carry art. |
 
-No está en `render.yaml` a propósito: cada cambio de ese archivo hace que Render vuelva a aplicar sus valores. Solo hay arte cuando el servidor pide las firmas (`VR_XAMAN_API_SECRET`, [CUENTA.md](CUENTA.md)); por el camino viejo, en el que el navegador arma el pago, los votos van sin arte.
+It is not in `render.yaml` on purpose: every change to that file makes Render apply its values again. There is art only when the server requests the signatures (`VR_XAMAN_API_SECRET`, [CUENTA.md](CUENTA.md)); on the old path, in which the browser builds the payment, votes go without art.
 
-Para probarlo en un teléfono: poner ahí la wallet de prueba, esperar a que Render reinicie el lector y votar. Xaman enseña el dibujo antes de firmar y Trove lo enseña después.
+To try it on a phone: put the test wallet there, wait for Render to restart the reader, and vote. Xaman shows the drawing before signing and Trove shows it afterwards.
 
-## 6. Dónde se ve
+## 6. Where it is seen
 
-- **En Xaman, al firmar:** la segunda nota, debajo de la del voto.
-- **En Trove:** cada voto con pago tiene "See the art in this vote" (`components/ArteDelVoto.tsx`), solo para las cuentas cuyos votos llevan arte (`account.vote_art` en `/jury-room/me`). El navegador no le pregunta a la red: se lo pide al lector, en `GET /votes/{chain}/{tx}/art`. El lector lo lee de la cadena una vez, solo de pagos que ya contó o rechazó como votos, y lo recuerda en memoria. Para un lector de pantalla el dibujo es una imagen con su descripción.
-- **En un explorador:** como cualquier nota del pago.
+- **In Xaman, when signing:** the second note, below the vote's note.
+- **In Trove:** each vote with a payment has "See the art in this vote" (`components/ArteDelVoto.tsx`), only for the accounts whose votes carry art (`account.vote_art` in `/jury-room/me`). The browser does not ask the network: it asks the reader, at `GET /votes/{chain}/{tx}/art`. The reader reads it from the chain once, only from payments that it has already counted or rejected as votes, and keeps it in memory. For a screen reader the drawing is an image with its description.
+- **In an explorer:** like any note of the payment.
 
-## 7. Cómo se rehacen las piezas
+## 7. How the pieces are rebuilt
 
-Con `herramientas/arte` (su [README](../herramientas/arte/README.md)), a mano, cuando cambie el catálogo o un dibujo. El resultado es `indexer/voteranking_indexer/arte_del_voto.json` y se sube en un PR. Un candidato nuevo sin pieza vota sin arte hasta entonces.
+With `herramientas/arte` (its [README](../herramientas/arte/README.md)), by hand, when the catalog or a drawing changes. The result is `indexer/voteranking_indexer/arte_del_voto.json` and it goes up in a PR. Until then, a new candidate without a piece gets its votes without art.
 
-## 8. Lo que falta comprobar
+## 8. What is still to be checked
 
-- **Xaman en un teléfono de verdad:** que el ancho alcance, que respete los saltos de renglón y cómo se ve con el tema claro. Lo que se sabe sale de su código y de una captura del teléfono de Juan.
-- **Un pago de verdad en Testnet con las dos notas**, y cómo lo enseña cada explorador. Desde donde se armó esto no se alcanza Testnet.
-- Con muchas notas largas, la pantalla de la firma se hace más alta: el botón para firmar queda al final.
+- **Xaman on a real phone:** that the width is enough, that it respects line breaks, and how it looks with the light theme. What is known comes from its code and from a screenshot of a test phone.
+- **A real payment on Testnet with the two notes**, and how each explorer shows it. Testnet cannot be reached from where this was built.
+- With many long notes, the signing screen gets taller: the button to sign ends up at the bottom.
