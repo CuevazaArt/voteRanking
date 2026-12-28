@@ -3139,6 +3139,7 @@ export const DE: Textos = {
     fecha: "Geantwortet am {fecha}",
     simulacion: "In einer eigenen Simulation änderte sich der Favorit des Panels beim erneuten Fragen in etwa 3 von 10 Themen.",
     porQue: "Du siehst das erst nach deiner Stimme, damit es sie nicht beeinflusst.",
+    servidoPor: (quien: string) => `Die Modelle werden von ${quien} bereitgestellt. Unter jedem Namen steht, wer das Modell entwickelt hat.`,
   },
 
   sorteo: {

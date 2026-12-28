@@ -51,5 +51,6 @@ test("en los seis idiomas el panel dice que no son votos, que se preguntó una v
     for (const [n, de] of [[0, 3], [1, 3], [2, 3], [3, 3]]) assert.match(p.coinciden(n, de, "Merlin"), /Merlin/, `${codigo}: ${n} de ${de}`);
     assert.match(p.fans, /\{nombre\}/, codigo);
     assert.match(p.fecha, /\{fecha\}/, codigo);
+    assert.ok(p.servidoPor("Nebius Token Factory").includes("Nebius Token Factory"), `${codigo}: quién sirve los modelos`);
   }
 });

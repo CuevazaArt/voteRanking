@@ -3098,6 +3098,7 @@ export const EN: Textos = {
     fecha: "Answered on {fecha}",
     simulacion: "In a simulation of ours, asking again changed the panel's favorite in about 3 of every 10 topics.",
     porQue: "You see this after voting so it doesn't sway your vote.",
+    servidoPor: (quien: string) => `The models are served by ${quien}. Under each name is who made the model.`,
   },
 
   sorteo: {

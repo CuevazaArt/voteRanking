@@ -23,6 +23,9 @@
 @keyframes panel-ia-llega { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
 
 .panel-ia-modelo { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.92rem; }
+/* El nombre del modelo y, debajo y más chico, quién lo hizo. */
+.panel-ia-nombre { display: grid; text-align: left; overflow-wrap: anywhere; }
+.panel-ia-nombre small { font-size: 0.8rem; }
 .panel-ia-modelo [data-forma="0"] { color: var(--rosa); }
 .panel-ia-modelo [data-forma="1"] { color: var(--jacaranda); }
 .panel-ia-modelo [data-forma="2"] { color: var(--lima); }

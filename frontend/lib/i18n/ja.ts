@@ -3052,6 +3052,7 @@ export const JA: Textos = {
     fecha: "回答日：{fecha}",
     simulacion: "私たちのシミュレーションでは、もう一度聞くと約10テーマ中3テーマでパネルの1位が変わりました。",
     porQue: "あなたの票に影響しないよう、投票のあとに表示しています。",
+    servidoPor: (quien: string) => `モデルは${quien}が提供しています。それぞれの名前の下に、そのモデルの開発元を表示しています。`,
   },
 
   sorteo: {

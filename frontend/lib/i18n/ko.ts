@@ -3065,6 +3065,7 @@ export const KO: Textos = {
     fecha: "답한 날: {fecha}",
     simulacion: "자체 시뮬레이션에서는 다시 물었을 때 10개 주제 중 약 3개에서 패널의 1위가 바뀌었습니다.",
     porQue: "투표에 영향을 주지 않도록 투표한 뒤에 보여 줍니다.",
+    servidoPor: (quien: string) => `모델은 ${quien}에서 제공합니다. 각 이름 아래에는 그 모델을 만든 곳이 표시됩니다.`,
   },
 
   sorteo: {
