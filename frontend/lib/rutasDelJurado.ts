@@ -3,7 +3,7 @@
 // existe: el puente responde 404 sin preguntarle al lector.
 //
 // `:t` es un tema; `:n`, un número (hilo, mensaje, postulado, ronda); `:c`, el código de un
-// perfil o de un reto (lib/social.ts).
+// perfil o de un reto (lib/social.ts); `:x`, el identificador de un pago.
 import { esCodigo } from "./social.ts";
 
 export const RUTAS_DEL_PUENTE = [
@@ -28,6 +28,7 @@ export const RUTAS_DEL_PUENTE = [
   "account/replies",
   "account/votes",
   "account/votes/:t",
+  "account/payments/:x",
   "account/missions",
   "account/ledger-reads",
   "account/follows",
@@ -120,6 +121,6 @@ const MOLDES = RUTAS_DEL_PUENTE.map((ruta) => ruta.split("/"));
  */
 export function rutaDelLector(partes: readonly string[]): string | null {
   const existe = MOLDES.some((molde) => molde.length === partes.length && molde.every((pedazo, i) =>
-    (pedazo === ":n" ? /^\d{1,12}$/.test(partes[i]) : pedazo === ":t" ? partes[i] !== "" : pedazo === ":c" ? esCodigo(partes[i]) : pedazo === partes[i])));
+    (pedazo === ":n" ? /^\d{1,12}$/.test(partes[i]) : pedazo === ":t" ? partes[i] !== "" : pedazo === ":c" ? esCodigo(partes[i]) : pedazo === ":x" ? /^[0-9a-f]{64}$/i.test(partes[i]) : pedazo === partes[i])));
   return existe ? partes.map(encodeURIComponent).join("/") : null;
 }

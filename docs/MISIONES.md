@@ -25,7 +25,7 @@ Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre d
 | El número se elige entre tres, no se escribe | Decidido por Juan el 26 de diciembre de 2026: "Elegir entre tres" |
 | Que la pregunta descanse una hora después de un fallo; el nombre y el dibujo de la llave; cuántas etapas tiene | **Propuesta: falta que Juan lo confirme al verlo** |
 
-**Por qué fuera de la cadena, mientras se confirma.** No hay token propio y los NFT están en pausa, así que en XRPL no habría dónde poner una pieza. Los votos sí están en la red: quien quiera comprobar una pieza hecha con votos puede rehacer la cuenta con ellos y con estas reglas. Las piezas del Jury Room dependen de nuestros datos. Si más adelante una pieza se guarda en la red, el cálculo de hoy serviría para saber a quién le toca cuál.
+**Por qué fuera de la cadena, mientras se confirma.** No hay token propio y los NFT están en pausa, así que en XRPL no habría dónde poner una pieza. Los votos sí están en la red: su dueño puede comprobar una pieza hecha con votos rehaciendo la cuenta con ellos y con estas reglas. Las piezas del Jury Room dependen de nuestros datos. Si más adelante una pieza se guarda en la red, el cálculo de hoy serviría para saber a quién le toca cuál.
 
 ## Cómo crece una pieza
 

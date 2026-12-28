@@ -64,6 +64,13 @@ export type VoteVerdict = {
   candidate_boosts?: number | null;
 };
 
+/** El pago llegó, y si contó solo lo lee su dueño con su sesión (docs/CLEAN_COUNT.md). `waiting`:
+ * quien vota y entra con la misma firma la abre en unos segundos, y entonces se sabe. */
+export const SOLO_SU_DUENO: VoteVerdict = {
+  accepted: false, reason: "private", waiting: true, kind: null, moved: false, moved_from: null,
+  vote_number: null, cost_drops: null, candidate: "",
+};
+
 /** El veredicto cuando no hay identificador del pago: se deduce de cómo
  * cambió el estado de la wallet. `before` es el estado al firmar y `seen` el
  * que devuelve el lector ahora. Devuelve null si el voto todavía no se ve. */
@@ -241,7 +248,7 @@ export function celebrationPower(verdict: Pick<VoteVerdict, "kind" | "vote_numbe
 export const REJECTIONS = [
   "unknown_topic", "no_season", "unknown_candidate", "not_yet_member", "retired_candidate",
   "underpaid", "same_candidate", "cooldown", "paid_cap", "archived_topic",
-  "payment_failed", "grouping_topic", "sanctioned_wallet", "no_account", "boost_unavailable", "group_one_vote", "not_counted",
+  "payment_failed", "grouping_topic", "sanctioned_wallet", "no_account", "boost_unavailable", "group_one_vote", "private",
 ] as const;
 
 /** Por qué un pago no contó, en palabras para el fan (`voto.rechazos` del diccionario). */
