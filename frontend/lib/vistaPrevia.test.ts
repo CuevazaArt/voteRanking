@@ -19,11 +19,11 @@ test("con imagen propia registrada en los tres primeros, la tarjeta lleva el pod
 });
 
 test("si alguno de los tres primeros no tiene imagen propia, la tarjeta no lleva nombres", () => {
-  assert.ok(!Object.hasOwn(IMAGENES, "gandalf"));
-  assert.deepEqual(podioDeImagen([fila("earth", 1, 9), fila("gandalf", 2, 5), fila("mars", 3, 2)], nombre), []);
-  assert.deepEqual(podioDeImagen([fila("gandalf", 1, 9), fila("dumbledore", 2, 5)], nombre), []);
+  assert.ok(!Object.hasOwn(IMAGENES, "faust"));
+  assert.deepEqual(podioDeImagen([fila("earth", 1, 9), fila("faust", 2, 5), fila("mars", 3, 2)], nombre), []);
+  assert.deepEqual(podioDeImagen([fila("faust", 1, 9), fila("circe", 2, 5)], nombre), []);
   // Fuera del podio no importa: sus nombres no salen en la imagen.
-  assert.equal(podioDeImagen([fila("earth", 1, 9), fila("saturn", 2, 5), fila("mars", 3, 2), fila("gandalf", 4, 1)], nombre).length, 3);
+  assert.equal(podioDeImagen([fila("earth", 1, 9), fila("saturn", 2, 5), fila("mars", 3, 2), fila("faust", 4, 1)], nombre).length, 3);
 });
 
 test("sin votos no hay podio, y quien sigue en cero no sube a la tarjeta", () => {

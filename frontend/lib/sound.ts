@@ -214,7 +214,7 @@ export function settingValue(stored: string | null, fallback: boolean): boolean 
 
 /**
  * Lo de partida para quien no ha elegido: la música y los sonidos encendidos,
- * por ahora (Juan, 24 de diciembre de 2026). Para volver al silencio de antes
+ * por ahora (decisión del 24 de diciembre de 2026). Para volver al silencio de antes
  * basta con poner los dos en false: lo demás sirve igual en los dos casos.
  */
 export const SOUND_DEFAULTS: { readonly sound: boolean; readonly ui: boolean } = { sound: true, ui: true };

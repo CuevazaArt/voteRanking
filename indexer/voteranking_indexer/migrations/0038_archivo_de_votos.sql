@@ -1,6 +1,6 @@
 -- 0038: los votos leídos, a salvo de un reinicio de la red de pruebas.
 --
--- Tercera regla de uso del ledger, adoptada por Juan el 26 de diciembre de 2026
+-- Tercera regla de uso del ledger, adoptada el 26 de diciembre de 2026
 -- (docs/DATOS_EN_RED.md, sección 1 bis): "Si la red se reinicia, la copia se
 -- archiva y no se borra". Hasta aquí, un reinicio de la Testnet se llevaba la
 -- bitácora entera (Store.forget_chain) y solo quedaban los resultados de las

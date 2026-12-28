@@ -1,14 +1,14 @@
-// Los disfraces del sitio (docs/DISFRACES.md). Decisión de Juan del 21 de
-// diciembre de 2026, punto 17 de la revisión de la alpha: "Base neutra y
-// temporadas". La base se queda todo el año (fondo de noche, colores vivos y
+// Los disfraces del sitio (docs/DISFRACES.md). Decisión del 21 de
+// diciembre de 2026, punto 17 de la revisión de la alpha: una base neutra y
+// temporadas. La base se queda todo el año (fondo de noche, colores vivos y
 // confeti, sin símbolos de un país) y encima va un disfraz que cambia con la
 // época. Verbena, la identidad de la alpha, pasó a ser un disfraz. El 22 de
-// diciembre Juan fijó cuándo sale: "se puede usar durantes las fiestas patrias
-// principales 5 de mayo y 16 de septiembre (el dia de muertos es otra fecha
-// mexa pero no saturemos)".
+// diciembre se fijó cuándo sale: en torno al 5 de mayo y al 16 de
+// septiembre, en sus dos fechas; otra fecha posible quedó fuera para no
+// saturar.
 //
 // Un disfraz cambia solo adornos: la guirnalda, el dibujo del cielo, el listón
-// dYour Ribbon y el marco de los dibujos. Nunca cambia un texto, un
+// de Your Ribbon y el marco de los dibujos. Nunca cambia un texto, un
 // color de texto ni dónde están las cosas: el contraste y la lectura son los
 // de la base (lib/verbena.test.ts).
 //
@@ -25,8 +25,8 @@ type Dia = readonly [number, number];
 /**
  * El calendario: cada disfraz con su primer y su último día, los dos incluidos.
  * El resto del año va la base. Un disfraz puede salir más de una vez: Verbena
- * sale en torno al 5 de mayo y al 16 de septiembre (decisión de Juan). Cuántos
- * días dura cada vez no lo dijo: de tres días antes a un día después, de forma
+ * sale en torno al 5 de mayo y al 16 de septiembre (decidido el 22 de diciembre de 2026).
+ * Cuántos días dura cada vez no quedó decidido: de tres días antes a un día después, de forma
  * PROVISIONAL, igual que las demás fechas. Cambiar una es cambiar un renglón
  * aquí y el mismo en GUION_DE_DISFRAZ (la prueba avisa si dejan de coincidir).
  */

@@ -2,16 +2,18 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
 
+> **Documento histórico.** Es la propuesta del 13 de diciembre de 2026, de antes de construir la alpha, y se guarda como estaba. Lo que se decidió y se construyó está en [PLAN_ALPHA.md](PLAN_ALPHA.md) y en el [README](../README.md): PostgreSQL desde el inicio (SQLite se retiró en el hito 1), con la web en Vercel, el lector en Render y la base en Neon.
+>
 > **Propuesta**, 13 de diciembre de 2026. Nada de esto está decidido ni cambiado en el código. La elección final del stack es una decisión grande de arquitectura y la toma el fundador.
 >
-> Pedido del fundador: la suma de recursos y tecnologías, *"de forma suficiente incluso elástica y lo más importante escalable de forma natural y sencilla"*. Precios revisados el 13 de diciembre de 2026 en las páginas oficiales citadas al final; cambian seguido, así que conviene revisarlos de nuevo antes de contratar.
+> Pedido del fundador: una suma de recursos y tecnologías suficiente, elástica y, sobre todo, que escale de forma natural y sencilla. Precios revisados el 13 de diciembre de 2026 en las páginas oficiales citadas al final; cambian seguido, así que conviene revisarlos de nuevo antes de contratar.
 
 ## 1. Principios
 
 1. **Pocas piezas al inicio.** Una web, un lector de la cadena y una base de datos. Cada pieza nueva se agrega solo cuando una medida lo pide (lentitud, costo, carga), no antes.
 2. **Crecer sin rehacer.** Cada pieza se elige para que escalar sea cambiar de plan o de tamaño, no de tecnología.
-3. **La cadena es la verdad.** Todo lo que vive fuera de la cadena (foro, índice, tendencias) se puede reconstruir o comprobar leyendo XRPL. Una parte de la regla vive fuera: solo cuentan los votos de wallets con cuenta en el sitio y sin sanción, y el sitio publica el resultado de cada pago.
-4. **Respetar lo que ya existe:** Next.js, React, TypeScript y ECharts en `frontend/`; Python con xrpl-py y FastAPI en `indexer/`. Solo cambia SQLite por una base que aguante varios usuarios a la vez, cuando haga falta.
+3. **La cadena es la verdad de los votos.** Cada voto es una transacción pública en XRPL. El foro, las cuentas y el conteo viven en el servidor: solo cuentan los votos de wallets con cuenta en el sitio y sin sanción, y el sitio publica el resultado de cada pago ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
+4. **Respetar lo que ya existe:** Next.js, React, TypeScript y ECharts en `frontend/`; Python con xrpl-py y FastAPI en `indexer/`. Solo cambia SQLite por una base que aguante varios usuarios a la vez, cuando haga falta. (Hecho: PostgreSQL desde el hito 1.)
 5. **Accesibilidad primero** (`DISENO.md` §1 bis): navegar sin wallet, páginas rápidas en celular.
 
 ## 2. Mapa de piezas
@@ -78,7 +80,7 @@ Notas:
 
 ## 6. Cómo crece cada pieza
 
-1. **Prototipo:** lo de hoy. SQLite sirve mientras solo el lector escribe.
+1. **Prototipo:** lo que había el 13 de diciembre de 2026. SQLite servía mientras solo el lector escribía; se retiró en el hito 1.
 2. **Al llegar el foro:** pasar a PostgreSQL administrado, porque web y lector escriben a la vez. El esquema actual de `store.py` se traslada casi igual.
 3. **Más lecturas:** caché en la CDN para páginas de rankings y tendencias; réplica de lectura de la base.
 4. **Más búsqueda:** sumar Meilisearch o Typesense alimentado desde Postgres.
@@ -96,7 +98,7 @@ Decisiones que se le presentaron:
 - Foro propio o Discourse autoalojado.
 - Render o un servidor propio (Hetzner u otro) para el lector.
 - Si se puede escribir en el foro sin wallet (correo o redes) o solo con wallet.
-- Cuándo pasar de SQLite a PostgreSQL.
+- Cuándo pasar de SQLite a PostgreSQL. (Resuelto: desde el inicio, [PLAN_ALPHA.md](PLAN_ALPHA.md).)
 
 ## Fuentes (consultadas el 13 de diciembre de 2026)
 

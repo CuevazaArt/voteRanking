@@ -1,6 +1,6 @@
 -- 0035: la nota del voto nombra solo el tema y el candidato.
 --
--- Decidido por Juan el 24 de diciembre de 2026: "Solo tema y candidato". La nota
+-- Decidido el 24 de diciembre de 2026: solo tema y candidato. La nota
 -- nueva (voteRanking/v2, memo.py) ya no lleva la galaxia, así que un tema puede
 -- cambiar de categoría, y una categoría de galaxia, sin tocar un voto.
 

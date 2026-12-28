@@ -78,9 +78,9 @@ def test_stage_follows_the_cycle():
 
 def test_list_hash_is_reproducible_by_anyone():
     text = ciclo.list_text("most-powerful", 2, "2027-03-22T00:00:00Z",
-                           ["zatanna", "merlin", "merlin"])
-    assert text == "voteRanking/lista/v2|most-powerful|2|2027-03-22T00:00:00Z\nmerlin\nzatanna"
-    digest = ciclo.list_hash("most-powerful", 2, "2027-03-22T00:00:00Z", ["merlin", "zatanna"])
+                           ["prospero", "merlin", "merlin"])
+    assert text == "voteRanking/lista/v2|most-powerful|2|2027-03-22T00:00:00Z\nmerlin\nprospero"
+    digest = ciclo.list_hash("most-powerful", 2, "2027-03-22T00:00:00Z", ["merlin", "prospero"])
     assert digest == hashlib.sha256(text.encode()).hexdigest()
     memo = ciclo.list_memo("most-powerful", 2, digest)
     assert memo["type"] == "voteRanking/lista/v2"
@@ -88,7 +88,7 @@ def test_list_hash_is_reproducible_by_anyone():
 
 
 def test_check_anchor_accepts_only_the_project_publishing_this_list():
-    digest = ciclo.list_hash("most-dreaded", 1, "2027-01-26T10:00:00Z", ["smaug", "drogon"])
+    digest = ciclo.list_hash("most-dreaded", 1, "2027-01-26T10:00:00Z", ["scylla", "hydra"])
     memo = ciclo.list_memo_hex("most-dreaded", 1, digest)
     good = {"validated": True, "meta": {"TransactionResult": "tesSUCCESS"},
             "tx_json": {"Account": "rProyecto", "TransactionType": "AccountSet", "Memos": [memo]}}

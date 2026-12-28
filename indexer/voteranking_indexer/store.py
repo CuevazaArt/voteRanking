@@ -876,7 +876,8 @@ class Store:
             "paid_drops": _num(row["amount"]),
             "cast_at": _unix(row["cast_at"]),
             # Desde cuándo cuenta: la hora del pago o, si su wallet abrió la cuenta después,
-            # esa. Con los pagos de la cadena y estas respuestas cualquiera rehace el conteo.
+            # esa. Rehacer el conteo desde fuera pide los pagos de la cadena y estas respuestas del
+            # sitio, y solo se puede con Clean Count apagado (docs/DATOS_EN_RED.md, 4.1).
             "counts_from": _unix(row["counts_from"]),
             # No cuenta porque su wallet no tiene cuenta, y todavía puede contar si la abre.
             "waiting": bool(row["waiting"]),

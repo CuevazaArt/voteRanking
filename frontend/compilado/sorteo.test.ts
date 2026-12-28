@@ -99,7 +99,7 @@ test("encendido: la página enseña los sorteos abiertos, los resultados con su 
   for (const renglon of ["voteRanking  *  SEASON 1 RECORD", "~ * ~  SEASON 1 IS CLOSED  ~ * ~", "|________________________|"]) {
     assert.ok(html.includes(escapado(renglon)), renglon);
   }
-  // Las reglas dicen lo que eligió Juan: solo valen las entradas del sitio, y el premio no vale dinero.
+  // Las reglas dicen lo elegido: solo valen las entradas del sitio, y el premio no vale dinero.
   assert.ok(html.includes(escapado(t.reglas.sitio)) && html.includes(escapado(t.reglas.premio)));
   assert.ok(html.includes('href="/en/terms#lucky-draw"'));
 });

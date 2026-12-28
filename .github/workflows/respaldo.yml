@@ -24,7 +24,8 @@
 # la regla del propio depósito; este flujo no borra nada. Si una corrida no
 # termina bien, queda un issue abierto en el repositorio (uno a la vez).
 #
-# Cómo se prepara, cómo se comprueba y cómo se restaura: docs/RESPALDO.md
+# Cómo se prepara, cómo se comprueba y cómo se restaura está en la guía de
+# operación del equipo, que no vive en este repositorio.
 name: Respaldo de la base
 
 on:
@@ -62,18 +63,18 @@ jobs:
           [ -n "$R2_CLAVE_ID" ] || faltan="$faltan RESPALDO_R2_CLAVE_ID"
           [ -n "$R2_CLAVE_SECRETA" ] || faltan="$faltan RESPALDO_R2_CLAVE_SECRETA"
           if [ -n "$faltan" ]; then
-            echo "::error::Faltan secretos del almacén privado:$faltan. No se guardó ninguna copia (docs/RESPALDO.md)."
+            echo "::error::Faltan secretos del almacén privado:$faltan. No se guardó ninguna copia."
             exit 1
           fi
           # Un espacio o un salto de línea pegados por error al principio o al final no cuentan.
           recorta() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; v="${v%"${v##*[![:space:]]}"}"; printf '%s' "$v"; }
           # La copia solo puede salir hacia un almacén de Cloudflare R2, por https y sin ruta.
           if ! [[ "$(recorta "$R2_URL")" =~ ^https://[a-z0-9]+(\.[a-z0-9-]+)?\.r2\.cloudflarestorage\.com/?$ ]]; then
-            echo "::error::RESPALDO_R2_URL no es la dirección S3 de un almacén de Cloudflare R2. No se guardó ninguna copia (docs/RESPALDO.md)."
+            echo "::error::RESPALDO_R2_URL no es la dirección S3 de un almacén de Cloudflare R2. No se guardó ninguna copia."
             exit 1
           fi
           if ! [[ "$(recorta "$R2_CUBO")" =~ ^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$ ]]; then
-            echo "::error::RESPALDO_R2_CUBO no es el nombre de un depósito. No se guardó ninguna copia (docs/RESPALDO.md)."
+            echo "::error::RESPALDO_R2_CUBO no es el nombre de un depósito. No se guardó ninguna copia."
             exit 1
           fi
           echo "listo=true" >> "$GITHUB_OUTPUT"
@@ -146,6 +147,6 @@ jobs:
           if [ "$abiertos" = "0" ]; then
             gh api "repos/${GITHUB_REPOSITORY}/labels" -f name=respaldo -f color=ff5fa8 >/dev/null 2>&1 || true
             gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="El respaldo diario de la base falló" \
-              -f body="La corrida $CORRIDA no terminó bien: no quedó una copia comprobada de la base. Qué revisar: docs/RESPALDO.md, sección 7." \
+              -f body="La corrida $CORRIDA no terminó bien: no quedó una copia comprobada de la base. Los pasos a seguir están en la guía de operación del equipo." \
               -f "labels[]=respaldo" >/dev/null
           fi

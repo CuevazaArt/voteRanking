@@ -231,12 +231,12 @@ def test_one_movable_vote_per_agent_and_money_buys_nothing(store, league, admin,
     small(pool, 1)
     player = Player(league, admin, 0)
     read(store, player.votes("tea", "2026-12-21 10:00", drops=9_000_000), player.votes("mate", "2026-12-22 10:00"),
-         player.votes("tea", "2026-12-23 10:00"), player.votes("sauron", "2026-12-24 10:00"),
+         player.votes("tea", "2026-12-23 10:00"), player.votes("sycorax", "2026-12-24 10:00"),
          player.votes("tea", "2026-12-24 11:00", topic="best-orc"), player.votes("mate", "2026-12-24 12:00", drops=0, result="tecUNFUNDED_PAYMENT"),
          player.votes("coffee", "2026-12-28 10:00"), until=at("2026-12-29 00:00"))
     seen = [(b["candidate"], b["counts"], b["moved"], b["reason"]) for b in reversed(league.mine(player.owner)["ballots"])]
     assert seen == [("tea", False, True, None), ("mate", False, False, "cooldown"), ("tea", False, False, "same_candidate"),
-                    ("sauron", False, False, "unknown_candidate"), ("tea", False, False, "unknown_topic"),
+                    ("sycorax", False, False, "unknown_candidate"), ("tea", False, False, "unknown_topic"),
                     ("mate", False, False, "payment_failed"), ("coffee", True, False, None)]
     assert [(r["candidate"], r["votes"]) for r in league.topic("hot-drink", NOW)["table"]] == [("coffee", 1), ("mate", 0), ("tea", 0)]
 
@@ -383,7 +383,7 @@ def ages(pool, n: int, age: str) -> None:
 
 
 def test_an_owner_from_13_to_17_plays_like_the_rest_and_nothing_public_tells_the_age(store, league, admin, forum, pool):
-    """Desde los 13 (Juan, 27 de diciembre de 2026). Su apodo no sale, aunque llegue pedido, y su
+    """Desde los 13 (decisión del 27 de diciembre de 2026). Su apodo no sale, aunque llegue pedido, y su
     agente se lee igual que el de un adulto que prefirió no salir."""
     enter(forum, owner(0), NOW)
     ages(pool, 0, "teen")

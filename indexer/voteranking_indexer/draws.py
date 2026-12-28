@@ -1,6 +1,6 @@
 """El sorteo de piezas únicas: Lucky Draw y sus Treasures (docs/SORTEO.md).
 
-Diseño elegido por Juan el 26 de diciembre de 2026, con sus 18 elecciones.
+Diseño elegido el 26 de diciembre de 2026, con 18 elecciones.
 APAGADO de origen: sin `VR_SORTEO=1` no se anuncia ningún sorteo, no se lee
 ninguna entrada y la web no lo enseña.
 
@@ -15,8 +15,8 @@ Cómo funciona, en cinco pasos:
    (`voteRanking/ticket/v1`). Una firma por sorteo. El sitio no cobra nada.
 3. **Se cierra la lista.** Cuentan las entradas validadas antes del cierre, la
    primera de cada wallet. Cada 3 semanas de la temporada en que el fan siguió algún
-   tema dan un boleto (follows.py; palabras de Juan, 27 de diciembre de 2026: "Cada
-   tres semanas"); los Boosts no dan boletos. Esa cuenta no sale entera de la red,
+   tema dan un boleto (follows.py; decidido el 27 de diciembre de 2026);
+   los Boosts no dan boletos. Esa cuenta no sale entera de la red,
    porque los toques y los mensajes no están ahí: por eso la lista publica cuántas
    semanas lleva cada wallet que entra, nunca en qué temas. Hace falta que el primer voto
    contado de la wallet tenga 7 días. Las wallets con el mismo origen cuentan
@@ -107,19 +107,19 @@ NETWORK_RESET = "network_reset"
 
 @dataclass(frozen=True)
 class DrawRules:
-    """Los números del sorteo. PROVISIONALES: Juan los dejó así el 26 de diciembre de 2026."""
+    """Los números del sorteo. PROVISIONALES: quedaron así el 26 de diciembre de 2026."""
 
     weeks_per_ticket: int = 3    # semanas de la temporada siguiendo algún tema por cada boleto
     min_people: int = 5          # con menos personas no hay sorteo
     first_vote_days: int = 7     # antigüedad del primer voto contado de la wallet
     wait_ledgers: int = 1000     # del ledger de cierre al de la suerte: cerca de una hora
     # Con cuántos días se anuncian los sorteos del cierre de temporada. Son hasta
-    # 44 firmas, así que abren antes que el semanal. Este número no lo eligió Juan.
+    # 44 firmas, así que abren antes que el semanal. Este número no está decidido.
     season_close_days: int = 14
     # Desde el sitio solo entra una cuenta que dijo tener 18 años o más. Tampoco
-    # lo eligió Juan: es el lado prudente mientras lo decide (docs/SORTEO.md).
+    # está decidido: es el lado prudente mientras se decide (docs/SORTEO.md).
     adults_only: bool = True
-    # Qué entrada vale. Juan eligió el 27 de diciembre de 2026: "Solo las del sitio". Vale
+    # Qué entrada vale. Elegido el 27 de diciembre de 2026: solo las del sitio. Vale
     # la que nació de una solicitud del sitio y trae su sello. Un pago mandado directo a
     # la red con la nota del sorteo no participa: no se borra ni se sanciona, y sale en la
     # lista de quienes firmaron, marcado como fuera. Apagado, valdría cualquier pago.
@@ -279,8 +279,8 @@ def entry_memos(*, draw_id: str, title: str, address: str, weeks: int, tickets: 
 
 
 # ================= La imagen del acta =================
-# Elegido por Juan el 27 de diciembre de 2026: "el acta en sí con lo necesario y en sí
-# mismo una imagen para celebrarlo". Primero van los datos, completos y comprobables; la
+# Elegido el 27 de diciembre de 2026: el acta lleva lo necesario y es, ella misma, una
+# imagen para celebrar el cierre. Primero van los datos, completos y comprobables; la
 # imagen llena lo que sobra de la nota. Si no cabe todo, se achica la imagen, nunca el dato.
 # El dibujo es propio: una corona hecha con letras, con confeti que sale de la huella del
 # acta, así que cada cierre de temporada tiene el suyo.

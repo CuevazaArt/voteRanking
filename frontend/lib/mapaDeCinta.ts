@@ -1,6 +1,6 @@
-// La cinta como mapa (docs/CINTA_DE_TODOS.md), para cuando son muchos: Juan
-// preguntó el 23 de diciembre de 2026 "que pasa cuando haya cientos incluso
-// miles de miembros discretos en la cinta?" y aprobó esta forma.
+// La cinta como mapa (docs/CINTA_DE_TODOS.md), para cuando son muchos: el 23
+// de diciembre de 2026 se planteó qué pasa cuando haya cientos o incluso
+// miles de miembros en la cinta, y se aprobó esta forma.
 //
 //  - De lejos: el podio y tramos ("del 11 al 100"), que caben en una pantalla.
 //  - De cerca: un tramo se abre en piezas, y solo se dibuja lo que está a la vista.

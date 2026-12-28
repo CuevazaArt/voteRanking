@@ -2,7 +2,7 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
 
-**Desde el 21 de diciembre de 2026 la identidad es una base neutra con disfraces de temporada** (decisión de Juan, punto 17 de la revisión de la alpha; ver [DISFRACES.md](DISFRACES.md)). La base es lo que describe este documento, sin los símbolos de un país: noche, colores vivos y confeti todo el año. **Verbena**, la dirección que Juan eligió el 15 de diciembre de 2026 entre tres propuestas (Verbena, Gala abierta y Tablero arcade), es ahora un disfraz: su papel picado y sus banderines salen en torno al 5 de mayo y al 16 de septiembre.
+**Desde el 21 de diciembre de 2026 la identidad es una base neutra con disfraces de temporada** (decisión del punto 17 de la revisión de la alpha; ver [DISFRACES.md](DISFRACES.md)). La base es lo que describe este documento, sin los símbolos de un país: noche, colores vivos y confeti todo el año. **Verbena**, la dirección elegida el 15 de diciembre de 2026 entre tres propuestas (Verbena, Gala abierta y Tablero arcade), es ahora un disfraz: su papel picado y sus banderines salen en torno al 5 de mayo y al 16 de septiembre.
 
 La muestra viva está en la web, en `/identity` (enlace en el pie de cada página): el guardarropa de disfraces, colores, letra, marca, todos los sonidos con su botón, las imágenes propias y los emblemas.
 
@@ -46,7 +46,7 @@ Un podio con gemas: tres barras sobre una base, la más alta al centro (el prime
 
 ## El sonido
 
-Todo se sintetiza en el navegador (`frontend/lib/sound.ts`), sin archivos de audio que licenciar. Tres voces:
+Todo se sintetiza en el navegador (`frontend/lib/sound.ts`), sin archivos de audio que licenciar. La excepción es la pieza del veredicto del teatro, también propia ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)). Tres voces:
 
 - **Marimba:** la nota, un armónico corto dos octavas arriba y el golpe de la baqueta.
 - **Palmas:** tres golpes de ruido casi juntos, como varias manos.
@@ -66,7 +66,7 @@ Toda la música está en **sol mayor** y la marimba canta en **terceras paralela
 
 ## La despedida de un tema
 
-Cuando todos los rankings de un tema se archivan, el tema deja el ranking general después de una cuenta atrás (`docs/PORTADA.md`; idea de Juan del 15 de diciembre de 2026: "que salga solo despues de una cuenta atras, tal vez una fiesta de despedida"). La identidad pone lo que se ve y se oye:
+Cuando todos los rankings de un tema se archivan, el tema deja el ranking general después de una cuenta atrás (`docs/PORTADA.md`; idea del 15 de diciembre de 2026, que sugería además una fiesta de despedida). La identidad pone lo que se ve y se oye:
 
 - **La cuenta atrás** va en la fila del tema: "Se despide en 2 días y 5 horas". Es jacaranda; en el último día pasa a cempasúchil y en la última hora a rosa. En los últimos diez segundos suena un golpe de marimba por segundo (`components/CuentaAtras.tsx`).
 - **La fiesta de despedida:** cuando el tema ya salió, la guirnalda baja una última vez y el papel cae despacio, sin estallar, mientras la marimba baja la escala. Ocurre una sola vez por navegador y por salida. Con "reducir movimiento" solo suena.
@@ -77,7 +77,7 @@ Las pruebas (`sound.test.ts`) vigilan que todo esté en sol mayor, que nada satu
 
 ## Las imágenes propias
 
-Juan pidió el 15 de diciembre de 2026 imágenes propias para ver el paradigma completo, como primera pasada para seguir trabajándolas.
+El 15 de diciembre de 2026 se pidieron imágenes propias para ver el paradigma completo, como primera pasada para seguir trabajándolas.
 
 El 17 de diciembre se sumaron los dibujos de los candidatos fundadores, hechos en el banco de contenido: hoy son 219 imágenes (las 20 primeras y 199 de candidatos fundadores). Hay 256 candidatos dibujados en 35 rankings; los 57 que tienen avisos en su catálogo esperan su revisión y no se publican.
 
@@ -87,7 +87,7 @@ El 17 de diciembre se sumaron los dibujos de los candidatos fundadores, hechos e
 - **El estilo:** cada imagen es una hoja de papel picado (esquinas redondas arriba, cinco ondas abajo, recortes en el marco) con una ventana redonda. Adentro, la figura en papel recortado: colores planos, sin contornos, sin degradados.
 - **Son dibujos originales del proyecto** (fuente `propia` en `docs/POSTULADO_TIPO.md`). Ningún logotipo, mascota, personaje, póster, foto ni persona real.
 - **Las primeras 20:** los nueve del sistema solar (Mercurio a Plutón), pulpo, mariposa monarca, ajolote, ballena azul, colibrí, girasol, dalia, flor de loto, sandía, fresa y aguacate.
-- **Cuáles no se dibujan todavía:** los postulados con avisos en su catálogo (`cultura-viva`, `imagen-por-revisar`, `marca-por-revisar`, obras de dominio público) esperan su revisión, y la del abogado donde toca. La prueba `imagenes.test.ts` no deja registrar la imagen de un postulado con avisos. Los catálogos de ejemplo con personajes protegidos o personas reales nunca llevan dibujo.
+- **Cuáles no se dibujan todavía:** los postulados con avisos en su catálogo (`cultura-viva`, `imagen-por-revisar`, `marca-por-revisar`, obras de dominio público) esperan su revisión, y la del abogado donde toca. La prueba `imagenes.test.ts` no deja registrar la imagen de un postulado con avisos. El catálogo de ejemplo nunca lleva dibujo.
 - **El emblema:** mientras un postulado no tiene dibujo, la web le pone un emblema: la misma hoja con una roseta recortada que sale de su slug (`lib/emblema.ts`), del color que ese postulado lleva en las gráficas. El mismo postulado lleva siempre el mismo emblema.
 - **Texto alternativo:** cada imagen lo lleva en `frontend/lib/imagenes.ts`; sin él no se muestra. Cuando el nombre ya está escrito al lado, la imagen solo acompaña y los lectores de pantalla no la repiten.
 
@@ -103,6 +103,6 @@ Los SVG no se editan a mano: la prueba de la herramienta falla si un archivo no 
 ## Lo que falta
 
 - **Que el lector entregue la imagen de cada postulado.** Hoy la web la busca por slug en `lib/imagenes.ts`. Cuando la API entregue la etiqueta (`docs/POSTULADO_TIPO.md`), ese registro pasa a los catálogos, con `imagen.archivo` e `imagen.estado`.
-- **Más imágenes** y el pulido de estas, con la opinión de Juan.
+- **Más imágenes** y el pulido de estas, según lo que salga de revisarlas.
 - **Ver una despedida de verdad:** la cuenta atrás y la fiesta se probaron con datos de prueba, todavía no con un tema que salga en el sitio.
 - **Ver el sitio con personas reales**, sobre todo en celulares chicos y con lector de pantalla.

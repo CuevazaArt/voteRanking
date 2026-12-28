@@ -46,10 +46,10 @@ def june(store):
     """Temporada 1 (junio de 2026), juzgada con OLD."""
     store.ingest("xrpl-testnet", [
         vote("A", "w1", "merlin", "2026-06-02 10:00"),
-        vote("B", "w1", "gandalf", "2026-06-02 10:10", amount=1000),      # 2.º voto: 1000
-        vote("C", "w1", "gandalf", "2026-06-02 10:20", amount=4000),      # 3.º voto: 4000
-        vote("D", "w1", "gandalf", "2026-06-02 10:30", amount=9000),      # tope de 2 pagados
-        vote("E", "w1", "dumbledore", "2026-06-02 12:00", move=True),     # pasó la hora de espera
+        vote("B", "w1", "faust", "2026-06-02 10:10", amount=1000),      # 2.º voto: 1000
+        vote("C", "w1", "faust", "2026-06-02 10:20", amount=4000),      # 3.º voto: 4000
+        vote("D", "w1", "faust", "2026-06-02 10:30", amount=9000),      # tope de 2 pagados
+        vote("E", "w1", "circe", "2026-06-02 12:00", move=True),     # pasó la hora de espera
         vote("F", "w2", "merlin", "2026-06-03 10:00"),
     ], None)
 
@@ -97,9 +97,9 @@ def test_a_season_that_opens_later_uses_the_new_rules(pool, three_seasons):
     assert season_rules(pool)[3] is None
     store.ingest("xrpl-testnet", [
         vote("G", "w1", "merlin", "2030-01-02 10:00"),
-        vote("H", "w1", "gandalf", "2030-01-02 10:10", amount=1000),      # antes alcanzaba; ahora cuesta 5000
-        vote("I", "w1", "gandalf", "2030-01-02 10:20", amount=5000),
-        vote("J", "w1", "dumbledore", "2030-01-02 12:00", move=True),     # la espera ahora es de un día
+        vote("H", "w1", "faust", "2030-01-02 10:10", amount=1000),      # antes alcanzaba; ahora cuesta 5000
+        vote("I", "w1", "faust", "2030-01-02 10:20", amount=5000),
+        vote("J", "w1", "circe", "2030-01-02 12:00", move=True),     # la espera ahora es de un día
     ], None)
     assert {tx: v[:2] for tx, v in verdicts(pool).items()} == {
         "G": (True, None), "H": (False, UNDERPAID), "I": (True, None), "J": (False, COOLDOWN),

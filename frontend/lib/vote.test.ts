@@ -19,7 +19,7 @@ const R = ES.voto.rechazos;
 
 const HOUR = 3600;
 const rules: PracticeRules = {
-  costUnit: 1000, cooldownSeconds: HOUR, maxPaid: 10, candidates: ["merlin", "gandalf", "dumbledore"],
+  costUnit: 1000, cooldownSeconds: HOUR, maxPaid: 10, candidates: ["merlin", "faust", "circe"],
 };
 
 /** Aplica varios votos seguidos; devuelve la bitácora y cada veredicto. */
@@ -78,11 +78,11 @@ test("opciones: con el gratis puesto, mover o pagar", () => {
     { action: "paid", number: 2, costDrops: 1000, available: true, left: 10 },
   ]);
   // Antes de la espera, mover sale después y apagado; se dice cuándo se podrá.
-  const early = voteChoices(status, "gandalf", 1000 + HOUR - 1);
+  const early = voteChoices(status, "faust", 1000 + HOUR - 1);
   assert.deepEqual(early.map((c) => c.action), ["paid", "move"]);
   assert.deepEqual(early[1], { action: "move", from: "merlin", costDrops: 0, available: false, availableAt: 1000 + HOUR });
   // Pasada la espera, mover es lo primero.
-  const later = voteChoices(status, "gandalf", 1000 + HOUR);
+  const later = voteChoices(status, "faust", 1000 + HOUR);
   assert.deepEqual(later.map((c) => [c.action, c.action === "move" && c.available]), [["move", true], ["paid", false]]);
   // El voto gratis se paga con el mínimo que la cadena acepta.
   assert.equal(paymentDrops(later[0], 1), 1);
@@ -91,10 +91,10 @@ test("opciones: con el gratis puesto, mover o pagar", () => {
 
 test("el estado del voto: sin usar, con otro, aquí, y cuánto falta para moverlo", () => {
   assert.deepEqual(estadoDelVoto(emptyStatus(), "merlin", 0), { usado: false });
-  const { ledger } = play([["A", "w1", "merlin", 1000], ["B", "w1", "gandalf", 1500, { amount: 1000 }]]);
+  const { ledger } = play([["A", "w1", "merlin", 1000], ["B", "w1", "faust", 1500, { amount: 1000 }]]);
   const status = practiceStatus(ledger, "w1", rules, 2);
-  // El caso de Juan del 24 de diciembre: su voto con uno, un Empujón con otro, y abre la hoja de un tercero.
-  assert.deepEqual(estadoDelVoto(status, "dumbledore", 1600),
+  // El caso del 24 de diciembre: un voto con uno, un Empujón con otro, y se abre la hoja de un tercero.
+  assert.deepEqual(estadoDelVoto(status, "circe", 1600),
     { usado: true, con: "merlin", aqui: false, espera: HOUR - 600, empujones: 1, tope: 10 });
   assert.equal((estadoDelVoto(status, "merlin", 1600) as { aqui: boolean }).aqui, true);
   assert.equal((estadoDelVoto(status, "merlin", 1000 + HOUR) as { espera: number }).espera, 0);
@@ -103,10 +103,10 @@ test("el estado del voto: sin usar, con otro, aquí, y cuánto falta para moverl
 test("práctica: gratis, pagados con costo creciente y pago insuficiente", () => {
   const { ledger, verdicts } = play([
     ["A", "w1", "merlin", 0],
-    ["B", "w1", "gandalf", 600, { amount: 1000 }],
-    ["C", "w1", "gandalf", 1200, { amount: 3999 }], // el voto 3 cuesta 4000
-    ["D", "w1", "gandalf", 1300, { amount: 4000 }],
-    ["E", "w1", "saruman", 1400],
+    ["B", "w1", "faust", 600, { amount: 1000 }],
+    ["C", "w1", "faust", 1200, { amount: 3999 }], // el voto 3 cuesta 4000
+    ["D", "w1", "faust", 1300, { amount: 4000 }],
+    ["E", "w1", "oberon", 1400],
   ]);
   assert.deepEqual(verdicts, {
     A: [true, null, "free"], B: [true, null, "paid"], C: [false, "underpaid", "paid"],
@@ -115,30 +115,30 @@ test("práctica: gratis, pagados con costo creciente y pago insuficiente", () =>
   const status = practiceStatus(ledger, "w1", rules, 2);
   assert.deepEqual([status.votes, status.paid_votes, status.next_cost_drops], [3, 2, 9000]);
   assert.deepEqual(status.by_candidate, [
-    { candidate: "gandalf", votes: 2, free: false },
+    { candidate: "faust", votes: 2, free: false },
     { candidate: "merlin", votes: 1, free: true },
   ]);
   assert.deepEqual(myVotes(status, "merlin"), { candidate: "merlin", votes: 1, free: true });
-  assert.equal(myVotes(status, "dumbledore"), undefined);
+  assert.equal(myVotes(status, "circe"), undefined);
 });
 
 test("práctica: mover el voto gratis respeta la espera y no borra la historia", () => {
   const { ledger, verdicts } = play([
     ["A", "w1", "merlin", 0],
-    ["B", "w1", "gandalf", HOUR - 1, { move: true }],  // muy pronto
+    ["B", "w1", "faust", HOUR - 1, { move: true }],  // muy pronto
     ["C", "w1", "merlin", HOUR, { move: true }],       // ya estaba ahí
-    ["D", "w1", "dumbledore", HOUR, { move: true }],
-    ["E", "w1", "gandalf", HOUR + 10, { move: true }], // la espera cuenta desde el último cambio
+    ["D", "w1", "circe", HOUR, { move: true }],
+    ["E", "w1", "faust", HOUR + 10, { move: true }], // la espera cuenta desde el último cambio
   ]);
   assert.deepEqual(verdicts, {
     A: [true, null, "free"], B: [false, "cooldown", null], C: [false, "same_candidate", null],
     D: [true, null, "free"], E: [false, "cooldown", null],
   });
   assert.deepEqual(ledger.map((v) => [v.tx, v.candidate, Boolean(v.replaced), v.movedFrom]), [
-    ["A", "merlin", true, undefined], ["D", "dumbledore", false, "merlin"],
+    ["A", "merlin", true, undefined], ["D", "circe", false, "merlin"],
   ]);
   const status = practiceStatus(ledger, "w1", rules, 2);
-  assert.deepEqual(status.free_vote, { candidate: "dumbledore", cast_at: HOUR, can_move_at: 2 * HOUR });
+  assert.deepEqual(status.free_vote, { candidate: "circe", cast_at: HOUR, can_move_at: 2 * HOUR });
   assert.equal(status.votes, 1);
 });
 
@@ -146,16 +146,16 @@ test("práctica: los votos pagados se detienen en el tope, por wallet", () => {
   const capped = { ...rules, maxPaid: 2 };
   const { ledger, verdicts } = play([
     ["A", "w1", "merlin", 0],
-    ["B", "w1", "gandalf", 10, { amount: 1000 }],
-    ["C", "w1", "gandalf", 20, { amount: 4000 }],
-    ["D", "w1", "gandalf", 30, { amount: 9_000_000 }], // ni pagando de más
-    ["E", "w1", "dumbledore", HOUR, { move: true }],   // el gratis se sigue moviendo
-    ["F", "w2", "gandalf", HOUR + 1],
+    ["B", "w1", "faust", 10, { amount: 1000 }],
+    ["C", "w1", "faust", 20, { amount: 4000 }],
+    ["D", "w1", "faust", 30, { amount: 9_000_000 }], // ni pagando de más
+    ["E", "w1", "circe", HOUR, { move: true }],   // el gratis se sigue moviendo
+    ["F", "w2", "faust", HOUR + 1],
   ], capped);
   assert.deepEqual(verdicts.D, [false, "paid_cap", "paid"]);
   assert.deepEqual([verdicts.E[0], verdicts.F[0]], [true, true]);
   const status = practiceStatus(ledger, "w1", capped, 2);
-  assert.deepEqual(voteChoices(status, "gandalf", HOUR + 5).find((c) => c.action === "paid"), {
+  assert.deepEqual(voteChoices(status, "faust", HOUR + 5).find((c) => c.action === "paid"), {
     action: "paid", number: 4, costDrops: 9000, available: false, left: 0,
   });
 });
@@ -163,31 +163,31 @@ test("práctica: los votos pagados se detienen en el tope, por wallet", () => {
 test("la tabla con votos de práctica encima: el voto suma y reordena; el Empujón va aparte y no mueve a nadie", () => {
   const rows = [
     { position: 1, candidate: "merlin", votes: 4, free_votes: 4, paid_votes: 1, fans: 4, first_vote: 10 },
-    { position: 2, candidate: "gandalf", votes: 4, free_votes: 4, paid_votes: 0, fans: 4, first_vote: 20 },
-    { position: 3, candidate: "saruman", votes: 1, free_votes: 1, paid_votes: 0, fans: 1, first_vote: 30 },
-    { position: 4, candidate: "dumbledore", votes: 0, fans: 0, first_vote: null },
+    { position: 2, candidate: "faust", votes: 4, free_votes: 4, paid_votes: 0, fans: 4, first_vote: 20 },
+    { position: 3, candidate: "oberon", votes: 1, free_votes: 1, paid_votes: 0, fans: 1, first_vote: 30 },
+    { position: 4, candidate: "circe", votes: 0, fans: 0, first_vote: null },
   ];
   assert.equal(withPracticeVotes(rows, []), rows);
   const { ledger } = play([
-    ["A", "w1", "gandalf", 100],
-    ["B", "w1", "gandalf", 200, { amount: 1000 }],
-    ["C", "w2", "dumbledore", 300],
+    ["A", "w1", "faust", 100],
+    ["B", "w1", "faust", 200, { amount: 1000 }],
+    ["C", "w2", "circe", 300],
     ["D", "w2", "merlin", 300 + HOUR, { move: true }],
   ]);
   const merged = withPracticeVotes(rows, ledger);
   assert.deepEqual(merged.map((r) => [r.position, r.candidate, r.votes, r.fans]), [
-    [1, "merlin", 5, 5], [2, "gandalf", 5, 5], [3, "saruman", 1, 1], [4, "dumbledore", 0, 0],
+    [1, "merlin", 5, 5], [2, "faust", 5, 5], [3, "oberon", 1, 1], [4, "circe", 0, 0],
   ]);
   assert.deepEqual([merged[1].free_votes, merged[1].paid_votes], [5, 1]);
   // Tres Empujones al último: siguen aparte, y el último sigue sin votos ni fans.
   const { ledger: pagados } = play([
     ["E", "w3", "merlin", 100],
-    ["F", "w3", "dumbledore", 200, { amount: 1000 }],
-    ["G", "w3", "dumbledore", 300, { amount: 4000 }],
-    ["H", "w3", "dumbledore", 400, { amount: 9000 }],
+    ["F", "w3", "circe", 200, { amount: 1000 }],
+    ["G", "w3", "circe", 300, { amount: 4000 }],
+    ["H", "w3", "circe", 400, { amount: 9000 }],
   ]);
   const ultimo = withPracticeVotes(rows, pagados)[3];
-  assert.deepEqual([ultimo.candidate, ultimo.votes, ultimo.paid_votes, ultimo.fans, ultimo.first_vote], ["dumbledore", 0, 3, 0, null]);
+  assert.deepEqual([ultimo.candidate, ultimo.votes, ultimo.paid_votes, ultimo.fans, ultimo.first_vote], ["circe", 0, 3, 0, null]);
 });
 
 test("la fiesta crece con el peso del voto", () => {
@@ -200,14 +200,14 @@ test("sin identificador del pago, el veredicto sale del cambio en la wallet", ()
   const free = { candidate: "merlin", cast_at: 0, can_move_at: 3600 };
   const before = { ...emptyStatus(), votes: 1, free_vote: free };
   // Todavía no se ve el voto.
-  assert.equal(verdictFromStatus(before, null, "gandalf", true), null);
-  assert.equal(verdictFromStatus(before, before, "gandalf", true), null);
+  assert.equal(verdictFromStatus(before, null, "faust", true), null);
+  assert.equal(verdictFromStatus(before, before, "faust", true), null);
   // Mover el voto gratis: dice de dónde salió (antes salía vacío y la frase quedaba rota).
-  const moved = verdictFromStatus(before, { ...before, free_vote: { ...free, candidate: "gandalf" } }, "gandalf", true);
+  const moved = verdictFromStatus(before, { ...before, free_vote: { ...free, candidate: "faust" } }, "faust", true);
   assert.equal(moved?.moved_from, "merlin");
   assert.equal(moved?.kind, "free");
   // Un voto pagado se numera contando el gratis: el primero pagado es el 2.
-  const paid = verdictFromStatus(before, { ...before, votes: 2, paid_votes: 1 }, "gandalf", false);
+  const paid = verdictFromStatus(before, { ...before, votes: 2, paid_votes: 1 }, "faust", false);
   assert.deepEqual([paid?.kind, paid?.vote_number, paid?.moved_from], ["paid", 2, null]);
   // El primer voto de una wallet es el gratis.
   const first = verdictFromStatus(emptyStatus(), { ...emptyStatus(), votes: 1 }, "merlin", false);
@@ -247,12 +247,12 @@ test("freno por candidato: con 50, el valor de hoy, los mismos números que el l
 
 test("freno por candidato en práctica: cuenta los pagados de verdad y los de práctica", () => {
   const braked: PracticeRules = { ...rules, priceScale: 10, candidatePaid: { merlin: 10 } };
-  const first = practiceVote([], { tx: "a", wallet: "w1", candidate: "gandalf", at: 0, move: false, amount: 0 }, braked);
+  const first = practiceVote([], { tx: "a", wallet: "w1", candidate: "faust", at: 0, move: false, amount: 0 }, braked);
   // Con 10 pagados de verdad, el siguiente a merlin cuesta 4 unidades aunque sea el voto 2 de la wallet.
   const status = practiceStatus(first.ledger, "w1", braked, 2);
   assert.equal(status.next_cost_drops, 1000);
   assert.equal(status.next_cost_by_candidate?.merlin, 4000);
-  assert.equal(status.next_cost_by_candidate?.gandalf, 1000);
+  assert.equal(status.next_cost_by_candidate?.faust, 1000);
   const choice = voteChoices(status, "merlin", 0)[0];
   assert.equal(choice.action === "paid" && choice.costDrops, 4000);
   const cheap = practiceVote(first.ledger, { tx: "b", wallet: "w1", candidate: "merlin", at: 10, move: false, amount: 1000 }, braked);

@@ -364,7 +364,7 @@ test("votar desde la barra, lejos del tema, y volver con el voto ya contado: se 
     // Fuera de la página del tema, la hoja le pide sus datos al lector.
     const fila = (candidate: string, position: number, votes: number) => ({ position, rank: position, candidate, votes, fans: votes, first_vote: 1 });
     const datos: Record<string, object> = {
-      "/topics/most-powerful": [fila("gandalf", 1, 9), fila("merlin", 2, 8)],
+      "/topics/most-powerful": [fila("faust", 1, 9), fila("merlin", 2, 8)],
       "/topics/most-powerful/info": {
         galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", status: "consolidated", dimension: null, main: null,
         dimensions: [], move_cooldown_seconds: 604_800, cost_unit: 1000, max_paid_votes: 10,

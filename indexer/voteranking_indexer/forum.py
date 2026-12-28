@@ -1,6 +1,6 @@
 """El foro y el ciclo de vida de los rankings.
 
-Decisiones del fundador (14 de diciembre de 2026, "Construye con las cuatro"):
+Decisiones del fundador (14 de diciembre de 2026):
 
 1. El foro vive en este servicio y en la misma base que el lector. La web
    solo hace de puente, para que la sesión quede en una cookie del sitio.

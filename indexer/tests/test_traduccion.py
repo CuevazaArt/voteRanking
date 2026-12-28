@@ -22,7 +22,7 @@ from voteranking_indexer.traduccion import (
 
 from conftest import load
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 MOD = "rModeradoraAnaXXXXXXXXXXXXXXX"
 FAN = "rFanTraduceXXXXXXXXXXXXXXXXXX"
 OTHER = "rFanLeeXXXXXXXXXXXXXXXXXXXXXX"

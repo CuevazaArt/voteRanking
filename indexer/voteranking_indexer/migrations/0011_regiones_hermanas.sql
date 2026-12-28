@@ -1,7 +1,7 @@
 -- 0011: rankings hermanos por región y un ranking que los agrupa.
 --
--- Decidido por Juan el 15 de diciembre de 2026: "ranking hermanos y uno que
--- los agrupe". Un mismo ranking puede tener un hermano por región (cada uno
+-- Decidido el 15 de diciembre de 2026: rankings hermanos y uno que los
+-- agrupa. Un mismo ranking puede tener un hermano por región (cada uno
 -- con sus votos, sus temporadas y su propio slug en el memo, por ejemplo
 -- `mejor-fruta-ja`) y un ranking que los agrupa. Todo sigue disponible para
 -- todos: la región solo decide el orden en que la web muestra las listas
@@ -12,7 +12,7 @@
 -- región se crea la primera vez que un ranking la usa (catalog.py), así la
 -- red y el buscador no muestran regiones vacías.
 --
--- Decidido por Juan el 16 de diciembre de 2026 ("Sí, con tus elecciones"):
+-- Decidido el 16 de diciembre de 2026, con las elecciones propuestas:
 --
 --   1. El ranking que agrupa suma los votos de sus hermanos. No recibe votos
 --      propios: por eso no tiene temporadas (aquí abajo) y el motor rechaza

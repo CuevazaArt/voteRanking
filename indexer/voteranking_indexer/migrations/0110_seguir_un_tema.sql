@@ -1,7 +1,7 @@
 -- 0110: el toque "Sigo con…", y el boleto del sorteo por semanas de seguir temas.
 --
--- Elegido por Juan el 27 de diciembre de 2026 (docs/SEGUIR_UN_TEMA.md): "Con un toque",
--- "Tres por semana", "Cada tres semanas" y los Boosts "Ya no suman".
+-- Elegido el 27 de diciembre de 2026 (docs/SEGUIR_UN_TEMA.md): seguir se dice con un toque,
+-- las piezas crecen con tres temas por semana, un boleto cada tres semanas y los Boosts ya no suman.
 --
 -- fan_follows es un dato nuevo por cuenta: en qué tema y qué día dijo el fan que sigue
 -- con su favorito. Sin hora y sin decir quién es el favorito, que ya lo dice su voto. Es

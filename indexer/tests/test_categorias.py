@@ -1,4 +1,4 @@
-"""Todo tema cuelga de una categoría (migración 0034, decisión de Juan del 24 de diciembre de 2026)."""
+"""Todo tema cuelga de una categoría (migración 0034, decisión del 24 de diciembre de 2026)."""
 
 import psycopg
 import pytest

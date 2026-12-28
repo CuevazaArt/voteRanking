@@ -17,11 +17,11 @@ import PostuladoImagen from "./PostuladoImagen";
 import { useWallet } from "./WalletProvider";
 
 // La cinta en el teatro de la portada (docs/CINTA.md, "La cinta en el teatro").
-// Palabras de Juan, 23 de diciembre de 2026: "en el espacio de esa imagen me
-// imagino el ribbon interactivo, donde tomarian su lugar los competidores
-// anteriores [...] y hay la oportunidad de reordenar a gusto del usuario y
-// calculando lo que implicaria moverlo en votos... aqui podemos colocar
-// sugerencias u otros comentarios de utilidad".
+// Pedido del 23 de diciembre de 2026: en el espacio de esa imagen va la
+// cinta interactiva, donde toman su lugar los competidores anteriores; se
+// puede reordenar al gusto de cada persona, calculando lo que implicaría
+// en votos cada movimiento, y ahí caben sugerencias y otros comentarios
+// de utilidad.
 //
 // PROVISIONAL, para ver la idea: el orden no cuenta como voto, no se guarda y
 // no sale de esta página. La cuenta está en lib/cintaVotos.ts.

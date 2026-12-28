@@ -103,7 +103,7 @@ function arteConQr(forma: "letters" | "bits", tema: string, candidato: string) {
 
 const DEFENSA = {
   candidate: "merlin", id: 14, thread_id: 7, kind: "comments", lang: "en", author: "rOtraFanXXXXXXXXXXXXXXXXXXXXXXXXXX", support: 5,
-  excerpt: "Merlin taught a king and planned a whole kingdom. Gandalf had an army; Merlin only had advice.",
+  excerpt: "Merlin taught a king and planned a whole kingdom. Faust had an army; Merlin only had advice.",
 };
 
 async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false, qr, defendio = [] }: {
@@ -144,7 +144,7 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
     if (/^topics\/.+\/comments$/.test(camino)) {
       return dar({
         defended: defendio, topic: { galaxy: "wizards", slug: camino.split("/")[1], title: "" }, thread_id: 7, hidden: false, locked: false, open: true, count: 0, more: false,
-        max_length: 500, replies: true, comments: [], candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"].map((candidate) => ({ candidate })),
+        max_length: 500, replies: true, comments: [], candidates: ["merlin", "faust", "circe", "nimue", "prospero"].map((candidate) => ({ candidate })),
       });
     }
     return ruta.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
@@ -202,13 +202,13 @@ test("sin haber votado, la hoja lo dice y ofrece el voto, no un Boost", async ()
 for (const celular of [true, false]) {
   const donde = celular ? "celular" : "computadora";
   test(`con el voto en otro candidato, primero se dice con quién está y luego se ofrece el Boost (${donde})`, async () => {
-    const { contexto, pagina } = await visita({ celular, aqui: estado("gandalf", { otros: { gandalf: 1 } }) });
+    const { contexto, pagina } = await visita({ celular, aqui: estado("faust", { otros: { faust: 1 } }) });
     try {
       await abrirHoja(pagina, "Merlin");
       const boost = hoja(pagina).getByRole("button", { name: "Add a Boost for 0.004 XRP" });
       await boost.waitFor();
       const texto = await hoja(pagina).locator(".mi-voto").innerText();
-      assert.match(texto, /You've already used your vote here: it's with Gandalf\. You can move it in 5 days, at no price\. You've also added 1 Boost out of 10\./);
+      assert.match(texto, /You've already used your vote here: it's with Faust\. You can move it in 5 days, at no price\. You've also added 1 Boost out of 10\./);
       assert.ok(await vaAntes(dice(pagina, /You've already used your vote here/), dice(pagina, "A Boost is paid support. It shows in a table of its own and doesn't change the ranking")));
       assert.ok(await vaAntes(dice(pagina, "A Boost is paid support."), boost));
       assert.match((await boost.getAttribute("class"))!, /secondary/);
@@ -222,7 +222,7 @@ for (const celular of [true, false]) {
 }
 
 test("si ya se puede mover, moverlo es lo primero y el Boost queda después", async () => {
-  const { contexto, pagina } = await visita({ aqui: estado("gandalf", { hace: 8 * DIA }) });
+  const { contexto, pagina } = await visita({ aqui: estado("faust", { hace: 8 * DIA }) });
   try {
     await abrirHoja(pagina, "Merlin");
     const mover = hoja(pagina).getByRole("button", { name: "Move my vote here" });
@@ -236,7 +236,7 @@ test("si ya se puede mover, moverlo es lo primero y el Boost queda después", as
 });
 
 test("mientras no se sabe cómo va su voto, la hoja no ofrece nada que firmar", async () => {
-  const { contexto, pagina } = await visita({ aqui: estado("gandalf"), tarda: 3000 });
+  const { contexto, pagina } = await visita({ aqui: estado("faust"), tarda: 3000 });
   try {
     await pagina.goto(`${SITIO}${RANKING}`, { waitUntil: "domcontentloaded" });
     await pagina.locator(".account-chip").waitFor({ state: "attached" });

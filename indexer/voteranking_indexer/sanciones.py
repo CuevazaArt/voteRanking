@@ -1,8 +1,8 @@
 """La pena para quien finge ser muchos (granjas de wallets).
 
 Decidido por el fundador el 19 de diciembre de 2026, en la revisión de
-ataques ("Sí, apruebo ambos", "sujeta a ajustes sobre revisiones
-subsecuentes, seguimos en alpha"):
+ataques, como punto de partida que se ajusta en las revisiones
+siguientes de la alpha:
 
 - Los términos prohíben fingir ser muchos (granjas de wallets, bots, cuentas
   falsas) y permiten gastar mucho desde la propia wallet a precio creciente.

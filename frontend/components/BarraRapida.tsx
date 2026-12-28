@@ -30,8 +30,8 @@ import { useWallet } from "./WalletProvider";
 
 // La barra de acceso rápido (docs/ACCESO_RAPIDO.md): fija al pie de casi todas
 // las páginas, con las dos acciones que más se repiten y la página de cada
-// quien. Juan, 24 de diciembre de 2026: "estas dos acciones esten siempre al
-// alzance desde virtualmente cualquier parte de la app".
+// quien. Decisión del 24 de diciembre de 2026: esas dos acciones quedan siempre
+// al alcance desde casi cualquier parte de la aplicación.
 //
 //   [ tu voto, con lo último que tocaste ] [ el Jury Room ] [ Trove, con tu avatar ]
 //

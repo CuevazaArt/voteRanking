@@ -6,7 +6,8 @@ ningún secreto: el almacén es una carpeta y `aws` es un programa de mentira.
 
 Cuidan lo que se decidió el 28 de diciembre de 2026: la copia cifrada se
 guarda en un almacén privado y ya no queda como artefacto de GitHub, que en
-un repositorio público baja cualquiera. Ver docs/RESPALDO.md.
+un repositorio público baja cualquiera. La guía del respaldo es del equipo y
+no vive en este repositorio.
 
 Solo biblioteca estándar. Los pasos se corren como los corre GitHub en Linux
 (`bash -eo pipefail`); donde no hay bash, esas pruebas se saltan.
@@ -25,7 +26,6 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 FLUJO = RAIZ / ".github" / "workflows" / "respaldo.yml"
-GUIA = RAIZ / "docs" / "RESPALDO.md"
 TEXTO = FLUJO.read_text(encoding="utf-8")
 
 SECRETOS_DEL_ALMACEN = ("RESPALDO_R2_URL", "RESPALDO_R2_CUBO", "RESPALDO_R2_CLAVE_ID", "RESPALDO_R2_CLAVE_SECRETA")
@@ -149,11 +149,9 @@ class LoQueDiceElFlujo(unittest.TestCase):
         self.assertEqual(subidas, ["voteranking.dump.gpg"])
         self.assertNotRegex(guion, r"aws s3 (rm|rb|mv|sync)|delete-object")
 
-    def test_la_guia_nombra_los_mismos_secretos_sin_valores(self):
-        guia = GUIA.read_text(encoding="utf-8")
-        for nombre in SECRETOS:
-            self.assertIn(f"`{nombre}`", guia, nombre)
-        self.assertNotRegex(guia, r"[0-9a-f]{32}")
+    def test_no_apunta_a_ninguna_guia_dentro_del_repositorio(self):
+        # Las guías de operación son del equipo y viven fuera del repositorio público.
+        self.assertNotRegex(TEXTO, r"docs/\w+\.md")
 
 
 @unittest.skipUnless(shutil.which("bash"), "hace falta bash")

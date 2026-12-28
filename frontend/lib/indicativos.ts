@@ -54,7 +54,7 @@ export type Indicativo = {
 };
 
 /**
- * PROVISIONAL (pedido de Juan, 15 de diciembre de 2026): un emblema propio
+ * PROVISIONAL (pedido del 15 de diciembre de 2026): un emblema propio
  * con las letras XRP, en el papel picado de la identidad Verbena. Está en
  * lugar del símbolo de XRP, cuyo kit no se pudo descargar al preparar este
  * cambio. No copia ni imita el trazo del símbolo: son solo las letras.

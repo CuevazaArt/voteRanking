@@ -123,7 +123,7 @@ const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
 
 // ------------------------------------------------------------ lo que se lee en el lienzo
 
-/** El español de México, que es como nació la muestra. Los demás idiomas viven en textos.js. */
+/** El español, que es como nació la muestra. Los demás idiomas viven en textos.js. */
 const LENGUA_BASE = {
   localidad: "es-MX",
   lienzo: { hoy: "Hoy", hace: (dias) => (dias === 7 ? "Hace una semana" : `Hace ${dias} días`) },

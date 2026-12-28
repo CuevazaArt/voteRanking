@@ -13,17 +13,17 @@ from test_regiones import family
 
 def test_everyone_has_each_candidate_once_with_the_votes_of_its_topic(store, portada, pool):  # noqa: F811
     now = portada
-    for i, who in enumerate(("gandalf", "gandalf", "merlin")):
+    for i, who in enumerate(("faust", "faust", "merlin")):
         store.record_vote(vote(f"M{i}", f"w{i}", who, now - DAY))
     # Votos en una dimensión y en el ranking general: no son de esta cinta.
-    store.record_vote(vote("P1", "w1", "senna", now - DAY, galaxy="drivers", topic="fastest"))
+    store.record_vote(vote("P1", "w1", "phaethon", now - DAY, galaxy="drivers", topic="fastest"))
     store.record_vote(general_vote("G1", "w1", "wizards", now - DAY))
     got = store.everyone()["topics"]
     assert [(r["galaxy"], r["topic"]) for r in got] == [
         ("drivers", "mejor"), ("kaiju", "most-fearsome"), ("wizards", "most-powerful")]
     assert GC not in {r["galaxy"] for r in got}
     assert got[2]["candidates"] == [
-        {"candidate": "gandalf", "name": "Gandalf", "votes": 2}, {"candidate": "merlin", "name": "Merlin", "votes": 1}]
+        {"candidate": "faust", "name": "Faust", "votes": 2}, {"candidate": "merlin", "name": "Merlin", "votes": 1}]
     assert [c["votes"] for c in got[0]["candidates"]] == [0, 0], "sin votos también van"
     # Lo mismo que cuenta la tabla de cada ranking.
     for r in got:

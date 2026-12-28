@@ -12,7 +12,7 @@ from voteranking_indexer.config import Settings
 from voteranking_indexer.contact import Contact, ContactRules, detail
 from voteranking_indexer.forum import Forum, ForumError
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 FAN = "rFanAXXXXXXXXXXXXXXXXXXXXXXXXX"
 T0 = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
 MENSAJE = "Quiero saber qué datos míos guarda voteRanking fuera de la cadena y cómo corregirlos."

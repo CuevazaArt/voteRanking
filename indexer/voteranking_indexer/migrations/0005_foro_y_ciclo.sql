@@ -1,7 +1,7 @@
 -- 0005: el foro y el ciclo de vida de cada ranking.
 --
--- Decidido por el fundador el 14 de diciembre de 2026 ("Construye con las
--- cuatro"):
+-- Decidido por el fundador el 14 de diciembre de 2026 (las cuatro
+-- propuestas):
 --   1. El foro vive en este mismo servicio y esta misma base.
 --   2. Se entra firmando con la wallet un reto de un solo uso, sin pagar
 --      nada; la sesión dura 30 días.

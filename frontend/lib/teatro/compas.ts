@@ -1,6 +1,6 @@
 // Qué pasa con cada compás de la marimba en el teatro (docs/CINTA.md, sección 6).
-// Palabras de Juan, 23 de diciembre de 2026: "me imaginava la cinta integrada
-// en la animacion de la marimba, la marimba mas pequeña y en una esquina".
+// Pedido del 23 de diciembre de 2026: la cinta va integrada en la animación
+// de la marimba, con la marimba más pequeña y en una esquina.
 // Primero toca con el marcador y luego con la cinta, donde cada pieza cae justo
 // cuando suena una nota de la melodía. Lógica pura: se prueba en compas.test.ts.
 
