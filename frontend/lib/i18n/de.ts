@@ -10,6 +10,7 @@
 import type { Textos } from "./es.ts";
 import { AJUSTES_DE } from "./ajustes/de.ts";
 import { LIGA_DE } from "./liga/de.ts";
+import { MANUAL_DE } from "./manual/de.ts";
 import { SOCIAL_DE } from "./social/de.ts";
 
 const LOCALIDAD = "de-DE";
@@ -2050,6 +2051,9 @@ export const DE: Textos = {
     },
     reporta: "Hat ein Beitrag im Jury-Raum versucht, einem Assistenten Befehle zu geben? Melde ihn: In der Liste gibt es einen Grund dafür. {sala:Zum Jury-Raum}",
   },
+
+  /** El manual del asistente invitado, en su propio archivo (lib/i18n/manual/). */
+  manual: MANUAL_DE,
 
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas.
    * Los nombres de los menús de Xaman se quedan en inglés, como salen en la app. */
