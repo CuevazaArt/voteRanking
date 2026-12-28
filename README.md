@@ -29,6 +29,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/GLOSARIO.md](docs/GLOSARIO.md) | The words fans read, each with one meaning, in six languages, and what the code calls them. |
 | [docs/legal/](docs/legal/) | Legal drafts (terms, donations, content, privacy) for a lawyer to review. |
 | [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Why AGPL-3.0 and what is left to review. |
+| [docs/LEGALES.md](docs/LEGALES.md) | The Support, Terms and Privacy pages of the site: where their texts live and how they are built. |
 | [docs/COMPARACION-CADENAS.md](docs/COMPARACION-CADENAS.md) | XRPL compared with Ethereum, Base and XRPL EVM. |
 | [docs/MULTICADENA.md](docs/MULTICADENA.md) | A core ready for several chains, launching only on XRPL. |
 | [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Proposed resources, technologies and costs for each stage of growth. |

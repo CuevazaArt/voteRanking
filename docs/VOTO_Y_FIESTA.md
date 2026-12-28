@@ -2,7 +2,7 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
-Cómo vota un fan en la web y cómo se celebra. Construido en diciembre de 2026, sin cuentas todavía: lo que depende de Xaman y de la Testnet está escrito pero **falta probarlo de verdad** (ver "Lo que falta verificar").
+Cómo vota un fan en la web y cómo se celebra. Construido en diciembre de 2026. Desde el 17 de diciembre se vota con Xaman en la Testnet en el sitio publicado ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)); lo que todavía falta probar con Xaman de verdad está en "Lo que falta verificar".
 
 ## 1. Las reglas, en corto
 

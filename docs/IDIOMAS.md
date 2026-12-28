@@ -17,7 +17,7 @@ Decisiones de Juan (15 de diciembre de 2026): botón de idioma con inglés por d
 
 Decisión de Juan (27 de diciembre de 2026, "Sí, por navegador"): una dirección sin idioma se abre en el idioma del navegador, para quitar fricción a quien llega por primera vez. Reemplaza lo del inglés por defecto del 15 de diciembre. Lo que se muestra al mundo se sigue escribiendo primero en inglés ([TRADUCCION.md](TRADUCCION.md)).
 
-> **Las traducciones son borradores.** El español es el texto de origen. Los otros cinco idiomas se tradujeron de una sola pasada, tuvieron una pasada de pulido el 15 de diciembre de 2026 y todavía no los ha revisado una persona nativa. Antes de anunciar la web en un idioma conviene que alguien que lo hable la recorra. Las dudas concretas para esa revisión están al final de esta página.
+> **Las traducciones son borradores.** El inglés es el idioma de base: lo que se muestra al mundo se escribe primero en inglés. El archivo `es.ts` sigue siendo el diccionario de origen del código, el que define la forma que copian los demás, porque los textos nacieron en español. Los otros cinco idiomas, también el inglés, se tradujeron de una sola pasada, tuvieron una pasada de pulido el 15 de diciembre de 2026 y todavía no los ha revisado una persona nativa. Antes de anunciar la web en un idioma conviene que alguien que lo hable la recorra. Las dudas concretas para esa revisión están al final de esta página.
 
 ## Cómo funciona
 

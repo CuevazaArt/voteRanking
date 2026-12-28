@@ -42,7 +42,7 @@ Recomendación: la 1, porque es la única que mide en qué paso del voto se qued
 
 ### Decisión 3. Datos voluntarios del fan
 
-El plan dice que en la alpha los datos voluntarios (edad, país, gustos) se ligan a la wallet con consentimiento. Son datos personales, y los términos provisionales permiten menores de 13 con permiso de sus padres.
+El plan dice que en la alpha los datos voluntarios (edad, país, gustos) se ligan a la wallet con consentimiento. Son datos personales. Cuando se escribió esta decisión, los términos provisionales permitían menores de 13 con permiso de sus padres; desde que hay cuenta, el sitio no la abre con menos de 13 y solo guarda un rango de edad, sin país ([CUENTA.md](CUENTA.md)).
 
 1. **Dejarlo para después de la alpha**, cuando el abogado revise la privacidad.
 2. **Lo mínimo ahora:** país y rango de edad (por ejemplo, 13 a 17, 18 a 24...), opcionales, borrables por el fan.

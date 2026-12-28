@@ -46,7 +46,7 @@ Un podio con gemas: tres barras sobre una base, la más alta al centro (el prime
 
 ## El sonido
 
-Todo se sintetiza en el navegador (`frontend/lib/sound.ts`), sin archivos de audio que licenciar. Tres voces:
+Todo se sintetiza en el navegador (`frontend/lib/sound.ts`), sin archivos de audio que licenciar. La excepción es la pieza del veredicto del teatro, también propia ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)). Tres voces:
 
 - **Marimba:** la nota, un armónico corto dos octavas arriba y el golpe de la baqueta.
 - **Palmas:** tres golpes de ruido casi juntos, como varias manos.

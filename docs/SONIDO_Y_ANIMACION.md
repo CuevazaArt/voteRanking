@@ -4,6 +4,8 @@
 
 Juan eligió el 14 de diciembre de 2026 esta base: **ECharts** para las gráficas, **Motion** para animar la interfaz y **sonido propio**, sintetizado en el navegador. Así las gráficas que ya existen se enriquecen sin rehacerlas y no hay archivos de audio que licenciar.
 
+**Un solo archivo de audio.** La pieza del veredicto del teatro (`frontend/public/music/teatro-veredicto.ogg` y `.mp3`, desde el 17 de diciembre de 2026) es la única música grabada del sitio. Es propia: se compuso para voteRanking y se sintetizó desde cero con código, sin muestras ni melodías ajenas. Todo lo demás suena en el navegador.
+
 ## Qué hace cada pieza
 
 | Pieza | Para qué | Dónde |

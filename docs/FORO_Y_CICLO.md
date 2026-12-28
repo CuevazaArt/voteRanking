@@ -4,7 +4,7 @@
 
 > **Nombre visible.** Desde el 21 de diciembre de 2026 el foro se llama **Jury Room** (Sala del jurado), por decisión de Juan: ahí el fan es el jurado que propone, discute y defiende a su favorito. Aquí se le sigue diciendo "foro", que es como se llama en parte del código. Desde el 24 de diciembre su dirección es `/jury-room`; `/forum` redirige. Ver la sección 9.
 
-El foro propio de voteRanking y el ciclo de vida de cada tema, de la propuesta a la lista final con su huella en XRPL. Construido en diciembre de 2026, sin cuentas todavía: lo que depende de Xaman y de la Testnet está escrito pero **falta probarlo de verdad** (ver "Lo que falta verificar").
+El foro propio de voteRanking y el ciclo de vida de cada tema, de la propuesta a la lista final con su huella en XRPL. Construido en diciembre de 2026. Lo que todavía falta probar con Xaman de verdad está en "Lo que falta verificar".
 
 ## 1. Lo que decidió Juan (13 de diciembre de 2026, "Construye con las cuatro")
 

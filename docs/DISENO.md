@@ -8,7 +8,7 @@
 
 ## 1. Visión
 
-voteRanking quiere ser **"el Polymarket del rankeo"**: una plataforma de **clasificación y ordenación colectiva**. [Decidido]
+voteRanking es una plataforma de **clasificación y ordenación colectiva**: los fans votan el orden de las cosas y cada voto es una transacción pública en el XRP Ledger. [Decidido] Su frase de entrada es "Vote on the order of things. Open every vote on the XRP Ledger.", elegida el 28 de diciembre de 2026. Ese día se retiró la comparación con un mercado de predicciones que abría este documento: aquí nadie gana dinero por acertar.
 
 - Las **comunidades de fans** crean rankings sobre lo que les importa. El tema puede ser trivial ("¿qué mago de la memorabilia es más poderoso?"): la relevancia la pone el fan.
 - Los fans **postulan** candidatos en el foro de la web durante un periodo, se **curan y discuten**, y después se **votan** en la cadena (sección 3 bis). [Decidido el 13 de diciembre de 2026; reemplaza la regla anterior de "cualquiera postula en cualquier momento"]
@@ -196,7 +196,7 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 
 [Idea anotada el 13 de diciembre de 2026, sin implementar] En palabras del fundador: *"registra esta iniciativa para que emerja en su momento, por ahora solo anota la idea"*.
 
-- **Al inicio todo es centralizado**, *"hasta entender los efectos de segundo y tercer orden del proyecto y el comportamiento común de la comunidad"*. Los votos son públicos y verificables en la cadena desde el primer día.
+- **Al inicio todo es centralizado**, *"hasta entender los efectos de segundo y tercer orden del proyecto y el comportamiento común de la comunidad"*. Cada voto es una transacción pública que cualquiera puede abrir en la cadena desde el primer día; el conteo lo hace el servidor ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.1).
 - **Eventualmente**, *"dejar en manos del fandom la moderación y vigilancia de la discusión civilizada de los tópicos y propuestas"*.
 - **El modelo de recompensas para esos moderadores queda pendiente.** [Abierto]
 - Ideas de la conversación, para cuando se retome: el primer poder de la comunidad podría ser proponer y aprobar rankings nuevos; la tesorería y las decisiones del proyecto siguen con el fundador hasta madurar. Riesgos a revisar entonces: forma legal en México, que un token de gobernanza cuente como valor, captura por grandes tenedores, lentitud, accesibilidad, y que XRPL no tiene contratos inteligentes como Ethereum.

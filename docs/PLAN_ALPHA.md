@@ -97,7 +97,7 @@ Implicaciones para la alpha: el esquema guarda cada voto con su momento y marca 
 - Revisión de accesibilidad (pautas WCAG 2.1 AA) y diseño pensado primero para celular.
 - Aviso de privacidad y términos en borrador visibles en el sitio, con aviso claro de prototipo.
 - Medición básica y respetuosa de uso, con consentimiento, para aprender (sin vender ni compartir datos).
-- Datos voluntarios del fan (edad, país, gustos) ligados a su wallet, solo con consentimiento; la base queda lista para sumar cuentas con correo después.
+- Datos voluntarios del fan (edad, país, gustos) ligados a su wallet, solo con consentimiento; la base queda lista para sumar cuentas con correo después. **Cambió con la cuenta:** hoy se guarda solo un rango de edad y tres gustos, sin país ni edad exacta ([CUENTA.md](CUENTA.md)).
 
 **No entra:**
 - Red principal de XRPL ni dinero real; otras cadenas; contratos inteligentes.
