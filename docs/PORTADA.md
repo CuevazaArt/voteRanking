@@ -6,6 +6,21 @@ The main page of voteRanking. Built on December 14, 2026. Everything marked "pro
 
 Decided on December 26, 2026: it opens with a real topic, instead of the sample contest that used to open the home page when no topic had a close race; and with eight topics up front, so that the first guests, who are XRPL people, find eight topics and not 43. The others stay open, further down, under "More topics".
 
+On December 28, 2026 it was decided that the crypto phrases topic does not go at the front, and that the front carries the topics closest to the communities where the outreach starts, which are technical XRPL people. Today's eight, in their order:
+
+| # | Topic | Why it goes |
+|---|---|---|
+| 1 | `best-consensus` | It is the debate of anyone who builds on a network; validator-list consensus is among its candidates |
+| 2 | `most-elegant-crypto-idea` | Signatures, multisignature and Merkle trees are that audience's daily work |
+| 3 | `worst-crypto-nightmare` | Scares known to anyone who uses a wallet, like forgetting the destination tag |
+| 4 | `most-fearsome-bug` | It speaks to people who hunt for flaws |
+| 5 | `best-programming-language` | The longest argument of the trade |
+| 6 | `best-data-structure` | Fundamentals every programmer defends |
+| 7 | `most-beautiful-algorithm` | The same, with classic algorithms |
+| 8 | `tabs-or-spaces` | Four options: the quickest first vote |
+
+The crypto phrases, the planets and the desserts left the front. They stay in the catalog and under "More topics", with their votes.
+
 **The list is changed in one place only:** `TEMAS_AL_FRENTE`, in `frontend/lib/frente.ts`. They are the short names of the topics and the order matters. The home page, its theater, the alpha welcome and the sheet for choosing a topic all come from there. There is no need to touch data.
 
 **Which one opens** (`temaQueAbre`, provisional): of the eight that can be voted on, the one with the most votes in the season; if they tie, the first in the list. If none in the list is open, the most voted of the others.
@@ -125,7 +140,7 @@ The review with a browser, a screen reader and Axe is still missing; it is plann
 | Grand Ranking in the site | `frontend/components/GrandRanking.tsx` (uses `VoteArena`), behind `PuertaDelGranRanking.tsx` |
 | Requesting the data every 15 seconds | `frontend/components/PortadaAlDia.tsx` |
 | Carousel | `frontend/components/TrendCarousel.tsx` |
-| The topics at the front and which one opens | `frontend/lib/frente.ts`, `frente.test.ts`; they are shown in `frontend/components/AlFrente.tsx` |
+| The topics at the front and which one opens | `frontend/lib/frente.ts`, `frente.test.ts`; they are shown in `frontend/components/AlFrente.tsx`; with the real catalog, `frontend/navegador/frente.test.ts` |
 | Theater | `frontend/components/Teatro.tsx`, `EligeFavorito.tsx`, `TeatroSinDatos.tsx`; `frontend/lib/teatro/`, with `disputa.test.ts`; in a browser, `frontend/navegador/teatro.test.ts` |
 
 ## 7. Pending
