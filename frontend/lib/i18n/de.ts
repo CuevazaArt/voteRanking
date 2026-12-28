@@ -29,7 +29,7 @@ const SITIO = {
   /** El título de la pestaña del navegador en la portada. */
   titulo: "voteRanking: Ordne, was du liebst. Gemeinsam, live.",
   descripcion:
-    "Rankings, über die Fans abstimmen: öffentlich, offen und für immer. "
+    "Rankings, über die Fans abstimmen: öffentlich und offen. "
     + "Bestimm die Reihenfolge von allem, was du liebst – jede Stimme steht auf XRPL.",
 };
 
@@ -469,8 +469,8 @@ export const DE: Textos = {
     temporadas: {
       titulo: "Saisons",
       resumen:
-        "Wenn eine Saison endet, speichert sie einen Schnappschuss mit Fingerabdruck: "
-        + "Mit der Endtabelle können ihn alle nachrechnen.",
+        "Wenn eine Saison endet, speichert sie einen Schnappschuss mit Fingerabdruck: einem kurzen Code, der aus der Endtabelle berechnet wird. "
+        + "Die Seite bewahrt ihn auf; auf XRPL steht er heute nicht.",
       tabla: "Saisons dieses Themas",
       columnas: { temporada: "Saison", fechas: "Zeitraum", estado: "Status", huella: "Fingerabdruck des Schnappschusses" },
     },
@@ -2268,7 +2268,7 @@ export const DE: Textos = {
     },
     sonido: {
       titulo: "Der Klang",
-      nota: "Marimba, Klatschen und Rassel, alles in G-Dur. Der Ton entsteht in deinem Browser: Es gibt keine Audiodateien.",
+      nota: "Marimba, Klatschen und Rassel, alles in G-Dur. Die Töne entstehen in deinem Browser. Die einzige Audiodatei ist das Stück zum Urteil im Theater, eigene Musik des Projekts.",
     },
     sonidos: {
       nombres: {
@@ -3769,7 +3769,7 @@ export const DE: Textos = {
     verComoTermino: "Verlauf ansehen",
     susTemporadas: "Alle Saisons",
     huella: "Fingerabdruck",
-    notaHuella: "Wenn eine Saison endet, wird ihr Ergebnis mit einem Fingerabdruck gespeichert, den alle mit der Endtabelle nachrechnen können.",
+    notaHuella: "Wenn eine Saison endet, wird ihr Ergebnis mit einem Fingerabdruck gespeichert: einem kurzen Code, der aus der Endtabelle berechnet wird. Die Seite bewahrt ihn auf; auf XRPL steht er heute nicht.",
     guardado: "Ergebnis von vor dem Neustart des Testnets. Die Stimmen sind nicht mehr auf der Chain.",
     paginas: "Ergebnisseiten",
     siguientes: "Weiter",

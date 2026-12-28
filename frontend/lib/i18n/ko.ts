@@ -30,7 +30,7 @@ const SITIO = {
   /** El título de la pestaña del navegador en la portada. */
   titulo: "voteRanking: 좋아하는 것을 다 함께, 실시간으로 랭킹하세요.",
   descripcion:
-    "팬들의 투표로 만드는 랭킹이에요. 누구나 볼 수 있고, 언제나 열려 있고, 영원히 남아요. "
+    "팬들의 투표로 만드는 랭킹이에요. 누구나 볼 수 있고, 언제나 열려 있어요. "
     + "좋아하는 것들의 순위를 직접 정해 보세요. 모든 표는 XRPL에 기록돼요.",
 };
 
@@ -453,7 +453,7 @@ export const KO: Textos = {
     temporadas: {
       titulo: "시즌",
       resumen:
-        "시즌이 끝나면 그 순간의 스냅샷을 해시와 함께 저장해요. 누구나 최종 순위표로 다시 계산해 볼 수 있어요.",
+        "시즌이 끝나면 그 순간의 스냅샷을 해시와 함께 저장해요. 해시는 최종 순위표로 계산한 짧은 코드예요. 사이트가 보관하고, 지금은 XRPL에 기록하지 않아요.",
       tabla: "이 주제의 시즌",
       columnas: { temporada: "시즌", fechas: "기간", estado: "상태", huella: "스냅샷 해시" },
     },
@@ -2220,7 +2220,7 @@ export const KO: Textos = {
     },
     sonido: {
       titulo: "소리",
-      nota: "마림바, 손뼉, 셰이커가 모두 사장조로 울려요. 소리는 브라우저에서 바로 만들어져요. 오디오 파일은 없어요.",
+      nota: "마림바, 손뼉, 셰이커가 모두 사장조로 울려요. 소리는 브라우저에서 바로 만들어져요. 오디오 파일은 극장에서 결과를 발표할 때 나오는 한 곡뿐이고, 이 프로젝트가 직접 만든 음악이에요.",
     },
     sonidos: {
       nombres: {
@@ -3686,7 +3686,7 @@ export const KO: Textos = {
     verComoTermino: "순위 변화 보기",
     susTemporadas: "모든 시즌 보기",
     huella: "해시",
-    notaHuella: "시즌이 끝나면 결과를 해시와 함께 저장해요. 최종 순위표로 누구나 같은 해시를 계산할 수 있어요.",
+    notaHuella: "시즌이 끝나면 결과를 해시와 함께 저장해요. 해시는 최종 순위표로 계산한 짧은 코드예요. 사이트가 보관하고, 지금은 XRPL에 기록하지 않아요.",
     guardado: "테스트 네트워크가 초기화되기 전에 저장한 결과예요. 투표가 더 이상 체인에 없어요.",
     paginas: "결과 페이지",
     siguientes: "다음",

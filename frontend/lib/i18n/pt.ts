@@ -31,7 +31,7 @@ const SITIO = {
   /** El título de la pestaña del navegador en la portada. */
   titulo: "voteRanking: Ordene o que você ama. Juntos, ao vivo.",
   descripcion:
-    "Rankings votados pelos fãs: públicos, abertos e para sempre. "
+    "Rankings votados pelos fãs: públicos e abertos. "
     + "Escolha a ordem do que você ama; cada voto fica gravado na XRPL.",
 };
 
@@ -453,7 +453,7 @@ export const PT: Textos = {
     temporadas: {
       titulo: "Temporadas",
       resumen:
-        "Ao fechar, cada temporada guarda uma foto com seu hash: qualquer pessoa pode refazer a conta com a tabela final.",
+        "Ao fechar, cada temporada guarda uma foto com seu hash: um código curto calculado a partir da tabela final. Quem guarda é o site; hoje ele não é gravado na XRPL.",
       tabla: "Temporadas deste tema",
       columnas: { temporada: "Temporada", fechas: "Datas", estado: "Status", huella: "Hash da foto" },
     },
@@ -2229,7 +2229,7 @@ export const PT: Textos = {
     },
     sonido: {
       titulo: "O som",
-      nota: "Marimba, palmas e chocalho, tudo em sol maior. O som é feito no seu navegador: não há arquivos de áudio.",
+      nota: "Marimba, palmas e chocalho, tudo em sol maior. Os sons são feitos no seu navegador. O único arquivo de áudio é a peça do veredito do teatro, música própria do projeto.",
     },
     sonidos: {
       nombres: {
@@ -3713,7 +3713,7 @@ export const PT: Textos = {
     verComoTermino: "Ver como se moveu",
     susTemporadas: "Todas as suas temporadas",
     huella: "Hash",
-    notaHuella: "Quando uma temporada fecha, o resultado é salvo com um hash que qualquer pessoa pode recalcular com a tabela final.",
+    notaHuella: "Quando uma temporada fecha, o resultado é salvo com um hash: um código curto calculado a partir da tabela final. Quem guarda é o site; hoje ele não é gravado na XRPL.",
     guardado: "Resultado salvo de antes de a rede de testes ser reiniciada. Os votos não estão mais na blockchain.",
     paginas: "Páginas de resultados",
     siguientes: "Próximos",
