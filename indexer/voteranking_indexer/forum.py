@@ -1498,6 +1498,17 @@ class Forum:
             (topic_id,),
         ).fetchone()
 
+    @staticmethod
+    def _defended(conn: Connection, topic_id: int, member_id: int) -> list[str]:
+        """A quiénes de este tema ya defendió esta persona, en un comentario o en un hilo.
+
+        Con esto la web no le vuelve a pedir una razón que ya dio. Lo que ella misma retiró no cuenta.
+        """
+        return [x["slug"] for x in conn.execute(
+            "SELECT DISTINCT n.slug::text AS slug FROM forum_posts p JOIN topic_candidates c ON c.id = p.backs_id "
+            "JOIN nodes n ON n.id = c.node_id WHERE c.topic_id = %s AND p.author_id = %s AND p.deleted_at IS NULL "
+            "ORDER BY slug", (topic_id, member_id))]
+
     def comments(self, topic: str, viewer: dict | None = None,
                  limit: int = 20, before_id: int | None = None, include: int | None = None) -> dict:
         """Los comentarios de un ranking, del más nuevo al más viejo.
@@ -1522,6 +1533,9 @@ class Forum:
                    # La web ofrece "Responder" solo si el lector sabe guardarlo.
                    "replies": True, "max_length": COMMENT_MAX,
                    "candidates": self._candidates(conn, r["id"], [])}
+            if viewer:
+                # Aquí caben todos los suyos, aunque ya no salgan en esta página.
+                out["defended"] = self._defended(conn, r["id"], viewer["id"])
             if t is None:
                 return out
             hidden = t["hidden_at"] is not None

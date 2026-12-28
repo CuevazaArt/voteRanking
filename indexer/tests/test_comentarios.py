@@ -166,6 +166,29 @@ def test_withdrawing_and_sharing_a_comment(magos, forum):
         forum.shared_comment(c["id"])
 
 
+def test_the_reader_knows_whom_the_fan_already_defended(magos, forum):
+    """Para no volver a pedirle una razón que ya dio, aunque ya no salga en la página que se lee."""
+    galaxy, topic = magos
+    ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
+    assert forum.comments(topic, ana)["defended"] == []
+    mine = forum.comment(ana, topic, "Porque nunca llegó tarde", now=NOW, backs="gandalf")
+    forum.comment(ana, topic, "Hola a todos", now=NOW)
+    for i in range(3):
+        forum.comment(beto, topic, f"Merlín, van {i}", now=NOW, backs="merlin")
+    page = forum.comments(topic, ana, limit=1)
+    assert not any(c["mine"] for c in page["comments"]) and page["defended"] == ["gandalf"]
+    assert forum.comments(topic, beto)["defended"] == ["merlin"]
+    # Es de cada quien: sin sesión no se dice.
+    assert "defended" not in forum.comments(topic)
+
+    # Un hilo sobre el tema también es haberlo dicho.
+    forum.create_thread(ana, "discussion", "Sobre Merlín", "También lo defiendo", topic, now=NOW, backs="merlin")
+    assert forum.comments(topic, ana)["defended"] == ["gandalf", "merlin"]
+    # Lo que ella retira ya no cuenta: puede volver a decirlo.
+    forum.delete_own_post(ana, mine["id"], now=NOW)
+    assert forum.comments(topic, ana)["defended"] == ["merlin"]
+
+
 def test_the_comments_api(store, magos, forum):
     galaxy, topic = magos
     client = TestClient(create_app(store, forum=forum))

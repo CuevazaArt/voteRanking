@@ -5,6 +5,7 @@ import { estadoDelVoto, waitText, type WalletStatus } from "@/lib/vote";
 import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
+import { useYaDefendio } from "./Voces";
 
 // Cómo va el voto de esta persona en este tema, arriba de los botones de la
 // hoja (docs/PERMANENCIA.md, "Tu voto en la hoja"). Antes la hoja abría con el
@@ -19,6 +20,8 @@ export default function EstadoDelVoto({ status, topic, candidate, nombre, nombre
   const todos = useTextos();
   const t = todos.voto.hoja.estado;
   const e = estadoDelVoto(status, candidate, now);
+  // A quien ya dijo por qué, aquí tampoco se le vuelve a pedir.
+  const yaLoDijo = useYaDefendio(e.usado && e.aqui ? topic : null, candidate);
   if (!e.usado) {
     return (
       <section className="mi-voto" aria-labelledby="mi-voto">
@@ -38,7 +41,7 @@ export default function EstadoDelVoto({ status, topic, candidate, nombre, nombre
           {e.empujones > 0 && <> {t.empujones(e.empujones, e.tope)}</>}
         </p>
       </div>
-      {e.aqui && (
+      {e.aqui && yaLoDijo === false && (
         <p className="note">
           <Rico frase={t.defender(nombre)} con={{
             enlace: (texto) => <Enlace href={rutaParaDefender(topic, candidate)} onClick={alSalir}>{texto}</Enlace>,
