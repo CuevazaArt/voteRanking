@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from voteranking_indexer.api import create_app
 from voteranking_indexer.config import Settings
 from voteranking_indexer.contact import REASONS, Contact, ContactRules
-from voteranking_indexer.contact_notice import API, DAY, PER_DAY, REASONS as LABELS, ContactNotice
+from voteranking_indexer.contact_notice import API, DAY, PER_DAY, REASONS as LABELS, ContactNotice, TESTS_PER_DAY
 
 CUENTA = "0123456789abcdef0123456789abcdef"
 CLAVE = "clave-de-mentira"
@@ -141,6 +141,15 @@ def test_a_flood_of_messages_is_not_a_flood_of_mail(correo):
     assert aviso.send(**UNO) is True
 
 
+def test_a_test_says_so_and_does_not_spend_the_notices_of_the_rest(correo):
+    aviso = correo.aviso(per_day=1)
+    assert all(aviso.send(**UNO, test=True) for _ in range(TESTS_PER_DAY))
+    assert aviso.send(**UNO, test=True) is False
+    mail = correo.pedidos[0]["correo"]
+    assert mail["subject"] == "[Prueba] Mensaje de contacto VR-7K2M-9QXD" and mail["text"].startswith("ES UNA PRUEBA")
+    assert aviso.send(**UNO) is True and "PRUEBA" not in correo.pedidos[-1]["correo"]["text"]
+
+
 def test_the_key_only_travels_encrypted():
     assert API.startswith("https://")
     with pytest.raises(ValueError):
@@ -204,7 +213,7 @@ def guardados(pool) -> list[str]:
 
 def test_a_stored_message_sends_a_notice_without_personal_data(store, pool, correo):
     res = escribe(app(store, pool, contact_notice=correo.aviso()))
-    assert res.status_code == 200 and set(res.json()) == {"folio", "reason", "received_at"}
+    assert res.status_code == 200 and set(res.json()) == {"folio", "reason", "received_at", "test"}
     (pedido,) = correo.pedidos
     texto = json.dumps(pedido["correo"], ensure_ascii=False)
     assert res.json()["folio"] in texto and "Algo no funciona" in texto

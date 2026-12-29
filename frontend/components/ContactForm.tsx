@@ -41,6 +41,10 @@ export default function ContactForm() {
   const [enviando, setEnviando] = useState(false);
   const [recibo, setRecibo] = useState<(Recibo & { correo: string }) | null>(null);
   const [copiado, setCopiado] = useState(false);
+  // Lo que manda quien administra es una prueba, sin casilla (docs/CONTACTO.md, sección 2). Lo decide
+  // el servidor por la sesión: si para él ya venció, pide la casilla y aquí vuelve a salir.
+  const [sinSesion, setSinSesion] = useState(false);
+  const prueba = can(member, "admin") && !sinSesion;
 
   const decir = useCallback((err: unknown): string => {
     const errores: Record<string, string> = t.errores;
@@ -87,7 +91,7 @@ export default function ContactForm() {
     event.preventDefault();
     if (enviando) return;
     const errores: Record<string, string> = t.errores;
-    const falta = revisar(borrador);
+    const falta = revisar(borrador, prueba);
     if (falta) { senalar(falta.campo, errores[falta.code]); return; }
     setFalla(null);
     setEnviando(true);
@@ -119,6 +123,7 @@ export default function ContactForm() {
     } catch (err) {
       if (!vivo.current) return;
       const code = err instanceof ForumProblem ? err.code : "";
+      if (code === "not_confirmed") setSinSesion(true);
       senalar(campoDelCodigo(code), decir(err));
     } finally {
       if (vivo.current) setEnviando(false);
@@ -155,9 +160,13 @@ export default function ContactForm() {
           <span role="status" aria-live="polite" className="note">{copiado ? t.recibo.copiado : ""}</span>
         </div>
         <p className="note">{t.recibo.recibidoEl(fecha)}</p>
-        <p>{t.recibo.guarda}</p>
-        <p>{t.recibo.sigue}</p>
-        <p>{t.recibo.respuesta(recibo.correo)}</p>
+        {recibo.test ? <p>{t.recibo.prueba}</p> : (
+          <>
+            <p>{t.recibo.guarda}</p>
+            <p>{t.recibo.sigue}</p>
+            <p>{t.recibo.respuesta(recibo.correo)}</p>
+          </>
+        )}
         <div className="sheet-actions">
           <button type="button" className="secondary" onClick={otro}>{t.recibo.otro}</button>
           <Enlace href="/" className="button-link">{t.recibo.volver}</Enlace>
@@ -245,15 +254,17 @@ export default function ContactForm() {
           />
         </div>
 
-        <label className="check contact-confirm">
-          <input
-            id={`${id}-confirmo`} type="checkbox" checked={borrador.confirmo} required
-            onChange={(e) => cambiar({ confirmo: e.target.checked }, "confirmo")}
-            aria-invalid={de("confirmo") ? true : undefined}
-            aria-describedby={de("confirmo") ? `${id}-confirmo-falla` : undefined}
-          />
-          <span>{F.confirmo}</span>
-        </label>
+        {prueba ? <p className="contact-prueba">{F.prueba}</p> : (
+          <label className="check contact-confirm">
+            <input
+              id={`${id}-confirmo`} type="checkbox" checked={borrador.confirmo} required
+              onChange={(e) => cambiar({ confirmo: e.target.checked }, "confirmo")}
+              aria-invalid={de("confirmo") ? true : undefined}
+              aria-describedby={de("confirmo") ? `${id}-confirmo-falla` : undefined}
+            />
+            <span>{F.confirmo}</span>
+          </label>
+        )}
         {aviso("confirmo")}
 
         <p className="note">{F.guardamos}</p>

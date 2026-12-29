@@ -15,7 +15,7 @@ export default function EmpujonesFuera({ pagos }: { pagos: EmpujonFuera[] }) {
       <ul>
         {pagos.map((p) => (
           <li key={p.tx_hash}>
-            {t.renglon(formatXrp(p.paid_drops, todos.localidad), displayName({ candidate: p.candidate, name: p.name }), p.title)}
+            {t.renglon(formatXrp(p.paid_drops), displayName({ candidate: p.candidate, name: p.name }), p.title)}
           </li>
         ))}
       </ul>

@@ -10,6 +10,7 @@
 // Las frases con {marcas} llevan piezas dentro (lib/i18n/rico.ts): cada idioma
 // conserva las mismas marcas y las pone donde le suene natural.
 
+import { escribirNumero } from "../numeros.ts";
 import { AJUSTES_ES } from "./ajustes/es.ts";
 import { PRACTICA_ES } from "./practica/es.ts";
 import { LIGA_ES } from "./liga/es.ts";
@@ -17,7 +18,7 @@ import { MANUAL_ES } from "./manual/es.ts";
 import { SOCIAL_ES } from "./social/es.ts";
 
 const LOCALIDAD = "es-MX";
-const numero = (n: number) => n.toLocaleString(LOCALIDAD);
+const numero = (n: number) => escribirNumero(n, LOCALIDAD);
 const cuenta = (n: number, uno: string, varios: string) => `${numero(n)} ${n === 1 ? uno : varios}`;
 const votos = (n: number) => cuenta(n, "voto", "votos");
 const lugar = (n: number) => `${n}.º`;
@@ -1372,7 +1373,7 @@ export const ES = {
       no_votes: "Ese grupo no tiene votos que mostrar, así que no hay nada que publicar.",
       bad_trick: "Elige qué maña fue.",
       funder_listed: "Primero saca su cuenta de origen de la lista negra.",
-      bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
+      bad_text: "La traducción debe tener entre 1 y 4,000 caracteres.",
       same_lang: "Ese texto ya está escrito en ese idioma.",
       bad_status: "Ese estado no existe.",
       bad_lang: "Ese idioma no está en el sitio.",
@@ -2236,7 +2237,7 @@ export const ES = {
         "Enciende el modo de pruebas: en Xaman abre {b:Settings}, luego {b:Advanced}, y enciende {b:Developer mode}.",
         "Cambia a la Testnet: en {b:Home} toca el botón de red, arriba a la derecha, y elige {b:XRPL Testnet}.",
         "Pide tu XRP de prueba: en {b:Home} toca {b:Activate your account} y luego {b:Activate account}. "
-        + "En un momento verás tu XRP de juguete, normalmente 1000. Si no te sale, copia tu dirección, "
+        + "En un momento verás tu XRP de juguete, normalmente 1,000. Si no te sale, copia tu dirección, "
         + "ábrela en el {grifo:grifo de XRP de prueba de xrpl.org}, elige {b:Testnet} y pulsa {b:Get Test XRP}.",
       ],
       nota:
@@ -2966,6 +2967,8 @@ export const ES = {
         `Cuéntanos un poco más: ${n === 1 ? "falta" : "faltan"} ${cuenta(n, "carácter", "caracteres")}.`,
       suficiente: "Con eso basta. Puedes dar más detalle si quieres.",
       confirmo: "Confirmo que lo que escribo es verdadero y que es un asunto real.",
+      /** En vez de la casilla, a quien administra (docs/CONTACTO.md, sección 2). */
+      prueba: "Entraste con la wallet de administración, así que esto sale como prueba: no hay casilla que marcar y no gasta el tope diario de nadie.",
       /** El campo trampa: solo lo oye quien usa lector de pantalla, por si llega a él. */
       trampa: "Deja este campo vacío",
       guardamos:
@@ -2976,6 +2979,7 @@ export const ES = {
       bandeja: "Abrir la bandeja de contacto",
     },
     recibo: {
+      prueba: "Fue una prueba. Así queda marcada en la bandeja y en el aviso por correo.",
       sello: "Recibido",
       titulo: "Tu mensaje llegó",
       folio: "Tu número de folio",
@@ -3006,7 +3010,7 @@ export const ES = {
       bad_email: "Ese correo no parece un correo. Revísalo.",
       bad_content: "Di qué contenido pides retirar: su enlace, o el tema y el candidato.",
       too_short: "Cuéntanos un poco más: el mensaje necesita más detalle.",
-      too_long: "El mensaje es demasiado largo: el máximo son 4000 caracteres.",
+      too_long: "El mensaje es demasiado largo: el máximo son 4,000 caracteres.",
       not_confirmed: "Marca la casilla para confirmar que tu mensaje es verdadero.",
       duplicate: "Ese mensaje ya lo recibimos. No hace falta enviarlo otra vez.",
       rate_limited: "Llegaste al límite de mensajes por día. Vuelve mañana.",
@@ -3018,6 +3022,7 @@ export const ES = {
       tituloDePagina: "Bandeja de contacto",
       titulo: "Bandeja de contacto",
       entrada: "Los mensajes que llegan por el formulario de contacto. Solo los ve el admin.",
+      prueba: "Prueba",
       soloAdmin: "Esta bandeja es solo para el admin del sitio.",
       filtros: { new: "Nuevos", attended: "Atendidos", discarded: "Descartados", all: "Todos" },
       estados: { new: "Nuevo", attended: "Atendido", discarded: "Descartado" },
@@ -4076,7 +4081,7 @@ export const ES = {
     temaDePrueba: (n: number) => `Tema de prueba ${numero(n)}`,
     /** Los votos de un candidato dentro de su tema. */
     detalle: (v: number, total: number, topic: string) => `${votos(v)} de ${numero(total)} en «${topic}»`,
-    parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
+    parte: (parte: number) => escribirNumero(parte, LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
     enlace: "Ver La Gran Cinta",
     compartir: "Mira cómo van todos en una sola cinta.",
   },

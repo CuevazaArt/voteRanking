@@ -110,6 +110,19 @@ Decided on December 28, 2026, in the six languages:
 
 `frontend/lib/i18n/nombresDeLaRed.test.ts` and `frontend/lib/i18n/diccionarios.test.ts` guard them.
 
+## How numbers are written
+
+Decided on December 29, 2026:
+
+- **Spanish** writes numbers the way the XRPL's own texts do: a point for the decimals and a comma for the thousands, "12,345.5".
+- **XRP amounts** read the same in the six languages, "0.0015 XRP" and "1,000 XRP", so what the site says matches what the network's pages show. The text that a fan reads when signing does the same (`firma.py`).
+- **The other numbers** in Portuguese and German keep the form of their language, "12.345,5".
+- **Whoever types an amount** can use a comma or a point.
+
+This is how numbers are shown to people. The network's data format has no thousands separator at all. The wallet formats its own numbers with the separators that the phone is set to, so there an amount can still show a decimal comma.
+
+Everything goes through `frontend/lib/numeros.ts` (`escribirNumero` and `escribirMonto`), and a test rejects any number or amount written another way.
+
 ## Doubts for the native review
 
 What the polishing pass left noted for whoever reviews each language. They are not confirmed errors: they are the points where a native speaker's ear is needed.

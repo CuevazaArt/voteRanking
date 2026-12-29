@@ -29,6 +29,8 @@
 // Y lo que se lee en el lienzo (los días y los números) sale de
 // `opciones.rotulos`, que se arma con `rotulosDe(contienda, lengua)`.
 
+import { escribirNumero } from "../numeros.ts";
+
 // ------------------------------------------------------------ identidad
 
 const V = {
@@ -140,8 +142,7 @@ function rotulosDe(contienda, lengua) {
   let numero = miles;
   let diaDeLaSemana = () => "";
   try {
-    const numeros = new Intl.NumberFormat(L.localidad);
-    numero = (x) => numeros.format(Math.round(x));
+    numero = (x) => escribirNumero(Math.round(x), L.localidad);
     const fechas = new Intl.DateTimeFormat(L.localidad, { weekday: "short", timeZone: "UTC" });
     const cierre = Date.parse(`${contienda.cierre}T00:00:00Z`);
     if (!Number.isNaN(cierre)) {
@@ -150,7 +151,7 @@ function rotulosDe(contienda, lengua) {
         return corto.slice(0, 1).toLocaleUpperCase(L.localidad) + corto.slice(1);
       };
     }
-  } catch (e) { /* sin Intl: números con coma y días sin nombre */ }
+  } catch (e) { /* sin Intl: números con espacio y días sin nombre */ }
   const dias = [];
   for (let k = 0; k < n; k++) dias.push(k === 0 ? L.lienzo.hace(n - 1) : k === n - 1 ? L.lienzo.hoy : diaDeLaSemana(k));
   return { dias, numero, lienzo: L.lienzo };

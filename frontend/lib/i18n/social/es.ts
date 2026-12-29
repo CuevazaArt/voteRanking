@@ -1,7 +1,9 @@
 // Los textos del perfil público y de los retos (docs/RETOS_Y_PERFIL.md), en español: el
 // diccionario de origen, como lib/i18n/es.ts. Van en su propia carpeta porque son una sola
 // función que se enciende aparte. Cada idioma tiene aquí su archivo.
-const cuenta = (n: number, uno: string, varios: string) => `${n.toLocaleString("es-MX")} ${n === 1 ? uno : varios}`;
+import { escribirNumero } from "../../numeros.ts";
+
+const cuenta = (n: number, uno: string, varios: string) => `${escribirNumero(n, "es")} ${n === 1 ? uno : varios}`;
 
 /** El nombre del perfil público. Se escribe aquí una sola vez: las frases lo toman de esta constante. */
 const PERFIL = "voterTrove";
@@ -43,7 +45,7 @@ export const SOCIAL_ES = {
     jurado: {
       titulo: "En la Sala del jurado",
       vacio: "Todavía no hay mensajes.",
-      apoyos: (n: number) => (n === 1 ? "Reaccionó 1 persona" : `Reaccionaron ${n.toLocaleString("es-MX")} personas`),
+      apoyos: (n: number) => (n === 1 ? "Reaccionó 1 persona" : `Reaccionaron ${escribirNumero(n, "es")} personas`),
       defiende: "Defiende a {nombre}",
       leer: "Leer completo",
     },
@@ -114,7 +116,7 @@ export const SOCIAL_ES = {
   mios: {
     titulo: "Tus retos",
     nota: "Solo tú ves esta lista.",
-    nuevas: (n: number) => (n === 1 ? "Contestaron a uno de tus retos" : `Tus retos tienen ${n.toLocaleString("es-MX")} respuestas nuevas`),
+    nuevas: (n: number) => (n === 1 ? "Contestaron a uno de tus retos" : `Tus retos tienen ${escribirNumero(n, "es")} respuestas nuevas`),
     ver: "Ver",
     nueva: "Nueva",
     quedan: (dias: number) => (dias <= 1 ? "Se borra hoy" : `Se borra en ${dias} días`),

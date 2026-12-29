@@ -7,6 +7,7 @@ import {
   accionesDe, enlaceDeInvitacion, parte, rutaDeAgente, semaforo,
   type AccionDeAgente, type AgenteDelEquipo, type EquipoDeLiga, type Senales,
 } from "@/lib/liga";
+import { escribirNumero } from "@/lib/numeros";
 import { ForumDoor, useForum } from "./ForumSession";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import { useDecirDeLiga } from "./MiAgente";
@@ -103,7 +104,7 @@ function Tablero({ s, agentes, ocupado, leer }: { s: Senales; agentes: AgenteDel
   const t = liga.equipo.senales;
   const v = liga.equipo.telemetria;
   const n = todos.comun.numero;
-  const decimal = (x: number) => x.toLocaleString(todos.localidad, { maximumFractionDigits: 1 });
+  const decimal = (x: number) => escribirNumero(x, todos.localidad, { maximumFractionDigits: 1 });
   const nombre = (id: number) => agentes.find((a) => a.id === id)?.agent_name ?? liga.agentes.sinNombre(id);
   const coincide = (c: { topics: number; same: number }) => t.nuevo.valor(c.same, c.topics);
   const panel = s.same_first.panel;

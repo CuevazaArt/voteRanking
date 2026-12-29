@@ -37,12 +37,12 @@ function play(steps: [tx: string, wallet: string, candidate: string, at: number,
 
 test("costo: el primero es gratis y luego sube al cuadrado", () => {
   assert.deepEqual([1, 2, 3, 4, 11].map((n) => voteCostDrops(n, 1000)), [0, 1000, 4000, 9000, 100000]);
-  assert.equal(formatXrp(1500, L), "0.0015 XRP");
-  assert.equal(formatXrp(2_500_000, L), "2.5 XRP");
-  assert.equal(formatXrp(2_500_000, "de-DE"), "2,5 XRP");
-  assert.equal(formatCost(0, L, ES.voto.gratis), "sin precio");
-  assert.equal(formatCost(0, EN.localidad, EN.voto.gratis), "no price");
-  assert.equal(formatCost(4000, L, ES.voto.gratis), "0.004 XRP");
+  assert.equal(formatXrp(1500), "0.0015 XRP");
+  assert.equal(formatXrp(2_500_000), "2.5 XRP");
+  assert.equal(formatXrp(1_234_500_000), "1,234.5 XRP");
+  assert.equal(formatCost(0, ES.voto.gratis), "sin precio");
+  assert.equal(formatCost(0, EN.voto.gratis), "no price");
+  assert.equal(formatCost(4000, ES.voto.gratis), "0.004 XRP");
 });
 
 test("textos cortos", () => {

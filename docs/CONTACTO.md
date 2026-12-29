@@ -31,7 +31,15 @@ Everything lives on the server (`indexer/voteranking_indexer/contact.py`), with 
 | **Minimum detail** | Required reason, name of 2 to 80 characters, email shaped like an email address, message with at least 40 characters of detail (Japanese, Korean and Chinese count more per character) and at most 4,000. |
 | **Confirmation box** | Without ticking it, nothing is sent. |
 | **Duplicates** | A message identical to another one from the last 24 hours is not stored twice. |
+| **Tests** | What the admin sends while signed in is a test (see below). |
 | **Same site** | Sending is only accepted from voteRanking's pages (the `app/api/forum` bridge already required this for the forum). |
+
+**Test mode** (decided on December 29, 2026). A message sent with the admin's session open is stored as a test. The page replaces the confirmation box with a notice, the receipt says that it was a test, and the inbox and the email notice show it too.
+
+- The server decides it from the session, never from anything in the form: a form that claims to be a test is treated like any other (`api.py`).
+- Tests do not count towards anyone's daily limits, and a test with the same text can be repeated. They have their own cap of 10 in 24 hours, for messages and for email notices.
+- The ticket, the trap field and the minimum detail still apply, so a test follows the same path as a real message.
+- If the session has expired, the server asks for the confirmation and the page shows the box again.
 
 All the numbers are provisional, like the rest of the paradigm: they are in `ContactRules` and are adjusted with experience.
 
@@ -39,7 +47,7 @@ All the numbers are provisional, like the rest of the paradigm: they are in `Con
 
 ## 3. What is stored and what is not
 
-In the `contact_messages` table (migration `0008_contacto.sql`): reference number, reason, name, email, content in question, message, language of the page, date and status.
+In the `contact_messages` table (migration `0008_contacto.sql`): reference number, reason, name, email, content in question, message, language of the page, date and status. Since migration `0150_contacto_de_prueba.sql` it also says whether it was a test.
 
 - **The internet address is not stored.** Only a fingerprint that changes every day and that serves to count the submissions; with it nobody can be followed from one day to the next.
 - **After two days at most, the fingerprint cannot be undone.** Since December 21, 2026 it carries a random salt for that day (`huella.py`, table `daily_salts`), which is then deleted. While the salt exists, whoever has the database and the server's key at the same time could undo it ([REPORTE_RAPIDO.md](REPORTE_RAPIDO.md)). Before, whoever had the server's key could try all the addresses until hitting the right one; the fingerprints stored before that change still have that limit.
@@ -68,6 +76,7 @@ Decided on December 29, 2026: one email per message, sent through the email serv
 - **What it carries:** the reference number, the reason and the time in UTC. **Never** the name, the email address or the text of whoever wrote: those stay in the inbox. It has no link either; it says to open the inbox on the site.
 - **When it is sent:** after the message is stored and the person already has their reference number. Nobody waits for the email. If sending fails, the message is there all the same.
 - **If the service does not answer**, or says it cannot do it right now, it is tried up to three times in about 20 seconds. If it still fails, the server log says so, with the reference number and the error number, and never the address or the key. A restart of the server at that moment loses the notice, never the message.
+- **A test says so** in the subject and in the first line, and does not use up the notices of real messages.
 - **Daily cap:** 20 notices in 24 hours. The last one says that no more will arrive for now and to look in the inbox. The count is kept in memory, so it starts again when the server restarts.
 - **One recipient only.** It is a variable on the server, it is not in the code and the form cannot change it.
 

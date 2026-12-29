@@ -185,7 +185,7 @@ function VotoDeLaCinta({ primero, status, statusKnown, now, nombreDe, onVote }: 
     : [
       otra?.action === "move" ? t.espera(nombreDe(otra.from), waitText(otra.availableAt - now, todos.tiempo)) : "",
       member?.age === "teen" ? todos.cuenta.edad.sinPagos
-        : opcion.available ? t.costo(formatXrp(opcion.costDrops, todos.localidad)) : t.tope,
+        : opcion.available ? t.costo(formatXrp(opcion.costDrops)) : t.tope,
     ].filter(Boolean).join(" ");
   const sePuede = incierto || !pagar || (opcion.available && member?.age !== "teen");
   return (

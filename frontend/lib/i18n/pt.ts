@@ -2173,7 +2173,7 @@ export const PT: Textos = {
         "Ligue o modo de testes: no Xaman abra {b:Settings}, depois {b:Advanced}, e ligue {b:Developer mode}.",
         "Mude para a Testnet: em {b:Home}, toque no botão de rede no canto superior direito e escolha {b:XRPL Testnet}.",
         "Peça seu XRP de teste: em {b:Home}, toque em {b:Activate your account} e depois em {b:Activate account}. "
-        + "Em instantes você vai ver seu XRP de brinquedo, normalmente 1.000. Se não aparecer, copie seu endereço, "
+        + "Em instantes você vai ver seu XRP de brinquedo, normalmente 1,000 XRP. Se não aparecer, copie seu endereço, "
         + "abra o {grifo:faucet de XRP de teste do xrpl.org}, escolha {b:Testnet} e toque em {b:Get Test XRP}.",
       ],
       nota:
@@ -2191,7 +2191,7 @@ export const PT: Textos = {
         "Toque em {b:Votar com o Xaman} e escreva sua idade. Só guardamos uma faixa.",
         "No computador você verá um código QR: escaneie com o Xaman. No celular, toque em {b:Abrir o Xaman para assinar}. Essa única assinatura dá seu voto, que não tem preço, e abre sua conta.",
         "O Xaman mostra o que você vai assinar. Confira duas coisas: que diga {b:XRPL Testnet} e que o valor seja "
-        + "minúsculo (0,000001 XRP no seu voto).",
+        + "minúsculo (0.000001 XRP no seu voto).",
         "Se estiver tudo certo, deslize para assinar. Se algo parecer estranho, cancele: nada é enviado.",
         "Volte ao voteRanking. Primeiro você verá {b:Assinado!} e, alguns segundos depois, {b:Voto confirmado!} Pronto, você votou!",
       ],
@@ -2222,7 +2222,7 @@ export const PT: Textos = {
           pregunta: "Se meu voto não tem preço, por que o Xaman diz que estou mandando XRP?",
           respuesta:
             "Para ficar escrito no caderno, o voto precisa viajar como um pagamento com sua nota. "
-            + "Seu voto manda o mínimo que a XRPL aceita, 0,000001 XRP de teste, mais uma taxa igualmente pequena.",
+            + "Seu voto manda o mínimo que a XRPL aceita, 0.000001 XRP de teste, mais uma taxa igualmente pequena.",
         },
         {
           pregunta: "Dá para explorar sem carteira?",
@@ -2736,7 +2736,7 @@ export const PT: Textos = {
     },
     problemas: {
       vacio: "Digite um valor.",
-      formato: "Digite o valor só com números, por exemplo 2,5.",
+      formato: "Digite o valor só com números, por exemplo 2.5.",
       minimo: (minimo: string) => `O menor apoio é de ${minimo}.`,
       maximo: (maximo: string) => `O maior apoio é de ${maximo}.`,
     },
@@ -2882,6 +2882,8 @@ export const PT: Textos = {
         `Conte um pouco mais: ${n === 1 ? "falta" : "faltam"} ${cuenta(n, "caractere", "caracteres")}.`,
       suficiente: "Já está bom assim. Se quiser, pode dar mais detalhes.",
       confirmo: "Confirmo que o que escrevo é verdadeiro e que é um assunto real.",
+      /** En vez de la casilla, a quien administra (docs/CONTACTO.md, sección 2). */
+      prueba: "Você entrou com a carteira de administração, então isto sai como teste: não há caixa para marcar e não gasta o limite diário de ninguém.",
       trampa: "Deixe este campo vazio",
       guardamos:
         "Guardamos o que você escreve aqui e a data, para poder atender você. Sem rastreadores.",
@@ -2891,6 +2893,7 @@ export const PT: Textos = {
       bandeja: "Abrir a caixa de contato",
     },
     recibo: {
+      prueba: "Foi um teste. Fica marcado assim na caixa de entrada e no aviso por e-mail.",
       sello: "Recebido",
       titulo: "Recebemos sua mensagem",
       folio: "Seu protocolo",
@@ -2932,6 +2935,7 @@ export const PT: Textos = {
       tituloDePagina: "Caixa de contato",
       titulo: "Caixa de contato",
       entrada: "As mensagens que chegam pelo formulário de contato. Só o admin vê.",
+      prueba: "Teste",
       soloAdmin: "Esta caixa é só para o admin do site.",
       filtros: { new: "Novas", attended: "Atendidas", discarded: "Descartadas", all: "Todas" },
       estados: { new: "Nova", attended: "Atendida", discarded: "Descartada" },
@@ -3225,7 +3229,7 @@ export const PT: Textos = {
       cancelada: "Assinatura cancelada. Nada foi enviado.",
       fallo: "Não foi possível assinar a entrada.",
       firmada: "Assinada! Sua entrada está a caminho do ledger.",
-      costo: "O voteRanking não cobra nada. A XRPL pede um pagamento mínimo de 0,000001 XRP, que na Testnet é dinheiro de teste.",
+      costo: "O voteRanking não cobra nada. A XRPL pede um pagamento mínimo de 0.000001 XRP, que na Testnet é dinheiro de teste.",
     },
     espera: {
       titulo: "Esperando o ledger do sorteio",
@@ -3253,7 +3257,7 @@ export const PT: Textos = {
     reglas: {
       titulo: "Como funciona",
       boleto: (n: number) => `Cada ${n} semanas da temporada em que você segue algum tema rendem um bilhete. Os Empurrões não rendem bilhetes.`,
-      entrar: "Você entra com uma assinatura por sorteio. É um pagamento de 0,000001 XRP para a conta do projeto: o mínimo da XRPL, não um preço. Só entra quem pede.",
+      entrar: "Você entra com uma assinatura por sorteio. É um pagamento de 0.000001 XRP para a conta do projeto: o mínimo da XRPL, não um preço. Só entra quem pede.",
       sitio: "Só vale a entrada que nasce de um pedido do site. Um pagamento enviado direto à XRPL com a nota do sorteio não participa: não é apagado nem punido, e aparece marcado na lista.",
       antiguedad: (dias: number) => `Seu primeiro voto contado precisa ter ${dias} dias quando a lista fecha.`,
       minimo: (n: number) => `Com menos de ${n} pessoas não há sorteio, e nada se acumula.`,

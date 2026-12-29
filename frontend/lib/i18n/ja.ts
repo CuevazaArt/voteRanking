@@ -2850,6 +2850,8 @@ export const JA: Textos = {
       faltan: (n: number) => `もう少し詳しく書いてください（あと${cuenta(n, "文字")}ほど）。`,
       suficiente: "これで十分です。さらに詳しく書いてもかまいません。",
       confirmo: "書いた内容が事実であり、実際の用件であることを確認します。",
+      /** En vez de la casilla, a quien administra (docs/CONTACTO.md, sección 2). */
+      prueba: "管理者用ウォレットで入っているため、これはテストとして送信されます。チェックは不要で、誰の1日の上限も減りません。",
       trampa: "この欄は空のままにしてください",
       guardamos:
         "対応のために、ここに書かれた内容と日付を保存します。トラッカーは使いません。",
@@ -2859,6 +2861,7 @@ export const JA: Textos = {
       bandeja: "お問い合わせの受信箱を開く",
     },
     recibo: {
+      prueba: "これはテストでした。受信箱とメール通知にもテストと表示されます。",
       sello: "受付済み",
       titulo: "メッセージを受け取りました",
       folio: "受付番号",
@@ -2899,6 +2902,7 @@ export const JA: Textos = {
       tituloDePagina: "お問い合わせの受信箱",
       titulo: "お問い合わせの受信箱",
       entrada: "お問い合わせフォームから届いたメッセージです。管理者だけが見られます。",
+      prueba: "テスト",
       soloAdmin: "この受信箱はサイトの管理者専用です。",
       filtros: { new: "新着", attended: "対応済み", discarded: "破棄", all: "すべて" },
       estados: { new: "新着", attended: "対応済み", discarded: "破棄" },

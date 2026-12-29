@@ -354,7 +354,7 @@ function Ranking({ r, movidos, cadena, conArte, semana, alSeguir }: {
             />{" "}
           </>
         )}
-        {mesa.pagados(r.pagadosQuedan, r.topePagados, formatXrp(r.siguienteCosto, todos.localidad))}
+        {mesa.pagados(r.pagadosQuedan, r.topePagados, formatXrp(r.siguienteCosto))}
       </p>
       <p className="my-actions">
         <Enlace href={destino(r)} className="button-link">{t.votar}</Enlace>

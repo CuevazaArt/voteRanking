@@ -36,6 +36,7 @@ TIMEOUT = 10.0
 # Lo que se espera antes de cada intento. Repetir un aviso no hace daño; perderlo, sí.
 PAUSES = (0.0, 3.0, 15.0)
 PER_DAY = 20
+TESTS_PER_DAY = 10  # las pruebas de quien administra no gastan los avisos de los demás
 DAY = 24 * 3600.0
 MAX_BODY = 100_000
 
@@ -81,25 +82,28 @@ class ContactNotice:
         self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirects())
         self._lock = threading.Lock()
         self._sent: deque[float] = deque()
+        self._tests: deque[float] = deque()
 
     def __repr__(self) -> str:  # ni la clave ni la dirección salen en un registro
         return "ContactNotice()"
 
-    def _place(self) -> int:
+    def _place(self, test: bool = False) -> int:
         """Qué número de aviso es este en las últimas 24 horas, o 0 si ya no cabe."""
         with self._lock:
             now = self._clock()
-            while self._sent and now - self._sent[0] >= DAY:
-                self._sent.popleft()
-            if len(self._sent) >= self._per_day:
+            sent, most = (self._tests, TESTS_PER_DAY) if test else (self._sent, self._per_day)
+            while sent and now - sent[0] >= DAY:
+                sent.popleft()
+            if len(sent) >= most:
                 return 0
-            self._sent.append(now)
-            return len(self._sent)
+            sent.append(now)
+            return len(sent)
 
-    def _mail(self, folio: str, reason: str, received_at: str, last: bool) -> dict:
+    def _mail(self, folio: str, reason: str, received_at: str, last: bool, test: bool = False) -> dict:
         at = datetime.fromisoformat(received_at).astimezone(timezone.utc)
         lines = [
-            "Llegó un mensaje por el formulario de contacto de voteRanking.", "",
+            "ES UNA PRUEBA: la mandó la wallet de administración." if test
+            else "Llegó un mensaje por el formulario de contacto de voteRanking.", "",
             f"Folio: {folio}",
             f"Motivo: {REASONS.get(reason, REASONS['other'])}",
             f"Hora: {at:%d/%m/%Y %H:%M} UTC", "",
@@ -109,7 +113,7 @@ class ContactNotice:
             lines += ["", f"Este es el aviso {self._per_day} en 24 horas y por ahora es el último. "
                           "Los mensajes que sigan llegando se guardan igual: míralos en la bandeja."]
         return {"to": self._to, "from": {"address": self._sender, "name": "voteRanking"},
-                "subject": f"Mensaje de contacto {folio}", "text": "\n".join(lines)}
+                "subject": f"{'[Prueba] ' if test else ''}Mensaje de contacto {folio}", "text": "\n".join(lines)}
 
     def _try(self, mail: dict) -> tuple[str, bool]:
         """(qué falló, si vale la pena repetir). Sin falla, el primero va vacío."""
@@ -133,14 +137,15 @@ class ContactNotice:
             return "contestó algo que no se entiende", False
         return ("", False) if taken else ("rechazó la dirección de destino", False)
 
-    def send(self, *, folio: str, reason: str, received_at: str) -> bool:
+    def send(self, *, folio: str, reason: str, received_at: str, test: bool = False) -> bool:
         """Manda el aviso. Nunca lanza un error: el mensaje ya está guardado."""
         try:
-            place = self._place()
+            place = self._place(test)
             if not place:
-                log.warning("Aviso de contacto %s sin mandar: ya salieron %s en 24 horas", folio, self._per_day)
+                log.warning("Aviso de contacto %s sin mandar: ya salieron %s en 24 horas", folio,
+                            TESTS_PER_DAY if test else self._per_day)
                 return False
-            mail = self._mail(folio, reason, received_at, last=place == self._per_day)
+            mail = self._mail(folio, reason, received_at, last=not test and place == self._per_day, test=test)
             for pause in self._pauses:
                 if pause:
                     self._sleep(pause)

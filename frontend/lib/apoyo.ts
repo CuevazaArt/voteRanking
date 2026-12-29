@@ -11,6 +11,7 @@
 // firmado con la wallet de siempre. La lista FORMAS_DE_APOYO es el lugar
 // donde se suman otras cuando se decida (otras criptos, medios de pago).
 import { GRACIAS } from "./gracias.ts";
+import { escribirMonto } from "./numeros.ts";
 
 /** La nota vacía de un apoyo, y la que lleva el dibujo de gracias. Deben coincidir
  * con MEMO_TYPE_SUPPORT y MEMO_TYPE_THANKS del lector. */
@@ -114,10 +115,9 @@ export function problemaAlEscribir(texto: string, forma: FormaDeApoyo): Problema
   return leerMonto(`${texto.trim()}9`, forma).ok ? null : leido.problema;
 }
 
-/** 2500000 unidades -> "2.5 XRP". En la Testnet es XRP de prueba, sin valor. */
-export function formatoDeMonto(unidades: number, forma: FormaDeApoyo, idioma = "es-MX"): string {
-  const monto = unidades / forma.unidadesPorMoneda;
-  return `${monto.toLocaleString(idioma, { maximumFractionDigits: forma.decimales })} ${forma.moneda}`;
+/** 2500000 unidades -> "2.5 XRP", igual en los seis idiomas. En la Testnet es XRP de prueba, sin valor. */
+export function formatoDeMonto(unidades: number, forma: FormaDeApoyo): string {
+  return `${escribirMonto(unidades / forma.unidadesPorMoneda, forma.decimales)} ${forma.moneda}`;
 }
 
 // ---- La transacción ----

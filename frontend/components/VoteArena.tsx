@@ -263,7 +263,7 @@ export default function VoteArena({
             frase={t.gratisCon(faltaParaMover(free, now) === 0, waitText(faltaParaMover(free, now), todos.tiempo))}
             con={{ nombre: <strong>{nameOf(free.candidate)}</strong> }}
           />{" "}
-          {t.pagados(paidLeft, status.max_paid_votes, formatXrp(status.next_cost_drops, todos.localidad))}{" "}
+          {t.pagados(paidLeft, status.max_paid_votes, formatXrp(status.next_cost_drops))}{" "}
           <Enlace href={TROVE}>{p.siguiente.misVotos}</Enlace>
         </p>
       )}
@@ -350,7 +350,7 @@ export default function VoteArena({
         <p className="note">
           {t.reglas(
             duration(cooldownSeconds, todos.tiempo), maxPaid,
-            [2, 3, 4].map((n) => formatXrp(costUnit * (n - 1) ** 2, todos.localidad)),
+            [2, 3, 4].map((n) => formatXrp(costUnit * (n - 1) ** 2)),
           )}
           {(status.price_scale ?? priceScale) ? ` ${t.freno}` : ""}
         </p>

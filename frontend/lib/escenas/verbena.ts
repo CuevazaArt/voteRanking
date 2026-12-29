@@ -16,6 +16,8 @@
 // son los dibujos propios del banco (public/scenes/).
 //
 
+import { escribirNumero } from "../numeros.ts";
+
 // ------------------------------------------------------------ identidad
 
 const V = {
@@ -416,7 +418,7 @@ function liston(ctx, m, x, y, str, p, { color = V.rosa, tam = 64, sub = "", max 
 }
 
 /** Número que corre con suavidad (contador de votos). */
-const cifra = (n) => Math.round(n).toLocaleString("en-US");
+const cifra = (n, op) => escribirNumero(Math.round(n), (op && op.idioma) || "en");
 
 // ------------------------------------------------------------ textos
 
@@ -574,7 +576,7 @@ const RELEVO = {
       // Número de lugar (se voltea al cambiar).
       const vuelta = i <= 1 ? avance(t, rebasa + 0.2, rebasa + 0.7) : 0;
       medallon(ctx, x + w / 2, suelo + 46 * u, 26 * u, i + 1, vuelta, lugar);
-      texto(ctx, cifra(votos[i]), x + w / 2, suelo - 14 * u, 30 * u, V.noche, { max: w - 12 * u });
+      texto(ctx, cifra(votos[i], op), x + w / 2, suelo - 14 * u, 30 * u, V.noche, { max: w - 12 * u });
       ctx.restore();
     }
 
@@ -837,8 +839,8 @@ function hazVoto({ pagado }) {
       const tamC = (m.retrato ? 64 : 48) * u;
       ctx.save();
       ctx.beginPath(); ctx.rect(cx - 300 * u, cyC - tamC * 1.05, 600 * u, tamC * 1.35); ctx.clip();
-      texto(ctx, `${cifra(ent)} ${T.votos}`, cx, cyC - frac * tamC * 1.2, tamC, V.papel);
-      if (frac > 0) texto(ctx, `${cifra(ent + 1)} ${T.votos}`, cx, cyC + (1 - frac) * tamC * 1.2, tamC, col);
+      texto(ctx, `${cifra(ent, op)} ${T.votos}`, cx, cyC - frac * tamC * 1.2, tamC, V.papel);
+      if (frac > 0) texto(ctx, `${cifra(ent + 1, op)} ${T.votos}`, cx, cyC + (1 - frac) * tamC * 1.2, tamC, col);
       ctx.restore();
 
       // La papeleta: sube, se dobla, vuela.
@@ -1340,7 +1342,7 @@ const CARRERA = {
         ctx.beginPath(); redondeado(ctx, xB, y - hB / 2, largo, hB * 0.22, hB * 0.11); ctx.fill();
         // Nombre dentro de la barra y cifra al final.
         const nom = nombreDe(c, op);
-        const anchoCifra = texto(ctx, cifra(votos[i]), xB + largo - 18 * u, y + hB * 0.2, hB * 0.5, V.noche, { alinea: "right" });
+        const anchoCifra = texto(ctx, cifra(votos[i], op), xB + largo - 18 * u, y + hB * 0.2, hB * 0.5, V.noche, { alinea: "right" });
         // El nombre va dentro si cabe completo; si la barra es corta, sale a su derecha en papel.
         ctx.save(); try { ctx.fontStretch = "condensed"; } catch { /* nada */ }
         ctx.font = `800 ${hB * 0.55}px ${LETRA}`;
