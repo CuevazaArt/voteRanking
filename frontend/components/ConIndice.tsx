@@ -12,7 +12,7 @@ export type Seccion = { /** El id de su título. */ id: string; titulo: string }
  */
 export default function ConIndice({ secciones, caja, children }: { secciones: readonly Seccion[]; /** Va debajo del índice. */ caja?: ReactNode; children: ReactNode }) {
   const t = useTextos().guia.indice;
-  const [actual, setActual] = useState(secciones[0]?.id);
+  const [actual, setActual] = useState(secciones[0]?.id ?? "");
   const lado = useRef<HTMLDivElement>(null);
   const ids = secciones.map((s) => s.id).join("|");
   useEffect(() => {
@@ -23,7 +23,7 @@ export default function ConIndice({ secciones, caja, children }: { secciones: re
       const lista = ids.split("|");
       const alFinal = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       const pasados = lista.filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < 160);
-      setActual(alFinal && window.scrollY > 0 ? lista.at(-1) : pasados.at(-1) ?? lista[0]);
+      setActual((alFinal && window.scrollY > 0 ? lista.at(-1) : pasados.at(-1) ?? lista[0]) ?? "");
     };
     const pide = () => { cuadro ||= requestAnimationFrame(mira); };
     mira();
