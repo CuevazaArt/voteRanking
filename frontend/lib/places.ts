@@ -32,8 +32,8 @@ export const placeShown = (p: { rank?: number | null; position?: number | null }
   p.rank ?? p.position ?? null;
 
 /** Lo mismo para una fila de la tabla: sin votos no hay lugares (decisión del 28 de diciembre de 2026). */
-export const placeInTable = (r: { rank?: number | null; position?: number | null; votes: number }): number | null =>
-  r.votes > 0 ? placeShown(r) : null;
+export const placeInTable = (r: { rank?: number | null; position?: number | null; votes: number | null }): number | null =>
+  (r.votes ?? 0) > 0 ? placeShown(r) : null;
 
 /** Cómo se nombra una fila en las gráficas: su medalla o su lugar, y solo el nombre si no tiene votos. */
 export const conSuLugar = (r: { rank: number; votes: number }, nombre: string): string =>

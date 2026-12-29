@@ -7,7 +7,7 @@ import { buscador } from "@/lib/buscador";
 import { buscar } from "@/lib/busqueda";
 import { parseQuery, pretty } from "@/lib/explorer";
 import { alternativas, textos } from "@/lib/i18n";
-import { placeShown } from "@/lib/places";
+import { placeInTable } from "@/lib/places";
 import { enLaRed } from "@/lib/nombres";
 import { juntar, parseSeccion, type Seccion } from "@/lib/resultados";
 import { primeroTuRegion, regionDeIdioma } from "@/lib/regiones";
@@ -113,15 +113,18 @@ export default async function SearchPage({ params, searchParams }: { params: Par
                 {c.id && <>{punto}<Enlace href={enLaRed(c.id)}>{t.verEnElMapa}<span className="sr-only">: {c.name}</span></Enlace></>}
                 {c.topics.length ? (
                   <ul className="places">
-                    {c.topics.map((p) => (
-                      <li key={`${p.galaxy}/${p.topic}`}>
-                        <Rico
-                          frase={placeShown(p) ? t.conLugar(placeShown(p)!) : t.sinLugar}
-                          con={{ topic: <Enlace href={rutaDelTema(p.topic)}>{p.title}</Enlace> }}
-                        />
-                        {p.votes !== null && <small>{punto}{t.votosHoy(p.votes)}</small>}
-                      </li>
-                    ))}
+                    {c.topics.map((p) => {
+                      const lugar = placeInTable(p); // sin votos no hay lugares (docs/PORTADA.md)
+                      return (
+                        <li key={`${p.galaxy}/${p.topic}`}>
+                          <Rico
+                            frase={lugar ? t.conLugar(lugar) : t.sinLugar}
+                            con={{ topic: <Enlace href={rutaDelTema(p.topic)}>{p.title}</Enlace> }}
+                          />
+                          {p.votes !== null && <small>{punto}{p.votes > 0 ? t.votosHoy(p.votes) : todos.comun.sinVotos}</small>}
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : <small>{punto}{t.sinTema}</small>}
               </li>

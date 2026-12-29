@@ -98,6 +98,7 @@ Every page, button, sheet, filter and link, with and without a session, on a pho
 | Vote sheet | "Keep voting" could offer a topic already voted. | Low | Fixed. |
 | Quick bar, ribbon | A Boost with no free vote was announced as "Your vote is here". | Medium | Fixed. |
 | Charts, archive, vote page, Trove, ribbon | A candidate with no votes still had a place ([PORTADA.md](PORTADA.md): no votes, no place). | Medium | Fixed in all of them. |
+| Search | A candidate with no votes still had a place ("1st in… 0 votes"). Seen on the published site right after the review. | Low | Fixed. |
 | Trove | A rival appeared by its short name in English. | Low | Fixed. |
 | Topic | If history, radar or trends failed, the whole page fell; the podium vanished between seasons. | Medium | Fixed: each part fails on its own. |
 | Vote sheet, on a slow phone | Opened with a tap just as the page finished loading and then closed, it opened again by itself. | Medium | Fixed: a tap the button already answered is not repeated. |

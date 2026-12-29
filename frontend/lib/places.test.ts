@@ -45,6 +45,7 @@ test("el lugar que se muestra es el compartido; si no llega, el orden único", (
 test("sin votos no hay lugares: ni en las tablas ni en las gráficas", () => {
   assert.equal(placeInTable({ rank: 2, votes: 3 }), 2);
   assert.equal(placeInTable({ rank: 2, votes: 0 }), null);
+  assert.equal(placeInTable({ position: 1, votes: null }), null, "la búsqueda trae votos nulos si el tema no tiene temporada");
   assert.equal(conSuLugar({ rank: 1, votes: 4 }, "Merlin"), "🥇 Merlin");
   assert.equal(conSuLugar({ rank: 4, votes: 1 }, "Faust"), "#4 Faust");
   assert.equal(conSuLugar({ rank: 5, votes: 0 }, "Circe"), "Circe");
