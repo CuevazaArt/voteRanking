@@ -948,6 +948,9 @@ export const EN: Textos = {
     cancelando: "Canceling…",
     /** El enlace para entrar, cuando lo pide nuestro servidor (lib/wallets/servidor.ts). */
     abrir: "Open Xaman",
+    /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
+    otraVez: "Open Xaman again",
+    noSalio: "Didn't the request show up in Xaman? Open it again from here. It's the same request, so nothing gets signed twice.",
     qrAlt: "QR code to connect with Xaman",
     qrPie: "On a computer: scan it with Xaman.",
     /** La hoja de conectar en una computadora (components/HojaDeConexion.tsx). */

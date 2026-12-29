@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import AbrirXaman from "@/components/AbrirXaman";
 import { useDecir, useTextos } from "@/components/Idioma";
 import Identidad from "@/components/Identidad";
 import EsperaDeXaman from "@/components/EsperaDeXaman";
@@ -106,7 +107,7 @@ function SignInPrompt({ prompt, onCancel }: { prompt: SignPrompt; onCancel(): vo
     <div className="sign-prompt card" role="status" aria-live="polite">
       <p><strong>{t.fuerte}</strong> {t.texto}</p>
       <p className="note">{prompt.pushed ? t.aviso : t.abrelo}</p>
-      <a ref={link} className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">{t.abrir}</a>{" "}
+      <AbrirXaman enlace={link} link={prompt.link} texto={t.abrir} />{" "}
       <button type="button" className="secondary" onClick={onCancel}>{todos.wallet.cancelar}</button>
       {prompt.qr && (
         <figure className="qr">

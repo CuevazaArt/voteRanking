@@ -67,3 +67,19 @@ The rules above apply the same way on that path (`lib/wallets/servidor.ts` uses 
 With Xaman and a real phone: that on signing it opens the topic page (its documentation says so), that it accepts `expire` from the browser, that it allows canceling and querying the request with a new receipt, and how it returns on iPhone. The tests use a fake Xaman.
 
 With the site added as an icon on the phone ([EN_EL_CELULAR.md](EN_EL_CELULAR.md), section 5): that on Android Xaman returns to the icon, and what happens on iPhone, where the icon shares nothing with Safari.
+
+## 6. When Xaman opens without showing the request (December 29, 2026)
+
+**What was seen.** On a real Android phone, a fan tapped "Open Xaman to sign", Xaman opened, and the request was not there. After leaving Xaman and going back in, it appeared, was signed and counted. The next vote, minutes later, opened normally with about one second of loading.
+
+**What the site does.** The button only appears once Xaman has answered with the request, so the site never opens Xaman before the request exists.
+
+**The most likely cause is in Xaman for Android.** Its authors reproduced the same symptom on December 5 and 6, 2026: if Android had ended the app in the background, opening a request, from a notification or from a **link**, starts the app, asks for the passcode and stays on Home without the request (with a link, 0 of 2 tries showed it; 2 of 2 with the correction). The correction is in the code of version 5.5.0. The newest version seen in the stores on December 29 was 5.4.0, from late November. It cannot be proven for that vote: nothing recorded the state of the app on that phone.
+
+The second of loading in the normal case is Xaman fetching the request and, since 5.4.0, checking the account before it enables "Slide to accept".
+
+**The way out.** On a phone, whoever tapped the button and comes back without having seen the request finds, after 3 seconds, "Open Xaman again" and one line that explains it (`components/AbrirXaman.tsx`). It is the same link to the same request: rule 4 still holds and no second payment is requested. If Xaman says that the request was opened, the line is removed. It is used when connecting, voting, supporting, in the Piece Draw and in the Jury Room.
+
+**Still to be verified** with a real phone whose Xaman was ended by Android, because the tests use a fake Xaman.
+
+Sources (read on December 29, 2026): https://github.com/WietseWind/Xaman-App/issues/728, https://github.com/WietseWind/Xaman-App/pull/736 and https://help.xaman.app/app/current-version/current-release

@@ -5,6 +5,7 @@ import { enlaceDeTransaccion } from "@/lib/explorador";
 import { ForumProblem, forumApi } from "@/lib/forumApi";
 import { rutaDelSorteo, walletCorta, type Acta, type MisSorteos, type Sorteo, type Sorteos } from "@/lib/sorteo";
 import { WalletProblem, type SignPrompt } from "@/lib/wallets";
+import AbrirXaman from "./AbrirXaman";
 import EnlaceAfuera from "./EnlaceAfuera";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Fecha } from "./Fecha";
@@ -180,7 +181,7 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
                       {!prompt ? <p>{t.firma.preparando}</p> : (
                         <>
                           <p>{prompt.pushed ? t.firma.enviada : t.firma.abre}</p>
-                          <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">{t.firma.abrir}</a>
+                          <AbrirXaman link={prompt.link} texto={t.firma.abrir} />
                           {prompt.qr && (
                             <figure className="qr">
                               <img src={prompt.qr} width={220} height={220} alt={t.firma.qr} />
