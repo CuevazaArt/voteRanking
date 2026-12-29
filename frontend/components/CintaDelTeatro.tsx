@@ -231,7 +231,7 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
       <div className="teatro-cinta-pie">
         {/* Votar va primero y es el único botón fuerte: lo demás es para jugar con la cinta. */}
         {enlaza && (
-          <Enlace href={`${destino}#votar-titulo`} className="button-link">{apoyar ? todos.teatro.votarPor(nombreDe(apoyar.slug)) : todos.voto.votar}</Enlace>
+          <Enlace href={`${destino}#votar-titulo`} className="button-link">{apoyar ? todos.teatro.votarPor(nombreDe(apoyar.slug)) : todos.voto.mesa.votar}</Enlace>
         )}
         <button type="button" className="secondary teatro-mas" ref={masRef} aria-expanded={mas} aria-controls="teatro-botones" onClick={alPedirMas}>
           {todos.teatro.mas}
