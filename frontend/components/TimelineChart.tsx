@@ -5,6 +5,7 @@ import { pretty, type TimelineVote } from "@/lib/api";
 import { escapeHtml } from "@/lib/escape";
 import { fechaOficial } from "@/lib/fechas";
 import { enRenglones, esAngosta, LETRA, leyendaAngosta } from "@/lib/graficas";
+import { temaCorto } from "@/lib/ultimo";
 import { GRAFICA } from "@/lib/verbena";
 import { useZonaLocal } from "./Fecha";
 import { useTextos } from "./Idioma";
@@ -59,8 +60,8 @@ export default function TimelineChart({ votes, titulos = {}, nombres = {} }: {
               inside: true, margin: -8, align: "left", verticalAlign: "bottom", padding: [0, 0, fila / 2 - letras - 4, 0],
               formatter: (topic: string) => preguntas.get(topic)!.join("\n"),
             }
-          // Un título más largo que el margen se corta con puntos suspensivos; entero sale en el globo.
-          : { color: GRAFICA.texto, formatter: titulo, width: 168, overflow: "truncate" },
+          // Sin la entrada de la pregunta, que todas comparten: cortadas, se leían iguales. Entera sale en el globo.
+          : { color: GRAFICA.texto, formatter: (topic: string) => temaCorto(titulo(topic)), width: 168, overflow: "truncate" },
         ...(abajo && { axisLine: { show: false }, axisTick: { show: false }, z: 3 }),
         splitLine: { show: true, lineStyle: { color: GRAFICA.guia } },
       },

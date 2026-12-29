@@ -11,10 +11,15 @@
 // por muchas que sean, suman una sola lectura de la base. Si el lector no
 // contesta, queda lo guardado: un dato de hace rato es mejor que ninguno.
 
+import { conTope } from "./espera.ts";
+
 export type Traer = (url: string, init?: RequestInit & { next?: { revalidate: number } }) => Promise<Response>;
 
 /** Lo que se espera la lectura nueva antes de conformarse con la guardada. */
 export const ESPERA_AL_DIA_MS = 5_000;
+
+/** Lo que se espera la primera lectura. Pasado esto, el lector cuenta como caído y la página lo dice. */
+export const ESPERA_DEL_LECTOR_MS = 10_000;
 
 /**
  * Lo que tarda en ser seguro que una lectura nueva trae un voto recién contado:
@@ -33,9 +38,10 @@ export function edadDe(res: Pick<Response, "headers">, ahora: number): number | 
 
 export async function traerAlDia(
   url: string, init: RequestInit, segundos: number,
-  { traer = fetch as Traer, reloj = Date.now }: { traer?: Traer; reloj?: () => number } = {},
+  { traer = fetch as Traer, reloj = Date.now, espera = ESPERA_DEL_LECTOR_MS }: { traer?: Traer; reloj?: () => number; espera?: number } = {},
 ): Promise<Response> {
-  const guardada = await traer(url, { ...init, next: { revalidate: segundos } });
+  // Sin señal en el pedido: Next junta las lecturas iguales de una página solo si no la llevan.
+  const guardada = await conTope(traer(url, { ...init, next: { revalidate: segundos } }), espera, () => new Error("El lector tarda demasiado"));
   const ahora = reloj();
   const edad = edadDe(guardada, ahora);
   // Un segundo de gracia: la hora del lector viene sin fracciones.

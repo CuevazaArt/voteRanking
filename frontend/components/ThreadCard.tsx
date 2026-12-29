@@ -52,8 +52,10 @@ export function DibujoDelHilo({ hilo, size }: { hilo: Que; size: number }) {
   );
 }
 
-export default function ThreadCard({ hilo: h, now, zona, nuevos }: {
+export default function ThreadCard({ hilo: h, now, zona, nuevos, porInicio = false }: {
   hilo: ThreadSummary; now: number; zona: string | null; nuevos: number;
+  /** La lista va de la más nueva a la más vieja. */
+  porInicio?: boolean;
 }) {
   const todos = useTextos();
   const t = todos.foro;
@@ -82,7 +84,8 @@ export default function ThreadCard({ hilo: h, now, zona, nuevos }: {
           {(h.people ?? 0) > 1 && <span>{t.lista.personas(h.people!)}</span>}
           {(h.posts_today ?? 0) > 0 && <span className="thread-today">{t.lista.hoy(h.posts_today!)}</span>}
           {(h.support ?? 0) > 0 && <span className="thread-support">{t.lista.apoyo(h.support!)}</span>}
-          <span>{t.fila.ultimo(ago(h.last_post_at, now, todos, zona))}</span>
+          {/* Ordenada por lo más nuevo, la tarjeta dice cuándo empezó: si no, el orden no se entiende. */}
+          <span>{porInicio ? t.fila.empezo(ago(h.created_at, now, todos, zona)) : t.fila.ultimo(ago(h.last_post_at, now, todos, zona))}</span>
         </p>
       </div>
     </li>

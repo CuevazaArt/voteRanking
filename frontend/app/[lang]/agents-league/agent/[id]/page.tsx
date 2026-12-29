@@ -6,6 +6,7 @@ import ReportarAgente from "@/components/ReportarAgente";
 import { fetchAgenteDeLiga } from "@/lib/api";
 import { enlaceDeCuenta, enlaceDeTransaccion } from "@/lib/explorador";
 import { textos } from "@/lib/i18n";
+import { LectorCaido } from "@/lib/lectorCaido";
 import { LIGA, rutaDeTemaEnLiga } from "@/lib/liga";
 
 type Params = Promise<{ lang: string; id: string }>;
@@ -24,7 +25,8 @@ export default async function LeagueAgentPage({ params }: { params: Params }) {
   if (!/^\d{1,12}$/.test(id)) notFound();
   const a = await fetchAgenteDeLiga(id, lang);
   if (a === "apagado") notFound();
-  if (!a) return <><h1>{t.nombre}</h1><p className="card" role="status">{t.sinLector}</p></>;
+  // Sin respuesta nadie sabe si está encendida: se dice que la página no cargó, sin contar qué hay aquí.
+  if (!a) throw new LectorCaido("/league/agents");
   const cuenta = enlaceDeCuenta(a.chain, a.address);
   const vistos = a.ballots.filter((b) => b.opened);
   return (

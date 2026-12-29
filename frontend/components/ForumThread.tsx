@@ -281,7 +281,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
         {!presenta && !post.mine && thread.kind !== "comments" && post.author === thread.author && <span className="tag-author">{c.autor}</span>}
         {post.author_role !== "fan" && <span className="role">{todos.foro.roles[post.author_role]}</span>}
         <MarcaDeSancion post={post} />
-        <span>{(presenta ? t.abrio : t.respondio)(ago(post.created_at, now, todos, zona))}</span>
+        <span>{(presenta ? t.abrio : thread.kind === "comments" && post.reply_to == null ? t.comento : t.respondio)(ago(post.created_at, now, todos, zona))}</span>
         <ContestaA post={post} posts={thread.posts} recorrido={recorrido} />
         {nuevo && <span className="tag-new">{c.nuevo}</span>}
         <Defiende post={post} candidatos={thread.candidates ?? []} />

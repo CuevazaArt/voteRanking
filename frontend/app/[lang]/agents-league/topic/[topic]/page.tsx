@@ -7,6 +7,7 @@ import { NombreDeAgente, primerLugar, QuienLoEligio } from "@/components/PiezasD
 import { fetchTemaDeLiga } from "@/lib/api";
 import { enlaceDeTransaccion } from "@/lib/explorador";
 import { alternativas, textos } from "@/lib/i18n";
+import { LectorCaido } from "@/lib/lectorCaido";
 import { LIGA, rutaDeTemaEnLiga } from "@/lib/liga";
 import { rutaDelTema } from "@/lib/rutas";
 
@@ -29,7 +30,8 @@ export default async function LeagueTopicPage({ params }: { params: Params }) {
   const n = todos.comun.numero;
   const tema = await fetchTemaDeLiga(decodeURIComponent(topic), lang);
   if (tema === "apagado") notFound();
-  if (!tema) return <><h1>{t.nombre}</h1><p className="card" role="status">{t.sinLector}</p></>;
+  // Sin respuesta nadie sabe si está encendida: se dice que la página no cargó, sin contar qué hay aquí.
+  if (!tema) throw new LectorCaido("/league/topics");
   const total = tema.edition.votes_to_validate;
   const faltan = Math.max(0, total - tema.votes);
   const primeros = tema.table.filter((f) => f.rank === 1);

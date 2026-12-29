@@ -140,7 +140,8 @@ export function AvisoDeSancion() {
 export function ForumDoor({ para = "escribir", corta = false }: { para?: "escribir" | "postular" | "equipo" | "bandeja"; corta?: boolean }) {
   const acercarse = useAlAcercarse();
   const { member, available, ready, busy, error, signIn, signOut } = useForum();
-  const t = useTextos().foro.puerta;
+  const [saliendo, setSaliendo] = useState(false);
+  const { cuenta, foro: { puerta: t } } = useTextos();
   if (!ready) return null;
   if (!available) {
     return <p className="note">{t.cerrado}</p>;
@@ -153,7 +154,7 @@ export function ForumDoor({ para = "escribir", corta = false }: { para?: "escrib
             frase={t.dentro(member.role, Boolean(member.practice))}
             con={{ direccion: <Identidad address={member.address} /> }}
           />{" "}
-          <button type="button" className="link-button" onClick={() => void signOut()}>{t.salir}</button>
+          <button type="button" className="link-button" disabled={saliendo} onClick={() => { setSaliendo(true); void signOut().finally(() => setSaliendo(false)); }}>{saliendo ? cuenta.saliendo : t.salir}</button>
         </p>
         <AvisoDeSancion />
       </>

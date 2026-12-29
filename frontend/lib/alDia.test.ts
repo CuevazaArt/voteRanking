@@ -74,3 +74,8 @@ test("si el lector falla queda lo guardado; un 404 sí se respeta", async () => 
   const borrado = guion(viejo, () => respuesta(0, 0, 404));
   assert.equal((await traerAlDia("http://l/a", {}, 15, borrado)).status, 404);
 });
+
+test("un lector que no contesta no deja esperando para siempre", async () => {
+  const mudo: Traer = () => new Promise(() => {});
+  await assert.rejects(traerAlDia("http://lector/topics", {}, 15, { traer: mudo, reloj: () => AHORA, espera: 20 }), /tarda demasiado/);
+});

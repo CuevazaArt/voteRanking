@@ -94,15 +94,20 @@ export function temaCorto(title: string): string {
 // ---- En el navegador ----
 
 const AVISO = "vr-ultimo-cambio";
-let memoria: string | null = null; // sin almacenamiento, dura lo que dure la página
+// Cada pestaña carga lo guardado una vez y sigue con lo suyo: lo que se toca en otra no le
+// cambia la barra a quien está mirando esta. Al abrir o recargar se toma lo más reciente.
+let memoria: string | null = null;
+let cargada = false;
 let leido: { crudo: string | null; valor: Ultimo | null } = { crudo: null, valor: null };
 
 const crudo = (): string | null => {
-  try {
-    return localStorage.getItem(CLAVE_DE_ULTIMO);
-  } catch {
-    return memoria;
+  if (!cargada && typeof window !== "undefined") {
+    cargada = true;
+    try {
+      memoria = localStorage.getItem(CLAVE_DE_ULTIMO);
+    } catch { /* sin almacenamiento, dura lo que dure la página */ }
   }
+  return memoria;
 };
 
 /** Lo último que tocó en este navegador, o null. El mismo objeto mientras no cambie. */
@@ -113,6 +118,7 @@ export function ultimo(): Ultimo | null {
 }
 
 function guardar(nuevo: Ultimo | null) {
+  cargada = true;
   memoria = nuevo && JSON.stringify(nuevo);
   try {
     if (memoria) localStorage.setItem(CLAVE_DE_ULTIMO, memoria);
@@ -141,7 +147,12 @@ export function olvidarUltimo() {
 }
 
 function oir(avisar: () => void) {
-  const otra = (e: StorageEvent) => { if (e.key === null || e.key === CLAVE_DE_ULTIMO) avisar(); };
+  // De otra pestaña solo se oye que se borró: al salir de la cuenta se olvida en todas.
+  const otra = (e: StorageEvent) => {
+    if (e.key !== null && (e.key !== CLAVE_DE_ULTIMO || e.newValue !== null)) return;
+    memoria = null;
+    avisar();
+  };
   window.addEventListener(AVISO, avisar);
   window.addEventListener("storage", otra);
   return () => {

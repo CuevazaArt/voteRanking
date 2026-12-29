@@ -226,7 +226,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
             ))
           ) : (
             <ol className="thread-cards">
-              {enLista.map((h) => <ThreadCard key={h.id} hilo={h} now={now} zona={zona} nuevos={nuevosEnHilo(h, visitas)} />)}
+              {enLista.map((h) => <ThreadCard key={h.id} hilo={h} now={now} zona={zona} nuevos={nuevosEnHilo(h, visitas)} porInicio={orden === "new"} />)}
             </ol>
           )}
           {hayMas && (

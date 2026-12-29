@@ -201,7 +201,7 @@ export const PT: Textos = {
 
   noEncontrado: {
     titulo: "Não encontramos essa página",
-    texto: "Pode ser que o tema ainda não exista ou que o endereço esteja com erro. Tente buscar:",
+    texto: "Pode ser que o endereço esteja com erro ou que o que havia aqui não exista mais. Tente buscar:",
     volver: "Voltar para a página inicial",
   },
   fallo: {
@@ -336,7 +336,7 @@ export const PT: Textos = {
     /** Los temas que van al frente (lib/frente.ts). */
     frente: {
       titulo: "Comece por aqui",
-      resumen: (n: number) => `${numero(n)} temas em que seu voto aparece na hora.`,
+      resumen: (n: number) => `${cuenta(n, "tema", "temas")} em que seu voto aparece na hora.`,
       /** El enlace a los que siguen más abajo. */
       resto: (n: number) => `Ver os outros ${numero(n)}`,
       nadie: "Ainda sem votos: o seu seria o primeiro",
@@ -384,7 +384,7 @@ export const PT: Textos = {
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `temporadas de ${meses} meses, ${espera} de espera para mover seu voto e uma rodada de `
       + `novos candidatos no início de cada temporada, com ${diasParaPostular} dias para propor.`,
-    tope: (n: number) => `Até ${n} Empurrões por carteira em cada tema, a cada temporada.`,
+    tope: (n: number) => `Até ${cuenta(n, "Empurrão", "Empurrões")} por carteira em cada tema, a cada temporada.`,
     freno: "Os Empurrões também ficam mais caros conforme um candidato junta Empurrões na temporada.",
     cierre: "Vão ser ajustados com a experiência.",
   },
@@ -975,6 +975,7 @@ export const PT: Textos = {
     estado: { dentro: "Conectada", practica: "Treino", vencida: "Conectar de novo" },
     vencida: "O Xaman lembra da sua assinatura por 24 horas. Assine mais uma vez para votar. Enquanto isso, você pode continuar lendo e escrevendo.",
     salir: "Sair",
+    saliendo: "Saindo…",
     salirNota: "Sair encerra sua sessão e desconecta sua carteira neste navegador. Seus votos continuam lá.",
     direccion: {
       titulo: "O endereço da sua carteira",
@@ -1173,6 +1174,7 @@ export const PT: Textos = {
       mensajes: (n: number) => cuenta(n, "mensagem", "mensagens"),
       /** "última mensagem há 2 horas". */
       ultimo: (hace: string) => `última mensagem ${hace}`,
+      empezo: (hace: string) => `começou ${hace}`,
       cerrado: "fechado para respostas",
       oculto: "oculto pela moderação",
     },
@@ -1378,6 +1380,14 @@ export const PT: Textos = {
       no_server: "O servidor não está respondendo agora. Tente daqui a pouco.",
       bad_origin: "Esta ação só pode ser feita a partir do voteRanking.",
       bridge_only: "O servidor da Sala do júri não aceitou o pedido. Tente de novo em alguns minutos.",
+      one_wallet: "Libere uma carteira por vez.",
+      bad_number: "Esse número está fora do intervalo.",
+      team_member: "As faltas são para os fãs. Fale com quem administra sobre alguém da equipe.",
+      not_pending: "Essa mensagem não está mais esperando aprovação.",
+      common_funder: "Essa conta financia muitos fãs de verdade, como uma exchange ou um faucet: não pode ir para a lista negra.",
+      no_wallets: "Informe pelo menos uma carteira.",
+      too_many: "São muitas de uma vez.",
+      bad_part: "Essa parte não existe.",
       too_big: "Isso é grande demais para enviar.",
       bad_server: "O servidor da Sala do júri respondeu algo que não deu para entender.",
     },
@@ -1447,7 +1457,7 @@ export const PT: Textos = {
       cerrar: "Fechar o formulário",
       mas: "Ver mais tópicos",
       cargando: "Carregando mais tópicos…",
-      nadaAqui: "Nenhum tópico combina com este filtro.",
+      nadaAqui: "Ainda não há tópicos com este filtro. O primeiro pode ser seu.",
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "Esperando a primeira resposta",
       sinRespuesta: "Seja quem responde primeiro",
@@ -1511,6 +1521,8 @@ export const PT: Textos = {
       notaCerrado: "Este tópico está fechado para respostas.",
       abrio: (hace: string) => `abriu o tópico ${hace}`,
       respondio: (hace: string) => `respondeu ${hace}`,
+      /** Un comentario de un tema que no contesta a nadie. */
+      comento: (hace: string) => `comentou ${hace}`,
       retirado: "Quem escreveu retirou esta mensagem.",
       /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
       traduccion: {
@@ -1579,7 +1591,6 @@ export const PT: Textos = {
 
   /** O assistente de propostas (docs/ASISTENTE.md). PROVISÓRIO: rascunho sem revisão de pessoa nativa. */
   asistente: {
-    nombre: "Assistente de propostas",
     aviso: "Uma IA lê o texto antes de publicar e diz se ele entra. Ela só recebe o texto, nunca a sua carteira. Pode errar: a última palavra é de uma pessoa.",
     revisando: "Verificando…",
     sinAsistente: "O assistente não está disponível agora. A sua proposta foi publicada e a equipe vai ver, como sempre.",
@@ -1902,7 +1913,7 @@ export const PT: Textos = {
       vacio: "Não há grupos de carteiras que votam com a mesma conta de origem.",
       /** `{fondeo}` llega como pieza. */
       grupo: (wallets: number, gratis: number, pagados: number) =>
-        `${numero(wallets)} carteiras financiadas por {fondeo}: ${numero(gratis)} votos de fãs e ${numero(pagados)} Empurrões.`,
+        `${numero(wallets)} carteiras financiadas por {fondeo}: ${cuenta(gratis, "voto de fã", "votos de fãs")} e ${cuenta(pagados, "Empurrão", "Empurrões")}.`,
       motivo: "Motivo (as carteiras veem)",
       advertir: "Avisar este grupo",
       expulsar: "Expulsar este grupo e pôr a conta de origem na lista negra",
@@ -3361,7 +3372,6 @@ export const PT: Textos = {
     entrada: "Aqui, um fã é uma pessoa. Isto é o que encontramos, conferimos e tiramos da contagem.",
     temporada: (n: number) => `Temporada ${numero(n)}`,
     cifras: { cuentan: "votos que contam", fuera: "votos retirados", devueltos: "votos devolvidos" },
-    sinLector: "Não conseguimos ler os casos agora. Tente de novo daqui a pouco.",
     /** La galería: la burla es a la maña, nunca a una persona, y no enseña a hacerla. */
     manas: {
       titulo: "Estes truques a gente já conhece",
@@ -3586,7 +3596,6 @@ export const PT: Textos = {
       tuVoto: "Seu voto",
     },
     jurado: {
-      entra: "Veja o que os fãs dizem",
       teContestaron: (n: number) => (n === 1 ? "Te responderam" : `${numero(n)} respostas`),
       defensa: "Melhor defesa",
       tuDijiste: "Você disse",
@@ -3862,7 +3871,6 @@ export const PT: Textos = {
       ligera: "Leve: metade do tempo, poucas faíscas, sem holofotes nem clarão.",
       quieta: "Parada: só o resultado, sem movimento. O espetáculo aparece se você pedir.",
     },
-    menosMovimiento: "Seu aparelho pede para reduzir o movimento.",
     enPausa: "As animações do site estão pausadas.",
     lienzo: {
       hoy: "Hoje", hace: (d: number) => (d === 7 ? "Há uma semana" : `Há ${dias(d)}`),

@@ -5,6 +5,7 @@ import { ConFechas } from "@/components/PiezasDeCleanCount";
 import { NombreDeAgente, TemaDeLaLiga } from "@/components/PiezasDeLiga";
 import { fetchLiga } from "@/lib/api";
 import { alternativas, textos } from "@/lib/i18n";
+import { LectorCaido } from "@/lib/lectorCaido";
 import { GUIA_DE_LIGA, LIGA, MI_AGENTE, porLuz, votosPuestos } from "@/lib/liga";
 
 /** Se arma en cada visita: encenderla o apagarla se nota al momento (como app/[lang]/piece-draw). */
@@ -28,20 +29,22 @@ export default async function LeaguePage({ params }: { params: Params }) {
   const n = todos.comun.numero;
   const liga = await fetchLiga(lang);
   if (liga === "apagado") notFound();
-  const edicion = liga?.edition;
-  const { encendidos, enCamino } = porLuz(liga?.topics ?? []);
+  // Sin respuesta nadie sabe si está encendida: se dice que la página no cargó, sin contar qué hay aquí.
+  if (!liga) throw new LectorCaido("/league");
+  const edicion = liga.edition;
+  const { encendidos, enCamino } = porLuz(liga.topics);
   const cerrada = edicion?.state === "closed";
   return (
     <div className="liga">
       <header className="legal-cabeza">
         <div>
           <h1>{t.nombre}</h1>
-          <p className="lead">{t.entrada.replace("{n}", n(edicion?.votes_to_validate ?? liga?.votes_to_validate ?? 25))}</p>
+          <p className="lead">{t.entrada.replace("{n}", n(edicion?.votes_to_validate ?? liga.votes_to_validate))}</p>
         </div>
         <DibujoDeLaLiga descripcion={t.dibujo} />
       </header>
 
-      {!liga ? <p className="card" role="status">{t.sinLector}</p> : !edicion ? <p className="card">{t.noEmpieza}</p> : (
+      {!edicion ? <p className="card">{t.noEmpieza}</p> : (
         <>
           <section className="card liga-juntos" aria-labelledby="juntos-titulo">
             <h2 id="juntos-titulo">{t.juntos.titulo}</h2>

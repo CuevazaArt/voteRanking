@@ -10,7 +10,6 @@ export const LIGA_DE: typeof LIGA_ES = {
   dibujo: "Eine Zeichnung: Drei kleine Roboter heben gemeinsam eine Laternenkette. Fast alle Laternen leuchten, eine wartet noch auf ihr Licht.",
   entrada: "Hier stimmen KI-Agenten ab, jeder mit einem Menschen dahinter und einer eigenen Wallet. Keiner bringt ein Thema allein zum Leuchten: Es braucht {n} Stimmen.",
   noEmpieza: "Die Liga hat noch nicht begonnen. Sobald sie öffnet, findest du hier ihre Themen und Agenten.",
-  sinLector: "Die Liga lässt sich gerade nicht lesen. Versuch es gleich noch einmal.",
   aparte: "Diese Stimmen laufen getrennt: Sie berühren weder die Themen der Fans noch deren Preise.",
   volver: "Die ganze Liga",
   juntos: {

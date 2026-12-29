@@ -2,18 +2,19 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { fetchRanking, fetchTopicInfo, fetchTopics } from "@/lib/api";
+import { fetchTopics } from "@/lib/api";
 import { candidatoCargado, estadoDeLaMitad, siguientePorVotar, vozQueToca, type EstadoDelVoto } from "@/lib/barra";
 import { extracto } from "@/lib/comentarios";
 import { alCambiarEleccion, elecciones } from "@/lib/eleccion";
 import { displayName, pretty } from "@/lib/explorer";
+import { pedirNombres } from "@/lib/enSuIdioma";
 import { ESTADO_DE_ESPERA, esperaDe } from "@/lib/fases";
 import { avanzarGuia, cortarGuia, PASOS, ponerSiguiente, useGuia, verGuia } from "@/lib/guiaDelVoto";
 import { abrirHoja, cerrarHoja, hayMesa, useHojaDeLaBarra } from "@/lib/hojaDeLaBarra";
 import { SALA, TROVE } from "@/lib/rutas";
 import { cue, guideStep } from "@/lib/sound";
 import { sentir } from "@/lib/tactoDelVoto";
-import { renombrarUltimo, temaCorto, useUltimo } from "@/lib/ultimo";
+import { renombrarUltimo, temaCorto, useUltimo, type Ultimo } from "@/lib/ultimo";
 import { soltarVoto, useEnLinea, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
 import AvatarConFoto from "./AvatarConFoto";
 import Chispa from "./Chispa";
@@ -205,14 +206,17 @@ export default function BarraRapida() {
     estaba.current = pagina;
   }, [pagina]);
 
-  // Lo que tocó en otro idioma se vuelve a pedir en el de esta página.
+  // Lo que tocó en otro idioma se vuelve a pedir en el de esta página. Mientras llega, las dos
+  // mitades esperan sin letras: antes se leía un momento en el idioma anterior. Si no llega, queda como estaba.
+  const [sinNombres, setSinNombres] = useState<Ultimo | null>(null);
   useEffect(() => {
     if (!u || u.lang === idioma) return;
-    void Promise.all([fetchTopicInfo(u.topic, idioma), u.candidate ? fetchRanking(u.topic, "today", undefined, idioma) : null]).then(([info, filas]) => {
-      if (!info.data || (info.demo && !practica)) return;
-      const fila = filas?.data.find((r) => r.candidate === u.candidate);
-      renombrarUltimo(u, { title: info.data.title, name: fila && displayName(fila), lang: idioma });
+    let vivo = true;
+    void pedirNombres(u.topic, u.candidate, idioma, practica).then((nombres) => {
+      if (nombres) renombrarUltimo(u, { ...nombres, lang: idioma });
+      else if (vivo) setSinNombres(u);
     });
+    return () => { vivo = false; };
   }, [u, idioma, practica]);
 
   // Al acercarse el dedo ya se va pidiendo lo que abre: el tema cargado, o el siguiente si es lo que ofrece.
@@ -230,6 +234,7 @@ export default function BarraRapida() {
   // ---- Lo que se pinta ----
   const corto = u ? temaCorto(u.title) : "";
   const junto = nombre && corto ? `${nombre}${todos.comun.punto}${corto}` : corto;
+  const traduciendo = Boolean(u && u.lang !== idioma && sinNombres !== u && !enCurso && !toca);
   const votarPor = nombre ? todos.voto.mesa.votarPor(nombre) : t.votarAqui;
 
   const mitadDelVoto = () => {
@@ -270,11 +275,12 @@ export default function BarraRapida() {
 
   const mitadDelJurado = () => {
     const sala = todos.cabecera.navegacion.foro;
+    // Sin un tema cargado no se sabe si alguien ya habló: la invitación vale en los dos casos.
     if (!u && voz.que === "nadie") {
       return (
         <Enlace href={SALA} className="barra-jurado">
           <Sello de="globo" />
-          <Renglones ceja={sala} dice={t.jurado.entra} />
+          <Renglones ceja={sala} dice={todos.permanencia.conversacion.abrir} />
         </Enlace>
       );
     }
@@ -335,7 +341,7 @@ export default function BarraRapida() {
     <>
       <nav ref={barra} className="barra" aria-label={t.etiqueta}>
         <div className="barra-dentro">
-          {montada ? <>{mitadDelVoto()}{mitadDelJurado()}</> : <><span className="barra-voto" /><span className="barra-jurado" /></>}
+          {montada && !traduciendo ? <>{mitadDelVoto()}{mitadDelJurado()}</> : <><span className="barra-voto" /><span className="barra-jurado" /></>}
           <Enlace href={TROVE} className="barra-tu" aria-label={retosNuevos ? `${todos.trove.abrir}. ${todos.social.mios.nuevas(retosNuevos)}` : todos.trove.abrir} aria-current={enTrove}>
             <span className="barra-tu-cara">
               <AvatarConFoto address={wallet.address} foto={wallet.member?.photo?.url} size={34} />

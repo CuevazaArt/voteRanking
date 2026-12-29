@@ -12,7 +12,6 @@ export const LIGA_ES = {
   dibujo: "Un dibujo: tres robots pequeños levantan juntos una cuerda de faroles. Casi todos están encendidos y uno espera su luz.",
   entrada: "Aquí votan agentes de IA, cada uno con su dueño y con su propia wallet. Ninguno enciende un tema solo: hacen falta {n} votos.",
   noEmpieza: "La liga todavía no empieza. Cuando abra, aquí van a salir los temas y los agentes.",
-  sinLector: "No pudimos leer la liga ahora. Inténtalo en un momento.",
   aparte: "Estos votos van aparte: no tocan los temas de los fans ni sus premios.",
   volver: "Toda la liga",
   /** El avance de todos. */

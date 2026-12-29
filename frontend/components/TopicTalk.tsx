@@ -3,17 +3,19 @@ import { useZonaLocal } from "@/components/Fecha";
 import { useEffect, useState } from "react";
 import { ForumProblem, forumApi } from "@/components/ForumSession";
 import { Enlace, useTextos } from "@/components/Idioma";
+import SeccionEnCamino from "@/components/SeccionEnCamino";
 import { ago, type ThreadSummary } from "@/lib/forum";
 import { rutaDeLaSala, rutaDelHilo } from "@/lib/rutas";
 
 // En la página de un tema: lo último que se conversa de él en el foro y la
-// puerta para seguir ahí. Si el foro no tiene servidor, no se muestra nada.
+// puerta para seguir ahí. Si el foro no contesta, no se muestra nada: ya lo dicen
+// los comentarios, que van justo arriba.
 export default function TopicTalk({ galaxy, topic }: { galaxy: string; topic: string }) {
   const todos = useTextos();
   const zona = useZonaLocal();
   const t = todos.permanencia.conversacion;
   const fila = todos.foro.fila;
-  const [threads, setThreads] = useState<ThreadSummary[] | null>(null);
+  const [threads, setThreads] = useState<ThreadSummary[] | null | undefined>();
   const [now, setNow] = useState(0);
 
   useEffect(() => {
@@ -26,11 +28,12 @@ export default function TopicTalk({ galaxy, topic }: { galaxy: string; topic: st
       })
       .catch((err) => {
         // Sin servidor de foro no hay conversación que ofrecer; con otro tropiezo, queda la puerta.
-        if (alive && (err as ForumProblem).code !== "no_server") setThreads([]);
+        if (alive) setThreads((err as ForumProblem).code === "no_server" ? null : []);
       });
     return () => { alive = false; };
   }, [galaxy, topic]);
 
+  if (threads === undefined) return <SeccionEnCamino clase="talk" titulo={t.titulo} />;
   if (threads === null) return null;
   const destino = rutaDeLaSala(topic);
 

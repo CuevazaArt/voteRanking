@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { bienvenidaOculta, ocultarBienvenida } from "@/lib/bienvenida";
-import { alCambiarEleccion, elecciones, type Eleccion } from "@/lib/eleccion";
+import { alCambiarEleccion, elecciones, renombrarEleccion, type Eleccion } from "@/lib/eleccion";
+import { pedirNombres } from "@/lib/enSuIdioma";
 import { cue } from "@/lib/sound";
-import { Enlace, useTextos } from "./Idioma";
+import { Enlace, useIdioma, useTextos } from "./Idioma";
 import Rico from "./Rico";
 import { useWallet } from "./WalletProvider";
 import { rutaDelTema } from "@/lib/rutas";
@@ -40,7 +41,22 @@ export function EleccionEnEspera() {
     leer();
     return alCambiarEleccion(leer);
   }, []);
+  // Lo que eligió en otro idioma se pide en el de esta página. Si no llega, sale como se guardó.
+  const idioma = useIdioma();
+  const [sinNombres, setSinNombres] = useState<Eleccion | null>(null);
+  const practica = Boolean(wallet.connector.practice);
+  useEffect(() => {
+    if (!eleccion || eleccion.lang === idioma) return;
+    let vivo = true;
+    void pedirNombres(eleccion.topic, eleccion.candidate, idioma, practica).then((nombres) => {
+      if (!vivo) return;
+      if (nombres) renombrarEleccion(eleccion, { ...nombres, lang: idioma });
+      else setSinNombres(eleccion);
+    });
+    return () => { vivo = false; };
+  }, [eleccion, idioma, practica]);
   if (!eleccion || wallet.account || wallet.address) return null;
+  if (eleccion.lang !== idioma && sinNombres !== eleccion) return null;
   const destino = `${rutaDelTema(eleccion.topic)}#votar-titulo`;
   return (
     <p className="eleccion-en-espera eleccion-recordada">

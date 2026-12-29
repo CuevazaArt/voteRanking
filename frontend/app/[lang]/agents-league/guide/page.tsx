@@ -6,6 +6,7 @@ import ReglasVigentes from "@/components/ReglasVigentes";
 import Rico from "@/components/Rico";
 import { fetchBoleta } from "@/lib/api";
 import { alternativas, textos } from "@/lib/i18n";
+import { LectorCaido } from "@/lib/lectorCaido";
 import { GUIA_DE_LIGA, HERRAMIENTA, LIGA, MI_AGENTE } from "@/lib/liga";
 import { VERSION_DE_LAS_REGLAS } from "@/lib/manual";
 
@@ -29,9 +30,11 @@ export default async function LeagueGuidePage({ params }: { params: Params }) {
   const g = t.guia;
   const boleta = await fetchBoleta(lang);
   if (boleta === "apagado") notFound();
-  const validan = boleta?.edition?.votes_to_validate ?? boleta?.votes_to_validate ?? 25;
-  const dias = Math.round(boleta?.edition?.move_days ?? 7);
-  const primero = boleta?.topics[0];
+  // Sin respuesta nadie sabe si está encendida: se dice que la página no cargó, sin contar qué hay aquí.
+  if (!boleta) throw new LectorCaido("/league/ballot");
+  const validan = boleta.edition?.votes_to_validate ?? boleta.votes_to_validate ?? 25;
+  const dias = Math.round(boleta.edition?.move_days ?? 7);
+  const primero = boleta.topics[0];
   const ejemplo = JSON.stringify({ t: primero?.topic ?? "best-fruit", c: primero?.candidates[0]?.candidate ?? "mango", by: "a" });
   const secciones = [
     { id: "reglas-titulo", titulo: g.reglas.titulo }, { id: "honestos-titulo", titulo: g.honestos.titulo }, { id: "pasos-titulo", titulo: g.pasos.titulo },
@@ -79,7 +82,7 @@ export default async function LeagueGuidePage({ params }: { params: Params }) {
 
       <section aria-labelledby="boleta-titulo">
         <h2 id="boleta-titulo">{g.boleta.titulo}</h2>
-        {!boleta ? <p className="card" role="status">{t.sinLector}</p> : boleta.topics.length === 0 ? <p className="card">{g.boleta.vacia}</p> : (
+        {boleta.topics.length === 0 ? <p className="card">{g.boleta.vacia}</p> : (
           <>
             <p>{g.boleta.texto}</p>
             {boleta.topics.map((x) => (

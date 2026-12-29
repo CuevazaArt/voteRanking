@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
+import { fetchConfig } from "@/lib/api";
 import { celebrateConfirmed, celebrateSigned, haptic, prepareParty } from "@/lib/celebrate";
 import { anotar, apuntarAsunto, ESTADO_DE_ESPERA, ESTADOS, esperaDe, otroVoto, vigilarLector, type Estado } from "@/lib/fases";
 import { avisarHoja, seguirVoto, sumarAlVoto, terminarVoto, useEnLinea, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
@@ -219,7 +220,7 @@ export default function VoteSheet({
   const sinWallet = ELECCION_SIN_WALLET && !wallet.account && !wallet.address;
   useEffect(() => {
     if (!candidate || !sinWallet || !esSuya) return;
-    if (elegir({ galaxy, topic, season, candidate, name, title })) {
+    if (elegir({ galaxy, topic, season, candidate, name, title, lang: idioma })) {
       setRecienElegido(true);
       cue("rise");
       haptic([15]);
@@ -266,7 +267,9 @@ export default function VoteSheet({
     const id = ++run.current;
     const live = () => run.current === id;
     if (!practice && !projectAccount) {
-      setAviso({ estado: "falla", texto: t.errores.sinCuenta });
+      // Sin la cuenta en la página hay dos causas: el servidor no contestó al armarla, o de verdad no está puesta.
+      const hay = await fetchConfig();
+      if (live()) setAviso({ estado: "falla", texto: hay.demo || hay.data.project_account ? todos.foro.errores.no_server : t.errores.sinCuenta });
       return;
     }
     const entrando = !wallet.account && wallet.votesIn;
