@@ -231,6 +231,8 @@ export const EN: Textos = {
     /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
     bienvenida: {
       etiqueta: "New here?",
+      /** Junto a la etiqueta, bajo el lema del celular: baja a esta sección. */
+      comoFunciona: "See how it works",
       titulo: "Your vote moves the list. Everyone sees it move.",
       entrada: "voteRanking puts the things you love in order, live, with everyone's votes.",
       ocultar: "Hide the welcome",
@@ -712,6 +714,8 @@ export const EN: Textos = {
       titulo: "Vote",
       sinTemporada: "There's no open season right now, so voting is on hold for the moment.",
       enlaceSinCandidato: "The link asked for a candidate that isn't in this topic. Pick one from the list.",
+      /** El recuadro de un tema sin ningún voto, bajo "La corona está libre" (teatro.lienzo.libre). */
+      coronaLibre: "No votes here yet. The first one takes first place.",
       sinWallet:
         "Tap Vote to pick your favorite. Your vote has no price, and you can move it. "
         + "A wallet makes it count: {guia:how to create a test one}.",
@@ -739,6 +743,9 @@ export const EN: Textos = {
       empujonesTuyos: (n: number) => `${cuenta(n, "Boost", "Boosts")} from you`,
       votarPor: (nombre: string) => `Vote for ${nombre}`,
       votar: "Vote",
+      /** La puerta que guarda las reglas, debajo de la lista, y lo que dice de ellas sin abrirla. */
+      comoSeVota: "How voting works",
+      comoSeVotaNota: "One vote each season, no price, and you can move it",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `Your vote: one per wallet in this topic each season, at no price, and you can move it every ${espera}. The ranking comes only from these votes. `
         + `Boosts: up to ${tope} in this topic each season, paid with test XRP, each one pricier than the last (${precios.join(", ")}…), `
@@ -943,6 +950,22 @@ export const EN: Textos = {
     abrir: "Open Xaman",
     qrAlt: "QR code to connect with Xaman",
     qrPie: "On a computer: scan it with Xaman.",
+    /** La hoja de conectar en una computadora (components/HojaDeConexion.tsx). */
+    hoja: {
+      titulo: "Connect your wallet",
+      pasos: [
+        { titulo: "Open Xaman", texto: "On the Testnet, on your phone." },
+        { titulo: "Scan the code", texto: "It opens a request to connect." },
+        { titulo: "Slide to sign", texto: "Nothing is charged." },
+      ],
+      pie: "Scan it with Xaman on your phone",
+      esperando: "Waiting for Xaman… Keep this page open.",
+      abrirMejor: "Open Xaman instead",
+      /** Si la imagen del código no llega. */
+      sinCodigo: "The code didn't load",
+      sinCodigoQue: "You can finish on Xaman's own page.",
+      sinWallet: "No wallet yet? {guia:Create a test one}",
+    },
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "We couldn't connect your wallet",
@@ -1139,6 +1162,8 @@ export const EN: Textos = {
     entrada:
       "You're on the jury: propose candidates and new topics, talk them over, and defend your favorite. "
       + "Anyone can read; to post, connect your wallet.",
+    /** Lo que se lee en la cabecera; `entrada`, completa, va a los buscadores. */
+    corta: "Talk it over and defend your favorite.",
     moderacion: "{enlace:Moderation and public log}: what was hidden, who decided it, and why.",
     filtros: {
       etiqueta: "Thread type",
@@ -1161,8 +1186,8 @@ export const EN: Textos = {
       other: "Another reason",
     },
     cargandoHilos: "Loading threads…",
-    vacio: "No threads here yet.",
-    vacioDentro: "Start the first one with the button above.",
+    vacio: "The first conversation can be yours",
+    vacioDentro: "It shows up right here, for everyone to read.",
     fila: {
       en: (topic: string) => `in ${topic}`,
       mensajes: (n: number) => cuenta(n, "post", "posts"),
@@ -1405,6 +1430,8 @@ export const EN: Textos = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "House rules",
+      /** Lo que dice la puerta sin abrirla. */
+      nota: "Three rules and the public moderation log",
       lista: ["Defend your favorite.", "Argue with ideas, not with people.", "Welcome whoever is new."],
       /** Son las reglas de la sala desde el 28 de diciembre de 2026. */
       cambian: "These rules can change at any time.",
@@ -1425,6 +1452,7 @@ export const EN: Textos = {
       alt: (titulo: string) => `Card with the conversation “${titulo}”`,
     },
     lista: {
+      filtrar: "Filter",
       herramientas: "Sort and filter",
       orden: "Sort by",
       ordenes: { active: "Latest activity", new: "Newest", replies: "Most posts", support: "Most reactions" },
@@ -2084,6 +2112,8 @@ export const EN: Textos = {
     entrada:
       "You don't need to know anything about blockchain or crypto. We'll explain everything from scratch, step by step. "
       + "Right now everything happens on a practice network: you don't use real money and you don't have to buy anything.",
+    /** El índice al lado de las guías largas, en una computadora (components/ConIndice.tsx). */
+    indice: { titulo: "On this page", yaXaman: "Already have Xaman?", salta: "Skip to your first vote." },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "Your wallet writes.",
@@ -2790,7 +2820,8 @@ export const EN: Textos = {
     aviso: {
       region: "Your choice about measurement",
       titulo: "Help us improve the alpha?",
-      texto: "If you say yes, we count which pages you open and when you vote or share. No IP address, no outside services, and we delete it after 90 days.",
+      texto: "We'd count the pages you open and when you vote or share. No IP address.",
+      siCorto: "Yes",
       si: "Yes, count my visits",
       no: "No thanks",
       mas: "What we count",
@@ -2811,7 +2842,10 @@ export const EN: Textos = {
   alpha: {
     titulo: "Welcome to the voteRanking alpha",
     descripcion: "You're invited to try voteRanking early, while it's still an alpha.",
-    entrada: "Thanks for coming! You're one of the first fans trying voteRanking. Everything runs on the XRPL Testnet: your votes are real records, but the XRP is test money with no value.",
+    gracias: "Thanks for coming! You're one of the first fans here.",
+    /** Los tres pasos para votar, en un renglón encima del teatro. El primero lleva a la guía de la wallet. */
+    pasos: ["Get Xaman", "Tap a favorite", "Sign it"],
+    entrada: "Everything runs on the XRPL Testnet: your votes are real records, but the XRP is test money with no value.",
     probarTitulo: "What to try",
     probar: [
       "Pick a topic you care about and give it your vote. You can move it later.",
@@ -3833,6 +3867,8 @@ export const EN: Textos = {
     datoDiferencia: (n: number) => (n === 1 ? "vote apart" : "votes apart"),
     datoCambios: (n: number) => (n === 1 ? "lead change" : "lead changes"),
     datoVotos: (d: number) => `votes in ${dias(d)}`,
+    /** En un celular, lo que no es votar, debajo de la cinta. */
+    mas: "More",
     saltar: "Skip",
     otra: "Watch again",
     verFuncion: "Watch the show",
@@ -4255,5 +4291,31 @@ export const EN: Textos = {
     "fake-site-signature": "Two identical doors; a mask peeks out from behind the second one.",
     "paying-more-in-fees": "A huge truck carrying a single tiny coin.",
     "key-in-a-screenshot": "A phone gallery of everyday photos where one picture, outlined in red, shows a key.",
+    // Las categorías del Gran Ranking.
+    "programming-languages": "Two angle brackets with a slash between them, as in code.",
+    "dev-tools": "A wrench and a screwdriver, crossed.",
+    "dev-culture": "A steaming coral mug with two angle brackets on it.",
+    cryptography: "A closed lilac padlock with its keyhole.",
+    consensus: "Three dots joined in a triangle around a check mark.",
+    "crypto-culture": "A speech bubble with a gold coin inside.",
+    machines: "A gear with eight teeth and a gold center.",
+    algorithms: "Four bars sorted from shortest to tallest, with an arrow above.",
+    "data-structures": "A tree of colored dots that branches downward.",
+    chemistry: "A glass flask with a bubbling green liquid.",
+    astronomy: "A golden planet with a tilted ring, among stars.",
+    fauna: "The orange paw print of an animal.",
+    flora: "A pink flower with two green leaves on its stem.",
+    "traditional-cooking": "A steaming coral cooking pot.",
+    desserts: "A slice of layered cake with a cherry on top.",
+    fruits: "Two cherries joined by their stems, with a leaf.",
+    colors: "A painter's palette with five colors.",
+    geometry: "A triangle, a circle and a square, together.",
+    numbers: "The digits 1, 2 and 3, each in its own color.",
+    mythology: "A golden lightning bolt with a pair of wings.",
+    "wonders-and-ruins": "An ancient temple with one of its columns broken.",
+    "classic-literature": "An open book with a pink quill resting on it.",
+    "classical-music": "A violin with its bow across the strings.",
+    "time-and-the-calendar": "An hourglass with golden sand running down.",
+    sounds: "A golden bell that is ringing.",
   },
 };

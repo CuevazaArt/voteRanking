@@ -218,6 +218,7 @@ export const KO: Textos = {
     /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
     bienvenida: {
       etiqueta: "처음 오셨나요?",
+      comoFunciona: "어떻게 하는지 보기",
       titulo: "내 한 표가 순위를 움직여요. 모두가 그 순간을 지켜봐요.",
       entrada: "voteRanking은 좋아하는 것들의 순위를 모두의 표로, 실시간으로 정해요.",
       ocultar: "환영 인사 숨기기",
@@ -695,6 +696,7 @@ export const KO: Textos = {
       titulo: "투표",
       sinTemporada: "지금은 열려 있는 시즌이 없어서 당분간 투표할 수 없어요.",
       enlaceSinCandidato: "링크에 있던 후보는 이 주제에 없어요. 목록에서 골라 주세요.",
+      coronaLibre: "아직 표가 없어요. 첫 표가 1위를 차지해요.",
       sinWallet:
         "투표하기를 눌러 좋아하는 후보를 골라 보세요. 내 한 표에는 가격이 없고, 옮길 수도 있어요. "
         + "지갑을 연결하면 표로 반영돼요. {guia:테스트용 지갑 만드는 방법}.",
@@ -722,6 +724,8 @@ export const KO: Textos = {
       empujonesTuyos: (n: number) => `내 밀어주기 ${numero(n)}회`,
       votarPor: (nombre: string) => `${nombre}에 투표하기`,
       votar: "투표하기",
+      comoSeVota: "투표는 이렇게 해요",
+      comoSeVotaNota: "시즌마다 한 표, 가격은 없고 나중에 옮길 수 있어요",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `내 한 표: 이 주제에서 시즌마다 지갑 하나에 1표이고, 가격이 없으며 ${espera}마다 옮길 수 있어요. 순위는 이 표로만 정해져요. `
         + `밀어주기: 이 주제에서 시즌마다 최대 ${tope}회이고 테스트용 XRP로 내요. 할 때마다 이전보다 비싸지며(${precios.join(", ")}…) `
@@ -924,6 +928,20 @@ export const KO: Textos = {
     abrir: "Xaman 열기",
     qrAlt: "Xaman 연결용 QR 코드",
     qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
+    hoja: {
+      titulo: "지갑 연결",
+      pasos: [
+        { titulo: "Xaman 열기", texto: "휴대폰에서, Testnet으로 두세요." },
+        { titulo: "코드 스캔하기", texto: "연결 요청이 열려요." },
+        { titulo: "밀어서 서명하기", texto: "요금은 없어요." },
+      ],
+      pie: "휴대폰의 Xaman으로 스캔하세요",
+      esperando: "Xaman을 기다리는 중… 이 페이지를 열어 두세요.",
+      abrirMejor: "대신 Xaman 열기",
+      sinCodigo: "코드를 불러오지 못했어요",
+      sinCodigoQue: "Xaman 페이지에서 마칠 수 있어요.",
+      sinWallet: "아직 지갑이 없나요? {guia:테스트용 만들기}",
+    },
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "지갑을 연결하지 못했어요",
@@ -1120,6 +1138,7 @@ export const KO: Textos = {
     entrada:
       "여기서는 여러분이 심사위원이에요. 후보와 새 주제를 제안하고, 함께 토론하고, 좋아하는 후보를 응원하세요. "
       + "읽기는 누구나 할 수 있고, 글을 쓰려면 지갑을 연결하세요.",
+    corta: "함께 토론하고 최애를 응원하세요.",
     moderacion: "{enlace:모더레이션과 공개 기록}: 무엇을 숨겼는지, 누가 왜 결정했는지 볼 수 있어요.",
     filtros: {
       etiqueta: "스레드 종류",
@@ -1142,8 +1161,8 @@ export const KO: Textos = {
       other: "다른 이유",
     },
     cargandoHilos: "스레드 불러오는 중…",
-    vacio: "여기에는 아직 스레드가 없어요.",
-    vacioDentro: "위 버튼으로 첫 스레드를 열어 보세요.",
+    vacio: "첫 대화를 직접 시작해 보세요",
+    vacioDentro: "바로 여기에 나오고, 누구나 읽을 수 있어요.",
     fila: {
       en: (topic: string) => `주제: ${topic}`,
       mensajes: (n: number) => `메시지 ${cuenta(n, "개")}`,
@@ -1383,6 +1402,7 @@ export const KO: Textos = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "심사위원실 규칙",
+      nota: "세 가지 규칙과 모더레이션 공개 기록",
       lista: ["최애를 지켜 주세요.", "사람이 아니라 생각에 반박하세요.", "새로 온 사람을 반겨 주세요."],
       /** Son las reglas de la sala desde el 28 de diciembre de 2026. */
       cambian: "이 규칙은 언제든지 바뀔 수 있어요.",
@@ -1403,6 +1423,7 @@ export const KO: Textos = {
       alt: (titulo: string) => `대화 “${titulo}” 카드`,
     },
     lista: {
+      filtrar: "필터",
       herramientas: "정렬과 필터",
       orden: "정렬",
       ordenes: { active: "최근 활동순", new: "최신순", replies: "글 많은 순", support: "공감 많은 순" },
@@ -2064,6 +2085,7 @@ export const KO: Textos = {
     entrada:
       "블록체인이나 암호화폐를 하나도 몰라도 괜찮아요. 여기서 처음부터 한 단계씩 설명해 드릴게요. "
       + "지금은 모든 것이 연습용 네트워크에서 이루어져요. 진짜 돈을 쓰지 않고, 아무것도 살 필요가 없어요.",
+    indice: { titulo: "이 페이지에서", yaXaman: "이미 Xaman이 있나요?", salta: "바로 첫 투표로 가세요." },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "내 지갑이 적어요.",
@@ -2759,7 +2781,8 @@ export const KO: Textos = {
     aviso: {
       region: "측정에 대한 선택",
       titulo: "알파 버전 개선을 도와주시겠어요?",
-      texto: "동의하시면 어떤 페이지를 열었는지, 언제 투표하거나 공유했는지를 셉니다. IP 주소도, 외부 서비스도 쓰지 않으며 90일 뒤에 삭제합니다.",
+      texto: "어떤 페이지를 열었는지, 언제 투표하거나 공유했는지를 셉니다. IP 주소는 쓰지 않습니다.",
+      siCorto: "네",
       si: "네, 방문을 세어 주세요",
       no: "괜찮아요",
       mas: "세는 내용",
@@ -2780,7 +2803,9 @@ export const KO: Textos = {
   alpha: {
     titulo: "voteRanking 알파에 오신 것을 환영해요",
     descripcion: "아직 알파 단계인 voteRanking을 일찍 써 보시도록 초대합니다.",
-    entrada: "와 주셔서 고마워요! voteRanking을 가장 먼저 써 보는 팬 중 한 분이에요. 모든 것이 XRPL 테스트넷에서 돌아가요. 투표는 진짜 기록이지만 XRP는 가치가 없는 테스트용 돈이에요.",
+    gracias: "와 주셔서 고마워요! 가장 먼저 와 주신 팬 중 한 분이에요.",
+    pasos: ["Xaman 준비하기", "최애 누르기", "서명하기"],
+    entrada: "모든 것이 XRPL Testnet에서 돌아가요. 투표는 진짜 기록이지만 XRP는 가치가 없는 테스트용 돈이에요.",
     probarTitulo: "써 볼 것",
     probar: [
       "관심 있는 주제를 골라 내 한 표를 던져 보세요. 나중에 옮길 수 있어요.",
@@ -3792,6 +3817,7 @@ export const KO: Textos = {
     datoDiferencia: (_n: number) => "표 차",
     datoCambios: (_n: number) => "번의 선두 교체",
     datoVotos: (d: number) => `표 (${numero(d)}일간)`,
+    mas: "더 보기",
     saltar: "건너뛰기",
     otra: "다시 보기",
     verFuncion: "공연 보기",
@@ -4214,5 +4240,30 @@ export const KO: Textos = {
     "fake-site-signature": "똑같은 문 두 개, 두 번째 문 뒤에서 가면이 빼꼼 내다본다.",
     "paying-more-in-fees": "아주 작은 동전 하나만 싣고 가는 거대한 트럭.",
     "key-in-a-screenshot": "일상 사진이 가득한 휴대폰 갤러리, 빨간 테두리의 사진 한 장에 열쇠가 보인다.",
+    "programming-languages": "코드처럼 빗금을 사이에 둔 꺾쇠괄호 두 개.",
+    "dev-tools": "엇갈려 놓인 렌치와 드라이버.",
+    "dev-culture": "꺾쇠괄호 두 개가 그려진, 김이 나는 산호색 머그잔.",
+    cryptography: "열쇠 구멍이 있는, 잠긴 연보라색 자물쇠.",
+    consensus: "체크 표시를 둘러싸고 삼각형으로 이어진 점 세 개.",
+    "crypto-culture": "금화가 들어 있는 말풍선.",
+    machines: "가운데가 금색인 톱니 여덟 개짜리 톱니바퀴.",
+    algorithms: "작은 것부터 큰 것까지 정렬된 막대 네 개와 그 위의 화살표.",
+    "data-structures": "아래로 가지를 뻗는 색색의 점으로 된 나무.",
+    chemistry: "거품이 이는 초록 액체가 담긴 유리 플라스크.",
+    astronomy: "별들 사이에 떠 있는, 기울어진 고리를 두른 금빛 행성.",
+    fauna: "동물의 주황색 발자국.",
+    flora: "줄기에 초록 잎 두 장이 달린 분홍 꽃.",
+    "traditional-cooking": "김이 나는 산호색 냄비.",
+    desserts: "체리를 얹은 레이어 케이크 한 조각.",
+    fruits: "잎이 달린, 꼭지가 이어진 체리 두 알.",
+    colors: "다섯 가지 색이 담긴 화가의 팔레트.",
+    geometry: "함께 모인 삼각형, 원, 정사각형.",
+    numbers: "저마다 색이 다른 숫자 1, 2, 3.",
+    mythology: "날개 한 쌍이 달린 금빛 번개.",
+    "wonders-and-ruins": "기둥 하나가 부러진 고대 신전.",
+    "classic-literature": "분홍 깃펜이 놓인 펼쳐진 책.",
+    "classical-music": "현 위에 활을 얹은 바이올린.",
+    "time-and-the-calendar": "금빛 모래가 흘러내리는 모래시계.",
+    sounds: "울리고 있는 금빛 종.",
   },
 };

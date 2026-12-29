@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import categorias  # noqa: E402
 import dibujar  # noqa: E402
 import lienzo  # noqa: E402
 
@@ -34,6 +35,14 @@ class Imagenes(unittest.TestCase):
     def test_no_hay_archivos_de_mas(self):
         en_disco = {ruta.stem for ruta in dibujar.DESTINO.glob("*")}
         self.assertEqual(en_disco, set(dibujar.IMAGENES))
+
+    def test_las_categorias_son_lo_que_la_herramienta_dibuja(self):
+        """Los dibujos del Gran Ranking salen de categorias.py, y no hay archivos de más."""
+        self.assertEqual({ruta.stem for ruta in categorias.DESTINO.glob("*")}, set(categorias.CATEGORIAS))
+        for slug in categorias.CATEGORIAS:
+            texto = categorias.svg(slug)
+            ET.fromstring(texto)
+            self.assertEqual((categorias.DESTINO / f"{slug}.svg").read_text(encoding="utf-8"), texto, slug)
 
     def test_dibujar_dos_veces_da_lo_mismo(self):
         for slug in dibujar.IMAGENES:

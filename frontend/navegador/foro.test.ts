@@ -210,7 +210,20 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
     try {
       await pagina.locator(".thread-card").first().waitFor();
       assert.equal(await pagina.locator(".thread-card").count(), 4);
+      // Las reglas y los filtros esperan a un toque: antes de la primera conversación quedan pocos controles.
+      const antes = await pagina.locator("main").evaluate((m) => {
+        const primera = m.querySelector(".thread-card")!.getBoundingClientRect().top;
+        return [...m.querySelectorAll<HTMLElement>("a, button, select, input, textarea, summary")]
+          .filter((e) => e.checkVisibility() && e.getBoundingClientRect().top < primera).map((e) => e.innerText);
+      });
+      assert.ok(antes.length <= 5, antes.join(" | "));
+      await cumple(pagina, `el foro sin abrir nada (${nombre})`);
+      await pagina.locator("#house-rules > details > summary").click();
       assert.equal(await pagina.locator(".house-rules li").first().innerText(), "Defend your favorite.");
+      assert.ok(await pagina.getByText("These rules can change at any time.").isVisible());
+      assert.ok(await pagina.locator('#house-rules a[href="/en/jury-room/moderation"]').isVisible());
+      assert.match(await pagina.locator("#filtro-puesto").innerText(), /^All.+Latest activity$/);
+      await pagina.getByRole("button", { name: "Filter" }).click();
       await cumple(pagina, `el foro (${nombre})`);
       await cabe(pagina, `el foro (${nombre})`);
     } finally {
@@ -374,8 +387,10 @@ test("la portada junta los comentarios de los temas y filtra lo que nadie ha con
     assert.equal(await tarjeta.locator(".thread-title a").getAttribute("href"), "/en/topic/best-fruit#comment-41");
     assert.deepEqual(await pagina.locator(".thread-waiting").allInnerTexts(), ["This comment is waiting for a reply", "Be the first to reply"]);
     const filtro = pagina.getByRole("button", { name: "Waiting for a first reply" });
+    await pagina.getByRole("button", { name: "Filter" }).click();
     await filtro.click();
     await pagina.waitForFunction(() => document.querySelectorAll(".thread-card").length === 2);
+    assert.match(await pagina.locator("#filtro-puesto").innerText(), /^Waiting for a first reply/);
     assert.equal(await filtro.getAttribute("aria-pressed"), "true");
     assert.match(pedidos.at(-1)!, /comments=1.*waiting=1/);
     await cabe(pagina, "la portada filtrada");
@@ -630,6 +645,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await cumple(pagina, `la portada con duelo (${nombre})`);
       await cabe(pagina, `la portada con duelo (${nombre})`);
       // Con un filtro puesto se busca en todo, también en él.
+      await pagina.getByRole("button", { name: "Filter" }).click();
       await pagina.getByRole("button", { name: "Conversations" }).click();
       await pagina.locator('.thread-card a[href="/en/jury-room/thread/7"]').waitFor();
       await vivo.getByRole("link", { name: "Take a side" }).click();

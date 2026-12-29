@@ -240,13 +240,51 @@ const DIBUJOS: Record<string, [string, string]> = {
   "key-in-a-screenshot": ["Keeping your key in a screenshot", "A phone gallery of everyday photos where one picture, outlined in red, shows a key."],
 };
 
+// Las categorías que compiten en el Gran Ranking (docs/PORTADA.md): un dibujo
+// propio cada una, hecho con herramientas/imagenes/categorias.py. No son
+// postulados de un tema, así que van aparte de IMAGENES.
+const DE_CATEGORIAS: Record<string, [string, string]> = {
+  "programming-languages": ["Programming languages", "Two angle brackets with a slash between them, as in code."],
+  "dev-tools": ["Tools", "A wrench and a screwdriver, crossed."],
+  "dev-culture": ["Programmer culture", "A steaming coral mug with two angle brackets on it."],
+  cryptography: ["Cryptography", "A closed lilac padlock with its keyhole."],
+  consensus: ["Consensus", "Three dots joined in a triangle around a check mark."],
+  "crypto-culture": ["Crypto culture", "A speech bubble with a gold coin inside."],
+  machines: ["Machines", "A gear with eight teeth and a gold center."],
+  algorithms: ["Algorithms", "Four bars sorted from shortest to tallest, with an arrow above."],
+  "data-structures": ["Data structures", "A tree of colored dots that branches downward."],
+  chemistry: ["Chemistry", "A glass flask with a bubbling green liquid."],
+  astronomy: ["Astronomy", "A golden planet with a tilted ring, among stars."],
+  fauna: ["Fauna", "The orange paw print of an animal."],
+  flora: ["Flora", "A pink flower with two green leaves on its stem."],
+  "traditional-cooking": ["Traditional cooking", "A steaming coral cooking pot."],
+  desserts: ["Desserts", "A slice of layered cake with a cherry on top."],
+  fruits: ["Fruits", "Two cherries joined by their stems, with a leaf."],
+  colors: ["Colors", "A painter's palette with five colors."],
+  geometry: ["Geometry", "A triangle, a circle and a square, together."],
+  numbers: ["Numbers", "The digits 1, 2 and 3, each in its own color."],
+  mythology: ["Mythology", "A golden lightning bolt with a pair of wings."],
+  "wonders-and-ruins": ["Wonders and ruins", "An ancient temple with one of its columns broken."],
+  "classic-literature": ["Classic literature", "An open book with a pink quill resting on it."],
+  "classical-music": ["Classical music", "A violin with its bow across the strings."],
+  "time-and-the-calendar": ["Time and the calendar", "An hourglass with golden sand running down."],
+  sounds: ["Sounds", "A golden bell that is ringing."],
+};
+
 /** Las imágenes propias, por slug del postulado. */
 export const IMAGENES: Readonly<Record<string, ImagenPropia>> = Object.fromEntries(
   Object.entries(DIBUJOS).map(([slug, [nombre, alt]]): [string, ImagenPropia] =>
     [slug, { archivo: `/candidates/${slug}.svg`, nombre, alt }]),
 );
 
-/** La imagen propia de un postulado, o null si todavía no tiene. */
+/** Los dibujos de las categorías, por slug de la categoría. */
+export const CATEGORIAS: Readonly<Record<string, ImagenPropia>> = Object.fromEntries(
+  Object.entries(DE_CATEGORIAS).map(([slug, [nombre, alt]]): [string, ImagenPropia] =>
+    [slug, { archivo: `/categories/${slug}.svg`, nombre, alt }]),
+);
+
+/** La imagen propia de un postulado, o de una categoría del Gran Ranking; null si todavía no tiene. */
 export function imagenDe(slug: string): ImagenPropia | null {
-  return Object.hasOwn(IMAGENES, slug) ? IMAGENES[slug] : null;
+  if (Object.hasOwn(IMAGENES, slug)) return IMAGENES[slug];
+  return Object.hasOwn(CATEGORIAS, slug) ? CATEGORIAS[slug] : null;
 }

@@ -135,6 +135,7 @@ const A_MANO: Record<string, { href: string; veces?: number; porque: string }[]>
   // El viaje a Xaman: el botón "Abrir Xaman" de cada firma. No se toca.
   "components/EsperaDeXaman.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
   "components/ForumSession.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
+  "components/HojaDeConexion.tsx": [{ href: "{prompt.link}", veces: 2, porque: XAMAN }],
   "components/SupportPanel.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
   "components/TopicCycle.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
   "components/VoteSheet.tsx": [{ href: "{prompt.link}", porque: XAMAN }],

@@ -108,18 +108,12 @@ export function useEntrada() {
   };
 }
 
-/** Las reglas de la casa. `corta`: en un renglón, junto a donde se escribe. */
+/** Las reglas de la casa, para adentro de su puerta, con el aviso de que pueden cambiar. `corta`: en un renglón, junto a donde se escribe. */
 export function Reglas({ corta = false }: { corta?: boolean }) {
   const t = useTextos().foro.reglas;
   const lista = <ul>{t.lista.map((regla) => <li key={regla}>{regla}</li>)}</ul>;
   if (corta) return <div className="house-rules is-short" role="group" aria-label={t.titulo}>{lista}</div>;
-  return (
-    <section className="house-rules" aria-labelledby="reglas-de-la-casa">
-      <h2 id="reglas-de-la-casa">{t.titulo}</h2>
-      {lista}
-      <p className="note">{t.cambian}</p>
-    </section>
-  );
+  return <div className="house-rules">{lista}<p className="note">{t.cambian}</p></div>;
 }
 
 /** El final de cada formulario: el idioma, cómo se escribió, las reglas, el botón (firmar o publicar) y qué pasa con lo escrito. */

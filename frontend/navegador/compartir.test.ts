@@ -277,11 +277,18 @@ for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
     try {
       for (const ancho of [390, 320]) {
         await pagina.setViewportSize({ width: ancho, height: 844 });
+        // Con la letra del sitio y la pantalla ya en su medida: recién cambiada, a veces se medía a medio camino.
+        await pagina.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo)));
+        });
         const medida = await pagina.locator("h1#titulo").evaluate((h) => ({
           renglones: Math.round(h.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(h).lineHeight)),
           sobra: h.scrollWidth - h.clientWidth,
         }));
-        assert.ok(medida.sobra <= 1 && medida.renglones <= 4, `${ancho} px: ${JSON.stringify(medida)}`);
+        // Dos renglones grandes. En japonés y coreano la letra es la del sistema: se le deja uno más.
+        const tope = idioma === "ja" || idioma === "ko" ? 3 : 2;
+        assert.ok(medida.sobra <= 1 && medida.renglones >= 2 && medida.renglones <= tope, `${ancho} px: ${JSON.stringify(medida)}`);
         await captura(pagina, `lema-${idioma}-${ancho}`);
       }
     } finally {

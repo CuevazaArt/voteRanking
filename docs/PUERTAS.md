@@ -19,11 +19,14 @@ The rule: **nothing is deleted and no address stops working.** Whatever is not t
 | Screen | In view | Behind its door |
 | --- | --- | --- |
 | Home page | The theater with its topic, the search box, the eight topics at the front and the welcome | `#more-topics`, `#tendencias`, `#grand-ranking`, `#pulse`, `#party`; the size of the party, under the theater |
-| A topic | The topic, **the voting table**, the podium, the comments and the conversation | `#my-ribbon` and `#charts` (the charts, the Boosts, the all-time total and the seasons) |
+| A topic | The topic, **the voting table**, the podium (on a phone, the first three in one low row), the comments and the conversation | `#how-voting-works` (the full voting rules, under the list), `#my-ribbon` and `#charts` (the charts, the Boosts, the all-time total and the seasons) |
 | After voting | The party and what was won, the link to see the vote on the ledger, "Share" (once) and the next topic | "More", closed at every width: why the person voted that way, the Jury Room of the topic, challenging a friend, the phrase and the shelf, its place in the ribbon, "Keep voting" with the other topics, Trove and voting again. The question about counting visits stays in view, below, because it is asked only once |
+| Jury Room | Its name, "Start a thread", connecting, the duel of the week and the conversations | `#house-rules` (the three rules, that they can change at any time, and the public moderation log); the thread type, the order and the topic, under "Filter", which says next to it what is being shown |
 | The footer | The notices, Help, Terms and Privacy | The other links of the site |
 
 `#charts` comes open when that is what the visitor came for: the all-time total, another season, a topic by regions or one that cannot be voted on.
+
+A topic nobody has voted on invites the first vote: above the list it says "The crown is free", and the rows carry neither place nor count until a vote arrives (`components/VoteArena.tsx`).
 
 What was decided before stays the same: the home page opens with a real topic, with theater, party and music, and with the eight topics at the front; after voting, the order is comment, share and next topic. Since December 28, 2026 commenting waits behind "More" in the vote sheet, so there the shine starts at "Share"; the bottom bar still points to commenting first ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). A challenge from a friend is still answered at the top of "What's next".
 
