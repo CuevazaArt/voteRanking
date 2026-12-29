@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Annotated, Callable, Literal
 
 import psycopg.errors
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -31,6 +31,7 @@ from .config import Settings
 from .clean_cases import CleanCases
 from .clean_signals import CleanSignals
 from .contact import REASONS as CONTACT_REASONS, Contact
+from .contact_notice import ContactNotice
 from .duels import Duels
 from .fans import By, Fans, Period
 from .forum import REPORT_REASONS, Forum, ForumError
@@ -473,7 +474,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None,
                wallet_requests: WalletRequests | None = None,
                vote_awaited: Callable[[], None] | None = None, draws: Draws | None = None,
-               panel: AiPanel | None = None, league: League | None = None) -> FastAPI:
+               panel: AiPanel | None = None, league: League | None = None,
+               contact_notice: ContactNotice | None = None) -> FastAPI:
     """`vote_awaited`: se llama cuando preguntan por un pago que el lector aún no ve."""
     settings = settings or Settings.from_env()
     if store is None:
@@ -490,6 +492,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         )
     if contact is None:
         contact = Contact(store.pool, secret=settings.contact_key())
+    if contact_notice is None:
+        # Apagado sin VR_AVISO_CONTACTO=1 y sus cuatro datos (docs/CONTACTO.md).
+        if settings.contact_notice_on and settings.contact_notice_missing():
+            log.warning("El aviso por correo del contacto sigue apagado. Falta: %s", ", ".join(settings.contact_notice_missing()))
+        contact_notice = settings.contact_notice()
     if translations is None:
         translations = Translations(store.pool, settings.translator(), settings.translate_limits(),
                                     secret=settings.contact_key())
@@ -1686,14 +1693,18 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return {**contact.ticket(), "reasons": list(CONTACT_REASONS)}
 
     @app.post("/jury-room/contact")
-    def contact_send(body: NewContact, x_vr_visitante: str | None = Header(default=None)) -> dict:
+    def contact_send(body: NewContact, after: BackgroundTasks, x_vr_visitante: str | None = Header(default=None)) -> dict:
         # El puente de la web dice desde dónde escribe la persona; aquí solo
         # se guarda una huella diaria, nunca la dirección.
-        return contact.send(
+        sent = contact.send(
             ticket=body.ticket, reason=body.reason, name=body.name, email=body.email, body=body.body,
             confirmed=body.confirmed, content_ref=body.content_ref, lang=body.lang, trap=body.website,
             visitor=(x_vr_visitante or "")[:64] or None,
         )
+        if contact_notice is not None:
+            # Con el mensaje ya guardado y después de contestar: la persona no espera al correo.
+            after.add_task(contact_notice.send, **sent)
+        return sent
 
     @app.get("/jury-room/contact/inbox")
     def contact_inbox(status: str | None = None, before: int | None = None, limit: int = 30,

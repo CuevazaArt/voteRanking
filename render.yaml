@@ -84,3 +84,5 @@ services:
       # El Lucky Draw, el sorteo de piezas únicas (docs/SORTEO.md), está APAGADO: sus
       # variables tampoco van aquí. Encenderlo es agregar VR_SORTEO=1 a mano, y la
       # semilla de la wallet de actas (VR_ACTAS_SEMILLA) va primero a Bitwarden.
+      # El aviso por correo del contacto (docs/CONTACTO.md) está APAGADO: sus variables
+      # tampoco van aquí. Encenderlo es agregar VR_AVISO_CONTACTO=1 y sus cuatro datos a mano.

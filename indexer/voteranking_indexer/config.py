@@ -31,6 +31,8 @@ CHAIN_HOSTS = {
 }
 
 
+# Una dirección de correo y nada más: sin nombre, sin lista y sin espacios.
+ONE_ADDRESS = re.compile(r"[^@\s,;<>\"]{1,64}@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+")
 # Direcciones de prueba o ajenas: por ellas el filtro de imágenes no trabaja.
 NOT_OWN_DOMAINS = (".r2.dev", ".r2.cloudflarestorage.com", ".vercel.app", ".onrender.com", ".workers.dev", ".pages.dev")
 
@@ -94,6 +96,14 @@ class Settings:
     # Llave para firmar los boletos del formulario de contacto. Es opcional:
     # si falta, se deriva de la conexión a la base (que ya es secreta).
     contact_secret: str = field(default="", repr=False)
+    # El aviso por correo de cada mensaje de contacto (contact_notice.py, docs/CONTACTO.md).
+    # APAGADO sin VR_AVISO_CONTACTO=1 o si falta uno de los otros cuatro datos. Las
+    # direcciones y la cuenta no salen en los registros; la clave va primero a Bitwarden.
+    contact_notice_on: bool = False
+    contact_notice_to: str = field(default="", repr=False)
+    contact_notice_from: str = field(default="", repr=False)
+    contact_notice_account: str = field(default="", repr=False)
+    contact_notice_key: str = field(default="", repr=False)
     # Llave compartida con el puente de la web (VR_BRIDGE_KEY en Render y en
     # Vercel). Con ella puesta, el lector solo acepta escrituras del foro y
     # del contacto que llegan por el puente. Sin ella, acepta como antes.
@@ -236,6 +246,11 @@ class Settings:
             admin_wallets=tuple(w.strip() for w in os.environ.get("VR_ADMIN_WALLETS", "").split(",") if w.strip()),
             forum_practice=os.environ.get("VR_FORUM_PRACTICE", "").lower() in {"1", "true", "si", "sí"},
             contact_secret=os.environ.get("VR_CONTACT_SECRET", ""),
+            contact_notice_on=os.environ.get("VR_AVISO_CONTACTO", "").strip().lower() in {"1", "true", "si", "sí"},
+            contact_notice_to=os.environ.get("VR_AVISO_PARA", "").strip(),
+            contact_notice_from=os.environ.get("VR_AVISO_DE", "").strip(),
+            contact_notice_account=os.environ.get("VR_AVISO_CUENTA", "").strip().lower(),
+            contact_notice_key=os.environ.get("VR_AVISO_CLAVE", "").strip(),
             bridge_key=os.environ.get("VR_BRIDGE_KEY", "").strip(),
             site_domains=parse_sites(os.environ.get("VR_SITE_DOMAIN", "")) or SITE_DOMAINS,
             xaman_api_key=os.environ.get("VR_XAMAN_API_KEY", "").strip(),
@@ -400,6 +415,28 @@ class Settings:
         if self.contact_secret:
             return self.contact_secret
         return hashlib.sha256(f"voteranking-contacto:{self.database_url}".encode()).hexdigest()
+
+    def contact_notice_missing(self) -> list[str]:
+        """Qué falta para encender el aviso por correo del contacto. Vacía: todo listo."""
+        missing = []
+        if not ONE_ADDRESS.fullmatch(self.contact_notice_to):
+            missing.append("VR_AVISO_PARA (una sola dirección de correo)")
+        if not ONE_ADDRESS.fullmatch(self.contact_notice_from):
+            missing.append("VR_AVISO_DE (una dirección del dominio que envía)")
+        if not re.fullmatch(r"[0-9a-f]{32}", self.contact_notice_account):
+            missing.append("VR_AVISO_CUENTA (32 letras y números)")
+        if not re.fullmatch(r"[!-~]+", self.contact_notice_key):
+            missing.append("VR_AVISO_CLAVE")
+        return missing
+
+    def contact_notice(self):
+        """Quien avisa por correo de un mensaje de contacto, o None: apagado o incompleto."""
+        if not self.contact_notice_on or self.contact_notice_missing():
+            return None
+        from .contact_notice import ContactNotice
+
+        return ContactNotice(account=self.contact_notice_account, key=self.contact_notice_key,
+                             sender=self.contact_notice_from, to=self.contact_notice_to)
 
     def sign_in_proof(self):
         """Quien revisa la firma única, o None si no está configurado. Para que
