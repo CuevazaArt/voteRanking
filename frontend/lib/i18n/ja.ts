@@ -2028,6 +2028,7 @@ export const JA: Textos = {
     entrada:
       "ブロックチェーンや暗号資産のことは何も知らなくて大丈夫です。ここでゼロから一歩ずつ説明します。"
       + "今の段階では、すべて練習用のネットワークで行われます。本物のお金は使わず、何も買う必要はありません。",
+    indice: { titulo: "このページの内容", yaXaman: "Xamanをもうお持ちですか？", salta: "最初の投票へ進めます。" },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "あなたのウォレットが書く。",

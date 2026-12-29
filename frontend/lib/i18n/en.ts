@@ -2067,6 +2067,8 @@ export const EN: Textos = {
     entrada:
       "You don't need to know anything about blockchain or crypto. We'll explain everything from scratch, step by step. "
       + "Right now everything happens on a practice network: you don't use real money and you don't have to buy anything.",
+    /** El índice al lado de las guías largas, en una computadora (components/ConIndice.tsx). */
+    indice: { titulo: "On this page", yaXaman: "Already have Xaman?", salta: "Skip to your first vote." },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "Your wallet writes.",

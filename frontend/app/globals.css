@@ -1136,7 +1136,7 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .account-espera { border-color: var(--line); }
 /* Conectar en una computadora (components/HojaDeConexion.tsx): el código grande y, al lado, qué hacer.
    Con esta hoja abierta los demás avisos de la conexión sobran. */
-.conexion-sheet { max-width: 760px; }
+dialog.conexion-sheet { max-width: 760px; }
 .conexion-sheet .sheet-body { grid-template-columns: auto minmax(0, 1fr); gap: 16px 32px; padding: 24px 32px 28px; align-items: start; }
 .conexion-sheet h2 { grid-column: 1 / -1; font-size: 1.9rem; }
 .conexion-codigo { display: grid; justify-items: center; gap: 10px; width: 300px; }
@@ -1371,6 +1371,21 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 }
 
 .guide { max-width: 68ch; }
+/* Las guías largas llevan su índice en el tercio que quedaba vacío (components/ConIndice.tsx). */
+.indice-lado { display: none; }
+@media (min-width: 1000px) {
+  .con-indice { display: grid; grid-template-columns: minmax(0, 68ch) minmax(230px, 320px); justify-content: space-between; align-items: start; gap: 28px; }
+  /* Al pie de la pantalla va la barra de acceso rápido: el índice termina antes. */
+  .indice-lado { display: grid; gap: 14px; position: sticky; top: 24px; max-height: calc(100dvh - 130px); overflow-y: auto; }
+  .indice-lado .card { margin: 0; }
+  .indice-lado h2 { margin: 0 0 8px; font-size: 1.25rem; }
+  .indice-lado ul { list-style: none; margin: 0 -8px; padding: 0; display: grid; gap: 2px; }
+  .indice-lado li a { display: flex; align-items: center; min-height: 44px; padding: 6px 12px; border-left: 4px solid transparent; border-radius: 10px; font-weight: 700; text-decoration: none; }
+  .indice-lado li a:hover { text-decoration: underline; }
+  .indice-lado li a[aria-current] { color: var(--text); background: var(--panel-2); border-left-color: var(--gold); }
+  .indice-lado p { margin: 0 0 10px; color: var(--muted); }
+  .con-indice :is(h2, h3)[id] { scroll-margin-top: 24px; }
+}
 /* En una página angosta la hilera no cabe entera: se quedan los banderines
    que caben completos, centrados, en vez de cortar los de las orillas. */
 .guide .banderines { flex-wrap: wrap; align-content: flex-start; }

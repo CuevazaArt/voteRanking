@@ -148,6 +148,28 @@ test("en el celular la bienvenida cabe sin desbordar y cumple WCAG 2.2 AA", asyn
   });
 });
 
+test("la guía de la wallet lleva su índice al lado en una computadora, y en el celular no", async () => {
+  await conPagina(ESCRITORIO, "/en/guide/wallet", async (p) => {
+    const indice = p.getByRole("navigation", { name: "On this page" });
+    assert.deepEqual(await indice.getByRole("link").allInnerTexts(), [
+      "Your wallet writes", "First, eight words", "Create your wallet in six steps", "Your first vote", "Three rules to stay safe", "Common questions",
+    ]);
+    // Cada enlace lleva a un título de verdad.
+    for (const href of await indice.getByRole("link").evaluateAll((l) => l.map((a) => a.getAttribute("href")!))) assert.equal(await p.locator(href).count(), 1, href);
+    assert.equal(await indice.locator("[aria-current]").innerText(), "Your wallet writes");
+    const [guia, lado] = [(await p.locator("article.guide").boundingBox())!, (await indice.boundingBox())!];
+    assert.ok(lado.x >= guia.x + guia.width, "va al lado, no encima");
+    await indice.getByRole("link", { name: "Your first vote" }).click();
+    await p.waitForFunction(() => document.querySelector(".indice-lado [aria-current]")?.textContent === "Your first vote");
+    assert.ok(await indice.getByRole("link", { name: "Your wallet writes" }).evaluate((e) => e.getBoundingClientRect().top >= 0), "el índice acompaña al bajar");
+    assert.equal(await p.locator(".indice-lado .button-link").getAttribute("href"), "/en#topics");
+    assert.deepEqual(await fallasDeAxe(p, ".con-indice"), []);
+    assert.ok(await desborde(p) <= 0);
+    await captura(p, "9-guia-con-indice", ".con-indice");
+  });
+  await conPagina(CELULAR, "/en/guide/wallet", async (p) => assert.ok(await p.locator(".indice-lado").isHidden()));
+});
+
 test("en el celular, quien llega por primera vez baja del lema a la bienvenida; quien ya la plegó no ve ese enlace", async () => {
   await conPagina(CELULAR, "/en", async (p) => {
     const enlace = p.locator(".hero-nuevo a");

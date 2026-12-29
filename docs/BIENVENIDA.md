@@ -65,6 +65,7 @@ Decision of December 21, 2026 (point 21): the word "free" no longer names the vo
 | `EscenaDelVoto` | Home page, inside the welcome | What happens when you vote |
 | `DiagramaDeWallet` | Start of the wallet guide | "Your wallet writes. The blockchain remembers." The secret key is drawn outside the vote's path: it never travels |
 
+- On a computer (1000 px or more) the long guides carry an "On this page" index beside them, which marks the section in view (`components/ConIndice.tsx`): the wallet guide, the AI assistants' page and the league guide. Under the wallet guide's index, whoever already has Xaman goes straight to picking a favorite.
 - The eight words of the guide are still written as text; now each one has a small drawing.
 - Under the guide's drawing goes the warning: "If anyone asks for your secret key, it's a trap."
 - The sketches they came from are in the project's shared folder (`revision-alpha/muestras/`); they do not go on the site.

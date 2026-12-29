@@ -2040,6 +2040,7 @@ export const KO: Textos = {
     entrada:
       "블록체인이나 암호화폐를 하나도 몰라도 괜찮아요. 여기서 처음부터 한 단계씩 설명해 드릴게요. "
       + "지금은 모든 것이 연습용 네트워크에서 이루어져요. 진짜 돈을 쓰지 않고, 아무것도 살 필요가 없어요.",
+    indice: { titulo: "이 페이지에서", yaXaman: "이미 Xaman이 있나요?", salta: "바로 첫 투표로 가세요." },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "내 지갑이 적어요.",

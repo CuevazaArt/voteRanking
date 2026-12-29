@@ -2107,6 +2107,8 @@ export const ES = {
     entrada:
       "No necesitas saber nada de blockchain ni de criptomonedas. Aquí te explicamos todo desde cero, paso a paso. "
       + "En esta etapa todo pasa en una red de práctica: no usas dinero de verdad y no tienes que comprar nada.",
+    /** El índice al lado de las guías largas, en una computadora (components/ConIndice.tsx). */
+    indice: { titulo: "En esta página", yaXaman: "¿Ya tienes Xaman?", salta: "Pasa directo a tu primer voto." },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "Tu wallet escribe.",

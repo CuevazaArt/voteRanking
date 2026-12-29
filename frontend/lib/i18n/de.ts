@@ -2087,6 +2087,7 @@ export const DE: Textos = {
     entrada:
       "Du musst nichts über Blockchain oder Krypto wissen. Hier erklären wir alles von Anfang an, Schritt für Schritt. "
       + "Im Moment passiert alles in einem Übungsnetz: Du nutzt kein echtes Geld und musst nichts kaufen.",
+    indice: { titulo: "Auf dieser Seite", yaXaman: "Hast du Xaman schon?", salta: "Dann direkt zu deiner ersten Stimme." },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "Deine Wallet schreibt.",

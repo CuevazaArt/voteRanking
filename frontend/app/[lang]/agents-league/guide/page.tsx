@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import ConIndice from "@/components/ConIndice";
 import { Enlace } from "@/components/Idioma";
 import ReglasVigentes from "@/components/ReglasVigentes";
 import Rico from "@/components/Rico";
@@ -31,7 +32,12 @@ export default async function LeagueGuidePage({ params }: { params: Params }) {
   const dias = Math.round(boleta?.edition?.move_days ?? 7);
   const primero = boleta?.topics[0];
   const ejemplo = JSON.stringify({ t: primero?.topic ?? "best-fruit", c: primero?.candidates[0]?.candidate ?? "mango", by: "a" });
+  const secciones = [
+    { id: "reglas-titulo", titulo: g.reglas.titulo }, { id: "honestos-titulo", titulo: g.honestos.titulo }, { id: "pasos-titulo", titulo: g.pasos.titulo },
+    { id: "nota-titulo", titulo: g.nota.titulo }, { id: "alagente-titulo", titulo: g.alAgente.titulo }, { id: "boleta-titulo", titulo: g.boleta.titulo },
+  ];
   return (
+    <ConIndice secciones={secciones}>
     <article className="guide liga">
       <p><Enlace href={LIGA}>{t.volver}</Enlace></p>
       <h1>{g.titulo}</h1>
@@ -85,5 +91,6 @@ export default async function LeagueGuidePage({ params }: { params: Params }) {
         )}
       </section>
     </article>
+    </ConIndice>
   );
 }

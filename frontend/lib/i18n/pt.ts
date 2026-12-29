@@ -2048,6 +2048,7 @@ export const PT: Textos = {
     entrada:
       "Você não precisa saber nada de blockchain nem de criptomoedas. Aqui explicamos tudo do zero, passo a passo. "
       + "Nesta fase, tudo acontece numa rede de treino: você não usa dinheiro de verdade e não precisa comprar nada.",
+    indice: { titulo: "Nesta página", yaXaman: "Já tem o Xaman?", salta: "Vá direto ao seu primeiro voto." },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "Sua carteira escreve.",
