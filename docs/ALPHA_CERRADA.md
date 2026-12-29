@@ -1,80 +1,80 @@
-# Alpha cerrada (último hito del plan)
+# Closed alpha (last milestone of the plan)
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-El plan de la alpha (docs/PLAN_ALPHA.md, sección 5) cierra con la **alpha cerrada**: revisión de accesibilidad, avisos legales en borrador, medición con consentimiento y una prueba con un grupo pequeño de fans. Está lista cuando "hay aprendizajes medidos para decidir la beta".
+The alpha plan (docs/PLAN_ALPHA.md, section 5) closes with the **closed alpha**: an accessibility review, legal notices in draft, measurement with consent and a test with a small group of fans. It is ready when "there are measured lessons to decide the beta".
 
-Este documento dice qué ya está, qué falta y qué decide el fundador. Revisado el 17 de diciembre de 2026.
+This document says what is already done, what is missing and what the founder decides. Reviewed on December 17, 2026 and brought up to date on December 28 with what changed since then.
 
-## 1. Dónde estamos
+## 1. Where we are
 
-El 17 de diciembre de 2026 se hizo en el sitio publicado el primer voto gratis y el primer voto pagado reales, con Xaman en la Testnet. El catálogo fundador (42 rankings en inglés y el ranking general) está cargado y en votación. La traducción de mensajes del foro funciona.
+On December 17, 2026 the first real free vote and the first real paid vote were cast on the published site, with Xaman on the Testnet. The founding catalog (42 rankings in English and the general ranking) is loaded and open for voting. The translation of forum messages works.
 
-| Lo que pide el plan | Estado |
+| What the plan asks for | Status |
 |---|---|
-| Revisión de accesibilidad | **Automática en cada cambio:** axe sobre el HTML del servidor y, cuando se fusione su PR de este hito, axe en Chromium de verdad (contraste pintado, gráficas, hoja de voto, menú de idioma, celular y teclado). Ver docs/ACCESIBILIDAD.md. **Falta a mano:** lector de pantalla real y teléfono real. |
-| Avisos legales en borrador | **Hecho:** términos, privacidad y ayuda en /en/terms, /en/privacy y /en/help (y en los otros idiomas), aviso de prototipo en Testnet en el sitio. Pendiente la revisión de un abogado antes de la beta. |
-| Medición con consentimiento | **Hecho:** solo de quien acepta el aviso, sin wallet ni dirección IP, y se borra a los 90 días. Ver [MEDICION.md](MEDICION.md). |
-| Datos voluntarios del fan | **Hecho en parte:** hasta tres gustos, idioma, apodo y avatar, todos opcionales. Del rango de edad se guarda solo el rango. País no se pide. Ver [CUENTA.md](CUENTA.md). |
-| Prueba con un grupo pequeño de fans | **Lista para empezar** en cuanto se decida quién entra y cómo se le invita (decisión 1). |
+| Accessibility review | **Automatic on every change:** axe on the server's HTML and axe in a real Chromium (painted contrast, charts, vote sheet, language menu, phone and keyboard). See docs/ACCESIBILIDAD.md. **Still to do by hand:** a real screen reader and a real phone. |
+| Legal notices in draft | **Done:** terms, privacy and help at /en/terms, /en/privacy and /en/help (and in the other languages), and a notice on the site that it is a prototype on the Testnet. A lawyer's review is pending before the beta. |
+| Measurement with consent | **Done:** only from those who accept the notice, with no wallet and no IP address, and it is deleted after 90 days. See [MEDICION.md](MEDICION.md). |
+| The fan's voluntary data | **Partly done:** up to three interests, language, nickname and avatar, all optional. Of the age range only the range is stored. Country is not asked. See [CUENTA.md](CUENTA.md). |
+| Test with a small group of fans | **Ready to start:** the invitation link leads to the welcome page at `/alpha` (`/en/alpha` or in their language). It closes nothing: anyone with the link gets in and the whole site stays open, as in option 1 of decision 1. Who is invited and when is decided by the founder. |
 
-## 2. Lo que decide el fundador
+## 2. What the founder decides
 
-### Decisión 1. Quién entra y cómo se le invita
+### Decision 1. Who gets in and how they are invited
 
-El sitio ya es público y está en la Testnet, sin dinero real.
+The site is already public and on the Testnet, with no real money.
 
-1. **Enlace privado, sin candado.** Se invita a 10 a 20 personas por mensaje con el enlace del sitio y la guía de la wallet. Cualquiera que llegue puede votar. Es lo más simple y lo que menos estorba para medir la experiencia de votar.
-2. **Lista de wallets.** Navegar sigue abierto a todos, pero votar y escribir en el foro solo con las wallets de una lista que guarda el lector (una variable en Render). Cada invitado manda antes su dirección de Testnet. Protege el foro del spam, pero agrega un paso.
-3. **Códigos de invitación.** Cada invitado recibe un código que activa su wallet la primera vez. Es lo más cerrado y lo que más hay que construir.
+1. **Private link, no lock.** 10 to 20 people are invited by message with the site's link and the wallet guide. Anyone who arrives can vote. It is the simplest option and the one that gets least in the way of measuring the voting experience.
+2. **Wallet list.** Browsing stays open to everyone, but voting and writing in the forum work only with the wallets on a list kept by the reader (a variable in Render). Each guest sends their Testnet address beforehand. It protects the forum from spam, but it adds a step.
+3. **Invitation codes.** Each guest receives a code that activates their wallet the first time. It is the most closed option and the one that takes the most building.
 
-Recomendación: la 1, porque es Testnet sin dinero y lo que se quiere aprender es si un fan nuevo vota en pocos toques. Si aparece spam, la 2 se puede agregar después sin cambiar nada más.
+Recommendation: option 1, because it is the Testnet with no money and what we want to learn is whether a new fan votes in a few taps. If spam appears, option 2 can be added later without changing anything else.
 
-### Decisión 2. Cómo se mide el uso (decisión de arquitectura)
+### Decision 2. How use is measured (architecture decision)
 
-El plan pide "medición básica y respetuosa de uso, con consentimiento, para aprender (sin vender ni compartir datos)".
+The plan asks for "basic and respectful measurement of use, with consent, to learn (without selling or sharing data)".
 
-1. **Medición propia en la base.** Un aviso pide permiso la primera vez; solo si el fan acepta, el sitio manda al lector unos pocos eventos sin IP ni nombre (página vista por tipo, hoja de voto abierta, voto firmado, voto confirmado, voto fallido y en qué paso, compartir). Se guardan en Neon con fecha y se borran a los 90 días. No hay terceros. Hay que construirla y sumarla al aviso de privacidad.
-2. **Vercel Web Analytics.** Viene con Vercel y no usa cookies, pero cuenta solo visitas por página (no el camino del voto) y los datos quedan en Vercel. El plan Hobby tiene un límite de eventos que no se revisó hoy.
-3. **Sin medición automática.** Se aprende de la cadena (votos), del foro y de una encuesta corta a los invitados.
+1. **Our own measurement in the database.** A notice asks for permission the first time; only if the fan accepts, the site sends the reader a few events with no IP and no name (page viewed by type, vote sheet opened, vote signed, vote confirmed, vote failed and at which step, share). They are stored in Neon with a date and deleted after 90 days. There are no third parties. It has to be built and added to the privacy notice.
+2. **Vercel Web Analytics.** It comes with Vercel and uses no cookies, but it counts only visits per page (not the path of the vote) and the data stays in Vercel. The Hobby plan has an event limit that was not checked today.
+3. **No automatic measurement.** We learn from the chain (votes), from the forum and from a short survey of the guests.
 
-Recomendación: la 1, porque es la única que mide en qué paso del voto se queda la gente, que es justo lo que hay que decidir para la beta.
+Recommendation: option 1, because it is the only one that measures at which step of the vote people stop, which is exactly what has to be decided for the beta.
 
-### Decisión 3. Datos voluntarios del fan
+### Decision 3. The fan's voluntary data
 
-El plan dice que en la alpha los datos voluntarios (edad, país, gustos) se ligan a la wallet con consentimiento. Son datos personales, y los términos provisionales permiten menores de 13 con permiso de sus padres.
+The plan says that in the alpha the voluntary data (age, country, interests) is tied to the wallet with consent. It is personal data. When this decision was written, the provisional terms allowed children under 13 with their parents' permission; since there are accounts, the site does not open one for anyone under 13 and stores only an age range, with no country ([CUENTA.md](CUENTA.md)).
 
-1. **Dejarlo para después de la alpha**, cuando el abogado revise la privacidad.
-2. **Lo mínimo ahora:** país y rango de edad (por ejemplo, 13 a 17, 18 a 24...), opcionales, borrables por el fan.
-3. **Todo lo del plan ahora:** edad, país y gustos.
+1. **Leave it for after the alpha**, when the lawyer reviews privacy.
+2. **The minimum now:** country and age range (for example, 13 to 17, 18 to 24...), optional, deletable by the fan.
+3. **Everything in the plan now:** age, country and interests.
 
-Recomendación: la 1, porque no hace falta para aprender del voto y toca la revisión legal que sigue pendiente.
+Recommendation: option 1, because it is not needed to learn about the vote and it touches the legal review that is still pending.
 
-### Decisión 4. Con qué se decide la beta
+### Decision 4. What the beta is decided with
 
-Propuesta de lo que se mira al final de la alpha (el fundador ajusta las cifras):
+Proposal of what is looked at at the end of the alpha (the founder adjusts the figures):
 
-- De los invitados que entran, cuántos terminan su primer voto gratis.
-- Cuánto tardan desde que abren el sitio hasta que el voto queda confirmado.
-- En qué paso se quedan los que no terminan (crear wallet, faucet, firmar, confirmar).
-- Cuántos votos fallan y por qué.
-- Qué dicen en una encuesta corta: qué tan fácil fue, qué los confundió, si volverían.
+- Of the guests who come in, how many finish their first free vote.
+- How long they take from opening the site until the vote is confirmed.
+- At which step those who do not finish stop (creating a wallet, faucet, signing, confirming).
+- How many votes fail and why.
+- What they say in a short survey: how easy it was, what confused them, whether they would come back.
 
-### Otras decisiones pendientes que no frenan la alpha
+### Other pending decisions that do not hold back the alpha
 
-Siguen abiertas y no hace falta resolverlas para empezar, porque en la Testnet no hay dinero real: valor de la unidad de precio, antispam entre wallets, curva de precios, dominio propio y el ranking de estreno por región.
+They are still open and do not need to be settled to start, because on the Testnet there is no real money: the value of the price unit, antispam between wallets, the price curve and the debut ranking per region. The project's own domain is done: `voteranking.app` was bought on December 23, 2026 ([DOMINIO.md](DOMINIO.md)).
 
-## 3. Para los invitados
+## 3. For the guests
 
-Lo que necesita cada invitado:
+What each guest needs:
 
-1. El enlace del sitio y la guía de la wallet (/en/guide/wallet o en su idioma).
-2. Xaman en su teléfono con una cuenta de Testnet y XRP de prueba del faucet.
-3. Un lugar para contar lo que vio: por ahora, Contact con el motivo "Something isn't working" (en español, "Algo no funciona"), o la encuesta que se decida.
+1. The invitation link, `voteranking.app/en/alpha` (or in their language), and the wallet guide (/en/guide/wallet or in their language).
+2. Xaman on their phone with a Testnet account and test XRP from the faucet.
+3. A place to tell what they saw: for now, Contact with the reason "Something isn't working" (in Spanish, "Algo no funciona"), or the survey that is decided on.
 
-## 4. Lo que se revisa a mano durante la alpha
+## 4. What is reviewed by hand during the alpha
 
-- Lector de pantalla real en el flujo completo de voto: NVDA en Windows, VoiceOver en iPhone, TalkBack en Android.
-- Teléfono real: tamaño de los toques, zoom al 200 %, el botón de Xaman y la vuelta al sitio después de firmar.
-- La imagen del podio al compartir en una red social de verdad.
-- Los sonidos y la música, que todavía nadie escuchó en el sitio.
+- A real screen reader through the whole voting flow: NVDA on Windows, VoiceOver on iPhone, TalkBack on Android.
+- A real phone: size of the tap targets, zoom at 200 %, the Xaman button and the return to the site after signing.
+- The podium image when sharing on a real social network.
+- The sounds and the music, which nobody has heard on the site yet.

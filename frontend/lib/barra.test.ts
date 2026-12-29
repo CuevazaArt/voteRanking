@@ -46,7 +46,7 @@ const dijo = (id: number, x: Partial<Comentario> = {}) => ({ id, author: "rA", b
 const defensa = (id: number, candidate: string, support: number) => ({ id, candidate, support, author: "rB", excerpt: "x" }) as Defensa;
 const respuesta = (id: number) => ({ id, author: "rC", excerpt: "y" }) as unknown as Respuesta;
 
-test("el orden que eligió Juan: te contestaron, el tuyo, la mejor defensa, lo último", () => {
+test("el orden elegido: te contestaron, el tuyo, la mejor defensa, lo último", () => {
   const todo = { respuestas: [respuesta(9), respuesta(8)], comentarios: [dijo(1, { mine: true }), dijo(5)], defensas: [defensa(3, "mars", 7)], candidato: "saturn" };
   assert.deepEqual(vozQueToca(todo), { que: "respuesta", respuesta: todo.respuestas[0], cuantas: 2 });
   assert.deepEqual(vozQueToca({ ...todo, respuestas: [] }), { que: "tuyo", comentario: todo.comentarios[0] });

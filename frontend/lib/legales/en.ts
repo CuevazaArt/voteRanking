@@ -38,7 +38,7 @@ export const EN: TextosLegales = {
         puntos: [
           "Install Xaman on your phone and create a new account, just for playing. Turn on {b:Developer mode} and switch to {b:XRPL Testnet}.",
           "Get test XRP from Xaman or from the {grifo:official faucet}. It's free and has no money value.",
-          "Open a topic on voteRanking, tap the vote button next to your favorite, and connect Xaman: "
+          "Open a topic on voteRanking, tap {b:Vote} next to your favorite, then {b:Vote with Xaman}. You're asked your age once. Then, "
           + "on a computer you scan a QR code; on a phone, Xaman opens from the page.",
           "Check that Xaman says {b:XRPL Testnet}, then slide to sign. Your vote is confirmed a few seconds later.",
         ],
@@ -50,7 +50,7 @@ export const EN: TextosLegales = {
           "{b:The signing request no longer works.} Xaman requests expire after a while. Vote again from the site and a new one is created.",
           "{b:Xaman says the account doesn't exist.} On the Testnet, an account starts to exist when it receives test XRP. Get some from the faucet and try again.",
           "{b:Xaman is on the wrong network.} To vote today, the account must be on the Testnet. The {guia:guide} shows how to check.",
-          "{b:My vote doesn't show up.} Wait a few seconds and reload. You can check your votes in {misVotos:Trove}.",
+          "{b:My vote doesn't show up.} Wait a few seconds and reload. A vote counts only once its wallet has an account here: if you paid from another app, connect that wallet on voteRanking before the season ends. You can check your votes in {misVotos:Trove}.",
           "{b:The Xaman app won't open or gets stuck.} For problems with the app, {ayudaXaman:Xaman's official help} is the best place.",
         ],
       },
@@ -73,6 +73,32 @@ export const EN: TextosLegales = {
         ],
       },
     ],
+    ledger: {
+      titulo: "Read your vote on the ledger",
+      entrada:
+        "The ledger is the public notebook where every vote is written. It isn't ours: many computers keep the same copy. So you don't have to take our word for it. You can go and look.",
+      como: {
+        titulo: "How to find your vote",
+        pasos: [
+          "In {misVotos:Trove}, tap {botonLeer} next to one of your votes. If you've already read it, tap {botonVer}.",
+          "The explorer opens: a public page that shows your payment exactly as it was written.",
+          "Want to see who the vote is for? Open the second tab, {b:Detailed}, and look at the note. It says the topic and the candidate.",
+        ],
+      },
+      para: {
+        titulo: "What you get out of it",
+        puntos: [
+          "{b:You check it yourself.} You see when your vote went in and which wallet signed it, without depending on us.",
+          "{b:You're harder to fool.} A screenshot of a payment can be faked. Look for the payment in an explorer you opened yourself, not in a link someone sent you.",
+          "{b:It works beyond voteRanking.} Every payment on the XRP Ledger is read the same way, whatever app it came from.",
+          "{b:It's a skill with a future.} We believe this technology is here to stay, and that knowing how to read it will be more and more useful.",
+        ],
+      },
+      otros:
+        "The XRP Ledger isn't the only one. Bitcoin and Ethereum have their own ledgers, with their own explorers. The XRP Ledger has several explorers too: {exploradores:xrpl.org keeps a list}. For your votes, use the one we link to, because today they're on the Testnet, the practice network.",
+      cuidado:
+        "Reading is free, and you don't need to connect your wallet or type any key. If an explorer asks for your secret key, it's a trap. The ledger is public for everyone: whoever knows your address can see your votes. And the Testnet is reset from time to time. After a reset, older votes no longer show up there.",
+    },
     relacionadas: "You can also read the {terminos:terms of use} and the {privacidad:privacy notice}.",
   },
 

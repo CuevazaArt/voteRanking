@@ -1,92 +1,92 @@
-# La bienvenida: por qué votar, cómo se entra y los dos dibujos
+# The welcome: why vote, how to get in and the two drawings
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Puntos 1, 2, 21, 30, 31 y 34 de la revisión de la alpha (21 de diciembre de 2026). Construido el 22 de diciembre de 2026. Lo que dice "provisional" espera la confirmación de Juan en su segunda revisión.
+Points 1, 2, 21, 30, 31 and 34 of the alpha review (December 21, 2026). Built on December 22, 2026. What is marked "provisional" awaits confirmation in the second review.
 
-## 1. Qué hay en la portada
+## 1. What is on the home page
 
-Entre el teatro y el gran ranking va la sección de bienvenida (`components/Bienvenida.tsx`):
+Between the theater and the Grand Ranking goes the welcome section (`components/Bienvenida.tsx`):
 
-| Parte | Qué dice |
+| Part | What it says |
 |---|---|
-| Titular | "Your vote moves the list. Everyone sees it move." |
-| El dibujo | Alguien vota por el ajolote en su celular; su barra crece y queda a un voto de la cima |
-| Tres pasos | Pick, Vote, Watch |
-| Dónde vive | En una página web, y cada voto en un cuaderno público |
-| Por qué participar | Cuenta, se puede comprobar, te llevas algo, es una fiesta |
-| Botones | "Pick your favorite" baja a la mesa de votación; "Set up a wallet" abre la guía |
+| Headline | "Your vote moves the list. Everyone sees it move." |
+| The drawing | Someone votes for the axolotl on their phone; its bar grows and ends one vote from the top |
+| Three steps | Pick, Vote, Watch |
+| Where it lives | On a web page, and each vote in a public notebook |
+| Why take part | It counts, it can be checked, you keep something, it is a party |
+| Buttons | "Pick your favorite" leads to the topics at the front; "Set up a wallet" opens the guide |
 
-- La tercera razón ("You keep something") habla de la estantería de las misiones ([MISIONES.md](MISIONES.md)), que ya existe.
-- La segunda dice "Today, on its test network": mientras el sitio viva en la Testnet, hay que decirlo.
-- Se puede plegar con "Hide the welcome". El navegador lo recuerda (`lib/bienvenida.ts`, clave `vr-bienvenida`) y quien vuelve la encuentra plegada, con el título y el botón "How voteRanking works".
-- Provisional: el titular, las cuatro razones, los tres candidatos del ejemplo (ajolote, pulpo y jaguar, dibujos propios) y que la sección vaya abierta para todos la primera vez.
+- The third reason ("You keep something") talks about the missions shelf ([MISIONES.md](MISIONES.md)), which already exists.
+- The second one says "Today, on its test network": as long as the site lives on the Testnet, it has to be said.
+- It can be folded with "Hide the welcome". The browser remembers it (`lib/bienvenida.ts`, key `vr-bienvenida`) and whoever comes back finds it folded, with the title and the "How voteRanking works" button.
+- Provisional: the headline, the four reasons, the three candidates of the example (axolotl, octopus and jaguar, original drawings) and that the section is open for everyone the first time.
 
-## 2. La diversión primero, la wallet después (provisional)
+## 2. Fun first, the wallet later (provisional)
 
-Antes, para sentir algo había que instalar Xaman, crear la cuenta de prueba y conseguir XRP de prueba. Ahora:
+Before, to feel anything you had to install Xaman, create the test account and get test XRP. Now:
 
-1. **Elige.** Sin wallet, tocar Vote guarda la elección en el navegador. La hoja la celebra en chico: un sello, cuatro notas si el sonido está encendido y una vibración corta.
-2. **La verdad.** La hoja dice "Not counted yet. One signature in Xaman makes it count." La fila queda marcada con "Your pick · not counted yet", en otro color y con borde punteado, distinta de un voto que sí cuenta.
-3. **Vota y conecta.** Con una sola firma en Xaman el voto cuenta y la cuenta queda abierta ([CUENTA.md](CUENTA.md), sección 2). La guía de la wallet está a un toque. La elección espera: la portada, la guía y el propio ranking la recuerdan, con el botón "Make it count".
-4. **Vuelve.** Al confirmarse el voto en ese ranking, la elección se olvida sola y nace la primera pieza de la estantería.
+1. **Pick.** Without a wallet, tapping Vote saves the pick in the browser. The sheet celebrates it in a small way: a stamp, four notes if the sound is switched on and a short vibration.
+2. **The truth.** The sheet says "Not counted yet. One signature in Xaman makes it count." The row is marked with "Your pick · not counted yet", in another color and with a dotted border, different from a vote that does count.
+3. **Vote and connect.** With a single signature in Xaman the vote counts and the account is opened ([CUENTA.md](CUENTA.md), section 2). The wallet guide is one tap away. The pick waits: the home page, the guide and the ranking itself remember it, with the "Make it count" button.
+4. **Come back.** When the vote in that ranking is confirmed, the pick is forgotten automatically and the first piece of the shelf is born.
 
-Reglas:
+Rules:
 
-- La elección **nunca entra al conteo**: no va al lector ni a la cadena, y no cambia la tabla. Vive en `localStorage` (clave `vr-eleccion`), como mucho 12 elecciones, y se olvida a los 90 días o al cambiar la temporada.
-- Con una wallet conectada no se guarda ninguna elección nueva.
-- Se quita con "Remove my pick".
-- Celebrar algo que todavía no cuenta es decisión de Juan. Se apaga con `ELECCION_SIN_WALLET = false` en `lib/eleccion.ts`: el sitio vuelve a pedir la wallet como antes.
-- Medición: no hay evento nuevo. `vote_open` ya cuenta cada vez que se abre la hoja, con wallet o sin ella ([MEDICION.md](MEDICION.md)). Un evento propio pediría cambiar la lista permitida en la base.
+- The pick **never enters the count**: it does not go to the reader or to the chain, and it does not change the table. It lives in `localStorage` (key `vr-eleccion`), at most 12 picks, and it is forgotten after 90 days or when the season changes.
+- With a wallet connected, no new pick is saved.
+- It is removed with "Remove my pick".
+- Celebrating something that does not count yet is a pending decision. It is switched off with `ELECCION_SIN_WALLET = false` in `lib/eleccion.ts`: the site goes back to asking for the wallet as before.
+- Measurement: there is no new event. `vote_open` already counts every time the sheet is opened, with a wallet or without one ([MEDICION.md](MEDICION.md)). A dedicated event would require changing the allowed list in the database.
 
-## 3. "Your vote" y "Boost" en lugar de "free"
+## 3. "Your vote" and "Boost" instead of "free"
 
-Decisión de Juan del 21 de diciembre de 2026 (punto 21): la palabra "gratis" deja de nombrar al voto.
+Decision of December 21, 2026 (point 21): the word "free" no longer names the vote.
 
-| | Inglés | Español | Japonés | Coreano | Portugués | Alemán |
+| | English | Spanish | Japanese | Korean | Portuguese | German |
 |---|---|---|---|---|---|---|
-| El voto de cada wallet | Your vote | Tu voto | あなたの1票 | 내 한 표 | Seu voto | Deine Stimme |
-| Los votos extra, pagados | Boost | Empujón | ひと押し | 밀어주기 | Empurrão | Schub |
-| En tablas | Fan votes / Boosts | Votos de fans / Empujones | ファンの票 / ひと押し | 팬 투표 / 밀어주기 | Votos de fãs / Empurrões | Fan-Stimmen / Schübe |
+| Each wallet's vote | Your vote | Tu voto | あなたの1票 | 내 한 표 | Seu voto | Deine Stimme |
+| The extra, paid votes | Boost | Empujón | ひと押し | 밀어주기 | Empurrão | Schub |
+| In tables | Fan votes / Boosts | Votos de fans / Empujones | ファンの票 / ひと押し | 팬 투표 / 밀어주기 | Votos de fãs / Empurrões | Fan-Stimmen / Schübe |
 
-- Donde importa el costo se dice entero: "Your vote has no price. Just the network's tiny fee."
-- Desde el 27 de diciembre de 2026 un Empujón ya no se presenta como "un voto extra": es apoyo pagado, no cambia el ranking y se dice donde se compra ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). La tabla de votos dice solo "Votos".
-- También cambió el apartado 4 de los términos, en los seis idiomas y en `docs/legal/terminos-de-uso.md`. Sigue siendo un borrador para el abogado.
-- Se quedan los "free" que hablan del precio de otra cosa: la app de Xaman, el XRP de prueba, firmar para entrar, postular y el sitio mismo.
-- Los nombres internos no cambian (`free_vote`, `kind: "free"`, `paid_votes`): son del lector y de la cadena.
-- Las traducciones son borradores sin revisión nativa ([IDIOMAS.md](IDIOMAS.md)).
+- Where the cost matters it is stated in full: "Your vote has no price. Just the network's tiny fee."
+- Since December 27, 2026 a Boost is no longer presented as "an extra vote": it is paid support, it does not change the ranking, and this is said where it is bought ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). The votes table just says "Votes".
+- Section 4 of the terms also changed, in the six languages and in `docs/legal/terminos-de-uso.md`. It is still a draft for the lawyer.
+- The uses of "free" that talk about the price of something else stay: the Xaman app, the test XRP, signing to sign in, proposing and the site itself.
+- The internal names do not change (`free_vote`, `kind: "free"`, `paid_votes`): they belong to the reader and to the chain.
+- The translations are drafts without native review ([IDIOMAS.md](IDIOMAS.md)).
 
-## 4. Los dos dibujos
+## 4. The two drawings
 
-`components/Diagramas.tsx`. No son imágenes fijas: las palabras son texto del diccionario de cada idioma y las formas son HTML y SVG propios, con los colores del sitio. Así se traducen solos, siguen el estilo de la temporada y un lector de pantalla oye una descripción de cada uno.
+`components/Diagramas.tsx`. They are not fixed images: the words are text from each language's dictionary and the shapes are our own HTML and SVG, with the site's colors. That way they translate themselves, follow the season's style, and a screen reader hears a description of each one.
 
-| Dibujo | Dónde | Idea |
+| Drawing | Where | Idea |
 |---|---|---|
-| `EscenaDelVoto` | Portada, dentro de la bienvenida | Qué pasa cuando votas |
-| `DiagramaDeWallet` | Inicio de la guía de la wallet | "Your wallet writes. The blockchain remembers." La clave secreta se dibuja fuera del camino del voto: nunca viaja |
+| `EscenaDelVoto` | Home page, inside the welcome | What happens when you vote |
+| `DiagramaDeWallet` | Start of the wallet guide | "Your wallet writes. The blockchain remembers." The secret key is drawn outside the vote's path: it never travels |
 
-- Las ocho palabras de la guía siguen escritas como texto; ahora cada una lleva un dibujo pequeño.
-- Bajo el dibujo de la guía va el aviso: "If anyone asks for your secret key, it's a trap."
-- Los bocetos de los que salieron están en la carpeta compartida del proyecto (`revision-alpha/muestras/`); no van al sitio.
+- The eight words of the guide are still written as text; now each one has a small drawing.
+- Under the guide's drawing goes the warning: "If anyone asks for your secret key, it's a trap."
+- The sketches they came from are in the project's shared folder (`revision-alpha/muestras/`); they do not go on the site.
 
-## 5. La nota de que la wallet sirve para más (punto 34)
+## 5. The note that the wallet is good for more (point 34)
 
-Ya estaba en la guía, junto a los seis pasos (`guia.mas`, "Good to know"). El sitio no anuncia más wallets: en la alpha y la beta solo funciona Xaman (decisión del 21 de diciembre de 2026).
+It was already in the guide, next to the six steps (`guia.mas`, "Good to know"). The site does not announce more wallets: in the alpha and the beta only Xaman works (decision of December 21, 2026).
 
-## 6. Dónde está cada cosa
+## 6. Where each thing is
 
-| Qué | Dónde |
+| What | Where |
 |---|---|
-| Sección de la portada | `frontend/components/Bienvenida.tsx`, `BienvenidaViva.tsx` |
-| Dibujos | `frontend/components/Diagramas.tsx` |
-| Estilos | `frontend/app/bienvenida.css` (aparte de `globals.css`) |
-| Elección sin wallet | `frontend/lib/eleccion.ts` y su prueba; `VoteSheet.tsx`, `VoteArena.tsx` |
-| Plegar y recordar | `frontend/lib/bienvenida.ts` |
-| Textos | `portada.bienvenida`, `voto.mesa`, `voto.hoja.conectar` y `guia.diagrama` en cada diccionario |
-| Pruebas en navegador | `frontend/navegador/bienvenida.test.ts` |
+| Home page section | `frontend/components/Bienvenida.tsx`, `BienvenidaViva.tsx` |
+| Drawings | `frontend/components/Diagramas.tsx` |
+| Styles | `frontend/app/bienvenida.css` (separate from `globals.css`) |
+| Pick without a wallet | `frontend/lib/eleccion.ts` and its test; `VoteSheet.tsx`, `VoteArena.tsx` |
+| Folding and remembering | `frontend/lib/bienvenida.ts` |
+| Texts | `portada.bienvenida`, `voto.mesa`, `voto.hoja.conectar` and `guia.diagrama` in each dictionary |
+| Browser tests | `frontend/navegador/bienvenida.test.ts` |
 
-## 7. Pendiente
+## 7. Pending
 
-- Que Juan confirme lo provisional de las secciones 1 y 2.
-- Revisión nativa de los textos nuevos en japonés, coreano, portugués y alemán.
-- Verlo en un celular de verdad y con Xaman real.
+- Confirming what is provisional in sections 1 and 2.
+- Native review of the new texts in Japanese, Korean, Portuguese and German.
+- Seeing it on a real phone and with the real Xaman.

@@ -1,86 +1,86 @@
-# Compartir en redes
+# Sharing on social networks
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Cada ranking, cada candidato y cada voto tienen botones para llevar su enlace a redes y mensajeros. Las redes que ya se pueden atender van con su color, su logotipo y su nombre; las que todavía no, en gris, logotipo incluido, y con "Próximamente" escrito.
+Every ranking, every candidate and every vote has buttons that take its link to social networks and messengers. The networks that can already be served appear with their color, their logo and their name; the ones that cannot be served yet appear in gray, logo included, with "Not from the web yet" written on them ("Aún no desde la web" in Spanish): this does not depend on the site, but on the fact that those networks do not take links from a web page.
 
-Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logremos soporte en vivos colores, los insinuados próximos en gris triste". Después, al saber que las guías de marca piden no recolorear los logotipos: "ponlos gris de todos modos".
+Request of December 15, 2026: official buttons, with the networks already supported in bright colors and the ones that will come later in gray. Later, on learning that the brand guides ask not to recolor the logos, it was decided to make them gray anyway.
 
-## Dónde aparecen
+## Where they appear
 
-| Lugar | Qué comparte |
+| Place | What it shares |
 | --- | --- |
-| Encabezado de cada ranking, botón "Compartir" (un toque) | El enlace del ranking |
-| El teatro de la portada y su cinta, junto al botón de la Sala del jurado (un toque) | El enlace del ranking de esa contienda |
-| Trove, en sus votos, botón "Compartir" en cada favorito (un toque) | La página "Yo voté" de ese favorito; si subió de lugar desde la última visita, el texto lo cuenta |
-| The Galaxy, el mapa, botón "Compartir" (un toque) | El enlace de la vista que se está mirando (centro y filtros), con la tarjeta de la portada |
-| Cada candidato: botón con el icono y la palabra "Compartir" en su fila (en el celular, junto a Votar, bajo el nombre) y botón a la vista dentro de la hoja de voto, junto al de la Sala del jurado (`CompartirYForo.tsx`, 23 de diciembre de 2026) | El enlace del ranking, con un texto que nombra al candidato |
-| Hoja de voto, después de votar | La página "Yo voté" de ese voto (`/vote/…`) |
-| Cada comentario, botón "Compartir", y su página propia | La página del comentario (`/topic/…/comment/{id}`), con su captura como vista previa (docs/COMENTARIOS.md) |
-| Cada pieza y cada sello de temporada, en las pestañas de `/trove` | El ranking que hizo crecer la pieza, o `/trove/missions` si sus votos están ocultos. La tarjeta se dibuja con la sesión del fan (docs/MISIONES.md) |
+| Header of each ranking, "Share" button (one tap) | The link of the ranking |
+| The theater on the home page and its ribbon, next to the Jury Room button (one tap) | The link of that contest's ranking |
+| Trove, in the fan's votes, "Share" button on each favorite (one tap) | The "I voted" page of that favorite; if it climbed since the last visit, the text says so |
+| The Galaxy, the map, "Share" button (one tap) | The link of the view being looked at (center and filters), with the home page card |
+| Each candidate: a button in plain view inside its vote sheet, next to the Jury Room button (`CompartirYForo.tsx`, December 23, 2026). It is no longer repeated in every row (December 28, [PUERTAS.md](PUERTAS.md)) | The link of the ranking, with a text that names the candidate |
+| Vote sheet, after voting: the "What's next" button, which opens the phone's menu with the image, or the networks | The "I voted" page of that vote (`/vote/…`) |
+| Each comment, "Share" button, and its own page | The comment's page (`/topic/…/comment/{id}`), with its screenshot as the preview (docs/COMENTARIOS.md) |
+| Each piece and each season seal, in the tabs of `/trove` | The ranking that made the piece grow, or `/trove/missions` if the fan's votes are hidden. The card is drawn with the fan's session (docs/MISIONES.md) |
 
-En todos esos sitios se ve lo mismo (`PanelDeRedes` en `frontend/components/Compartir.tsx`): "Compartir con imagen" (el menú del teléfono, si el navegador lo tiene), "Copiar enlace", "Guardar imagen", los botones de las redes y un aviso corto.
+All of those places show the same thing (`PanelDeRedes` in `frontend/components/Compartir.tsx`): "Share with image" (the phone's menu, if the browser has it), "Copy link", "Save image", the network buttons and a short notice.
 
-## Compartir en un toque
+## Sharing in one tap
 
-Pedido de Juan (21 de diciembre de 2026, puntos 6, 7 y 51 de la revisión de la alpha): que el botón se entienda, que se pueda mandar la imagen y un "boton de compartir rápido [...] y un texto breve en redes sociales con retroenlace a nuestra web".
+Request of December 21, 2026 (points 6, 7 and 51 of the alpha review): that the button be easy to understand, that the image can be sent, and that there be a button for quick sharing, with a short text for social networks and a link back to the site.
 
-- **En el teléfono** (pantalla táctil con menú de compartir), el botón abre el menú del sistema con la imagen, el texto y el enlace ya puestos. Al lado queda "Más formas de compartir", con las redes. Por ese menú la imagen llega también a Instagram, TikTok o LINE si están instaladas, sin usar sus programas; en la hoja siguen en gris como "Próximamente".
-- **En la computadora**, el botón copia el enlace, lo dice, y abre la hoja con las redes.
-- **Salidas alternas:** si el navegador no acepta imágenes en el menú, se comparte el enlace; si la imagen tarda más de 2.5 segundos, se comparte sin ella; si el navegador ya no acepta el toque, pide otro; si el menú falla, se abre la hoja. "Guardar imagen" descarga la tarjeta para subirla a mano. Si la persona cierra el menú, no se le insiste.
-- **El enlace de vuelta no se pierde:** cuando va la imagen, el enlace viaja dentro del texto, porque varias aplicaciones ignoran el campo de la dirección si llega un archivo. Además, cada tarjeta lleva escrita al pie la dirección del sitio (`sitioALaVista`, sale de `NEXT_PUBLIC_SITE_URL`), por si la imagen viaja sola.
-- La imagen se pide cuando la persona se acerca al botón, no al abrir la página: no gasta datos de quien solo mira.
+- **On the phone** (a touch screen with a share menu), the button opens the system menu with the image, the text and the link already in place. Next to it stays "More ways to share", with the networks. Through that menu the image also reaches Instagram, TikTok or LINE if they are installed, without using their programs; in the sheet they stay gray as "Not from the web yet".
+- **On the computer**, the button copies the link, says so, and opens the sheet with the networks.
+- **Fallbacks:** if the browser does not accept images in the menu, the link is shared; if the image takes more than 2.5 seconds, sharing goes ahead without it; if the browser no longer accepts the tap, it asks for another one; if the menu fails, the sheet opens. "Save image" downloads the card so it can be uploaded by hand. If the person closes the menu, the site does not insist.
+- **The link back is not lost:** when the image goes along, the link travels inside the text, because several apps ignore the address field when a file arrives. In addition, every card has the site's address written at the bottom (`sitioALaVista`, taken from `NEXT_PUBLIC_SITE_URL`), in case the image travels alone.
+- The image is requested when the person approaches the button, not when the page opens: it does not spend the data of someone who is only looking.
 
-La lógica está en `frontend/lib/compartirRapido.ts`, con sus pruebas; `frontend/navegador/compartir.test.ts` la recorre en Chromium con un menú de mentira.
+The logic is in `frontend/lib/compartirRapido.ts`, with its tests; `frontend/navegador/compartir.test.ts` runs through it in Chromium with a fake menu.
 
-**Los textos los eligió Juan el 21 de diciembre de 2026.** Al votar: "I back Tea. Who's with me?" (`voto.hoja.compartir`). Al subir de lugar: "Tea just climbed to 2nd. One more vote?" (`compartir.textoSubio`). Desde el mapa: "Look what's voted on here." (`compartir.textoMapa`).
+**The texts were chosen on December 21, 2026.** On voting: "I back Tea. Who's with me?" (`voto.hoja.compartir`). On climbing: "Tea just climbed to 2nd. One more vote?" (`compartir.textoSubio`). From the map: "Look what's voted on here." (`compartir.textoMapa`).
 
-**El avatar del fan** todavía no está en esta parte: llega con la cuenta, que se construye aparte. Cuando exista, su tarjeta será otra dirección de imagen y entra por la propiedad `imagen` de `BotonCompartir` y `PanelDeRedes` (hoy la usa el mapa); nada más cambia. Esa tarjeta debe usar el avatar y el apodo, nunca la wallet.
+**The fan's avatar** is not in this part yet: it arrives with the account, which is built separately. When it exists, its card will be another image address and it comes in through the `imagen` property of `BotonCompartir` and `PanelDeRedes` (today the map uses it); nothing else changes. That card must use the avatar and the nickname, never the wallet.
 
-Falta probarlo en teléfonos de verdad (iPhone y Android) y ver qué hace cada aplicación con la imagen y el texto.
+Still to do: test it on real phones (iPhone and Android) and see what each app does with the image and the text.
 
-## Qué redes y por qué
+## Which networks and why
 
-| Red | Estado | Enlace que se usa | ¿Está en su documentación? |
+| Network | Status | Link used | Is it in their documentation? |
 | --- | --- | --- | --- |
-| WhatsApp | Activa | `https://wa.me/?text=…` | Sí: https://faq.whatsapp.com/5913398998672934 |
-| X | Activa | `https://x.com/intent/tweet?text=…&url=…` | Sí: https://docs.x.com/x-for-websites/post-button/guides/web-intent |
-| Telegram | Activa | `https://t.me/share/url?url=…&text=…` | Sí: https://core.telegram.org/widgets/share |
-| Facebook | Activa | `https://www.facebook.com/sharer/sharer.php?u=…` | No. Es el enlace de uso común. Lo que Facebook documenta es su "Share Dialog", que pide registrar una aplicación (`app_id`) |
-| Reddit | Activa | `https://www.reddit.com/submit?url=…&title=…` | No se pudo comprobar: las páginas de Reddit no se pudieron leer desde el entorno donde se preparó este cambio. Es el enlace de uso común |
-| Threads | Activa | `https://www.threads.com/intent/post?text=…&url=…` | Sí: https://developers.facebook.com/docs/threads/threads-web-intents |
-| Bluesky | Activa | `https://bsky.app/intent/compose?text=…` | Sí: https://docs.bsky.app/docs/advanced-guides/intent-links (300 caracteres como máximo: el texto se recorta para que la dirección quepa entera) |
-| Instagram | Próximamente | No tiene enlace para compartir desde una web | Solo recibe imágenes o video desde su aplicación |
-| TikTok | Próximamente | No tiene enlace para compartir desde una web | Solo recibe video o imágenes desde su aplicación, con su kit |
-| LINE | Próximamente | Tiene uno (`https://social-plugins.line.me/lineit/share?url=…`) | Sí, pero usarlo es aceptar las condiciones de LINE y poner su icono oficial sin tocar. Lo decide Juan |
+| WhatsApp | Active | `https://wa.me/?text=…` | Yes: https://faq.whatsapp.com/5913398998672934 |
+| X | Active | `https://x.com/intent/tweet?text=…&url=…` | Yes: https://docs.x.com/x-for-websites/post-button/guides/web-intent |
+| Telegram | Active | `https://t.me/share/url?url=…&text=…` | Yes: https://core.telegram.org/widgets/share |
+| Facebook | Active | `https://www.facebook.com/sharer/sharer.php?u=…` | No. It is the commonly used link. What Facebook documents is its "Share Dialog", which requires registering an app (`app_id`) |
+| Reddit | Active | `https://www.reddit.com/submit?url=…&title=…` | It could not be checked: Reddit's pages could not be read from the environment where this change was prepared. It is the commonly used link |
+| Threads | Active | `https://www.threads.com/intent/post?text=…&url=…` | Yes: https://developers.facebook.com/docs/threads/threads-web-intents |
+| Bluesky | Active | `https://bsky.app/intent/compose?text=…` | Yes: https://docs.bsky.app/docs/advanced-guides/intent-links (300 characters at most: the text is trimmed so that the address fits whole) |
+| Instagram | In gray: "Not from the web yet" | It has no link for sharing from a web page | It only takes images or video from its app |
+| TikTok | In gray: "Not from the web yet" | It has no link for sharing from a web page | It only takes video or images from its app, with its kit |
+| LINE | In gray: "Not from the web yet" | It has one (`https://social-plugins.line.me/lineit/share?url=…`) | Yes, but using it means accepting LINE's terms and placing its official icon untouched. It is a pending decision |
 
-Quedaron fuera de la lista: **KakaoTalk** (compartir pide cargar su programa, una clave de aplicación y aprobación previa de la marca) y **Discord** (no se encontró un enlace para compartir).
+Two other networks were left off the list: one requires loading its program, an app key and prior approval from the brand, and for the other no link for sharing was found.
 
-Los enlaces de Facebook y Reddit se anotan como `documentado: false` en `frontend/lib/redes.ts`. El 21 de diciembre de 2026 se abrieron en un navegador de escritorio, sin sesión y sin publicar nada: WhatsApp y Telegram muestran el texto y el enlace; X, Threads y Facebook piden iniciar sesión y conservan el enlace en la dirección (X y Threads, también el texto); Bluesky abre, pero sin sesión no se ve el mensaje. Reddit no se pudo comprobar. Falta tocar cada botón con la sesión iniciada y en un teléfono.
+The Facebook and Reddit links are recorded as `documentado: false` in `frontend/lib/redes.ts`. On December 21, 2026 the links were opened in a desktop browser, signed out and without posting anything: WhatsApp and Telegram show the text and the link; X, Threads and Facebook ask to sign in and keep the link in the address (X and Threads keep the text too); Bluesky opens, but without a session the message cannot be seen. Reddit could not be checked. Each button still has to be tapped while signed in and on a phone.
 
-## Las reglas
+## The rules
 
-1. **Un botón es un enlace normal.** La web no carga programas, imágenes ni widgets de ninguna red. Ninguna red sabe que alguien visitó voteRanking hasta que esa persona toca un botón. Los enlaces se abren en otra pestaña con `rel="noopener noreferrer"`.
-2. **Solo va en color la red que funciona hoy.** Lo demás va en gris, con "Próximamente" escrito. El gris acompaña; el estado se lee (igual que en `INDICATIVOS.md`).
-3. **El nombre va escrito, junto al logotipo.** El logotipo es decorativo (lo que se lee es el nombre). Ver la sección siguiente.
-4. **El color es el de la red y lo que va encima se lee.** Cada par de color y tinta cumple el contraste AA (4.5 a 1). Los botones negros (X y Threads) llevan un borde claro para verse sobre el fondo de noche.
-5. **Sin patrocinio.** Ningún texto dice "oficial", "socio" ni "alianza". El aviso bajo los botones dice que los nombres son de sus dueños y que no hay afiliación.
+1. **A button is an ordinary link.** The site loads no programs, images or widgets from any network. No network knows that someone visited voteRanking until that person taps a button. The links open in another tab with `rel="noopener noreferrer"`.
+2. **Only the network that works today goes in color.** The rest goes in gray, with "Coming soon" written on it. The gray accompanies; the status is read (the same as in `INDICATIVOS.md`).
+3. **The name is written, next to the logo.** The logo is decorative (what is read is the name). See the next section.
+4. **The color is the network's own and what goes on top of it can be read.** Each pair of color and ink meets AA contrast (4.5 to 1). The black buttons (X and Threads) have a light border so that they show on the night background.
+5. **No sponsorship.** No text says "official", "partner" or "partnership". The notice under the buttons says that the names belong to their owners and that there is no affiliation.
 
-Las pruebas de `frontend/lib/redes.test.ts` vigilan las cinco.
+The tests in `frontend/lib/redes.test.ts` watch over all five.
 
-## Logotipos
+## Logos
 
-Cada botón lleva el logotipo de su red junto al nombre. En las activas va del color de la tinta del botón (blanco o noche, sobre el color de la red). En las que esperan va en gris, como el resto de la etiqueta.
+Each button carries its network's logo next to the name. On the active ones it takes the color of the button's ink (white or night, over the network's color). On the ones that are waiting it is gray, like the rest of the label.
 
-**Decisión de Juan, 15 de diciembre de 2026:** poner los logotipos en gris de todos modos, aunque varias guías de marca pidan lo contrario (tabla de abajo). Pintar un logotipo en gris, o de un color que no es el de sus archivos oficiales, **va contra lo que piden WhatsApp, Facebook, Bluesky, TikTok y LINE, entre otras**. Queda anotado para la **revisión del abogado antes de la red principal**, junto con el resto del marco legal (`docs/legal/`). Si el abogado lo pide, quitar los logotipos es borrar `LogoDeRed` en `frontend/components/Compartir.tsx`.
+**Decision of December 15, 2026:** show the logos in gray anyway, even though several brand guides ask for the opposite (table below). Painting a logo gray, or in a color that is not the one in its official files, **goes against what WhatsApp, Facebook, Bluesky, TikTok and LINE, among others, ask for**. It is noted for the **lawyer's review before Mainnet**, together with the rest of the legal framework (`docs/legal/`). If the lawyer asks for it, removing the logos means deleting `LogoDeRed` in `frontend/components/Compartir.tsx`.
 
-### De dónde salen
+### Where they come from
 
-No vienen de los kits oficiales de cada marca: varios piden aceptar sus condiciones para descargarlos, y aceptar condiciones es un paso de Juan. Vienen de **Simple Icons 16.41.0** (paquete `simple-icons` de npm, descargado el 15 de diciembre de 2026). La colección se publica bajo CC0-1.0 y no pide aceptar nada para usarla. Su propio aviso (`DISCLAIMER.md` del paquete) dice que las marcas siguen siendo de sus dueños, que CC0 no quiere decir que cada icono lo sea, y que pide a quien los usa conseguir los permisos de cada marca. Ninguna de las diez entradas trae una licencia propia en los datos del paquete.
+They do not come from each brand's official kits: several ask to accept their terms before downloading, and accepting terms is a step for whoever administers the project. They come from **Simple Icons 16.41.0** (npm package `simple-icons`, downloaded on December 15, 2026). The collection is published under CC0-1.0 and does not ask to accept anything in order to use it. Its own notice (the package's `DISCLAIMER.md`) says that the brands still belong to their owners, that CC0 does not mean that every icon is covered by it, and that it asks whoever uses them to obtain each brand's permissions. None of the ten entries carries a license of its own in the package's data.
 
-Los archivos están sin tocar en `frontend/public/brands/social/`:
+The files are untouched in `frontend/public/brands/social/`:
 
-| Red | Archivo | Huella SHA-256 (primeros 12) |
+| Network | File | SHA-256 fingerprint (first 12) |
 | --- | --- | --- |
 | WhatsApp | `whatsapp.svg` | 8fb209a53a61 |
 | X | `x.svg` | 693e68863ece |
@@ -93,68 +93,68 @@ Los archivos están sin tocar en `frontend/public/brands/social/`:
 | TikTok | `tiktok.svg` | 6f54ac8d325f |
 | LINE | `line.svg` | b62430462354 |
 
-La web no pide esos archivos: dibuja su trazo en la página (`frontend/lib/logosDeRedes.ts`), del color del texto, para que el gris y el modo de alto contraste funcionen. La prueba de `frontend/lib/redes.test.ts` comprueba que cada archivo sigue con su huella y que cada trazo es exactamente el de su archivo.
+The site does not request those files: it draws their path in the page (`frontend/lib/logosDeRedes.ts`), in the color of the text, so that the gray and the high-contrast mode work. The test in `frontend/lib/redes.test.ts` checks that each file still has its fingerprint and that each path is exactly the one in its file.
 
-Son versiones de un solo color dibujadas por la comunidad de Simple Icons, no los archivos de los kits: pueden diferir del logotipo oficial en detalles (Instagram y TikTok, por ejemplo, tienen versiones oficiales a color).
+They are single-color versions drawn by the Simple Icons community, not the files from the kits: they may differ from the official logo in details (Instagram and TikTok, for example, have official versions in color).
 
-### Lo que dice cada guía de marca
+### What each brand guide says
 
-Leído entre octubre y diciembre de 2026:
+Read between October and December 2026:
 
-| Red | Qué dice su guía de marca | Fuente |
+| Network | What its brand guide says | Source |
 | --- | --- | --- |
-| WhatsApp | No modificar los colores del logotipo | https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/ |
-| Facebook | No recolorear; usarlo completo y sin alterar | https://www.meta.com/brand/resources/facebook/logo/ |
-| Threads | Guía breve; dice que vendrán reglas más detalladas | https://www.meta.com/brand/resources/threads/ |
-| X | El kit no da reglas de color explícitas | https://about.x.com/en/who-we-are/brand-toolkit |
-| Telegram | Permite usar su logotipo en botones propios de "compartir en Telegram" | https://telegram.org/tour/screenshots |
-| Bluesky | Solo en azul, negro o blanco | https://bsky.social/about/support/branding |
-| Reddit | No se pudo leer su guía | — |
-| Instagram | Permite cualquier color sólido, también gris | Recursos de marca de Instagram en meta.com/brand |
-| TikTok | Permiso previo por escrito; no redibujar, recolorear ni modificar | developers.tiktok.com, "Content Sharing Guidelines" |
-| LINE | No alterar ni modificar sus iconos dedicados | developers.line.biz, guía de "LINE Social Plugins" |
+| WhatsApp | Do not modify the colors of the logo | https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/ |
+| Facebook | Do not recolor; use it whole and unaltered | https://www.meta.com/brand/resources/facebook/logo/ |
+| Threads | A short guide; it says that more detailed rules will come | https://www.meta.com/brand/resources/threads/ |
+| X | The kit gives no explicit color rules | https://about.x.com/en/who-we-are/brand-toolkit |
+| Telegram | It allows using its logo on a site's own "share on Telegram" buttons | https://telegram.org/tour/screenshots |
+| Bluesky | Only in blue, black or white | https://bsky.social/about/support/branding |
+| Reddit | Its guide could not be read | — |
+| Instagram | It allows any solid color, gray included | Instagram brand resources at meta.com/brand |
+| TikTok | Prior written permission; do not redraw, recolor or modify | developers.tiktok.com, "Content Sharing Guidelines" |
+| LINE | Do not alter or modify its dedicated icons | developers.line.biz, the "LINE Social Plugins" guide |
 
-Los colores de WhatsApp, Telegram, Facebook y Reddit son los de uso común y no se confirmaron en una página oficial; el de Bluesky (`#0560FF`) sí está en su página de marca.
+The colors of WhatsApp, Telegram, Facebook and Reddit are the commonly used ones and were not confirmed on an official page; the Bluesky one (`#0560FF`) is on its brand page.
 
-### Para cambiar a los archivos oficiales
+### To switch to the official files
 
-1. Descargar el archivo del kit oficial de la red, aceptando sus condiciones si las pide (paso de Juan).
-2. Copiarlo a `frontend/public/brands/social/` sin modificarlo, en lugar del de Simple Icons.
-3. Pasar su trazo y su huella a `frontend/lib/logosDeRedes.ts` y anotar aquí de dónde salió y qué pide su guía.
+1. Download the file from the network's official kit, accepting its terms if it asks for that (a step for whoever administers the project).
+2. Copy it to `frontend/public/brands/social/` without modifying it, in place of the Simple Icons one.
+3. Move its path and its fingerprint to `frontend/lib/logosDeRedes.ts` and note here where it came from and what its guide asks for.
 
-## La imagen de vista previa del ranking
+## The ranking's preview image
 
-Al pegar el enlace de un ranking en una red o un mensajero aparece una tarjeta de 1200 × 630 (`frontend/app/[lang]/topic/[topic]/image/route.tsx`, dibujada con `frontend/components/TarjetaDePodio.tsx`): el papel picado de la identidad, el título del ranking a la izquierda y, a la derecha, el podio del momento en tres escalones (segundo, primero, tercero, como la marca), con los colores del podio de la web. El título y el texto salen en el idioma de la ruta.
+When a ranking's link is pasted into a network or a messenger, a 1200 × 630 card appears (`frontend/app/[lang]/topic/[topic]/image/route.tsx`, drawn with `frontend/components/TarjetaDePodio.tsx`): the cut-paper banner of the identity, the ranking's title on the left and, on the right, the podium of the moment in three steps (second, first, third, like the brand mark), with the colors of the site's podium. The title and the text come out in the language of the route.
 
-**Compartir una imagen es publicarla.** Por eso el podio lleva nombres, votos y dibujos solo cuando los tres primeros tienen imagen propia registrada (`frontend/lib/imagenes.ts`), que es la señal de que su catálogo no tiene avisos de marca ni de personajes protegidos. Los dibujos son los propios del proyecto, los mismos de la web. Si alguno de los tres no la tiene, los escalones van sin nombres y debajo del título sale cuántos votos lleva hoy el ranking (`frontend/lib/vistaPrevia.ts`, con prueba). Sin votos, la tarjeta invita a dar el primero. Los rankings de ejemplo (magos, kaiju, pilotos) caen en el caso sin nombres.
+**Sharing an image is publishing it.** That is why the podium carries names, votes and drawings only when the top three have their own registered image (`frontend/lib/imagenes.ts`), which is the sign that their catalog has no notices about brands or protected characters. The drawings are the project's own, the same ones as on the site. If any of the three lacks one, the steps go without names and below the title appears how many votes the ranking has today (`frontend/lib/vistaPrevia.ts`, with a test). With no votes, the card invites people to cast the first one. The example rankings (wizards, kaiju, pilots) fall into the case without names.
 
-Los nombres largos se recortan sin partir letras (un emoji compuesto cuenta como una), y el título se achica según lo que mide; una letra japonesa o coreana cuenta casi como dos latinas.
+Long names are trimmed without splitting letters (a compound emoji counts as one), and the title shrinks according to how wide it measures; a Japanese or Korean letter counts almost as two Latin ones.
 
-### La tarjeta de la portada
+### The home page card
 
-La portada tiene su propia tarjeta (`frontend/app/[lang]/image/route.tsx`): la marca, el nombre, el lema en el idioma de la ruta y un podio adornado con tres dibujos propios (la Tierra, el ajolote y el girasol). No lleva datos de ningún ranking. La declara `frontend/app/[lang]/layout.tsx`, así que también la usan las páginas que no traen la suya (el foro, la guía, la red…). Cada ranking y cada página "Yo voté" la reemplazan con la suya.
+The home page has its own card (`frontend/app/[lang]/image/route.tsx`): the brand mark, the name, the tagline in the language of the route and a podium decorated with three of the project's own drawings (the Earth, the axolotl and the sunflower). It carries no data from any ranking. `frontend/app/[lang]/layout.tsx` declares it, so the pages that do not bring their own also use it (the forum, the guide, the network…). Each ranking and each "I voted" page replaces it with its own.
 
-### Las letras
+### The fonts
 
-La imagen se dibuja en el servidor, que no tiene las letras de la página. `frontend/lib/letrasDeImagen.ts` pide a Google Fonts, en el momento de dibujarla, solo las letras que lleva cada tarjeta (parámetro `text`): Bricolage Grotesque (la de los títulos del sitio) en negritas y en peso medio, y Noto Sans JP o Noto Sans KR cuando hay japonés o coreano. Las tres tienen licencia libre (OFL). Quien ve la tarjeta no hace ninguna petición a Google: le llega ya dibujada. Si Google no responde en segundo y medio, la tarjeta sale igual con la letra genérica de next/og; esa no tiene japonés ni coreano, que salen en cuadritos, y por eso la de la portada se guarda entonces un minuto y no un día.
+The image is drawn on the server, which does not have the page's fonts. `frontend/lib/letrasDeImagen.ts` asks Google Fonts, at the moment of drawing it, only for the letters that each card carries (the `text` parameter): Bricolage Grotesque (the font of the site's titles) in bold and in medium weight, and Noto Sans JP or Noto Sans KR when there is Japanese or Korean. All three have a free license (OFL). Whoever sees the card makes no request to Google: it arrives already drawn. If Google does not answer within a second and a half, the card still comes out with the generic font of next/og; that one has no Japanese or Korean, which come out as little boxes, and that is why the home page card is then kept for a minute and not for a day.
 
-### La prueba que las dibuja
+### The test that draws them
 
-Next compila las tarjetas aunque Satori (el que las dibuja) no entienda un estilo: el error solo sale al pedirlas, y entonces la red se queda sin imagen. Así pasó con la primera versión (un `transform: none` del confeti hacía que todas respondieran 500). `frontend/compilado/imagenes.test.ts` levanta el sitio compilado y pide la tarjeta de la portada y la de un ranking en los seis idiomas: cada una tiene que llegar como PNG de 1200 × 630. Satori corta el coreano a media palabra si no se le dice otra cosa; las tarjetas lo cortan entre palabras.
+Next compiles the cards even if Satori (the one that draws them) does not understand a style: the error only shows when they are requested, and then the social network is left without an image. That is what happened with the first version (a `transform: none` in the confetti made all of them answer 500). `frontend/compilado/imagenes.test.ts` starts the compiled site and requests the home page card and a ranking's card in the six languages: each one has to arrive as a 1200 × 630 PNG. Satori cuts Korean in the middle of a word unless it is told otherwise; the cards cut it between words.
 
-**Lo que tarda.** Cada `<svg>` de una tarjeta se pinta aparte sobre el lienzo entero: los ocho banderines sueltos eran la mitad de la espera, y ahora van en un solo dibujo (`Banderines`). Medido en el sitio compilado: la del voto pasó de 0.49 a 0.36 segundos con el dibujo y la letra puestos, y la de un tema de 1.10 a 0.81.
+**How long it takes.** Each `<svg>` of a card is painted separately over the whole canvas: the eight loose pennants were half of the wait, and now they go in a single drawing (`Banderines`). Measured on the compiled site: the vote card went from 0.49 to 0.36 seconds with the drawing and the font in place, and a topic's card from 1.10 to 0.81.
 
-La página "Voté por X" tiene su propia imagen (`VOTO_Y_FIESTA.md`), con la letra del sitio y el dibujo del candidato, si tiene uno propio en `frontend/lib/imagenes.ts` (`TarjetaDeVoto`); sin dibujo, el nombre toma todo el ancho. Con `?ask=1`, `2` o `3` lleva arriba la frase de un reto ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)). Esa imagen escribe el nombre del candidato votado sea cual sea su catálogo; no se cambió aquí. Queda anotado para la revisión del abogado sobre cultura pop.
+The "I voted for X" page has its own image (`VOTO_Y_FIESTA.md`), with the site's font and the candidate's drawing, if it has one of its own in `frontend/lib/imagenes.ts` (`TarjetaDeVoto`); without a drawing, the name takes the full width. With `?ask=1`, `2` or `3` it carries the phrase of a challenge at the top ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)). That image writes the name of the voted candidate whatever its catalog; that was not changed here. It is noted for the lawyer's review on pop culture.
 
-## La marca de campaña
+## The campaign tag
 
-Cada enlace compartido lleva `?via=` con el botón por el que salió: `via=whatsapp`, `via=x`, …, `via=enlace` (copiar) y `via=menu` (menú del teléfono). No identifica a nadie: solo dice por qué puerta salió el enlace. La marca sobrevive al cambio de idioma (`/topic/…?via=x` lleva a `/en/topic/…?via=x`).
+Every shared link carries `?via=` with the button it left through: `via=whatsapp`, `via=x`, …, `via=enlace` (copy) and `via=menu` (the phone's menu). It identifies no one: it only says through which door the link left. The tag survives the change of language (`/topic/…?via=x` leads to `/en/topic/…?via=x`).
 
-Hoy nadie la cuenta: la web no tiene analítica. Cuando se decida medir, la marca ya viene en la dirección de cada visita.
+Today nobody counts it: the site has no analytics. When the decision to measure is made, the tag already comes in the address of every visit.
 
-## Cómo sumar o cambiar una red
+## How to add or change a network
 
-- La lista vive en `REDES` (`frontend/lib/redes.ts`): nombre, estado, color, tinta, cómo se arma el enlace y la fuente. Para activar una red que espera, se le da `estado: "activa"`, color, tinta y enlace, y se quita su `motivo`.
-- Los textos viven en los diccionarios de los seis idiomas (`frontend/lib/i18n/`, clave `compartir`; ver `IDIOMAS.md`). Como el resto de las traducciones, son borradores sin revisar por una persona nativa. Los nombres de las redes no se traducen ni se escriben en los diccionarios: la marca `{red}` dice dónde va el nombre.
-- Los estilos están en `frontend/app/globals.css`, bajo "Compartir en redes".
-- Instagram y TikTok llegarán con una tarjeta para guardar como imagen (la persona la sube desde su aplicación). LINE llega cuando Juan decida aceptar sus condiciones.
+- The list lives in `REDES` (`frontend/lib/redes.ts`): name, status, color, ink, how the link is built and the source. To activate a network that is waiting, give it `estado: "activa"`, color, ink and link, and remove its `motivo`.
+- The texts live in the dictionaries of the six languages (`frontend/lib/i18n/`, key `compartir`; see `IDIOMAS.md`). Like the rest of the translations, they are drafts not yet reviewed by a native speaker. The names of the networks are not translated or written in the dictionaries: the `{red}` marker says where the name goes.
+- The styles are in `frontend/app/globals.css`, under "Compartir en redes".
+- Instagram and TikTok will arrive with a card to save as an image (the person uploads it from their app). LINE arrives when it is decided to accept its terms.

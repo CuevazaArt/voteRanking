@@ -17,7 +17,7 @@ updates:
       # Los arreglos menores llegan juntos, en un solo pull request.
       menores:
         update-types: [minor, patch]
-    # Los saltos grandes (Next 16, ECharts 6...) se deciden a mano.
+    # Los saltos grandes (Next 16...) se deciden a mano.
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
@@ -29,11 +29,9 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 3
-    # Los requisitos del lector son mínimos (">="), así que al instalar ya se
-    # usa la versión más nueva. Solo hace falta un pull request cuando una
-    # versión nueva no cabe en el requisito; subir el mínimo cada semana no
-    # cambia nada de lo instalado.
-    versioning-strategy: increase-if-necessary
+    # Las versiones del lector van fijadas en indexer/requirements-constraints.txt:
+    # cada subida llega como un pull request, con sus pruebas, y al publicar no
+    # cambia nada que no haya pasado por uno.
     groups:
       menores:
         update-types: [minor, patch]

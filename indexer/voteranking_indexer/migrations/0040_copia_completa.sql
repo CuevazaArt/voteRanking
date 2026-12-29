@@ -2,8 +2,8 @@
 --
 -- Tercera regla de uso del ledger (docs/DATOS_EN_RED.md, sección 1 bis): "El sitio
 -- guarda copia completa de cada transacción suya". Hasta aquí la bitácora guardaba
--- de cada voto solo lo que el lector entiende, y de un apoyo nada. Decidido por
--- Juan el 26 de diciembre de 2026: "Sí, entera".
+-- de cada voto solo lo que el lector entiende, y de un apoyo nada. Decidido el
+-- 26 de diciembre de 2026: la copia se guarda entera.
 --
 -- `entry` es la respuesta de la red tal cual: la transacción con todas sus notas,
 -- su comisión y su firma, y lo que la red dice que pasó con ella.

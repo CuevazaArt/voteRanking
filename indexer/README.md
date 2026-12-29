@@ -6,7 +6,7 @@ Servicio en Python que lee los pagos con memo que llegan a la cuenta del proyect
 
 Necesitas un PostgreSQL. Dos formas sencillas:
 
-- **Con Docker:** `docker run -d --name vr-postgres -e POSTGRES_PASSWORD=pruebas -e POSTGRES_DB=voteranking -p 5432:5432 postgres:17` y usa `postgresql://postgres:pruebas@localhost:5432/voteranking`.
+- **Con Docker:** `docker run -d --name vr-postgres -e POSTGRES_PASSWORD=pruebas -e POSTGRES_DB=voteranking -p 5432:5432 postgres:18` y usa `postgresql://postgres:pruebas@localhost:5432/voteranking`.
 - **Con Neon:** crea una rama (*branch*) de tu base para desarrollo y copia su cadena de conexión. No uses la rama principal para probar.
 
 ```bash
@@ -18,6 +18,8 @@ set -a && . ./.env && set +a
 
 python -m voteranking_indexer serve  # crea las tablas, lee la cadena y sirve la API en http://localhost:8000
 ```
+
+Las versiones van fijadas: `requirements.txt` y `requirements-dev.txt` dicen qué se usa, y `requirements-constraints.txt` da la versión exacta de cada paquete, también de los que llegan de la mano de otros. Así lo que se publica es lo mismo que pasó las pruebas.
 
 Otros comandos: `sync` (solo lee), `api` (solo responde), `migrate`, `seed`, `check` (revisa catálogos sin base, ver [docs/CATALOGOS.md](../docs/CATALOGOS.md)), `rebuild` y `resync` (ver [docs/DATOS_EN_RED.md](../docs/DATOS_EN_RED.md), sección 7).
 
@@ -32,6 +34,8 @@ TEST_DATABASE_URL=postgresql://postgres:pruebas@localhost:5432/voteranking pytes
 ```
 
 Sin `TEST_DATABASE_URL`, las pruebas que necesitan base se saltan. En GitHub corren todas.
+
+**Dos atajos que conviene conocer** (`tests/conftest.py`). Casi todas las pruebas dan por abierta la cuenta de cada wallet y por contestada su edad (18 o más), para probar lo demás sin abrirlas una por una. La regla de que solo cuentan los votos de wallets con cuenta se prueba con cuentas de verdad en `tests/test_solo_con_cuenta.py`, con la marca `real_accounts`.
 
 ## Dónde está cada cosa
 

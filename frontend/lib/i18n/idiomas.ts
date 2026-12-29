@@ -106,10 +106,11 @@ export function enOtroIdioma(ruta: string, idioma: Idioma): string {
 
 // Lo que no lleva idioma: el puente del foro, lo interno de Next y los
 // archivos sueltos (dibujos de postulados, logotipos de los indicativos, el
-// icono, robots.txt). Cada carpeta de `public/` tiene que estar aquí y en el
-// `matcher` de middleware.ts: si falta, sus archivos se mandan a una página
-// con idioma que no existe y no cargan. La prueba lo vigila.
-const SIN_IDIOMA = /^\/(api|_next|candidates|brands|icons|scenes|music|postulados|marcas|iconos|escenas)(\/|$)|^\/(favicon\.ico|robots\.txt|sitemap\.xml)$/;
+// icono, robots.txt, el manifiesto que lee el teléfono). Cada carpeta de
+// `public/` tiene que estar aquí y en el `matcher` de middleware.ts: si falta,
+// sus archivos se mandan a una página con idioma que no existe y no cargan. La
+// prueba lo vigila.
+const SIN_IDIOMA = /^\/(api|_next|candidates|brands|icons|scenes|music|postulados|marcas|iconos|escenas)(\/|$)|^\/(favicon\.ico|robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest)$/;
 
 /**
  * A dónde mandar una dirección que llegó sin idioma, o null si ya lo trae o

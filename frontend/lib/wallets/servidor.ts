@@ -1,6 +1,6 @@
 // Xaman a través de nuestro servidor (docs/CUENTA.md, sección 2). Él crea cada
 // solicitud, y esta página solo enseña el enlace: no se abre ninguna ventana de Xaman
-// al conectar. Decidido por Juan el 24 de diciembre de 2026.
+// al conectar. Decidido el 24 de diciembre de 2026.
 //
 // La espera, los topes y la regla de no pedir dos pagos son los de solicitud.ts; aquí
 // cambia con quién se habla. La wallet conectada es la de la sesión: no hay otro permiso

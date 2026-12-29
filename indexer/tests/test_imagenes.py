@@ -19,7 +19,7 @@ from voteranking_indexer.forum import Forum, ForumError
 from voteranking_indexer.images import ImageRules, Images, prepare
 from voteranking_indexer.storage import PUBLIC_CACHE_SECONDS, R2Storage
 
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 MOD = "rModeradoraXXXXXXXXXXXXXXXXXXX"
 ANA = "rFanAnaXXXXXXXXXXXXXXXXXXXXXXX"
 LEO = "rFanLeoXXXXXXXXXXXXXXXXXXXXXXX"
@@ -77,7 +77,7 @@ def storage():
 def forum(store, magos):
     # Ana y Leo votaron con un voto contado; así pueden subir imágenes.
     assert store.record_vote(vote("A1", ANA, "merlin", "2026-07-02 10:00"))
-    assert store.record_vote(vote("L1", LEO, "gandalf", "2026-07-02 11:00"))
+    assert store.record_vote(vote("L1", LEO, "faust", "2026-07-02 11:00"))
     return Forum(store.pool, admin_wallets=(ADMIN,))
 
 
@@ -109,7 +109,7 @@ def seen(images, forum, post_id, viewer) -> dict | None:
 def test_what_we_keep_is_a_new_file_without_hidden_data():
     exif = Image.Exif()
     exif[0x010F] = "MarcaDeCamara"
-    exif.get_ifd(0x8825)[2] = (19.0, 25.0, 57.0)  # GPS: Ciudad de México
+    exif.get_ifd(0x8825)[2] = (19.0, 25.0, 57.0)  # GPS: una latitud de ejemplo
     original = picture((900, 600), exif=exif, comment=b"secreto")
     assert b"MarcaDeCamara" in original and b"secreto" in original
     kept = prepare(original, "fan_art", RULES)

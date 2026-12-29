@@ -67,10 +67,10 @@ def braked(pool):
 
 
 def _farm(n: int, start: int = 0, candidate: str = "merlin", amount: int = 1000):
-    """n wallets: cada una vota gratis por gandalf y luego paga un voto a `candidate`."""
+    """n wallets: cada una vota gratis por faust y luego paga un voto a `candidate`."""
     out = []
     for i in range(start, start + n):
-        out.append(vote(f"F{i}", f"w{i}", "gandalf", 1_784_000_000 + 10 * i))
+        out.append(vote(f"F{i}", f"w{i}", "faust", 1_784_000_000 + 10 * i))
         out.append(vote(f"P{i}", f"w{i}", candidate, 1_784_000_000 + 10 * i + 5, amount=amount))
     return out
 
@@ -91,7 +91,7 @@ def test_paying_the_shown_price_always_counts(braked, pool, magos):
     votes = []
     for i in range(12):
         price = paid_vote_cost_drops(2, i, 1000, 10)
-        votes.append(vote(f"F{i}", f"w{i}", "gandalf", 1_784_000_000 + 10 * i))
+        votes.append(vote(f"F{i}", f"w{i}", "faust", 1_784_000_000 + 10 * i))
         votes.append(vote(f"P{i}", f"w{i}", "merlin", 1_784_000_000 + 10 * i + 5, amount=price))
     braked.ingest("xrpl-testnet", votes, None)
     got = verdicts(pool)
@@ -116,7 +116,7 @@ def test_wallet_status_quotes_each_candidate(braked, magos):
     assert status["next_cost_drops"] == 4000
     assert status["price_scale"] == 10
     by = status["next_cost_by_candidate"]
-    assert by["gandalf"] == 4000                               # sin pagados: manda la wallet
+    assert by["faust"] == 4000                               # sin pagados: manda la wallet
     assert by["merlin"] == paid_vote_cost_drops(3, 5, 1000, 10) == 4000  # 2.25 < 4
     # Una wallet que no votó todavía: su siguiente voto es el gratis, en todos.
     fresh = braked.wallet_status("w99", "most-powerful")
@@ -231,7 +231,7 @@ def test_migration_0032_moves_the_open_season_to_fifty_and_locks_it_again(braked
         assert conn.execute("SELECT * FROM votes WHERE tx_hash = 'P0'").fetchone() == paid
     # Y desde ahora se cotiza con 50: con 1 pagado, 1041 en vez de 1210.
     assert braked.topic_info("most-powerful")["price_scale"] == 50
-    braked.ingest("xrpl-testnet", [vote("F9", "w9", "gandalf", 1_784_001_000)], None)
+    braked.ingest("xrpl-testnet", [vote("F9", "w9", "faust", 1_784_001_000)], None)
     assert braked.wallet_status("w9", "most-powerful")["next_cost_by_candidate"]["merlin"] == 1041
 
 

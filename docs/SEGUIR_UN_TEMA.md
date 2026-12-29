@@ -1,55 +1,55 @@
-# Seguir un tema
+# Following a topic
 
-> Escrito el 27 de diciembre de 2026. Es la medida con la que crecen las piezas de [MISIONES.md](MISIONES.md) y con la que se ganan los boletos del [Lucky Draw](SORTEO.md), que sigue apagado.
+> Written on December 27, 2026. It is the measure by which the pieces of [MISIONES.md](MISIONES.md) grow and by which the tickets of the [Piece Draw](SORTEO.md), which is still switched off, are earned.
 
-Los premios contaban votos en muchos temas. Con ocho temas al frente eso ya no funciona: terminar la primera pieza pedía 41 votos y un boleto pedía 10. Juan pidió que premiaran **"Seguir y participar"**, y eligió cuatro cosas:
+The prizes used to count votes in many topics. With eight topics up front that no longer works: finishing the first piece took 41 votes and a ticket took 10. The request was that they reward **following and taking part**, and four things were chosen:
 
-| Qué | Su elección |
+| What | Choice |
 | --- | --- |
-| Cómo dice el fan que sigue en un tema sin votar otra vez | "Con un toque" |
-| Cuántos temas hacen crecer las piezas en una semana | "Tres por semana" |
-| Cuánto cuesta un boleto | "Cada tres semanas" |
-| Los Boosts en las piezas | "Ya no suman" |
+| How the fan says they are staying with a topic without voting again | With a tap |
+| How many topics make the pieces grow in a week | Three per week |
+| How much a ticket costs | One ticket every three weeks |
+| Boosts in the pieces | They no longer add |
 
-## Qué cuenta
+## What counts
 
-Una semana va de lunes a domingo, en UTC. Un tema cuenta esa semana si el fan hizo ahí **una** de estas cosas:
+A week runs from Monday to Sunday, in UTC. A topic counts that week if the fan did **one** of these things there:
 
-- votó o movió su voto propio (un Boost no cuenta);
-- tocó **"Sigo con…"**;
-- escribió un mensaje que sigue a la vista. Postular un candidato abre su hilo con un mensaje, así que también cuenta.
+- voted or moved their own vote (a Boost does not count);
+- tapped **"I'm staying with…"**;
+- wrote a message that is still in view. Proposing a candidate opens its thread with a message, so that counts too.
 
-Abrir la página no cuenta. Hacer varias cosas en la misma semana cuenta una vez. Faltar no quita nada: no es una racha.
+Opening the page does not count. Doing several things in the same week counts once. Missing a week takes nothing away: it is not a streak.
 
-- **Para las piezas** cuentan los primeros tres temas de cada semana.
-- **Para los boletos** cuenta la semana, con uno o con tres temas. Cada tres semanas de la temporada en curso dan un boleto.
+- **For the pieces**, the first three topics of each week count.
+- **For the tickets**, the week counts, with one topic or with three. Every three weeks of the current season give one ticket.
 
-## El toque
+## The tap
 
-Quien ya votó en un tema y vuelve otra semana ve, arriba de la mesa de voto, qué cambió desde su última vez: si su favorito subió o bajó, a quién le llegaron más votos y cuántos mensajes nuevos hay. Todo eso ya era público. Debajo tiene tres salidas: "Sigo con X", "Cambiar mi voto" y "Tengo algo que decir". El mismo botón está en cada tema de Trove.
+Someone who already voted in a topic and comes back another week sees, above the voting table, what changed since their last time: whether their favorite went up or down, who received more votes and how many new messages there are. All of that was already public. Below there are three ways out: "I'm staying with X", "Move my vote" and "I have something to say". The same button is on each topic in Trove.
 
-- **No se firma, no cuesta y no es un voto.** No mueve ninguna tabla.
-- **Pide tener un voto propio vigente en el tema.** Sin él, contesta `no_vote_here`.
-- **Se anota solo si suma.** Si el tema ya cuenta esa semana, o si ya lleva sus tres, no se guarda nada (`week_full`).
-- **Lo que evita y lo que no.** Tocar sin leer es posible: nadie puede saber si alguien leyó. Por eso rinde poco (tres temas por semana, dos piezas por semana, un boleto cada tres) y las cuentas repetidas siguen contando como una persona en el sorteo.
+- **It is not signed, it costs nothing and it is not a vote.** It moves no table.
+- **It requires a current vote of the fan's own in the topic.** Without one, it answers `no_vote_here`.
+- **It is recorded only if it adds something.** If the topic already counts that week, or if the fan already has their three, nothing is stored (`week_full`).
+- **What it prevents and what it does not.** Tapping without reading is possible: nobody can know whether someone read. That is why it yields little (three topics per week, two pieces per week, one ticket every three) and repeated accounts still count as one person in the draw.
 
-## Lo que se guarda y quién lo ve
+## What is stored and who sees it
 
-La tabla `fan_follows` (migración 0110) guarda la cuenta, el tema, la semana y el **día** del toque, sin la hora. El día hace falta para saber cuál de los temas fue primero y qué había cambiado desde entonces.
+The table `fan_follows` (migration 0110) stores the account, the topic, the week and the **day** of the tap, without the time. The day is needed to know which of the topics came first and what had changed since then.
 
-- Lo ve solo su dueño, con su sesión.
-- Se borra con la cuenta.
-- **No sale en ninguna respuesta pública**, porque diría en qué temas votó alguien que oculta sus votos ([VOTO_OCULTO.md](VOTO_OCULTO.md)). Una prueba recorre las rutas públicas buscándolo.
-- De un sorteo se publica cuántas semanas lleva cada wallet que entra, nunca en qué temas.
-- El ranking de fans es público y **no lo lee**: su medida "Steady" cuenta lo mismo que antes ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)).
+- Only its owner sees it, with their session.
+- It is deleted with the account.
+- **It does not appear in any public response**, because it would say in which topics someone who hides their votes voted ([VOTO_OCULTO.md](VOTO_OCULTO.md)). A test goes through the public routes looking for it.
+- For a draw, what is published is how many weeks each wallet that enters has, never in which topics.
+- The Fan Ranking is public and **does not read it**: its "Steady" measure counts the same as before ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)).
 
-## Dónde está
+## Where it is
 
-- **Lector:** `follows.py` (qué cuenta, el toque y las novedades), `missions.py`, `draws.py`. Rutas `GET` y `POST /jury-room/account/follows`; `GET /jury-room/account/votes` dice además `followed` en cada tema y cómo va la semana.
-- **Sitio:** `components/SeguirTema.tsx` (la tarjeta del tema y el botón de Trove) y `lib/seguir.ts`.
-- **Pruebas:** `tests/test_seguir.py`, `lib/seguir.test.ts` y `navegador-cuenta/seguir.test.ts`, que saca las capturas.
+- **Reader:** `follows.py` (what counts, the tap and the news), `missions.py`, `draws.py`. Routes `GET` and `POST /jury-room/account/follows`; `GET /jury-room/account/votes` also says `followed` on each topic and how the week is going.
+- **Site:** `components/SeguirTema.tsx` (the topic card and the Trove button) and `lib/seguir.ts`.
+- **Tests:** `tests/test_seguir.py`, `lib/seguir.test.ts` and `navegador-cuenta/seguir.test.ts`, which takes the screenshots.
 
-## Lo que falta decidir
+## What is left to decide
 
-- Si el toque debe sumar a "Steady" en el ranking de fans. Hoy no, para no mover a nadie de lugar ni hacer público un dato privado.
-- Aprobar un **tema** propuesto no queda registrado en ninguna parte, así que "Diseñar" solo cuenta candidatos aprobados.
+- Whether the tap should add to "Steady" in the Fan Ranking. Today it does not, so as not to move anyone's place or make a private piece of data public.
+- Approving a proposed **topic** is not recorded anywhere, so "Design" only counts approved candidates.

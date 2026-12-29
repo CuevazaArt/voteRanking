@@ -60,6 +60,11 @@ def _unix(value: datetime | None) -> int | None:
     return None if value is None else int(value.timestamp())
 
 
+def _day(at: int) -> int:
+    """El inicio del día (UTC) de esa hora."""
+    return at - at % 86400
+
+
 def fold(text: str) -> str:
     """Igual que vr_fold en la base: sin mayúsculas, acentos ni guiones."""
     plain = unicodedata.normalize("NFD", text.lower())
@@ -115,8 +120,9 @@ class Store:
         # Sube cada vez que cambia lo calculado (un voto nuevo, un recálculo):
         # el caché de lecturas (cache.py) descarta lo guardado antes.
         self.version = 0
-        # Con Clean Count, el veredicto público no dice qué le pasa a la cuenta (create_app lo pone).
-        self.neutral_reasons = False
+        # Con Clean Count, si un voto contó lo lee solo su dueño (create_app lo pone). Lo público
+        # deja de decirlo: ni el veredicto, ni la wallet, ni la hora de cada voto que contó.
+        self.only_owner = False
         self._started = time.monotonic()
         self._saved_at: dict[str, float] = {}
         with pool.connection() as conn:
@@ -668,8 +674,8 @@ class Store:
                              chain: str = "xrpl-testnet") -> dict:
         """Lo que cualquiera puede preguntar de una wallet en un ranking. Con el
         voto oculto no sale nada: ni cuántos votos lleva ni qué precio le toca,
-        que también lo delataría (docs/VOTO_OCULTO.md)."""
-        if self.votes_hidden(wallet, chain):
+        que también lo delataría (docs/VOTO_OCULTO.md). Con Clean Count, de ninguna."""
+        if self.only_owner or self.votes_hidden(wallet, chain):
             return {**self._no_status(), "hidden": True}
         return {**self.wallet_status(wallet, topic, chain), "hidden": False}
 
@@ -830,7 +836,7 @@ class Store:
             row = conn.execute(
                 "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, cv.close_time AS cast_at, "
                 "       CASE WHEN v.accepted THEN v.cast_at END AS counts_from, "
-                "       v.reason = ANY(%s) AND (s.ends_at IS NULL OR s.ends_at > now()) AS waiting, "
+                "       v.reason = 'no_account' AND (s.ends_at IS NULL OR s.ends_at > now()) AS waiting, "
                 "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, tc.slug AS galaxy, cv.topic AS topic, "
                 f"       cv.candidate, {VISIBLE_WALLET} AS wallet, s.number AS season, "
                 "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
@@ -851,22 +857,17 @@ class Store:
                 "LEFT JOIN topic_candidates prc ON prc.id = pv.candidate_id "
                 "LEFT JOIN nodes pn ON pn.id = prc.node_id "
                 "WHERE cv.chain = %s AND upper(cv.tx_hash) = upper(%s)",
-                (list(engine.ACCOUNT_REASONS) if self.neutral_reasons else [engine.NO_ACCOUNT], chain, tx_hash),
+                (chain, tx_hash),
             ).fetchone()
         if row is None:
             return None
-        reason = engine.public_reason(row["reason"], self.neutral_reasons)
-        if reason == engine.NOT_COUNTED:
-            # El tipo, el número y el costo solo los llevan algunos de estos motivos: los distinguirían.
-            row |= {"kind": None, "vote_number": None, "cost": None}
         return {
             "chain": chain,
             "tx_hash": tx_hash,
             "accepted": row["accepted"],
             # El motivo exacto de un voto pagado que no cuenta por la edad es solo de su dueño
             # (`left_out_boosts`), y que espere tampoco se dice: serviría para distinguirlos.
-            # Con Clean Count, un solo motivo para todo lo que depende de la cuenta.
-            "reason": reason,
+            "reason": engine.public_reason(row["reason"]),
             "kind": row["kind"],
             "moved": row["moved"],
             "moved_from": row["moved_from"],
@@ -875,10 +876,10 @@ class Store:
             "paid_drops": _num(row["amount"]),
             "cast_at": _unix(row["cast_at"]),
             # Desde cuándo cuenta: la hora del pago o, si su wallet abrió la cuenta después,
-            # esa. Con los pagos de la cadena y estas respuestas cualquiera rehace el conteo.
+            # esa. Rehacer el conteo desde fuera pide los pagos de la cadena y estas respuestas del
+            # sitio, y solo se puede con Clean Count apagado (docs/DATOS_EN_RED.md, 4.1).
             "counts_from": _unix(row["counts_from"]),
-            # No cuenta porque su wallet no tiene cuenta, y todavía puede contar si la abre. Con el
-            # motivo único sale igual para todos los que lo llevan.
+            # No cuenta porque su wallet no tiene cuenta, y todavía puede contar si la abre.
             "waiting": bool(row["waiting"]),
             "galaxy": row["galaxy"],
             "topic": row["topic"],
@@ -892,6 +893,16 @@ class Store:
             "candidate_boosts": row["candidate_boosts"] if row["accepted"] else None,
         }
 
+    def own_verdict(self, wallet: str, tx_hash: str, chain: str = "xrpl-testnet") -> dict | None:
+        """El veredicto de un pago, para su dueño. None: el lector aún no lo ve. Vacío: es de otra wallet."""
+        with self.pool.connection() as conn:
+            row = conn.execute(
+                "SELECT w.address FROM chain_votes cv JOIN wallets w ON w.id = cv.wallet_id "
+                "WHERE cv.chain = %s AND upper(cv.tx_hash) = upper(%s)", (chain, tx_hash)).fetchone()
+        if row is None:
+            return None
+        return self.vote_verdict(tx_hash, chain) if row["address"] == wallet else {}
+
     def wallet_votes(self, wallet: str, topic: str,
                      chain: str = "xrpl-testnet") -> int:
         return self.wallet_status(wallet, topic, chain)["votes"]
@@ -901,7 +912,9 @@ class Store:
 
         `in_force` es falso en un voto gratis que después se movió a otro
         candidato; `moved` es verdadero en el voto que llegó por un cambio.
-        `wallet` va vacía si su dueño oculta sus votos.
+        `wallet` va vacía si su dueño oculta sus votos. Con Clean Count va
+        siempre vacía y solo se dice el día: con la hora exacta, el ledger diría
+        qué pago contó y cuál no.
         """
         with self.pool.connection() as conn:
             rows = conn.execute(
@@ -916,12 +929,18 @@ class Store:
             ).fetchall()
         for r in rows:
             r["close_time"] = _unix(r.pop("cast_at"))
+            if self.only_owner:
+                r["close_time"], r["wallet"] = _day(r["close_time"]), None
+        if self.only_owner:  # el orden dentro del día también lo diría
+            rows.sort(key=lambda r: (-r["close_time"], r["topic"], r["candidate"], r["kind"], r["moved"], r["in_force"]))
         return rows
 
     def history(self, topic: str, season: int | None = None) -> dict | None:
         """La historia de posiciones de una temporada: una fila cada vez que
         un miembro cambió de posición o de votos. `tx_hash` es el pago que lo
-        movió; va vacío si su dueño oculta sus votos, porque lleva a su wallet."""
+        movió; va vacío si su dueño oculta sus votos, porque lleva a su wallet.
+        Con Clean Count va siempre vacío y queda una fila por día: cómo terminó
+        cada uno. La hora de cada cambio diría qué pago contó."""
         with self.pool.connection() as conn:
             info = self._topic(conn, topic)
             if info is None:
@@ -940,6 +959,12 @@ class Store:
             ).fetchall()
         for r in rows:
             r["at"], r["votes"] = _unix(r["at"]), _num(r["votes"])
+        if self.only_owner:
+            opened, days = _unix(current["starts_at"]), {}
+            for r in rows:
+                at = max(_day(r["at"]), opened)
+                days[r["candidate"], at] = {**r, "at": at, "tx_hash": None}
+            rows = sorted(days.values(), key=lambda r: (r["at"], r["position"], r["candidate"]))
         return {
             "season": current["number"], "starts_at": _iso(current["starts_at"]),
             "ends_at": _iso(current["ends_at"]), "changes": rows,
@@ -1226,9 +1251,17 @@ class Store:
                 row["mover"] = mover
                 row["recent_votes"], row["votes"] = _num(row["recent_votes"]), _num(row["votes"])
                 row["last_vote"] = _unix(row.pop("last_vote_at"))
+                if self.only_owner:
+                    row["last_vote"] = _unix(self._last_payment(conn, row["topic"]))
                 row["season_ends_at"] = _iso(row["season_ends_at"])
                 row["score"] = round(float(row["score"]), 3)
         return {"days": days, "since": _iso(since), "topics": rows}
+
+    @staticmethod
+    def _last_payment(conn: Connection, topic: str | None = None) -> datetime | None:
+        """Cuándo llegó el último pago de voto, haya contado o no: eso ya lo dice el ledger."""
+        return conn.execute("SELECT max(close_time) AS at FROM chain_votes WHERE %(t)s::text IS NULL OR topic = %(t)s",
+                            {"t": topic}).fetchone()["at"]
 
     def home(self) -> dict:
         """La portada: el Gran Ranking de categorías, cada una con su tema
@@ -1254,6 +1287,8 @@ class Store:
             site = conn.execute(
                 "SELECT max(v.cast_at) AS at FROM votes v WHERE v.accepted"
             ).fetchone()
+            if self.only_owner:
+                pulse["last_vote_at"], site["at"] = self._last_payment(conn, gr), self._last_payment(conn)
             categories = {}
             if rows:
                 found = conn.execute(

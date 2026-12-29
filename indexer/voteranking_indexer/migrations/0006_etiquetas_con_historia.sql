@@ -1,8 +1,8 @@
 -- 0006: la etiqueta de cada postulado y la presentación de cada ranking,
 -- con historia.
 --
--- Decidido por el fundador el 14 de diciembre de 2026 ("la etiqueta con
--- historia como todo por ahora"; docs/POSTULADO_TIPO.md, opción 2).
+-- Decidido por el fundador el 14 de diciembre de 2026 (la etiqueta con
+-- historia, por ahora; docs/POSTULADO_TIPO.md, opción 2).
 --
 -- Cada cambio de título, lema, imagen, animación o sonido es una versión
 -- nueva: la anterior no se borra, se cierra con valid_to. Así queda quién lo

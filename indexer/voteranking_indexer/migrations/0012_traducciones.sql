@@ -1,6 +1,6 @@
 -- 0012: traducciones del contenido y el idioma de cada mensaje del foro.
 --
--- Decidido por Juan el 16 de diciembre de 2026: la mezcla (opción C de
+-- Decidido el 16 de diciembre de 2026: la mezcla (opción C de
 -- docs/TRADUCCION.md). La interfaz ya se traduce con los diccionarios de la
 -- web; esto cubre lo que vive en la base:
 --

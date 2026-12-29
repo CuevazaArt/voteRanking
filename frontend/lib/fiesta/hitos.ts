@@ -5,7 +5,7 @@
 // muestra privada el 15 de diciembre de 2026 y entraron al sitio, con diez
 // veces más piezas, el 21 de diciembre (docs/VOTO_Y_FIESTA.md, sección 8).
 // La 7, "La gran piñata", es la máxima, y la 6, "Verbena mayor", la penúltima
-// (decisión de Juan). A cuántos votos sale cada una lo decide él: los números
+// (decisión del proyecto). A cuántos votos sale cada una queda por decidir: los números
 // de aquí son de ejemplo.
 //
 // Cada fiesta tiene dos manos:

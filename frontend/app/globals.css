@@ -1,6 +1,6 @@
 /* voteRanking: la fiesta de los gráficos coloridos, accesible primero.
    Móvil primero; los colores de texto cumplen contraste AA sobre el fondo de noche.
-   Esta es la base neutra (21 dic 2026, decisión de Juan; docs/IDENTIDAD.md):
+   Esta es la base neutra (decisión del 21 dic 2026; docs/IDENTIDAD.md):
    noche, colores vivos y confeti todo el año, sin símbolos de un país. Lo que
    cambia con la temporada va en app/disfraces.css; Verbena, la identidad del
    15 de diciembre, es el disfraz del 5 de mayo y del 16 de septiembre. Los colores viven aquí y en
@@ -130,33 +130,56 @@ a:hover { text-decoration-thickness: 2px; }
   display: inline-flex; align-items: center; gap: 8px;
 }
 .brand-mark { display: block; width: 30px; height: 30px; flex: none; }
-.site-header ul { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; }
+.site-header nav ul { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; }
 .site-header nav a {
   display: inline-block; padding: 8px 4px; color: var(--muted); text-decoration: none; font-weight: 600;
 }
 .site-header nav a:hover { color: var(--text); }
 
-/* En el celular la cabecera ocupa dos renglones: el nombre con los ajustes y, debajo, los
-   enlaces en una tira que se desliza. Así la portada enseña su tema en la primera pantalla. */
-@media (max-width: 719px) {
-  .site-header { gap: 2px 8px; padding: 8px 16px 4px; }
-  .site-header .brand { font-size: 1.2rem; gap: 6px; }
-  .site-header .brand-mark { width: 26px; height: 26px; }
-  /* Los ajustes van junto al nombre y la cuenta, al final de la tira. */
-  .site-header .header-tools { display: contents; }
+/* En pantallas anchas el menú no existe: lo que guarda se pinta en la cabecera, como siempre. */
+.menu-boton { display: none; }
+@media (min-width: 720px) {
+  .menu-hoja { display: contents; color: inherit; }
+  /* El sonido va afuera del menú y se pinta pegado a los demás ajustes, donde siempre. */
+  .site-header { justify-content: flex-start; }
   .site-header .brand { margin-right: auto; }
-  /* Siempre en el segundo renglón: en un celular grande cabían arriba y el menú se quedaba sin sitio. */
-  .site-header::after { content: ""; flex-basis: 100%; }
-  .site-header .ambiente { order: 1; }
-  .site-header .wallet-slot { order: 3; }
-  .site-header nav { order: 2; flex: 1 1 0; min-width: 0; margin: 0 0 0 -16px; }
-  .site-header nav ul { flex-wrap: nowrap; gap: 0 16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
-  .site-header nav a { padding: 10px 2px; white-space: nowrap; }
-  .site-header .support-link { padding: 6px 15px; }
-  .site-header .idioma summary { padding-inline: 11px; }
-  .corto-en-celular { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-header .header-tools { margin-right: -12px; }
 }
-@media (min-width: 720px) { .solo-en-celular { display: none; } }
+/* Los ajustes van siempre en su renglón, juntos: sin este corte, el sonido se podía quedar solo abajo. */
+@media (min-width: 900px) {
+  .site-header::before { content: ""; order: 1; flex-basis: 100%; }
+  .site-header .header-tools { margin-top: -8px; order: 2; }
+  .site-header .ambiente { margin-top: -8px; order: 3; }
+}
+.solo-en-el-menu { display: none; }
+/* En el celular la cabecera es un renglón: el nombre, los dos ajustes de la fiesta y el menú. Así
+   la portada enseña su tema en la primera pantalla y lo demás espera a un toque (docs/PUERTAS.md). */
+@media (max-width: 719px) {
+  .site-header { flex-wrap: nowrap; gap: 8px; padding: 8px 16px 4px; }
+  .site-header .brand { font-size: 1.2rem; gap: 6px; margin-right: auto; }
+  .site-header .brand-mark { width: 26px; height: 26px; }
+  .menu-boton {
+    order: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none; margin: 0;
+    color: var(--text); background: var(--panel-2); border: 1px solid var(--line); box-shadow: none; border-radius: 50%;
+  }
+  .menu-boton path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .menu-hoja:popover-open {
+    position: fixed; inset: 58px 12px auto auto; display: grid; gap: 14px; width: min(340px, calc(100vw - 24px));
+    max-height: calc(100dvh - 58px - 16px); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 14px;
+    background: var(--bg-2); border: 1px solid var(--line-campo); border-radius: 18px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  }
+  .menu-hoja::backdrop { background: rgba(12, 8, 28, 0.6); }
+  .menu-hoja nav ul, .menu-hoja .del-sitio { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .menu-hoja nav a { display: flex; align-items: center; min-height: 44px; padding: 4px; }
+  .menu-hoja nav:first-child a { color: var(--text); font-size: 1.05rem; }
+  .menu-hoja .solo-en-el-menu { display: block; padding-top: 8px; border-top: 1px solid var(--line); font-size: 0.95rem; }
+  .menu-hoja .header-tools { gap: 8px; }
+  .menu-hoja .wallet-slot, .menu-hoja .wallet-chip { flex: 1 1 100%; justify-content: center; }
+  /* La lista de idiomas empuja lo de abajo en vez de taparlo: la hoja ya se desliza sola. */
+  .menu-hoja .idioma[open] { flex: 1 1 100%; }
+  .site-header .menu-hoja .idioma-lista { position: static; margin-top: 8px; }
+  .menu-hoja .idioma-lista::before { display: none; }
+}
 
 /* Portada */
 .hero { padding: 8px 0 8px; }
@@ -173,6 +196,11 @@ a:hover { text-decoration-thickness: 2px; }
 :lang(ko) .frase { word-break: keep-all; }
 /* En japonés no hay espacios: así "ランキング" no se parte (donde el navegador sabe hacerlo). */
 :lang(ja) .frase { font-size: 0.9em; word-break: auto-phrase; }
+/* En japonés los renglones se cortan entre frases, no a media palabra ("いちば / ん"): títulos,
+   fichas y botones se leían partidos en el celular. Donde el navegador no lo sabe hacer, queda como antes.
+   Una frase más ancha que su caja sí se parte (`overflow-wrap: anywhere`): sin eso, en una pantalla
+   angosta la página se salía de lado (lo halló navegador/liga.test.ts en /ja/agents-league). */
+:lang(ja) :is(h1, h2, h3, button, .button-link, .chip, .tile-title, .sheet p, .note) { word-break: auto-phrase; overflow-wrap: anywhere; }
 
 /* La guirnalda sobre el título (.banderines) cambia con el disfraz de la temporada: vive en app/disfraces.css. */
 
@@ -658,6 +686,10 @@ th { font-weight: 700; color: var(--muted); }
 .mapa-atajos, .mapa-paginas { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .mapa-cuenta { margin: 10px 0 0; }
 
+.del-sitio { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
+.del-sitio a { display: inline-flex; align-items: center; min-height: 44px; }
+.pie-mas summary { display: inline-flex; align-items: center; min-height: 44px; }
+.pie-legales a { display: inline-flex; align-items: center; min-height: 44px; }
 .footer { max-width: 1100px; margin: 40px auto 24px; padding: 0 16px; font-size: 0.8rem; color: var(--muted); }
 
 /* Indicativos: dónde vive voteRanking (docs/INDICATIVOS.md). El estado va
@@ -777,7 +809,7 @@ html[data-animaciones="pausadas"] *::after {
 body:has(.account-espera) main .xaman-espera { display: none; }
 /* En el celular el botón queda a la izquierda y el aviso se salía de la pantalla. Va abajo,
    al alcance del pulgar, encima de la barra de acceso rápido (app/barra.css). */
-@media (max-width: 700px) {
+@media (max-width: 719px) {
   .account-error { position: fixed; z-index: 40; inset: auto 12px 12px; width: auto; max-width: none; }
 }
 .account-sheet, .age-sheet { max-width: 480px; }
@@ -890,7 +922,7 @@ button.secondary, .button-link.secondary {
 .arena-list li {
   display: grid; align-items: center; gap: 4px 12px;
   grid-template-columns: 2.2rem 44px minmax(0, 1fr) auto;
-  grid-template-areas: "place img name name" "place img votes votes" "bar bar bar bar" "button button button share";
+  grid-template-areas: "place img name button" "place img votes button" "bar bar bar bar";
   padding: 10px 12px; border-radius: 14px;
   background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
   border-left: 5px solid var(--accent, var(--line));
@@ -906,7 +938,11 @@ button.secondary, .button-link.secondary {
 .arena-bar { grid-area: bar; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
 .arena-bar span { display: block; height: 100%; background: var(--accent, var(--link)); border-radius: 999px; transform-origin: left; }
 .arena-list button { grid-area: button; }
-@media (max-width: 639px) { .arena-list button { margin-top: 8px; } }
+/* En un celular angosto el nombre se queda con todo el renglón y Votar va debajo. */
+@media (max-width: 359px) {
+  .arena-list li { grid-template-areas: "place img name name" "place img votes votes" "bar bar bar bar" "button button button button"; }
+  .arena-list button { margin-top: 8px; }
+}
 
 /* ---- Portada: el ranking general (docs/PORTADA.md) ---- */
 .arena-note { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
@@ -1007,6 +1043,8 @@ dialog.sheet {
   width: 100%; max-width: 560px; max-height: 92dvh; margin: auto auto 0; padding: 0;
   color: var(--text); background: var(--bg-2); border: 1px solid var(--line); border-bottom: 0;
   border-radius: 22px 22px 0 0; overflow: auto;
+  /* Al llegar al final de la hoja, el gesto no sigue en la página de atrás. */
+  overscroll-behavior: contain;
 }
 dialog.sheet[open] { animation: sheet-up 0.32s var(--ease); }
 /* Sin movimiento, la hoja aparece ya en su lugar. Acortar la animación no basta: el primer cuadro sale
@@ -1034,6 +1072,9 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .steps li[aria-current="step"] { border-top-color: var(--gold); color: var(--text); font-weight: 700; }
 .sheet-status { display: grid; gap: 10px; justify-items: start; }
 .sheet-status:empty { display: none; }
+/* El enlace, el código y "Cancelar" de la firma van en su caja, fuera de la región viva:
+   quedan a los mismos 10 px del estado que cuando iban dentro. */
+.sheet-firma { margin-top: -2px; }
 .sheet-error { border-left: 4px solid var(--rosa); padding-left: 10px; }
 .signed-line { font-weight: 700; color: var(--lima); }
 .standing { font-size: 1.05rem; }
@@ -1053,7 +1094,8 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .waiting { color: var(--muted); }
 .waiting::after { content: "…"; animation: blink 1.2s ease-in-out infinite; }
 .qr { margin: 0; }
-.qr img { display: block; background: #fff; padding: 8px; border-radius: 12px; max-width: 100%; height: auto; }
+/* El color es para el texto de respaldo: si el código no llega a cargar, se lee sobre el fondo blanco. */
+.qr img { display: block; background: #fff; color: var(--tinta); padding: 8px; border-radius: 12px; max-width: 100%; height: auto; }
 /* En el celular Xaman está en el mismo aparato: el código no sirve y tapa los botones. */
 @media (max-width: 700px) and (pointer: coarse) { .qr { display: none; } }
 /* Volver de Xaman solo tiene sentido donde está el mismo teléfono (lib/wallets/regreso.ts). */
@@ -1101,7 +1143,7 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
   dialog.sheet { margin: auto; border-bottom: 1px solid var(--line); border-radius: 22px; }
   .arena-list li {
     grid-template-columns: 2.6rem 52px minmax(0, 1fr) auto; row-gap: 8px;
-    grid-template-areas: "place img name button" "place img votes share" "bar bar bar bar";
+    grid-template-areas: "place img name button" "place img votes button" "bar bar bar bar";
   }
   .arena-img { width: 52px; }
 }
@@ -1158,19 +1200,10 @@ a.red:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4
 .compartir-propios [role="status"] { margin: 0; }
 .compartir-propios [role="status"]:empty { display: none; }
 .compartir-aviso { margin: 0; font-size: 0.75rem; color: var(--muted); max-width: 70ch; }
-.sheet-share { display: grid; gap: 10px; }
-.sheet-share h3 { margin: 0; font-size: 1.05rem; }
-details.sheet-share { border-top: 1px solid var(--line); padding-top: 6px; }
-details.sheet-share summary {
-  cursor: pointer; font-weight: 700; color: var(--link); min-height: 44px; display: flex; align-items: center; gap: 6px;
-}
-details.sheet-share[open] summary { margin-bottom: 8px; }
-/* En el celular, Votar y Compartir van bajo el nombre, que así cabe entero. En una sola línea hace falta más ancho. */
-.arena-list .arena-share { grid-area: share; padding: 8px 14px; }
 @media (min-width: 820px) {
   .arena-list li {
-    grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(80px, 1fr) auto auto auto;
-    grid-template-areas: "place img name bar votes button share";
+    grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(80px, 1fr) auto auto;
+    grid-template-areas: "place img name bar votes button";
   }
 }
 /* ---- El reporte de un toque (docs/REPORTE_RAPIDO.md) ----
@@ -1187,14 +1220,11 @@ details.sheet-share[open] summary { margin-bottom: 8px; }
 .report-note { margin: 0; }
 .report-note a { display: inline-flex; align-items: center; min-height: 44px; }
 .arena-list .report-flag { grid-area: report; justify-self: end; margin-top: 0; }
-.arena-list.con-reporte li { grid-template-areas: "place img name name" "place img votes report" "bar bar bar bar" "button button button share"; }
-@media (min-width: 640px) {
-  .arena-list.con-reporte li { grid-template-areas: "place img name button" "place img votes share" "bar bar bar report"; }
-}
+.arena-list.con-reporte li { grid-template-areas: "place img name button" "place img votes report" "bar bar bar bar"; }
 @media (min-width: 820px) {
   .arena-list.con-reporte li {
-    grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(60px, 1fr) auto auto auto auto;
-    grid-template-areas: "place img name bar votes button share report";
+    grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(60px, 1fr) auto auto auto;
+    grid-template-areas: "place img name bar votes button report";
   }
 }
 .signal > p { margin: 4px 0; }
@@ -1235,21 +1265,33 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .arte-del-voto .arte-sello { color: var(--muted); }
 .arte-figura .note { margin: 6px 0 0; }
 @media (forced-colors: active) { .arte-del-voto span { color: CanvasText; } }
-/* El QR hacia la web que lleva el voto en la prueba (docs/QR_DEL_VOTO.md): cuadritos del color de la
+/* El QR hacia la web que lleva el voto (docs/QR_DEL_VOTO.md): cuadritos del color de la
    tinta sobre fondo cempasúchil. Esos dos colores no cambian con el tema ni con el modo de alto
    contraste: un QR solo se lee cuando lo claro es el fondo. */
 .arte-qr { display: block; forced-color-adjust: none; }
 .arte-qr-fondo { fill: #ffb52e; }
 .arte-qr-tinta { fill: #1a1430; }
-/* En letras: el QR ocupa el lugar exacto de sus letras, a la derecha del retrato. Con su aire de la
-   derecha el renglón mide 39 letras, así que la letra se mide para 39. */
+/* En letras, la forma que ya no se escribe pero que un voto lleva en la red: el QR ocupa el lugar exacto
+   de sus letras, a la derecha del retrato. Con su aire de la derecha el renglón mide 39 letras, así que
+   la letra se mide para 39. */
 .arte-figura[data-qr="letters"] .arte-del-voto { font-size: clamp(6px, calc((100cqi - 20px) / 24.4), 15px); }
 .arte-del-voto { --renglon: 1.05em; }   /* el alto de un renglón: el mismo de `font` arriba */
 .arte-qr-bloque { display: flex; align-items: flex-start; }
 .arte-qr-lado { white-space: pre; }
 .arte-qr-en-letras { flex: none; }
-/* En bits: el QR va aparte, debajo del dibujo, de un tamaño que una cámara lea a un brazo de distancia. */
-.arte-qr-aparte { width: min(100%, 174px); height: auto; aspect-ratio: 1; margin-top: 8px; border-radius: 10px; }
+/* En bits: el dibujo grande y, debajo, el QR chico con a dónde lleva escrito al lado. El QR lleva dos
+   cuadritos de aire cempasúchil a cada lado y no baja de 132 px: cuadritos de más de 5 px, que una
+   cámara lee a un brazo de distancia. En un celular de 360 px caben los dos lado a lado; donde no, el
+   letrero pasa abajo. */
+.arte-qr-aparte { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.arte-qr-chico { flex: none; width: clamp(132px, 34cqi, 190px); height: auto; aspect-ratio: 1; border-radius: 12px; }
+.arte-qr-dice { flex: 1 1 110px; min-width: 0; margin: 0; display: grid; gap: 3px; }
+.arte-qr-abre { color: var(--muted); font-size: clamp(0.86rem, 5.4cqi, 1rem); }
+.arte-qr-sitio {
+  font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: clamp(1rem, 6.2cqi, 1.35rem);
+  line-height: 1.15; overflow-wrap: anywhere;
+}
+.arte-figura .arte-qr-dice .note { margin: 0; font-size: clamp(0.8rem, 4.9cqi, 0.9rem); }
 .check-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .xaman-enlaces ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
 
@@ -1314,6 +1356,13 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .agentes .direccion b { color: var(--gold); }
 .guide .agentes-marcas { list-style: none; padding: 0; }
 .agentes-marcas li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+/* El manual del asistente invitado: cada parada del recorrido, con su nombre en su propio renglón. */
+.manual-entrada h2 { margin: 0 0 6px; font-size: 1.45rem; }
+.manual-entrada p { margin: 0 0 6px; }
+.guide .manual-recorrido { list-style: none; padding: 0; }
+/* El nombre de cada parada se toca en un renglón de 44 px. */
+.manual-recorrido a { display: block; padding: 12px 0 8px; font-weight: 700; }
+.reglas-vigentes time { white-space: nowrap; }
 .aviso-legal {
   border: 2px dashed var(--gold); border-radius: var(--radius);
   background: rgba(255, 181, 46, 0.1); padding: 12px 16px; margin: 18px 0;
@@ -1389,6 +1438,9 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   border: 1px solid var(--line-campo); border-radius: 10px; padding: 10px 12px; min-height: 44px;
 }
 .forum-form textarea { resize: vertical; }
+/* El grupo "¿Qué quieres abrir?": sin el marco blanco que el navegador le pone a todo fieldset. */
+.forum-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.forum-form legend { padding: 0; font-weight: 600; }
 .forum-form button { justify-self: start; }
 .inline-form { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--line); }
 
@@ -1591,7 +1643,8 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 @keyframes carrera-entra { from { opacity: 0; transform: translateY(-4px); } }
 
 /* Siguiente ranking: lo que se ofrece cuando el voto queda confirmado. */
-.sheet-next { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sheet-next { margin: 0; border-top: 1px solid var(--line); padding-top: 12px; }
+.sheet-next summary { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .sheet-next h3 { margin: 0; font-size: 1.1rem; }
 .next-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .next-list li { animation: siguiente-entra 0.45s var(--ease) both; }
@@ -2990,7 +3043,7 @@ span.reaction { min-height: 32px; }
   .mapa-pieza[aria-pressed="true"] { outline: 3px solid Highlight; }
 }
 
-/* ---- El Lucky Draw (components/Sorteo.tsx, SorteoDetalle.tsx, Treasure.tsx; docs/SORTEO.md) ----
+/* ---- El Piece Draw (components/Sorteo.tsx, SorteoDetalle.tsx, Treasure.tsx; docs/SORTEO.md) ----
    Los sorteos de piezas únicas. Con el sorteo apagado nada de esto se pinta. */
 .sorteo-boletos { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; font-size: 1.1rem; }
 .sorteo-boletos strong { font-family: var(--font-titulo); font-size: 3rem; line-height: 1; color: var(--cempasuchil); }

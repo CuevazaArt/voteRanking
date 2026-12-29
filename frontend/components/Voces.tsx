@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { extracto, type PaginaDeComentarios } from "@/lib/comentarios";
+import { extracto, yaDefendio, type PaginaDeComentarios } from "@/lib/comentarios";
 import { forumApi } from "@/lib/forumApi";
 import { avanzarGuia, verGuia } from "@/lib/guiaDelVoto";
 import { anotarToque, type Toque } from "@/lib/ultimo";
@@ -68,6 +68,12 @@ export function useComentarios(topic: string | null, pulso?: unknown): PaginaDeC
     return () => { vivo = false; dejar(); };
   }, [topic, idioma, quien, pulso]);
   return llego && llego.de === topic ? llego.pagina : null; // los del tema de antes no son de este
+}
+
+/** Si ya dijo por qué este es su favorito, para no volver a preguntarlo. null: todavía no se sabe, o no hay servidor de foro. */
+export function useYaDefendio(topic: string | null, candidate: string): boolean | null {
+  const pagina = useComentarios(topic);
+  return pagina && yaDefendio(pagina, candidate);
 }
 
 /** Las voces de un tema. Sin servidor de foro, o si falla, no hay ninguna. */

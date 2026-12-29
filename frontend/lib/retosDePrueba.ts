@@ -21,7 +21,7 @@ export const perfilDePrueba = (dentro = false, con: Partial<Perfil> = {}): Perfi
   ],
   votes: { total: 5, rows: [
     { ...TEMA, candidate: "merlin", name: "Merlin" },
-    { topic: "most-fearsome", title: "Which kaiju is the most fearsome?", candidate: "mothra", name: "Mothra" },
+    { topic: "most-fearsome", title: "Which kaiju is the most fearsome?", candidate: "nidhogg", name: "Nidhogg" },
     { topic: "greatest-planet", title: "Which planet is the greatest?", candidate: "saturn", name: "Saturn" },
   ] },
   shelf: [
@@ -47,9 +47,9 @@ export const misRetosDePrueba = (): MisRetos => {
     available: true, answers_at: uno, challenges: [
       miRetoDePrueba({ answers: [
         { ...persona("Copper Otter"), candidate: "merlin", name: "Merlin", together: true, at: uno },
-        { ...persona("Lunar Capybara"), candidate: "gandalf", name: "Gandalf", together: false, at: otro },
+        { ...persona("Lunar Capybara"), candidate: "faust", name: "Faust", together: false, at: otro },
       ] }),
-      miRetoDePrueba({ code: "ret2345abcdf", topic: "most-fearsome", title: "Which kaiju is the most fearsome?", candidate: "mothra", name: "Mothra", expires_at: en(0.4) }),
+      miRetoDePrueba({ code: "ret2345abcdf", topic: "most-fearsome", title: "Which kaiju is the most fearsome?", candidate: "nidhogg", name: "Nidhogg", expires_at: en(0.4) }),
     ],
   };
 };

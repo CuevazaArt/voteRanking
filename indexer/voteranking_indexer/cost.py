@@ -1,7 +1,7 @@
 """Costo de los votos. La fórmula es provisional (punto abierto del diseño).
 
 Dos frenos, y manda el más caro (decisión del fundador, 19 de diciembre de
-2026, "Sí, apruebo ambos"; punto de partida ajustable en la alfa):
+2026; punto de partida ajustable en la alfa):
 
 1. Por wallet: el voto pagado número n de una wallet cuesta unidad × (n-1)².
 2. Por candidato: el siguiente voto pagado a un candidato cuesta

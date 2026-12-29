@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { alCambiarEleccion, eleccionDe, elecciones, olvidarEleccion, type Eleccion } from "@/lib/eleccion";
 import { displayName, duration } from "@/lib/explorer";
@@ -16,19 +16,24 @@ import { verVoto } from "@/lib/votoEnCurso";
 import { candidatoPedido, sinVotoPedido } from "@/lib/votoPreparado";
 import AnimatedNumber from "./AnimatedNumber";
 import BotonDeReporte, { NotaDeReporte } from "./BotonDeReporte";
-import Cinta from "./Cinta";
 import CierreDeTemporada from "./CierreDeTemporada";
-import { HojaDeCompartir, IconoCompartir } from "./Compartir";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
+import { MiPractica } from "./Practica";
+import Puerta from "./Puerta";
 import Rico from "./Rico";
 import { FraseDeCarrera, rivalidadCorta } from "./Rivalidad";
 import Avatar from "./Avatar";
 import { MejorDefensa, useDefensas, useVoces, VocesDe } from "./Voces";
+import { usePractica } from "./usePractica";
 import { useToqueGuardado } from "./useToqueGuardado";
 import { useVotar } from "./useVotar";
 import VoteSheet from "./VoteSheet";
-import { rutaDelTema, TROVE } from "@/lib/rutas";
+import { TROVE } from "@/lib/rutas";
+
+// La cinta espera detrás de su puerta: se pide al acercarse (docs/PUERTAS.md).
+const traerCinta = () => import("./Cinta");
+const Cinta = lazy(traerCinta);
 
 type Props = {
   galaxy: string;
@@ -64,6 +69,8 @@ type Props = {
   colores?: Record<string, string>;
   /** Muestra debajo la cinta del fan (docs/CINTA.md). */
   conCinta?: boolean;
+  /** Lo que va entre la mesa y la cinta: el podio del tema. */
+  podio?: ReactNode;
   /** A quién trae ya elegido la dirección (?vote=saturn, lib/votoPreparado.ts). */
   preparado?: string | null;
 };
@@ -76,7 +83,7 @@ const ESPERA_DEL_ENLACE_MS = 2_500;
 // la wallet se pide hasta que alguien toca "Votar".
 export default function VoteArena({
   galaxy, topic, title, rows, season, seasonEndsAt, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
-  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores, reportable = false, conCinta, preparado = null,
+  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores, reportable = false, conCinta, podio, preparado = null,
 }: Props) {
   const todos = useTextos();
   const t = todos.voto.mesa;
@@ -92,7 +99,6 @@ export default function VoteArena({
     if (candidate) tocado(candidate);
     elegirTarget(candidate);
   };
-  const [shared, setShared] = useState<string | null>(null); // el candidato que se está compartiendo
   const [guardada, setGuardada] = useState<Eleccion | null>(null); // la elección sin wallet (docs/BIENVENIDA.md)
 
   // Abrir la página de un tema lo deja cargado en la barra, con el candidato que ya se había tocado aquí. Una vez al
@@ -183,6 +189,9 @@ export default function VoteArena({
     titulo.current?.focus({ preventScroll: true });
   };
 
+  // Su voto de práctica en este tema (docs/PRACTICA.md): se dice aparte y nunca toca la tabla.
+  const practicado = usePractica().en(topic)?.candidate;
+
   const free = status.free_vote;
   // La elección en espera se muestra mientras no hay voto que cuente; con el voto puesto, se olvida.
   const eleccion = guardada && !free && !status.hidden && rows.some((r) => r.candidate === guardada.candidate) ? guardada : null;
@@ -199,7 +208,6 @@ export default function VoteArena({
     () => unir({ galaxy, topic }, 3, targetRow && siguienteDe ? [siguienteDe(targetRow)] : [], siguientes ?? []),
     [galaxy, topic, targetRow, siguienteDe, siguientes],
   );
-  const sharedRow = shown.find((r) => r.candidate === shared) ?? null;
   // Junto a cada candidato, quiénes hablan por él en los comentarios (solo en la página del tema).
   const voces = useVoces(topic, Boolean(conCinta));
   const defensas = useDefensas(conCinta ? topic : null);
@@ -263,6 +271,7 @@ export default function VoteArena({
           <span><FraseDeCarrera de={carrera} nombreDe={nameOf} t={p.rivalidad} /></span>
         </p>
       )}
+      <MiPractica topic={topic} />
       {practice && (
         <p className="practice-note">
           <strong>{t.practicaFuerte}</strong> {t.practica}{" "}
@@ -299,6 +308,7 @@ export default function VoteArena({
                         .filter(Boolean).join(todos.comun.punto)}
                     </span>
                   )}
+                  {practicado === r.candidate && <span className="arena-mine practica-marca">{todos.practica.sello}</span>}
                   {!mine && eleccion?.candidate === r.candidate && (
                     <span className="arena-mine arena-pick">{t.tuEleccion} · {t.eleccionSinContar}</span>
                   )}
@@ -314,11 +324,6 @@ export default function VoteArena({
                                aria-label={t.votarPor(name)} aria-haspopup="dialog">
                   {t.votar}
                 </motion.button>
-                {/* Compartir va en cada fila, con su palabra; en el celular, junto a Votar, bajo el nombre. */}
-                <button type="button" className="secondary arena-share" onClick={() => { cue("tap"); tocado(r.candidate); setShared(r.candidate); }}
-                        aria-label={todos.compartir.candidato(name)} aria-haspopup="dialog">
-                  <IconoCompartir />{todos.compartir.boton}
-                </button>
                 {reportable && <BotonDeReporte que={{ kind: "candidate", galaxy, topic, candidate: r.candidate }} sobre={name} />}
               </motion.li>
             );
@@ -342,19 +347,17 @@ export default function VoteArena({
         preparada={traido !== null && traido === target} alVerTodos={verTodos}
         onClose={cerrarHoja}
       />
-      <HojaDeCompartir
-        abierta={sharedRow !== null}
-        destino={rutaDelTema(topic)}
-        texto={sharedRow ? todos.compartir.textoCandidato(displayName(sharedRow), title) : ""}
-        sobre={sharedRow ? displayName(sharedRow) : ""}
-        onClose={() => setShared(null)}
-      />
     </section>
-    {conCinta && (
-      <Cinta
-        galaxy={galaxy} topic={topic} rows={shown} status={status} now={now} colores={colores} onVote={setTarget} alTocar={tocado}
-        statusKnown={practice || (sabido && paraLaHoja.statusKnown)}
-      />
+    {podio}
+    {conCinta && shown.length > 1 && (
+      <Puerta id="my-ribbon" titulo={todos.cinta.titulo} nota={todos.cinta.entrada} perezosa alAcercarse={() => void traerCinta()}>
+        <Suspense fallback={<p className="summary">{todos.comun.cargando}</p>}>
+          <Cinta
+            galaxy={galaxy} topic={topic} rows={shown} status={status} now={now} colores={colores} onVote={setTarget} alTocar={tocado}
+            statusKnown={practice || (sabido && paraLaHoja.statusKnown)}
+          />
+        </Suspense>
+      </Puerta>
     )}
     </>
   );

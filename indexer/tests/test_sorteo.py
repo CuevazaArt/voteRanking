@@ -31,7 +31,7 @@ from test_xaman import FakeXaman
 
 CHAIN = "xrpl-testnet"
 PROJECT = "rProyectoXXXXXXXXXXXXXXXXXXXX"
-ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
+ADMIN = "rFundadorAdminXXXXXXXXXXXXXXX"
 FAUCET = "rFaucetDeLaTestnetXXXXXXXXXXX"
 TOPICS = [f"sky-{i:02d}" for i in range(1, 13)]
 # La temporada de prueba va del 1 de diciembre de 2026 al 1 de marzo de 2027, que es lunes.
@@ -330,8 +330,8 @@ def test_the_ticket_fits_in_one_payment_and_states_the_rules():
     assert bytes.fromhex(memos[0]["Memo"]["MemoType"]).decode() == MEMO_TYPE_TICKET
     lines = ticket.split("\n")
     assert all(len(line) <= sorteo.WIDTH + 2 for line in lines)
-    for said in ("LUCKY DRAW", "I enter this draw of my own will.", "Tickets: 4   My weeks: 13", "List closes Mar 1, 2027, 00:00 UTC",
-                 "Lucky ledger: closing ledger +1000", "voteRanking charges nothing.", "The prize has no cash value."):
+    for said in ("PIECE DRAW", "I enter this draw of my own will.", "Tickets: 4   My weeks: 13", "List closes Mar 1, 2027, 00:00 UTC",
+                 "Draw ledger: closing ledger +1000", "voteRanking charges nothing.", "The prize has no cash value."):
         assert said in ticket
     # El talón sale de la wallet y del sorteo: otra wallet, otro talón.
     other = sorteo.ticket_text(draw_id=WEEK, title="Week", address=fan(2), weeks=3, tickets=1, closes_at=SEASON_END, wait_ledgers=1000)
@@ -468,14 +468,14 @@ def test_who_gets_tickets_and_who_is_left_out(pool, store, ledgers, draws):
     seen = row(pool)
     closing = Ledgers.first_at(at("2027-01-04 00:00"))
     assert (seen["state"], seen["entries"], seen["people"], seen["tickets"]) == ("closed", 9, 5, 5)
-    assert (seen["closing_ledger"], seen["lucky_ledger"]) == (closing, closing + 1000)
+    assert (seen["closing_ledger"], seen["draw_ledger"]) == (closing, closing + 1000)
     tickets = sorted(f"{tx(f'entry-{WEEK}', who)}:1" for who in range(1, 6))
     assert seen["list_text"] == "\n".join([f"voteRanking/draw/v1|{WEEK}|2027-01-04T00:00:00Z|5", *tickets])
     assert seen["list_hash"] == hashlib.sha256(seen["list_text"].encode()).hexdigest()
 
 
 def test_every_three_weeks_following_a_topic_is_a_ticket(pool, forum, store, ledgers, draws):
-    """Palabras de Juan (27 dic 2026): "Cada tres semanas". Cuenta volver, no cuántos temas."""
+    """Decisión del 27 dic 2026: un boleto cada tres semanas. Cuenta volver, no cuántos temas."""
     draws.tick(at("2026-12-28 12:00"))
     for who in range(1, 5):
         cast(store, who)
@@ -537,19 +537,19 @@ def test_same_origin_is_read_from_the_network_when_the_list_closes(pool, forum, 
     assert (row(pool)["people"], row(pool)["tickets"]) == (5, 5)
 
 
-# ================= El ledger de la suerte =================
+# ================= El ledger del sorteo =================
 
-def test_the_lucky_ledger_picks_the_winner_and_the_piece_is_born(pool, store, ledgers, draws):
+def test_the_draw_ledger_picks_the_winner_and_the_piece_is_born(pool, store, ledgers, draws):
     week_with(store, ledgers, draws, people=6)
     close_week(store, ledgers, draws)
-    # Antes de que cierre el ledger de la suerte no pasa nada.
+    # Antes de que cierre el ledger del sorteo no pasa nada.
     read_to(store, ledgers, "2027-01-04 00:30")
     assert draws.tick(at("2027-01-04 00:30"))["drawn"] == 0
     assert lucky_week(store, ledgers, draws, pool)["drawn"] == 1
 
     seen = row(pool)
     tickets = seen["list_text"].split("\n")[1:]
-    assert seen["ledger_hash"] == Ledgers.hash(seen["lucky_ledger"])
+    assert seen["ledger_hash"] == Ledgers.hash(seen["draw_ledger"])
     seed = f"voteRanking/draw/v1|{WEEK}|{seen['list_hash']}|{seen['ledger_hash']}|1"
     found = hashlib.sha256(seed.encode()).hexdigest()
     assert (seen["state"], seen["attempt"], seen["piece_hash"]) == ("drawn", 1, found)
@@ -604,7 +604,7 @@ def test_one_weekly_treasure_per_person_each_season(pool, store, ledgers, draws)
 def test_a_draw_whose_ledger_is_gone_is_voided_after_three_days(pool, store, ledgers, draws):
     week_with(store, ledgers, draws)
     close_week(store, ledgers, draws)
-    lucky = row(pool)["lucky_ledger"]
+    lucky = row(pool)["draw_ledger"]
     ledgers.kept_from = lucky + 1  # la red ya no guarda ese ledger
     when = at("2027-01-04 02:00")
     read_to(store, ledgers, when)
@@ -630,7 +630,7 @@ def test_waiting_does_not_wake_the_database(pool, store, ledgers, draws):
         assert len(ledgers.asked) == asked  # tampoco le pregunta a la red: nada vence todavía
     finally:
         draws.pool = awake
-    # Con la lista cerrada espera su ledger de la suerte preguntándole a la red, no a la base.
+    # Con la lista cerrada espera su ledger del sorteo preguntándole a la red, no a la base.
     close_week(store, ledgers, draws)
     draws.pool = Asleep()
     try:
@@ -722,9 +722,9 @@ def test_the_record_of_a_season_close_is_signed_once(pool, forum, store, ledgers
     text = record[0]["text"].split("\n")
     assert text[0] == "voteRanking/record/v1|season-close|2027-03-01T00:00:00Z|13" and len(text) == 14
     crown = next(d for d in closed if d["kind"] == "crown")
-    assert f"crown-2027-03-01|drawn|7|{crown['list_hash']}|{crown['lucky_ledger']}|{crown['ledger_hash']}|{crown['winning_ticket']}" in text
+    assert f"crown-2027-03-01|drawn|7|{crown['list_hash']}|{crown['draw_ledger']}|{crown['ledger_hash']}|{crown['winning_ticket']}" in text
     assert "topic-2027-03-01-sky-05|void|0|" + hashlib.sha256(
-        b"voteRanking/draw/v1|topic-2027-03-01-sky-05|2027-03-01T00:00:00Z|0").hexdigest() + "|" + str(crown["lucky_ledger"]) + "|-|-" in text
+        b"voteRanking/draw/v1|topic-2027-03-01-sky-05|2027-03-01T00:00:00Z|0").hexdigest() + "|" + str(crown["draw_ledger"]) + "|-|-" in text
     assert record[0]["hash"] == hashlib.sha256(record[0]["text"].encode()).hexdigest()
     # La nota cabe en una transacción y dice lo que hace falta para comprobar el acta.
     memo = record[0]["memo"]
@@ -970,7 +970,7 @@ def test_with_the_rule_off_a_direct_payment_counts_too(pool, forum, store, ledge
         enter(store, ledgers, who, when=f"2026-12-29 10:{who:02d}", seal="")
     close_week(store, ledgers, draws)
     assert all(seen == (3, 1, None) for seen in entrants(pool).values()) and row(pool)["tickets"] == 5
-    assert DrawRules().site_entries_only is True  # lo que eligió Juan
+    assert DrawRules().site_entries_only is True  # lo elegido
 
 
 # ================= La API =================

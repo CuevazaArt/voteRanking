@@ -96,7 +96,7 @@ async function fallasDeAxe(p: Page, dentroDe: string): Promise<string[]> {
 /** ¿Algo se sale por la derecha de la pantalla? */
 const desborde = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-test("la portada dice por qué votar antes de la mesa de votación", async () => {
+test("la portada dice por qué votar antes de la mesa del Gran Ranking, y de ahí lleva a los temas", async () => {
   await conPagina(ESCRITORIO, "/en", async (p) => {
     const b = p.locator("section.bienvenida");
     await b.waitFor({ state: "visible" });
@@ -107,10 +107,10 @@ test("la portada dice por qué votar antes de la mesa de votación", async () =>
     assert.match((await b.locator(".bv-escena").getAttribute("aria-label")) ?? "", /axolotl/i);
     assert.equal(await b.locator(".bv-escena .pimg").count(), 4);
     assert.equal(await b.locator(".bienvenida-acciones a").count(), 2);
-    // Va antes de la mesa de votación.
+    // Va antes del Gran Ranking, que espera detrás de su puerta (docs/PUERTAS.md).
     const antes = await p.evaluate(() => {
       const bienvenida = document.querySelector("section.bienvenida")!;
-      const mesa = document.querySelector("#votar-titulo")!;
+      const mesa = document.querySelector("#grand-ranking")!;
       return Boolean(bienvenida.compareDocumentPosition(mesa) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     assert.ok(antes, "la bienvenida debe ir antes de la mesa de votación");
@@ -118,10 +118,15 @@ test("la portada dice por qué votar antes de la mesa de votación", async () =>
     await b.scrollIntoViewIfNeeded();
     await captura(p, "1-portada-computadora", "section.bienvenida");
     if (CAPTURAS) await p.screenshot({ path: `${CAPTURAS}/bienvenida-0-portada-entera.png`, fullPage: true });
-    // "Pick your favorite" lleva a la mesa.
+    // "Pick your favorite" lleva a los temas que ya se pueden votar.
     await b.locator(".bienvenida-acciones a").first().click();
+    await p.waitForURL(/#topics$/);
     await p.waitForTimeout(400);
-    assert.ok(await p.locator("#votar-titulo").isVisible());
+    const y = (await p.locator("#topics").boundingBox())!.y;
+    assert.ok(y > -40 && y < 400, `los temas quedaron a la vista (${y})`);
+    // Y la mesa del Gran Ranking sale al abrir su puerta.
+    await p.locator("#grand-ranking > details > summary").click();
+    await p.locator("#votar-titulo").waitFor({ state: "visible" });
   });
 });
 

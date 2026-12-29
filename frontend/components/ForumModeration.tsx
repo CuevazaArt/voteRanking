@@ -462,15 +462,20 @@ function TeamForm({ team, onChange }: { team: Member[]; onChange: () => void }) 
   const [address, setAddress] = useState("");
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false); // mientras va la solicitud no se manda otra
 
   async function change(role: "moderator" | "fan", who = address) {
+    if (busy) return;
     setProblem("");
+    setBusy(true);
     try {
       await forumApi("team", { method: "POST", body: { address: who.trim(), role, reason } });
       setAddress("");
       onChange();
     } catch (err) {
       setProblem(decir(err));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -482,11 +487,11 @@ function TeamForm({ team, onChange }: { team: Member[]; onChange: () => void }) 
       <label htmlFor="mod-motivo">{t.motivo}</label>
       <input id="mod-motivo" value={reason} onChange={(e) => setReason(e.target.value)} />
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
-      <button type="submit">{t.boton}</button>
+      <button type="submit" disabled={busy}>{t.boton}</button>
       {team.filter((m) => m.role === "moderator").map((m) => (
         <p key={m.address}>
           <code>{short(m.address)}</code>{" "}
-          <button type="button" className="link-button" onClick={() => void change("fan", m.address)}>
+          <button type="button" className="link-button" disabled={busy} onClick={() => void change("fan", m.address)}>
             {t.quitar}<span className="sr-only"> ({m.address})</span>
           </button>
         </p>
@@ -505,13 +510,16 @@ function NicknameForm({ onChange }: { onChange: () => void }) {
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState("");
   const [done, setDone] = useState("");
+  const [busy, setBusy] = useState(false); // mientras va la solicitud no se manda otra
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setDone("");
     const check = checkLength(reason, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo);
     setProblem(check);
     if (check) return;
+    setBusy(true);
     try {
       const { nickname } = await forumApi<{ nickname: string }>("moderation/nickname", {
         method: "POST", body: { address: address.trim(), reason },
@@ -521,6 +529,8 @@ function NicknameForm({ onChange }: { onChange: () => void }) {
       onChange();
     } catch (err) {
       setProblem(decir(err));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -532,7 +542,7 @@ function NicknameForm({ onChange }: { onChange: () => void }) {
       <label htmlFor="nick-reason">{p.motivo}</label>
       <input id="nick-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
-      <button type="submit">{t.boton}</button>
+      <button type="submit" disabled={busy}>{t.boton}</button>
       <p role="status" className="note">{done}</p>
     </form>
   );
@@ -547,19 +557,24 @@ function MuteForm({ onChange }: { onChange: () => void }) {
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState("");
   const [done, setDone] = useState("");
+  const [busy, setBusy] = useState(false); // mientras va la solicitud no se manda otra
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     const check = checkLength(reason, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo);
     setProblem(check);
     if (check) return;
     const until = days > 0 ? new Date(Date.now() + days * 86_400_000).toISOString() : null;
+    setBusy(true);
     try {
       await forumApi("timeouts", { method: "POST", body: { address: address.trim(), until, reason } });
       setDone(days > 0 ? t.pausada(days) : t.quitada);
       onChange();
     } catch (err) {
       setProblem(decir(err));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -575,7 +590,7 @@ function MuteForm({ onChange }: { onChange: () => void }) {
       <input id="pausa-motivo" value={reason} onChange={(e) => setReason(e.target.value)} />
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
       {done && <p role="status">{done}</p>}
-      <button type="submit">{t.guardar}</button>
+      <button type="submit" disabled={busy}>{t.guardar}</button>
     </form>
   );
 }

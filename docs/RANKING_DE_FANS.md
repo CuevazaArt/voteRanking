@@ -1,71 +1,71 @@
-# El ranking de fans
+# The Fan Ranking
 
-Aquí quien sube es el fan. Vive en `/fans`, y la tarjeta con el lugar de cada quien sale también en Trove, con sus trofeos.
+Here the one who climbs is the fan. It lives at `/fans`, and the card with each person's place also appears in Trove, with their trophies.
 
-Es el punto 5 de la revisión de la alpha (21 de diciembre de 2026).
+It is point 5 of the alpha review (December 21, 2026).
 
-## Qué está decidido y qué no
+## What is decided and what is not
 
-| Punto | Estado |
+| Point | Status |
 | --- | --- |
-| Es opcional para cada fan | Decidido por Juan |
-| No cuenta el dinero gastado | Decidido por Juan |
-| El lugar nunca da más peso al voto | Decidido por Juan |
-| Quien oculta sus votos no queda expuesto | Sale de su decisión sobre el voto oculto |
-| Las tres medidas y sus números | **Provisional**: de partida, sin medir |
-| Los puntos se calculan fuera de la cadena, al preguntar | **Provisional**, igual que las misiones |
-| El nombre "Fan Ranking" y los dibujos | **Provisional**, hasta el bloque de textos y diseño |
+| It is optional for each fan | Decided |
+| Money spent does not count | Decided |
+| The place never gives the vote more weight | Decided |
+| Whoever hides their votes is not exposed | Follows from the decision on the hidden vote |
+| The three measures and their numbers | **Provisional**: a starting point, not measured |
+| The points are calculated off the chain, when asked | **Provisional**, the same as the missions |
+| The name "Fan Ranking" and the drawings | **Provisional**, until the block of texts and design |
 
-## Cómo se ganan los puntos
+## How points are earned
 
-Cada cosa vale un punto. "All-around" es la suma de las tres.
+Each thing is worth one point. "All-around" is the sum of the three.
 
-| Medida | Un punto por | Qué la cuida |
+| Measure | One point for | What protects it |
 | --- | --- | --- |
-| **Visionary** | Cada voto propio que sigue puesto, si después llegaron por lo menos 3 personas más y el candidato quedó más arriba | Su lugar de antes y el de ahora se miran sin contar al fan: nadie sube a su favorito con su propio voto |
-| **Steady** | Cada semana (lunes a domingo, UTC) con un voto propio o un mensaje a la vista | Muchas cosas en una semana cuentan una vez. Faltar no quita nada. El toque "Sigo con…" ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)) **no suma aquí**: es privado y este ranking es público |
-| **Good juror** | Cada mensaje que apoyaron 3 personas con voto contado, y cada recién llegado a quien le respondió | Cuentan a las 48 horas si el mensaje sigue a la vista, y hasta 3 al día |
+| **Visionary** | Each of the fan's own votes that is still in place, if at least 3 more people arrived afterwards and the candidate ended up higher | Its place before and its place now are looked at without counting the fan: nobody raises their favorite with their own vote |
+| **Steady** | Each week (Monday to Sunday, UTC) with a vote of the fan's own or a message in view | Many things in one week count once. Missing a week takes nothing away. The "I'm staying with…" tap ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)) **does not add here**: it is private and this ranking is public |
+| **Good juror** | Each message that 3 people with a counted vote supported, and each newcomer the fan replied to | They count after 48 hours if the message is still in view, and up to 3 a day |
 
-- **Por temporada o desde siempre.** La temporada es la que comparten más rankings abiertos. Entre temporadas se ve la de siempre.
-- **Empates:** el mismo lugar para todos (1, 1, 3), como en el resto del sitio. El podio nunca parte un empate.
-- Quien no tiene puntos todavía no sale. Se publican los primeros 100.
+- **By season or all-time.** The season is the one shared by the most open rankings. Between seasons the all-time view is shown.
+- **Ties:** the same place for everyone (1, 1, 3), as on the rest of the site. The podium never splits a tie.
+- Whoever has no points yet does not appear. The top 100 are published.
 
-Los números están en `FanRules`, en `indexer/voteranking_indexer/fans.py`. Como todo se calcula al preguntar, un cambio vale también para lo ya hecho. Los del Jury Room salen de `misiones.json`, para no tener dos reglas distintas.
+The numbers are in `FanRules`, in `indexer/voteranking_indexer/fans.py`. Since everything is calculated when asked, a change also applies to what was already done. The Jury Room numbers come from `misiones.json`, so that there are not two different rules.
 
-## Sin dinero
+## No money
 
-Los Empujones no entran en ninguna cuenta, ni los propios ni los ajenos. Para saber si un candidato subió se vuelve a contar solo con el voto propio de cada persona. Desde el 27 de diciembre de 2026 el orden oficial hace lo mismo ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.2). La prueba `test_money_moves_nothing` paga diez Empujones y revisa que la tabla quede igual.
+Boosts do not enter any calculation, neither the fan's own nor other people's. To know whether a candidate went up, the count is run again with only each person's own vote. Since December 27, 2026 the official order does the same ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.2). The test `test_money_moves_nothing` pays for ten Boosts and checks that the table stays the same.
 
-## Solo quien quiere
+## Only those who want to
 
-- Nadie sale hasta que lo pide, en `/fans` o en su cuenta. Antes de pedirlo ve sus puntos, el lugar que tendría y qué verían los demás.
-- Se publica el apodo, el avatar, el lugar y los puntos. **No** se dice por quién votó: la lista "Where you got there first" es solo de su dueño.
-- Salirse, ocultar los votos o borrar la cuenta lo quita al instante. La web no guarda la tabla en la CDN y el lector descarta la suya.
-- **Voto oculto:** prenderlo saca del ranking, y apagarlo no regresa a nadie. La base no permite las dos cosas a la vez (migración `0029`). A quien los tiene ocultos la página le enseña sus puntos solo a él, y no dice cuántos fans faltan en la tabla.
-- La página pide a los buscadores que no la guarden, para que quien se salga no se quede en sus resultados.
-- Una wallet expulsada, o una cuenta fuera del Jury Room, no sale.
+- Nobody appears until they ask to, at `/fans` or in their account. Before asking, they see their points, the place they would have and what the others would see.
+- The nickname, the avatar, the place and the points are published. It does **not** say who they voted for: the list "Where you got there first" belongs only to its owner.
+- Leaving, hiding the votes or deleting the account removes the fan instantly. The site does not keep the table in the CDN and the reader discards its own.
+- **Hidden vote:** switching it on takes the fan out of the ranking, and switching it off does not bring anyone back. The database does not allow both things at once (migration `0029`). To someone who has their votes hidden, the page shows their points only to them, and it does not say how many fans are missing from the table.
+- The page asks search engines not to keep it, so that whoever leaves does not stay in their results.
+- A banned wallet, or an account outside the Jury Room, does not appear.
 
-La respuesta pública lleva la dirección de cada fan que entró, como ya pasa en el Jury Room: con ella se dibuja el avatar.
+The public response carries the address of each fan who joined, as already happens in the Jury Room: the avatar is drawn with it.
 
-## Una persona, una vez
+## One person, once
 
-Las wallets que fondeó la misma cuenta son una sola persona: no se dan puntos entre ellas. El faucet de la Testnet fondea a todos, así que su dirección debe estar en `VR_FONDEADORES_COMUNES` (Render). **Sin ella, después de leer los orígenes desde Moderación, casi nadie tendría puntos de Visionary ni de Good juror.**
+Wallets funded by the same account are a single person: they do not give each other points. The Testnet faucet funds everyone, so its address must be in `VR_FONDEADORES_COMUNES` (Render). **Without it, after the funding accounts are read from Moderation, almost nobody would have Visionary or Good juror points.**
 
-Al construir esto se corrigieron dos cosas de antes:
+While building this, two earlier things were fixed:
 
-- Los apoyos del Jury Room y la misión "Destilar" tampoco respetaban esa lista: con el origen leído, cinco fans del faucet contaban como uno. Los reportes siguen contando por origen, a propósito, para que nadie oculte mensajes en grupo.
-- Contestar la conversación que abrió un recién llegado no contaba como ayudarlo, tampoco en la misión "Ayudar".
+- The supports in the Jury Room and the "Distill" mission did not respect that list either: once the funding account was read, five fans from the faucet counted as one. Reports still count by funding account, on purpose, so that nobody hides messages as a group.
+- Replying to the conversation that a newcomer opened did not count as helping them, not in the "Help" mission either.
 
-## Por confirmar
+## To be confirmed
 
-- **Abogado:** hoy puede entrar cualquier cuenta con edad contestada, también de 13 a 17 años. Se publica lo mismo que ya se ve en el Jury Room más sus puntos; el rango de edad nunca sale.
-- Los textos en japonés, coreano, portugués y alemán son borradores sin revisión nativa.
-- **Tamaño:** con 200 fans que votan en todo, el cálculo toma menos de un segundo, y con 500 cerca de tres. El caché del lector lo repite solo cuando algo cambia. Si crece más, conviene guardar los puntos una vez al día.
+- **Lawyer:** today any account with an answered age can join, including ages 13 to 17. What is published is the same as what is already seen in the Jury Room plus their points; the age range never appears.
+- The texts in Japanese, Korean, Portuguese and German are drafts without native review.
+- **Size:** with 200 fans who vote on everything, the calculation takes less than a second, and with 500 about three. The reader's cache repeats it only when something changes. If it grows further, it will be better to store the points once a day.
 
-## Dónde está
+## Where it is
 
-- `indexer/voteranking_indexer/fans.py` y `tests/test_fans.py`. Rutas: `GET /fans?by=&period=` (pública) y `GET` y `POST /jury-room/account/fan-ranking` (solo su dueño).
-- `frontend/lib/fans.ts`, `components/TablaDeFans.tsx`, `MiLugarDeFan.tsx`, `MarcaDeMedida.tsx` y `app/[lang]/fans`.
-- `frontend/navegador/fans.test.ts`: la página en Chromium, con accesibilidad y celular.
+- `indexer/voteranking_indexer/fans.py` and `tests/test_fans.py`. Routes: `GET /fans?by=&period=` (public) and `GET` and `POST /jury-room/account/fan-ranking` (its owner only).
+- `frontend/lib/fans.ts`, `components/TablaDeFans.tsx`, `MiLugarDeFan.tsx`, `MarcaDeMedida.tsx` and `app/[lang]/fans`.
+- `frontend/navegador/fans.test.ts`: the page in Chromium, with accessibility and mobile.
 
-Cuando un fan de la lista abrió su página pública, su nombre lleva a ella ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md), apagado).
+When a fan on the list has opened their public page, their name leads to it ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md), switched off).

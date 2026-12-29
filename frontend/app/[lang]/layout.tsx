@@ -13,28 +13,38 @@ import "../estados.css";
 import "../social.css";
 // La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md).
 import "../barra.css";
+// Las puertas y el menú (docs/PUERTAS.md).
+import "../puertas.css";
 // El panel de IA de cada tema (docs/PANEL_DE_IA.md).
 import "../panel.css";
 // Clean Count: la galería, los casos y la señal (docs/CLEAN_COUNT.md).
 import "../cleanCount.css";
 // La liga de agentes (docs/LIGA_DE_AGENTES.md).
 import "../liga.css";
+// La guía dibujada del explorador y la ayuda del ledger (docs/MISIONES.md).
+import "../ledger.css";
+// El engranaje, la hoja de Ajustes y la invitación a poner el ícono en el teléfono (docs/EN_EL_CELULAR.md).
+import "../ajustes.css";
+// Los votos de práctica por wallet (docs/PRACTICA.md).
+import "../practica.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import Silueta from "@/components/AbrirAlToque";
+import Ajustes, { BotonDeAjustes } from "@/components/Ajustes";
 import Ambiente from "@/components/Ambiente";
 import BarraRapida from "@/components/BarraRapida";
 import { AccountChip } from "@/components/Cuenta";
 import EnlaceATrove from "@/components/EnlaceATrove";
-import EnlaceALaLiga from "@/components/EnlaceALaLiga";
+import EnlacesDelSitio from "@/components/EnlacesDelSitio";
 import { Enlace } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
+import InvitacionAInstalar from "@/components/Instalar";
 import Marca from "@/components/Marca";
 import { MedicionProvider } from "@/components/Medicion";
-import { EnlaceACleanCount } from "@/components/PiezasDeCleanCount";
+import Menu from "@/components/Menu";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
@@ -43,9 +53,9 @@ import { GUION_DE_ANIMACIONES } from "@/lib/animaciones";
 import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
+import { GUION_DE_INSTALAR } from "@/lib/instalar";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
 import { GUION_DEL_PRIMER_TOQUE } from "@/lib/toqueGuardado";
-import { AGENTES, MISIONES, TROVE } from "@/lib/rutas";
 import { VERBENA } from "@/lib/verbena";
 
 // Las dos letras de la identidad (docs/IDENTIDAD.md), con licencia libre (OFL).
@@ -87,6 +97,9 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
     twitter: { card: "summary_large_image", images: [imagen.url] },
     // El ícono del sitio: el podio con gemas (lib/iconos.ts).
     icons: ICONOS,
+    // En la pantalla de inicio de un iPhone, el nombre bajo el ícono y la barra de arriba en
+    // negro (docs/EN_EL_CELULAR.md). Lo demás lo dice el manifiesto (app/manifest.ts).
+    appleWebApp: { capable: true, title: t.sitio.nombre, statusBarStyle: "black" },
   };
 }
 
@@ -104,11 +117,13 @@ export default async function RootLayout({ children, params }: Props) {
     // guardó (lib/animaciones.ts), antes de pintar: por eso React no debe
     // extrañarse de ese atributo. El otro guion le pone el disfraz de la
     // temporada (lib/disfraces.ts), también antes de pintar. El tercero guarda el
-    // toque de quien no esperó a que cargara la página (lib/toqueGuardado.ts).
+    // aviso del navegador de que puede poner el ícono (lib/instalar.ts). El último
+    // guarda el toque de quien no esperó a que cargara la página (lib/toqueGuardado.ts).
     <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTexto.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_ANIMACIONES }} />
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_DISFRAZ }} />
+        <script dangerouslySetInnerHTML={{ __html: GUION_DE_INSTALAR }} />
         <script dangerouslySetInnerHTML={{ __html: GUION_DEL_PRIMER_TOQUE }} />
       </head>
       <body>
@@ -121,25 +136,33 @@ export default async function RootLayout({ children, params }: Props) {
           <Enlace href="/" className="brand" aria-label={t.cabecera.inicio}>
             <Marca /> voteRanking
           </Enlace>
-          <nav aria-label={t.cabecera.principal}>
-            <ul>
-              <li><Enlace href="/#tendencias">{nav.tendencias}</Enlace></li>
-              <li><Enlace href="/#topics">{nav.topics}</Enlace></li>
-              <li><Enlace href="/galaxy">{nav.red}</Enlace></li>
-              <li><Enlace href="/search">{nav.buscar}</Enlace></li>
-              <li><Enlace href="/jury-room">{nav.foro}</Enlace></li>
-              <li><Enlace href="/guide/wallet">{nav.guia}</Enlace></li>
-            </ul>
-          </nav>
-          <div className="header-tools">
-            <Enlace href="/contribute" className="support-link">
-              <span aria-hidden="true">♥</span> <span className="corto-en-celular">{t.apoyo.boton}</span>
-            </Enlace>
-            <SelectorDeIdioma />
-            <EnlaceATrove />
-            <AccountChip />
-            <Ambiente />
-          </div>
+          <Menu>
+            <nav aria-label={t.cabecera.principal}>
+              <ul>
+                <li><Enlace href="/#tendencias">{nav.tendencias}</Enlace></li>
+                <li><Enlace href="/#topics">{nav.topics}</Enlace></li>
+                <li><Enlace href="/galaxy">{nav.red}</Enlace></li>
+                <li><Enlace href="/search">{nav.buscar}</Enlace></li>
+                <li><Enlace href="/jury-room">{nav.foro}</Enlace></li>
+                <li><Enlace href="/guide/wallet">{nav.guia}</Enlace></li>
+              </ul>
+            </nav>
+            <div className="header-tools">
+              <Enlace href="/contribute" className="support-link">
+                <span aria-hidden="true">♥</span> <span>{t.apoyo.boton}</span>
+              </Enlace>
+              <SelectorDeIdioma />
+              <BotonDeAjustes className="ajustes-en-la-computadora" />
+              <EnlaceATrove />
+              <AccountChip />
+            </div>
+            {/* Lo demás, solo en el celular: en pantallas anchas está en la puerta del pie. */}
+            <nav className="solo-en-el-menu" aria-label={t.cabecera.masDelSitio}><EnlacesDelSitio t={t} enElMenu /></nav>
+          </Menu>
+          <Ambiente />
+          {/* En el celular el engranaje va afuera del menú, junto al sonido y la pausa. */}
+          <BotonDeAjustes className="ajustes-en-el-celular" />
+          <Ajustes />
         </header>
         <main id="contenido" tabIndex={-1}><MedicionProvider><MotionRoot>{children}</MotionRoot></MedicionProvider></main>
         <footer className="footer">
@@ -148,25 +171,10 @@ export default async function RootLayout({ children, params }: Props) {
             <strong>{t.pie.prototipoFuerte}</strong> {t.pie.prototipo}
           </p>
           <p>{t.pie.marcas}</p>
-          <p>
-            <Enlace href={TROVE}>{t.trove.nombre}</Enlace>
-            {" · "}
-            <Enlace href={MISIONES}>{t.misiones.enlace}</Enlace>
-            {" · "}
-            <Enlace href="/fans">{t.fans.enlace}</Enlace>
-            {" · "}
-            <EnlaceACleanCount antes=" · " />
-            <EnlaceALaLiga antes=" · " />
-            <Enlace href="/archive">{t.historico.enlace}</Enlace>
-            {" · "}
-            <Enlace href="/contribute">{t.apoyo.enlaceDelPie}</Enlace>
-            {" · "}
-            <Enlace href="/identity">{t.pie.identidad}</Enlace>
-            {" · "}
-            <Enlace href="/contact">{t.pie.contacto}</Enlace>
-            {" · "}
-            <Enlace href={AGENTES}>{t.pie.agentes}</Enlace>
-          </p>
+          <details className="pie-mas">
+            <summary>{t.cabecera.masDelSitio}</summary>
+            <EnlacesDelSitio t={t} />
+          </details>
           <p className="pie-legales">
             <Enlace href={RUTAS_LEGALES.soporte}>{legales.soporte}</Enlace>
             {" · "}
@@ -175,6 +183,7 @@ export default async function RootLayout({ children, params }: Props) {
             <Enlace href={RUTAS_LEGALES.privacidad}>{legales.privacidad}</Enlace>
           </p>
         </footer>
+        <InvitacionAInstalar />
         <BarraRapida />
         </ForumSessionProvider>
         </WalletProvider>

@@ -176,7 +176,7 @@ test("en la computadora, copia el enlace, lo dice y ofrece las redes", async () 
     await pagina.keyboard.press("Enter");
     const hoja = pagina.locator("dialog[open]");
     await hoja.waitFor({ state: "visible" });
-    await hoja.getByText("Link copied.").waitFor({ state: "visible", timeout: 5000 });
+    await hoja.getByText("Link copied").waitFor({ state: "visible", timeout: 5000 });
     assert.equal(await pagina.evaluate(() => navigator.clipboard.readText()), `${SITIO}${RANKING}?via=enlace`);
     // La imagen se puede guardar para publicarla desde otra aplicación.
     const guardar = hoja.locator("a[download]");
@@ -192,26 +192,27 @@ test("en la computadora, copia el enlace, lo dice y ofrece las redes", async () 
   }
 });
 
-test("el botón de cada fila dice «Share» y su nombre dice a quién", async () => {
+test("cada fila cabe con Votar a la derecha, y a un candidato se le comparte desde su hoja", async () => {
   const pagina = await abrir(RANKING, ESCRITORIO, null);
   try {
-    const fila = pagina.locator(".arena-share").first();
-    await fila.scrollIntoViewIfNeeded();
-    assert.equal((await fila.innerText()).trim(), "Share");
-    assert.match(await fila.getAttribute("aria-label") ?? "", /^Share \S+/);
-    // En ningún ancho se sale un texto de su fila, se esconde el botón ni se parte un nombre de una palabra.
+    const fila = pagina.locator(".arena-list li").first();
+    // En ningún ancho se sale un texto de su fila, se esconde el botón ni el nombre pasa de dos renglones.
     for (const ancho of [1280, 820, 760, 640, 390, 320]) {
       await pagina.setViewportSize({ width: ancho, height: 900 });
       await fila.scrollIntoViewIfNeeded();
-      assert.equal(await fila.isVisible(), true, `falta el botón a ${ancho} px`);
+      assert.equal(await fila.getByRole("button", { name: /^Vote for/ }).isVisible(), true, `falta el botón a ${ancho} px`);
       const mal = await pagina.evaluate(() => [...document.querySelectorAll<HTMLElement>(".arena-list li")]
         .filter((li) => li.scrollWidth > li.clientWidth + 1
-          || li.querySelector<HTMLElement>(".arena-name")!.offsetHeight > 40).map((li) => li.innerText));
+          || li.querySelector<HTMLElement>(".arena-name")!.offsetHeight > 56).map((li) => li.innerText));
       assert.deepEqual(mal, [], `las filas no caben a ${ancho} px`);
       await captura(pagina, `filas-${ancho}`);
     }
-    await fila.click();
-    await pagina.locator("dialog[open]").waitFor({ state: "visible" });
+    // Compartir a alguien ya no se repite en cada fila: vive en su hoja, con su nombre.
+    assert.equal(await fila.getByRole("button").count(), 1);
+    await fila.getByRole("button").click();
+    const hoja = pagina.locator("dialog.sheet[open]");
+    await hoja.locator(".juntos").getByRole("button", { name: "Share" }).click();
+    await pagina.locator("dialog[open]").nth(1).waitFor({ state: "visible" });
   } finally {
     await pagina.context().close();
   }
@@ -225,8 +226,9 @@ test("al confirmarse un voto, compartir lleva la imagen del voto y su texto cort
     await hoja.locator(".choices > button").tap(); // conecta la wallet de práctica
     await hoja.locator("ul.choices button").first().tap();
     await hoja.locator(".sheet-next").waitFor({ state: "visible", timeout: 10_000 });
-    const compartir = hoja.locator(".compartir-propios button").first();
-    assert.equal((await compartir.innerText()).trim(), "Share with image");
+    // Un solo botón, el de "Lo que sigue": las redes ya no se repiten debajo (docs/PUERTAS.md).
+    assert.equal(await hoja.locator(".compartir-propios").count(), 0);
+    const compartir = hoja.locator(".sigue .juntos").getByRole("button", { name: "Share", exact: true });
     await compartir.scrollIntoViewIfNeeded();
     await pagina.waitForTimeout(600);
     await captura(pagina, "celular-voto-confirmado");

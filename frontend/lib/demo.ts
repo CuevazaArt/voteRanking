@@ -33,36 +33,36 @@ const KIND_NAMES: Record<string, string> = {
 
 const NODES: { kind: string; kind_name: string; slug: string; name: string }[] = [
   ["galaxy", "wizards", "Wizards"], ["galaxy", "kaiju", "Kaiju"], ["galaxy", "drivers", "Drivers"],
-  ["category", "fiction-wizards", "Wizards of fiction"], ["category", "monster-movies", "Monster movies"],
-  ["category", "formula-1", "Formula 1"],
-  ["class", "fantasy-literature", "Fantasy literature"], ["class", "comics", "Comics"],
+  ["category", "fiction-wizards", "Wizards of fiction"], ["category", "monsters-of-myth", "Monsters of myth"],
+  ["category", "great-chariot-races", "Great chariot races"],
+  ["class", "epics-and-legends", "Epics and legends"], ["class", "classic-theater", "Classic theater"],
   ["dimension", "power", "Power"], ["dimension", "charisma", "Charisma"],
   ["dimension", "speed", "Speed"], ["dimension", "consistency", "Consistency"],
-  ["candidate", "merlin", "Merlin"], ["candidate", "gandalf", "Gandalf"],
-  ["candidate", "dumbledore", "Dumbledore"], ["candidate", "rincewind", "Rincewind"],
-  ["candidate", "zatanna", "Zatanna"], ["candidate", "godzilla", "Godzilla"],
-  ["candidate", "ghidorah", "Ghidorah"], ["candidate", "mothra", "Mothra"],
-  ["candidate", "gamera", "Gamera"], ["candidate", "senna", "Senna"],
-  ["candidate", "schumacher", "Schumacher"], ["candidate", "hamilton", "Hamilton"],
-  ["candidate", "fangio", "Fangio"],
+  ["candidate", "merlin", "Merlin"], ["candidate", "faust", "Faust"],
+  ["candidate", "circe", "Circe"], ["candidate", "nimue", "Nimue"],
+  ["candidate", "prospero", "Prospero"], ["candidate", "grendel", "Grendel"],
+  ["candidate", "fenrir", "Fenrir"], ["candidate", "nidhogg", "Nidhogg"],
+  ["candidate", "fafnir", "Fafnir"], ["candidate", "phaethon", "Phaethon"],
+  ["candidate", "pelops", "Pelops"], ["candidate", "helios", "Helios"],
+  ["candidate", "diomedes", "Diomedes"],
 ].map(([kind, slug, name]) => ({ kind, slug, name, kind_name: KIND_NAMES[kind] ?? kind }));
 
 const EDGES: [string, string, string][] = [
-  ["belongs-to", "fiction-wizards", "wizards"], ["belongs-to", "monster-movies", "kaiju"],
-  ["belongs-to", "formula-1", "drivers"],
-  ["belongs-to", "fantasy-literature", "fiction-wizards"], ["belongs-to", "comics", "fiction-wizards"],
-  ["belongs-to", "merlin", "fiction-wizards"], ["belongs-to", "gandalf", "fantasy-literature"],
-  ["belongs-to", "dumbledore", "fantasy-literature"], ["belongs-to", "rincewind", "fantasy-literature"],
-  ["belongs-to", "zatanna", "comics"], ["connected-to", "merlin", "gandalf"],
-  ["belongs-to", "godzilla", "monster-movies"], ["belongs-to", "ghidorah", "monster-movies"],
-  ["belongs-to", "mothra", "monster-movies"], ["belongs-to", "gamera", "monster-movies"],
-  ["belongs-to", "senna", "formula-1"], ["belongs-to", "schumacher", "formula-1"],
-  ["belongs-to", "hamilton", "formula-1"], ["belongs-to", "fangio", "formula-1"],
+  ["belongs-to", "fiction-wizards", "wizards"], ["belongs-to", "monsters-of-myth", "kaiju"],
+  ["belongs-to", "great-chariot-races", "drivers"],
+  ["belongs-to", "epics-and-legends", "fiction-wizards"], ["belongs-to", "classic-theater", "fiction-wizards"],
+  ["belongs-to", "merlin", "fiction-wizards"], ["belongs-to", "faust", "epics-and-legends"],
+  ["belongs-to", "circe", "epics-and-legends"], ["belongs-to", "nimue", "epics-and-legends"],
+  ["belongs-to", "prospero", "classic-theater"], ["connected-to", "merlin", "faust"],
+  ["belongs-to", "grendel", "monsters-of-myth"], ["belongs-to", "fenrir", "monsters-of-myth"],
+  ["belongs-to", "nidhogg", "monsters-of-myth"], ["belongs-to", "fafnir", "monsters-of-myth"],
+  ["belongs-to", "phaethon", "great-chariot-races"], ["belongs-to", "pelops", "great-chariot-races"],
+  ["belongs-to", "helios", "great-chariot-races"], ["belongs-to", "diomedes", "great-chariot-races"],
 ];
 
 /** La categoría de la que cuelgan los temas de cada galaxia. */
 const CATEGORIA: Record<string, string> = {
-  wizards: "fiction-wizards", kaiju: "monster-movies", drivers: "formula-1",
+  wizards: "fiction-wizards", kaiju: "monsters-of-myth", drivers: "great-chariot-races",
 };
 
 type DemoTopic = {
@@ -77,27 +77,27 @@ type DemoTopic = {
 
 const RANKINGS: DemoTopic[] = [
   { galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?",
-    candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"], votes: 48 },
+    candidates: ["merlin", "faust", "circe", "nimue", "prospero"], votes: 48 },
   { galaxy: "wizards", topic: "most-charismatic", title: "Which wizard has the most charisma?",
     dimension: "charisma", main: "most-powerful",
-    candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"], votes: 22 },
+    candidates: ["merlin", "faust", "circe", "nimue", "prospero"], votes: 22 },
   { galaxy: "kaiju", topic: "most-fearsome", title: "Which kaiju is the most fearsome?",
-    candidates: ["godzilla", "ghidorah", "mothra", "gamera"], votes: 36 },
+    candidates: ["grendel", "fenrir", "nidhogg", "fafnir"], votes: 36 },
   { galaxy: "drivers", topic: "greatest-of-all-time", title: "Who is the greatest driver of all time?",
-    candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 41 },
+    candidates: ["phaethon", "pelops", "helios", "diomedes"], votes: 41 },
   { galaxy: "drivers", topic: "fastest", title: "Who is the fastest driver?",
     dimension: "speed", main: "greatest-of-all-time",
-    candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 18 },
+    candidates: ["phaethon", "pelops", "helios", "diomedes"], votes: 18 },
   { galaxy: "drivers", topic: "most-consistent", title: "Who is the most consistent driver?",
     dimension: "consistency", main: "greatest-of-all-time",
-    candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 15 },
+    candidates: ["phaethon", "pelops", "helios", "diomedes"], votes: 15 },
 ];
 
 // El Gran Ranking de la portada: los fans votan qué categoría les importa más.
 // No sale en las listas.
 const GENERAL: DemoTopic = {
   galaxy: "voteranking", topic: "grand-ranking", title: "Which category matters most to you?",
-  candidates: ["fiction-wizards", "monster-movies", "formula-1"], votes: 34,
+  candidates: ["fiction-wizards", "monsters-of-myth", "great-chariot-races"], votes: 34,
 };
 
 // Una familia por región de ejemplo (docs/REGIONES.md): un tema hermano por

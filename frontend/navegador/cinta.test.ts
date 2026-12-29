@@ -65,6 +65,12 @@ after(async () => {
   servidor?.kill();
 });
 
+/** La cinta espera detrás de su puerta (docs/PUERTAS.md). */
+async function abrirCinta(p: Page) {
+  await p.locator("#my-ribbon > details > summary").click();
+  await p.locator(".cinta-pieza").first().waitFor();
+}
+
 async function conPagina(opciones: BrowserContextOptions, prueba: (p: Page) => Promise<void>, antes?: (p: Page) => Promise<void>) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
   const p = await contexto.newPage();
@@ -73,6 +79,7 @@ async function conPagina(opciones: BrowserContextOptions, prueba: (p: Page) => P
   try {
     await antes?.(p);
     await p.goto(`${SITIO}${RUTA}`, { waitUntil: "networkidle" });
+    await abrirCinta(p);
     await p.locator(".cinta-riel").scrollIntoViewIfNeeded();
     await prueba(p);
     assert.deepEqual(errores, [], "la página tiró errores");
@@ -141,6 +148,7 @@ test("con el ratón: la pieza se levanta, las vecinas se abren y se queda donde 
     // Sigue ahí al volver a la página.
     const quedo = await orden(p);
     await p.reload({ waitUntil: "networkidle" });
+    await abrirCinta(p);
     assert.deepEqual(await orden(p), quedo);
     assert.match(await p.locator(".cinta-guardado").innerText(), /Saved in this browser/);
     // Empezar de nuevo se puede deshacer.
@@ -190,7 +198,7 @@ test("sin arrastrar: con los botones, y el primer lugar ofrece el voto de siempr
     await asentada(p);
     await captura(p, "ribbon-computadora", ".cinta");
     const voto = p.locator(".cinta-voto");
-    assert.match(await voto.innerText(), new RegExp(`${antes[2]}[\\s\\S]*costs nothing`));
+    assert.match(await voto.innerText(), new RegExp(`${antes[2]}[\\s\\S]*has no price`));
     await voto.getByRole("button", { name: "Make this my vote" }).click();
     await p.locator("dialog[open]").waitFor({ state: "visible" });
     assert.match(await p.locator("#voto-titulo").innerText(), new RegExp(antes[2]));
@@ -301,7 +309,7 @@ test("el buscador lleva la cinta hasta la pieza, y Enter la levanta", async () =
     await p.locator("#cinta-buscar").press("Enter");
     assert.equal(await pieza(p, antes.length - 1).getAttribute("aria-pressed"), "true");
     await p.locator("#cinta-buscar").fill("qqqqqq");
-    assert.match(await p.locator(".cinta-buscar").innerText(), /no piece with that name/);
+    assert.match(await p.locator(".cinta-buscar").innerText(), /no candidate with that name/);
   });
 });
 
@@ -337,7 +345,7 @@ test("con cuenta: se guarda sola, y lo del navegador pasa a ella", async () => {
   const cuenta: Cuenta = { orden: [], llegaron: [] };
   await conPagina(ESCRITORIO, async (p) => {
     await p.getByText("Saved in your account.").waitFor({ timeout: 5_000 });
-    assert.deepEqual(cuenta.llegaron[0].orden?.slice(0, 2), ["zatanna", "merlin"]);
+    assert.deepEqual(cuenta.llegaron[0].orden?.slice(0, 2), ["prospero", "merlin"]);
     assert.deepEqual(await slugs(p), {}, "ya no queda copia en el navegador");
     // Varios movimientos seguidos salen en un solo envío.
     await pieza(p, 0).focus();
@@ -345,7 +353,7 @@ test("con cuenta: se guarda sola, y lo del navegador pasa a ella", async () => {
     for (let i = 0; i < 3; i++) await p.keyboard.press("ArrowRight");
     await p.waitForTimeout(1_500);
     assert.equal(cuenta.llegaron.length, 2);
-    assert.equal(cuenta.llegaron[1].orden?.indexOf("zatanna"), 3);
+    assert.equal(cuenta.llegaron[1].orden?.indexOf("prospero"), 3);
     // Si no se puede guardar, se dice y se puede intentar otra vez.
     cuenta.falla = true;
     await p.keyboard.press("ArrowLeft");
@@ -354,16 +362,16 @@ test("con cuenta: se guarda sola, y lo del navegador pasa a ella", async () => {
     cuenta.falla = false;
     await otra.click();
     await p.getByText("Saved in your account.").waitFor({ timeout: 5_000 });
-    assert.equal(cuenta.orden.indexOf("zatanna"), 2);
+    assert.equal(cuenta.orden.indexOf("prospero"), 2);
     await p.getByRole("button", { name: "Start over" }).click();
     await p.waitForTimeout(1_300);
     assert.equal(cuenta.llegaron.at(-1)?.metodo, "DELETE");
-  }, conCuenta(cuenta, ["zatanna", "merlin"]));
+  }, conCuenta(cuenta, ["prospero", "merlin"]));
 });
 
 test("con dos cintas distintas pregunta con cuál quedarse, y no pisa ninguna antes", async () => {
   for (const cual of ["navegador", "cuenta"] as const) {
-    const cuenta: Cuenta = { orden: ["merlin", "gandalf", "zatanna"], llegaron: [] };
+    const cuenta: Cuenta = { orden: ["merlin", "faust", "prospero"], llegaron: [] };
     await conPagina(ESCRITORIO, async (p) => {
       const pregunta = p.locator(".cinta-dos");
       await pregunta.waitFor({ timeout: 5_000 });
@@ -372,15 +380,15 @@ test("con dos cintas distintas pregunta con cuál quedarse, y no pisa ninguna an
       await pregunta.getByRole("button", { name: cual === "navegador" ? /this browser/ : /my account/ }).click();
       await p.waitForTimeout(600);
       assert.equal(await pregunta.count(), 0);
-      assert.equal(cuenta.orden[0], cual === "navegador" ? "zatanna" : "merlin");
+      assert.equal(cuenta.orden[0], cual === "navegador" ? "prospero" : "merlin");
       assert.deepEqual(await slugs(p), {});
-    }, conCuenta(cuenta, ["zatanna", "merlin"]));
+    }, conCuenta(cuenta, ["prospero", "merlin"]));
   }
 });
 
 /** Vota en modo práctica por el candidato de una fila. */
 async function votar(p: Page, fila: number) {
-  await p.locator(".arena-list li button:not(.arena-share)").nth(fila).click();
+  await p.locator(".arena-list li button").nth(fila).click();
   const hoja = p.locator("dialog[open]");
   const conectar = hoja.locator(".choices > button");
   if (await conectar.count()) await conectar.first().click();
@@ -473,6 +481,7 @@ test("cabe y se lee en los seis idiomas en un celular angosto", async () => {
   try {
     for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
       await p.goto(`${SITIO}/${idioma}/topic/most-powerful`, { waitUntil: "networkidle" });
+      await abrirCinta(p);
       await pieza(p, 1).click();
       await p.waitForTimeout(400);
       const sobra = await p.locator(".cinta").evaluate((c) => [...c.querySelectorAll("button, a, p, input")].filter((e) => {
@@ -491,7 +500,7 @@ test("cabe y se lee en los seis idiomas en un celular angosto", async () => {
 test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vista, antes y después de votar", async () => {
   await conPagina({ ...CELULAR, reducedMotion: "reduce" }, async (p) => {
     const foro = "/en/jury-room?topic=most-powerful";
-    await p.locator(".arena-list li button:not(.arena-share)").first().click();
+    await p.locator(".arena-list li button").first().click();
     const hoja = p.locator("dialog.sheet[open]");
     await hoja.waitFor();
     const juntos = hoja.locator(".juntos");

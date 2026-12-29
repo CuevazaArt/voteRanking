@@ -1,0 +1,57 @@
+# The doors: the tidied-up page
+
+Built on December 28, 2026. With a sample of what could be tidied away in view, the choice was **to tidy up the page and nothing more** (the "next step" button of that sample waits until 20 people have voted) and **to tidy it up for everyone** (with no separate setting: everyone sees the tidied-up page). The reason: the possible interactions in the app were already so many that they were starting to overwhelm.
+
+The rule: **nothing is deleted and no address stops working.** Whatever is not the main step of a screen waits behind a door with its name.
+
+## 1. What a door is
+
+`frontend/components/Puerta.tsx`: a section with a browser `<details>` element. The whole row can be tapped, measures at least 60 px and carries its name as a heading and a note about what is inside.
+
+- **With a keyboard and a screen reader** it works with nothing of ours: Enter or Space open it, and the screen reader says its name and whether it is open.
+- **Without JavaScript** it also opens.
+- **For search engines**, what it holds travels in the page, with its links. Two things do not fit that way, because they are live tables: the Grand Ranking leaves its list of categories with links, and the ribbon belongs only to whoever arranges it.
+- **With its address**: `#party`, `#my-ribbon` or the address of something that is inside (`#historia-titulo`) open it and scroll down to that point. So does a link on the same page (`lib/puertas.ts`).
+- **Less to load**: a `perezosa` door requests its code when the finger gets close. The charts (ECharts) are not requested until they are about to be seen (`components/Chart.tsx`).
+
+## 2. What stayed in view and what went behind a door
+
+| Screen | In view | Behind its door |
+| --- | --- | --- |
+| Home page | The theater with its topic, the search box, the eight topics at the front and the welcome | `#more-topics`, `#tendencias`, `#grand-ranking`, `#pulse`, `#party`; the size of the party, under the theater |
+| A topic | The topic, **the voting table**, the podium, the comments and the conversation | `#my-ribbon` and `#charts` (the charts, the Boosts, the all-time total and the seasons) |
+| After voting | The party, "What's next" (comment, share, the next topic) and its place in the ribbon | "Keep voting", with the other topics, Trove and voting again. On screens of 960 px or more it comes open, at the side |
+| The footer | The notices, Help, Terms and Privacy | The other links of the site |
+
+`#charts` comes open when that is what the visitor came for: the all-time total, another season, a topic by regions or one that cannot be voted on.
+
+What was decided before stays the same: the home page opens with a real topic, with theater, party and music, and with the eight topics at the front; after voting, the order is comment, share and next topic.
+
+## 3. The phone menu
+
+`frontend/components/Menu.tsx`. Below 720 px the header is one row: the name, the sound, the pause, the Settings gear ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)) and the menu button. Inside go the six links, Support, the language, the account and the rest of the site. It is a browser popover: it opens without JavaScript, closes with Escape, by tapping outside or on choosing, and returns the focus.
+
+On a computer there is no menu and the header is the usual one, measured the same way in the six languages from 720 to 1280 px.
+
+The account sheet and the age sheet, and the notices on connecting, hang from `<body>`: inside a closed menu they would not be seen.
+
+## 4. What was repeated and no longer is
+
+- **Share on every row** of the table: it lives in each candidate's sheet, next to the Jury Room, and at the top of the topic.
+- **The social networks after voting**: "Share", in "What's next", opens the same ones, with the image already prepared.
+- The second "Close" of the sheet at the end (the ✕ remains), "See the other topics" under the ones at the front, and the closing date in the header of a topic that can be voted on (the table says it).
+
+## 5. The count
+
+What can be tapped without opening anything, at 390 px, without a wallet, on the site built with the 43 topics of the alpha:
+
+| Screen | Before | After |
+| --- | --- | --- |
+| Home page | 183 | 46 |
+| A topic | 66 | 32 |
+| After voting | 21 | 7 |
+| Trove | 36 | 21 |
+| Jury Room | 39 | 24 |
+| The header, on all of them | 13 | 5 |
+
+`frontend/navegador/puertas.test.ts` guards these numbers with the sample data, as well as the keyboard, the addresses, the page without JavaScript and WCAG 2.2 AA with the doors closed and open. **Before adding something that can be tapped to a screen, decide what leaves or behind which door it goes.**

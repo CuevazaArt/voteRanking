@@ -1,10 +1,10 @@
--- 0041: el sorteo de piezas únicas (Lucky Draw y sus Treasures).
+-- 0041: el sorteo de piezas únicas (Piece Draw y sus Treasures).
 --
--- Diseño elegido por Juan el 26 de diciembre de 2026, con sus 18 elecciones
+-- Diseño elegido el 26 de diciembre de 2026, con 18 elecciones
 -- (docs/SORTEO.md). APAGADO de origen: sin VR_SORTEO=1 nada escribe aquí.
 --
 --   - draws: cada sorteo, con las reglas que tenía al anunciarse, su lista
---     cerrada, el ledger de la suerte y el resultado.
+--     cerrada, el ledger del sorteo y el resultado.
 --   - chain_draw_entries: cada entrada firmada por un fan, con lo que el sorteo
 --     necesita de ella. La transacción entera ya queda en chain_transactions
 --     (migración 0040, tercera regla de uso del ledger): aquí no se repite.
@@ -15,8 +15,8 @@
 --     con una wallet aparte.
 --
 -- Lo que es público a propósito: la wallet de quien entra, cuántos votos
--- propios y boletos lleva, y la wallet que ganó. Lo decidió Juan ("Entra con
--- aviso"): quien oculta sus votos lo lee antes de firmar. Por quién votó nunca
+-- propios y boletos lleva, y la wallet que ganó. Está decidido: se entra con
+-- aviso, y quien oculta sus votos lo lee antes de firmar. Por quién votó nunca
 -- se dice (docs/VOTO_OCULTO.md).
 --
 -- Para quitarlo todo:
@@ -36,8 +36,8 @@ CREATE TABLE draws (
     -- Las reglas con números, fijas desde que el sorteo se anuncia: van escritas
     -- en el boleto que firma cada fan y ya no cambian.
     -- Si solo vale la entrada que nació de una solicitud del sitio (con su sello), o
-    -- también el pago mandado directo a la red con la nota del sorteo. Juan eligió
-    -- "solo las del sitio" el 27 de diciembre de 2026.
+    -- también el pago mandado directo a la red con la nota del sorteo. El 27 de
+    -- diciembre de 2026 se eligió que valgan solo las del sitio.
     site_entries_only boolean NOT NULL DEFAULT true,
     -- El sello de las entradas del sitio sale de una llave propia de cada sorteo. Al
     -- anunciarlo se publica la huella de esa llave (seal_commit); al cerrar la lista
@@ -60,7 +60,7 @@ CREATE TABLE draws (
     tickets          integer,
     list_text        text,     -- la lista publicada, tal cual
     list_hash        text,     -- su huella SHA-256
-    -- Al cerrar el ledger de la suerte.
+    -- Al cerrar el ledger del sorteo.
     drawn_at         timestamptz,
     ledger_hash      text,
     attempt          integer,  -- 1, o más si quien salió ya había ganado y cedió su turno

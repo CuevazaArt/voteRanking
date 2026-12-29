@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { abrirMenu } from "./menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -79,9 +80,9 @@ test("P11: el monto fuera de rango avisa mientras se escribe, sin pulsar nada", 
   assert.equal(await aviso.count(), 0);
 }));
 
-test("M2: una categoría dice cuántos temas tiene lo que hay dentro", () => en("/en/search?q=formula", {}, async (pagina) => {
-  const fila = pagina.locator("section[aria-labelledby=res-red] li", { hasText: "Formula 1" });
-  assert.match(await fila.innerText(), /Formula 1.*3 topics/s);
+test("M2: una categoría dice cuántos temas tiene lo que hay dentro", () => en("/en/search?q=chariot", {}, async (pagina) => {
+  const fila = pagina.locator("section[aria-labelledby=res-red] li", { hasText: "Great chariot races" });
+  assert.match(await fila.innerText(), /Great chariot races.*3 topics/s);
 }));
 
 for (const width of [1440, 1280, 500, 390]) {
@@ -94,14 +95,21 @@ for (const width of [1440, 1280, 500, 390]) {
 }
 
 for (const width of [360, 412, 430, 600, 719]) {
-  test(`el menú de la cabecera conserva su sitio en un celular de ${width} px, en dos renglones`, () => en("/de", { viewport: { width, height: 800 }, isMobile: true, hasTouch: true }, async (pagina) => {
-    const mide = await pagina.evaluate(() => {
+  test(`el menú de la cabecera conserva su sitio en un celular de ${width} px, en un renglón y con el menú detrás de su botón`, () => en("/de", { viewport: { width, height: 800 }, isMobile: true, hasTouch: true }, async (pagina) => {
+    const mide = () => pagina.evaluate(() => {
       const de = (s: string) => document.querySelector(`.site-header ${s}`)!.getBoundingClientRect();
-      return { menu: de("nav").width, alto: document.querySelector<HTMLElement>(".site-header")!.offsetHeight, bajo: de("nav").top >= de(".brand").bottom - 1 };
+      const boton = de(".menu-boton"), hoja = de(".menu-hoja");
+      return { boton: Math.min(boton.width, boton.height), orilla: innerWidth - boton.right, alto: document.querySelector<HTMLElement>(".site-header")!.offsetHeight,
+        hoja: hoja.width, cabe: hoja.left >= 0 && hoja.right <= innerWidth && hoja.bottom <= innerHeight, sobra: document.documentElement.scrollWidth - innerWidth };
     });
-    assert.ok(mide.menu >= 80, `el menú mide ${mide.menu} px`);
-    assert.ok(mide.bajo, "va debajo del nombre");
-    assert.ok(mide.alto <= 112, `la cabecera mide ${mide.alto} px`);
+    const cerrado = await mide();
+    assert.ok(cerrado.boton >= 44 && cerrado.orilla >= 0 && cerrado.orilla <= 20, `el botón: ${JSON.stringify(cerrado)}`);
+    assert.ok(cerrado.alto <= 64, `la cabecera mide ${cerrado.alto} px`);
+    assert.equal(cerrado.hoja, 0, "cerrado no se ve");
+    await pagina.locator(".menu-boton").tap();
+    await pagina.locator(".menu-hoja nav a").first().waitFor({ state: "visible" });
+    const abierto = await mide();
+    assert.ok(abierto.hoja >= 280 && abierto.cabe && abierto.sobra <= 0, `la hoja: ${JSON.stringify(abierto)}`);
   }));
 }
 
@@ -111,7 +119,7 @@ test("M3: «Ver la despedida» baja la guirnalda y el papel", () => en("/es/iden
   // Con las animaciones en pausa no sale nada, a propósito, igual que las otras dos muestras.
 }));
 
-// Juan, 24 de diciembre: al pasar de inglés a español "tarda un poco en cargar". Eran dos
+// Lo visto el 24 de diciembre: al pasar de inglés a español tardaba un poco en cargar. Eran dos
 // descargas seguidas, la página y luego sus textos, y nada en pantalla decía que ya venía.
 test("al cambiar de idioma se avisa al tocar, y la página y sus textos bajan a la vez", () => en(
   "/en/jury-room", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, async (pagina) => {
@@ -130,6 +138,7 @@ test("al cambiar de idioma se avisa al tocar, y la página y sus textos bajan a 
       await new Promise((listo) => setTimeout(listo, 400));
       await ruta.continue();
     });
+    await abrirMenu(pagina);
     await pagina.locator("details.idioma summary").click();
     const espanol = pagina.locator("details.idioma").getByRole("link", { name: "Español" });
     await espanol.click();

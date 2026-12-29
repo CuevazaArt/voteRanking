@@ -27,7 +27,7 @@ const CELULAR: BrowserContextOptions = {
 };
 const hace = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOString();
 
-const NOMBRES: Record<string, string> = { merlin: "Merlin", gandalf: "Gandalf", morgana: "Morgana", circe: "Circe" };
+const NOMBRES: Record<string, string> = { merlin: "Merlin", faust: "Faust", morgana: "Morgana", circe: "Circe" };
 const FILAS = Object.keys(NOMBRES).map((candidate, i) => ({
   candidate, name: NOMBRES[candidate], position: i + 1, rank: i + 1, tied: false, votes: 41 - i * 8, free_votes: 39 - i * 8, paid_votes: 2, fans: 40 - i * 8,
 }));
@@ -53,16 +53,17 @@ function responder(camino: string): unknown {
 }
 
 const TODOS = Object.keys(NOMBRES);
+// Cada modelo dice quién lo hizo ("Casa Grande"), y el panel quién los sirve a los tres.
 const pick = (model: string, model_name: string, candidate: string | null, vuelta: number, state = "picked") => ({
-  model, model_name, asked_at: "2026-12-27T03:00:00Z", state, candidate, name: candidate && NOMBRES[candidate],
-  shown: [...TODOS.slice(vuelta), ...TODOS.slice(0, vuelta)],
+  model, model_name, maker: model_name.replace("Modelo", "Casa"), asked_at: "2026-12-27T03:00:00Z", state, candidate,
+  name: candidate && NOMBRES[candidate], shown: [...TODOS.slice(vuelta), ...TODOS.slice(0, vuelta)],
 });
 const PANEL = {
-  topic: "most-powerful", season: 1, times: 1, newer: 0,
+  topic: "most-powerful", season: 1, times: 1, newer: 0, served_by: "Servidor de Prueba",
   question: "Which wizard is the most powerful?",
   instructions: "Pick your one favorite from the numbered list.",
   candidates: TODOS.map((candidate) => ({ candidate, name: NOMBRES[candidate] })),
-  picks: [pick("modelo-grande-1", "Modelo Grande", "merlin", 1), pick("modelo-medio-1", "Modelo Medio", "gandalf", 2), pick("modelo-chico-1", "Modelo Chico", "merlin", 3)],
+  picks: [pick("modelo-grande-1", "Modelo Grande", "merlin", 1), pick("modelo-medio-1", "Modelo Medio", "faust", 2), pick("modelo-chico-1", "Modelo Chico", "merlin", 3)],
 };
 
 let sitio: ChildProcess | null = null;
@@ -183,7 +184,8 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
       assert.deepEqual(pedidos, ["?lang=en"]);
       assert.ok(await lista.evaluate((e) => document.activeElement === e), "el foco pasa a lo que salió");
       const dice = await panel(pagina).innerText();
-      for (const algo of ["Modelo Grande", "Modelo Medio", "Modelo Chico", "2 of 3 picked Merlin, like you.", "Fans today: Merlin",
+      for (const algo of ["Modelo Grande", "Modelo Medio", "Modelo Chico", "Casa Grande", "Casa Medio", "Casa Chico",
+        "2 of 3 picked Merlin, like you.", "Fans today: Merlin",
         "Each model was asked just once.", "These aren't votes and never count."]) assert.ok(dice.includes(algo), `falta: ${algo}\n${dice}`);
       assert.equal(await lista.locator('li[data-igual="true"]').count(), 2);
       await captura(pagina, `favoritos-${nombre}`);
@@ -191,7 +193,8 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
 
       await panel(pagina).locator("summary").click();
       assert.match(await panel(pagina).innerText(), /about 3 of every 10 topics/);
-      assert.deepEqual((await panel(pagina).locator(".panel-ia-ordenes dd").first().locator("li").allInnerTexts()), ["Gandalf", "Morgana", "Circe", "Merlin"]);
+      assert.match(await panel(pagina).innerText(), /The models are served by Servidor de Prueba\. Under each name is who made the model\./);
+      assert.deepEqual((await panel(pagina).locator(".panel-ia-ordenes dd").first().locator("li").allInnerTexts()), ["Faust", "Morgana", "Circe", "Merlin"]);
       await captura(pagina, `como-preguntamos-${nombre}`);
       await revisar(pagina, `cómo les preguntamos (${nombre})`);
 
@@ -217,10 +220,15 @@ test("si el lector falla lo dice y se puede volver a intentar", async () => {
     await captura(pagina, "falla-celular");
     await revisar(pagina, "la falla");
     // Uno no quiso, otro no contestó, el equipo preguntó dos veces y entró un candidato después.
-    mundo.panel = { ...PANEL, times: 2, newer: 1, picks: [PANEL.picks[0], pick("modelo-medio-1", "Modelo Medio", null, 2, "declined"), pick("modelo-chico-1", "Modelo Chico", null, 3, "failed")] };
+    // Y el lector es uno de antes, que no dice quién sirve los modelos ni quién hizo cada uno.
+    const sinCasa = { ...PANEL.picks[0], maker: undefined };
+    mundo.panel = { ...PANEL, served_by: undefined, times: 2, newer: 1, picks: [sinCasa, pick("modelo-medio-1", "Modelo Medio", null, 2, "declined"), pick("modelo-chico-1", "Modelo Chico", null, 3, "failed")] };
     await boton.click();
     await panel(pagina).locator(".panel-ia-lista").waitFor();
+    await panel(pagina).locator("summary").click();
     const dice = await panel(pagina).innerText();
+    assert.doesNotMatch(dice, /served by|Casa Grande/, "sin ese dato no se dice nada de quién los sirve");
+    assert.ok(dice.includes("Casa Medio"));
     for (const algo of ["Chose not to answer", "No answer", "The team has asked 2 times this season.", "it could change if we ask again", "One candidate joined later"]) assert.ok(dice.includes(algo), `falta: ${algo}\n${dice}`);
     assert.doesNotMatch(dice, /like you/, "sin voto no hay con qué comparar");
     await captura(pagina, "sin-respuesta-celular");

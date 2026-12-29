@@ -16,7 +16,7 @@
     "test:cuenta": "node --env-file=pruebas.env --test \"navegador-cuenta/*.test.ts\""
   },
   "dependencies": {
-    "echarts": "^5.5.0",
+    "echarts": "^6.1.0",
     "echarts-for-react": "^3.0.2",
     "motion": "^15.0.3",
     "next": "^15.5.31",

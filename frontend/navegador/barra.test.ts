@@ -36,7 +36,7 @@ const DEFENSA = {
   id: 31, thread_id: 7, kind: "comments", candidate: "merlin", support: 5, author: "rDefensoraXXXXXXXXXXXXXXXXXXXXXXXX",
   excerpt: "Educó a un rey. Nadie más puede decir eso.", lang: "es",
 };
-type Mundo = { dentro?: boolean; defensas?: object[]; comentarios?: object[]; respuestas?: object[] };
+type Mundo = { dentro?: boolean; defensas?: object[]; comentarios?: object[]; respuestas?: object[]; defendio?: string[] };
 
 let servidor: ChildProcess | null = null;
 let salida = "";
@@ -65,7 +65,8 @@ async function visita(opciones: BrowserContextOptions, mundo: Mundo = {}) {
       const suyos = topic === "most-powerful" ? comentarios : [];
       return route.fulfill({ json: {
         topic: { galaxy: "wizards", slug: topic, title: "x" }, thread_id: 7, hidden: false, locked: false, open: true, count: suyos.length, more: false,
-        max_length: 1000, replies: true, candidates: ["merlin", "gandalf"].map((candidate) => ({ candidate })), comments: [...suyos].reverse(),
+        max_length: 1000, replies: true, candidates: ["merlin", "faust"].map((candidate) => ({ candidate })), comments: [...suyos].reverse(),
+        ...(mundo.defendio && { defended: topic === "most-powerful" ? mundo.defendio : [] }),
       } });
     }
     return route.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
@@ -202,7 +203,7 @@ test("en el celular, de la primera visita al siguiente tema, sin salir de la pá
     await laHojaCumple(pagina, "el voto contado");
     await pagina.keyboard.press("Escape");
 
-    // La guía: un solo destello, en el orden que eligió Juan.
+    // La guía: un solo destello, en el orden elegido.
     const destellos = pagina.locator(".barra .destello");
     await pagina.locator(".barra-jurado.destello").waitFor();
     assert.equal(await destellos.count(), 1);
@@ -238,7 +239,7 @@ test("en el celular, de la primera visita al siguiente tema, sin salir de la pá
     await pagina.keyboard.press("Escape");
 
     // Y si vuelve al tema donde votó, tocando a otro, se lo recuerda.
-    await ir("/es/vote/most-powerful/gandalf");
+    await ir("/es/vote/most-powerful/faust");
     await estado(pagina, "otro");
     await quieta(pagina);
     await captura(pagina, "12-tu-voto-esta-con-otro");
@@ -256,6 +257,26 @@ test("en el celular, de la primera visita al siguiente tema, sin salir de la pá
     await hoja(pagina).locator(".elegir-candidato button").first().tap();
     await hoja(pagina).locator("ul.choices button").first().tap();
     await pagina.waitForFunction(() => document.querySelectorAll(".my-ranking").length === 2, null, { timeout: 15_000 });
+    assert.deepEqual(errores, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("a quien ya dijo por qué, la guía empieza en compartir", async () => {
+  const { contexto, pagina, errores, ir } = await visita(CELULAR, { dentro: true, defendio: ["merlin"] });
+  try {
+    await ir("/es/vote/most-powerful/merlin");
+    await voto(pagina).tap();
+    await hoja(pagina).locator(".choices > button").tap();
+    await hoja(pagina).locator("ul.choices button").first().tap();
+    const sigue = hoja(pagina).locator(".sigue");
+    await sigue.waitFor({ timeout: 10_000 });
+    await sigue.locator(".destello").waitFor({ timeout: 15_000 });
+    assert.equal(await sigue.getByText("Di por qué").count(), 0);
+    await pagina.keyboard.press("Escape");
+    await pagina.locator(".barra-voto.destello").getByText("Comparte").waitFor();
+    assert.equal(await pagina.locator(".barra-jurado.destello").count(), 0);
     assert.deepEqual(errores, []);
   } finally {
     await contexto.close();
@@ -287,7 +308,7 @@ test("comentar desde la barra se publica, y lo tuyo queda a la vista", async () 
 test("si te contestaron, sale primero, con la cuenta", async () => {
   const respuesta = (id: number) => ({
     id, thread_id: 7, kind: "comments", title: "x", lang: "es", created_at: "2026-12-24T20:00:00Z", author: "rBetoXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-    excerpt: "Pero Gandalf volvió de la muerte, eso cuenta doble.", to: "post", topic: { galaxy: "wizards", slug: "most-powerful", title: "Which wizard is the most powerful?" },
+    excerpt: "Pero Faust volvió de la muerte, eso cuenta doble.", to: "post", topic: { galaxy: "wizards", slug: "most-powerful", title: "Which wizard is the most powerful?" },
   });
   const { contexto, pagina, ir } = await visita(CELULAR, { dentro: true, defensas: [DEFENSA], comentarios: [comentario(8, "Mío", { mine: true })], respuestas: [respuesta(24), respuesta(22)] });
   try {

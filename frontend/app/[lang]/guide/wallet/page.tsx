@@ -5,6 +5,7 @@ import Rico from "@/components/Rico";
 import { DEFAULT_CHAIN } from "@/lib/chains";
 import { explorador, FUERA } from "@/lib/explorador";
 import { alternativas, textos } from "@/lib/i18n";
+import { AYUDA_DEL_LEDGER } from "@/lib/rutas";
 
 type Params = Promise<{ lang: string }>;
 
@@ -26,6 +27,7 @@ const PIEZAS = {
   glosario: (texto: string) => <a href={FUERA.glosario} rel="noopener noreferrer">{texto}</a>,
   curso: (texto: string) => <a href={FUERA.curso} rel="noopener noreferrer">{texto}</a>,
   explorador: (texto: string) => <a href={explorador(DEFAULT_CHAIN) ?? undefined} rel="noopener noreferrer">{texto}</a>,
+  leer: (texto: string) => <Enlace href={AYUDA_DEL_LEDGER}>{texto}</Enlace>,
   ayuda: (texto: string) => <a href="https://help.xaman.app" rel="noopener noreferrer">{texto}</a>,
 };
 

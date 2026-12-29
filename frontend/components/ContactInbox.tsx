@@ -27,6 +27,7 @@ export default function ContactInbox() {
   const [cuentas, setCuentas] = useState<Record<Estado, number>>({ new: 0, attended: 0, discarded: 0 });
   const [hayMas, setHayMas] = useState(false);
   const [fallo, setFallo] = useState("");
+  const [ocupado, setOcupado] = useState(false); // mientras se marca un mensaje no se manda otra marca
 
   const cargar = useCallback(async (antesDe?: number) => {
     const consulta = new URLSearchParams({ limit: String(POR_PAGINA) });
@@ -49,11 +50,15 @@ export default function ContactInbox() {
   }, [admin, cargar]);
 
   async function marcar(mensaje: Mensaje, estado: Estado) {
+    if (ocupado) return;
+    setOcupado(true);
     try {
       await forumApi(`contact/inbox/${mensaje.id}`, { method: "POST", body: { status: estado } });
       await cargar();
     } catch (err) {
       setFallo(decir(err, t.fallo));
+    } finally {
+      setOcupado(false);
     }
   }
 
@@ -103,7 +108,7 @@ export default function ContactInbox() {
                 <div className="post-actions">
                   <a className="link-button" href={enlaceDeRespuesta(m)}>{t.responder}</a>
                   {ESTADOS.filter((e) => e !== m.status).map((e) => (
-                    <button key={e} type="button" className="link-button" onClick={() => void marcar(m, e)}>
+                    <button key={e} type="button" className="link-button" disabled={ocupado} onClick={() => void marcar(m, e)}>
                       {t.acciones[e]}
                     </button>
                   ))}

@@ -414,12 +414,15 @@ export function ModTools({ kind, targetId, hidden, locked, reported, folded, pen
   const [category, setCategory] = useState("");
   const [problem, setProblem] = useState("");
   const [result, setResult] = useState("");
+  const [busy, setBusy] = useState(false); // un doble toque no manda la acción dos veces: cada una sube un escalón
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     const check = checkLength(reason, LIMITS.reason, todos.campos.motivo, todos.largo)
       || (action === "remove" && !category ? t.categoria : "");
     if (check) return setProblem(check);
+    setBusy(true);
     try {
       const out = await forumApi<{ step?: "folded" | "review_required" | "forum_banned" }>("moderation", {
         method: "POST", body: { target_kind: kind, target_id: targetId, action, reason, category },
@@ -431,6 +434,8 @@ export function ModTools({ kind, targetId, hidden, locked, reported, folded, pen
       onDone();
     } catch (err) {
       setProblem(decir(err));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -469,7 +474,7 @@ export function ModTools({ kind, targetId, hidden, locked, reported, folded, pen
           <input id={`motivo-mod-${kind}-${targetId}`} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
           {problem && <p className="sheet-error" role="alert">{problem}</p>}
           <div className="sheet-actions">
-            <button type="submit">{label[action]}</button>
+            <button type="submit" disabled={busy}>{label[action]}</button>
             <button type="button" className="secondary" onClick={() => { setAction(null); setProblem(""); }}>{t.cancelar}</button>
           </div>
         </form>

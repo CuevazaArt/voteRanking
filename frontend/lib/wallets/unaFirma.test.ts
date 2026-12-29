@@ -103,14 +103,15 @@ const T = EN.voto.hoja;
 let w!: ReturnType<typeof useWallet>;
 const Mira = () => { w = useWallet(); return null; };
 p.window.document.documentElement.lang = "en";
-const caja = p.window.document.getElementById("raiz")!;
+// Las hojas de la cuenta cuelgan del cuerpo de la página, no de la cabecera (docs/PUERTAS.md).
+const caja = p.window.document.body;
 let raiz: ReturnType<typeof createRoot> | null = null;
 const fila = (candidate: string, position: number) => ({ candidate, name: candidate, votes: 3, position, rank: position }) as never;
 /** Abre la página del tema, como lo hace también la pestaña que abre Xaman al volver. */
 async function cargar(ms = 80) {
   await act(async () => {
     raiz?.unmount();
-    raiz = createRoot(caja);
+    raiz = createRoot(p.window.document.getElementById("raiz")!);
     const mesa = h(VoteArena, {
       galaxy: "flavors", topic: "best-fruit", title: "Best fruit", rows: [fila("mango", 1), fila("avocado", 2)], season: 1,
       projectAccount: "rProyecto", costUnit: 1000, cooldownSeconds: 600, maxPaid: 10, key: 1,
@@ -190,6 +191,7 @@ test("de tocar Votar a la fiesta con una sola firma: vota y queda dentro", async
   assert.equal(w.account, ANA);
   assert.equal(w.member?.address, ANA);
   assert.match(dice(), /Signed!/, "el voto sigue su camino en la misma hoja");
+  assert.ok(boton(T.cerrar), "la espera se puede cerrar con un botón, no solo con la ✕");
   assert.equal(caja.querySelector(".age-sheet[open]"), null, "la edad no se vuelve a preguntar");
   assert.doesNotMatch(dice(), new RegExp(T.titulo.confirmado), "todavía no lo cuenta nadie");
   s.lector = "contado";
@@ -240,6 +242,34 @@ test("cancelar la quita de Xaman, y se puede volver a intentar", async () => {
   await tocar(T.unaFirma.votar);
   await contestar("30");
   assert.equal(s.solicitudes.length, 2);
+});
+
+test("a medio firmar, ni Escape ni un toque en el fondo cierran la hoja; la ✕ sí, y cancela", async () => {
+  /** Lo que hace el navegador con Escape: avisa a la hoja, que puede frenarlo. */
+  const escape = () => {
+    const aviso = new p.window.Event("cancel", { cancelable: true });
+    hoja().dispatchEvent(aviso);
+    return aviso.defaultPrevented;
+  };
+  await abrir();
+  assert.equal(escape(), false, "antes de pedir la firma, Escape cierra como siempre");
+  await tocar(T.unaFirma.votar);
+  await contestar("30");
+  assert.ok(hoja().querySelector("a.button-link"), "la solicitud está lista");
+  await act(async () => { hoja().click(); await respiro(60); });
+  assert.equal(hoja().open, true, "el toque en el fondo cerró la hoja");
+  assert.equal(escape(), true, "Escape habría cerrado la hoja");
+  await espera(60);
+  assert.ok(!s.solicitudes[0].cancelada, "la solicitud se canceló sola");
+  assert.ok(boton(T.firma.cancelar), "sigue el botón que dice lo que hace");
+  // En la región viva queda solo el estado: el enlace, el código y el botón van en su caja.
+  const viva = hoja().querySelector("[role=status][aria-live]")!;
+  assert.ok((viva.textContent ?? "").includes(T.recorrido.teToca), "el estado sigue en la región viva");
+  assert.equal(viva.querySelector("a, button, img"), null);
+  assert.deepEqual([...hoja().querySelectorAll(".sheet-firma > *")].map((e) => e.tagName), ["A", "P", "FIGURE", "BUTTON"]);
+  await act(async () => { hoja().querySelector<HTMLButtonElement>(".sheet-close")!.click(); await respiro(100); });
+  assert.equal(hoja().open, false);
+  assert.equal(s.solicitudes[0].cancelada, true, "cerrar con la ✕ no la quitó de Xaman");
 });
 
 test("si ya estaba abierta en Xaman no se pide otra: se sigue con esa, sin preguntar la edad otra vez", async () => {

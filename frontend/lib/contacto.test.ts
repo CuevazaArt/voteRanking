@@ -149,7 +149,7 @@ for (const { codigo } of IDIOMAS) {
 
 test("la fecha del recibo no acaba en punto, para no doblar el de la frase", () => {
   for (const { codigo } of IDIOMAS) {
-    for (const zona of [null, "America/Mexico_City"]) {
+    for (const zona of [null, "America/Chicago"]) {
       const fecha = fechaDelRecibo("2026-12-15T04:38:00Z", DICCIONARIOS[codigo], zona);
       assert.ok(fecha.length > 8, codigo);
       assert.match(fecha, /UTC/, `${codigo}: ${fecha}`);
@@ -163,7 +163,7 @@ test("el recibo lleva la hora oficial (UTC) y al lado la de quien escribió", ()
   const es = DICCIONARIOS.es;
   assert.match(fechaDelRecibo("2026-12-15T04:38:00Z", es), /^15 de diciembre de 2026.*4:38.*\(UTC\)$/);
   assert.match(
-    fechaDelRecibo("2026-12-15T04:38:00Z", es, "America/Mexico_City"),
+    fechaDelRecibo("2026-12-15T04:38:00Z", es, "America/Chicago"),
     /^15 de diciembre de 2026.*4:38.*\(UTC; en tu hora: 14 de diciembre de 2026.*10:38.*\)$/,
   );
 });

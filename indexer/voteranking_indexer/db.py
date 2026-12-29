@@ -31,7 +31,7 @@ def open_pool(url: str, schema: str | None = None, max_size: int = 5) -> Connect
     `schema` sirve para las pruebas: cada una trabaja en un esquema aparte.
     """
     if not url:
-        raise SystemExit("Falta DATABASE_URL (ver .env.example y docs/GUIA_CUENTAS.md)")
+        raise SystemExit("Falta DATABASE_URL (ver .env.example)")
     # Sin sentencias preparadas: la cadena de conexión de Neon pasa por un
     # repartidor de conexiones (pooler) y con él no siempre funcionan.
     kwargs: dict = {"row_factory": dict_row, "prepare_threshold": None}

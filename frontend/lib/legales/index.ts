@@ -35,11 +35,12 @@ export const AYUDA_XAMAN = "https://help.xaman.app";
 /**
  * Las {marcas} que pueden traer los textos. Las que llevan texto (`{guia:…}`)
  * envuelven ese texto en negritas o en un enlace; las que no (`{motivoDatos}`)
- * se cambian por el nombre del motivo tal como sale en el formulario de contacto.
+ * se cambian por el nombre del motivo tal como sale en el formulario de contacto, o
+ * por el del botón de Trove.
  */
 export const MARCAS_LEGALES = {
-  conTexto: ["b", "guia", "contacto", "terminos", "privacidad", "politica", "misVotos", "ayudaXaman", "grifo"],
-  sinTexto: ["motivoDatos", "motivoRetiro", "motivoFalla"],
+  conTexto: ["b", "guia", "contacto", "terminos", "privacidad", "politica", "misVotos", "ayudaXaman", "grifo", "exploradores"],
+  sinTexto: ["motivoDatos", "motivoRetiro", "motivoFalla", "botonLeer", "botonVer"],
 } as const;
 
 export type { Bloque, Pagina, TextosLegales } from "./tipos.ts";

@@ -18,8 +18,8 @@ import { useAlAcercarse } from "./WalletProvider";
 
 // La pestaña de comentarios de Trove (docs/ACCESO_RAPIDO.md): lo que le
 // contestaron y lo que dijo en la Sala del jurado, cada cosa con el enlace a su
-// lugar en la conversación. Juan, 24 de diciembre de 2026: "acceso a sus
-// comentarios y respuestas en el foro JuryRoom". Todo sale de lo que el lector ya
+// lugar en la conversación. Decisión del 24 de diciembre de 2026: cada quien llega
+// a sus comentarios y respuestas de la Sala del jurado. Todo sale de lo que el lector ya
 // entrega; cómo se junta lo suyo está en lib/misComentarios.ts.
 
 export default function MisComentarios() {
@@ -118,6 +118,7 @@ function LoQueDije({ yo }: { yo: string }) {
   const t = todos.trove.comentarios;
   const idioma = useIdioma();
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
+  const [intento, setIntento] = useState(0); // "Intentar de nuevo" vuelve a pedir lo suyo
   const [buscando, setBuscando] = useState(false);
   const [problema, setProblema] = useState(false);
   const aviso = useRef<HTMLParagraphElement>(null);
@@ -137,10 +138,19 @@ function LoQueDije({ yo }: { yo: string }) {
     leer();
     const dejar = alPublicar(leer); // con la barra se puede comentar sin salir de aquí
     return () => { vivo.current = false; dejar(); };
-  }, [con]);
+  }, [con, intento]);
 
   if (estado.fase === "cargando") return <p className="note" aria-live="polite">{t.cargando}</p>;
-  if (estado.fase === "falla") return <p className="sheet-error" role="alert">{t.falla}</p>;
+  if (estado.fase === "falla") {
+    return (
+      <>
+        <p className="sheet-error" role="alert">{t.falla}</p>
+        <p className="my-actions">
+          <button type="button" onClick={() => { setEstado({ fase: "cargando" }); setIntento((n) => n + 1); }}>{todos.acceso.elegir.otraVez}</button>
+        </p>
+      </>
+    );
+  }
   const { busqueda } = estado;
   const hayMas = quedan(busqueda);
 

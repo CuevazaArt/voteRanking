@@ -58,7 +58,7 @@ const comentario = (id: number, author: string, body: string, backs: string | nu
 const COMENTARIOS = {
   topic: { galaxy: "wizards", slug: "most-powerful", title: RANKING.title }, thread_id: 7, hidden: false, locked: false, open: true,
   count: 4, more: false, max_length: 500, replies: true,
-  candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"].map((candidate) => ({ candidate })),
+  candidates: ["merlin", "faust", "circe", "nimue", "prospero"].map((candidate) => ({ candidate })),
   comments: [
     comentario(14, "rOtraFanXXXXXXXXXXXXXXXXXXXXXXXXXX", "Merlin taught a king. Nobody tops that!", "merlin"),
     comentario(13, "rTercerFanXXXXXXXXXXXXXXXXXXXXXXXX", "I just like the hats.", null),
@@ -244,17 +244,17 @@ test("la mejor defensa va junto a su candidato, en lugar de las voces, y lleva a
   const d = { thread_id: 8, lang: "en", author: "rCuartoFanXXXXXXXXXXXXXXXXXXXXXXXX", support: 4 };
   const defensas = [
     { ...d, candidate: "merlin", id: 12, kind: "comments", excerpt: "The original. Everyone else is a remix." },
-    { ...d, candidate: "gandalf", id: 31, kind: "discussion", excerpt: `He came back. ${"And again. ".repeat(30)}` },
+    { ...d, candidate: "faust", id: 31, kind: "discussion", excerpt: `He came back. ${"And again. ".repeat(30)}` },
   ];
   for (const vista of [ESCRITORIO, CELULAR]) {
     const { pagina, errores } = await abrir("/en/topic/most-powerful", vista, false, defensas);
     const merlin = pagina.locator(".arena-list li", { hasText: "Merlin" }).first();
     await merlin.locator("a.defensa").waitFor();
-    assert.match((await merlin.locator("a.defensa").innerText()).replace(/\s+/g, " "), /Best defense.*The original\. Everyone else is a remix\..*4 people back it/);
+    assert.match((await merlin.locator("a.defensa").innerText()).replace(/\s+/g, " "), /Best defense.*The original\. Everyone else is a remix\..*4 people reacted/);
     assert.equal(await merlin.locator("a.defensa").getAttribute("href"), "#comment-12");
     assert.equal(await merlin.locator("a.voces").count(), 0);
     // La de un hilo lleva a su conversación. Una larga se corta.
-    const otra = pagina.locator(".arena-list li", { hasText: "Gandalf" }).first().locator("a.defensa");
+    const otra = pagina.locator(".arena-list li", { hasText: "Faust" }).first().locator("a.defensa");
     assert.equal(await otra.getAttribute("href"), "/en/jury-room/thread/8#m31");
     assert.ok((await otra.locator("q").innerText()).length < 130);
     await cumple(pagina, "la mejor defensa");

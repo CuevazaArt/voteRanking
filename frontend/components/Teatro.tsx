@@ -21,7 +21,7 @@ import type { Capa, Espectaculo, Rafaga } from "@/lib/fiesta/rafagas";
 import { rutaDelTema } from "@/lib/rutas";
 
 // El teatro de la portada: cuenta en pocos segundos cómo va un tema de verdad,
-// con los votos que tenga (Juan, 26 de diciembre de 2026: "Un tema real"). El
+// con los votos que tenga (decisión del 26 de diciembre de 2026). El
 // tema lo elige lib/frente.ts y la escena, lib/teatro/disputa.ts: el duelo de
 // los dos de arriba (escenario.ts) o el desfile de todos (desfile.ts), que
 // también sirve con un voto o con ninguno. Aquí se decide cuándo empieza, con
@@ -30,7 +30,7 @@ import { rutaDelTema } from "@/lib/rutas";
 // El resultado siempre está escrito debajo del escenario: nada depende de la
 // animación ni solo del color.
 //
-// La función tiene tres momentos (Juan, 23 de diciembre de 2026):
+// La función tiene tres momentos (decisión del 23 de diciembre de 2026):
 //   1. El duelo o el desfile, que abre sin decir quién va ganando.
 //   2. El marcador: las barras de todos, con la marimba tocando chica en una
 //      esquina (lib/teatro/marimba.ts), y lo escrito debajo del escenario.
@@ -472,7 +472,8 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
       const respira = calidadRef.current === "completa" && enCursoRef.current === "completa";
       if (vistaRef.current.que === "duelo" && !enFuncionRef.current && !respira) pinta(0, "quieta");
     };
-    const alEscape = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) salta(); };
+    // Con una hoja abierta, Escape es para cerrarla: no se lleva de paso la función.
+    const alEscape = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("dialog[open]")) salta(); };
     window.addEventListener("resize", alRedimensionar);
     document.addEventListener("keydown", alEscape);
     const dejarPausa = alCambiarAnimaciones(() => {
@@ -630,8 +631,10 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
         </ul>
       )}
       <div className="teatro-pie">
+        <details className="fiesta-ajuste">
+        <summary>{p.fiesta}</summary>
         <fieldset className="fiesta">
-          <legend className="fiesta-titulo">{p.fiesta}</legend>
+          <legend className="sr-only">{p.fiesta}</legend>
           {CALIDADES.map((c) => (
             <label key={c}>
               <input type="radio" name="teatro-fiesta" value={c} checked={calidad === c}
@@ -644,6 +647,7 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
             {pausa ? `${p.entreFrases}${p.enPausa}` : ""}
           </p>
         </fieldset>
+        </details>
       </div>
     </section>
   );

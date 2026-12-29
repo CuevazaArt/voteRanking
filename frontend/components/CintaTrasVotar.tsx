@@ -12,9 +12,9 @@ import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import { useWallet } from "./WalletProvider";
 
-// Después de votar (punto 42 de la revisión de la alpha, palabras de Juan):
-// "luego precentar el rankingribbon, de cerca donde estn los candidato(s) del
-// usuario [...] y luego alejarlo para ver su ubucacion en el contexto general".
+// Después de votar (pedido del punto 42 de la revisión de la alpha): se
+// presenta la cinta del ranking de cerca, donde están los candidatos de la
+// persona, y luego se aleja para ver su ubicación en el contexto general.
 //
 // Es la cinta de la comunidad, no la del fan: dice dónde quedó su voto. El
 // dibujo es adorno (aria-hidden); lo que cuenta va escrito debajo.

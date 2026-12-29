@@ -3,33 +3,36 @@ import type { SOCIAL_ES } from "./es.ts";
 
 const cuenta = (n: number, uno: string, varios: string) => `${n.toLocaleString("pt-BR")} ${n === 1 ? uno : varios}`;
 
+/** El nombre del perfil público. Se escribe aquí una sola vez: las frases lo toman de esta constante. */
+const PERFIL = "voterTrove";
+
 export const SOCIAL_PT: typeof SOCIAL_ES = {
-  nombres: { perfil: "voterTrove", retos: ["Quem está comigo?", "Você topa?", "Mesma escolha?"] },
+  nombres: { perfil: PERFIL, retos: ["Quem está comigo?", "Você topa?", "Mesma escolha?"] },
   cuenta: {
-    titulo: "Abrir minha página para os outros",
+    titulo: `Abrir meu ${PERFIL} para os outros`,
     que: "Quem tiver o link, ou tocar no seu apelido, vê seu apelido, seu avatar e só as partes que você ligar. Nunca sua carteira, sua idade nem seus Empurrões.",
-    abierta: "Aberta. Ligue abaixo o que você quer mostrar.",
-    cerrada: "Fechada. Esse link não funciona mais. Se você abrir de novo, ela ganha outro.",
+    abierta: "Aberto. Ligue abaixo o que você quer mostrar.",
+    cerrada: `Fechado. Esse link não funciona mais. Se você abrir seu ${PERFIL} de novo, ele ganha outro.`,
     partes: {
       jury: { titulo: "Minhas mensagens na Sala do júri", que: "Suas mensagens públicas com mais apoio." },
       seasons: { titulo: "Meus selos de temporada", que: "Em quais temporadas você votou e em quantos temas." },
       shelf: { titulo: "Minha estante", que: "Cada pessoa vê só as formas a que já chegou. As outras ficam na sombra." },
       votes: { titulo: "Meus votos desta temporada", que: "Para quem foi seu voto em cada tema." },
     },
-    prendida: "Agora aparece na sua página.",
-    apagada: "Não aparece mais na sua página.",
+    prendida: `Agora aparece no seu ${PERFIL}.`,
+    apagada: `Não aparece mais no seu ${PERFIL}.`,
     conOculto: "Não está disponível enquanto seus votos estiverem ocultos.",
-    ver: "Ver minha página",
-    compartir: "Compartilhar minha página",
-    texto: "Esta é minha página no voteRanking.",
+    ver: `Ver meu ${PERFIL}`,
+    compartir: `Compartilhar meu ${PERFIL}`,
+    texto: `Este é meu ${PERFIL} no voteRanking.`,
     fallo: "Não foi possível mudar",
-    alOcultar: "Ligar isto também apaga seus desafios e desliga o que sua página mostra dos seus votos.",
-    alBorrar: "Sua página pública e seus desafios também são apagados, com as respostas.",
+    alOcultar: `Ligar isto também apaga seus desafios e desliga o que seu ${PERFIL} mostra dos seus votos.`,
+    alBorrar: `Seu ${PERFIL} e seus desafios também são apagados, com as respostas.`,
   },
   pagina: {
     descripcion: "O que este fã quis mostrar no voteRanking.",
-    titulo: (apodo) => `A página de ${apodo}`,
-    tuya: "É assim que os outros veem sua página. Você muda o que aparece na sua conta.",
+    titulo: (apodo) => `O ${PERFIL} de ${apodo}`,
+    tuya: `É assim que os outros veem seu ${PERFIL}. Você muda o que aparece na sua conta.`,
     tuyaEstanteria: "Aqui você vê todas as suas formas. Os outros veem só aquelas a que já chegaram.",
     nada: "Ainda não há nada para mostrar aqui.",
     jurado: {

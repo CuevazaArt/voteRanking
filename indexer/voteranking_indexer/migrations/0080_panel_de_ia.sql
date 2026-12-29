@@ -1,6 +1,6 @@
 -- 0080: el panel de IA de cada tema (docs/PANEL_DE_IA.md).
 --
--- Juan lo eligió el 26 de diciembre de 2026: tres modelos del proveedor que el sitio ya
+-- Elegido el 26 de diciembre de 2026: tres modelos del proveedor que el sitio ya
 -- usa, y a cada uno se le pregunta una sola vez por su favorito. APAGADO de origen: sin
 -- VR_PANEL=1, un tope de gasto y una clave, nada escribe aquí y la web no lo enseña.
 --

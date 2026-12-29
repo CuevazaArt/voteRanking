@@ -177,17 +177,20 @@ function Curate({ n, others, onDone }: { n: Proposal; others: Proposal[]; onDone
   const [into, setInto] = useState<number>(others[0]?.id ?? 0);
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false); // mientras va la decisión no se manda otra
 
   // La lista cambia con otras decisiones: si la elegida ya no está, toma la primera vigente.
   const target = others.some((o) => o.id === into) ? into : others[0]?.id ?? 0;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     const check = checkLength(reason, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo)
       || (decision === "approve" && !SLUG.test(slug) ? t.slugMalo : "")
       || (decision === "merge" && !target ? t.eligeCual : "");
     setProblem(check);
     if (check) return;
+    setBusy(true);
     try {
       await forumApi(`proposals/${n.id}/decision`, {
         method: "POST", body: { decision, reason, slug: decision === "approve" ? slug : null, merge_into: decision === "merge" ? target : null },
@@ -196,6 +199,8 @@ function Curate({ n, others, onDone }: { n: Proposal; others: Proposal[]; onDone
       onDone();
     } catch (err) {
       setProblem(decir(err));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -228,7 +233,7 @@ function Curate({ n, others, onDone }: { n: Proposal; others: Proposal[]; onDone
       <input id={`razon-${n.id}`} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
       <div className="sheet-actions">
-        <button type="submit">{decision === "approve" ? t.aprobar : decision === "merge" ? t.juntar : t.rechazar}</button>
+        <button type="submit" disabled={busy}>{decision === "approve" ? t.aprobar : decision === "merge" ? t.juntar : t.rechazar}</button>
         <button type="button" className="secondary" onClick={() => setDecision("")}>{t.cancelar}</button>
       </div>
     </form>

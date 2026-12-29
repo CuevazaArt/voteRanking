@@ -1,4 +1,4 @@
-// El Lucky Draw tal como lo sirve el sitio compilado (docs/SORTEO.md), contra un lector
+// El Piece Draw tal como lo sirve el sitio compilado (docs/SORTEO.md), contra un lector
 // de mentira. Apagado, sus páginas no existen; encendido, enseñan los sorteos, los
 // resultados con su pieza, la lista para repetir la cuenta y el acta con su imagen.
 // Lo de cada fan (boletos, firmar) va con sesión: lo revisa navegador/sorteo.test.ts.
@@ -65,7 +65,7 @@ async function pagina(ruta: string): Promise<{ estado: number; html: string }> {
 // portugués y lo encendido en inglés y español, para no leer una respuesta guardada.
 test("con el sorteo apagado, sus páginas no existen", async () => {
   lector.encendido = false;
-  for (const ruta of ["/pt/lucky-draw", "/pt/lucky-draw/weekly-2027-01-04"]) {
+  for (const ruta of ["/pt/piece-draw", "/pt/piece-draw/weekly-2027-01-04"]) {
     const { estado, html } = await pagina(ruta);
     assert.equal(estado, 404, `${ruta}\n${salida}`);
     assert.ok(!html.includes("Weekly Treasure"), ruta);
@@ -75,7 +75,7 @@ test("con el sorteo apagado, sus páginas no existen", async () => {
 
 test("encendido: la página enseña los sorteos abiertos, los resultados con su pieza y el acta", async () => {
   lector.encendido = true;
-  const { estado, html } = await pagina("/en/lucky-draw");
+  const { estado, html } = await pagina("/en/piece-draw");
   assert.equal(estado, 200, salida);
   const t = EN.sorteo;
   assert.ok(html.includes(`<h1>${escapado(t.titulo)}</h1>`));
@@ -99,7 +99,7 @@ test("encendido: la página enseña los sorteos abiertos, los resultados con su 
   for (const renglon of ["voteRanking  *  SEASON 1 RECORD", "~ * ~  SEASON 1 IS CLOSED  ~ * ~", "|________________________|"]) {
     assert.ok(html.includes(escapado(renglon)), renglon);
   }
-  // Las reglas dicen lo que eligió Juan: solo valen las entradas del sitio, y el premio no vale dinero.
+  // Las reglas dicen lo elegido: solo valen las entradas del sitio, y el premio no vale dinero.
   assert.ok(html.includes(escapado(t.reglas.sitio)) && html.includes(escapado(t.reglas.premio)));
   assert.ok(html.includes('href="/en/terms#lucky-draw"'));
 });
@@ -107,7 +107,7 @@ test("encendido: la página enseña los sorteos abiertos, los resultados con su 
 test("encendido: un sorteo enseña su lista, sus huellas y quién quedó fuera, para repetir la cuenta", async () => {
   lector.encendido = true;
   const hecho = datos.hecho;
-  const { estado, html } = await pagina(`/en/lucky-draw/${hecho.id}`);
+  const { estado, html } = await pagina(`/en/piece-draw/${hecho.id}`);
   assert.equal(estado, 200, salida);
   const t = EN.sorteo;
   assert.ok(html.includes(escapado(hecho.list_text!.split("\n")[0])), "la primera línea de la lista");
@@ -124,12 +124,12 @@ test("encendido: un sorteo enseña su lista, sus huellas y quién quedó fuera, 
 
 test("encendido: en español sale en español, y un sorteo que no existe es un 404", async () => {
   lector.encendido = true;
-  const { estado, html } = await pagina("/es/lucky-draw");
+  const { estado, html } = await pagina("/es/piece-draw");
   assert.equal(estado, 200, salida);
   assert.match(html, /<html lang="es"/);
   assert.ok(html.includes(escapado(ES.sorteo.abiertos.titulo)) && html.includes(escapado(ES.sorteo.reglas.sitio)));
   assert.ok(html.includes('href="/es/terms#lucky-draw"'));
-  for (const ruta of ["/en/lucky-draw/weekly-1999-01-04", "/en/lucky-draw/No-Es-Un-Sorteo"]) {
+  for (const ruta of ["/en/piece-draw/weekly-1999-01-04", "/en/piece-draw/No-Es-Un-Sorteo"]) {
     assert.equal((await pagina(ruta)).estado, 404, ruta);
   }
 });

@@ -43,7 +43,7 @@ from typing import Any, Callable, Literal
 
 from . import account, auth, firma
 from .arte import VoteArt
-from .qr_del_voto import VoteQr
+from .qr_del_voto import FORM, VoteQr
 from .forum import Forum, ForumError
 from .gracias import support_memo
 from .memo import VoteMemo, build_memo, is_slug
@@ -119,7 +119,7 @@ class WalletRequests:
         self.translations = translations
         # El arte de cada voto (arte.py). Sin él, o apagado, el voto va con su sola nota.
         self.art = art
-        # La prueba del QR (qr_del_voto.py): los votos de sus wallets llevan el arte con un QR, en letras o en bits.
+        # El QR del voto (qr_del_voto.py): los votos de sus wallets llevan el arte y, en otra nota, un QR en bits.
         self.qr = qr
         self._seasons: dict[str, tuple[float, int | None]] = {}
         # El sorteo de piezas únicas (draws.py). Lo pone api.py; sin él no se piden entradas.
@@ -400,7 +400,7 @@ class WalletRequests:
             # La entrada a un sorteo: el sorteo, el destino, el monto y las notas los pone
             # este servidor (draws.py). El navegador solo dice a cuál sorteo.
             if self.draws is None:
-                raise ForumError(404, "draws_off", "The Lucky Draw isn't open on this server")
+                raise ForumError(404, "draws_off", "The Piece Draw isn't open on this server")
             tx, reading = self.draws.entry_request(member, draw, lang, now, names=self._topic_name)
         elif kind == "fingerprint":
             memo = self.forum.list_memo(member, topic, number)
@@ -471,8 +471,8 @@ class WalletRequests:
 
     def _art(self, address: str, topic: str, candidate: str, vote_memo: dict, now: datetime | None) -> tuple[list[dict], str | None]:
         """Lo que va después de la nota del voto, que no se toca: el arte (arte.py) y, para las wallets
-        de la prueba del QR, el arte con su QR en la forma que toque (qr_del_voto.py). Devuelve las notas
-        y la forma del QR, si lleva. Es un adorno: apagado, sin pieza o si algo falla, el voto se pide sin él."""
+        que llevan QR, el arte y su QR en bits (qr_del_voto.py). Devuelve las notas y la forma del QR,
+        si lleva. Es un adorno: apagado, sin pieza o si algo falla, el voto se pide sin él."""
         art, qr = self.art, self.qr
         with_qr = qr is not None and qr.wants(address)
         if not with_qr and (art is None or not art.wants(address) or f"{topic}/{candidate}" not in art.pieces):
@@ -482,11 +482,10 @@ class WalletRequests:
             day = (moment.astimezone(timezone.utc) if moment.tzinfo else moment).date()
             season = self._season(topic)
             if with_qr:
-                form = qr.turn(address)
-                memos = qr.memos(form, topic, candidate, vote_memo, season=season, day=day)
+                memos = qr.memos(topic, candidate, vote_memo, season=season, day=day)
                 if memos is not None:
-                    return memos, form
-            # Sin QR, o si esa forma no pudo ir: el arte de siempre, para quien lo tiene encendido.
+                    return memos, FORM
+            # Sin QR, o si no pudo ir: el arte de siempre, para quien lo tiene encendido.
             memo = art.memo(address, topic, candidate, vote_memo, season=season, day=day) if art is not None else None
         except Exception:
             log.warning("No se pudo armar el arte de un voto", exc_info=True)

@@ -1,6 +1,6 @@
 # What voteRanking writes on the XRP Ledger
 
-> Written in December 2026. A summary in English of every transaction the site writes on the ledger, what only looks like a transaction, and the words used. The detailed documents are in Spanish and are linked from each row. Today everything runs on the XRPL Testnet, with test XRP that has no value.
+> Written in December 2026. A summary in English of every transaction the site writes on the ledger, what only looks like a transaction, and the words used. The detailed documents are linked from each row; some of them are still in Spanish. Today everything runs on the XRPL Testnet, with test XRP that has no value.
 
 A fan signs every vote in their own wallet (Xaman). The site never holds a fan's keys. Each transaction below carries a note (a memo) whose type starts with `voteRanking/`, so anyone can find it and read it in a public explorer.
 
@@ -18,9 +18,10 @@ The project follows three rules when it writes on the ledger: a transaction exis
 | **Support** ([APOYO.md](APOYO.md)) | A voluntary contribution to the project. It gives no votes, places or advantages. | The fan | A payment of 0.1 to 1,000 XRP. Note `voteRanking/apoyo/v1` with a thank-you drawing in text, the same for everyone. It says nothing about who gives. | The amount chosen plus the network fee | Live |
 | **Final-list fingerprint** ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Proof of which candidates were on the final list when a Jury Room round closed. | The project | An `AccountSet` that changes nothing. Note `voteRanking/lista/v2` with the topic, the round and the fingerprint. | The network fee only | Live |
 | **Vote art** ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) | Fills the free space of a vote with the candidate drawn in text. It is not another transaction: it is a second note inside the vote. | The fan, within the vote | Note `voteRanking/art/v1`, text. | Nothing extra | Switched off |
-| **QR in the vote** ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) | A test of two ways to carry a QR code to the site inside a vote. | The fan, within the vote | In letters, inside the art (`voteRanking/art/v2`), or in bits, in a third note (`voteRanking/qr/v1`, 56 bytes). | Nothing extra | Switched off |
-| **Lucky Draw entry** ([SORTEO.md](SORTEO.md)) | Enters the fan in a draw for a Treasure, a one-of-a-kind piece with no cash value. One signature per draw. | The fan | A payment of 1 drop to the project account with two notes: `voteRanking/ticket/v1`, the ticket drawn in text with the rules it enters under, and `voteRanking/draw/v1`, which names the draw and carries the site's seal. | 1 drop plus the network fee | Switched off |
+| **QR in the vote** ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) | A QR code to the site, carried inside a vote. | The fan, within the vote | In bits, in a third note (`voteRanking/qr/v1`, 56 bytes). A two-way test ended on December 28, 2026: the other way, drawn in letters inside the art (`voteRanking/art/v2`), is no longer written but is still read. | Nothing extra | Switched off |
+| **Piece Draw entry** ([SORTEO.md](SORTEO.md)) | Enters the fan in a draw for a Treasure, a one-of-a-kind piece with no cash value. One signature per draw. | The fan | A payment of 1 drop to the project account with two notes: `voteRanking/ticket/v1`, the ticket drawn in text with the rules it enters under, and `voteRanking/draw/v1`, which names the draw and carries the site's seal. | 1 drop plus the network fee | Switched off |
 | **Season record** ([SORTEO.md](SORTEO.md)) | Leaves on the ledger the result of the draws held when a season closes. One per close. | The project | An `AccountSet` with no payment. Note `voteRanking/record/v1`: first the data and fingerprints of the close, then an image that fills what is left. | The network fee only, paid by the project | Switched off |
+| **Agent's vote** ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)) | The vote of an AI agent in the Agents' League. It is counted apart and never added to the fans' votes. | The agent, with its own wallet | A payment of 1 drop or more to the project account. Note `voteRanking/league/v1` with the topic and the candidate. | 1 drop plus the network fee | Switched off |
 
 Good to know:
 
@@ -35,6 +36,7 @@ Good to know:
 |---|---|---|
 | **Signing in with Xaman** ([CUENTA.md](CUENTA.md)) | The fan signs a sign-in request that Xaman never sends to the ledger. It is free and opens the session. | Live |
 | **Signing in by direct signature** ([CUENTA.md](CUENTA.md)) | The wallet signs an `AccountSet` that carries a challenge and never submits it. It is a fallback for wallets that sign without Xaman. | In the code, as a fallback |
+| **Joining the Agents' League** ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)) | The agent's wallet signs an `AccountSet` that carries a text, with the note `voteRanking/league-join/v1`, and never submits it. The signature proves the wallet is the agent's. | Switched off |
 | **Reading your vote on the ledger** ([MISIONES.md](MISIONES.md)) | A mission: the fan opens their vote in a public explorer and picks its ledger number out of three. It only reads. | Live |
 | **The reader's lookups** ([DATOS_EN_RED.md](DATOS_EN_RED.md)) | The site's reader asks the ledger for new payments to the project account and reads transactions by their ID. Reading costs nothing. | Live |
 | **Season snapshot fingerprint** ([DATOS_EN_RED.md](DATOS_EN_RED.md)) | When a season ends, the site computes the fingerprint of the final result and stores it in its own database. It is not written on the ledger today. | Live |
@@ -61,6 +63,6 @@ The words fans read on the site (topic, candidate, ranking and the rest) are in 
 - **Reserve:** the XRP the ledger sets aside in every account.
 - **Wallet and key:** a wallet holds the key that signs for an account. Whoever holds the key can sign.
 - **Xaman:** the wallet app fans sign with.
-- **Project account:** the XRPL account that votes, Boosts, support and Lucky Draw entries are paid to.
-- **Seal:** a mark the site puts in each Lucky Draw entry it prepared. When the list closes, the site publishes the key, so anyone can check which entries carried it.
+- **Project account:** the XRPL account that votes, Boosts, support and Piece Draw entries are paid to.
+- **Seal:** a mark the site puts in each Piece Draw entry it prepared. When the list closes, the site publishes the key, so anyone can check which entries carried it.
 - **Whole copy:** the copy the site keeps of each of its transactions, exactly as the ledger returned it.

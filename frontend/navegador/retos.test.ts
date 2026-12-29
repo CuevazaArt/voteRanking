@@ -18,6 +18,7 @@ import {
   CODIGO_DEL_PERFIL, CODIGO_DEL_RETO, CODIGOS_POR_FRASE, miPerfilDePrueba, miRetoDePrueba, misRetosDePrueba, perfilDePrueba, retoDePrueba, YO,
 } from "../lib/retosDePrueba.ts";
 import { fraseDelReto, imagenDelReto, type MiPerfil, type MisRetos, type Reto } from "../lib/social.ts";
+import { abrirMenu } from "./menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -121,6 +122,7 @@ async function cumple(p: Page, contexto: string, donde?: string) {
 
 const hoja = (p: Page) => p.locator("dialog.sheet[open]");
 const cuenta = async (p: Page) => {
+  await abrirMenu(p);
   await p.locator(".account-chip").click();
   await hoja(p).waitFor();
   return hoja(p);
@@ -329,10 +331,10 @@ test("el amigo abre el reto, vota como siempre y solo entonces decide si manda s
 
 test("quien ya contestó ve si coincidieron, y puede quitar su respuesta", async () => {
   const { contexto, pagina, mandados } = await visita(`/es${RETO}`, celular(), {
-    reto: retoDePrueba({ answer: { candidate: "gandalf", name: "Gandalf", together: false } }),
+    reto: retoDePrueba({ answer: { candidate: "faust", name: "Faust", together: false } }),
   });
   try {
-    await pagina.getByText(T.enlace.distintos("Violet Axolotl", "Gandalf")).waitFor();
+    await pagina.getByText(T.enlace.distintos("Violet Axolotl", "Faust")).waitFor();
     await captura(pagina, "10-no-coincidieron");
     await cumple(pagina, "el resultado");
     await pagina.getByRole("button", { name: T.enlace.quitar }).click();

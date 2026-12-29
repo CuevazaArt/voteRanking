@@ -1,6 +1,6 @@
 """El orden oficial sale solo de los votos gratis, uno por fan (migración 0120).
 
-Juan, 27 de diciembre de 2026: "Solo los gratis". Pagar se puede y se ve, pero no
+Decisión del 27 de diciembre de 2026. Pagar se puede y se ve, pero no
 mueve lugares, empates, campeones ni ningún otro orden del sitio.
 """
 
@@ -25,9 +25,9 @@ def boosts(wallet, candidate, start, n=10, prefix="B"):
 
 @pytest.fixture
 def comprado(store, magos):
-    """Un fan da su voto a dumbledore y le paga diez más; dos fans votan por merlin."""
+    """Un fan da su voto a circe y le paga diez más; dos fans votan por merlin."""
     store.ingest("xrpl-testnet", [
-        vote("D", "rica", "dumbledore", "2026-08-01 09:00"), *boosts("rica", "dumbledore", "2026-08-01 09:10"),
+        vote("D", "rica", "circe", "2026-08-01 09:00"), *boosts("rica", "circe", "2026-08-01 09:10"),
         vote("M1", "w1", "merlin", "2026-08-02 10:00"), vote("M2", "w2", "merlin", "2026-08-02 11:00"),
     ], 5)
     assert all(ok for ok, _, _ in verdicts(store.pool).values()), "los diez se aceptan y se cobran igual que antes"
@@ -37,10 +37,10 @@ def comprado(store, magos):
 def test_ten_boosts_do_not_buy_the_first_place(comprado):
     rows = comprado.ranking("most-powerful")
     assert [(r["candidate"], r["rank"], r["votes"], r["paid_votes"], r["fans"]) for r in rows] == [
-        ("merlin", 1, 2, 0, 2), ("dumbledore", 2, 1, 10, 1), ("gandalf", 3, 0, 0, 0)]
+        ("merlin", 1, 2, 0, 2), ("circe", 2, 1, 10, 1), ("faust", 3, 0, 0, 0)]
     alltime = comprado.ranking("most-powerful", view="alltime")
     assert [(r["candidate"], r["votes"], r["paid_votes"], r["fans"], r["seasons"]) for r in alltime][:2] == [
-        ("merlin", 2, 0, 2, 1), ("dumbledore", 1, 10, 1, 1)]
+        ("merlin", 2, 0, 2, 1), ("circe", 1, 10, 1, 1)]
     summary = comprado.topics()[0]
     assert (summary["votes"], summary["alltime_votes"]) == (3, 3)
     # El precio sigue subiendo con lo que el candidato ya juntó.
@@ -50,24 +50,24 @@ def test_ten_boosts_do_not_buy_the_first_place(comprado):
 def test_boosts_do_not_break_ties(store, magos):
     """Ni por cantidad ni por llegar antes: el pago no da "su primer voto"."""
     store.ingest("xrpl-testnet", [
-        vote("A", "w1", "gandalf", "2026-08-01 10:00"),
+        vote("A", "w1", "faust", "2026-08-01 10:00"),
         vote("B", "w1", "merlin", "2026-08-01 10:05", amount=1000),       # merlin recibe un pagado antes
-        vote("C", "w2", "dumbledore", "2026-08-01 11:00"),
+        vote("C", "w2", "circe", "2026-08-01 11:00"),
         vote("D", "w3", "merlin", "2026-08-01 12:00"),
     ], None)
     rows = store.ranking("most-powerful")
     assert [(r["candidate"], r["votes"], r["rank"], r["tied"]) for r in rows] == [
-        ("gandalf", 1, 1, True), ("dumbledore", 1, 1, True), ("merlin", 1, 1, True)]
+        ("faust", 1, 1, True), ("circe", 1, 1, True), ("merlin", 1, 1, True)]
     # Con cero votos y un pagado tampoco se adelanta a quien está igual.
-    store.ingest("xrpl-testnet", [vote("E", "w3", "gandalf", "2026-08-02 12:00", move=True)], None)
-    assert table(store) == [("gandalf", 2), ("dumbledore", 1), ("merlin", 0)]
+    store.ingest("xrpl-testnet", [vote("E", "w3", "faust", "2026-08-02 12:00", move=True)], None)
+    assert table(store) == [("faust", 2), ("circe", 1), ("merlin", 0)]
 
 
 def test_the_history_only_moves_with_votes(comprado):
     changes = [(c["candidate"], c["position"], c["votes"], c["tx_hash"]) for c in comprado.history("most-powerful")["changes"]
                if c["tx_hash"]]
     assert {tx for *_, tx in changes} == {"D", "M1", "M2"}
-    assert ("merlin", 1, 2, "M2") in changes and ("dumbledore", 2, 1, "M2") in changes
+    assert ("merlin", 1, 2, "M2") in changes and ("circe", 2, 1, "M2") in changes
 
 
 def test_the_verdict_of_a_boost_says_its_own_number(comprado):
@@ -79,7 +79,7 @@ def test_the_verdict_of_a_boost_says_its_own_number(comprado):
 
 def test_the_champion_and_its_fingerprint_ignore_boosts(store, magos):
     """La foto guarda los pagados aparte, y el campeón es el de los fans."""
-    votes = [vote("D", "rica", "dumbledore", "2026-06-01 09:00"), *boosts("rica", "dumbledore", "2026-06-01 09:10", 3),
+    votes = [vote("D", "rica", "circe", "2026-06-01 09:00"), *boosts("rica", "circe", "2026-06-01 09:10", 3),
              vote("M1", "w1", "merlin", "2026-06-02 10:00"), vote("M2", "w2", "merlin", "2026-06-02 11:00")]
     store.ingest("xrpl-testnet", votes, None, read_at=datetime(2026, 7, 10, tzinfo=timezone.utc))
     with store.pool.connection() as conn:
@@ -87,7 +87,7 @@ def test_the_champion_and_its_fingerprint_ignore_boosts(store, magos):
                             "JOIN topic_candidates rc ON rc.id = x.candidate_id JOIN nodes n ON n.id = rc.node_id "
                             "ORDER BY x.position").fetchall()
         assert conn.execute("SELECT total_votes::int AS n FROM season_snapshots").fetchone()["n"] == 3
-    assert [tuple(r.values()) for r in rows] == [(1, "merlin", 2, 0), (2, "dumbledore", 1, 3), (3, "gandalf", 0, 0)]
+    assert [tuple(r.values()) for r in rows] == [(1, "merlin", 2, 0), (2, "circe", 1, 3), (3, "faust", 0, 0)]
     photo = store.topic_info("most-powerful")["seasons"][0]["snapshot_hash"]
     store.rebuild()
     store.close_due_seasons(datetime(2026, 7, 10, tzinfo=timezone.utc))
@@ -117,12 +117,12 @@ def test_the_weekly_duel_is_won_with_votes(store, magos, pool):
     forum = Forum(pool)
     row = {"thread_id": None, "opens_at": datetime(2026, 8, 1, tzinfo=timezone.utc)}
     store.ingest("xrpl-testnet", [
-        vote("D", "rica", "dumbledore", "2026-08-01 09:00"), *boosts("rica", "dumbledore", "2026-08-01 09:10", 4),
+        vote("D", "rica", "circe", "2026-08-01 09:00"), *boosts("rica", "circe", "2026-08-01 09:10", 4),
         vote("M1", "w1", "merlin", "2026-08-02 10:00"), vote("M2", "w2", "merlin", "2026-08-02 11:00")], None)
     with pool.connection() as conn:
         ids = {r["slug"]: r["id"] for r in conn.execute(
             "SELECT n.slug::text, rc.id FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id")}
-        tally = Duels(pool, forum)._count(conn, {**row, "left_id": ids["merlin"], "right_id": ids["dumbledore"]},
+        tally = Duels(pool, forum)._count(conn, {**row, "left_id": ids["merlin"], "right_id": ids["circe"]},
                                           datetime(2026, 8, 8, tzinfo=timezone.utc))
     assert (tally["left"], tally["right"]) == (2, 1)
 
@@ -149,8 +149,8 @@ def test_reading_and_rebuilding_agree(comprado):
 def test_the_seals_of_trove_count_votes_not_boosts(store, magos, pool):
     """El sello de una temporada dice cuántos votos dio, y el del tema, quién es su favorito."""
     store.ingest("xrpl-testnet", [
-        vote("A", "me", "merlin", "2026-06-01 10:00"), vote("B", "me", "dumbledore", "2026-06-01 11:00", amount=1000),
-        vote("C", "me", "dumbledore", "2026-06-01 12:00", amount=4000)], None)
+        vote("A", "me", "merlin", "2026-06-01 10:00"), vote("B", "me", "circe", "2026-06-01 11:00", amount=1000),
+        vote("C", "me", "circe", "2026-06-01 12:00", amount=4000)], None)
     missions, now = Missions(pool, "xrpl-testnet"), datetime(2026, 7, 10, tzinfo=timezone.utc)
     with pool.connection() as conn:
         found = missions._read_votes(conn, "me", now)

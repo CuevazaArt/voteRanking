@@ -180,7 +180,7 @@ for (const ancho of [360, 320]) {
       assert.deepEqual(await tuyos.locator("h3").allInnerTexts(), [POSTRES.title, PLUTON.title]);
       assert.equal(await tuyos.getByRole("link", { name: POSTRES.title }).getAttribute("href"), "/es/topic/best-dessert#comment-130");
       assert.equal(await tuyos.getByRole("link", { name: PLUTON.title }).getAttribute("href"), "/es/jury-room/thread/2#m120");
-      assert.match((await tuyos.locator(".mi-dicho").first().innerText()), /Defiende a Baklava[\s\S]*le gustó a 3 personas/i);
+      assert.match((await tuyos.locator(".mi-dicho").first().innerText()), /Defiende a Baklava[\s\S]*3 personas reaccionaron/i);
       // Abrir la pestaña lee seis conversaciones, no las nueve.
       assert.equal(pedidos.filter((r) => r === "threads/2" || r.endsWith("/comments")).length, 6);
 

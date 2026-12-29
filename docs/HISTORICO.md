@@ -1,50 +1,50 @@
-# The Archive (El Archivo): las votaciones pasadas
+# The Archive (El Archivo): past votes
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Punto 44 de la revisión de la alpha (21 de diciembre de 2026): una consulta histórica de todas las votaciones previas.
+Point 44 of the alpha review (December 21, 2026): a historical lookup of all the previous votes.
 
-La página es `/{idioma}/archive`. Se llama **The Archive** (El Archivo) por decisión de Juan, el mismo día. En japonés, coreano, portugués y alemán es アーカイブ, 아카이브, O Arquivo y Das Archiv: **borradores**, falta el oído de alguien nativo. Se llega desde el pie de todas las páginas y desde cada ranking.
+The page is `/{lang}/archive`. It is called **The Archive** (El Archivo) by a decision of the same day. In Japanese, Korean, Portuguese and German it is アーカイブ, 아카이브, O Arquivo and Das Archiv: **drafts**, still missing the ear of a native speaker. It is reached from the footer of every page and from each ranking.
 
-## 1. Qué enseña
+## 1. What it shows
 
-- **Los resultados finales** de cada temporada cerrada de cada ranking: ganador (o empate), orden completo, votos, Empujones si hubo (en su columna, sin dar lugar), fans y la huella de la foto.
-- **Los rankings archivados**, que ya no salen en la portada ni en el buscador, con enlace a su página.
-- Filtros por temporada y por tema, y páginas de 24 resultados.
-- Desde cada resultado se va a la gráfica de cómo se movió esa temporada y a todas las temporadas de ese ranking.
+- **The final results** of each closed season of each ranking: winner (or tie), full order, votes, Boosts if there were any (in their own column, without giving a place), fans and the fingerprint of the snapshot.
+- **The archived rankings**, which no longer appear on the home page or in the search, with a link to their page.
+- Filters by season and by topic, and pages of 24 results.
+- From each result you can go to the chart of how that season moved and to all the seasons of that ranking.
 
-Los datos son las fotos que el lector ya tomaba al cerrar cada temporada (`season_snapshots`, docs/DATOS_EN_RED.md). Desde el 21 de diciembre de 2026 hay además una copia aparte para cuando la red de pruebas se reinicia (sección 5, migración 0027).
+The data are the snapshots the reader already took when closing each season (`season_snapshots`, docs/DATOS_EN_RED.md). Since December 21, 2026 there is also a separate copy for when the Testnet is reset (section 5, migration 0027).
 
-**Hoy está vacía a propósito.** Al 21 de diciembre de 2026 ninguna temporada ha cerrado: la primera de los 43 rankings termina el 28 de febrero de 2027 (UTC). Mientras tanto la página dice cuándo llegará el primer resultado.
+**Today it is empty on purpose.** As of December 21, 2026 no season has closed: the first season of the 43 rankings ends on February 28, 2027 (UTC). Meanwhile the page says when the first result will arrive.
 
-## 2. Qué no se guarda hoy
+## 2. What is not kept today
 
-| Qué | Consecuencia |
+| What | Consequence |
 | --- | --- |
-| La temporada que está en curso cuando la Testnet se reinicia | La temporada sigue desde cero y aquí no sale lo que llevaba. Desde la migración 0038 sus votos quedan archivados en la base, sin mostrarse (sección 5). |
-| La gráfica voto por voto de un resultado conservado | No se enseña. Queda el orden final; desde la migración 0038, los votos están en el archivo y la gráfica se podría rehacer. |
-| Las fotos se pueden rehacer | Un voto leído tarde, `rebuild` o una wallet expulsada después cambian un resultado pasado, y su huella. Publicar la huella en XRPL sigue abierto. |
-| Los nombres de entonces | Se enseñan los de hoy. |
-| Quién se retiró a media temporada | No sale en el orden final. |
+| The season that is in progress when the Testnet is reset | The season continues from zero and what it had so far does not appear here. Since migration 0038 its votes are archived in the database, without being shown (section 5). |
+| The vote-by-vote chart of a preserved result | It is not shown. The final order remains; since migration 0038, the votes are in the archive and the chart could be rebuilt. |
+| The snapshots can be redone | A vote read late, `rebuild` or a wallet banned afterwards change a past result, and its fingerprint. Publishing the fingerprint on XRPL is still open. |
+| The names of that time | Today's names are shown. |
+| Who withdrew in mid-season | It does not appear in the final order. |
 
-## 3. Un ranking archivado
+## 3. An archived ranking
 
-Su página sigue abierta con su tabla, sus gráficas y sus temporadas. Antes seguía ofreciendo votar, y el lector rechazaba ese voto: ahora dice que ya no recibe votos y enlaza a sus votaciones pasadas.
+Its page stays open with its table, its charts and its seasons. It used to keep offering to vote, and the reader rejected that vote: now it says that it no longer receives votes and links to its past votes.
 
-## 4. Dónde está cada cosa
+## 4. Where each thing is
 
-- Lector: `indexer/voteranking_indexer/pasadas.py`, ruta `GET /past-votes`. Un lector anterior responde 404 y la página queda en su estado vacío.
-- Web: `app/[lang]/archive/page.tsx`, `lib/pasadas.ts`; textos en la sección `historico` de cada diccionario.
-- Pruebas: `indexer/tests/test_historico.py`, `lib/pasadas.test.ts` y las de accesibilidad.
+- Reader: `indexer/voteranking_indexer/pasadas.py`, route `GET /past-votes`. An earlier reader answers 404 and the page stays in its empty state.
+- Site: `app/[lang]/archive/page.tsx`, `lib/pasadas.ts`; texts in the `historico` section of each dictionary.
+- Tests: `indexer/tests/test_historico.py`, `lib/pasadas.test.ts` and the accessibility tests.
 
-## 5. Si la Testnet se reinicia
+## 5. If the Testnet is reset
 
-Decisión de Juan (21 de diciembre de 2026): "Guardarlos aparte".
+Decision of December 21, 2026: keep the results separately.
 
-Cuando la red de pruebas se reinicia, el lector olvida todo lo leído de la cadena y vuelve a empezar (docs/DATOS_EN_RED.md). Justo antes, en la misma transacción, `engine.keep_results` copia a `saved_results` y `saved_result_rows` el resultado de cada temporada cerrada que tuvo votos, con su huella y sus fans, y a `saved_farewells` quién quedó arriba en cada ranking archivado. Solo se copian cuentas por candidato, igual que en las fotos: **ninguna wallet**.
+When the Testnet is reset, the reader forgets everything it read from the chain and starts over (docs/DATOS_EN_RED.md). Just before that, in the same transaction, `engine.keep_results` copies to `saved_results` and `saved_result_rows` the result of each closed season that had votes, with its fingerprint and its fans, and to `saved_farewells` who ended on top in each archived ranking. Only counts per candidate are copied, the same as in the snapshots: **no wallet**.
 
-- **Qué se enseña.** La vista `past_results` usa la foto de la red de hoy; si falta o quedó en cero, usa la copia. Un segundo reinicio no pisa lo guardado con ceros.
-- **Cómo se nota.** `GET /past-votes` marca esos resultados con `saved: true` y la página lo dice: sus votos ya no están en la cadena y la huella no se puede comprobar ahí.
-- **`resync` a mano** hace la misma copia. Si la red no se había reiniciado, al releerla vuelven sus votos y manda su foto.
-- **Los votos, uno por uno**, van a otro lugar: `archived_votes`, que esta página no lee. Ahí sí queda la wallet de cada voto. Regla 3 de uso del ledger ([DATOS_EN_RED.md](DATOS_EN_RED.md), secciones 1 bis y 7).
-- **Una expulsión posterior** ya no cambia un resultado guardado: sus votos no están para volver a contarlos.
+- **What is shown.** The `past_results` view uses the snapshot of today's network; if it is missing or was left at zero, it uses the copy. A second reset does not overwrite what was saved with zeros.
+- **How it shows.** `GET /past-votes` marks those results with `saved: true` and the page says so: their votes are no longer on the chain and the fingerprint cannot be checked there.
+- **A manual `resync`** makes the same copy. If the network had not been reset, rereading it brings its votes back and its snapshot takes precedence.
+- **The votes, one by one**, go somewhere else: `archived_votes`, which this page does not read. There the wallet of each vote is kept. Rule 3 on the use of the ledger ([DATOS_EN_RED.md](DATOS_EN_RED.md), sections 1 bis and 7).
+- **A later ban** no longer changes a saved result: its votes are not there to be counted again.

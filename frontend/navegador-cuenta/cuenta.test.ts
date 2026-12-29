@@ -17,6 +17,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { abrirMenu } from "../navegador/menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -224,6 +225,7 @@ const chip = (pagina: Page) => pagina.locator(".account-chip");
 const edad = (pagina: Page) => pagina.locator("dialog.age-sheet");
 /** Contesta la edad y se salta los gustos, como quien tiene prisa. */
 async function abrirCuenta(pagina: Page) {
+  await abrirMenu(pagina);
   await conectar(pagina).click();
   await edad(pagina).getByRole("textbox").fill("34");
   await edad(pagina).getByRole("button", { name: "Continue" }).click();
@@ -240,6 +242,7 @@ for (const celular of [false, true]) {
       await llegar(pagina);
       assert.equal(mundo.firmas.length, 0, "mirar no pide nada");
       await pagina.screenshot({ path: `${CAPTURAS}${nombre}-1-antes.png` });
+      await abrirMenu(pagina);
       await conectar(pagina).click();
       // La edad: una pregunta neutral, sin empezar con una respuesta puesta.
       await edad(pagina).getByRole("heading").waitFor();
@@ -264,12 +267,14 @@ for (const celular of [false, true]) {
       assert.deepEqual(mundo.sesion?.tastes, []);
       assert.equal(mundo.sesion?.language, "en", "el idioma sale del sitio");
 
+      await abrirMenu(pagina);
       assert.match(await chip(pagina).innerText(), /Violet Axolotl\s+Connected/);
       assert.ok(!(await pagina.locator("header").innerText()).includes(ANA.slice(0, 6)), "la dirección no sale en la cabecera");
       await sinFallasDeAccesibilidad(pagina, "header");
       await cabe(pagina, ".account-chip");
       await pagina.screenshot({ path: `${CAPTURAS}${nombre}-3-dentro.png` });
 
+      await abrirMenu(pagina);
       await chip(pagina).click();
       await hoja(pagina).getByText(ANA).waitFor();
       await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
@@ -286,6 +291,7 @@ for (const celular of [false, true]) {
       assert.match(mundo.firmas[0].searchParams.get("state") ?? "", /^reto-\d+$/);
 
       await hoja(pagina).getByRole("button", { name: "Sign out" }).click();
+      await abrirMenu(pagina);
       await conectar(pagina).waitFor();
       assert.equal(mundo.sesion, null);
       assert.equal(await pagina.evaluate(() => localStorage.getItem("XummPkceJwt")), null, "la firma se olvida en el navegador");
@@ -295,13 +301,14 @@ for (const celular of [false, true]) {
   });
 }
 
-// Lo que pidió Juan el 24 de diciembre: que la página en blanco de Xaman no se vea nunca.
+// Pedido del 24 de diciembre: que la página en blanco de Xaman no se vea nunca.
 for (const celular of [false, true]) {
   test(`cuando el servidor pide la firma, conectar no abre ninguna página de Xaman (${celular ? "celular" : "computadora"})`, async () => {
     const { pagina, mundo, contexto } = await visita({ porServidor: true }, celular);
     const nombre = celular ? "celular" : "computadora";
     try {
       await llegar(pagina);
+      await abrirMenu(pagina);
       await conectar(pagina).click();
       const abrir = pagina.getByRole("link", { name: "Open Xaman" });
       await abrir.waitFor();
@@ -315,11 +322,13 @@ for (const celular of [false, true]) {
       await edad(pagina).getByRole("textbox").fill("34");
       await edad(pagina).getByRole("button", { name: "Continue" }).click();
       await edad(pagina).getByRole("button", { name: "Skip" }).click();
+      await abrirMenu(pagina);
       await chip(pagina).getByText("Connected").waitFor();
       assert.equal(contexto.pages().length, 1, "se abrió otra página");
       assert.equal(mundo.firmas.length, 0, "se abrió la ventana de Xaman");
       // Al volver otro día sigue conectada: la wallet dura lo que la sesión.
       await llegar(pagina, "/en/jury-room");
+      await abrirMenu(pagina);
       await chip(pagina).getByText("Connected").waitFor();
       assert.equal(mundo.pedidas, 1, "pidió otra firma");
     } finally {
@@ -335,6 +344,7 @@ for (const celular of [false, true]) {
     const { pagina, contexto } = await visita({ porServidor: true }, celular);
     try {
       await llegar(pagina, "/en/jury-room");
+      await abrirMenu(pagina);
       await conectar(pagina).click();
       const aviso = pagina.locator(".account-espera");
       await aviso.getByRole("link", { name: "Open Xaman" }).waitFor();
@@ -353,14 +363,18 @@ test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
   try {
     await llegar(pagina);
     await abrirCuenta(pagina);
+    await abrirMenu(pagina);
     await chip(pagina).getByText("Connected").waitFor();
     await llegar(pagina, "/en/jury-room");
+    await abrirMenu(pagina);
     await chip(pagina).getByText("Connected").waitFor();
     assert.equal(mundo.firmas.length, 1);
     // Cuando Xaman olvida la firma (24 horas), la cuenta sigue y se dice qué falta.
     await pagina.evaluate(() => localStorage.removeItem("XummPkceJwt"));
     await llegar(pagina, "/en/jury-room");
+    await abrirMenu(pagina);
     await chip(pagina).getByText("Sign in again").waitFor();
+    await abrirMenu(pagina);
     await chip(pagina).click();
     await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
     await pagina.screenshot({ path: `${CAPTURAS}computadora-5-firma-vencida.png` });
@@ -387,6 +401,7 @@ test("sin movimiento, la hoja no salta al abrirse: un toque rápido no se pierde
       new MutationObserver(mira).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
       mira();
     });
+    await abrirMenu(pagina);
     await conectar(pagina).click();
     await edad(pagina).getByRole("textbox").waitFor();
     await pagina.waitForFunction(() => (window as unknown as { vistos: number[] }).vistos.length >= 20);
@@ -402,12 +417,15 @@ test("salir y volver a conectar no abre sola la hoja de la cuenta", async () => 
   try {
     await llegar(pagina);
     await abrirCuenta(pagina);
+    await abrirMenu(pagina);
     await chip(pagina).click();
     await hoja(pagina).getByRole("button", { name: "Sign out" }).click();
+    await abrirMenu(pagina);
     await conectar(pagina).waitFor();
     // El foco no se pierde con la hoja: pasa al botón que quedó en su lugar.
     await pagina.waitForFunction(() => document.activeElement?.textContent === "Connect wallet");
     await abrirCuenta(pagina);
+    await abrirMenu(pagina);
     await chip(pagina).getByText("Connected").waitFor();
     assert.equal(await pagina.locator("dialog[open]").count(), 0);
   } finally {
@@ -419,10 +437,12 @@ test("cancelar en Xaman no conecta nada y se puede volver a intentar con otro re
   const { pagina, mundo, contexto } = await visita({ enXaman: "cancela" });
   try {
     await llegar(pagina);
+    await abrirMenu(pagina);
     await conectar(pagina).click();
     await pagina.locator(".account-error").getByText("You didn't sign").waitFor();
     assert.equal(mundo.sesion, null);
     mundo.enXaman = "firma";
+    await abrirMenu(pagina);
     await conectar(pagina).click();
     await edad(pagina).getByRole("heading").waitFor();
     const [uno, dos] = mundo.firmas.map((u) => u.searchParams.get("state"));
@@ -436,6 +456,7 @@ test("sin edad para tener cuenta: se dice con amabilidad, y mirar sigue abierto"
   const { pagina, mundo, contexto } = await visita();
   try {
     await llegar(pagina);
+    await abrirMenu(pagina);
     await conectar(pagina).click();
     await edad(pagina).getByRole("textbox").fill("12");
     await edad(pagina).getByRole("button", { name: "Continue" }).click();
@@ -444,6 +465,7 @@ test("sin edad para tener cuenta: se dice con amabilidad, y mirar sigue abierto"
     await pagina.screenshot({ path: `${CAPTURAS}computadora-6-sin-cuenta.png` });
     await edad(pagina).getByRole("button", { name: "Keep exploring" }).click();
     // Este navegador no deja probar otra respuesta enseguida.
+    await abrirMenu(pagina);
     await conectar(pagina).click();
     await pagina.locator(".account-error").waitFor();
     assert.equal(mundo.firmas.length, 1);
@@ -457,10 +479,12 @@ test("Escape en la pregunta de la edad sale: no queda una cuenta a medias", asyn
   const { pagina, mundo, contexto } = await visita();
   try {
     await llegar(pagina);
+    await abrirMenu(pagina);
     await conectar(pagina).click();
     await edad(pagina).getByRole("textbox").waitFor();
     await pagina.evaluate(() => localStorage.setItem("vr-borradores", JSON.stringify({ abrir: { texto: "Mango", at: Date.now() } })));
     await pagina.keyboard.press("Escape");
+    await abrirMenu(pagina);
     await conectar(pagina).waitFor();
     assert.ok(mundo.llamadas.includes("POST sign-out"));
     // No terminó de entrar: lo que escribió antes de firmar sigue ahí.
@@ -474,6 +498,7 @@ test("en otra red se dice qué hacer, y la wallet no queda conectada", async () 
   const { pagina, contexto } = await visita({ falla: { ruta: "sign-in/receipt", status: 401, error: "wrong_network" } });
   try {
     await llegar(pagina);
+    await abrirMenu(pagina);
     await conectar(pagina).click();
     await pagina.locator(".account-error").getByText("switch to XRPL Testnet").waitFor();
     await pagina.screenshot({ path: `${CAPTURAS}computadora-7-otra-red.png` });
@@ -502,12 +527,15 @@ test("al conectar, Xaman vuelve en el idioma que la persona acaba de elegir", as
   try {
     // La librería de Xaman nace en inglés, y el cambio de idioma no recarga la página.
     await llegar(pagina);
+    await abrirMenu(pagina);
     await conectar(pagina).click();
     await pagina.getByText("You didn't sign").first().waitFor();
+    await abrirMenu(pagina);
     await pagina.locator("details.idioma summary").click();
     await pagina.locator("details.idioma").getByRole("link", { name: "Español" }).click();
     await pagina.waitForURL("**/es");
     mundo.enXaman = "espera";
+    await abrirMenu(pagina);
     await pagina.getByRole("button", { name: "Conectar wallet" }).first().click();
     await pagina.waitForTimeout(500);
     const pedida = mundo.firmas.at(-1)!;
@@ -534,6 +562,7 @@ test("si la wallet despierta antes de que conteste el servidor, la vuelta de Xam
     // ya, lee la respuesta de la dirección y la borra antes de que la página mire.
     await assert.doesNotReject(async () => {
       for (let i = 0; i < 40 && pagina.url().includes("access_token"); i += 1) {
+        await abrirMenu(pagina);
         await conectar(pagina).focus();
         await pagina.waitForTimeout(50);
         await conectar(pagina).blur();
@@ -555,6 +584,7 @@ test("tocar Conectar antes de que conteste el servidor no pierde la firma en cam
     await pagina.goto(`${SITIO}/en`, { waitUntil: "load" });
     const contesta = pagina.waitForResponse("**/api/forum/me");
     const ventana = contexto.waitForEvent("page");
+    await abrirMenu(pagina);
     await conectar(pagina).click();
     await ventana;
     const apunte = () => pagina.evaluate(() => localStorage.getItem("vr-firma"));
@@ -571,11 +601,13 @@ test("un enlace ajeno con el comprobante de otra persona no mete a nadie en su c
   const { pagina, mundo, contexto } = await visita();
   try {
     await llegar(pagina, `/en?access_token=${jwt(LEO)}&state=reto-ajeno&token_type=bearer`);
+    await abrirMenu(pagina);
     await conectar(pagina).waitFor();
     assert.ok(!pagina.url().includes("access_token"));
     assert.ok(!mundo.llamadas.includes("POST sign-in/receipt"));
     await pagina.locator(".account-error").getByText("started in another browser").waitFor();
     // Tampoco al abrir una hoja de voto, que carga la librería de Xaman.
+    await abrirMenu(pagina);
     await conectar(pagina).hover();
     await pagina.waitForTimeout(1500);
     assert.equal(await pagina.evaluate(() => localStorage.getItem("XummPkceJwt")), null);
@@ -589,6 +621,7 @@ test("con el lector de hoy, la vuelta de Xaman recargando la página también co
   try {
     await firmaPedida(contexto, "mio");
     await llegar(pagina, `/en?access_token=${jwt(ANA)}&state=mio&token_type=bearer`);
+    await abrirMenu(pagina);
     await chip(pagina).getByText("Connected").waitFor();
   } finally {
     await contexto.close();
@@ -599,14 +632,18 @@ test("con el lector de hoy, conectar sigue funcionando como antes", async () => 
   const { pagina, mundo, contexto } = await visita({ nuevo: false });
   try {
     await llegar(pagina);
+    await abrirMenu(pagina);
     await conectar(pagina).click();
+    await abrirMenu(pagina);
     await chip(pagina).getByText("Connected").waitFor();
     assert.equal(await edad(pagina).isVisible(), false);
     assert.ok(!mundo.llamadas.some((l) => l.includes("receipt")));
+    await abrirMenu(pagina);
     await chip(pagina).click();
     await hoja(pagina).getByText(ANA).waitFor();
     assert.equal(await hoja(pagina).getByRole("textbox").count(), 0, "sin apodos no se ofrece cambiarlo");
     await hoja(pagina).getByRole("button", { name: "Sign out" }).click();
+    await abrirMenu(pagina);
     await conectar(pagina).waitFor();
   } finally {
     await contexto.close();
@@ -619,6 +656,7 @@ for (const celular of [false, true]) {
     try {
       await llegar(pagina);
       await abrirCuenta(pagina);
+      await abrirMenu(pagina);
       await chip(pagina).click();
       const interruptor = hoja(pagina).getByRole("switch", { name: "Hidden on voteRanking" });
       assert.equal(await interruptor.getAttribute("aria-checked"), "false", "empieza apagado");
@@ -634,6 +672,7 @@ for (const celular of [false, true]) {
       await pagina.screenshot({ path: `${CAPTURAS}${celular ? "celular" : "computadora"}-8-voto-oculto.png` });
       // Se queda al recargar, y se apaga igual de fácil.
       await llegar(pagina);
+      await abrirMenu(pagina);
       await chip(pagina).click();
       assert.equal(await interruptor.getAttribute("aria-checked"), "true");
       await interruptor.click();
@@ -650,6 +689,7 @@ test("si el cambio no se guarda, el interruptor no miente", async () => {
   try {
     await llegar(pagina);
     await abrirCuenta(pagina);
+    await abrirMenu(pagina);
     await chip(pagina).click();
     const interruptor = hoja(pagina).getByRole("switch");
     await interruptor.click();
@@ -664,6 +704,7 @@ test("hasta tres temas, que van primero en el inicio y se borran con un toque", 
   const { pagina, mundo, contexto } = await visita({}, true);
   try {
     await llegar(pagina);
+    await pagina.locator("#more-topics > details > summary").click(); // detrás de su puerta (docs/PUERTAS.md)
     const orden = () => pagina.locator("#more-topics h3").allInnerTexts();
     const antes = await orden();
     assert.ok(antes.length > 1, "la portada de muestra tiene varios temas");
@@ -672,6 +713,7 @@ test("hasta tres temas, que van primero en el inicio y se borran con un toque", 
     const ultimo = { slug: id!.replace("galaxia-", ""), name: antes.at(-1)! };
     TEMAS.unshift(ultimo);
     await abrirCuenta(pagina);
+    await abrirMenu(pagina);
     await chip(pagina).click();
     const tema = (name: string) => hoja(pagina).getByRole("button", { name, exact: false }).first();
     await tema(ultimo.name).click();
@@ -690,6 +732,7 @@ test("hasta tres temas, que van primero en el inicio y se borran con un toque", 
     await hoja(pagina).getByRole("button", { name: "Close" }).click();
     assert.equal((await orden())[0], ultimo.name, "su tema va primero");
     await pagina.getByText("Your interests go first").waitFor();
+    await abrirMenu(pagina);
     await chip(pagina).click();
     await hoja(pagina).getByRole("button", { name: "Clear my interests" }).click();
     await hoja(pagina).getByRole("status").getByText("We no longer keep your interests").waitFor();
@@ -715,6 +758,7 @@ test("la cuenta abre en su idioma donde nadie eligió otro, y se puede borrar", 
     await pagina.waitForFunction(() => document.documentElement.lang === "en");
     assert.equal(mundo.sesion?.language, "en");
     await llegar(pagina);
+    await abrirMenu(pagina);
     await chip(pagina).click();
     await hoja(pagina).getByRole("button", { name: "Delete my language" }).click();
     await hoja(pagina).getByText("Your account doesn't keep a language.").waitFor();
@@ -729,6 +773,7 @@ test("borrar la cuenta dice qué se queda, pide confirmar y no deja nada aquí",
   try {
     await llegar(pagina);
     await abrirCuenta(pagina);
+    await abrirMenu(pagina);
     await chip(pagina).click();
     await hoja(pagina).getByRole("button", { name: "Delete my account" }).click();
     await hoja(pagina).getByRole("heading", { name: "Delete your account?" }).waitFor();
@@ -742,6 +787,7 @@ test("borrar la cuenta dice qué se queda, pide confirmar y no deja nada aquí",
     await pagina.evaluate(() => localStorage.setItem("vr-borradores", JSON.stringify({ abrir: { texto: "Mango", at: Date.now() } })));
     await hoja(pagina).getByRole("button", { name: "Delete my account" }).click();
     await hoja(pagina).locator(".account-delete").getByRole("button", { name: "Delete my account" }).click();
+    await abrirMenu(pagina);
     await conectar(pagina).waitFor();
     assert.equal(mundo.sesion, null);
     assert.equal(await pagina.evaluate(() => localStorage.getItem("XummPkceJwt")), null);

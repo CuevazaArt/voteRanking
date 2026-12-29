@@ -77,11 +77,11 @@ def test_idle_reader_leaves_the_database_asleep(pool, magos, monkeypatch):
 def test_votes_apply_in_chain_order(store, magos):
     """Dentro de un mismo bloque manda el orden de la transacción."""
     late = payment("B", "w1", "merlin", 1000, ledger=10, index=7)   # 2º voto de w1: pagado
-    early = payment("A", "w1", "gandalf", 1, ledger=10, index=2)    # 1º: el gratis
+    early = payment("A", "w1", "faust", 1, ledger=10, index=2)    # 1º: el gratis
     votes = [parse_entry(e, PROJECT, "xrpl-testnet") for e in (late, early)]
     assert [v.index for v in votes] == [7, 2] and votes[0].close_time == ts("2026-08-13 03:00")
     assert store.ingest("xrpl-testnet", votes, 10) == 2
-    assert {v["candidate"]: v["kind"] for v in store.timeline()} == {"gandalf": "free", "merlin": "paid"}
+    assert {v["candidate"]: v["kind"] for v in store.timeline()} == {"faust": "free", "merlin": "paid"}
 
 
 def test_only_registered_test_chains():

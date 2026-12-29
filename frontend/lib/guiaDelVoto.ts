@@ -1,8 +1,8 @@
-// La guía de después de votar (docs/ACCESO_RAPIDO.md). Juan, 24 de diciembre de
-// 2026: "propongo que se retroalimente al usuario acia el siguiente boton u
-// accion opcional a continuacion, a manera de guia como algun destello discreto
-// ... queremos que el user vote una y otra vez, y entre cada voto comente y
-// comparta idealmente". El orden que eligió: comentar, compartir, siguiente tema.
+// La guía de después de votar (docs/ACCESO_RAPIDO.md). Decisión del 24 de
+// diciembre de 2026: se le señala a la persona el siguiente botón o acción
+// opcional, a manera de guía, con un destello discreto; la idea es que vote
+// una y otra vez y que, entre un voto y otro, comente y comparta.
+// El orden elegido: comentar, compartir, siguiente tema.
 //
 // Señala un solo paso a la vez, siempre algo opcional. Vive en la memoria de la
 // página: no se guarda en ningún lado. Se prueba en guiaDelVoto.test.ts.
@@ -32,9 +32,9 @@ function conElQueToca(guia: Omit<Guia, "paso">): Guia | null {
   return paso ? { ...guia, paso } : null;
 }
 
-/** La guía de un voto recién contado. `sinForo`: no hay dónde comentar, y empieza en compartir. */
-export const guiaDe = (voto: Votado, { quieta = false, sinForo = false } = {}): Guia =>
-  conElQueToca({ voto, hechos: sinForo ? ["comentar"] : [], quieta })!;
+/** La guía de un voto recién contado. `sinComentar`: no hay dónde, o ya dijo por qué, y empieza en compartir. */
+export const guiaDe = (voto: Votado, { quieta = false, sinComentar = false } = {}): Guia =>
+  conElQueToca({ voto, hechos: sinComentar ? ["comentar"] : [], quieta })!;
 
 /** La guía después de hacer, o de saltar, un paso. Se pueden hacer en cualquier orden; ir al siguiente tema la termina. */
 export function trasElPaso(guia: Guia | null, hecho: Paso): Guia | null {

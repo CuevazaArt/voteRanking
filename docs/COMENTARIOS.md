@@ -1,42 +1,43 @@
-# Comentarios en cada ranking
+# Comments on each ranking
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+> **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Pedido del dueño del proyecto (15 de diciembre de 2026): una comunidad chica que pueda crecer, sin mensajes privados, moderada al principio por el equipo y, más adelante, por gente de la misma comunidad; comentarios en cada ranking, con la opción de repostear y de llevar capturas a las redes de forma fácil. El 16 de diciembre dijo que sí a construirlos en el siguiente PR.
+Requested by the founder (December 15, 2026): a small community that can grow, with no private messages, moderated at first by the team and, later on, by people from the community itself; comments on each ranking, with the option to repost and to take screenshots to social networks easily. On December 16 it was approved to build them in the next PR.
 
-## 1. Cómo funciona
+## 1. How it works
 
-- Cada ranking tiene, al final de su página, una sección **Comentarios**. Leer no pide wallet y se puede escribir antes de entrar; publicar pide entrar al foro con la wallet, igual que en el foro.
-- Un comentario es un mensaje del foro. Cada ranking tiene un solo hilo de tipo `comments` que nace con el primer comentario. Por eso hereda todo lo del foro sin código nuevo de moderación: sesión con la wallet, reportes (tres reportes de wallets con antigüedad lo ocultan solos), ocultar sin borrar, cerrar, retirar lo propio, el registro de moderación y el botón **Traducir** (docs/TRADUCCION.md).
-- Los hilos de comentarios viven en el ranking. Desde el 24 de diciembre también salen en la portada del Jury Room, una tarjeta por ranking que lleva a su comentario más nuevo (docs/FORO_Y_CICLO.md, sección 11). **No** salen en "Conversación sobre este ranking". El equipo los ve en la cola de moderación como cualquier reporte, y desde la sección hay un enlace "Moderar la sección completa" (solo para moderación) que abre el hilo en el foro para cerrarlo u ocultarlo entero.
-- Cada comentario tiene su propia página, `/{idioma}/topic/{tema}/comment/{id}`, con el comentario, el ranking y un botón para ir a comentar y votar. Su vista previa al pegar el enlace en redes es una **captura de 1200 × 630** (`.../comment/{id}/image`) con el comentario, la wallet abreviada y el título del ranking. La misma imagen se puede descargar desde esa página para subirla como foto.
-- Se puede **contestar a un comentario**, con las mismas ramas que un hilo del foro (docs/FORO_Y_CICLO.md, sección 8), reaccionar a él y decir a qué candidato se defiende (sección 10).
-- Quien comenta puede decir que lo escribió con sus propias palabras o con ayuda de una IA. Es opcional y no cambia el conteo ([AGENTES.md](AGENTES.md), sección 4).
-- El botón **Compartir** de cada comentario abre la misma hoja de redes que el resto del sitio (docs/COMPARTIR.md), con el enlace del comentario.
-- Solo se comparte lo público: un comentario oculto o retirado, o de una sección oculta, no tiene página ni imagen (404). La página tampoco muestra un comentario si el número no corresponde al ranking de la dirección.
+- Each ranking has, at the end of its page, a **Comments** section. Reading does not require a wallet and writing can start before signing in; posting requires signing in to the forum with the wallet, the same as in the forum.
+- A comment is a forum post. Each ranking has a single thread of type `comments` that is born with the first comment. That is why it inherits everything from the forum with no new moderation code: session with the wallet, reports (three reports from wallets that are old enough hide it on their own), hiding without deleting, closing, withdrawing one's own posts, the moderation log and the **Translate** button (docs/TRADUCCION.md).
+- Comment threads live in the ranking. Since December 24 they also appear on the home page of the Jury Room, one card per ranking that leads to its newest comment (docs/FORO_Y_CICLO.md, section 11). They do **not** appear in "Conversation about this ranking". The team sees them in the moderation queue like any report, and from the section there is a link, "Moderate the whole section" (for moderation only), that opens the thread in the forum to close it or hide it whole.
+- Each comment has its own page, `/{lang}/topic/{topic}/comment/{id}`, with the comment, the ranking and a button to go and comment and vote. Its preview when the link is pasted into social networks is a **1200 × 630 screenshot** (`.../comment/{id}/image`) with the comment, the abbreviated wallet and the ranking's title. The same image can be downloaded from that page to upload it as a photo.
+- It is possible to **reply to a comment**, with the same branches as a forum thread (docs/FORO_Y_CICLO.md, section 8), to react to it and to say which candidate is being defended (section 10).
+- For someone who signed in with their account, the reader says in `defended` which candidates of that topic they have already defended, in a comment or in a thread. Only that person receives it, and it serves to avoid asking them again for a reason they already gave.
+- Whoever comments can say that they wrote it in their own words or with the help of an AI. It is optional and does not change the count ([AGENTES.md](AGENTES.md), section 4).
+- The **Share** button on each comment opens the same networks sheet as the rest of the site (docs/COMPARTIR.md), with the comment's link.
+- Only what is public is shared: a comment that is hidden or withdrawn, or that belongs to a hidden section, has no page and no image (404). The page also does not show a comment if the number does not belong to the ranking in the address.
 
-## 2. Valores elegidos por defecto (provisionales, todos se pueden cambiar)
+## 2. Values chosen by default (provisional, all of them can be changed)
 
-| Qué | Valor | Dónde se cambia |
+| What | Value | Where it is changed |
 | --- | --- | --- |
-| Largo de un comentario | 1 a 1000 caracteres | `COMMENT_MAX` en `forum.py` y `LIMITS.comment` en `lib/forum.ts` |
-| Límite diario | Cuentan dentro de los 40 mensajes al día del foro; no gastan el límite de hilos nuevos | `ForumRules.posts_per_day` |
-| Orden | Del más nuevo al más viejo, 20 por página, con "Ver comentarios anteriores". Cuentan los que abren rama; cada uno llega con todas sus respuestas | `TopicComments.tsx` (`POR_PAGINA`) |
-| Comentario oculto | Se ve un aviso "oculto por moderación" en su lugar; moderación ve el texto | `_comment_out` en `forum.py` |
-| Reportes de fans | Se reporta un comentario, no la sección entera | `report()` en `forum.py` (`bad_target`) |
-| Ranking archivado | Se leen los comentarios, pero ya no se comenta | `comment()` en `forum.py` (`archived`) |
-| Quién aparece | La wallet abreviada (`rAbCdE…wXyZ`), como en el foro | `abreviar()` en `lib/comentarios.ts` |
-| Ranking que agrupa regiones | También tiene comentarios | `page.tsx` del ranking |
+| Length of a comment | 1 to 1000 characters | `COMMENT_MAX` in `forum.py` and `LIMITS.comment` in `lib/forum.ts` |
+| Daily limit | They count within the forum's 40 posts a day; they do not use up the limit on new threads | `ForumRules.posts_per_day` |
+| Order | From newest to oldest, 20 per page, with "See older comments". The ones that open a branch are counted; each one arrives with all its replies | `TopicComments.tsx` (`POR_PAGINA`) |
+| Hidden comment | A notice, "hidden by moderators", is shown in its place; moderation sees the text | `_comment_out` in `forum.py` |
+| Reports from fans | A comment is reported, not the whole section | `report()` in `forum.py` (`bad_target`) |
+| Archived ranking | The comments can be read, but commenting is closed | `comment()` in `forum.py` (`archived`) |
+| Who appears | The abbreviated wallet (`rAbCdE…wXyZ`), as in the forum | `abreviar()` in `lib/comentarios.ts` |
+| Ranking that groups regions | It also has comments | `page.tsx` of the ranking |
 
-## 3. Dónde está cada cosa
+## 3. Where each thing is
 
-- Lector: `forum.py` (sección "Comentarios en cada ranking": `comments`, `comment`, `shared_comment`), rutas `GET/POST /jury-room/topics/{tema}/comments` y `GET /jury-room/comments/{id}` en `api.py`, migración `0014_comentarios.sql`.
-- Web: `components/TopicComments.tsx`, `lib/comentarios.ts`, `app/[lang]/topic/[topic]/comment/[id]/page.tsx` y su `image/route.tsx`; textos en la sección `comentarios` de cada diccionario.
-- Pruebas: `indexer/tests/test_comentarios.py` y `frontend/lib/comentarios.test.ts`.
+- Reader: `forum.py` (section "Comentarios en cada ranking": `comments`, `comment`, `shared_comment`), routes `GET/POST /jury-room/topics/{topic}/comments` and `GET /jury-room/comments/{id}` in `api.py`, migration `0014_comentarios.sql`.
+- Site: `components/TopicComments.tsx`, `lib/comentarios.ts`, `app/[lang]/topic/[topic]/comment/[id]/page.tsx` and its `image/route.tsx`; texts in the `comentarios` section of each dictionary.
+- Tests: `indexer/tests/test_comentarios.py` and `frontend/lib/comentarios.test.ts`.
 
-## 4. Lo que queda por decidir o verificar
+## 4. What is left to decide or verify
 
-- El largo, el orden y si los comentarios ocultos dejan su aviso: son elecciones provisionales.
-- Moderación desde la comunidad: hoy solo el equipo (moderación y admin) oculta, cierra y revisa. Convocar moderadores de la comunidad es un paso posterior.
-- No se ha visto en un celular de verdad ni con lector de pantalla. La imagen se probó en local con textos en español y japonés.
-- Los fans no pueden editar un comentario, solo retirarlo (como en el foro).
+- The length, the order and whether hidden comments leave their notice: these are provisional choices.
+- Moderation from the community: today only the team (moderation and admin) hides, closes and reviews. Calling for moderators from the community is a later step.
+- It has not been seen on a real phone or with a screen reader. The image was tested locally with texts in Spanish and Japanese.
+- Fans cannot edit a comment, only withdraw it (as in the forum).

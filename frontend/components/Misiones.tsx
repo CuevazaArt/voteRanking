@@ -22,13 +22,13 @@ import { rutaDelTema, TROVE } from "@/lib/rutas";
 // abierta es una muestra con las catorce en boceto. Sus sellos son la pestaña de
 // los trofeos (components/Trofeos.tsx).
 // La página nunca enseña en qué se convierte una pieza ni cuántas etapas tiene
-// (Juan, 22 de diciembre de 2026: "debe ser secreto ... debe ser misterioso").
+// (decisión del 22 de diciembre de 2026: es un secreto y un misterio).
 
 export default function Misiones() {
   const t = useTextos().misiones;
   const estado = useMisiones();
   if (estado.fase === "cargando") return <p className="note" aria-live="polite">{t.estanteria.cargando}</p>;
-  if (estado.fase !== "listo") return <Muestra falla={estado.fase === "falla"} />;
+  if (estado.fase !== "listo") return <Muestra reintentar={estado.fase === "falla" ? estado.reintentar : undefined} />;
   const { datos, nuevas } = estado;
   if (datos.banned) return <p className="sanction-notice" role="status">{t.estanteria.sancionada}</p>;
   return (
@@ -39,7 +39,8 @@ export default function Misiones() {
   );
 }
 
-function Muestra({ falla }: { falla: boolean }) {
+/** Los catorce bocetos de muestra. Con `reintentar`, el lector falló: lo dice y ofrece pedirlo otra vez. */
+function Muestra({ reintentar }: { reintentar?: () => void }) {
   const todos = useTextos();
   const t = todos.misiones;
   const wallet = useWallet();
@@ -47,7 +48,12 @@ function Muestra({ falla }: { falla: boolean }) {
   const id = useId();
   return (
     <>
-      {falla && <p className="sheet-error" role="alert">{t.estanteria.sinLector}</p>}
+      {reintentar && (
+        <>
+          <p className="sheet-error" role="alert">{t.estanteria.sinLector}</p>
+          <p className="my-actions"><button type="button" onClick={reintentar}>{todos.acceso.elegir.otraVez}</button></p>
+        </>
+      )}
       <section className="card mision-muestra" aria-labelledby={id}>
         <h2 id={id}>{t.muestra.titulo}</h2>
         <p>{t.muestra.texto}</p>

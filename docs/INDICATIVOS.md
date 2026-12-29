@@ -1,41 +1,41 @@
-# Indicativos: dónde vive voteRanking
+# Indicators: where voteRanking lives
 
-En el pie de todas las páginas hay una franja, **"Dónde vive voteRanking"**, que dice sobre qué cadena y con qué wallet funciona el proyecto. Son indicativos, no patrocinios: nombran la tecnología que se usa y nada más.
+In the footer of every page there is a strip, **"Where voteRanking lives"**, that says on which chain and with which wallet the project runs. They are indicators, not sponsorships: they name the technology that is used and nothing more.
 
-Pedido de Juan (15 de diciembre de 2026): indicar que el proyecto vive en XRP Ledger y se firma con Xaman, y mostrar lo que viene después como "Próximamente".
+Request of December 15, 2026: to indicate that the project lives on XRP Ledger and is signed with Xaman, and to show what comes later as "Coming soon".
 
-## Qué se muestra
+## What is shown
 
-| Indicativo | Texto | Estado escrito | Logotipo |
+| Indicator | Text | Written status | Logo |
 | --- | --- | --- | --- |
-| XRP Ledger | "Funciona sobre XRP Ledger" | "En red de prueba (Testnet)" | No. Lleva un emblema propio con las letras XRP, provisional |
-| Xaman, con la firma conectada | "Los votos se firman con Xaman" | "En red de prueba (Testnet)" | No, solo texto |
-| Xaman, sin clave configurada | "Firma con Xaman" | "Próximamente" | No, solo texto |
-| XRPL EVM Sidechain | "XRPL EVM Sidechain" | "Próximamente" | Símbolo oficial, versión blanca |
+| XRP Ledger | "Runs on XRP Ledger" | "On the test network (Testnet)" | No. It carries an emblem of its own with the letters XRP, provisional |
+| Xaman, with signing connected | "Votes are signed with Xaman" | "On the test network (Testnet)" | No, text only |
+| Xaman, with no key configured | "Signing with Xaman" | "Coming soon" | No, text only |
+| XRPL EVM Sidechain | "XRPL EVM Sidechain" | "Coming soon" | Official symbol, white version |
 
-Debajo va el aviso: "Los nombres y logotipos son de sus respectivos proyectos y aparecen solo para decir dónde funciona voteRanking. No hay patrocinio, alianza ni afiliación con ellos."
+Below goes the notice: "The names and logos belong to their respective projects and appear only to show where voteRanking runs. There is no sponsorship, partnership, or affiliation with them."
 
-## Las reglas
+## The rules
 
-1. **No decir más de lo que es cierto.** Hoy todo ocurre en la red de prueba, y por eso XRP Ledger lo dice. Mientras falte `NEXT_PUBLIC_XAMAN_API_KEY` la web vota en modo práctica (nada va a la cadena), así que Xaman sale como "Próximamente"; en cuanto la clave está puesta, cambia solo a "Los votos se firman con Xaman". La sidechain EVM no está activa (ver `MULTICADENA.md`), así que sale como "Próximamente".
-2. **El estado va escrito.** "Próximamente" se lee; el borde punteado y el punto vacío solo lo acompañan. Nada depende del color.
-3. **Un logotipo solo entra si su kit de marca lo permite**, con el archivo oficial sin tocar: sin recolorear, recortar, deformar ni atenuar. Por eso lo que viene después no se pinta en gris con un filtro: la guía de XRPL EVM pide no usar colores distintos a los de sus archivos. Su versión oficial ya es de un solo color (blanco).
-4. **Sin patrocinio.** Ningún texto dice "oficial", "socio" ni "alianza". Cada indicativo enlaza al sitio de su proyecto.
+1. **Do not say more than what is true.** Today everything happens on the Testnet, and that is why XRP Ledger says so. While `NEXT_PUBLIC_XAMAN_API_KEY` is missing the site votes in practice mode (nothing goes to the chain), so Xaman appears as "Coming soon"; as soon as the key is set, it changes by itself to "Votes are signed with Xaman". The EVM sidechain is not active (see `MULTICADENA.md`), so it appears as "Coming soon".
+2. **The status is written.** "Coming soon" is read; the dotted border and the empty dot only accompany it. Nothing depends on color.
+3. **A logo only goes in if its brand kit allows it**, with the official file untouched: no recoloring, cropping, distorting or dimming. That is why what comes later is not painted gray with a filter: the XRPL EVM guide asks not to use colors other than the ones in its files. Its official version is already a single color (white).
+4. **No sponsorship.** No text says "official", "partner" or "partnership". Each indicator links to its project's site.
 
-Las pruebas de `frontend/lib/indicativos.test.ts` vigilan las cuatro.
+The tests in `frontend/lib/indicativos.test.ts` watch over all four.
 
-## De dónde sale cada cosa
+## Where each thing comes from
 
-- **XRPL EVM Sidechain.** El archivo `frontend/public/marcas/xrpl-evm-simbolo.svg` es `logo_vector_mini.svg` del kit de marca enlazado en https://www.xrplevm.org/brand-kit, descargado el 15 de diciembre de 2026 y copiado sin cambios (la prueba compara su huella SHA-256). La guía de esa página dice que el logotipo existe en blanco o en negro, en dos variantes (símbolo y composición completa), y pide respetar el espacio que traen los archivos, no recortarlo, no crear variaciones y no usar otros colores. Se usa el símbolo con el nombre escrito al lado porque la composición completa, al tamaño del pie, deja la palabra "Sidechain" demasiado chica para leerse.
-- **XRP.** Ripple escribió en 2018 que ninguna entidad tiene derechos legales sobre el símbolo de XRP y ofreció un kit para descargarlo (https://ripple.com/insights/growing-support-xrp-symbol/). **El símbolo todavía no está en la web**: el archivo del kit no se pudo descargar desde el entorno donde se preparó este cambio. Para sumarlo hace falta ese archivo, tal cual; no se redibuja.
-- **Emblema provisional de XRP.** Mientras falta el símbolo, XRP Ledger lleva un emblema propio (pedido de Juan, 15 de diciembre de 2026: un marcador hecho aquí): la hoja de papel picado de la identidad (`IDENTIDAD.md`), en turquesa, con las letras "XRP". Es un dibujo de voteRanking, no el símbolo de XRP ni una imitación de su trazo, y el aviso de la franja lo dice. Se dibuja en `frontend/components/Indicativos.tsx` y está marcado como provisional en `EMBLEMA_XRP` (`frontend/lib/indicativos.ts`). Cuando esté el archivo oficial: copiarlo a `frontend/public/marcas/` sin tocar, darle `logo` a XRP Ledger y quitar `EMBLEMA_XRP` con su nota.
-- **XRP Ledger y Xaman.** Sus nombres van como texto. No se encontró una política publicada de uso del logotipo de XRP Ledger; Xaman publica sus logotipos, pero no reglas de uso escritas.
+- **XRPL EVM Sidechain.** The file `frontend/public/brands/xrpl-evm-simbolo.svg` is `logo_vector_mini.svg` from the brand kit linked at https://www.xrplevm.org/brand-kit, downloaded on December 15, 2026 and copied without changes (the test compares its SHA-256 fingerprint). The guide on that page says that the logo exists in white or in black, in two variants (symbol and full lockup), and asks to respect the space that the files come with, not to crop it, not to create variations and not to use other colors. The symbol is used with the name written next to it because the full lockup, at the size of the footer, leaves the word "Sidechain" too small to read.
+- **XRP.** Ripple wrote in 2018 that no entity has legal rights over the XRP symbol and offered a kit to download it (https://ripple.com/insights/growing-support-xrp-symbol/). **The symbol is not on the site yet**: the kit's file could not be downloaded from the environment where this change was prepared. To add it, that file is needed, exactly as it is; it is not redrawn.
+- **Provisional XRP emblem.** While the symbol is missing, XRP Ledger carries an emblem of its own (request of December 15, 2026: a placeholder made here): the cut-paper sheet of the identity (`IDENTIDAD.md`), in turquoise, with the letters "XRP". It is a voteRanking drawing, not the XRP symbol or an imitation of its outline, and the strip's notice says so. It is drawn in `frontend/components/Indicativos.tsx` and is marked as provisional in `EMBLEMA_XRP` (`frontend/lib/indicativos.ts`). When the official file is available: copy it to `frontend/public/brands/` untouched, give `logo` to XRP Ledger and remove `EMBLEMA_XRP` with its note.
+- **XRP Ledger and Xaman.** Their names go as text. No published policy on the use of the XRP Ledger logo was found; Xaman publishes its logos, but no written usage rules.
 
-Todo esto es una lectura de buena fe de lo que cada proyecto publica. **Un abogado lo confirma antes de la red principal**, junto con el resto del marco legal (`docs/legal/`).
+All of this is a good-faith reading of what each project publishes. **A lawyer confirms it before Mainnet**, together with the rest of the legal framework (`docs/legal/`).
 
-## Cómo sumar o cambiar un indicativo
+## How to add or change an indicator
 
-- Los textos viven en los diccionarios de los seis idiomas (`frontend/lib/i18n/`, clave `indicativos`; ver `IDIOMAS.md`): se cambian en los seis a la vez. Como el resto de las traducciones, son borradores sin revisar por una persona nativa. Los nombres de los proyectos no se traducen (`NOMBRES` en `frontend/lib/indicativos.ts`); en cada frase la marca `{nombre}` dice dónde va el nombre.
-- La lista y el estado de cada uno salen de `indicativos()` en el mismo archivo. La franja se dibuja en `frontend/components/Indicativos.tsx` y sus estilos están en `frontend/app/globals.css`, bajo "Indicativos".
-- Para sumar un logotipo: copiar el archivo oficial a `frontend/public/marcas/` sin modificarlo, anotar aquí de dónde salió y qué pide su guía, y registrar su huella SHA-256 como en `LOGO_XRPL_EVM`.
-- Cuando una cadena se active de verdad, su indicativo pasa de "Próximamente" a activo en `indicativos()`, con el nombre de la red en la que funciona.
+- The texts live in the dictionaries of the six languages (`frontend/lib/i18n/`, key `indicativos`; see `IDIOMAS.md`): they are changed in all six at once. Like the rest of the translations, they are drafts not yet reviewed by a native speaker. The names of the projects are not translated (`NOMBRES` in `frontend/lib/indicativos.ts`); in each sentence the `{nombre}` marker says where the name goes.
+- The list and the status of each one come from `indicativos()` in the same file. The strip is drawn in `frontend/components/Indicativos.tsx` and its styles are in `frontend/app/globals.css`, under "Indicativos".
+- To add a logo: copy the official file to `frontend/public/brands/` without modifying it, note here where it came from and what its guide asks for, and record its SHA-256 fingerprint as in `LOGO_XRPL_EVM`.
+- When a chain is really activated, its indicator goes from "Coming soon" to active in `indicativos()`, with the name of the network it runs on.

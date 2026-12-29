@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 from .ai_panel import KNOWN, MODELS
+from .nebius import MODELS as NEBIUS_MODELS
 from .auth import SITE_DOMAINS
 from .paradigma import MAX_PAID_VOTES, MOVE_COOLDOWN_SECONDS, PRICE_GRACE, PRICE_SCALE
 
@@ -115,8 +116,8 @@ class Settings:
     # docs/ARTE_DEL_VOTO.md). Vacío: apagado. "1": para todos. Una lista de
     # wallets separadas por comas: solo para ellas, para probarlo antes.
     vote_art: str = ""
-    # La prueba del QR dentro del voto (qr_del_voto.py, docs/QR_DEL_VOTO.md): los votos de estas
-    # wallets llevan el arte con un QR hacia la web, alternando sus dos formas. Vacío: apagada.
+    # El QR dentro del voto (qr_del_voto.py, docs/QR_DEL_VOTO.md): los votos de estas wallets
+    # llevan el arte con un QR hacia la web, en bits, en una nota aparte. Vacío: apagado.
     # Una lista de wallets separadas por comas: solo ellas. "1": todos.
     vote_qr: str = ""
     # El sorteo de piezas únicas (draws.py, docs/SORTEO.md). APAGADO hasta que el
@@ -154,6 +155,9 @@ class Settings:
     # docs/RETOS_Y_PERFIL.md). Vacío: apagado, y la web no enseña nada. "1": para todos.
     # Una lista de wallets separadas por comas: solo ellas abren perfil y retan, para probarlo.
     social: str = ""
+    # Los votos de práctica por wallet (practice.py, docs/PRACTICA.md). Vacío: apagado, y la web
+    # no enseña nada. "1": para todos. Una lista de wallets separadas por comas: solo ellas.
+    practice: str = ""
     # El asistente de propuestas con IA (docs/ASISTENTE.md). APAGADO hasta que el
     # fundador lo encienda: hace falta VR_ASISTENTE=1 y una clave. Todo lo demás
     # es PROVISIONAL. Sin clave propia usa la de la traducción.
@@ -167,7 +171,13 @@ class Settings:
     # valor por omisión a propósito) y una clave. Sin clave propia usa la de la traducción.
     panel: bool = False
     panel_key: str = field(default="", repr=False)
-    panel_models: tuple[str, ...] = MODELS
+    # Quién sirve los modelos del panel: "anthropic" (los tres de Claude) o "nebius" (tres
+    # modelos abiertos, por Nebius Token Factory; nebius.py). Con Nebius la clave es
+    # VR_NEBIUS_CLAVE y ninguna otra: la de la traducción es de otro proveedor y no se le manda.
+    panel_provider: str = "anthropic"
+    nebius_key: str = field(default="", repr=False)
+    # Vacío: los tres del proveedor elegido (se ponen en __post_init__).
+    panel_models: tuple[str, ...] = ()
     panel_month_usd: float = 0
     panel_month_asks: int = 200
     # El reporte de un toque (quick_reports.py). Apagado hasta que un abogado lo
@@ -201,6 +211,11 @@ class Settings:
     r2_key_id: str = field(default="", repr=False)
     r2_secret: str = field(default="", repr=False)
 
+    def __post_init__(self) -> None:
+        if not self.panel_models:
+            # La clase no deja cambiar sus campos: así se pone el valor que depende de otro.
+            object.__setattr__(self, "panel_models", NEBIUS_MODELS if self.panel_provider == "nebius" else MODELS)
+
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
@@ -233,6 +248,7 @@ class Settings:
             records_seed=os.environ.get("VR_ACTAS_SEMILLA", "").strip(),
             records_account=os.environ.get("VR_ACTAS_CUENTA", "").strip(),
             social=os.environ.get("VR_SOCIAL", "").strip(),
+            practice=os.environ.get("VR_PRACTICA", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
@@ -248,7 +264,9 @@ class Settings:
             assistant_per_month=int(os.environ.get("VR_ASISTENTE_MES", "").strip() or "3000"),
             panel=os.environ.get("VR_PANEL", "").strip().lower() in {"1", "true", "si", "sí"},
             panel_key=os.environ.get("VR_PANEL_CLAVE", "").strip(),
-            panel_models=tuple(dict.fromkeys(m.strip() for m in os.environ.get("VR_PANEL_MODELOS", "").split(",") if m.strip())) or MODELS,
+            panel_provider=os.environ.get("VR_PANEL_PROVEEDOR", "").strip().lower() or "anthropic",
+            nebius_key=os.environ.get("VR_NEBIUS_CLAVE", "").strip(),
+            panel_models=tuple(dict.fromkeys(m.strip() for m in os.environ.get("VR_PANEL_MODELOS", "").split(",") if m.strip())),
             panel_month_usd=parse_usd(os.environ.get("VR_PANEL_MES_USD", "")),
             panel_month_asks=int(os.environ.get("VR_PANEL_MES_PREGUNTAS", "").strip() or "200"),
             quick_reports=os.environ.get("VR_REPORTE_RAPIDO", "").lower() in {"1", "true", "si", "sí"},
@@ -327,23 +345,50 @@ class Settings:
     def panel_missing(self) -> list[str]:
         """Qué falta para encender el panel de IA. Vacía: todo listo."""
         missing = []
-        if not (self.panel_key or self.translate_key):
+        if self.panel_provider not in ("anthropic", "nebius"):
+            return ["VR_PANEL_PROVEEDOR vale anthropic o nebius"]
+        if self.panel_provider == "nebius":
+            # Nunca la clave de la traducción ni VR_PANEL_CLAVE: son de otro proveedor.
+            if not self.nebius_key:
+                missing.append("VR_NEBIUS_CLAVE")
+        elif not (self.panel_key or self.translate_key):
             missing.append("VR_PANEL_CLAVE (o VR_TRADUCIR_CLAVE)")
         if self.panel_month_usd <= 0:
             missing.append("VR_PANEL_MES_USD (el tope de gasto, en dólares al mes)")
         if self.panel_month_asks <= 0:
             missing.append("VR_PANEL_MES_PREGUNTAS")
-        # Sin su precio no se puede respetar un tope de gasto.
-        missing += [f"el precio de {m} (KNOWN, en ai_panel.py)" for m in self.panel_models if m not in KNOWN]
+        if self.panel_provider == "nebius":
+            # Sus precios se leen de la lista de Nebius al preguntar. Aquí solo se ve que no sean de otro proveedor.
+            missing += [f"{m} no es un modelo de Nebius (VR_PANEL_MODELOS)" for m in self.panel_models if m in KNOWN]
+        else:
+            # Sin su precio no se puede respetar un tope de gasto.
+            missing += [f"el precio de {m} (KNOWN, en ai_panel.py)" for m in self.panel_models if m not in KNOWN]
         return missing
 
     def panel_asker(self):
         """Quien le pregunta a los modelos, o None: apagado o incompleto (no se gasta nada)."""
         if not self.panel or self.panel_missing():
             return None
+        if self.panel_provider == "nebius":
+            from .nebius import NebiusAsker
+
+            return NebiusAsker(self.nebius_key)
         from .ai_panel import ClaudeAsker
 
         return ClaudeAsker(self.panel_key or self.translate_key)
+
+    def panel_prices(self):
+        """De dónde lee el reporte los precios aunque el panel esté apagado. Con Nebius, de su
+        lista, si ya hay clave: leerla no cuesta. None: los de KNOWN."""
+        if self.panel_provider == "nebius" and self.nebius_key:
+            from .nebius import NebiusAsker
+
+            return NebiusAsker(self.nebius_key).info
+        return None
+
+    @property
+    def panel_served_by(self) -> str:
+        return {"anthropic": "Anthropic", "nebius": "Nebius Token Factory"}.get(self.panel_provider, self.panel_provider)
 
     def panel_limits(self):
         from .ai_panel import PanelLimits
@@ -387,7 +432,7 @@ class Settings:
 
     def fetch_ledger(self):
         """Lee un ledger validado de XRPL: su número, su huella y su hora de cierre
-        (para cerrar la lista de un sorteo y leer su ledger de la suerte, draws.py)."""
+        (para cerrar la lista de un sorteo y leer su ledger del sorteo, draws.py)."""
         url = self.xrpl_url
 
         def fetch(index: int | None = None) -> dict | None:

@@ -15,10 +15,10 @@ const magos = (overrides: Partial<WalletTopic> = {}): WalletTopic => ({
   season: 2, season_ends_at: new Date((AHORA + 3 * 86400 + 60) * 1000).toISOString(), last_vote: AHORA - 600,
   status: {
     votes: 3, paid_votes: 2, max_paid_votes: 10, next_cost_drops: 9000, season: 2,
-    free_vote: { candidate: "dumbledore", cast_at: AHORA - 600, can_move_at: AHORA + 3000 },
-    by_candidate: [{ candidate: "gandalf", votes: 2, free: false }, { candidate: "dumbledore", votes: 1, free: true }],
+    free_vote: { candidate: "circe", cast_at: AHORA - 600, can_move_at: AHORA + 3000 },
+    by_candidate: [{ candidate: "faust", votes: 2, free: false }, { candidate: "circe", votes: 1, free: true }],
   },
-  rows: [fila("merlin", 9, 1), fila("gandalf", 6, 2), fila("dumbledore", 2, 3), fila("saruman", 0, 4)],
+  rows: [fila("merlin", 9, 1), fila("faust", 6, 2), fila("circe", 2, 3), fila("oberon", 0, 4)],
   ...overrides,
 });
 
@@ -26,12 +26,12 @@ test("cada tema dice dónde están mis votos, en qué lugar van y a cuánto est�
   const r = miTema(magos(), AHORA);
   assert.equal(r.mios, 1, "los Empujones no son votos");
   assert.deepEqual(r.candidatos.map((c) => [c.candidate, c.name, c.empujones, c.gratis, c.lugar, c.total]), [
-    ["gandalf", "GANDALF", 2, false, 2, 6],
-    ["dumbledore", "DUMBLEDORE", 0, true, 3, 2],
+    ["faust", "FAUST", 2, false, 2, 6],
+    ["circe", "CIRCE", 0, true, 3, 2],
   ]);
   assert.deepEqual(r.candidatos[0].rivalidad, { tipo: "persigue", faltan: 3, rival: "merlin", lugar: 1 });
-  assert.deepEqual(r.candidatos[1].rivalidad, { tipo: "persigue", faltan: 4, rival: "gandalf", lugar: 2 });
-  assert.deepEqual(r.gratis, { candidate: "dumbledore", espera: 3000 });
+  assert.deepEqual(r.candidatos[1].rivalidad, { tipo: "persigue", faltan: 4, rival: "faust", lugar: 2 });
+  assert.deepEqual(r.gratis, { candidate: "circe", espera: 3000 });
   assert.deepEqual([r.pagadosQuedan, r.topePagados, r.siguienteCosto], [8, 10, 9000]);
   assert.equal(r.cierra, magos().season_ends_at, "la fecha del lector, tal cual");
   assert.equal(votosVigentes([r, r]), 2);
@@ -39,15 +39,15 @@ test("cada tema dice dónde están mis votos, en qué lugar van y a cuánto est�
 
 test("cada candidato lleva el pago de mi voto más reciente, si el lector lo manda", () => {
   const status = magos().status;
-  const [gandalf, dumbledore] = status.by_candidate;
-  const r = miTema(magos({ status: { ...status, by_candidate: [{ ...gandalf, last_tx: "AB" }, dumbledore] } }), AHORA);
+  const [faust, circe] = status.by_candidate;
+  const r = miTema(magos({ status: { ...status, by_candidate: [{ ...faust, last_tx: "AB" }, circe] } }), AHORA);
   assert.deepEqual(r.candidatos.map((c) => c.tx), ["AB", undefined]);
 });
 
 test("el voto gratis que ya se puede mover no deja espera, y una temporada sin fin no inventa un cierre", () => {
   const r = miTema(magos({
     season_ends_at: null,
-    status: { ...magos().status, free_vote: { candidate: "dumbledore", cast_at: AHORA - 9000, can_move_at: AHORA - 10 } },
+    status: { ...magos().status, free_vote: { candidate: "circe", cast_at: AHORA - 9000, can_move_at: AHORA - 10 } },
   }), AHORA);
   assert.equal(r.gratis?.espera, 0);
   assert.equal(r.cierra, null);
@@ -55,9 +55,9 @@ test("el voto gratis que ya se puede mover no deja espera, y una temporada sin f
 
 test("los empates se dicen, y un candidato que ya no está en la tabla se salta", () => {
   const r = miTema(magos({
-    rows: [fila("merlin", 6, 1), fila("gandalf", 6, 2), fila("saruman", 0, 3)],
+    rows: [fila("merlin", 6, 1), fila("faust", 6, 2), fila("oberon", 0, 3)],
   }), AHORA);
-  assert.deepEqual(r.candidatos.map((c) => [c.candidate, c.lugar, c.empatado]), [["gandalf", 1, true]]);
+  assert.deepEqual(r.candidatos.map((c) => [c.candidate, c.lugar, c.empatado]), [["faust", 1, true]]);
   assert.deepEqual(r.candidatos[0].rivalidad, { tipo: "empate", lugar: 1, con: ["merlin"] });
 });
 
@@ -75,30 +75,30 @@ test("la temporada abierta es la que corre ahora", () => {
 
 test("en modo práctica el tema se arma con los votos de este navegador", () => {
   const reglas = { costUnit: 1000, cooldownSeconds: 3600, maxPaid: 10 };
-  const con = { ...reglas, candidates: ["merlin", "gandalf", "dumbledore"] };
+  const con = { ...reglas, candidates: ["merlin", "faust", "circe"] };
   let votos: PracticeVote[] = [];
   const votar = (tx: string, wallet: string, candidate: string, at: number, amount = 0, move = false) => {
     const out = practiceVote(votos, { tx, wallet, candidate, move, amount, at }, con);
     assert.ok(out.verdict.accepted, out.verdict.reason ?? "");
     votos = out.ledger;
   };
-  votar("A", "yo", "gandalf", AHORA - 9000);
-  votar("B", "yo", "gandalf", AHORA - 8000, 1000);
+  votar("A", "yo", "faust", AHORA - 9000);
+  votar("B", "yo", "faust", AHORA - 8000, 1000);
   votar("C", "otra", "merlin", AHORA - 7000);
-  votar("D", "yo", "dumbledore", AHORA - 100, 0, true); // mueve su voto gratis
+  votar("D", "yo", "circe", AHORA - 100, 0, true); // mueve su voto gratis
 
-  const filas = [fila("merlin", 1, 1), fila("gandalf", 1, 2), fila("dumbledore", 0, 3)];
+  const filas = [fila("merlin", 1, 1), fila("faust", 1, 2), fila("circe", 0, 3)];
   const ficha = { galaxy: "wizards", galaxy_name: "Magos", topic: "most-powerful", title: "Magos" };
   const temporada = { number: 2, ends_at: null };
   const r = temaDePractica(ficha, temporada, filas, votos, "yo", reglas);
   assert.ok(r);
   assert.equal(r.last_vote, AHORA - 100);
-  assert.deepEqual(r.rows.map((f) => [f.candidate, f.votes, f.rank]), [["merlin", 2, 1], ["gandalf", 1, 2], ["dumbledore", 1, 2]]);
+  assert.deepEqual(r.rows.map((f) => [f.candidate, f.votes, f.rank]), [["merlin", 2, 1], ["faust", 1, 2], ["circe", 1, 2]]);
   assert.deepEqual(r.status.by_candidate, [
-    { candidate: "dumbledore", votes: 1, free: true }, { candidate: "gandalf", votes: 1, free: false },
+    { candidate: "circe", votes: 1, free: true }, { candidate: "faust", votes: 1, free: false },
   ]);
   const mio = miTema(r, AHORA);
-  assert.deepEqual(mio.candidatos.map((c) => [c.candidate, c.lugar, c.gratis, c.empujones]), [["dumbledore", 2, true, 0], ["gandalf", 2, false, 1]]);
+  assert.deepEqual(mio.candidatos.map((c) => [c.candidate, c.lugar, c.gratis, c.empujones]), [["circe", 2, true, 0], ["faust", 2, false, 1]]);
   assert.equal(mio.gratis?.espera, 3500);
   // Quien no ha votado aquí no tiene nada que ver.
   assert.equal(temaDePractica(ficha, temporada, filas, votos, "nadie", reglas), null);
@@ -114,22 +114,22 @@ test("los temas van del voto más reciente al más antiguo", () => {
 
 test("desde la última visita: quién subió, quién bajó y quién solo sumó votos", () => {
   const antes = foto([miTema(magos(), AHORA)], AHORA);
-  assert.deepEqual(antes.lugares["wizards/most-powerful/2"], { gandalf: { lugar: 2, votos: 6 }, dumbledore: { lugar: 3, votos: 2 } });
+  assert.deepEqual(antes.lugares["wizards/most-powerful/2"], { faust: { lugar: 2, votos: 6 }, circe: { lugar: 3, votos: 2 } });
 
-  // Gandalf alcanza el primer lugar; Dumbledore suma votos sin moverse.
+  // Faust alcanza el primer lugar; Circe suma votos sin moverse.
   const despues = miTema(magos({
-    rows: [fila("gandalf", 11, 1), fila("merlin", 9, 2), fila("dumbledore", 5, 3), fila("saruman", 0, 4)],
+    rows: [fila("faust", 11, 1), fila("merlin", 9, 2), fila("circe", 5, 3), fila("oberon", 0, 4)],
   }), AHORA + 3600);
   assert.deepEqual(cambios(antes, despues), [
-    { tipo: "subio", candidate: "gandalf", name: "GANDALF", de: 2, a: 1 },
-    { tipo: "sumo", candidate: "dumbledore", name: "DUMBLEDORE", votos: 3, lugar: 3 },
+    { tipo: "subio", candidate: "faust", name: "FAUST", de: 2, a: 1 },
+    { tipo: "sumo", candidate: "circe", name: "CIRCE", votos: 3, lugar: 3 },
   ]);
 
-  // Saruman rebasa a Dumbledore: baja un lugar. Gandalf sigue igual: no se dice nada de él.
+  // Oberon rebasa a Circe: baja un lugar. Faust sigue igual: no se dice nada de él.
   const peor = miTema(magos({
-    rows: [fila("merlin", 9, 1), fila("gandalf", 6, 2), fila("saruman", 4, 3), fila("dumbledore", 2, 4)],
+    rows: [fila("merlin", 9, 1), fila("faust", 6, 2), fila("oberon", 4, 3), fila("circe", 2, 4)],
   }), AHORA + 3600);
-  assert.deepEqual(cambios(antes, peor), [{ tipo: "bajo", candidate: "dumbledore", name: "DUMBLEDORE", de: 3, a: 4 }]);
+  assert.deepEqual(cambios(antes, peor), [{ tipo: "bajo", candidate: "circe", name: "CIRCE", de: 3, a: 4 }]);
   assert.deepEqual(cambios(antes, miTema(magos(), AHORA + 60)), []);
 });
 
@@ -153,7 +153,7 @@ test("una foto guardada rota cuenta como sin foto", () => {
     assert.equal(leerFoto(rota), null, String(rota));
   }
   // Una foto con datos raros dentro no rompe la comparación.
-  const rara = leerFoto('{"at":5,"lugares":{"wizards/most-powerful/2":{"gandalf":{"lugar":"x"},"__proto__":{"lugar":1,"votos":1}}}}');
+  const rara = leerFoto('{"at":5,"lugares":{"wizards/most-powerful/2":{"faust":{"lugar":"x"},"__proto__":{"lugar":1,"votos":1}}}}');
   assert.deepEqual(cambios(rara, miTema(magos(), AHORA)), []);
 });
 
@@ -183,10 +183,10 @@ test("con 43 temas votados la cuenta de los que faltan sigue saliendo", () => {
 test("si mi candidato se retiró, el tema sigue en mis votos: ahí ya voté", () => {
   const retirado = miTema(magos({ rows: [fila("merlin", 9, 1)] }), AHORA);
   assert.deepEqual(retirado.candidatos, []);
-  assert.equal(retirado.gratis?.candidate, "dumbledore");
+  assert.equal(retirado.gratis?.candidate, "circe");
   assert.equal(conMiVoto(retirado), true);
   assert.equal(conMiVoto({ ...retirado, gratis: null }), false);
   assert.equal(aDefender([retirado]), null, "a quien ya no compite no se le defiende");
   // Se invita a defender al del voto propio, no al del Empujón.
-  assert.equal(aDefender([retirado, miTema(magos(), AHORA)])?.candidate, "dumbledore");
+  assert.equal(aDefender([retirado, miTema(magos(), AHORA)])?.candidate, "circe");
 });

@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { NODOS, TEMAS } from "../lib/pruebas/catalogos.ts";
+import { QR_DEL_VOTO_EN_LETRAS, VOTO_EN_LETRAS } from "../lib/pruebas/votoEnLetras.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -87,31 +88,29 @@ const PIEZAS: Record<string, string> = JSON.parse(
 const TX_CON_ARTE = "AB".repeat(32);
 const TX_SIN_ARTE = "CD".repeat(32);
 const arteDe = (tema: string, candidato: string) => `${PIEZAS[`${tema}/${candidato}`]}\n${"\\/".repeat(19)}\nvoteRanking.app  season 1  2026-12-25`;
-// La prueba del QR (docs/QR_DEL_VOTO.md): el mismo voto con el QR hacia la web, en letras o en bits.
-const PRUEBA_QR: { letters: { pieces: Record<string, string> }; bits: { data: string; pieces: Record<string, string> } } = JSON.parse(
+// El QR hacia la web (docs/QR_DEL_VOTO.md): el mismo voto con su QR en bits, como se escribe hoy.
+const CON_QR: { bits: { data: string; pieces: Record<string, string> } } = JSON.parse(
   readFileSync(new URL("../../indexer/voteranking_indexer/arte_del_voto_qr.json", import.meta.url), "utf8"),
 );
-const SELLO_QR = "voteRanking.app  season 1  2026-12-26";
+const SELLO_QR = "voteRanking.app  season 1  2026-12-28";
 function arteConQr(forma: "letters" | "bits", tema: string, candidato: string) {
   if (forma === "bits") {
-    return { found: true, text: `${PRUEBA_QR.bits.pieces[`${tema}/${candidato}`]}\n${SELLO_QR}`, qr: { form: "bits", side: 21, data: PRUEBA_QR.bits.data } };
+    return { found: true, text: `${CON_QR.bits.pieces[`${tema}/${candidato}`]}\n${SELLO_QR}`, qr: { form: "bits", side: 21, data: CON_QR.bits.data } };
   }
-  const text = `${PRUEBA_QR.letters.pieces[`${tema}/${candidato}`]}\n\n${SELLO_QR}`;
-  const renglones = text.split("\n");
-  const con = (r: string) => r.search(/[\u2580\u2584\u2588]/);
-  const line = renglones.findIndex((r) => con(r) >= 0);
-  const col = Math.min(...renglones.slice(line, line + 11).map(con));
-  return { found: true, text, qr: { form: "letters", line, col, side: 21 } };
+  // El voto que quedó escrito con el QR en letras: lo que el lector contesta por él.
+  return { found: true, text: VOTO_EN_LETRAS, qr: QR_DEL_VOTO_EN_LETRAS };
 }
 
 const DEFENSA = {
   candidate: "merlin", id: 14, thread_id: 7, kind: "comments", lang: "en", author: "rOtraFanXXXXXXXXXXXXXXXXXXXXXXXXXX", support: 5,
-  excerpt: "Merlin taught a king and planned a whole kingdom. Gandalf had an army; Merlin only had advice.",
+  excerpt: "Merlin taught a king and planned a whole kingdom. Faust had an army; Merlin only had advice.",
 };
 
-async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false, qr }: {
+async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false, qr, defendio = [] }: {
   aqui?: ReturnType<typeof estado>; votados?: number; tarda?: number; defensa?: boolean; celular?: boolean; ancho?: number; arte?: boolean;
   qr?: "letters" | "bits";
+  /** A quiénes ya defendió Ana en los comentarios. */
+  defendio?: string[];
 }) {
   const contexto = await navegador!.newContext({
     locale: "en-US", reducedMotion: "reduce",
@@ -142,10 +141,10 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
       return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics, voted: mios.map(({ galaxy, topic }) => ({ galaxy, topic })) });
     }
     if (/^topics\/.+\/defenses$/.test(camino)) return dar({ defenses: defensa ? [{ ...DEFENSA, candidate: ABIERTOS[0].candidatos[1], excerpt: "It was found in the Sun before anyone found it on Earth. No other element made that trip." }] : [] });
-    if (camino === "topics/most-powerful/comments") {
+    if (/^topics\/.+\/comments$/.test(camino)) {
       return dar({
-        topic: { galaxy: "wizards", slug: "most-powerful", title: "" }, thread_id: 7, hidden: false, locked: false, open: true, count: 0, more: false,
-        max_length: 500, replies: true, comments: [], candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"].map((candidate) => ({ candidate })),
+        defended: defendio, topic: { galaxy: "wizards", slug: camino.split("/")[1], title: "" }, thread_id: 7, hidden: false, locked: false, open: true, count: 0, more: false,
+        max_length: 500, replies: true, comments: [], candidates: ["merlin", "faust", "circe", "nimue", "prospero"].map((candidate) => ({ candidate })),
       });
     }
     return ruta.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
@@ -203,13 +202,13 @@ test("sin haber votado, la hoja lo dice y ofrece el voto, no un Boost", async ()
 for (const celular of [true, false]) {
   const donde = celular ? "celular" : "computadora";
   test(`con el voto en otro candidato, primero se dice con quién está y luego se ofrece el Boost (${donde})`, async () => {
-    const { contexto, pagina } = await visita({ celular, aqui: estado("gandalf", { otros: { gandalf: 1 } }) });
+    const { contexto, pagina } = await visita({ celular, aqui: estado("faust", { otros: { faust: 1 } }) });
     try {
       await abrirHoja(pagina, "Merlin");
       const boost = hoja(pagina).getByRole("button", { name: "Add a Boost for 0.004 XRP" });
       await boost.waitFor();
       const texto = await hoja(pagina).locator(".mi-voto").innerText();
-      assert.match(texto, /You've already used your vote here: it's with Gandalf\. You can move it in 5 days, at no price\. You've also added 1 Boost out of 10\./);
+      assert.match(texto, /You've already used your vote here: it's with Faust\. You can move it in 5 days, at no price\. You've also added 1 Boost out of 10\./);
       assert.ok(await vaAntes(dice(pagina, /You've already used your vote here/), dice(pagina, "A Boost is paid support. It shows in a table of its own and doesn't change the ranking")));
       assert.ok(await vaAntes(dice(pagina, "A Boost is paid support."), boost));
       assert.match((await boost.getAttribute("class"))!, /secondary/);
@@ -223,7 +222,7 @@ for (const celular of [true, false]) {
 }
 
 test("si ya se puede mover, moverlo es lo primero y el Boost queda después", async () => {
-  const { contexto, pagina } = await visita({ aqui: estado("gandalf", { hace: 8 * DIA }) });
+  const { contexto, pagina } = await visita({ aqui: estado("faust", { hace: 8 * DIA }) });
   try {
     await abrirHoja(pagina, "Merlin");
     const mover = hoja(pagina).getByRole("button", { name: "Move my vote here" });
@@ -237,10 +236,10 @@ test("si ya se puede mover, moverlo es lo primero y el Boost queda después", as
 });
 
 test("mientras no se sabe cómo va su voto, la hoja no ofrece nada que firmar", async () => {
-  const { contexto, pagina } = await visita({ aqui: estado("gandalf"), tarda: 3000 });
+  const { contexto, pagina } = await visita({ aqui: estado("faust"), tarda: 3000 });
   try {
     await pagina.goto(`${SITIO}${RANKING}`, { waitUntil: "domcontentloaded" });
-    await pagina.locator(".account-chip").waitFor();
+    await pagina.locator(".account-chip").waitFor({ state: "attached" });
     await pagina.locator(".arena").getByRole("button", { name: "Vote for Merlin" }).click();
     await hoja(pagina).getByText("Checking your vote in this topic").waitFor();
     assert.equal(await hoja(pagina).locator("ul.choices button").count(), 0);
@@ -286,7 +285,7 @@ for (const celular of [true, false]) {
       const invita = pagina.locator(".al-jurado");
       const favorito = nombre(ABIERTOS[0].candidatos[1]);
       await invita.getByRole("heading", { name: `Why ${favorito}?` }).waitFor();
-      if (celular) await invita.getByText("Back it, or write a better one").waitFor();
+      if (celular) await invita.getByText("React to it, or write a better one").waitFor();
       else await invita.getByText("it shows up right next to").waitFor();
       assert.match((await invita.getByRole("link", { name: `Make the case for ${favorito}` }).getAttribute("href"))!, /\?defend=.+#comments$/);
       await pagina.locator(".my-progress").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 110));
@@ -309,6 +308,25 @@ for (const celular of [true, false]) {
     }
   });
 }
+
+test("a quien ya dijo por qué, ni Trove ni la hoja se lo vuelven a pedir", async () => {
+  const favorito = ABIERTOS[0].candidatos[1];
+  const { contexto, pagina } = await visita({ aqui: estado("merlin"), votados: 4, defendio: [favorito, "merlin"] });
+  try {
+    const leidos = pagina.waitForResponse((r) => r.url().includes(`/topics/${ABIERTOS[0].topic}/comments`));
+    await pagina.goto(`${SITIO}/en/trove`, { waitUntil: "networkidle" });
+    await leidos;
+    assert.equal(await pagina.locator(".my-ranking").count(), 4);
+    assert.equal(await pagina.locator(".al-jurado").count(), 0);
+    await pagina.locator(".my-progress").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 110));
+    await captura(pagina, "5-sin-invitacion-celular");
+    await abrirHoja(pagina, "Merlin");
+    await hoja(pagina).getByText("You've already used your vote here").waitFor();
+    assert.equal(await hoja(pagina).getByRole("link", { name: /Make the case/ }).count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});
 
 test("con más de 30 temas votados la lista no se corta y se sigue sabiendo cuántos faltan", async () => {
   const { contexto, pagina } = await visita({ votados: 40, ancho: 320 });
@@ -368,13 +386,13 @@ const coloresDe = (qr: ReturnType<Page["locator"]>) => qr.evaluate((e) => ({
   fondo: getComputedStyle(e.querySelector(".arte-qr-fondo")!).fill, tinta: getComputedStyle(e.querySelector(".arte-qr-tinta")!).fill,
 }));
 
-test("Trove pinta el QR en letras en su lugar del dibujo, sobre fondo cempasúchil", async () => {
+test("Trove sigue pintando el voto que quedó con el QR en letras: en su lugar del dibujo, sobre fondo cempasúchil", async () => {
   const { contexto, pagina } = await visita({ votados: 2, arte: true, qr: "letters", ancho: 360 });
   try {
     const { tarjeta, dibujo } = await abreElArte(pagina);
     const texto = (await dibujo.textContent())!;
     assert.match(texto, /I voted for /);
-    assert.match(texto, /voteRanking\.app {2}season 1 {2}2026-12-26/);
+    assert.match(texto, /voteRanking\.app {2}season 1 {2}2026-12-28/);
     // Los medios bloques no se pintan como letras: en su lugar va el QR, con sus cuadritos.
     assert.doesNotMatch(texto, /[\u2580\u2584\u2588]/);
     const qr = dibujo.locator("svg.arte-qr");
@@ -400,7 +418,7 @@ test("Trove pinta el QR en letras en su lugar del dibujo, sobre fondo cempasúch
   }
 });
 
-test("Trove pinta el QR en bits debajo del dibujo, sobre fondo cempasúchil", async () => {
+test("Trove pinta el QR del voto debajo del dibujo: chico, sobre fondo cempasúchil, con a dónde lleva al lado", async () => {
   const { contexto, pagina } = await visita({ votados: 2, arte: true, qr: "bits", ancho: 360 });
   try {
     const { tarjeta, dibujo } = await abreElArte(pagina);
@@ -408,14 +426,23 @@ test("Trove pinta el QR en bits debajo del dibujo, sobre fondo cempasúchil", as
     const qr = tarjeta.getByRole("img", { name: "QR code that leads to voteRanking.app" });
     await qr.waitFor();
     assert.deepEqual(await coloresDe(qr), COLORES_DEL_QR);
-    const [caja, marco] = await Promise.all([qr.boundingBox(), dibujo.boundingBox()]);
-    assert.ok(caja && marco);
+    const dice = tarjeta.locator(".arte-qr-dice");
+    assert.equal((await dice.innerText()).replace(/\s+/g, " ").trim(), "Scan to open voteRanking.app Painted from the QR note written with this vote.");
+    const [caja, marco, letrero] = await Promise.all([qr.boundingBox(), dibujo.boundingBox(), dice.boundingBox()]);
+    assert.ok(caja && marco && letrero);
     // Cuadrado, debajo del dibujo y de un tamaño que una cámara lea: cuadritos de 5 px o más.
-    assert.ok(Math.abs(caja.width - caja.height) <= 1 && caja.width / 29 >= 5, JSON.stringify(caja));
-    assert.ok(caja.y >= marco.y + marco.height, "el QR en bits va debajo del dibujo");
-    await tarjeta.getByText("in a third note of 56 bytes").waitFor();
+    assert.ok(Math.abs(caja.width - caja.height) <= 1 && caja.width / 25 >= 5, JSON.stringify(caja));
+    assert.ok(caja.y >= marco.y + marco.height, "el QR va debajo del dibujo");
+    // El dibujo es lo grande y el QR lo chico; el letrero va a su derecha, sin salirse de la tarjeta.
+    assert.ok(caja.width < marco.width * 0.7, `el QR no queda chico junto al dibujo: ${caja.width} y ${marco.width}`);
+    assert.ok(letrero.x >= caja.x + caja.width && letrero.y < caja.y + caja.height, `el letrero no quedó junto al QR: ${JSON.stringify({ caja, letrero })}`);
+    assert.ok(letrero.x + letrero.width <= marco.x + Math.max(marco.width, caja.width + 16 + letrero.width) + 1);
+    assert.equal(await pagina.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, "la página no se mueve de lado");
     await dibujo.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 150));
     await captura(pagina, "9-qr-en-bits-celular");
+    // Entero, con el QR y su letrero: la captura de arriba corta el dibujo donde acaba la pantalla.
+    await qr.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().bottom + scrollY - innerHeight + 90));
+    await captura(pagina, "10-qr-en-bits-con-su-letrero");
     await cumple(pagina, "main", "el QR del voto en bits");
     // Al ocultar el arte se va también su QR.
     await tarjeta.getByRole("button", { name: /^Hide the art/ }).click();

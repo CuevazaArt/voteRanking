@@ -1,8 +1,8 @@
 -- 0034: todo tema cuelga de una categoría.
 --
--- Decidido por Juan el 24 de diciembre de 2026: "si que lo exija pero dejalo
--- preparado para aportar mas y pueda escalar la plataforma cuando este
--- madura". Hasta hoy un tema (tabla `rankings`) podía colgar directo de su
+-- Decidido el 24 de diciembre de 2026: la categoría se exige, y la regla queda
+-- preparada para admitir más y que la plataforma pueda escalar cuando esté
+-- madura. Hasta hoy un tema (tabla `rankings`) podía colgar directo de su
 -- galaxia (el nodo `comunidad`), y al abrir su votación metía a esa galaxia al
 -- Gran Ranking, junto a sus propias categorías.
 --
@@ -30,7 +30,7 @@ UPDATE node_kinds SET description = 'La parte más fina de una clase.' WHERE slu
 UPDATE node_kinds SET description = 'Lo que compite en un tema. Puede competir en varios.' WHERE slug = 'candidato';
 UPDATE node_kinds SET description = 'La mirada de un tema hermano: elegancia, velocidad.' WHERE slug = 'dimension';
 
--- Una clase agrupa solo por naturaleza (decisión de Juan del mismo día). Lo que
+-- Una clase agrupa solo por naturaleza (decisión del mismo día). Lo que
 -- agrupa por época, como los lenguajes veteranos, es una cohorte: de uso interno.
 INSERT INTO node_kinds (slug, name, description, internal) VALUES
     ('cohorte', 'Cohorte', 'Candidatos de la misma época o de la misma ronda. De uso interno.', true);
