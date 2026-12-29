@@ -907,6 +907,22 @@ export const EN: Textos = {
     abrir: "Open Xaman",
     qrAlt: "QR code to connect with Xaman",
     qrPie: "On a computer: scan it with Xaman.",
+    /** La hoja de conectar en una computadora (components/HojaDeConexion.tsx). */
+    hoja: {
+      titulo: "Connect your wallet",
+      pasos: [
+        { titulo: "Open Xaman", texto: "On the Testnet, on your phone." },
+        { titulo: "Scan the code", texto: "It opens a request to connect." },
+        { titulo: "Slide to sign", texto: "Nothing is charged." },
+      ],
+      pie: "Scan it with Xaman on your phone",
+      esperando: "Waiting for Xaman… Keep this page open.",
+      abrirMejor: "Open Xaman instead",
+      /** Si la imagen del código no llega. */
+      sinCodigo: "The code didn't load",
+      sinCodigoQue: "You can finish on Xaman's own page.",
+      sinWallet: "No wallet yet? {guia:Create a test one}",
+    },
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "We couldn't connect your wallet",

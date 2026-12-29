@@ -76,6 +76,8 @@ type Mundo = {
   /** Lo que tarda el lector en decir quién está dentro, en milisegundos. */
   tarda?: number;
   falla?: { ruta: string; status: number; error: string };
+  /** La imagen del código de Xaman no llega. */
+  sinCodigo?: boolean;
 };
 
 const jwt = (sub: string) => {
@@ -176,7 +178,7 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
     });
   });
   await contexto.routeWebSocket("wss://xumm.app/**", () => {});
-  await contexto.route("https://xumm.app/codigo.svg", (ruta) => ruta.fulfill({
+  await contexto.route("https://xumm.app/codigo.svg", (ruta) => mundo.sinCodigo ? ruta.abort() : ruta.fulfill({
     contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><path d="M0 0h60v60H0zM120 0h60v60h-60zM0 120h60v60H0zM80 80h20v20H80z"/></svg>',
   }));
   await contexto.route((url) => url.host === "xumm.app" && url.pathname !== "/codigo.svg", (ruta) =>
@@ -314,8 +316,15 @@ for (const celular of [false, true]) {
       await abrir.waitFor();
       assert.match(await abrir.getAttribute("href") ?? "", /^https:\/\/xumm\.app\/sign\//);
       assert.equal(await pagina.getByAltText("QR code to connect with Xaman").isVisible(), !celular, "el código solo sirve en la computadora");
-      await sinFallasDeAccesibilidad(pagina, ".account-espera");
-      await cabe(pagina, ".account-espera");
+      // En la computadora, el código grande va en su propia hoja; en el celular, el aviso con su botón.
+      const donde = celular ? ".account-espera" : "dialog.conexion-sheet[open]";
+      if (!celular) {
+        const caja = (await pagina.getByAltText("QR code to connect with Xaman").boundingBox())!;
+        assert.ok(caja.width >= 280, `el código mide ${caja.width}`);
+        assert.deepEqual(await pagina.locator(`${donde} li strong`).allInnerTexts(), ["Open Xaman", "Scan the code", "Slide to sign"]);
+      }
+      await sinFallasDeAccesibilidad(pagina, donde);
+      await cabe(pagina, donde);
       await pagina.screenshot({ path: `${CAPTURAS}${nombre}-7-abrir-xaman.png` });
       mundo.firmado = true;
       await edad(pagina).getByRole("heading").waitFor();
@@ -346,7 +355,7 @@ for (const celular of [false, true]) {
       await llegar(pagina, "/en/jury-room");
       await abrirMenu(pagina);
       await conectar(pagina).click();
-      const aviso = pagina.locator(".account-espera");
+      const aviso = pagina.locator(celular ? ".account-espera" : "dialog.conexion-sheet[open]");
       await aviso.getByRole("link", { name: "Open Xaman" }).waitFor();
       assert.equal(await pagina.getByRole("link", { name: "Open Xaman" }).count(), 1, "sale dos veces");
       assert.equal(await aviso.evaluate((e) => e.contains(document.activeElement)), true, "el foco se fue a otro lado");
@@ -357,6 +366,42 @@ for (const celular of [false, true]) {
     }
   });
 }
+
+test("en la computadora, conectar desde la Sala del jurado abre la misma hoja, y Escape cancela y devuelve el foco", async () => {
+  const { pagina, contexto } = await visita({ porServidor: true });
+  try {
+    await llegar(pagina, "/en/jury-room");
+    const boton = pagina.locator(".forum-door button").first();
+    await boton.click();
+    const hojaDeConectar = pagina.locator("dialog.conexion-sheet[open]");
+    await hojaDeConectar.waitFor();
+    assert.equal(await pagina.locator(".xaman-espera:visible").count(), 0, "un solo aviso");
+    await pagina.keyboard.press("Escape");
+    await hojaDeConectar.waitFor({ state: "detached" });
+    await pagina.waitForFunction(() => document.activeElement?.closest(".forum-door") !== null);
+    assert.equal(await boton.isEnabled(), true);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("si el código no carga, la hoja lo dice y ofrece abrir Xaman", async () => {
+  const { pagina, contexto } = await visita({ porServidor: true, sinCodigo: true });
+  try {
+    await llegar(pagina);
+    await conectar(pagina).click();
+    const hojaDeConectar = pagina.locator("dialog.conexion-sheet[open]");
+    await hojaDeConectar.getByText("The code didn't load").waitFor();
+    const abrir = hojaDeConectar.getByRole("link", { name: "Open Xaman instead" });
+    assert.equal(await abrir.count(), 1);
+    assert.match(await abrir.getAttribute("href") ?? "", /^https:\/\/xumm\.app\/sign\//);
+    await sinFallasDeAccesibilidad(pagina, "dialog.conexion-sheet[open]");
+    await cabe(pagina, "dialog.conexion-sheet[open]");
+    await pagina.screenshot({ path: `${CAPTURAS}computadora-7-sin-codigo.png` });
+  } finally {
+    await contexto.close();
+  }
+});
 
 test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
   const { pagina, mundo, contexto } = await visita();

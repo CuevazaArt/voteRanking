@@ -919,6 +919,20 @@ export const DE: Textos = {
     abrir: "Xaman öffnen",
     qrAlt: "QR-Code zum Verbinden mit Xaman",
     qrPie: "Am Computer: Scann ihn mit Xaman.",
+    hoja: {
+      titulo: "Verbinde deine Wallet",
+      pasos: [
+        { titulo: "Xaman öffnen", texto: "Im Testnet, auf deinem Handy." },
+        { titulo: "Code scannen", texto: "Er öffnet eine Anfrage zum Verbinden." },
+        { titulo: "Zum Signieren wischen", texto: "Es wird nichts abgebucht." },
+      ],
+      pie: "Scann ihn mit Xaman auf deinem Handy",
+      esperando: "Warten auf Xaman… Lass diese Seite offen.",
+      abrirMejor: "Lieber Xaman öffnen",
+      sinCodigo: "Der Code wurde nicht geladen",
+      sinCodigoQue: "Du kannst auf der Seite von Xaman weitermachen.",
+      sinWallet: "Noch keine Wallet? {guia:Leg eine zum Testen an}",
+    },
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "Deine Wallet konnte nicht verbunden werden",

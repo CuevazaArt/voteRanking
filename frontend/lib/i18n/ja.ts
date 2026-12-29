@@ -877,6 +877,20 @@ export const JA: Textos = {
     abrir: "Xamanを開く",
     qrAlt: "Xamanと接続するためのQRコード",
     qrPie: "パソコンの場合：Xamanで読み取ってください。",
+    hoja: {
+      titulo: "ウォレットを接続",
+      pasos: [
+        { titulo: "Xamanを開く", texto: "スマホで、Testnetに切り替えておきます。" },
+        { titulo: "コードを読み取る", texto: "接続のリクエストが開きます。" },
+        { titulo: "スライドして署名", texto: "料金はかかりません。" },
+      ],
+      pie: "スマホのXamanで読み取ってください",
+      esperando: "Xamanを待っています…このページは開いたままにしてください。",
+      abrirMejor: "代わりにXamanを開く",
+      sinCodigo: "コードを読み込めませんでした",
+      sinCodigoQue: "Xamanのページで続けられます。",
+      sinWallet: "ウォレットがまだない方は{guia:テスト用を作る}",
+    },
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "ウォレットを接続できませんでした",

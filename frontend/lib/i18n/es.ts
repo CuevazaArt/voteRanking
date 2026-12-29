@@ -934,6 +934,22 @@ export const ES = {
     abrir: "Abrir Xaman",
     qrAlt: "Código QR para conectar con Xaman",
     qrPie: "En la computadora: escanéalo con Xaman.",
+    /** La hoja de conectar en una computadora (components/HojaDeConexion.tsx). */
+    hoja: {
+      titulo: "Conecta tu wallet",
+      pasos: [
+        { titulo: "Abre Xaman", texto: "En la Testnet, en tu celular." },
+        { titulo: "Escanea el código", texto: "Abre una solicitud para conectar." },
+        { titulo: "Desliza para firmar", texto: "No se cobra nada." },
+      ],
+      pie: "Escanéalo con Xaman en tu celular",
+      esperando: "Esperando a Xaman… Deja abierta esta página.",
+      abrirMejor: "Mejor abrir Xaman",
+      /** Si la imagen del código no llega. */
+      sinCodigo: "El código no cargó",
+      sinCodigoQue: "Puedes terminar en la página de Xaman.",
+      sinWallet: "¿Todavía sin wallet? {guia:Crea una de prueba}",
+    },
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "No se pudo conectar tu wallet",

@@ -14,6 +14,7 @@ import AvatarConFoto from "./AvatarConFoto";
 import Cofre from "./Cofre";
 import { FotoDeCuenta } from "./Fotos";
 import EsperaDeXaman from "./EsperaDeXaman";
+import HojaDeConexion from "./HojaDeConexion";
 import Interruptor from "./Interruptor";
 import { cerrarMenu } from "./Menu";
 import MiPerfil from "./MiPerfil";
@@ -108,6 +109,7 @@ export function AccountChip() {
           {address && (
             <HojaDeCuenta abierta={abierta} address={address} nombre={nombre} estado={estado} puedeVotar={Boolean(account)} onClose={cerrada} />
           )}
+          <HojaDeConexion />
           <PreguntaDeEdad />
         </>, document.body)}
     </span>

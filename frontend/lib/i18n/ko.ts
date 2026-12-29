@@ -885,6 +885,20 @@ export const KO: Textos = {
     abrir: "Xaman 열기",
     qrAlt: "Xaman 연결용 QR 코드",
     qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
+    hoja: {
+      titulo: "지갑 연결",
+      pasos: [
+        { titulo: "Xaman 열기", texto: "휴대폰에서, Testnet으로 두세요." },
+        { titulo: "코드 스캔하기", texto: "연결 요청이 열려요." },
+        { titulo: "밀어서 서명하기", texto: "요금은 없어요." },
+      ],
+      pie: "휴대폰의 Xaman으로 스캔하세요",
+      esperando: "Xaman을 기다리는 중… 이 페이지를 열어 두세요.",
+      abrirMejor: "대신 Xaman 열기",
+      sinCodigo: "코드를 불러오지 못했어요",
+      sinCodigoQue: "Xaman 페이지에서 마칠 수 있어요.",
+      sinWallet: "아직 지갑이 없나요? {guia:테스트용 만들기}",
+    },
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "지갑을 연결하지 못했어요",

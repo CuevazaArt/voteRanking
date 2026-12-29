@@ -887,6 +887,20 @@ export const PT: Textos = {
     abrir: "Abrir o Xaman",
     qrAlt: "QR code para conectar com o Xaman",
     qrPie: "No computador: escaneie com o Xaman.",
+    hoja: {
+      titulo: "Conecte sua carteira",
+      pasos: [
+        { titulo: "Abra o Xaman", texto: "Na Testnet, no seu celular." },
+        { titulo: "Escaneie o código", texto: "Ele abre um pedido para conectar." },
+        { titulo: "Deslize para assinar", texto: "Nada é cobrado." },
+      ],
+      pie: "Escaneie com o Xaman no seu celular",
+      esperando: "Esperando o Xaman… Deixe esta página aberta.",
+      abrirMejor: "Prefiro abrir o Xaman",
+      sinCodigo: "O código não carregou",
+      sinCodigoQue: "Você pode terminar na página do Xaman.",
+      sinWallet: "Ainda sem carteira? {guia:Crie uma de teste}",
+    },
     /** `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "Não deu para conectar sua carteira",
@@ -2763,7 +2777,7 @@ export const PT: Textos = {
     titulo: "Boas-vindas à alpha do voteRanking",
     descripcion: "Este é um convite para você testar o voteRanking cedo, enquanto ele ainda é uma alpha.",
     gracias: "Obrigado por vir! Você é um dos primeiros fãs aqui.",
-    pasos: ["Prepare a Xaman", "Toque no favorito", "Assine"],
+    pasos: ["Prepare o Xaman", "Toque no favorito", "Assine"],
     entrada: "Tudo roda na Testnet do XRPL: seus votos são registros de verdade, mas o XRP é dinheiro de teste sem valor.",
     probarTitulo: "O que testar",
     probar: [
