@@ -978,6 +978,9 @@ export const ES = {
     cancelar: "Cancelar",
     cancelando: "Cancelando…",
     abrir: "Abrir Xaman",
+    /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
+    otraVez: "Abrir Xaman otra vez",
+    noSalio: "¿No salió la solicitud en Xaman? Ábrela otra vez desde aquí. Es la misma, así que nada se firma dos veces.",
     qrAlt: "Código QR para conectar con Xaman",
     qrPie: "En la computadora: escanéalo con Xaman.",
     /** La hoja de conectar en una computadora (components/HojaDeConexion.tsx). */

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import AbrirXaman from "./AbrirXaman";
 import EscenaDelVoto from "./EscenaDelVoto";
 import { useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
@@ -37,7 +38,7 @@ export default function EsperaDeXaman({ sinDibujo = false }: { sinDibujo?: boole
         {step === "wallet" && <> {t.espera}</>}
       </span>
       {prompt && (
-        <a ref={enlace} className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">{t.abrir}</a>
+        <AbrirXaman enlace={enlace} link={prompt.link} texto={t.abrir} />
       )}
       <button type="button" className="secondary" onClick={cancelar}>{t.cancelar}</button>
       {prompt?.qr && (

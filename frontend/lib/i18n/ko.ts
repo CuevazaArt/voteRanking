@@ -926,6 +926,9 @@ export const KO: Textos = {
     cancelar: "취소",
     cancelando: "취소하는 중…",
     abrir: "Xaman 열기",
+    /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
+    otraVez: "Xaman 다시 열기",
+    noSalio: "Xaman에 요청이 나타나지 않았나요? 여기에서 다시 여세요. 같은 요청이라 두 번 서명되지 않아요.",
     qrAlt: "Xaman 연결용 QR 코드",
     qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
     hoja: {

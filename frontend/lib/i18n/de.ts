@@ -960,6 +960,9 @@ export const DE: Textos = {
     cancelar: "Abbrechen",
     cancelando: "Wird abgebrochen…",
     abrir: "Xaman öffnen",
+    /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
+    otraVez: "Xaman noch einmal öffnen",
+    noSalio: "Wurde die Anfrage in Xaman nicht angezeigt? Öffne sie hier noch einmal. Es ist dieselbe Anfrage, also wird nichts doppelt signiert.",
     qrAlt: "QR-Code zum Verbinden mit Xaman",
     qrPie: "Am Computer: Scann ihn mit Xaman.",
     hoja: {

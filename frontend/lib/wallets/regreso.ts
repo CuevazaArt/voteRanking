@@ -6,6 +6,10 @@
  * Sin la consulta ni el ancla: pueden traer algo que no es de esta página. */
 export const paginaDeAhora = (): string => window.location.origin + window.location.pathname;
 
+/** ¿El sitio está en el mismo teléfono que Xaman? */
+export const enElCelular = (): boolean =>
+  typeof window !== "undefined" && Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+
 /** La página donde pidió la firma, para que Xaman la abra al terminar. Sin esto,
  * Xaman solo ofrece "Close" y la persona se queda ahí sin ver su voto.
  *
@@ -15,7 +19,7 @@ export const paginaDeAhora = (): string => window.location.origin + window.locat
  * `app` y `web` van iguales a propósito: así Xaman mueve la pestaña que abrió si sigue
  * viva, y si no abre esta dirección, pero nunca las dos cosas. */
 export function regreso(): { app: string; web: string } | undefined {
-  if (typeof window === "undefined" || !window.matchMedia?.("(pointer: coarse)").matches) return undefined;
+  if (!enElCelular()) return undefined;
   const pagina = paginaDeAhora();
   return { app: pagina, web: pagina };
 }

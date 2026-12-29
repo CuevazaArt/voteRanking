@@ -267,7 +267,9 @@ test("a medio firmar, ni Escape ni un toque en el fondo cierran la hoja; la ✕ 
   const viva = hoja().querySelector("[role=status][aria-live]")!;
   assert.ok((viva.textContent ?? "").includes(T.recorrido.teToca), "el estado sigue en la región viva");
   assert.equal(viva.querySelector("a, button, img"), null);
-  assert.deepEqual([...hoja().querySelectorAll(".sheet-firma > *")].map((e) => e.tagName), ["A", "P", "FIGURE", "BUTTON"]);
+  assert.deepEqual([...hoja().querySelectorAll(".sheet-firma > *")].map((e) => e.tagName), ["A", "SPAN", "P", "FIGURE", "BUTTON"]);
+  // El `span` es el aviso de abrirla otra vez (components/AbrirXaman.tsx): vacío hasta que haga falta.
+  assert.equal(hoja().querySelector(".sheet-firma > span")!.textContent, "");
   await act(async () => { hoja().querySelector<HTMLButtonElement>(".sheet-close")!.click(); await respiro(100); });
   assert.equal(hoja().open, false);
   assert.equal(s.solicitudes[0].cancelada, true, "cerrar con la ✕ no la quitó de Xaman");
