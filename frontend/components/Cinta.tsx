@@ -5,7 +5,7 @@ import { confirmar } from "@/lib/confirmar";
 import { displayName } from "@/lib/explorer";
 import type { RankingRow } from "@/lib/types";
 import { useCinta } from "@/lib/usarCinta";
-import { formatXrp, myVotes, voteChoices, waitText, type WalletStatus } from "@/lib/vote";
+import { formatXrp, voteChoices, waitText, type WalletStatus } from "@/lib/vote";
 import Avatar from "./Avatar";
 import CintaRiel, { type MandoDelRiel } from "./CintaRiel";
 import EsperaDeXaman from "./EsperaDeXaman";
@@ -108,8 +108,8 @@ export default function Cinta({ galaxy, topic, rows, status, statusKnown, now, c
           const fila = filas.get(slug);
           return (
             <>
-              {fila && <span className="cinta-todos">{t.todos(lugar(fila.rank))}</span>}
-              {myVotes(status, slug) && (
+              {fila && fila.votes > 0 && <span className="cinta-todos">{t.todos(lugar(fila.rank))}</span>}
+              {status.free_vote?.candidate === slug && (
                 <span className="cinta-mia">
                   {wallet.address ? <Avatar address={wallet.address} size={26} /> : <span aria-hidden="true">♥</span>}
                   <span className="sr-only">. {t.tuVoto}</span>

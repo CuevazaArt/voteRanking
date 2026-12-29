@@ -13,7 +13,7 @@ export const PRACTICA_JA: typeof PRACTICA_ES = {
   votar: "本番の投票をする",
   aqui: "ここでの練習の票は{nombre}に入っています。票には数えられません。",
   quitar: "練習の票を取り消す",
-  quitarPregunta: "このトピックの練習の票を取り消しますか？アカウントから消去されます。",
+  quitarPregunta: "このテーマの練習の票を取り消しますか？アカウントから消去されます。",
   trove: {
     titulo: "練習の票",
     que: "票には数えられません。見られるのは自分だけです。このウォレットを接続すれば、シーズンが終わるまでどの端末でも見られます。",

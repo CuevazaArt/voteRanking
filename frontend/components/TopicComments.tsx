@@ -23,6 +23,7 @@ import {
 } from "@/lib/comentarios";
 import { confirmar } from "@/lib/confirmar";
 import { armarRamas, contestable } from "@/lib/conversacion";
+import { alPintar, enfocarElPrimero } from "@/lib/foco";
 import { ago, can, checkLength, LIMITS, shareable, type Candidato } from "@/lib/forum";
 import { cue } from "@/lib/sound";
 import { medir } from "@/components/Medicion";
@@ -151,7 +152,7 @@ export default function TopicComments({ galaxy, topic, titulo }: {
   if (!pagina) {
     return problema ? (
       <section className="card comments" aria-labelledby="comments">
-        <h2 id="comments">{t.titulo}</h2>
+        <h2 id="comments" tabIndex={-1}>{t.titulo}</h2>
         <p className="sheet-error" role="alert">{problema}</p>
         {problema !== todos.foro.errores.not_found && (
           <p><button type="button" className="secondary" onClick={() => { setProblema(""); void cargar(); }}>{todos.acceso.elegir.otraVez}</button></p>
@@ -202,7 +203,7 @@ export default function TopicComments({ galaxy, topic, titulo }: {
   return (
     <section className="card comments" aria-labelledby="comments">
       <header className="comments-head">
-        <h2 id="comments">{t.titulo}</h2>
+        <h2 id="comments" tabIndex={-1}>{t.titulo}</h2>
         {pagina.count > 0 && <span className="comments-count">{t.cuenta(pagina.count)}</span>}
       </header>
       <p className="note">{lista.length ? t.entrada : !cierre ? t.vacia : ""}</p>
@@ -334,7 +335,7 @@ function ItemDeComentario({ c, now, topic, titulo, candidatos, reacciona, aQuien
   /** Abre el campo para contestarle; sin él, no se puede. */
   responder?: () => void;
   campo: ReactNode;
-  onCambio: () => void;
+  onCambio: () => unknown;
 }) {
   const { member } = useForum();
   const todos = useTextos();
@@ -352,11 +353,15 @@ function ItemDeComentario({ c, now, topic, titulo, candidatos, reacciona, aQuien
   // Plegado por una falta, en espera o retirado: no se comparte (escalera de alcance).
   const publico = shareable(c);
 
+  /** El foco se queda aquí cuando lo que se tocó ya no está; sin el comentario, en el título de la sección. */
+  const alComentario = () => alPintar(() => enfocarElPrimero(document.getElementById(`comment-${c.id}`), document.getElementById("comments")));
+
   async function retirar() {
     if (!(await confirmar({ accion: h.retirar, texto: h.confirmarRetiro }))) return;
     try {
       await forumApi(`posts/${c.id}`, { method: "DELETE" });
-      onCambio();
+      await onCambio();
+      alComentario(); // el botón se fue con el texto, o el comentario entero
     } catch (err) {
       setNota(decir(err));
     }
@@ -418,7 +423,7 @@ function ItemDeComentario({ c, now, topic, titulo, candidatos, reacciona, aQuien
         </div>
       )}
       {reportando && (
-        <ReportForm kind="post" targetId={c.id} onClose={(msg) => { setReportando(false); setNota(msg); onCambio(); }} />
+        <ReportForm kind="post" targetId={c.id} onClose={(msg) => { setReportando(false); setNota(msg); alComentario(); void onCambio(); }} />
       )}
       {nota && <p role="status" className="note">{nota}</p>}
       {campo}

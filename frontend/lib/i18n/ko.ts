@@ -722,7 +722,7 @@ export const KO: Textos = {
       quitarEleccion: "내 선택 취소하기",
       /** Los Empujones de la persona en un candidato, junto a "Tu voto": nunca se suman a los votos. */
       empujonesTuyos: (n: number) => `내 밀어주기 ${numero(n)}회`,
-      votarPor: (nombre: string) => `${nombre}에 투표하기`,
+      votarPor: (nombre: string) => `${nombre}, 투표하기`,
       votar: "투표하기",
       comoSeVota: "투표는 이렇게 해요",
       comoSeVotaNota: "시즌마다 한 표, 가격은 없고 나중에 옮길 수 있어요",
@@ -805,6 +805,7 @@ export const KO: Textos = {
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (_votos: number) => "{nombre}: 지금 {lugar}위, {votos}표예요.",
         practica: "연습 표였어요. 이 브라우저에만 저장됐어요.",
+        otraCuenta: "Xaman의 다른 계정({cuenta})으로 서명했어요. 이 표는 그 계정의 표이고, 여기에 연결된 계정의 표가 아니에요.",
       },
       /** No se firmó nada nuevo: hay un voto anterior por resolver. */
       anterior: {

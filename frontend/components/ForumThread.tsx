@@ -22,6 +22,7 @@ import {
   ORDENES_DE_RAMAS, type OrdenDeRamas,
 } from "@/lib/conversacion";
 import { confirmar } from "@/lib/confirmar";
+import { alPintar } from "@/lib/foco";
 import {
   ago, can, checkLength, LIMITS, REMOVAL_CATEGORIES, REPORT_REASONS, type Candidato, type Post, type Thread,
 } from "@/lib/forum";
@@ -248,7 +249,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
   /** Abre el campo para contestarle; sin él, no se puede. */
   responder?: () => void;
   campo: ReactNode;
-  onChange: () => void;
+  onChange: () => unknown;
 }) {
   const { member } = useForum();
   const todos = useTextos();
@@ -262,11 +263,15 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
   const [note, setNote] = useState("");
   const traducible = useTraducible("post", post.id, post.lang);
 
+  /** El foco se queda en este mensaje cuando lo que se tocó ya no está. */
+  const alMensaje = () => alPintar(() => document.getElementById(`m${post.id}`)?.focus());
+
   async function withdraw() {
     if (!(await confirmar({ accion: t.retirar, texto: t.confirmarRetiro }))) return;
     try {
       await forumApi(`posts/${post.id}`, { method: "DELETE" });
-      onChange();
+      await onChange();
+      alMensaje(); // el botón se fue con el texto
     } catch (err) {
       setNote(decir(err));
     }
@@ -328,7 +333,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
       )}
       {reporting && (
         <ReportForm kind={presenta ? "thread" : "post"} targetId={presenta ? thread.id : post.id}
-                    onClose={(msg) => { setReporting(false); setNote(msg); onChange(); }} />
+                    onClose={(msg) => { setReporting(false); setNote(msg); alMensaje(); void onChange(); }} />
       )}
       {note && <p role="status" className="note">{note}</p>}
       {campo}

@@ -217,10 +217,13 @@ export default function VoteArena({
 
   if (season === null) {
     return (
-      <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
-        <h2 id="votar-titulo">{heading ?? t.titulo}</h2>
-        <p>{t.sinTemporada}</p>
-      </section>
+      <>
+        <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
+          <h2 id="votar-titulo">{heading ?? t.titulo}</h2>
+          <p>{t.sinTemporada}</p>
+        </section>
+        {podio}
+      </>
     );
   }
 

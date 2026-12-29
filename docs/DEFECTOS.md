@@ -86,6 +86,37 @@ Before inviting the first voters the whole site was reviewed again: the code (te
 
 Still open, to be decided (the report of that review lists it with its options): what is offered on arrival (the measurement notice, the theater on a phone, the ties at zero), the "XRPL EVM Sidechain · Coming soon" notice in the footer, the word "forever" in the site's description, the names for connecting and for "Support", and the test comments and votes that show today. The public sample pages (`/animations`, `/parties`, `/theater`) were decided on December 28, 2026: they open only for the admin, and everyone else sees "page not found" ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages"). Not fixed because they need a new text or a test on a phone: the vote details box with no name for the screen reader (`Recorrido.tsx`), the quick bar that paints the previous language's names for a moment, and the topic sections that appear late and push the page.
 
+## Button-by-button review of December 29, 2026
+
+Every page, button, sheet, filter and link, with and without a session, on a phone and on a computer, in the six languages. The published site was only looked at; everything that writes was tried on a test copy with a simulated wallet and sample data. Nothing serious showed up on the published site. No internal link or anchor is broken.
+
+| Where | What happened | Severity | Status |
+|---|---|---|---|
+| Write first, connect later (Jury Room and comments) | "Connect wallet to post" gave no way to open Xaman again or to cancel. | High | Fixed: the same waiting notice as everywhere else. |
+| Vote sheet | With another account active in Xaman, the vote counts for that account and the page called it "your vote". | Medium | Fixed: the sheet says which account it counts for. |
+| Vote sheet | Closing it while connecting left a connection waiting out of sight. | Medium | Fixed: closing it with ✕ cancels it; Escape and a touch outside do not close it halfway. |
+| Vote sheet | "Keep voting" could offer a topic already voted. | Low | Fixed. |
+| Quick bar, ribbon | A Boost with no free vote was announced as "Your vote is here". | Medium | Fixed. |
+| Charts, archive, vote page, Trove, ribbon | A candidate with no votes still had a place ([PORTADA.md](PORTADA.md): no votes, no place). | Medium | Fixed in all of them. |
+| Trove | A rival appeared by its short name in English. | Low | Fixed. |
+| Topic | If history, radar or trends failed, the whole page fell; the podium vanished between seasons. | Medium | Fixed: each part fails on its own. |
+| Header | The notice of a failed connection could not be closed and followed the person around. | Low | Fixed: it closes, and it goes away when changing pages. |
+| Several sheets | Keyboard focus was lost after canceling, signing out, removing or reporting. | Low | Fixed: `lib/foco.ts` and `FocoDeVuelta`. |
+| Data tables | On a phone they scroll sideways and the keyboard could not reach them. | Low | Fixed. |
+| Korean and Japanese | Korean words were cut in half at the end of a line; Japanese used two words for "topic". | Medium | Fixed. |
+| Thread with one message, on a phone | An empty box. | Low | Fixed. |
+| Jury Room | Withdrawing the message that opens a conversation left its title public. | Medium | Fixed: the title and its translation go with it. |
+| Jury Room | Several requests at once could go past the daily limits. | Medium | Fixed: one at a time per person. |
+| Jury Room | A post withdrawn while it waited for review could still be approved, and one withdrawn while it was being translated kept its translation. | Low | Fixed. |
+| Grand Ranking | From March 1 it would have invited people to propose candidates that cannot be accepted. | Medium | Fixed: it opens no round. |
+| Moderation | Some reasons and the title of a proposal were stored in Spanish. | Low | Fixed: in English, the base language. |
+| Account | A moderator who deleted the account kept the role on returning. | Medium | Fixed. |
+| Search | One or two letters kept the database busy for 0.8 s. | Medium | Fixed: 0.014 s, with the same results. |
+| Vote art | In the first ten minutes of a season it could carry the number of the previous one. | Low | Fixed. |
+| Reader's cache | Asking to sign in or signing out emptied it for everyone. | Low | Fixed. |
+
+Left as they are, all minor: a vote with a single signature sent in the last seconds of a season; the daily cap of contact notices, which junk could use up; the supports and reports of a deleted account, which stay without a name; and "Didn't the request show up?", which can appear even though Xaman did open.
+
 ## Seen and fine (not defects)
 
 - Practice votes appear in the list but not in the header's total or in the chart: that is on purpose, because they do not go to the chain.

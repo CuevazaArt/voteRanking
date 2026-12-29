@@ -63,6 +63,8 @@ export type VoteVerdict = {
   candidate_votes?: number | null;
   /** Los Empujones que lleva el candidato en la temporada: van aparte y no cambian su lugar. */
   candidate_boosts?: number | null;
+  /** Con qué cuenta se firmó; null si su dueño oculta sus votos. */
+  wallet?: string | null;
 };
 
 /** El pago llegó, y si contó solo lo lee su dueño con su sesión (docs/CLEAN_COUNT.md). `waiting`:

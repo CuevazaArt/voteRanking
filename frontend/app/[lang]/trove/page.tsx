@@ -29,7 +29,7 @@ export default async function MyVotesPage({ params }: { params: Params }) {
   return (
     <article className="guide">
       <Banderines />
-      <h1>{t.titulo}</h1>
+      <h1 tabIndex={-1}>{t.titulo}</h1>
       <p className="lead">{t.entrada}</p>
       <EstadoDeCuenta />
       <MyVotes />

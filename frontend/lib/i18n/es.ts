@@ -852,6 +852,8 @@ export const ES = {
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (votos: number) => `{nombre} va en el lugar {lugar} con {votos} ${votos === 1 ? "voto" : "votos"}.`,
         practica: "Fue un voto de práctica: se guardó solo en este navegador.",
+        /** Firmó con otra cuenta de su Xaman: el voto es de esa. */
+        otraCuenta: "Firmaste con otra cuenta de Xaman, {cuenta}. El voto cuenta para esa cuenta, no para la que tienes conectada aquí.",
       },
       /** Al reintentar, si resulta que el voto anterior ya se había firmado. */
       /** No se firmó nada nuevo: hay un voto anterior por resolver. */

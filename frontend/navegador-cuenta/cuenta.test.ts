@@ -396,6 +396,26 @@ test("en la computadora, conectar desde la Sala del jurado abre la misma hoja, y
   }
 });
 
+test("en el celular, conectar desde un texto a medias deja a la vista cómo abrir Xaman y cómo cancelar, y el foco vuelve al botón", async () => {
+  const { pagina, contexto } = await visita({ porServidor: true }, true);
+  try {
+    await llegar(pagina, "/en/jury-room");
+    await pagina.getByRole("button", { name: "Start a thread" }).click();
+    const formulario = pagina.locator("form.forum-form");
+    await formulario.locator("#hilo-titulo").fill("Size or texture?");
+    await formulario.locator("textarea").fill("Texture matters more than size.");
+    const publicar = formulario.locator("button[type=submit]");
+    await publicar.click();
+    await formulario.getByRole("link", { name: /^Open Xaman/ }).waitFor();
+    await formulario.getByRole("button", { name: "Cancel", exact: true }).click();
+    await formulario.getByRole("link", { name: /^Open Xaman/ }).waitFor({ state: "detached" });
+    await pagina.waitForFunction(() => document.activeElement?.matches("form.forum-form button[type=submit]"));
+    assert.equal(await formulario.locator("textarea").inputValue(), "Texture matters more than size.");
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("si el código no carga, la hoja lo dice y ofrece abrir Xaman", async () => {
   const { pagina, contexto } = await visita({ porServidor: true, sinCodigo: true });
   try {

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { confirmar } from "@/lib/confirmar";
 import { alternarGusto, faltaLaEdad, idiomaDeLaCuenta, leerEdad } from "@/lib/cuenta";
 import { anotar } from "@/lib/fases";
+import { alPintar, elBotonDelMenu, enfocarElPrimero } from "@/lib/foco";
 import type { Member } from "@/lib/forum";
 import { forumApi, salirEnElRanking } from "@/lib/forumApi";
 import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA } from "@/lib/i18n/idiomas";
@@ -42,7 +43,7 @@ const alCambiarElAncho = (avisa: () => void) => {
 const useEnElMenu = () => useSyncExternalStore(alCambiarElAncho, () => window.matchMedia(ANGOSTA).matches, () => false);
 
 export function AccountChip() {
-  const { account, address, member, state, busy, error, connector, connect, ready } = useWallet();
+  const { account, address, member, state, busy, error, connector, connect, dismissError, ready } = useWallet();
   const todos = useTextos();
   const t = todos.cuenta;
   const acercarse = useAlAcercarse();
@@ -63,8 +64,17 @@ export function AccountChip() {
     if (!address && abierta) { setAbierta(false); used.current = true; }
     if (!used.current) return;
     used.current = false;
-    if (!document.querySelector("dialog[open]")) root.current?.querySelector("button")?.focus();
+    if (!document.querySelector("dialog[open]")) enfocarElPrimero(root.current?.querySelector("button"), elBotonDelMenu());
   }, [address]);
+
+  // Un aviso de lo que falló aquí no acompaña a la persona a la página siguiente.
+  const ruta = usePathname();
+  const vista = useRef(ruta);
+  useEffect(() => {
+    if (vista.current === ruta) return;
+    vista.current = ruta;
+    dismissError();
+  }, [ruta, dismissError]);
 
   const nombre = member?.nickname ?? (address ? walletLabel(address) : "");
   const estado = state === "vencida" ? t.estado.vencida : connector.practice ? t.estado.practica : t.estado.dentro;
@@ -73,13 +83,23 @@ export function AccountChip() {
     setAbierta(false);
     used.current = true;
     // El botón que la abrió se quedó en el menú cerrado: el foco vuelve al del menú.
-    if (enElMenu) requestAnimationFrame(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>(".menu-boton")?.focus(); });
+    if (enElMenu) requestAnimationFrame(() => { if (document.activeElement === document.body) elBotonDelMenu()?.focus(); });
   };
   // Conectar desde la cabecera no tenía dónde decir qué falló.
   const avisos = (
     <>
       {busy && desdeAqui && <span className="account-error account-espera"><EsperaDeXaman /></span>}
-      {error && !busy && !abierta && <span className="account-error" role="alert">{error}</span>}
+      {error && !busy && !abierta && (
+        <span className="account-error account-fallo">
+          <span role="alert">{error}</span>
+          <button type="button" className="account-quitar" onClick={() => {
+            dismissError();
+            setTimeout(() => enfocarElPrimero(root.current?.querySelector("button"), elBotonDelMenu()), 0);
+          }}>
+            <span aria-hidden="true">✕</span><span className="sr-only">{t.cerrar}</span>
+          </button>
+        </span>
+      )}
     </>
   );
 
@@ -553,6 +573,11 @@ function PreguntaDeEdad() {
 
   return (
     <dialog ref={hoja} className="sheet age-sheet" aria-labelledby={`${id}-titulo`}
+            // El botón de conectar ya no está: el foco pasa a la hoja que esperaba debajo, o al menú o la cuenta.
+            onClose={() => alPintar(() => {
+              if (document.activeElement !== document.body) return;
+              enfocarElPrimero(document.querySelector<HTMLElement>("dialog[open] h2"), document.querySelector<HTMLElement>(".wallet-chip"), elBotonDelMenu());
+            })}
             // Escape es "ahora no": sin contestar no queda una cuenta a medias.
             onCancel={(e) => {
               e.preventDefault();

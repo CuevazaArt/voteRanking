@@ -182,7 +182,7 @@ function Tira({ filas, suyos, address, colores }: Omit<Dibujo, "votado">) {
       {filas.map((f, i) => (
         <span key={f.candidate} className="camara-pieza" data-mia={suyos.has(f.candidate) ? "true" : undefined}
               style={{ left: i * PASO + (PASO - PIEZA) / 2, width: PIEZA, "--accent": colorEn(colores, f.candidate) } as CSSProperties}>
-          <span className="cinta-lugar" data-medalla={medal(f.rank, f.votes) ? "true" : undefined}>{medal(f.rank, f.votes) ?? lugar(f.rank)}</span>
+          <span className="cinta-lugar" data-medalla={medal(f.rank, f.votes) ? "true" : undefined}>{f.votes > 0 ? medal(f.rank, f.votes) ?? lugar(f.rank) : null}</span>
           <PostuladoImagen slug={f.candidate} size={62} />
           <span className="cinta-nombre">{displayName(f)}</span>
           {suyos.has(f.candidate) && <span className="cinta-mia">{address ? <Avatar address={address} size={26} /> : "♥"}</span>}
@@ -205,7 +205,7 @@ function Marcas({ filas, suyos, address, encuadre, votado }: Omit<Dibujo, "color
           <span key={f.candidate} className="camara-marca" data-votado={elVotado ? "true" : undefined}
                 style={{ left: x, bottom: ALTO - LISTON + SOBRE * encuadre.escala + 9, "--punta": `${punta}px` } as CSSProperties}>
             {address ? <Avatar address={address} size={elVotado ? 34 : 22} /> : "♥"}
-            <b>{lugar(f.rank)}</b>
+            {f.votes > 0 && <b>{lugar(f.rank)}</b>}
           </span>
         );
       })}

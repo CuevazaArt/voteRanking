@@ -59,10 +59,12 @@ export default async function SharedVote({ params }: { params: Params }) {
       <h1 className="share-name">{name}</h1>
       <p className="lead">{info.title}</p>
       <p>
-        <Rico
-          frase={t.vaEn(row.votes)}
-          con={{ lugar: <strong>{row.rank}</strong>, votos: <strong>{todos.comun.numero(row.votes)}</strong> }}
-        />
+        {row.votes > 0 ? (
+          <Rico
+            frase={t.vaEn(row.votes)}
+            con={{ lugar: <strong>{row.rank}</strong>, votos: <strong>{todos.comun.numero(row.votes)}</strong> }}
+          />
+        ) : todos.comun.sinVotos}
       </p>
       <Enlace href={rutaDelTema(topic)} className="button-link">{t.ver}</Enlace>
       <p className="note">

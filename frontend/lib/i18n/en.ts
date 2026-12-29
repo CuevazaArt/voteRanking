@@ -825,6 +825,7 @@ export const EN: Textos = {
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (n: number) => `{nombre} is #{lugar} with {votos} ${n === 1 ? "vote" : "votes"}.`,
         practica: "That was a practice vote: it was saved only in this browser.",
+        otraCuenta: "You signed with another account in Xaman, {cuenta}. The vote counts for that account, not for the one you're connected with here.",
       },
       /** No se firmó nada nuevo: hay un voto anterior por resolver. */
       anterior: {

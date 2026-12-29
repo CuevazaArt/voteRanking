@@ -9,7 +9,6 @@ import { coloresDeTema } from "@/lib/palette";
 import { pedirMesa, type MesaPedida } from "@/lib/pedirMesa";
 import { rutaDelTema } from "@/lib/rutas";
 import { anotarToque, olvidarUltimo, ultimo } from "@/lib/ultimo";
-import { myVotes } from "@/lib/vote";
 import Hoja from "./Hoja";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
@@ -111,7 +110,7 @@ function EnLaMesa({ mesa, hoja }: { mesa: Mesa; hoja: HojaDelVoto }) {
         <Hoja titulo={t.titulo} bajo={title} onClose={() => { if (!cambiando.current) cerrar(); }}>
           <ul className="elegir-candidato">
             {shown.map((r) => {
-              const mio = myVotes(status, r.candidate);
+              const mio = status.free_vote?.candidate === r.candidate; // un Empujón no es su voto
               return (
                 <li key={r.candidate}>
                   <button type="button" className="secondary" onClick={() => setCandidate(r.candidate)}>
