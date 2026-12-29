@@ -19,11 +19,13 @@ import BotonDeReporte, { NotaDeReporte } from "./BotonDeReporte";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
+import { MiPractica } from "./Practica";
 import Puerta from "./Puerta";
 import Rico from "./Rico";
 import { FraseDeCarrera, rivalidadCorta } from "./Rivalidad";
 import Avatar from "./Avatar";
 import { MejorDefensa, useDefensas, useVoces, VocesDe } from "./Voces";
+import { usePractica } from "./usePractica";
 import { useToqueGuardado } from "./useToqueGuardado";
 import { useVotar } from "./useVotar";
 import VoteSheet from "./VoteSheet";
@@ -189,6 +191,9 @@ export default function VoteArena({
 
   /** Nadie ha votado aquí: se invita al primero en vez de repetir "sin votos" en cada fila. */
   const sinVotos = shown.every((r) => r.votes === 0);
+  // Su voto de práctica en este tema (docs/PRACTICA.md): se dice aparte y nunca toca la tabla.
+  const practicado = usePractica().en(topic)?.candidate;
+
   const free = status.free_vote;
   // La elección en espera se muestra mientras no hay voto que cuente; con el voto puesto, se olvida.
   const eleccion = guardada && !free && !status.hidden && rows.some((r) => r.candidate === guardada.candidate) ? guardada : null;
@@ -273,6 +278,7 @@ export default function VoteArena({
           <span><FraseDeCarrera de={carrera} nombreDe={nameOf} t={p.rivalidad} /></span>
         </p>
       )}
+      <MiPractica topic={topic} />
       {practice && (
         <p className="practice-note">
           <strong>{t.practicaFuerte}</strong> {t.practica}{" "}
@@ -309,6 +315,7 @@ export default function VoteArena({
                         .filter(Boolean).join(todos.comun.punto)}
                     </span>
                   )}
+                  {practicado === r.candidate && <span className="arena-mine practica-marca">{todos.practica.sello}</span>}
                   {!mine && eleccion?.candidate === r.candidate && (
                     <span className="arena-mine arena-pick">{t.tuEleccion} · {t.eleccionSinContar}</span>
                   )}

@@ -7,6 +7,7 @@
 // días. Cada texto dice una sola cosa. Un botón dice lo que pasa al tocarlo.
 import type { Textos } from "./es.ts";
 import { AJUSTES_EN } from "./ajustes/en.ts";
+import { PRACTICA_EN } from "./practica/en.ts";
 import { LIGA_EN } from "./liga/en.ts";
 import { MANUAL_EN } from "./manual/en.ts";
 import { SOCIAL_EN } from "./social/en.ts";
@@ -3659,6 +3660,8 @@ export const EN: Textos = {
   social: SOCIAL_EN,
   /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/en.ts. */
   ajustes: AJUSTES_EN,
+  /** Los votos de práctica por wallet (docs/PRACTICA.md): lib/i18n/practica/en.ts. */
+  practica: PRACTICA_EN,
   cinta: {
     titulo: "Your Ribbon",
     entrada:
