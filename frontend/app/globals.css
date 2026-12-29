@@ -1253,6 +1253,18 @@ a.red:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4
     grid-template-areas: "place img name bar votes button report";
   }
 }
+/* Sin ningún voto, el recuadro de arriba ya lo dice: las filas van limpias, sin lugar ni cuenta. */
+.arena-list[data-sin-votos] :is(.arena-place, .arena-votes) { display: none; }
+.arena-list[data-sin-votos] li { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "img name button" "bar bar bar"; }
+.arena-list.con-reporte[data-sin-votos] li { grid-template-areas: "img name button" "bar bar report"; }
+@media (max-width: 359px) {
+  .arena-list[data-sin-votos] li, .arena-list.con-reporte[data-sin-votos] li { grid-template-areas: "img name name" "bar bar report" "button button button"; }
+}
+@media (min-width: 820px) {
+  .arena-list[data-sin-votos] li, .arena-list.con-reporte[data-sin-votos] li {
+    grid-template-columns: 52px minmax(0, 1.2fr) minmax(60px, 1fr) auto auto; grid-template-areas: "img name bar button report";
+  }
+}
 .signal > p { margin: 4px 0; }
 .signal-facts { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
 .signal-group { border-left: 4px solid var(--gold); padding: 4px 10px; background: rgba(255, 181, 46, 0.08); border-radius: 6px; }
@@ -1661,6 +1673,10 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .adios-cierre { grid-area: cierre; align-self: start; color: var(--muted); }
 
 /* ---- Permanencia: rivalidad, siguiente ranking, conversación y los votos de cada quien (docs/PERMANENCIA.md) ---- */
+
+/* Un tema sin votos invita al primero. */
+.arena-libre { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--gold); border-radius: 14px; background: rgba(255, 181, 46, 0.1); }
+.arena-libre strong { display: block; font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.2rem; line-height: 1.2; }
 
 /* Rivalidad: la carrera más cerrada sobre la tabla y, en cada fila mía, a cuánto está del siguiente lugar. */
 .arena-race {

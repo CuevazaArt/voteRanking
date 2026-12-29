@@ -25,6 +25,8 @@ The rule: **nothing is deleted and no address stops working.** Whatever is not t
 
 `#charts` comes open when that is what the visitor came for: the all-time total, another season, a topic by regions or one that cannot be voted on.
 
+A topic nobody has voted on invites the first vote: above the list it says "The crown is free", and the rows carry neither place nor count until a vote arrives (`components/VoteArena.tsx`).
+
 What was decided before stays the same: the home page opens with a real topic, with theater, party and music, and with the eight topics at the front; after voting, the order is comment, share and next topic.
 
 ## 3. The phone menu

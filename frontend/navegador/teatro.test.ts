@@ -439,6 +439,29 @@ test("la bienvenida de los invitados dice en tres pasos cómo se vota, antes del
   }
 });
 
+test("un tema sin ningún voto invita al primero, y sus filas van limpias; con uno, vuelve a ser una lista", async () => {
+  const contexto = await navegador!.newContext({ ...CELULAR, reducedMotion: "reduce" });
+  const p = await contexto.newPage();
+  try {
+    await p.goto(`${SITIO}/ja/topic/${FRENTE.topic}`, { waitUntil: "load" });
+    const t = DICCIONARIOS.ja;
+    assert.equal(await p.locator(".arena-libre").innerText().then((x) => x.replace(/\s+/g, " ")), `${t.teatro.lienzo.libre} ${t.voto.mesa.coronaLibre}`);
+    assert.equal(await p.locator(".arena-list > li").count(), CONSENSOS.length);
+    assert.equal(await p.locator(".arena-list :is(.arena-place, .arena-votes):visible").count(), 0);
+    assert.equal(await p.locator(".arena-race").count(), 0, "sin votos no hay carrera que contar");
+    assert.ok(await p.locator(".arena-list button[data-toque]").first().isVisible());
+    const { violations } = await new AxeBuilder({ page: p }).include(".arena").withTags(ETIQUETAS).analyze();
+    assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), []);
+    if (CAPTURAS) await p.screenshot({ path: `${CAPTURAS}/tema-sin-votos-ja.png` });
+    await p.goto(`${SITIO}/pt/topic/${FRENTE.topic}`, { waitUntil: "load" });
+    await p.locator(".arena-list > li").first().waitFor();
+    assert.equal(await p.locator(".arena-libre").count(), 0);
+    assert.ok(await p.locator(".arena-list .arena-place").first().isVisible());
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("compartir y la Sala del jurado, juntos: en el duelo y en la cinta, y llevan a ese ranking", async () => {
   await conPortada(ESCRITORIO, "en", async (p) => {
     const foro = "/en/jury-room?topic=programmers-drink";

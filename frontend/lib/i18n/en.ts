@@ -673,6 +673,8 @@ export const EN: Textos = {
       titulo: "Vote",
       sinTemporada: "There's no open season right now, so voting is on hold for the moment.",
       enlaceSinCandidato: "The link asked for a candidate that isn't in this topic. Pick one from the list.",
+      /** El recuadro de un tema sin ningún voto, bajo "La corona está libre" (teatro.lienzo.libre). */
+      coronaLibre: "No votes here yet. The first one takes first place.",
       sinWallet:
         "Tap Vote to pick your favorite. Your vote has no price, and you can move it. "
         + "A wallet makes it count: {guia:how to create a test one}.",

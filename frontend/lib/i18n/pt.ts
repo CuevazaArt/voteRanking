@@ -653,6 +653,7 @@ export const PT: Textos = {
       titulo: "Vote",
       sinTemporada: "Não há nenhuma temporada aberta agora, então por enquanto não dá para votar.",
       enlaceSinCandidato: "O link pedia um candidato que não está neste tema. Escolha um da lista.",
+      coronaLibre: "Ainda não há votos aqui. O primeiro fica com o primeiro lugar.",
       sinWallet:
         "Toque em Votar para escolher seu favorito. Seu voto não tem preço e você pode movê-lo. "
         + "Com uma carteira, ele passa a contar: {guia:como criar uma de teste}.",

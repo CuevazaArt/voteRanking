@@ -697,6 +697,8 @@ export const ES = {
       sinTemporada: "No hay una temporada abierta en este momento, así que por ahora no se puede votar.",
       /** Un enlace con el voto preparado que nombra a alguien que aquí no compite (docs/AGENTES.md). */
       enlaceSinCandidato: "El enlace pedía a un candidato que no está en este tema. Elige uno de la lista.",
+      /** El recuadro de un tema sin ningún voto, bajo "La corona está libre" (teatro.lienzo.libre). */
+      coronaLibre: "Aquí todavía no hay votos. El primero se queda con el primer lugar.",
       sinWallet:
         "Toca Votar para elegir a tu favorito. Tu voto no tiene precio y lo puedes mover. "
         + "Una wallet hace que cuente: {guia:cómo crear una de prueba}.",

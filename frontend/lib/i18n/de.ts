@@ -674,6 +674,7 @@ export const DE: Textos = {
       titulo: "Stimm ab",
       sinTemporada: "Gerade ist keine Saison offen, deshalb kannst du im Moment nicht abstimmen.",
       enlaceSinCandidato: "Der Link nannte jemanden, der in diesem Thema nicht dabei ist. Wähl jemanden aus der Liste.",
+      coronaLibre: "Hier gibt es noch keine Stimmen. Die erste holt den ersten Platz.",
       sinWallet:
         "Tippe auf Abstimmen und wähl deinen Favoriten. Deine Stimme hat keinen Preis, und du kannst sie verschieben. "
         + "Mit einer Wallet zählt sie: {guia:So erstellst du eine Test-Wallet}.",

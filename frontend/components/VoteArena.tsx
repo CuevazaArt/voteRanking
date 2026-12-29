@@ -187,6 +187,8 @@ export default function VoteArena({
     titulo.current?.focus({ preventScroll: true });
   };
 
+  /** Nadie ha votado aquí: se invita al primero en vez de repetir "sin votos" en cada fila. */
+  const sinVotos = shown.every((r) => r.votes === 0);
   const free = status.free_vote;
   // La elección en espera se muestra mientras no hay voto que cuente; con el voto puesto, se olvida.
   const eleccion = guardada && !free && !status.hidden && rows.some((r) => r.candidate === guardada.candidate) ? guardada : null;
@@ -259,7 +261,12 @@ export default function VoteArena({
           <Enlace href={TROVE}>{p.siguiente.misVotos}</Enlace>
         </p>
       )}
-      {carrera && (
+      {sinVotos && (
+        <p className="arena-libre">
+          <strong>{todos.teatro.lienzo.libre}</strong> <span>{t.coronaLibre}</span>
+        </p>
+      )}
+      {carrera && !sinVotos && (
         <p className="arena-race">
           <span aria-hidden="true">⚡ </span>
           {/* La frase va en un solo bloque: suelta, cada trozo se volvía una columna en pantallas angostas. */}
@@ -276,7 +283,7 @@ export default function VoteArena({
       )}
 
       <LayoutGroup>
-        <ol className={reportable && wallet.quickReport ? "arena-list con-reporte" : "arena-list"}>
+        <ol className={reportable && wallet.quickReport ? "arena-list con-reporte" : "arena-list"} data-sin-votos={sinVotos ? "true" : undefined}>
           {shown.map((r) => {
             const mine = myVotes(status, r.candidate);
             const name = displayName(r);

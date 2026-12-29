@@ -655,6 +655,7 @@ export const KO: Textos = {
       titulo: "투표",
       sinTemporada: "지금은 열려 있는 시즌이 없어서 당분간 투표할 수 없어요.",
       enlaceSinCandidato: "링크에 있던 후보는 이 주제에 없어요. 목록에서 골라 주세요.",
+      coronaLibre: "아직 표가 없어요. 첫 표가 1위를 차지해요.",
       sinWallet:
         "투표하기를 눌러 좋아하는 후보를 골라 보세요. 내 한 표에는 가격이 없고, 옮길 수도 있어요. "
         + "지갑을 연결하면 표로 반영돼요. {guia:테스트용 지갑 만드는 방법}.",
