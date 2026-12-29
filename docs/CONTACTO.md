@@ -2,7 +2,7 @@
 
 > **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-The voteRanking contact form: a page instead of a public email address. Whoever writes gets a **reference number on screen** and the message is stored for the admin to read. Built in December 2026. **It sends no email**: the automatic reply will arrive when the project has a domain and a sending service, two decisions that are still pending.
+The voteRanking contact form: a page instead of a public email address. Whoever writes gets a **reference number on screen** and the message is stored for the admin to read. Built in December 2026. **Whoever writes gets no email**: the automatic reply is still pending. The admin can get a notice by email when a message arrives (section 5); it is off until it is configured.
 
 It was asked for on December 15, 2026: a real and valid form, cautious enough to discourage spam, pranksters and anyone without a legitimate reason. The choice was to start right away with the reference number on screen and, on scope, to keep the form to just what is needed. That is why it is a single step, with no accounts, no wallet and no new parts.
 
@@ -49,7 +49,7 @@ In the `contact_messages` table (migration `0008_contacto.sql`): reference numbe
 
 ## 4. How the admin reads the messages
 
-**There is no notification when a message arrives**: with no email, someone has to go in and look.
+While the email notice of section 5 is off, nothing says that a message arrived: someone has to go in and look.
 
 1. **The inbox**, at `/contact/inbox`. Only the admin sees it (the wallet in `VR_ADMIN_WALLETS`), who signs in by signing with Xaman the same as in the forum's moderation. It shows the new, handled and discarded messages; each one can be marked, and the "Reply by email" button opens the mail program with the reference number in the subject. It depends on the site having its Xaman key (`NEXT_PUBLIC_XAMAN_API_KEY` on the web host): **while it is missing, the inbox cannot be opened.**
 2. **Meanwhile, in the database**, with this query:
@@ -61,21 +61,38 @@ WHERE status = 'new'
 ORDER BY created_at DESC;
 ```
 
-## 5. Where each thing lives
+## 5. The email notice to the admin
 
-- Server: `indexer/voteranking_indexer/contact.py` and the `/jury-room/contact...` routes in `api.py`. They live under `/jury-room` to use the bridge that already exists, with no new parts.
+Decided on December 29, 2026: one email per message, sent through the email service of the company that manages the domain. **It is off** until its five variables are in place on the server.
+
+- **What it carries:** the reference number, the reason and the time in UTC. **Never** the name, the email address or the text of whoever wrote: those stay in the inbox. It has no link either; it says to open the inbox on the site.
+- **When it is sent:** after the message is stored and the person already has their reference number. Nobody waits for the email. If sending fails, the message is there all the same.
+- **If the service does not answer**, or says it cannot do it right now, it is tried up to three times in about 20 seconds. If it still fails, the server log says so, with the reference number and the error number, and never the address or the key. A restart of the server at that moment loses the notice, never the message.
+- **Daily cap:** 20 notices in 24 hours. The last one says that no more will arrive for now and to look in the inbox. The count is kept in memory, so it starts again when the server restarts.
+- **One recipient only.** It is a variable on the server, it is not in the code and the form cannot change it.
+
+To switch it on: set up the sending domain and verify the recipient address in the email service, create a key that can only send email, store it first in the password manager, and then add the five variables of section 6 on the server. If one is missing or malformed, the notice stays off, the server log says which one, and the form works as usual. Removing `VR_AVISO_CONTACTO` switches it off.
+
+## 6. Where each thing lives
+
+- Server: `indexer/voteranking_indexer/contact.py`, the notice in `contact_notice.py` and the `/jury-room/contact...` routes in `api.py`. They live under `/jury-room` to use the bridge that already exists, with no new parts.
 - Site: `/contact` (`components/ContactForm.tsx`), `/contact/inbox` (`components/ContactInbox.tsx`), the footer link and the logic in `lib/contacto.ts`.
 - Texts: the `contacto` section of each dictionary (`frontend/lib/i18n/`). The translations are drafts, like the others.
-- Tests: `indexer/tests/test_contacto.py` and `frontend/lib/contacto.test.ts`.
+- Tests: `indexer/tests/test_contacto.py`, `indexer/tests/test_aviso_de_contacto.py` and `frontend/lib/contacto.test.ts`.
 
 | Variable | Where | What for |
 | --- | --- | --- |
 | `VR_CONTACT_SECRET` | The server (reader), optional | The key that signs the tickets. If it is missing, it is derived from `DATABASE_URL`, which is already secret: nothing needs to be configured. |
+| `VR_AVISO_CONTACTO` | The server, optional | With `1`, and the other four in place, each message sends a notice. Empty: off. |
+| `VR_AVISO_PARA` | The server, optional | The only address that receives the notice. It has to be verified in the email service. |
+| `VR_AVISO_DE` | The server, optional | The address it is sent from, on the domain set up for sending. |
+| `VR_AVISO_CUENTA` | The server, optional | The account identifier in the email service: 32 letters and digits. |
+| `VR_AVISO_CLAVE` | The server, optional, **secret** | A key that can only send email. |
 
-## 6. What is missing
+## 7. What is missing
 
 - **Seeing it really work**: sending a message from the published site and opening the inbox with the admin's wallet. The automated tests cover the server and the page's logic, not the path through a browser.
-- **Reply by email**: when there is a domain and a sending service, the reference number can also arrive by email, and the email address can be confirmed before the message is delivered.
-- **Notice to the admin** that a new message arrived.
+- **Reply by email**: the reference number could also arrive by email, and the email address could be confirmed before the message is delivered.
+- **Seeing the email notice really arrive**: the tests use a stand-in for the email service. No real email has been sent with this code.
 - **Retention time** of the messages and final legal text (lawyer).
 - **Native review** of the texts in the five translated languages.

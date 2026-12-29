@@ -1,11 +1,9 @@
 """El formulario de contacto: recibir mensajes con folio y frenar el abuso.
 
-Pedido por el fundador (15 de diciembre de 2026): un formulario en la web en
-vez de un correo público, "suficientemente cauteloso para desinsentivar el
-spam, bromistas, otros que no tengan intereses o motivos legitimo", que sea
-"real y valido" y que entregue un folio en pantalla. Y después: "el
-formulario como tal dejalo solamente suficiente". La respuesta automática por
-correo llegará cuando haya dominio: aquí no se envía ningún correo.
+Decisión del 15 de diciembre de 2026: un formulario en la web en vez de un correo
+público, con frenos para el spam y las bromas, que entrega un folio en pantalla y
+pide solo lo necesario. A quien escribe no se le manda ningún correo. Quien
+administra puede recibir un aviso, sin datos de nadie (contact_notice.py).
 
 Qué frena el abuso, sin servicios de terceros ni rastreadores:
 
