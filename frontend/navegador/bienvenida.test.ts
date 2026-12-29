@@ -127,6 +127,10 @@ test("la portada dice por qué votar antes de la mesa del Gran Ranking, y de ah�
     // Y la mesa del Gran Ranking sale al abrir su puerta.
     await p.locator("#grand-ranking > details > summary").click();
     await p.locator("#votar-titulo").waitFor({ state: "visible" });
+    // El dibujo de una categoría llega como imagen, sin que nadie lo mande a una página con idioma.
+    const dibujo = await p.request.get(`${SITIO}/categories/chemistry.svg`, { maxRedirects: 0 });
+    assert.equal(dibujo.status(), 200);
+    assert.match(dibujo.headers()["content-type"], /svg/);
   });
 });
 
@@ -136,6 +140,13 @@ test("en el celular la bienvenida cabe sin desbordar y cumple WCAG 2.2 AA", asyn
     assert.ok(await desborde(p) <= 0, "la portada se sale de la pantalla del celular");
     assert.deepEqual(await fallasDeAxe(p, "section.bienvenida"), []);
     await captura(p, "2-portada-celular", "section.bienvenida");
+    // En la mesa del Gran Ranking el nombre de cada categoría cabe sin partirse a media palabra.
+    await p.locator("#grand-ranking > details > summary").click();
+    const fila = p.locator("#grand-ranking .arena-list li").first();
+    await fila.waitFor({ state: "visible" });
+    assert.ok((await fila.locator(".arena-name").boundingBox())!.width > 170, "el nombre toma el renglón");
+    assert.ok(await desborde(p) <= 0, "la mesa se sale de la pantalla del celular");
+    await captura(p, "2b-gran-ranking-celular", "#grand-ranking");
   });
   // En japonés, con sus letras y sus frases sin espacios.
   await conPagina(CELULAR, "/ja", async (p) => {
@@ -146,6 +157,45 @@ test("en el celular la bienvenida cabe sin desbordar y cumple WCAG 2.2 AA", asyn
   await conPagina(ESCRITORIO, "/es", async (p) => {
     await captura(p, "4-portada-computadora-espanol", "section.bienvenida");
   });
+});
+
+test("la guía de la wallet lleva su índice al lado en una computadora, y en el celular no", async () => {
+  await conPagina(ESCRITORIO, "/en/guide/wallet", async (p) => {
+    const indice = p.getByRole("navigation", { name: "On this page" });
+    assert.deepEqual(await indice.getByRole("link").allInnerTexts(), [
+      "Your wallet writes", "First, eight words", "Create your wallet in six steps", "Your first vote", "Three rules to stay safe", "Common questions",
+    ]);
+    // Cada enlace lleva a un título de verdad.
+    for (const href of await indice.getByRole("link").evaluateAll((l) => l.map((a) => a.getAttribute("href")!))) assert.equal(await p.locator(href).count(), 1, href);
+    assert.equal(await indice.locator("[aria-current]").innerText(), "Your wallet writes");
+    const [guia, lado] = [(await p.locator("article.guide").boundingBox())!, (await indice.boundingBox())!];
+    assert.ok(lado.x >= guia.x + guia.width, "va al lado, no encima");
+    await indice.getByRole("link", { name: "Your first vote" }).click();
+    await p.waitForFunction(() => document.querySelector(".indice-lado [aria-current]")?.textContent === "Your first vote");
+    assert.ok(await indice.getByRole("link", { name: "Your wallet writes" }).evaluate((e) => e.getBoundingClientRect().top >= 0), "el índice acompaña al bajar");
+    assert.equal(await p.locator(".indice-lado .button-link").getAttribute("href"), "/en#topics");
+    assert.deepEqual(await fallasDeAxe(p, ".con-indice"), []);
+    assert.ok(await desborde(p) <= 0);
+    await captura(p, "9-guia-con-indice", ".con-indice");
+  });
+  await conPagina(CELULAR, "/en/guide/wallet", async (p) => assert.ok(await p.locator(".indice-lado").isHidden()));
+});
+
+test("en el celular, quien llega por primera vez baja del lema a la bienvenida; quien ya la plegó no ve ese enlace", async () => {
+  await conPagina(CELULAR, "/en", async (p) => {
+    const enlace = p.locator(".hero-nuevo a");
+    assert.match(await p.locator(".hero-nuevo").innerText(), /New here\?\s*See how it works/);
+    assert.ok((await enlace.boundingBox())!.height >= 44);
+    assert.deepEqual(await fallasDeAxe(p, ".hero-nuevo"), []);
+    await enlace.click();
+    await p.waitForFunction(() => {
+      const r = document.querySelector("#bienvenida-titulo")!.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight;
+    });
+    await p.locator(".bienvenida-boton").click();
+    assert.ok(await p.locator(".hero-nuevo").isHidden());
+  });
+  await conPagina(ESCRITORIO, "/en", async (p) => assert.ok(await p.locator(".hero-nuevo").isHidden(), "en computadora no hace falta"));
 });
 
 test("la bienvenida se pliega y el navegador lo recuerda", async () => {
@@ -259,6 +309,8 @@ test("con la wallet de práctica, el voto cumple la elección y deja de estar en
 
 test("el voto ya no se llama free ni paid: Your vote y Boost", async () => {
   await conPagina(ESCRITORIO, RANKING, async (p) => {
+    // Las reglas del voto esperan detrás de su puerta (docs/PUERTAS.md).
+    await p.locator("#how-voting-works > details > summary").click();
     const texto = await p.locator("main").innerText();
     assert.doesNotMatch(texto, /free vote|paid vote|love votes|bought boosts/i);
     assert.match(texto, /Your vote: one per wallet in this topic each season, at no price/);

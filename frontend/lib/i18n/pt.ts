@@ -220,6 +220,7 @@ export const PT: Textos = {
     /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
     bienvenida: {
       etiqueta: "Primeira vez aqui?",
+      comoFunciona: "Veja como funciona",
       titulo: "Seu voto move a lista. Todo mundo vê acontecer.",
       entrada: "O voteRanking coloca em ordem o que você ama, ao vivo, com os votos de todo mundo.",
       ocultar: "Ocultar as boas-vindas",
@@ -693,6 +694,7 @@ export const PT: Textos = {
       titulo: "Vote",
       sinTemporada: "Não há nenhuma temporada aberta agora, então por enquanto não dá para votar.",
       enlaceSinCandidato: "O link pedia um candidato que não está neste tema. Escolha um da lista.",
+      coronaLibre: "Ainda não há votos aqui. O primeiro fica com o primeiro lugar.",
       sinWallet:
         "Toque em Votar para escolher seu favorito. Seu voto não tem preço e você pode movê-lo. "
         + "Com uma carteira, ele passa a contar: {guia:como criar uma de teste}.",
@@ -720,6 +722,8 @@ export const PT: Textos = {
       empujonesTuyos: (n: number) => cuenta(n, "Empurrão seu", "Empurrões seus"),
       votarPor: (nombre: string) => `Votar em ${nombre}`,
       votar: "Votar",
+      comoSeVota: "Como funciona o voto",
+      comoSeVotaNota: "Um voto por temporada, sem preço, e você pode mudá-lo",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `Seu voto: um por carteira neste tema, em cada temporada, sem preço, e dá para movê-lo a cada ${espera}. O ranking sai só desses votos. `
         + `Empurrões: até ${tope} neste tema por temporada, pagos com XRP de teste, cada um mais caro que o anterior (${precios.join(", ")}…), `
@@ -926,6 +930,20 @@ export const PT: Textos = {
     abrir: "Abrir o Xaman",
     qrAlt: "QR code para conectar com o Xaman",
     qrPie: "No computador: escaneie com o Xaman.",
+    hoja: {
+      titulo: "Conecte sua carteira",
+      pasos: [
+        { titulo: "Abra o Xaman", texto: "Na Testnet, no seu celular." },
+        { titulo: "Escaneie o código", texto: "Ele abre um pedido para conectar." },
+        { titulo: "Deslize para assinar", texto: "Nada é cobrado." },
+      ],
+      pie: "Escaneie com o Xaman no seu celular",
+      esperando: "Esperando o Xaman… Deixe esta página aberta.",
+      abrirMejor: "Prefiro abrir o Xaman",
+      sinCodigo: "O código não carregou",
+      sinCodigoQue: "Você pode terminar na página do Xaman.",
+      sinWallet: "Ainda sem carteira? {guia:Crie uma de teste}",
+    },
     /** `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "Não deu para conectar sua carteira",
@@ -1122,6 +1140,7 @@ export const PT: Textos = {
     entrada:
       "Aqui o júri é você: proponha candidatos e temas novos, discuta e defenda seu favorito. "
       + "Qualquer pessoa pode ler; para escrever, é só conectar sua carteira.",
+    corta: "Converse e defenda seu favorito.",
     moderacion: "{enlace:Moderação e registro público}: o que foi ocultado, quem decidiu e por quê.",
     filtros: {
       etiqueta: "Tipo de tópico",
@@ -1144,8 +1163,8 @@ export const PT: Textos = {
       other: "Outro motivo",
     },
     cargandoHilos: "Carregando tópicos…",
-    vacio: "Ainda não há tópicos aqui.",
-    vacioDentro: "Abra o primeiro com o botão acima.",
+    vacio: "A primeira conversa pode ser a sua",
+    vacioDentro: "Ela aparece aqui mesmo, à vista de todo mundo.",
     fila: {
       en: (topic: string) => `em ${topic}`,
       mensajes: (n: number) => cuenta(n, "mensagem", "mensagens"),
@@ -1390,6 +1409,7 @@ export const PT: Textos = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "Regras da casa",
+      nota: "Três regras e o registro público de moderação",
       lista: ["Defenda seu favorito.", "Discuta ideias, não pessoas.", "Receba bem quem chega."],
       /** Son las reglas de la sala desde el 28 de diciembre de 2026. */
       cambian: "Estas regras podem mudar a qualquer momento.",
@@ -1410,6 +1430,7 @@ export const PT: Textos = {
       alt: (titulo: string) => `Cartão com a conversa “${titulo}”`,
     },
     lista: {
+      filtrar: "Filtrar",
       herramientas: "Ordenar e filtrar",
       orden: "Ordenar por",
       ordenes: { active: "Atividade recente", new: "Mais novos", replies: "Mais mensagens", support: "Mais apoiados" },
@@ -2071,6 +2092,7 @@ export const PT: Textos = {
     entrada:
       "Você não precisa saber nada de blockchain nem de criptomoedas. Aqui explicamos tudo do zero, passo a passo. "
       + "Nesta fase, tudo acontece numa rede de treino: você não usa dinheiro de verdade e não precisa comprar nada.",
+    indice: { titulo: "Nesta página", yaXaman: "Já tem o Xaman?", salta: "Vá direto ao seu primeiro voto." },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "Sua carteira escreve.",
@@ -2775,7 +2797,8 @@ export const PT: Textos = {
     aviso: {
       region: "Sua escolha sobre a medição",
       titulo: "Quer nos ajudar a melhorar a alpha?",
-      texto: "Se você disser sim, contamos quais páginas você abre e quando vota ou compartilha. Sem endereço IP, sem serviços de fora, e apagamos depois de 90 dias.",
+      texto: "Contaríamos quais páginas você abre e quando vota ou compartilha. Sem endereço IP.",
+      siCorto: "Sim",
       si: "Sim, conte minhas visitas",
       no: "Não, obrigado",
       mas: "O que contamos",
@@ -2796,7 +2819,9 @@ export const PT: Textos = {
   alpha: {
     titulo: "Boas-vindas à alpha do voteRanking",
     descripcion: "Este é um convite para você testar o voteRanking cedo, enquanto ele ainda é uma alpha.",
-    entrada: "Obrigado por vir! Você é um dos primeiros fãs que testam o voteRanking. Tudo roda na Testnet do XRPL: seus votos são registros de verdade, mas o XRP é dinheiro de teste sem valor.",
+    gracias: "Obrigado por vir! Você é um dos primeiros fãs aqui.",
+    pasos: ["Prepare o Xaman", "Toque no favorito", "Assine"],
+    entrada: "Tudo roda na Testnet do XRPL: seus votos são registros de verdade, mas o XRP é dinheiro de teste sem valor.",
     probarTitulo: "O que testar",
     probar: [
       "Escolha um tema que importa para você e dê a ele o seu voto. Você pode mudá-lo depois.",
@@ -3818,6 +3843,7 @@ export const PT: Textos = {
     datoDiferencia: (n: number) => (n === 1 ? "voto de diferença" : "votos de diferença"),
     datoCambios: (n: number) => (n === 1 ? "troca de líder" : "trocas de líder"),
     datoVotos: (d: number) => `votos em ${dias(d)}`,
+    mas: "Mais",
     saltar: "Pular",
     otra: "Ver de novo",
     verFuncion: "Ver o espetáculo",
@@ -4240,5 +4266,30 @@ export const PT: Textos = {
     "fake-site-signature": "Duas portas idênticas; uma máscara espia por trás da segunda.",
     "paying-more-in-fees": "Um caminhão enorme levando uma única moeda minúscula.",
     "key-in-a-screenshot": "Uma galeria de fotos do celular com imagens do dia a dia em que uma, marcada em vermelho, mostra uma chave.",
+    "programming-languages": "Dois sinais de menor e maior com uma barra no meio, como no código.",
+    "dev-tools": "Uma chave inglesa e uma chave de fenda, cruzadas.",
+    "dev-culture": "Uma caneca coral fumegante com sinais de menor e maior.",
+    cryptography: "Um cadeado lilás fechado, com sua fechadura.",
+    consensus: "Três pontos unidos em triângulo ao redor de um sinal de certo.",
+    "crypto-culture": "Um balão de fala com uma moeda dourada dentro.",
+    machines: "Uma engrenagem de oito dentes com o centro dourado.",
+    algorithms: "Quatro barras ordenadas da menor para a maior, com uma seta em cima.",
+    "data-structures": "Uma árvore de pontos coloridos que se ramifica para baixo.",
+    chemistry: "Um frasco de vidro com um líquido verde borbulhante.",
+    astronomy: "Um planeta dourado com um anel inclinado, entre estrelas.",
+    fauna: "A pegada laranja de um animal.",
+    flora: "Uma flor rosa com duas folhas verdes no caule.",
+    "traditional-cooking": "Uma panela coral fumegante.",
+    desserts: "Uma fatia de bolo em camadas com uma cereja em cima.",
+    fruits: "Duas cerejas unidas pelo cabinho, com uma folha.",
+    colors: "Uma paleta de pintura com cinco cores.",
+    geometry: "Um triângulo, um círculo e um quadrado, juntos.",
+    numbers: "Os números 1, 2 e 3, cada um de uma cor.",
+    mythology: "Um raio dourado com um par de asas.",
+    "wonders-and-ruins": "Um templo antigo com uma das colunas quebrada.",
+    "classic-literature": "Um livro aberto com uma pena rosa em cima.",
+    "classical-music": "Um violino com o arco sobre as cordas.",
+    "time-and-the-calendar": "Uma ampulheta com areia dourada caindo.",
+    sounds: "Um sino dourado tocando.",
   },
 };

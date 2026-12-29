@@ -26,9 +26,9 @@ export async function generateMetadata({ params }: { params: Params }) {
 
 // La bienvenida de la alpha cerrada (docs/ALPHA_CERRADA.md): la página a la
 // que lleva el enlace de invitación. No cierra nada: cualquiera con el enlace
-// entra, y el sitio entero sigue abierto. Solo da la bienvenida, dice qué
-// probar y ofrece contar las visitas con permiso. Abre con el mismo teatro de la
-// portada, para que la primera impresión de quien llega invitado sea la fiesta.
+// entra, y el sitio entero sigue abierto. Da la bienvenida, dice en tres pasos
+// cómo se vota, qué probar, y ofrece contar las visitas con permiso. Después de los
+// pasos va el mismo teatro de la portada, para que la primera impresión de quien llega invitado sea la fiesta.
 export default async function AlphaPage({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textos(lang).alpha;
@@ -38,6 +38,15 @@ export default async function AlphaPage({ params }: { params: Params }) {
     <article className="guide guide-con-teatro">
       <Banderines />
       <h1>{t.titulo}</h1>
+      <p className="lead">{t.gracias}</p>
+      {/* Qué hacer, antes que nada: quien llega invitado no conoce el sitio ni tiene por qué tener wallet. */}
+      <ol className="alpha-pasos" role="list">
+        {t.pasos.map((paso, i) => (
+          <li key={paso}>
+            <span aria-hidden="true">{i + 1}</span> {i === 0 ? <Enlace href="/guide/wallet">{paso}</Enlace> : paso}
+          </li>
+        ))}
+      </ol>
       {disputa ? <Teatro disputa={disputa} grande /> : <TeatroSinDatos />}
       <p className="lead">{t.entrada}</p>
       <p className="vote">

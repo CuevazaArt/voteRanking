@@ -202,14 +202,18 @@ function PreguntaDeMedicion({ nivel: Titulo }: { nivel: "h2" | "h3" }) {
   if (!falta) return null;
   return (
     <section className="aviso-medicion" aria-labelledby={id}>
-      <Titulo id={id}>{t.titulo}</Titulo>
-      <p>
-        {t.texto} <Enlace href="/privacy#privacy-5">{t.mas}</Enlace>
-      </p>
-      <div className="aviso-medicion-botones">
-        <button type="button" onClick={() => { setContesto(true); aceptar(); }}>{t.si}</button>
-        <button type="button" className="secondary" onClick={() => { setContesto(true); void rechazar(); }}>{t.no}</button>
+      {/* Los dos botones pesan lo mismo y ninguno compite con votar. Lo que se cuenta va pegado a ellos
+          para quien los oye; el resto, con el plazo de 90 días, está detrás del enlace. */}
+      <div className="aviso-medicion-fila">
+        <Titulo id={id}>{t.titulo}</Titulo>
+        <div className="aviso-medicion-botones">
+          <button type="button" aria-label={t.si} aria-describedby={`${id}-que`} onClick={() => { setContesto(true); aceptar(); }}>{t.siCorto}</button>
+          <button type="button" className="secondary" aria-describedby={`${id}-que`} onClick={() => { setContesto(true); void rechazar(); }}>{t.no}</button>
+        </div>
       </div>
+      <p>
+        <span id={`${id}-que`}>{t.texto}</span> <Enlace href="/privacy#privacy-5">{t.mas}</Enlace>
+      </p>
     </section>
   );
 }

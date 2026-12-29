@@ -35,7 +35,7 @@ async function cargar(hijos: unknown = null, ruta = "/en") {
     await respiro();
   });
 }
-const boton = (nombre: string) => [...caja.querySelectorAll("button")].find((b) => b.textContent === nombre);
+const boton = (nombre: string) => [...caja.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent) === nombre);
 const tocar = (nombre: string) => act(async () => { boton(nombre)!.click(); await respiro(); });
 /** Quien deja la página la manda en ese momento, sin esperar los 10 segundos. */
 const irse = () => act(async () => { p.window.dispatchEvent(new p.window.Event("pagehide")); await respiro(); });
@@ -73,6 +73,27 @@ test("al decir que no, no se manda nada ni se vuelve a preguntar", async () => {
   await cargar();
   assert.equal(boton(T.si), undefined);
   assert.deepEqual([lotes, olvidados], [[], []]);
+});
+
+test("es una tira discreta: el sí y el no pesan igual, y dice qué se cuenta", async () => {
+  await cargar();
+  const [si, no] = [boton(T.si)!, boton(T.no)!];
+  assert.equal(si.textContent, "Yes");
+  const que = p.window.document.getElementById(si.getAttribute("aria-describedby")!)!;
+  assert.equal(que.textContent, T.texto);
+  assert.equal(no.getAttribute("aria-describedby"), que.id);
+  assert.match(caja.querySelector(".aviso-medicion a")!.getAttribute("href")!, /\/privacy#privacy-5$/, "ahí está el resto");
+});
+
+test("en cada idioma, el botón corto empieza como su nombre entero y el plazo sigue en Qué contamos", async () => {
+  const { textos, CODIGOS } = await import("./i18n/index.ts");
+  const { textosLegales } = await import("./legales/index.ts");
+  for (const lang of CODIGOS) {
+    const { siCorto, si } = textos(lang).medicion.aviso;
+    assert.ok(si.startsWith(siCorto), `${lang}: "${si}" no empieza con "${siCorto}"`);
+    // El enlace lleva a la sección 5 del aviso de privacidad: el plazo de 90 días tiene que estar ahí.
+    assert.match(JSON.stringify(textosLegales(lang).privacidad.secciones[4]), /90/, lang);
+  }
 });
 
 test("va al final de la página, después de lo que la persona vino a ver", async () => {

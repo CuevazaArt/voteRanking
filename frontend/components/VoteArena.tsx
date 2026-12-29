@@ -190,6 +190,8 @@ export default function VoteArena({
     titulo.current?.focus({ preventScroll: true });
   };
 
+  /** Nadie ha votado aquí: se invita al primero en vez de repetir "sin votos" en cada fila. */
+  const sinVotos = shown.every((r) => r.votes === 0);
   // Su voto de práctica en este tema (docs/PRACTICA.md): se dice aparte y nunca toca la tabla.
   const practicado = usePractica().en(topic)?.candidate;
 
@@ -265,7 +267,12 @@ export default function VoteArena({
           <Enlace href={TROVE}>{p.siguiente.misVotos}</Enlace>
         </p>
       )}
-      {carrera && (
+      {sinVotos && (
+        <p className="arena-libre">
+          <strong>{todos.teatro.lienzo.libre}</strong> <span>{t.coronaLibre}</span>
+        </p>
+      )}
+      {carrera && !sinVotos && (
         <p className="arena-race">
           <span aria-hidden="true">⚡ </span>
           {/* La frase va en un solo bloque: suelta, cada trozo se volvía una columna en pantallas angostas. */}
@@ -286,7 +293,7 @@ export default function VoteArena({
       )}
 
       <LayoutGroup>
-        <ol className={reportable && wallet.quickReport ? "arena-list con-reporte" : "arena-list"}>
+        <ol className={reportable && wallet.quickReport ? "arena-list con-reporte" : "arena-list"} data-sin-votos={sinVotos ? "true" : undefined}>
           {shown.map((r) => {
             const mine = myVotes(status, r.candidate);
             const name = displayName(r);
@@ -338,13 +345,16 @@ export default function VoteArena({
         </ol>
       </LayoutGroup>
       {reportable && <NotaDeReporte />}
-      <p className="note">
-        {t.reglas(
-          duration(cooldownSeconds, todos.tiempo), maxPaid,
-          [2, 3, 4].map((n) => formatXrp(costUnit * (n - 1) ** 2, todos.localidad)),
-        )}
-        {(status.price_scale ?? priceScale) ? ` ${t.freno}` : ""}
-      </p>
+      {/* Las reglas completas, a un toque: a la vista ocupaban nueve renglones en un celular (docs/PUERTAS.md). */}
+      <Puerta id="how-voting-works" titulo={t.comoSeVota} nota={t.comoSeVotaNota}>
+        <p className="note">
+          {t.reglas(
+            duration(cooldownSeconds, todos.tiempo), maxPaid,
+            [2, 3, 4].map((n) => formatXrp(costUnit * (n - 1) ** 2, todos.localidad)),
+          )}
+          {(status.price_scale ?? priceScale) ? ` ${t.freno}` : ""}
+        </p>
+      </Puerta>
 
       <VoteSheet
         season={season} seasonEndsAt={seasonEndsAt}
