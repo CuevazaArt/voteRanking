@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Cuerda } from "@/components/DibujoDeLaLiga";
+import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Enlace } from "@/components/Idioma";
 import { ConFechas } from "@/components/PiezasDeCleanCount";
 import { NombreDeAgente, primerLugar, QuienLoEligio } from "@/components/PiezasDeLiga";
@@ -97,9 +98,9 @@ export default async function LeagueTopicPage({ params }: { params: Params }) {
                     {b.name && <strong>{b.name}</strong>}
                     {tema.opened && <QuienLoEligio quien={b.picked_by} t={t} />}
                     {enlace && (
-                      <a href={enlace} target="_blank" rel="noopener noreferrer">
+                      <EnlaceAfuera href={enlace}>
                         {t.tema.enLaRed}<span className="sr-only"> ({b.agent_name ?? t.agentes.sinNombre(b.id)})</span>
-                      </a>
+                      </EnlaceAfuera>
                     )}
                   </li>
                 );

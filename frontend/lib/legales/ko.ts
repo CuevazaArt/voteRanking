@@ -4,7 +4,7 @@
 import type { TextosLegales } from "./tipos.ts";
 
 export const KO: TextosLegales = {
-  enlaces: { soporte: "고객지원", terminos: "이용약관", privacidad: "개인정보" },
+  enlaces: { soporte: "도움말", terminos: "이용약관", privacidad: "개인정보" },
   indice: "이 페이지의 목차",
   aviso: {
     titulo: "임시 버전",
@@ -16,7 +16,7 @@ export const KO: TextosLegales = {
   },
 
   soporte: {
-    titulo: "고객지원",
+    titulo: "도움말",
     descripcion:
       "Xaman 지갑을 연결하고 voteRanking에서 투표하는 방법을 도와 드려요. voteRanking은 지금 XRPL Testnet에서만 운영돼요. "
       + "자주 묻는 질문과 팀에 연락하는 방법을 안내해요.",
@@ -32,7 +32,7 @@ export const KO: TextosLegales = {
         puntos: [],
       },
       {
-        titulo: "Xaman 연결하고 투표하기",
+        titulo: "지갑 연결하고 투표하기",
         parrafos: [
           "{guia:지갑 가이드}에서 처음부터 한 단계씩 설명해요. 짧게 정리하면 이래요.",
         ],

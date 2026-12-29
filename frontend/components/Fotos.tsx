@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { confirmar } from "@/lib/confirmar";
 import { ForumProblem, forumApi } from "@/lib/forumApi";
 import {
   enEspera, LARGO_DE_DESCRIPCION, ofrece, revisarArchivo, type ImagenDeFan, type MiFoto, type OfertaDeImagenes,
@@ -109,8 +110,8 @@ export function FotoDeCuenta({ member }: { member: Member }) {
       setOcupado(false);
     }
   }
-  const quitar = () => {
-    if (window.confirm(t.foto.confirmar)) {
+  const quitar = async () => {
+    if (await confirmar({ accion: t.foto.quitar, texto: t.foto.confirmar })) {
       void hacer(() => forumApi<{ photo: MiFoto }>("account/photo", { method: "DELETE" }), foto.url ? t.quitada : t.foto.quitadaEnEspera);
     }
   };
@@ -244,8 +245,8 @@ export function FanArt({ post, onChange }: { post: Post; onChange: () => void })
       {imagen && viva && <Lamina imagen={imagen} autor={post.author} propia={post.mine} />}
       {imagen && !viva && <p className="note">{(imagen.status === "removed" ? t.seQuito : t.noPaso)(motivo(t, imagen.reason))}</p>}
       {viva && post.mine && (
-        <button type="button" className="link-button" disabled={ocupado} onClick={() => {
-          if (window.confirm(t.arte.confirmar)) void hacer(() => forumApi(`posts/${post.id}/image`, { method: "DELETE" }));
+        <button type="button" className="link-button" disabled={ocupado} onClick={async () => {
+          if (await confirmar({ accion: t.arte.quitar, texto: t.arte.confirmar })) void hacer(() => forumApi(`posts/${post.id}/image`, { method: "DELETE" }));
         }}>{t.arte.quitar}</button>
       )}
       {puede && !abierto && (

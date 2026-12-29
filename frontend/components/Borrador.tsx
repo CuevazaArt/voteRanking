@@ -8,6 +8,7 @@ import { useAlAcercarse } from "@/components/WalletProvider";
 import {
   alBorrarBorradores, CLAVE_DE_BORRADORES, conBorrador, leerBorradores, respuestaPendiente, type Borrador, type Borradores,
 } from "@/lib/borradores";
+import { confirmar } from "@/lib/confirmar";
 import type { Candidato } from "@/lib/forum";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { idiomaDelTexto } from "@/lib/idiomaDelTexto";
@@ -116,6 +117,7 @@ export function Reglas({ corta = false }: { corta?: boolean }) {
     <section className="house-rules" aria-labelledby="reglas-de-la-casa">
       <h2 id="reglas-de-la-casa">{t.titulo}</h2>
       {lista}
+      <p className="note">{t.cambian}</p>
     </section>
   );
 }
@@ -129,6 +131,7 @@ export function PieDePublicar({ entrada, borrador, publicar, publicando, ocupado
   children?: ReactNode;
 }) {
   const t = useTextos().foro;
+  const preguntas = useTextos().confirmar;
   const acercarse = useAlAcercarse();
   const { dentro, ready, busy, boton, entro, error } = entrada;
   const escrito = Boolean(borrador.valor.texto.trim() || borrador.valor.titulo?.trim());
@@ -147,7 +150,10 @@ export function PieDePublicar({ entrada, borrador, publicar, publicando, ocupado
           {dentro || !ready ? (ocupado ? publicando : publicar) : busy ? t.puerta.entrando : t.firmar.boton}
         </button>
         {escrito && borrador.recuperado && (
-          <button type="button" className="link-button" onClick={borrador.limpiar}>{t.firmar.descartar}</button>
+          <button type="button" className="link-button" onClick={async () => {
+            // Descartar borra lo escrito y no se recupera: pregunta antes.
+            if (await confirmar({ ...preguntas.borrador, quedarse: preguntas.conservar })) borrador.limpiar();
+          }}>{t.firmar.descartar}</button>
         )}
         {children}
       </div>

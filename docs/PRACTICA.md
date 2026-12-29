@@ -11,7 +11,7 @@ A practice vote lets a fan try voting before doing it for real. It is not signed
 1. With the wallet connected, the vote sheet offers **Practice with X** below the real options.
 2. One tap saves it. The sheet says who it is with, that it does not count, and that in a real vote this is where Xaman asks for the signature.
 3. The topic's voting table shows a line with the fan's practice vote and a dashed mark next to the candidate. **No place and no number changes.**
-4. In Trove, practice votes have their own section below the votes, with **Vote for real** and **Remove my practice vote**.
+4. In Trove, practice votes have their own section below the votes, with **Vote for real** and **Remove my practice vote**, which asks first like everything that deletes ([ACCESIBILIDAD.md](ACCESIBILIDAD.md)).
 
 | Rule | Value |
 | --- | --- |

@@ -194,5 +194,22 @@ test("la cuenta de lo que se puede tocar no vuelve a crecer sola", async () => {
     await p.waitForTimeout(1_500);
     const despues = await toques(p, "dialog.sheet[open]");
     assert.ok(despues <= 8, `después de votar hay ${despues}`);
+
+    // Con el voto confirmado: compartir una sola vez, el siguiente tema y "More". Nada se pierde: lo demás está dentro.
+    const sigue = hoja.locator(".sigue");
+    const aLaVista = () => sigue.locator("button:visible, a:visible, summary:visible").allInnerTexts();
+    const pocos = await aLaVista();
+    assert.equal(pocos.length, 3, pocos.join(" | "));
+    assert.equal(pocos.filter((x) => /^Share/.test(x.trim())).length, 1);
+    assert.equal(pocos.at(-1)!.trim(), "More");
+    const mas = sigue.locator(".sigue-mas > summary");
+    assert.ok((await mas.boundingBox())!.height >= 44);
+    await mas.press("Enter");
+    await hoja.locator(".next-card").first().waitFor();
+    for (const cosa of ["Say why", "Back to the options", "Trove"]) assert.ok((await sigue.innerText()).includes(cosa), `falta ${cosa}`);
+    for (const donde of ['a[href*="/jury-room?topic="]', ".next-list a", ".camara", 'a[href$="/trove"]']) {
+      assert.ok(await sigue.locator(donde).first().isVisible(), `falta ${donde}`);
+    }
+    await cumple(p, "la hoja del voto con More abierto");
   });
 });

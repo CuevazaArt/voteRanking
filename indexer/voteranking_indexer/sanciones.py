@@ -220,7 +220,7 @@ class Sanctions:
         """Lee de la cadena quién fondeó a las wallets que votaron o reportaron y aún no se sabe."""
         self.forum._require(actor, "moderator", now)
         if self.fetch_account_tx is None:
-            raise ForumError(503, "chain_unavailable", "This server can't read the chain right now")
+            raise ForumError(503, "chain_unavailable", "This server can't read the ledger right now")
         with self.pool.connection() as conn:
             todo = [r["address"] for r in conn.execute(
                 f"SELECT w.address FROM {_KNOWN_WALLETS} w WHERE w.chain = %s AND NOT EXISTS "

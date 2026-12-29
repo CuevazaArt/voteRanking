@@ -38,9 +38,6 @@ export function FraseDeCarrera({ de, nombreDe, t }: { de: Carrera; nombreDe: (sl
       />
     );
   }
-  if (de.cuantos) {
-    return <Rico frase={t.carreraDeVarios(de.cuantos, de.faltan, de.lugar)} con={{ lider: <strong>{nombreDe(de.lider)}</strong> }} />;
-  }
   return (
     <Rico
       frase={t.carrera(de.faltan, de.lugar)}

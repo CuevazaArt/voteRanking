@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   MANAS, motivosDe, pasosDe, rutaDelCaso, type CasoDelEquipo, type CasosDelEquipo as Vista, type Mana, type Paso, type SenalesDeFans,
 } from "@/lib/cleanCount";
+import { confirmar } from "@/lib/confirmar";
 import { checkLength, LIMITS } from "@/lib/forum";
 import { forumApi } from "@/lib/forumApi";
 import { rutaDelTema } from "@/lib/rutas";
@@ -52,12 +53,14 @@ function Caso({ c, admin, onChange }: { c: CasoDelEquipo; admin: boolean; onChan
   const confirma: Record<Paso, string> = {
     unVoto: t.unVotoConfirma, expulsar: t.expulsarConfirma, publicar: t.publicarConfirma, error: t.errorConfirma,
   };
+  /** En la hoja que pregunta, el botón que sí lo hace dice lo mismo que el que se tocó. */
+  const letrero: Record<Paso, string> = { unVoto: t.unVoto, expulsar: t.expulsar, publicar: t.publicar, error: t.error };
 
   async function da(paso: Paso) {
     setHecho("");
     const mal = paso === "publicar" ? "" : checkLength(motivo.trim(), LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo);
     setProblema(mal);
-    if (mal || !window.confirm(confirma[paso])) return;
+    if (mal || !(await confirmar({ accion: letrero[paso], texto: confirma[paso] }))) return;
     setOcupado(true);
     try {
       await forumApi(`sanctions/cases/${c.id}`, { method: "POST", body: {

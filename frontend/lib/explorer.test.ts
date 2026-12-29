@@ -186,9 +186,12 @@ test("resumen para lectores de pantalla", () => {
   const rows = standings(members, [{ candidate: "faust", wallet: "a", at: 1 }]);
   assert.equal(
     describeTopic(rows, "today", ES.topic.resumen),
-    "1 voto en la temporada. 1º Faust con 1 voto; 2º Merlín con 0 votos; 2º Circe con 0 votos.",
-    "los dos que van en cero comparten lugar, como en la lista",
+    "1 voto en la temporada. 1.º Faust con 1 voto.",
+    "quien va en cero no lleva lugar, como en la lista",
   );
+  const empate = standings(members, [{ candidate: "faust", wallet: "a", at: 1 }, { candidate: "merlin", wallet: "b", at: 2 }]);
+  assert.match(describeTopic(empate, "today", ES.topic.resumen), /^2 votos en la temporada\. 1\.º .+ con 1 voto; 1\.º .+ con 1 voto\.$/,
+    "dos con los mismos votos comparten lugar; el tercero, en cero, no sale");
   assert.match(describeTopic(standings(members, []), "alltime", ES.topic.resumen), /Nadie ha votado en el histórico/);
 });
 

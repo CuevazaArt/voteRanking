@@ -12,6 +12,7 @@ It is point 5 of the alpha review (December 21, 2026).
 | Money spent does not count | Decided |
 | The place never gives the vote more weight | Decided |
 | Whoever hides their votes is not exposed | Follows from the decision on the hidden vote |
+| One single rule for the week that counts: saying "I'm staying with…" adds to "Steady" the same as in the missions | Decided on December 28, 2026: see "One rule for the week" |
 | The three measures and their numbers | **Provisional**: a starting point, not measured |
 | The points are calculated off the chain, when asked | **Provisional**, the same as the missions |
 | The name "Fan Ranking" and the drawings | **Provisional**, until the block of texts and design |
@@ -23,7 +24,7 @@ Each thing is worth one point. "All-around" is the sum of the three.
 | Measure | One point for | What protects it |
 | --- | --- | --- |
 | **Visionary** | Each of the fan's own votes that is still in place, if at least 3 more people arrived afterwards and the candidate ended up higher | Its place before and its place now are looked at without counting the fan: nobody raises their favorite with their own vote |
-| **Steady** | Each week (Monday to Sunday, UTC) with a vote of the fan's own or a message in view | Many things in one week count once. Missing a week takes nothing away. The "I'm staying with…" tap ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)) **does not add here**: it is private and this ranking is public |
+| **Steady** | Each week (Monday to Sunday, UTC) in which the fan voted or moved their own vote, tapped "I'm staying with…" ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)) or wrote a message that is still in view | Many things in one week count once. Missing a week takes nothing away. It is the same rule as in the missions |
 | **Good juror** | Each message that 3 people with a counted vote supported, and each newcomer the fan replied to | They count after 48 hours if the message is still in view, and up to 3 a day |
 
 - **By season or all-time.** The season is the one shared by the most open rankings. Between seasons the all-time view is shown.
@@ -31,6 +32,17 @@ Each thing is worth one point. "All-around" is the sum of the three.
 - Whoever has no points yet does not appear. The top 100 are published.
 
 The numbers are in `FanRules`, in `indexer/voteranking_indexer/fans.py`. Since everything is calculated when asked, a change also applies to what was already done. The Jury Room numbers come from `misiones.json`, so that there are not two different rules.
+
+### One rule for the week
+
+Until December 28, 2026 there were two rules for which week counts. In the missions, a week counted when the fan voted, moved their vote, wrote or tapped "I'm staying with…". In "Steady", the tap did not count. The decision of December 28, 2026 was to have one single rule: **the tap counts in the Fan Ranking the same as in the missions.**
+
+- **One calculation.** `active`, in `indexer/voteranking_indexer/follows.py`, lists every time the fan came back: each vote of their own, each tap and each message in view, inside a topic or outside one. The piece Fill ([MISIONES.md](MISIONES.md)) and "Steady" count their weeks with that same list. Only the span differs: "Steady" by season counts from the day the season started, and Fill counts every week.
+- **It only adds.** A week that already had a vote or a message counts once, as before. The week that is new is the one in which the fan only tapped. Nobody loses a point; a fan can move down a place only because another one moved up.
+- **It applies to what was already done.** The points are calculated when asked, so the taps stored before this change count from the moment it is published. Nothing was converted or recalculated in the database.
+- **What the table shows.** One more point. It never says in which topic the fan tapped, nor on which day: that stays with its owner. Whoever hides their votes is not in this ranking, so the count says nothing about them.
+- **It is seen at once.** A tap that is stored discards the reader's saved copy of the table, like a vote does. A tap that stores nothing discards nothing.
+- **An older difference is still there.** After a confirmed strike in the Jury Room, a fan's later messages stop counting for "Steady", and they still count for Fill. It was already like that before this decision, and it is not decided.
 
 ## No money
 
@@ -64,8 +76,9 @@ While building this, two earlier things were fixed:
 
 ## Where it is
 
-- `indexer/voteranking_indexer/fans.py` and `tests/test_fans.py`. Routes: `GET /fans?by=&period=` (public) and `GET` and `POST /jury-room/account/fan-ranking` (its owner only).
+- `indexer/voteranking_indexer/fans.py` and `tests/test_fans.py`. Routes: `GET /fans?by=&period=` (public) and `GET` and `POST /jury-room/account/fan-ranking` (its owner only). The week that counts is in `follows.py` (`active`), shared with the missions.
 - `frontend/lib/fans.ts`, `components/TablaDeFans.tsx`, `MiLugarDeFan.tsx`, `MarcaDeMedida.tsx` and `app/[lang]/fans`.
 - `frontend/navegador/fans.test.ts`: the page in Chromium, with accessibility and mobile.
+- `frontend/lib/i18n/semana.test.ts`: the Fan Ranking and the missions name the same four things that make a week count, in the six languages.
 
 When a fan on the list has opened their public page, their name leads to it ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md), switched off).

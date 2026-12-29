@@ -1,27 +1,17 @@
-import Banderines from "@/components/Banderines";
-import Escenas from "@/components/Escenas";
+import MuestraDeEscenas from "@/components/MuestraDeEscenas";
 import { alternativas, textos } from "@/lib/i18n";
 
 type Params = Promise<{ lang: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { lang } = await params;
-  const t = textos(lang).escenasPrueba;
-  // Página de prueba con datos inventados: no se ofrece a los buscadores.
-  return { title: t.titulo, robots: { index: false, follow: false }, alternates: { languages: alternativas("/animations") } };
+  // Solo la abre el admin (components/SoloElAdmin.tsx): para los demás es la página de "no existe",
+  // y ese es el título que manda el servidor. No se ofrece a los buscadores.
+  return { title: textos(lang).noEncontrado.titulo, robots: { index: false, follow: false }, alternates: { languages: alternativas("/animations") } };
 }
 
-// Las siete animaciones elaboradas del banco de contenido (lib/escenas), para
-// verlas en el sitio antes de llevarlas a sus momentos de verdad.
-export default async function AnimacionesDePrueba({ params }: { params: Params }) {
-  const { lang } = await params;
-  const t = textos(lang).escenasPrueba;
-  return (
-    <section className="hero escenas-pagina" aria-labelledby="titulo">
-      <Banderines />
-      <h1 id="titulo">{t.titulo}</h1>
-      <p className="lead">{t.entrada}</p>
-      <Escenas lengua={lang} />
-    </section>
-  );
+// Las animaciones de prueba, con datos inventados. La muestra se arma en el
+// navegador y solo para el admin (components/MuestraDeEscenas.tsx).
+export default function AnimacionesDePrueba() {
+  return <MuestraDeEscenas />;
 }

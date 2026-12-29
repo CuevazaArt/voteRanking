@@ -12,6 +12,7 @@ export const PRACTICA_KO: typeof PRACTICA_ES = {
   votar: "실제로 투표하기",
   aqui: "여기서 내 연습 표는 {nombre}에게 있어요. 집계되지 않아요.",
   quitar: "내 연습 표 지우기",
+  quitarPregunta: "이 주제의 연습 표를 지울까요? 계정에서 지워져요.",
   trove: {
     titulo: "연습 표",
     que: "집계되지 않아요. 나만 볼 수 있고, 이 지갑을 연결한 모든 기기에서 시즌이 끝날 때까지 보여요.",

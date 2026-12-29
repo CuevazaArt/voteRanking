@@ -20,6 +20,7 @@ import { alPublicar, seComento } from "@/components/Voces";
 import {
   juntar, quedan, type Comentario, type PaginaDeComentarios,
 } from "@/lib/comentarios";
+import { confirmar } from "@/lib/confirmar";
 import { armarRamas, contestable } from "@/lib/conversacion";
 import { ago, can, checkLength, LIMITS, shareable, type Candidato } from "@/lib/forum";
 import { cue } from "@/lib/sound";
@@ -349,7 +350,7 @@ function ItemDeComentario({ c, now, topic, titulo, candidatos, reacciona, aQuien
   const publico = shareable(c);
 
   async function retirar() {
-    if (!window.confirm(h.confirmarRetiro)) return;
+    if (!(await confirmar({ accion: h.retirar, texto: h.confirmarRetiro }))) return;
     try {
       await forumApi(`posts/${c.id}`, { method: "DELETE" });
       onCambio();

@@ -5,6 +5,7 @@ import { enlaceDeTransaccion } from "@/lib/explorador";
 import { ForumProblem, forumApi } from "@/lib/forumApi";
 import { rutaDelSorteo, walletCorta, type Acta, type MisSorteos, type Sorteo, type Sorteos } from "@/lib/sorteo";
 import { WalletProblem, type SignPrompt } from "@/lib/wallets";
+import EnlaceAfuera from "./EnlaceAfuera";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Fecha } from "./Fecha";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
@@ -160,7 +161,7 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
                     {m?.entered && (
                       <p className="sorteo-dentro">
                         <span aria-hidden="true">✓</span> {t.abiertos.dentro}
-                        {entrada && <> · <a href={entrada} target="_blank" rel="noopener noreferrer">{t.abiertos.verEntrada}</a></>}
+                        {entrada && <> · <EnlaceAfuera href={entrada}>{t.abiertos.verEntrada}</EnlaceAfuera></>}
                       </p>
                     )}
                     {/* Sin la clase `waiting`: le ponía "…" a una frase que ya termina en punto. */}
@@ -283,7 +284,7 @@ export function ActasDelSorteo({ actas, cadena }: { actas: Acta[]; cadena: strin
             <li key={a.closes_at}>
               <h3 id={`${id}-cierre-${i}`}><Rico frase={t.cierre} con={{ fecha: <Fecha iso={a.closes_at} /> }} /></h3>
               <p className="note">
-                {enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{t.enRed}</a> : t.sinFirmar}
+                {enlace ? <EnlaceAfuera href={enlace}>{t.enRed}</EnlaceAfuera> : t.sinFirmar}
                 {" · "}{t.huella}: <code className="huella">{a.hash}</code>
               </p>
               <figure className="sorteo-acta">

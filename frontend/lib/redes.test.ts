@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { REL_DE_AFUERA } from "./afuera.ts";
 import { DICCIONARIOS, IDIOMAS } from "./i18n/index.ts";
 import { marcas, rellenar } from "./i18n/rico.ts";
 import { LOGOS } from "./logosDeRedes.ts";
@@ -117,8 +118,11 @@ test("Bluesky recibe la dirección entera aunque el texto sea largo", () => {
 test("la web no carga nada de ninguna red: ni programas ni imágenes", () => {
   const componente = leer("../components/Compartir.tsx");
   assert.doesNotMatch(componente, /<script|<iframe|<img|next\/script/);
-  // Los enlaces salen sin avisar de dónde viene la persona.
-  assert.match(componente, /rel="noopener noreferrer"/);
+  // Los enlaces salen sin avisar de dónde viene la persona: van por el enlace a otro sitio,
+  // que pone el rel y la otra pestaña (lib/afuera.test.ts), y ninguno queda escrito a mano.
+  assert.match(componente, /<EnlaceAfuera\s+sinFlecha className="red" data-red=\{b\.id\} href=\{b\.href\}/);
+  assert.doesNotMatch(componente, /<a\s[^>]*className="red"/);
+  assert.equal(REL_DE_AFUERA, "noopener noreferrer");
   for (const dominio of Object.values(DESTINOS).map((d) => new URL(d).hostname)) {
     assert.ok(!componente.includes(`//${dominio}`), `${dominio} en el componente`);
     assert.ok(!estilos.includes(`//${dominio}`), `${dominio} en los estilos`);

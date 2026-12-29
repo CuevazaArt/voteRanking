@@ -33,7 +33,7 @@ export const EN: TextosLegales = {
         puntos: [],
       },
       {
-        titulo: "Connect Xaman and vote",
+        titulo: "Connect your wallet and vote",
         parrafos: ["The {guia:wallet guide} walks you through it step by step, from scratch. In short:"],
         puntos: [
           "Install Xaman on your phone and create a new account, just for playing. Turn on {b:Developer mode} and switch to {b:XRPL Testnet}.",

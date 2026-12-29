@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from voteranking_indexer.api import create_app
 from voteranking_indexer.fans import FanRules, Fans, _places
+from voteranking_indexer.follows import Follows
 from voteranking_indexer.forum import Forum, ForumError
 from voteranking_indexer.missions import Missions
 
@@ -239,6 +240,56 @@ def test_weeks_not_votes(store, magos, fans, join):
     join(ME)
     assert points(fans)["steady"] == 2
     assert points(fans, period="all")["steady"] == 3
+
+
+def fill(store, member, when=NOW) -> int:
+    """Las semanas que le cuenta la pieza Llenar de las misiones."""
+    return next(p for p in Missions(store.pool, XRPL).shelf(member, at(when))["pieces"] if p["piece"] == "fill")["steps"]
+
+
+def test_saying_you_stay_counts_the_week_as_in_the_missions(store, magos, forum, fans, join):  # noqa: F811
+    """Una sola regla (decisión del 28 de diciembre de 2026): la semana en que el fan solo
+    dijo "Sigo con…" cuenta en Constante igual que en las misiones."""
+    store.ingest(XRPL, [
+        vote("Z", ME, "faust", "2026-06-08 10:00"),   # temporada pasada
+        vote("A", ME, "faust", "2026-07-06 10:00"),
+    ], None)
+    me = join(ME, "2026-06-01 00:00")
+    follows = Follows(store.pool, XRPL, 3)
+    stay = lambda when: follows.follow(me, "most-powerful", at(when))["added"]  # noqa: E731
+    assert stay("2026-06-17 10:00")       # temporada pasada, una semana sin votar
+    assert not stay("2026-07-08 10:00")   # esa semana ya votó: no se guarda nada
+    assert points(fans)["steady"] == 1
+    assert stay("2026-07-15 10:00")       # una semana solo con el toque
+    assert stay("2026-07-29 10:00")       # y otra, después de faltar una
+    # La semana cuenta desde el día del toque, no antes.
+    assert points(fans, when="2026-07-14 23:59")["steady"] == 1
+    assert points(fans, when="2026-07-15 00:00")["steady"] == 2
+    # La del voto y las dos del toque. De siempre, también las dos de la temporada pasada.
+    assert points(fans)["steady"] == 3
+    assert points(fans, period="all")["steady"] == 5 == fill(store, me)
+    # Su dueño ve lo mismo en su lugar, y la tabla de todos no dice dónde fue.
+    assert fans.mine(me, now=at(NOW))["measures"]["steady"]["points"] == 3
+    assert "most-powerful" not in str(fans.board(now=at(NOW)))
+
+
+def test_a_week_counts_once_whatever_the_fan_did(store, magos, forum, fans, join):  # noqa: F811
+    """Votar, decir "Sigo con…" y escribir cuentan la semana, cada una o todas juntas, y las
+    misiones cuentan las mismas semanas. Quien todavía no entra al ranking ya las ve en su cuenta."""
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-06 10:00"), vote("B", LEO, "merlin", "2026-07-06 10:00")], None)
+    me, leo = join(ME), enter(forum, LEO, at("2026-07-01 00:00"))
+    follows = Follows(store.pool, XRPL, 3)
+    # Segunda semana: solo un mensaje fuera de cualquier tema. Tercera: solo el toque.
+    forum.create_thread(me, "discussion", "Hola a todos", "Vengo a saludar", now=at("2026-07-14 10:00"))
+    assert follows.follow(me, "most-powerful", at("2026-07-21 10:00"))["added"]
+    # Cuarta: el toque y un comentario en el mismo tema. Es una semana, no dos.
+    assert follows.follow(me, "most-powerful", at("2026-07-28 10:00"))["added"]
+    forum.comment(me, "most-powerful", "Fausto sigue arriba", now=at("2026-07-30 10:00"))
+    assert points(fans)["steady"] == 4 == fill(store, me)
+    # Sin entrar al ranking nadie lo ve, pero él ya sabe que su semana del toque cuenta.
+    assert follows.follow(leo, "most-powerful", at("2026-07-15 10:00"))["added"]
+    assert points(fans, LEO) is None
+    assert fans.mine(leo, now=at(NOW))["measures"]["steady"]["points"] == 2 == fill(store, leo)
 
 
 # ================= Buen jurado =================

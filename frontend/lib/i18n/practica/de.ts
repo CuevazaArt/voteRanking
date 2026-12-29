@@ -12,6 +12,7 @@ export const PRACTICA_DE: typeof PRACTICA_ES = {
   votar: "Wirklich abstimmen",
   aqui: "Deine Übungsstimme liegt hier bei {nombre}. Sie zählt nicht.",
   quitar: "Meine Übungsstimme entfernen",
+  quitarPregunta: "Deine Übungsstimme in diesem Thema entfernen? Sie wird aus deinem Konto gelöscht.",
   trove: {
     titulo: "Übungsstimmen",
     que: "Sie zählen nicht. Nur du siehst sie, auf jedem Gerät, auf dem du diese Wallet verbindest, bis die Saison endet.",

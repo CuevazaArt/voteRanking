@@ -8,6 +8,7 @@ import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Id
 import Rico from "@/components/Rico";
 import { useZonaLocal } from "@/components/Fecha";
 import { useWallet } from "@/components/WalletProvider";
+import { confirmar } from "@/lib/confirmar";
 import type { Escritura } from "@/lib/escritura";
 import { fechaOficial } from "@/lib/fechas";
 import {
@@ -128,7 +129,7 @@ function ProposalRow({ n, round, all, onChange }: { n: Proposal; round: Round; a
   }
 
   async function withdraw() {
-    if (!window.confirm(t.confirmarRetiro(n.name || t.oculta))) return;
+    if (!(await confirmar({ accion: t.retirar, texto: t.confirmarRetiro(n.name || t.oculta) }))) return;
     try {
       await forumApi(`proposals/${n.id}/withdraw`, { method: "POST", body: {} });
       onChange();
@@ -306,7 +307,7 @@ function CloseRound({ path, round, now, onDone }: { path: string; round: Round; 
   if (!ended) return null;
 
   async function close() {
-    if (!window.confirm(t.confirmar)) return;
+    if (!(await confirmar({ accion: t.boton, texto: t.confirmar }))) return;
     try {
       await forumApi(`${path}/rounds/close`, { method: "POST", body: {} });
       onDone();

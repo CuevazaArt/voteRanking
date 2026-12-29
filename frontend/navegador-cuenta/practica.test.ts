@@ -14,6 +14,7 @@ import { ES, type Textos } from "../lib/i18n/es.ts";
 import { JA } from "../lib/i18n/ja.ts";
 import { KO } from "../lib/i18n/ko.ts";
 import { PT } from "../lib/i18n/pt.ts";
+import { decirQueNo, decirQueSi } from "../navegador/confirmar.ts";
 import type { VotoDePractica } from "../lib/practica.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -186,6 +187,7 @@ test("lo que practicó en otro aparato llega aquí: se cambia sin espera y se qu
     // Con la práctica ya en este candidato, se ofrece quitarla en vez de repetirla.
     assert.equal(await hoja(pagina).getByRole("button", { name: t.boton("Faust") }).count(), 0);
     await hoja(pagina).getByRole("button", { name: t.quitar }).click();
+    await decirQueSi(pagina, t.quitar); // como todo lo que borra, pregunta antes
     await hoja(pagina).getByRole("button", { name: t.boton("Faust") }).waitFor();
     await hoja(pagina).getByRole("button", { name: EN.voto.hoja.cerrar }).first().click();
     await nota.waitFor({ state: "detached" });
@@ -236,6 +238,10 @@ test("en Trove van aparte de los votos, y al quitar la última se va su parte", 
       await captura(pagina, `4-trove-${donde}`);
       await cumple(pagina, "main", `Trove (${donde})`);
       await parte.getByRole("button", { name: t.trove.quitarEn("Which wizard is the most powerful?") }).click();
+      await decirQueNo(pagina, t.quitar);
+      assert.equal(await parte.count(), 1, "decir que no lo deja como estaba");
+      await parte.getByRole("button", { name: t.trove.quitarEn("Which wizard is the most powerful?") }).click();
+      await decirQueSi(pagina, t.quitar);
       await parte.waitFor({ state: "detached" });
     } finally {
       await contexto.close();

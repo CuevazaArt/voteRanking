@@ -179,8 +179,10 @@ export function EscenaDelFan({ momento, slug, nombre, color, muestra }: {
 }
 
 /** Lo que ganó con este voto, y el campo para dejarle una frase a su favorito. */
-export function PremioDelFan({ momento, topic, candidate, nombre, practica, alComentar, alSalir, muestra }: {
+export function PremioDelFan({ momento, topic, candidate, nombre, practica, alComentar, alSalir, muestra, parte }: {
   momento: Momento; topic: string; candidate: string; nombre: string; practica: boolean; alSalir(): void;
+  /** En la hoja del voto, lo que ganó queda a la vista y lo que se toca espera detrás de "Más". Sin ella, todo junto. */
+  parte?: "ganado" | "tocar";
   /** Ya publicó su frase. */
   alComentar?(): void;
   /** Para la página de prueba: un fan inventado, sin invitación ni campo para escribir. */
@@ -194,19 +196,19 @@ export function PremioDelFan({ momento, topic, candidate, nombre, practica, alCo
   const member = muestra ? null : wallet.member;
   const id = useId();
   if (momento.fase !== "premio") return null;
-  if (practica) return <p className="note">{t.practica}</p>;
+  if (practica) return parte === "tocar" ? null : <p className="note">{t.practica}</p>;
   const { premio } = momento;
   // En la página de prueba las piezas ya crecidas salen en sombra: enseñarlas contaría el secreto.
   const velada = (pieza: string, etapa: number) => Boolean(muestra) && aspectoDe(pieza, etapa) > 2;
   return (
     <>
-      {!member && !muestra && (
+      {!member && !muestra && parte !== "ganado" && (
         <p className="premio-invita">
           <PiezaDeMision pieza="evolve" etapa={1} size={56} quieta />
           <span>{t.invita} <Enlace href={MISIONES} onClick={alSalir}>{t.estanteria}</Enlace></span>
         </p>
       )}
-      {hayPremio(premio) && (
+      {hayPremio(premio) && parte !== "tocar" && (
         <section className="premio" aria-labelledby={id}>
           <h3 id={id}>{t.premio}</h3>
           <ul>
@@ -242,10 +244,11 @@ export function PremioDelFan({ momento, topic, candidate, nombre, practica, alCo
               </li>
             )}
           </ul>
-          <p><Enlace href={MISIONES} onClick={alSalir}>{t.estanteria}</Enlace></p>
+          {!parte && <p><Enlace href={MISIONES} onClick={alSalir}>{t.estanteria}</Enlace></p>}
         </section>
       )}
-      {member && (
+      {hayPremio(premio) && parte === "tocar" && member && <p><Enlace href={MISIONES} onClick={alSalir}>{t.estanteria}</Enlace></p>}
+      {member && parte !== "ganado" && (
         <Frase topic={topic} candidate={candidate} nombre={nombre} oculto={Boolean(member.votes_hidden)}
                alPublicar={(texto) => { momento.ponFrase(texto); alComentar?.(); }} alSalir={alSalir} />
       )}

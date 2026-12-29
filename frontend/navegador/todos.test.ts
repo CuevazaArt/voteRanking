@@ -15,6 +15,7 @@ import { createServer, type Server } from "node:http";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { entrarComoAdmin } from "./admin.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -82,11 +83,15 @@ after(async () => { await navegador?.close(); sitio?.kill(); lector?.close(); })
 
 async function conPagina(ruta: string, opciones: BrowserContextOptions, prueba: (p: Page) => Promise<void>) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
+  // El teatro de prueba abre solo para el admin (components/SoloElAdmin.tsx): ahí se entra como admin.
+  const deMuestra = ruta.startsWith("/en/theater");
+  if (deMuestra) await entrarComoAdmin(contexto);
   const p = await contexto.newPage();
   const errores: string[] = [];
   p.on("pageerror", (e) => errores.push(String(e)));
   try {
     await p.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
+    if (deMuestra) await p.locator(".teatro").waitFor();
     await prueba(p);
     assert.deepEqual(errores, [], "la página tiró errores");
   } finally {

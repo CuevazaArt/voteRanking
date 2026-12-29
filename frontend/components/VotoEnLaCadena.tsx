@@ -1,5 +1,6 @@
 "use client";
 import { enlaceDeTransaccion } from "@/lib/explorador";
+import EnlaceAfuera from "./EnlaceAfuera";
 import { useTextos } from "./Idioma";
 
 /**
@@ -11,16 +12,15 @@ import { useTextos } from "./Idioma";
 export default function VotoEnLaCadena({ cadena, tx, de, sinAviso }: {
   cadena: string; tx: string | null | undefined; de?: string; sinAviso?: boolean;
 }) {
-  const todos = useTextos();
-  const t = todos.cadena;
+  const t = useTextos().cadena;
   const href = enlaceDeTransaccion(cadena, tx);
   if (!href) return null;
   return (
     <span className="voto-en-cadena">
-      <a href={href} target="_blank" rel="noopener noreferrer">
+      <EnlaceAfuera href={href}>
         {t.verVoto}
-        <span className="sr-only">{de ? `: ${de}` : ""} ({todos.compartir.nuevaPestana})</span>
-      </a>
+        {de && <span className="sr-only">: {de}</span>}
+      </EnlaceAfuera>
       {!sinAviso && <span className="note">{t.aviso}</span>}
     </span>
   );

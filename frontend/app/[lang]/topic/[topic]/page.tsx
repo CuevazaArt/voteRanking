@@ -5,6 +5,7 @@ import CierreDeTemporada from "@/components/CierreDeTemporada";
 import BotonDeReporte from "@/components/BotonDeReporte";
 import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
+import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Fecha, RangoDeTemporada } from "@/components/Fecha";
 import { Enlace } from "@/components/Idioma";
 import PanelDeIA from "@/components/PanelDeIA";
@@ -369,9 +370,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
 
         {cuenta && (
           <p className="note check-count">
-            <a href={cuenta} target="_blank" rel="noopener noreferrer">
-              {todos.cadena.contar}<span className="sr-only"> ({todos.compartir.nuevaPestana})</span>
-            </a>
+            <EnlaceAfuera href={cuenta}>{todos.cadena.contar}</EnlaceAfuera>
             <span>{todos.cadena.contarNota}</span>
           </p>
         )}

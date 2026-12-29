@@ -98,6 +98,15 @@ h3 { font-size: 1.3rem; margin: 0 0 8px; }
 
 a { color: var(--link); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
+/* Un enlace a otro sitio abre en otra pestaña y lo dice con una flecha chica, del color
+   del enlace (components/EnlaceAfuera.tsx, docs/ACCESIBILIDAD.md). No la llevan los que
+   parecen botón o traen su dibujo. A quien no ve se lo dice el texto oculto del enlace. */
+.va-afuera::after {
+  content: ""; display: inline-block; flex: none; width: 0.6em; height: 0.6em; margin-inline-start: 0.25em;
+  background: currentColor;
+  clip-path: polygon(25% 0, 100% 0, 100% 75%, 84% 75%, 84% 27.3%, 11.3% 100%, 0 88.7%, 72.7% 16%, 25% 16%);
+}
+@media (forced-colors: active) { .va-afuera::after { forced-color-adjust: none; background: LinkText; } }
 
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -829,8 +838,6 @@ body:has(.account-espera) main .xaman-espera { display: none; }
 .account-tastes .chips { margin: 0; gap: 8px; }
 .account-tastes .chip { min-height: 44px; padding: 6px 14px; }
 .account-tastes .chip[aria-disabled="true"] { opacity: 0.55; cursor: default; }
-.account-delete { display: grid; gap: 8px; border: 1px solid var(--rosa); border-radius: 12px; padding: 12px; }
-.account-delete ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
 .account-switch { display: grid; gap: 6px; }
 /* Las imágenes de los fans (components/Fotos.tsx, ImageTray.tsx; docs/IMAGENES.md). */
 .avatar-photo { object-fit: cover; background: var(--bg-3); }
@@ -1122,6 +1129,20 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .extra-vote { font-weight: 700; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sheet-actions [role="status"]:empty { display: none; }
+/* La hoja que pregunta antes de borrar (components/HojaDeConfirmar.tsx): una sola para todo el sitio,
+   con las mismas piezas de las demás hojas. No lleva la ✕: su botón de no hacer nada ya la cierra. */
+dialog.confirm-sheet { max-width: 480px; }
+.confirm-sheet .sheet-body h2 { padding-right: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+.confirm-text { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.confirm-text ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+/* Los botones van pegados abajo de la hoja, como el pie de Ajustes: con un texto largo (borrar la
+   cuenta) siguen a la vista, y el foco, que llega al de no hacer nada, no obliga a bajar antes de leer. */
+.confirm-sheet .sheet-actions {
+  position: sticky; bottom: 0; margin: 0 -18px -24px; padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-2); border-top: 1px solid var(--line);
+}
+/* En un celular angosto cada botón ocupa su renglón: un letrero largo se parte en dos y no se sale. */
+.confirm-sheet .sheet-actions > button { flex: 1 1 180px; }
 /* El sello de la boleta: aparece al confirmarse el voto. */
 .stamp {
   justify-self: center; padding: 6px 18px; border: 4px double var(--gold); border-radius: 10px;
@@ -1644,7 +1665,6 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 
 /* Siguiente ranking: lo que se ofrece cuando el voto queda confirmado. */
 .sheet-next { margin: 0; border-top: 1px solid var(--line); padding-top: 12px; }
-.sheet-next summary { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .sheet-next h3 { margin: 0; font-size: 1.1rem; }
 .next-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .next-list li { animation: siguiente-entra 0.45s var(--ease) both; }
@@ -1679,9 +1699,8 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .sheet-done .sheet-main, .sheet-done .sheet-side { display: grid; gap: 12px; min-width: 0; }
   .sheet-done .sheet-side { border-left: 1px solid var(--line); padding-left: 24px; }
   .sheet-done .steps { margin-right: 0; }
-  .sheet-done .sheet-next { border-top: 0; padding-top: 0; }
   /* El botón de cerrar queda sobre esta columna: el título le deja su lugar. */
-  .sheet-done .sheet-next h3 { display: flex; align-items: center; min-height: 38px; padding-right: 52px; }
+  .sheet-done .sheet-side > .sigue { margin-top: 44px; }
 }
 
 /* La conversación de un ranking, en su página y en el foro. */
@@ -2533,6 +2552,7 @@ span.reaction { min-height: 32px; }
 .mision-objeto { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font-weight: 700; }
 .mision-etapa { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
 .mision-nueva { color: var(--lima); font-size: 0.9rem; }
+.mision-cerrada { color: var(--muted); font-weight: 600; font-size: 0.9rem; border: 1px dashed var(--line); border-radius: 999px; padding: 0 8px; }
 .mision-falta { font-weight: 700; }
 .mision-barra {
   appearance: none; display: block; width: 100%; height: 12px; border: 0; border-radius: 6px; overflow: hidden; background: var(--bg);
