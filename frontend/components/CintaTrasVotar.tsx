@@ -65,17 +65,11 @@ export default function CintaTrasVotar({ rows, votado, mios, empieza, destino, a
     return () => vigia.disconnect();
   }, []);
 
-  // En un celular puede quedar abajo de la hoja: al empezar se asoma, sin mover más de lo necesario.
-  const seccion = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (empieza) seccion.current?.scrollIntoView({ block: "nearest", behavior: quieto ? "auto" : "smooth" });
-  }, [empieza, quieto]);
-
   if (!suya || total < 2) return null;
   const faltan = faltanParaLaCima(filas, votado) ?? 0;
   const nombre = displayName(suya);
   return (
-    <section ref={seccion} className="camara" aria-labelledby="camara-titulo">
+    <section className="camara" aria-labelledby="camara-titulo">
       <h3 id="camara-titulo">{t.titulo}</h3>
       <div ref={caja} aria-hidden="true">
         {ancho > 0 && (quieto ? (

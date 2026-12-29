@@ -231,10 +231,10 @@ test("al confirmarse un voto, compartir lleva la imagen del voto y su texto cort
     const hoja = pagina.locator("dialog[open]");
     await hoja.locator(".choices > button").tap(); // conecta la wallet de práctica
     await hoja.locator("ul.choices button").first().tap();
-    await hoja.locator(".sheet-next").waitFor({ state: "visible", timeout: 10_000 });
+    await hoja.locator(".sigue").waitFor({ state: "visible", timeout: 10_000 });
     // Un solo botón, el de "Lo que sigue": las redes ya no se repiten debajo (docs/PUERTAS.md).
     assert.equal(await hoja.locator(".compartir-propios").count(), 0);
-    const compartir = hoja.locator(".sigue .juntos").getByRole("button", { name: "Share", exact: true });
+    const compartir = hoja.locator(".sigue").getByRole("button", { name: "Share", exact: true });
     await compartir.scrollIntoViewIfNeeded();
     await pagina.waitForTimeout(600);
     await captura(pagina, "celular-voto-confirmado");

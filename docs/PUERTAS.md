@@ -20,12 +20,12 @@ The rule: **nothing is deleted and no address stops working.** Whatever is not t
 | --- | --- | --- |
 | Home page | The theater with its topic, the search box, the eight topics at the front and the welcome | `#more-topics`, `#tendencias`, `#grand-ranking`, `#pulse`, `#party`; the size of the party, under the theater |
 | A topic | The topic, **the voting table**, the podium, the comments and the conversation | `#my-ribbon` and `#charts` (the charts, the Boosts, the all-time total and the seasons) |
-| After voting | The party, "What's next" (comment, share, the next topic) and its place in the ribbon | "Keep voting", with the other topics, Trove and voting again. On screens of 960 px or more it comes open, at the side |
+| After voting | The party and what was won, the link to see the vote on the ledger, "Share" (once) and the next topic | "More", closed at every width: why the person voted that way, the Jury Room of the topic, challenging a friend, the phrase and the shelf, its place in the ribbon, "Keep voting" with the other topics, Trove and voting again, and the question about the visit count |
 | The footer | The notices, Help, Terms and Privacy | The other links of the site |
 
 `#charts` comes open when that is what the visitor came for: the all-time total, another season, a topic by regions or one that cannot be voted on.
 
-What was decided before stays the same: the home page opens with a real topic, with theater, party and music, and with the eight topics at the front; after voting, the order is comment, share and next topic.
+What was decided before stays the same: the home page opens with a real topic, with theater, party and music, and with the eight topics at the front; after voting, the order is comment, share and next topic. Since December 28, 2026 commenting waits behind "More" in the vote sheet, so there the shine starts at "Share"; the bottom bar still points to commenting first ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). A challenge from a friend is still answered at the top of "What's next".
 
 ## 3. The phone menu
 

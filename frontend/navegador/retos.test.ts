@@ -262,6 +262,7 @@ test("retar a un amigo después de votar: primero dice qué se va a ver, luego d
   try {
     await hoja(pagina).waitFor();
     await votar(pagina);
+    await hoja(pagina).locator(".sigue-mas > summary").click(); // retar espera detrás de "Más"
     await hoja(pagina).getByRole("button", { name: T.crear.boton }).click();
     const caja = hoja(pagina).locator(".reto-caja");
     await caja.getByText("Merlin").first().waitFor();
@@ -288,6 +289,7 @@ test("con los votos ocultos el aviso es otro, y hace falta un sí para ese voto"
   try {
     await hoja(pagina).waitFor();
     await votar(pagina);
+    await hoja(pagina).locator(".sigue-mas > summary").click(); // retar espera detrás de "Más"
     await hoja(pagina).getByRole("button", { name: T.crear.boton }).click();
     const caja = hoja(pagina).locator(".reto-caja");
     await caja.locator(".reto-aviso").waitFor();

@@ -28,7 +28,7 @@ Everything happens inside the vote sheet, with the party on top.
 1. **The party** starts when the vote is confirmed, as before.
 2. **The avatar comes in** (at 1.6 seconds): it jumps onto the stage, under the spotlight, and hugs its favorite. Below it reads "Violet Axolotl joins the party for Merlin."
 3. **What was won** (when the party is 62% through): the mission pieces that moved up a stage with that vote, each one changing from the earlier drawing to the new one. It does not say which stage it reached or how much is left until the next one: the evolution is secret ([MISIONES.md](MISIONES.md), "The secret"), and the new drawing is the surprise. If it is the fan's first vote in that ranking, the new stamp too. If a piece was finished, the party goes up a level instead of another one starting on top of it.
-4. **A phrase for the favorite** (optional): a short field, "Say something to Merlin".
+4. **A phrase for the favorite** (optional, behind "More" since December 28, 2026, [PUERTAS.md](PUERTAS.md)): a short field, "Say something to Merlin".
 5. **Your Ribbon**, when the party ends ([CINTA.md](CINTA.md), section 5).
 
 Rules:

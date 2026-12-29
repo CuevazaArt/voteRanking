@@ -27,10 +27,10 @@
 .categorias a { display: inline-flex; align-items: center; min-height: 28px; }
 
 /* Las puertas chicas (el pie, el tamaño de la fiesta, seguir votando) llevan la misma flecha, en su renglón. */
-:is(.pie-mas, .fiesta-ajuste, .sheet-next) > summary::after {
+:is(.pie-mas, .fiesta-ajuste, .sigue-mas) > summary::after {
   content: ""; flex: none; width: 7px; height: 7px; margin: -4px 4px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-:is(.pie-mas, .fiesta-ajuste, .sheet-next)[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+:is(.pie-mas, .fiesta-ajuste, .sigue-mas)[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
 
 /* El tamaño de la fiesta, detrás de su nombre, bajo el teatro. */
 .fiesta-ajuste > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-weight: 700; font-size: 0.9rem; }

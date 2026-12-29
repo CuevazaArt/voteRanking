@@ -1665,7 +1665,6 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 
 /* Siguiente ranking: lo que se ofrece cuando el voto queda confirmado. */
 .sheet-next { margin: 0; border-top: 1px solid var(--line); padding-top: 12px; }
-.sheet-next summary { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .sheet-next h3 { margin: 0; font-size: 1.1rem; }
 .next-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .next-list li { animation: siguiente-entra 0.45s var(--ease) both; }
@@ -1700,9 +1699,8 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .sheet-done .sheet-main, .sheet-done .sheet-side { display: grid; gap: 12px; min-width: 0; }
   .sheet-done .sheet-side { border-left: 1px solid var(--line); padding-left: 24px; }
   .sheet-done .steps { margin-right: 0; }
-  .sheet-done .sheet-next { border-top: 0; padding-top: 0; }
   /* El botón de cerrar queda sobre esta columna: el título le deja su lugar. */
-  .sheet-done .sheet-next h3 { display: flex; align-items: center; min-height: 38px; padding-right: 52px; }
+  .sheet-done .sheet-side > .sigue { margin-top: 44px; }
 }
 
 /* La conversación de un ranking, en su página y en el foro. */

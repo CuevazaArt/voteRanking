@@ -584,7 +584,7 @@ test("durante la fiesta se deja listo el tema que sigue: al tocarlo ya está", a
     await lista.finished();
     // El servidor deja de contestar por ese tema: lo que se vea es lo que ya estaba.
     await contexto.route(`${SITIO}${destino}**`, (ruta) => ruta.abort());
-    await hoja(pagina).locator(".sheet-next > summary").click(); // seguir votando espera detrás de su nombre
+    await hoja(pagina).locator(".sigue-mas > summary").click(); // seguir votando espera detrás de "More"
     const titulo = await sigue.locator(".next-title").innerText();
     await sigue.click();
     await pagina.waitForURL(`${SITIO}${destino}`, { timeout: 2_000 });
