@@ -24,6 +24,7 @@ import { precargarIdioma } from "./idiomas/precargar";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { olvidarRetos } from "./useMisRetos";
 import { useToqueGuardado } from "./useToqueGuardado";
+import { olvidarToque } from "@/lib/toqueGuardado";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 // La cuenta del fan en la cabecera (docs/CUENTA.md): conectar, ver quién está
@@ -107,7 +108,7 @@ export function AccountChip() {
     <span ref={root} className="wallet-slot" data-toques>
       {!address ? (
         <button type="button" className="wallet-chip" data-toque disabled={busy} {...acercarse}
-                onClick={() => { used.current = !enElMenu; cerrarMenu(); setDesdeAqui(true); void connect().finally(() => setDesdeAqui(false)); }}>
+                onClick={() => { olvidarToque(); used.current = !enElMenu; cerrarMenu(); setDesdeAqui(true); void connect().finally(() => setDesdeAqui(false)); }}>
           {busy ? todos.wallet.conectando : connector.practice ? todos.wallet.practica : todos.wallet.conectar}
         </button>
       ) : (

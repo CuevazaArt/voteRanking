@@ -28,6 +28,14 @@ export function yaResponde(zona: HTMLElement | null) {
   if (zona) (zona as Zona).vrListo = true;
 }
 
+/**
+ * El botón ya respondió por su cuenta: lo guardado sobra. Hay un instante, justo al terminar de cargar, en que
+ * el mismo toque se guarda y además se responde; repetirlo después volvía a abrir la hoja que la persona ya cerró.
+ */
+export function olvidarToque() {
+  (window as unknown as Ventana).vrToque = null;
+}
+
 /** Repite el toque que se guardó en esta parte. `vale`: todavía tiene sentido. Dice si lo repitió. */
 export function responderToque(zona: HTMLElement | null, vale = true, ahora = Date.now()): boolean {
   const ventana = window as unknown as Ventana;

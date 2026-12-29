@@ -28,6 +28,7 @@ import Avatar from "./Avatar";
 import { MejorDefensa, useDefensas, useVoces, VocesDe } from "./Voces";
 import { usePractica } from "./usePractica";
 import { useToqueGuardado } from "./useToqueGuardado";
+import { olvidarToque } from "@/lib/toqueGuardado";
 import { useVotar } from "./useVotar";
 import VoteSheet from "./VoteSheet";
 import { TROVE } from "@/lib/rutas";
@@ -337,7 +338,7 @@ export default function VoteArena({
                 <span className="arena-bar" aria-hidden="true">
                   <motion.span animate={{ scaleX: r.votes / top }} initial={false} />
                 </span>
-                <motion.button type="button" data-toque whileTap={{ scale: 0.92 }} onClick={() => setTarget(r.candidate)}
+                <motion.button type="button" data-toque whileTap={{ scale: 0.92 }} onClick={() => { olvidarToque(); setTarget(r.candidate); }}
                                aria-label={t.votarPor(name)} aria-haspopup="dialog">
                   {t.votar}
                 </motion.button>

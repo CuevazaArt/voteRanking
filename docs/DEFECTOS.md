@@ -100,6 +100,7 @@ Every page, button, sheet, filter and link, with and without a session, on a pho
 | Charts, archive, vote page, Trove, ribbon | A candidate with no votes still had a place ([PORTADA.md](PORTADA.md): no votes, no place). | Medium | Fixed in all of them. |
 | Trove | A rival appeared by its short name in English. | Low | Fixed. |
 | Topic | If history, radar or trends failed, the whole page fell; the podium vanished between seasons. | Medium | Fixed: each part fails on its own. |
+| Vote sheet, on a slow phone | Opened with a tap just as the page finished loading and then closed, it opened again by itself. | Medium | Fixed: a tap the button already answered is not repeated. |
 | Header, on a phone | The menu, opened before the page finished loading, closed by itself. | Medium | Fixed: it only closes on changing pages. |
 | Header | The notice of a failed connection could not be closed and followed the person around. | Low | Fixed: it closes, and it goes away when changing pages. |
 | Several sheets | Keyboard focus was lost after canceling, signing out, removing or reporting. | Low | Fixed: `lib/foco.ts` and `FocoDeVuelta`. |
