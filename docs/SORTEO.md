@@ -156,18 +156,18 @@ What is public on purpose: the wallet of whoever enters, how many weeks and tick
 
 Without `VR_SORTEO=1` no draw is announced, no entries are read, the routes answer that it does not exist, the pages give 404, the shelf does not appear and the terms do not show their part. The migration does run on publishing: it creates the five tables, empty.
 
-| Variable (Render) | What for | Secret |
+| Variable (on the server) | What for | Secret |
 |---|---|---|
 | `VR_SORTEO` | `1` switches the draw on | No |
 | `VR_SORTEO_SOLO_DEL_SITIO` | `0` would let any payment with the note be valid. If it is not set, only the ones from the site | No |
-| `VR_ACTAS_SEMILLA` | The seed of the records wallet. Without it, the records are written and published on the site, but they are not signed | **Yes: Bitwarden first** |
+| `VR_ACTAS_SEMILLA` | The seed of the records wallet. Without it, the records are written and published on the site, but they are not signed | **Yes: the secrets manager first** |
 | `VR_ACTAS_CUENTA` | The address of that wallet. If it is given, the seed has to be that wallet's | No |
 
 **Steps for whoever administers the project, each one with its own approval:**
 
 1. Merge the PR into main.
-2. Create the records wallet on Testnet, fund it with the faucet and store its seed in Bitwarden. Never in the chat, the repository or the PR.
-3. Set the variables in Render.
+2. Create the records wallet on Testnet, fund it with the faucet and store its seed in the secrets manager. Never in a chat, the repository or the PR.
+3. Set the variables on the server.
 4. Confirm or change the age rule and the two assumptions of section 1.
 
 The records wallet only signs `AccountSet` with notes: the code that uses it does not know how to build a payment, only works on the Testnet, does not pay more than 1,000 drops per record and never writes the seed to a log.

@@ -14,6 +14,8 @@ export const PRACTICA_ES = {
   /** En la mesa del tema y en la hoja. `{nombre}` llega como pieza. */
   aqui: "Tu voto de práctica aquí está con {nombre}. No cuenta.",
   quitar: "Quitar mi voto de práctica",
+  /** Como todo lo que borra, pregunta antes (lib/confirmar.ts). */
+  quitarPregunta: "¿Quitar tu voto de práctica en este tema? Se borra de tu cuenta.",
   /** Su parte en Trove, aparte de los votos. */
   trove: {
     titulo: "Votos de práctica",

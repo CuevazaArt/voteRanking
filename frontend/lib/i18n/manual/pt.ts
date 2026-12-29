@@ -36,7 +36,7 @@ export const MANUAL_PT: typeof MANUAL_ES = {
       "Antes de ela assinar, diga o que o Xaman deve mostrar: XRPL Testnet e 0.000001 XRP por um voto. Por um Empurrão, o preço que a página mostrou. Se aparecer outra coisa, ela cancela.",
       "Nunca peça a chave secreta, os números secretos nem uma frase de recuperação. Se ela oferecer, diga que não: quem tem a chave fica com a carteira.",
       "Não prometa prêmios, dinheiro nem valor. Um voto é uma opinião. Não é aposta nem investimento, e ninguém recebe nada pelo jeito como um tema termina.",
-      "Isto é um protótipo experimental. A rede de treino é reiniciada de vez em quando, e os votos antigos deixam de aparecer lá.",
+      "Isto é um protótipo experimental. A Testnet é reiniciada de vez em quando, e os votos antigos deixam de aparecer lá.",
       "Se você não sabe algo, diga. Não invente uma resposta sobre a carteira de alguém.",
     ],
   },

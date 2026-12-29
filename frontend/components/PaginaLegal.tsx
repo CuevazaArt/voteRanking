@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import DibujoLegal, { type CualDibujo } from "@/components/DibujosLegales";
+import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { FUERA } from "@/lib/explorador";
@@ -23,9 +24,9 @@ function piezas(lang: string) {
     privacidad: (texto: string) => <Enlace href={RUTAS_LEGALES.privacidad}>{texto}</Enlace>,
     politica: (texto: string) => <Enlace href={`${RUTAS_LEGALES.terminos}#${ANCLA_DE_CONTENIDO}`}>{texto}</Enlace>,
     misVotos: (texto: string) => <Enlace href={TROVE}>{texto}</Enlace>,
-    ayudaXaman: (texto: string) => <a href={AYUDA_XAMAN} rel="noopener noreferrer">{texto}</a>,
-    grifo: (texto: string) => <a href={GRIFO} rel="noopener noreferrer">{texto}</a>,
-    exploradores: (texto: string) => <a href={FUERA.exploradores} rel="noopener noreferrer">{texto}</a>,
+    ayudaXaman: (texto: string) => <EnlaceAfuera href={AYUDA_XAMAN}>{texto}</EnlaceAfuera>,
+    grifo: (texto: string) => <EnlaceAfuera href={GRIFO}>{texto}</EnlaceAfuera>,
+    exploradores: (texto: string) => <EnlaceAfuera href={FUERA.exploradores}>{texto}</EnlaceAfuera>,
     botonLeer: <strong>{todos.misiones.lectura.boton}</strong>,
     botonVer: <strong>{todos.cadena.verVoto}</strong>,
     motivoDatos: <strong>{motivos.privacy}</strong>,

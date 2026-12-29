@@ -11,7 +11,7 @@ A practice vote lets a fan try voting before doing it for real. It is not signed
 1. With the wallet connected, the vote sheet offers **Practice with X** below the real options.
 2. One tap saves it. The sheet says who it is with, that it does not count, and that in a real vote this is where Xaman asks for the signature.
 3. The topic's voting table shows a line with the fan's practice vote and a dashed mark next to the candidate. **No place and no number changes.**
-4. In Trove, practice votes have their own section below the votes, with **Vote for real** and **Remove my practice vote**.
+4. In Trove, practice votes have their own section below the votes, with **Vote for real** and **Remove my practice vote**, which asks first like everything that deletes ([ACCESIBILIDAD.md](ACCESIBILIDAD.md)).
 
 | Rule | Value |
 | --- | --- |
@@ -33,7 +33,7 @@ The account, the season, the candidate and the time it was saved (migration 0140
 
 ## How to turn it on
 
-1. In Render, `VR_PRACTICA=<your wallet>`: only that wallet sees it. With several wallets, separate them with commas.
+1. On the server, `VR_PRACTICA=<your wallet>`: only that wallet sees it. With several wallets, separate them with commas.
 2. `VR_PRACTICA=1` opens it to everyone.
 3. Empty, everything switches off on restart and what was stored stays where it was until the season ends.
 

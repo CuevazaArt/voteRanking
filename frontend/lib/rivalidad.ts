@@ -79,6 +79,17 @@ export function carreraMasCerrada(filas: Contendiente[]): Carrera | null {
   };
 }
 
+/**
+ * La carrera que se anuncia arriba de la lista: la más cerrada entre candidatos
+ * que ya tienen votos. Con el que persigue en cero no hay carrera que contar:
+ * "8 candidates are 1 vote away" era la lista entera esperando su primer voto
+ * (decisión del 28 de diciembre de 2026). La cinta sigue usando
+ * `carreraMasCerrada`, que sí mira a los que están en cero para invitar a moverlos.
+ */
+export function carreraConVotos(filas: Contendiente[]): Carrera | null {
+  return carreraMasCerrada(filas.filter((f) => f.votes > 0));
+}
+
 /** La tabla con los votos de un candidato cambiados (el veredicto del voto llega antes que la tabla nueva). */
 export function conVotos<T extends Contendiente>(filas: T[], candidato: string, votos: number | null | undefined): T[] {
   if (votos == null) return filas;

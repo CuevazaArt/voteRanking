@@ -8,7 +8,7 @@ When the vote ends, the user's avatar comes out on the stage or the piñata and 
 
 And from point 20: the voter's comment and avatar near their choice, in the chart, the theater and the Ribbon.
 
-It can be seen without voting on the test page **`/parties`**, section "After the vote", with invented data.
+It can be seen without voting on the test page **`/parties`**, section "After the vote", with invented data. Since December 28, 2026 that page opens only for the admin, with the administration wallet connected ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages").
 
 ## What is decided and what is not
 
@@ -28,7 +28,7 @@ Everything happens inside the vote sheet, with the party on top.
 1. **The party** starts when the vote is confirmed, as before.
 2. **The avatar comes in** (at 1.6 seconds): it jumps onto the stage, under the spotlight, and hugs its favorite. Below it reads "Violet Axolotl joins the party for Merlin."
 3. **What was won** (when the party is 62% through): the mission pieces that moved up a stage with that vote, each one changing from the earlier drawing to the new one. It does not say which stage it reached or how much is left until the next one: the evolution is secret ([MISIONES.md](MISIONES.md), "The secret"), and the new drawing is the surprise. If it is the fan's first vote in that ranking, the new stamp too. If a piece was finished, the party goes up a level instead of another one starting on top of it.
-4. **A phrase for the favorite** (optional): a short field, "Say something to Merlin".
+4. **A phrase for the favorite** (optional, behind "More" since December 28, 2026, [PUERTAS.md](PUERTAS.md)): a short field, "Say something to Merlin".
 5. **Your Ribbon**, when the party ends ([CINTA.md](CINTA.md), section 5).
 
 Rules:
@@ -46,7 +46,7 @@ The sheet reads the fan's shelf when it opens and again when the vote is confirm
 
 What the fan already saw here is not announced again as new when they open their shelf.
 
-**The Vercel preview uses the published reader**, which does not have the missions yet: there the avatar comes in, but the prize does not appear until publishing to `main`. That is why the sample at `/parties` exists.
+**The preview of a pull request uses the published reader**, which does not have the missions yet: there the avatar comes in, but the prize does not appear until publishing to `main`. That is why the sample at `/parties` exists.
 
 ## The avatar and the voices next to the favorite (point 20)
 

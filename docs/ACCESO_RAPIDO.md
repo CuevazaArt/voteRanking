@@ -59,6 +59,7 @@ The face of whoever is speaking, what it is about and the start of the message. 
 When the vote is confirmed, and when the party ends, a flash points to **only one step at a time**: saying why they voted, sharing and the next topic where they have not voted yet. It appears in the vote sheet ("What's next") and, when the sheet is closed, in the bar.
 
 - **Everything is optional.** Each step can be skipped or done in another order.
+- In the vote sheet commenting is behind "More" since December 28, 2026, so the sheet points to sharing and then to the next topic. The bar still starts at commenting.
 - Whoever already said why that one is their favorite is not asked again: the guide starts at sharing.
 - Pointing is a shine that crosses three times and a spark that stays. With animations paused only the spark remains.
 - Each step sounds with two marimba keys, a little higher each time (`guideNotes` in `lib/sound.ts`). It follows the sound switches that already existed. It does not vibrate: the vote already did.

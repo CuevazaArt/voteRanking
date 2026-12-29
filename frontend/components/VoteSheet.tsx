@@ -128,7 +128,7 @@ export default function VoteSheet({
   const corte = useRef<AbortController | null>(null); // cancela la solicitud de firma abierta
   const [cancelando, setCancelando] = useState(false);
   const [step, setStep] = useState<Step>("choose");
-  const [aLoAncho] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 960px)").matches);
+  const [conMas, setConMas] = useState(false); // abrió "Más" con el voto confirmado
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
   const [verdict, setVerdict] = useState<VoteVerdict | null>(null);
   const [aviso, setAviso] = useState<Aviso>(null);
@@ -436,7 +436,47 @@ export default function VoteSheet({
                   campo?.scrollIntoView({ block: "center" });
                   campo?.focus();
                   return Boolean(campo);
-                }} />
+                }}
+                mas={step === "done" && verdict && (
+                  // Decisión del 28 de diciembre de 2026: con el voto confirmado quedan a la vista el ledger,
+                  // compartir una vez y el siguiente tema. Lo demás está aquí, completo.
+                  <>
+                    <PremioDelFan parte="tocar" momento={momento} topic={topic} candidate={row.candidate} nombre={name}
+                                  practica={Boolean(practice)} alSalir={salir}
+                                  alComentar={() => seComento({ galaxy, topic, title, candidate: row.candidate, name, lang: idioma })} />
+                    {/* Tras un Empujón no: la cinta habla de lugares, y no se movió ninguno. */}
+                    {verdict.kind !== "paid" && tabla && (
+                      <CintaTrasVotar
+                        rows={tabla} votado={row.candidate}
+                        mios={status.by_candidate.map((v) => v.candidate)} empieza={fiestaAcabo && conMas} colores={colores}
+                        destino={`${base}#my-ribbon`} alSalir={salir}
+                      />
+                    )}
+                    <section className="sheet-next" aria-labelledby="sigue-votando">
+                      <h3 id="sigue-votando">{p.siguiente.titulo}</h3>
+                      {siguientes.length > 0 && <Precarga href={destino(siguientes[0])} />}
+                      {siguientes.length > 0 && (
+                        <ul className="next-list">
+                          {siguientes.map((s) => (
+                            <li key={`${s.galaxy}/${s.topic}`}>
+                              <Enlace href={destino(s)} className="next-card" onClick={salir}>
+                                <span className="next-title">{s.title}</span>
+                                <span className="next-why">
+                                  {s.motivo === "tendencia" ? p.siguiente.motivos.tendencia(s.recientes ?? 0) : p.siguiente.motivos[s.motivo]}
+                                </span>
+                              </Enlace>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <p className="next-more">
+                        <Enlace href={TROVE} onClick={salir}>{p.siguiente.misVotos}</Enlace>
+                        <button type="button" className="link-button" onClick={() => { setStep("choose"); setVerdict(null); }}>{t.acciones.otraVez}</button>
+                      </p>
+                    </section>
+                  </>
+                )}
+                alAbrirMas={setConMas} />
   );
 
   return (
@@ -602,21 +642,9 @@ export default function VoteSheet({
           </div>
           {conDetalles && <CopiarDetalles />}
 
-          {step === "done" && queSigue}
-
           {step === "done" && verdict && (
-            <PremioDelFan momento={momento} topic={topic} candidate={row.candidate} nombre={name}
-                          practica={Boolean(practice)} alSalir={salir}
-                          alComentar={() => seComento({ galaxy, topic, title, candidate: row.candidate, name, lang: idioma })} />
-          )}
-
-          {/* Tras un Empujón no: la cinta habla de lugares, y no se movió ninguno. */}
-          {step === "done" && verdict && verdict.kind !== "paid" && tabla && (
-            <CintaTrasVotar
-              rows={tabla} votado={row.candidate}
-              mios={status.by_candidate.map((v) => v.candidate)} empieza={fiestaAcabo} colores={colores}
-              destino={`${base}#my-ribbon`} alSalir={salir}
-            />
+            <PremioDelFan parte="ganado" momento={momento} topic={topic} candidate={row.candidate} nombre={name}
+                          practica={Boolean(practice)} alSalir={salir} />
           )}
 
           {(step === "done" || step === "rejected" || step === "late") && (
@@ -719,35 +747,11 @@ export default function VoteSheet({
           {/* Practicar va después de las opciones de verdad, y solo con su cuenta abierta. */}
           {step === "choose" && <OfrecerPractica topic={topic} candidate={row.candidate} nombre={name} nombreDe={nameOf} alGuardar={() => { setAviso(null); setStep("practiced"); }} />}
           {step === "practiced" && <PracticaGuardada topic={topic} nombre={name} alVotar={() => setStep("choose")} />}
-
-          {step === "done" && verdict && !practice && <MedicionTrasElVoto />}
           </div>
           <div className="sheet-side">
-          {step === "done" && (
-            // "Lo que sigue" ya propone el siguiente tema: los demás esperan detrás de su nombre. A lo ancho van al lado, abiertos.
-            <details className="sheet-next" open={aLoAncho}>
-              <summary><h3>{p.siguiente.titulo}</h3></summary>
-              {siguientes.length > 0 && <Precarga href={destino(siguientes[0])} />}
-              {siguientes.length > 0 && (
-                <ul className="next-list">
-                  {siguientes.map((s) => (
-                    <li key={`${s.galaxy}/${s.topic}`}>
-                      <Enlace href={destino(s)} className="next-card" onClick={salir}>
-                        <span className="next-title">{s.title}</span>
-                        <span className="next-why">
-                          {s.motivo === "tendencia" ? p.siguiente.motivos.tendencia(s.recientes ?? 0) : p.siguiente.motivos[s.motivo]}
-                        </span>
-                      </Enlace>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="next-more">
-                <Enlace href={TROVE} onClick={salir}>{p.siguiente.misVotos}</Enlace>
-                <button type="button" className="link-button" onClick={() => { setStep("choose"); setVerdict(null); }}>{t.acciones.otraVez}</button>
-              </p>
-            </details>
-          )}
+          {step === "done" && queSigue}
+          {/* Se pregunta una sola vez, y a la vista: detrás de "Más" casi nadie la vería (docs/MEDICION.md). */}
+          {step === "done" && verdict && !practice && <MedicionTrasElVoto />}
           {step === "choose" && alCambiar && (
             <button type="button" className="secondary sheet-otro" onClick={alCambiar}>{todos.acceso.elegir.cambiar}</button>
           )}

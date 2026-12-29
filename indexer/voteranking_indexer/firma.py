@@ -19,12 +19,12 @@ from .idiomas import BASE_LANG
 MAX_LETTERS = 280
 
 _FREE = {
-    "en": "It has no price: the network only asks for a minimum payment of {cost}.",
-    "es": "No tiene precio: la red solo pide un pago mínimo de {cost}.",
-    "pt": "Não tem preço: a rede só pede um pagamento mínimo de {cost}.",
-    "de": "Sie hat keinen Preis: Das Netzwerk verlangt nur eine Mindestzahlung von {cost}.",
-    "ja": "票に値段はありません。ネットワークの最低額{cost}だけ支払います。",
-    "ko": "투표에는 가격이 없어요. 네트워크 최소 금액 {cost}만 결제돼요.",
+    "en": "It has no price: XRPL only asks for a minimum payment of {cost}.",
+    "es": "Votar es gratis: XRPL solo pide un pago mínimo de {cost}.",
+    "pt": "Não tem preço: a XRPL só pede um pagamento mínimo de {cost}.",
+    "de": "Sie hat keinen Preis: XRPL verlangt nur eine Mindestzahlung von {cost}.",
+    "ja": "票に値段はありません。XRPLの最低額{cost}だけ支払います。",
+    "ko": "투표에는 가격이 없어요. XRPL 최소 금액 {cost}만 결제돼요.",
 }
 _TEST = {
     "en": "This is test money, with no real value.",
@@ -81,16 +81,16 @@ _SIGN_IN = {
 # la cuenta en el sitio que la pidió. La advertencia va al final y nunca se recorta.
 _VOTE_SIGN_IN = {
     "en": "Your vote for {name} in “{topic}”, and the same signature signs you in to voteRanking ({site}). No price: just the "
-          "network minimum ({cost}, test money). Approve it only if you just tapped Vote there yourself.",
-    "es": "Tu voto por {name} en «{topic}», y con la misma firma entras a voteRanking ({site}). No tiene precio: solo el "
-          "mínimo de la red ({cost}, dinero de prueba). Apruébalo solo si tú acabas de tocar Votar ahí.",
+          "XRPL minimum ({cost}, test money). Approve it only if you just tapped Vote there yourself.",
+    "es": "Tu voto por {name} en «{topic}», y con la misma firma entras a voteRanking ({site}). Votar es gratis: solo el "
+          "mínimo de XRPL ({cost}, dinero de prueba). Apruébalo solo si tú acabas de tocar Votar ahí.",
     "pt": "Seu voto em {name} em “{topic}”, e com a mesma assinatura você entra no voteRanking ({site}). Não tem preço: só o "
-          "mínimo da rede ({cost}, dinheiro de teste). Aprove só se você mesmo acabou de tocar em Votar lá.",
+          "mínimo da XRPL ({cost}, dinheiro de teste). Aprove só se você mesmo acabou de tocar em Votar lá.",
     "de": "Deine Stimme für {name} bei „{topic}“; dieselbe Signatur meldet dich bei voteRanking an ({site}). Kein Preis: nur "
-          "das Netzminimum ({cost}, Testgeld). Bestätige nur, wenn du dort gerade selbst auf Abstimmen getippt hast.",
-    "ja": "「{topic}」で{name}に投票し、同じ署名でvoteRanking（{site}）にログインします。値段はなく、ネットワークの最低額"
+          "das XRPL-Minimum ({cost}, Testgeld). Bestätige nur, wenn du dort gerade selbst auf Abstimmen getippt hast.",
+    "ja": "「{topic}」で{name}に投票し、同じ署名でvoteRanking（{site}）にログインします。値段はなく、XRPLの最低額"
           "（{cost}、テスト用のお金）だけです。いまご自身で投票を押した場合だけ承認してください。",
-    "ko": "“{topic}”에서 {name}에 투표하고, 같은 서명으로 voteRanking({site})에 로그인해요. 가격은 없고 네트워크 최소 금액"
+    "ko": "“{topic}”에서 {name}에 투표하고, 같은 서명으로 voteRanking({site})에 로그인해요. 가격은 없고 XRPL 최소 금액"
           "({cost}, 테스트용 돈)만 결제돼요. 방금 직접 투표를 누른 경우에만 승인하세요.",
 }
 
@@ -101,17 +101,17 @@ _VOTE_SIGN_IN = {
 # Piece Draw, Treasure y Season Crown son nombres propios: no se traducen.
 _DRAW = {
     "en": "You enter the Piece Draw: {draw}. Tickets: {n}. Your wallet shows on the public list. voteRanking charges "
-          "nothing: the network asks for a minimum payment of {cost}. The prize has no cash value.",
+          "nothing: XRPL asks for a minimum payment of {cost}. The prize has no cash value.",
     "es": "Entras al Piece Draw: {draw}. Boletos: {n}. Tu wallet sale en la lista pública. voteRanking no cobra "
-          "nada: la red solo pide un pago mínimo de {cost}. El premio no tiene valor en dinero.",
+          "nada: XRPL solo pide un pago mínimo de {cost}. El premio no tiene valor en dinero.",
     "pt": "Você entra no Piece Draw: {draw}. Bilhetes: {n}. Sua carteira aparece na lista pública. O voteRanking "
-          "não cobra nada: a rede só pede o mínimo de {cost}. O prêmio não tem valor em dinheiro.",
+          "não cobra nada: a XRPL só pede o mínimo de {cost}. O prêmio não tem valor em dinheiro.",
     "de": "Du nimmst am Piece Draw teil: {draw}. Lose: {n}. Deine Wallet steht in der öffentlichen Liste. "
-          "voteRanking verlangt nichts: nur die Mindestzahlung des Netzwerks von {cost}. Der Preis hat keinen Geldwert.",
+          "voteRanking verlangt nichts: nur die Mindestzahlung von XRPL: {cost}. Der Preis hat keinen Geldwert.",
     "ja": "Piece Drawに参加します：{draw}。チケット：{n}枚。あなたのウォレットは公開の参加リストに載ります。voteRankingは料金を"
-          "取りません。ネットワークの最低額{cost}だけ支払います。賞品に金銭的な価値はありません。",
+          "取りません。XRPLの最低額{cost}だけ支払います。賞品に金銭的な価値はありません。",
     "ko": "Piece Draw에 참가해요: {draw}. 티켓: {n}장. 내 지갑이 공개 참가 목록에 표시돼요. voteRanking은 요금을 받지 않아요. "
-          "네트워크 최소 금액 {cost}만 결제돼요. 상품에는 금전적 가치가 없어요.",
+          "XRPL 최소 금액 {cost}만 결제돼요. 상품에는 금전적 가치가 없어요.",
 }
 # Cómo se nombra cada sorteo dentro de esa frase. `day` es la fecha de cierre, como 2027-01-04.
 _DRAW_NAME = {

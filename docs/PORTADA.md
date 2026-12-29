@@ -35,7 +35,7 @@ The crypto phrases, the planets and the desserts left the front. They stay in th
 | Three or more tied | The parade | A crown comes out for each one |
 | The reader does not answer | There is no show | It says so and offers to try again (`components/TeatroSinDatos.tsx`). No vote is shown in the theater |
 
-- No vote in the theater is made up. The sample lives only on the test page, `/theater`, with its sign; `?view=calm`, `none`, `one` and `tie` show the other moments.
+- No vote in the theater is made up. The sample lives only on the test page, `/theater`, with its sign; `?view=calm`, `none`, `one` and `tie` show the other moments. Since December 28, 2026 that page opens only for the admin, with the administration wallet connected; everyone else sees "page not found" ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages").
 - "They overtook each other twice" is counted vote by vote with the topic's history, not by days.
 - Who wins is not seen until the show ends. A screen reader and anyone who has animations paused read it from the start.
 - **The candidate strip** (`components/EligeFavorito.tsx`) goes above the stage: each candidate opens the vote sheet with that candidate already chosen. They go by name and not by votes, so as not to give away the result or give an advantage to whoever is already ahead.
@@ -102,7 +102,7 @@ The Grand Ranking does not enter the trends: it has its place at the top.
 
 ### The countdown to the close
 
-`components/CierreDeTemporada.tsx` and `lib/cierre.ts`. It says how much time is left until voting closes, with the date the reader sends (`season_ends_at` or `ends_at`). A topic without a date shows no countdown. It is attached to the home page theater, in the Grand Ranking, in each topic, in the vote sheet and in Trove. Its stages can be seen at `/parties`.
+`components/CierreDeTemporada.tsx` and `lib/cierre.ts`. It says how much time is left until voting closes, with the date the reader sends (`season_ends_at` or `ends_at`). A topic without a date shows no countdown. It is attached to the home page theater, in the Grand Ranking, in each topic, in the vote sheet and in Trove. Its stages can be seen at `/parties` (admin only since December 28, 2026).
 
 | Time left | What it says |
 |---|---|
@@ -148,3 +148,7 @@ The review with a browser, a screen reader and Axe is still missing; it is plann
 - **Texts and titles:** written for the alpha on December 14, 2026, pending review. They live in `frontend/lib/i18n/es.ts` and, translated, in the other dictionaries in that folder ([IDIOMAS.md](IDIOMAS.md)), with tests in `diccionarios.test.ts`. The home page title no longer uses a name that is another party's registered trademark: the site's own texts do not use other parties' trademarks.
 - The catalogs (another task): when they exist, their topics add their categories with `seed`.
 - The grand party of the season close (level 4): when and how it is shown.
+
+## Lists with no votes yet
+
+Decided on December 28, 2026. A candidate with no votes has no place to announce: the row, the podium and the cards say "No votes yet", with no place, no "0 votes" and no race against others at zero. The race of a topic is told only between candidates that already have votes (`carreraConVotos` in `lib/rivalidad.ts`). The order of the list does not change, and the ribbon keeps its numbers because it is an order the person arranges.

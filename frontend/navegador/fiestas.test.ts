@@ -19,6 +19,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { entrarComoAdmin } from "./admin.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -37,6 +38,8 @@ async function captura(p: Page, nombre: string) {
   await p.screenshot({ path: `${CAPTURAS}/${nombre}.png`, scale: "css" });
 }
 const LIENZO = "canvas.fiesta-encima";
+/** La muestra de las fiestas abre solo para el admin (components/SoloElAdmin.tsx): aquí se entra como admin. */
+const MUESTRA = "/en/parties";
 
 let servidor: ChildProcess | null = null;
 let salida = "";
@@ -70,11 +73,13 @@ after(async () => {
 async function conPagina(ruta: string, opciones: BrowserContextOptions, prueba: (p: Page) => Promise<void>, disfraz?: string) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
   if (disfraz) await contexto.addInitScript((id) => localStorage.setItem("vr-disfraz", id), disfraz);
+  if (ruta === MUESTRA) await entrarComoAdmin(contexto);
   const pagina = await contexto.newPage();
   const errores: string[] = [];
   pagina.on("pageerror", (e) => errores.push(String(e)));
   try {
     await pagina.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
+    if (ruta === MUESTRA) await pagina.locator("#fiestas-voto").waitFor();
     await prueba(pagina);
     assert.deepEqual(errores, [], "la página tiró errores");
   } finally {
@@ -133,7 +138,7 @@ test("la fiesta sale por encima de la hoja del voto, no estorba y se quita sola"
 
 test("la guirnalda de la fiesta del voto sigue al disfraz: papel picado solo con Verbena", async () => {
   for (const id of ["base", "verbena", "winter-lights"]) {
-    await conPagina("/en/parties", ESCRITORIO, async (p) => {
+    await conPagina(MUESTRA, ESCRITORIO, async (p) => {
       await p.locator(".fiestas-voto button").nth(3).click();
       const GUIRNALDA = `${LIENZO}[data-guirnalda="${id}"]`;
       await p.locator(GUIRNALDA).waitFor({ state: "attached" });
@@ -153,14 +158,14 @@ test("la guirnalda de la fiesta del voto sigue al disfraz: papel picado solo con
 });
 
 test("Escape termina la fiesta, y con las animaciones en pausa no sale", async () => {
-  await conPagina("/en/parties", ESCRITORIO, async (p) => {
+  await conPagina(MUESTRA, ESCRITORIO, async (p) => {
     await p.locator(".fiestas-voto button").nth(3).click();
     await p.locator(LIENZO).waitFor({ state: "attached" });
     await p.waitForTimeout(1_000);
     await p.keyboard.press("Escape");
     await p.locator(LIENZO).waitFor({ state: "detached", timeout: 2_000 });
   });
-  await conPagina("/en/parties", { ...ESCRITORIO, reducedMotion: "reduce" }, async (p) => {
+  await conPagina(MUESTRA, { ...ESCRITORIO, reducedMotion: "reduce" }, async (p) => {
     await p.locator(".fiestas-voto button").nth(3).click();
     await p.waitForTimeout(700);
     assert.equal(await p.locator(LIENZO).count(), 0);
@@ -168,7 +173,7 @@ test("Escape termina la fiesta, y con las animaciones en pausa no sale", async (
 });
 
 test("las siete fiestas por hitos dibujan y se detienen", async () => {
-  await conPagina("/en/parties", CELULAR, async (p) => {
+  await conPagina(MUESTRA, CELULAR, async (p) => {
     const botones = p.locator(".fiestas-hitos button");
     assert.equal(await botones.count(), 7);
     for (let i = 0; i < 7; i++) {
@@ -184,7 +189,7 @@ test("las siete fiestas por hitos dibujan y se detienen", async () => {
 });
 
 test("la cuenta regresiva llega a cero, avisa y trae su fiesta", async () => {
-  await conPagina("/en/parties", ESCRITORIO, async (p) => {
+  await conPagina(MUESTRA, ESCRITORIO, async (p) => {
     const cuentas = p.locator(".fiestas-cuentas .cierre");
     assert.deepEqual(await cuentas.evaluateAll((l) => l.map((c) => (c as HTMLElement).dataset.etapa)), ["lejos", "semana", "dia"]);
     assert.match(await cuentas.nth(0).innerText(), /closes in 69 days/);
@@ -241,7 +246,7 @@ async function fluidez(p: Page, boton: string, lienzo: string, segundos: number)
 
 test("fluidez: la fiesta del voto y la gran piñata, en computadora y en un teléfono modesto", async (t) => {
   for (const [equipo, opciones, freno] of [["computadora", ESCRITORIO, 1], ["teléfono modesto", CELULAR, 6]] as const) {
-    await conPagina("/en/parties", opciones, async (p) => {
+    await conPagina(MUESTRA, opciones, async (p) => {
       if (freno > 1) await (await p.context().newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: freno });
       const voto = await fluidez(p, ".fiestas-voto li:nth-child(4) button", LIENZO, 5);
       t.diagnostic(`${equipo} · voto más grande: ${JSON.stringify(voto)}`);

@@ -1,5 +1,6 @@
 import { EleccionEnEspera } from "@/components/BienvenidaViva";
 import { DiagramaDeWallet, IconoDePalabra } from "@/components/Diagramas";
+import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { DEFAULT_CHAIN } from "@/lib/chains";
@@ -18,17 +19,21 @@ export async function generateMetadata({ params }: { params: Params }) {
 /** El grifo oficial de XRP de prueba (revisado el 16 de diciembre de 2026). */
 const GRIFO = "https://xrpl.org/resources/dev-tools/xrp-faucets";
 
-// Las piezas de las frases de la guía: lo que va en negritas y los dos enlaces.
+/** La portada del explorador de la red de hoy. */
+const EXPLORADOR = explorador(DEFAULT_CHAIN);
+
+// Las piezas de las frases de la guía: lo que va en negritas y los enlaces. Los
+// que salen del sitio abren en otra pestaña (components/EnlaceAfuera.tsx).
 const PIEZAS = {
   b: (texto: string) => <strong>{texto}</strong>,
-  grifo: (texto: string) => <a href={GRIFO} rel="noopener noreferrer">{texto}</a>,
-  xaman: (texto: string) => <a href={FUERA.xaman} rel="noopener noreferrer">{texto}</a>,
-  cuenta: (texto: string) => <a href={FUERA.cuentaDeXaman} rel="noopener noreferrer">{texto}</a>,
-  glosario: (texto: string) => <a href={FUERA.glosario} rel="noopener noreferrer">{texto}</a>,
-  curso: (texto: string) => <a href={FUERA.curso} rel="noopener noreferrer">{texto}</a>,
-  explorador: (texto: string) => <a href={explorador(DEFAULT_CHAIN) ?? undefined} rel="noopener noreferrer">{texto}</a>,
+  grifo: (texto: string) => <EnlaceAfuera href={GRIFO}>{texto}</EnlaceAfuera>,
+  xaman: (texto: string) => <EnlaceAfuera href={FUERA.xaman}>{texto}</EnlaceAfuera>,
+  cuenta: (texto: string) => <EnlaceAfuera href={FUERA.cuentaDeXaman}>{texto}</EnlaceAfuera>,
+  glosario: (texto: string) => <EnlaceAfuera href={FUERA.glosario}>{texto}</EnlaceAfuera>,
+  curso: (texto: string) => <EnlaceAfuera href={FUERA.curso}>{texto}</EnlaceAfuera>,
+  explorador: (texto: string) => (EXPLORADOR ? <EnlaceAfuera href={EXPLORADOR}>{texto}</EnlaceAfuera> : texto),
   leer: (texto: string) => <Enlace href={AYUDA_DEL_LEDGER}>{texto}</Enlace>,
-  ayuda: (texto: string) => <a href="https://help.xaman.app" rel="noopener noreferrer">{texto}</a>,
+  ayuda: (texto: string) => <EnlaceAfuera href="https://help.xaman.app">{texto}</EnlaceAfuera>,
 };
 
 // Guía para quien nunca ha usado una wallet ni sabe qué es una blockchain:

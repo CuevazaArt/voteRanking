@@ -84,7 +84,7 @@ In the reader: the table `fan_ribbons` (migration `0025`), `cintas.py` and the r
 
 ## 5. After voting
 
-When the vote is confirmed, the sheet shows the **community's** ribbon (`components/CintaTrasVotar.tsx`), held in close-up on the candidate that was voted for. When the party ends the camera starts:
+When the vote is confirmed, the sheet has the **community's** ribbon (`components/CintaTrasVotar.tsx`) behind "More" since December 28, 2026 ([PUERTAS.md](PUERTAS.md)), held in close-up on the candidate that was voted for. Once "More" is open and the party has ended, the camera starts:
 
 1. It stops on each of the fan's favorites, from the best placed to the last, up to three.
 2. It zooms out until the whole ranking fits, with a marker (the fan's avatar and the place) over each favorite.
@@ -139,7 +139,7 @@ The idea: in the space of that image, an interactive ribbon where the earlier co
 
 To remove it without touching the rest: in `Teatro.tsx`, make `vista` always "duelo".
 
-**Sharing and talking, together** (`components/CompartirYForo.tsx`). Requested the same day: put the buttons to go to the forum and to share on social networks close by, in that interface. They go in the theater, in its ribbon and in the vote sheet, before and after voting. They lead to the ranking of that contest. They do not appear on the test page.
+**Sharing and talking, together** (`components/CompartirYForo.tsx`). Requested the same day: put the buttons to go to the forum and to share on social networks close by, in that interface. They go in the theater, in its ribbon and in the vote sheet before voting. After voting, since December 28, 2026, "Share" stays in view and the Jury Room waits behind "More". They lead to the ranking of that contest. They do not appear on the test page.
 
 ## 7. What is missing
 

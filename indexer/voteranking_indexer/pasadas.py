@@ -24,6 +24,7 @@ from datetime import date
 from psycopg import Connection
 from psycopg_pool import ConnectionPool
 
+from . import paradigma
 from .store import _iso, _mark_ties, _num
 
 # Resultados por página, como máximo.
@@ -95,14 +96,21 @@ def past_votes(pool: ConnectionPool, period: str | None = None, galaxy: str | No
             "SELECT c.slug::text AS galaxy, c.name AS galaxy_name, count(DISTINCT r.id) AS topics "
             f"{_CLOSED} GROUP BY 1, 2 ORDER BY 2"
         ).fetchall()
+        # Un mismo conteo en todo el sitio (decisión del 28 de diciembre de 2026): "temas" son
+        # los temas abiertos sin el Gran Ranking, que ordena categorías y se cuenta aparte,
+        # como en la portada y en la galaxia; "votos" son los gratis que hoy cuentan en ellos.
+        free = ("(SELECT COALESCE(sum(v.weight), 0) FROM votes v JOIN seasons x ON x.id = v.season_id "
+                "   JOIN topic_galaxies xc ON xc.topic_id = x.topic_id "
+                "   WHERE x.starts_at = s.starts_at AND x.ends_at = s.ends_at AND xc.slug {} %(gc)s "
+                "   AND v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL)")
         running = conn.execute(
-            "SELECT s.number, s.starts_at, s.ends_at, count(*) AS topics, "
-            "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v JOIN seasons x ON x.id = v.season_id "
-            "          WHERE x.starts_at = s.starts_at AND x.ends_at = s.ends_at "
-            "          AND v.accepted AND v.kind = 'free' AND v.replaced_at IS NULL) AS votes "
-            "FROM seasons s JOIN topics r ON r.id = s.topic_id "
+            "SELECT s.number, s.starts_at, s.ends_at, count(*) FILTER (WHERE c.slug <> %(gc)s) AS topics, "
+            f"      {free.format('<>')} AS votes, {free.format('=')} AS grand_votes, "
+            "       bool_or(c.slug = %(gc)s) AS has_grand "
+            "FROM seasons s JOIN topics r ON r.id = s.topic_id JOIN topic_galaxies c ON c.topic_id = r.id "
             "WHERE r.status <> 'archived' AND s.starts_at <= now() AND s.ends_at > now() "
-            "GROUP BY s.number, s.starts_at, s.ends_at ORDER BY count(*) DESC, s.ends_at LIMIT 1"
+            "GROUP BY s.number, s.starts_at, s.ends_at ORDER BY count(*) DESC, s.ends_at LIMIT 1",
+            {"gc": paradigma.SITE_GALAXY},
         ).fetchone()
         archived = _archived(conn)
     for r in results:
@@ -116,7 +124,9 @@ def past_votes(pool: ConnectionPool, period: str | None = None, galaxy: str | No
         "period": chosen.isoformat() if chosen else None,
         "running": running and {
             "number": running["number"], "starts_at": _iso(running["starts_at"]),
-            "ends_at": _iso(running["ends_at"]), "topics": running["topics"], "votes": _num(running["votes"])},
+            "ends_at": _iso(running["ends_at"]), "topics": running["topics"], "votes": _num(running["votes"]),
+            # Los votos del Gran Ranking, aparte. None si esa temporada no lo incluye.
+            "grand_votes": _num(running["grand_votes"]) if running["has_grand"] else None},
         "communities": galaxies,
         "results": results, "total": total, "limit": limit, "offset": offset,
         "archived": archived,

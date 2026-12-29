@@ -75,7 +75,7 @@ Cuando el autor retira un mensaje se borran también sus traducciones guardadas.
 
 | Variable | Por omisión | Qué hace |
 |---|---|---|
-| `VR_TRADUCIR_CLAVE` | (vacía) | Clave de la API de Anthropic. **Sin ella la traducción del foro está apagada** y nada genera costo. Va primero a Bitwarden (proyecto `vr-produccion`) y de ahí a Render. |
+| `VR_TRADUCIR_CLAVE` | (vacía) | Clave de la API de Anthropic. **Sin ella la traducción del foro está apagada** y nada genera costo. Va primero al gestor de secretos y de ahí al servidor. |
 | `VR_TRADUCIR_MODELO` | `claude-haiku-5-5` | Modelo que traduce. |
 | `VR_TRADUCIR_POR_DIA` | `40` | Traducciones pagadas por visitante al día. |
 | `VR_TRADUCIR_MES_CARACTERES` | `2000000` | Caracteres traducidos al mes entre todos. |
@@ -92,7 +92,7 @@ python -m voteranking_indexer traducciones borrador es       # pide a la máquin
 
 ## Decisiones de Juan pendientes
 
-1. Activar la traducción del foro: crear la clave de Anthropic, guardarla en Bitwarden y ponerla en Render. Eso empieza a generar costo (con el tope de arriba).
+1. Activar la traducción del foro: crear la clave de Anthropic, guardarla en el gestor de secretos y ponerla en el servidor. Eso empieza a generar costo (con el tope de arriba).
 2. Si los borradores automáticos del catálogo se muestran marcados como ahora, o solo lo revisado.
 3. Los topes: 40 por visitante al día y 2 millones de caracteres al mes.
 4. El cambio en el aviso de privacidad (`docs/legal/privacidad.md`), que debe ver un abogado.

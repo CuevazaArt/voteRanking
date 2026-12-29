@@ -108,6 +108,12 @@ test("sin entrar se ven las catorce piezas en boceto, y nada dice en qué se con
   assert.doesNotMatch(await pagina.locator("main").innerText(), /\bof \d|\bsteps? to [A-Z]|\bstage \d|\b(Sketch|Paper|Alive)\b/);
   // Una muestra no se comparte: no es de nadie.
   assert.equal(await pagina.locator(".mision .compartir-boton").count(), 0);
+  // Siguen siendo catorce, y la que hoy no se puede empezar lo dice: por qué está cerrada y qué la abre.
+  const cerrada = pagina.locator('.mision[data-estado="soon"]');
+  assert.equal(await cerrada.count(), 1);
+  assert.ok(await cerrada.locator(".mision-cerrada").getByText("Closed for now").isVisible());
+  assert.match(await cerrada.innerText(), /It's closed because how that counts isn't decided yet\. It opens once it is\./);
+  assert.match(await pagina.locator("main").innerText(), /Fourteen pieces start as a sketch/);
   await cumple(pagina, "la muestra");
 });
 

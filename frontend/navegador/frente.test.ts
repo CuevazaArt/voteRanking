@@ -160,3 +160,24 @@ test("con el catálogo de verdad: abre el consenso, van los ocho en su orden y l
     await contexto.close();
   }
 });
+
+// Decisión del 28 de diciembre de 2026 (docs/PORTADA.md, "Lists with no votes yet").
+test("en un tema con un solo candidato votado, los demás dicen que aún no tienen votos, sin lugar y sin carrera", async () => {
+  const contexto = await navegador!.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", locale: "en-US" });
+  const p = await contexto.newPage();
+  try {
+    await p.goto(`${SITIO}/en/topic/best-consensus`, { waitUntil: "load" });
+    const t = DICCIONARIOS.en;
+    const filas = p.locator(".arena-list > li");
+    await filas.first().waitFor();
+    assert.equal(await filas.first().locator(".arena-place").innerText(), t.comun.lugar(1));
+    const lugares = await filas.locator(".arena-place").allInnerTexts();
+    const votos = await filas.locator(".arena-votes").allInnerTexts();
+    assert.ok(lugares.length > 1);
+    assert.deepEqual(lugares.slice(1), lugares.slice(1).map(() => ""));
+    assert.deepEqual(votos.slice(1), votos.slice(1).map(() => t.comun.sinVotos));
+    assert.equal(await p.locator(".arena-race").count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});

@@ -22,6 +22,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { entrarComoAdmin } from "./admin.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -56,6 +57,8 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es/contribute",
   "/en/grand-ribbon",
   "/en/parties",
+  "/es/animations",
+  "/en/theater",
   "/en/help",
   "/en/privacy",
   "/en/alpha",
@@ -71,6 +74,13 @@ export const PAGINAS_CELULAR: readonly string[] = [
   "/en/archive",
   "/en/alpha",
 ];
+
+/**
+ * Las páginas de muestra abren solo para el admin (components/SoloElAdmin.tsx). Estas dos se revisan
+ * con la muestra pintada, entrando como admin; cada una dice aquí algo que solo pinta su muestra.
+ * /en/theater se revisa sin entrar: es lo que ve todo el que no es admin, la página de "no existe".
+ */
+const MUESTRAS: Record<string, string> = { "/en/parties": ".fiestas-voto", "/es/animations": ".escenas canvas" };
 
 const RANKING = "/es/topic/most-powerful";
 
@@ -98,9 +108,11 @@ async function revisar(pagina: Page, dentroDe?: string): Promise<Falla[]> {
 /** Abre una página y espera a que termine de cargar y de dibujar las gráficas. */
 async function abrir(navegador: Browser, ruta: string, opciones: BrowserContextOptions): Promise<Page> {
   const contexto = await navegador.newContext({ ...opciones, locale: ruta.split("/")[1] });
+  if (MUESTRAS[ruta]) await entrarComoAdmin(contexto);
   const pagina = await contexto.newPage();
   const res = await pagina.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
   assert.equal(res?.status(), 200, `${ruta} no respondió 200`);
+  if (MUESTRAS[ruta]) await pagina.locator(MUESTRAS[ruta]).first().waitFor({ state: "attached" });
   // Las gráficas se dibujan en el navegador después de cargar.
   await pagina.waitForTimeout(800);
   return pagina;
@@ -312,6 +324,73 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       const aLaVista = async () => (await alturas()).some((y) => y >= 0 && y < alto - 44);
       for (let i = 0; i < 25 && !(await aLaVista()); i++) await pagina.waitForTimeout(200);
       assert.ok(await aLaVista(), `ningún botón para votar a la vista: ${await alturas()} en una pantalla de ${alto}`);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}
+
+// Decisión del 28 de diciembre de 2026 (docs/ACCESIBILIDAD.md, "Links that leave the site"): todo enlace
+// a otro sitio abre en otra pestaña, lo dice en su nombre y no le cuenta al otro sitio de dónde viene la
+// persona. Los avisos son los de cada diccionario (compartir.nuevaPestana).
+const AVISOS: Record<string, string> = {
+  en: "opens in a new tab", es: "se abre en otra pestaña", pt: "abre em outra aba",
+  de: "öffnet sich in einem neuen Tab", ja: "新しいタブで開きます", ko: "새 탭에서 열려요",
+};
+
+test("un enlace del pie, uno de una página legal y el de Contacto salen en otra pestaña y lo avisan", async () => {
+  const casos = [
+    { ruta: "/en", dentro: "footer", nombre: /Runs on XRP Ledger.*On the Testnet \(opens in a new tab\)$/, href: "https://xrpl.org" },
+    { ruta: "/en/help", dentro: "main", nombre: /^Xaman's official help \(opens in a new tab\)$/, href: "https://help.xaman.app" },
+    { ruta: "/es/contact", dentro: "main", nombre: /^cómo avisar \(se abre en otra pestaña\)$/, href: "https://github.com/CuevazaArt/voteRanking/security/policy" },
+  ];
+  for (const caso of casos) {
+    const pagina = await abrir(navegador!, caso.ruta, ESCRITORIO);
+    try {
+      // El nombre con que lo anuncia un lector de pantalla lleva el aviso.
+      const enlace = pagina.locator(caso.dentro).getByRole("link", { name: caso.nombre }).first();
+      assert.equal(await enlace.getAttribute("href"), caso.href, caso.ruta);
+      assert.equal(await enlace.getAttribute("target"), "_blank", caso.ruta);
+      assert.equal(await enlace.getAttribute("rel"), "noopener noreferrer", caso.ruta);
+    } finally {
+      await pagina.context().close();
+    }
+  }
+});
+
+test("al tocar un enlace del pie se abre otra pestaña y la página se queda donde estaba", async () => {
+  const pagina = await abrir(navegador!, "/en/topic/most-powerful", ESCRITORIO);
+  try {
+    const contexto = pagina.context();
+    // El otro sitio no se abre de verdad: se contesta en su lugar.
+    await contexto.route("https://xrpl.org/**", (ruta) => ruta.fulfill({ contentType: "text/html", body: "<title>XRPL</title>" }));
+    const [otra] = await Promise.all([contexto.waitForEvent("page"), pagina.locator("footer a.indicativo").first().click()]);
+    await otra.waitForLoadState();
+    assert.equal(new URL(otra.url()).hostname, "xrpl.org");
+    // La otra página no recibe esta pestaña ni sabe de dónde viene la persona.
+    assert.deepEqual(await otra.evaluate(() => [window.opener === null, document.referrer]), [true, ""]);
+    assert.ok(pagina.url().endsWith("/en/topic/most-powerful"), "la página del voto se fue");
+    assert.equal(contexto.pages().length, 2);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+// En los seis idiomas, ningún enlace a otro sitio queda sin su otra pestaña, su rel y su aviso.
+for (const ruta of ["/en", "/es/contact", "/pt/help", "/de/terms", "/ja/privacy", "/ko/guide/wallet"]) {
+  test(`${ruta}: todos sus enlaces a otro sitio abren otra pestaña y lo avisan en su idioma`, async () => {
+    const pagina = await abrir(navegador!, ruta, ESCRITORIO);
+    try {
+      const fuera = await pagina.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
+        .filter((a) => /^https?:$/.test(a.protocol) && a.host !== location.host)
+        .map((a) => ({ href: a.href, target: a.target, rel: a.rel, nombre: a.getAttribute("aria-label") ?? a.textContent ?? "" })));
+      // Los tres indicativos del pie salen en todas las páginas.
+      assert.ok(fuera.length >= 3, `${ruta}: ${fuera.length} enlaces a otro sitio`);
+      const aviso = `(${AVISOS[ruta.split("/")[1]]})`;
+      const sueltos = fuera.filter((a) => a.target !== "_blank" || a.rel !== "noopener noreferrer" || !a.nombre.trimEnd().endsWith(aviso));
+      assert.deepEqual(sueltos, [], ruta);
+      const fallas = await revisar(pagina);
+      assert.equal(fallas.length, 0, `axe encontró problemas en ${ruta}:\n${enPalabras(fallas)}`);
     } finally {
       await pagina.context().close();
     }

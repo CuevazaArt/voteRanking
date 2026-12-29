@@ -36,7 +36,7 @@ export const MANUAL_EN: typeof MANUAL_ES = {
       "Before they sign, tell them what Xaman should show: XRPL Testnet, and 0.000001 XRP for a vote. For a Boost, the price the page showed. If it shows anything else, they cancel.",
       "Never ask for the secret key, the secret numbers, or a recovery phrase. If your person offers one, say no: whoever has it gets the wallet.",
       "Don't promise prizes, money, or value. A vote is an opinion. It isn't a bet or an investment, and nobody is paid for how a topic ends.",
-      "This is an experimental prototype. The practice network is reset from time to time, and older votes then stop showing there.",
+      "This is an experimental prototype. The Testnet is reset from time to time, and older votes then stop showing there.",
       "If you don't know something, say so. Don't make up an answer about someone's wallet.",
     ],
   },

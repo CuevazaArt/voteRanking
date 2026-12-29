@@ -1,49 +1,49 @@
-# Lector de la cadena (indexer)
+# Chain reader (indexer)
 
-Servicio en Python que lee los pagos con memo que llegan a la cuenta del proyecto en XRPL, decide cuáles cuentan como votos y sirve los rankings por HTTP. Guarda todo en PostgreSQL. El modelo y las reglas están explicados en [docs/DATOS_EN_RED.md](../docs/DATOS_EN_RED.md).
+A Python service that reads the payments with a memo that reach the project's account on XRPL, decides which ones count as votes and serves the rankings over HTTP. It stores everything in PostgreSQL. The model and the rules are explained in [docs/DATOS_EN_RED.md](../docs/DATOS_EN_RED.md).
 
-## Arrancar en tu equipo
+## Running it on your computer
 
-Necesitas un PostgreSQL. Dos formas sencillas:
+You need a PostgreSQL. Two simple ways:
 
-- **Con Docker:** `docker run -d --name vr-postgres -e POSTGRES_PASSWORD=pruebas -e POSTGRES_DB=voteranking -p 5432:5432 postgres:18` y usa `postgresql://postgres:pruebas@localhost:5432/voteranking`.
-- **Con Neon:** crea una rama (*branch*) de tu base para desarrollo y copia su cadena de conexión. No uses la rama principal para probar.
+- **With Docker:** `docker run -d --name vr-postgres -e POSTGRES_PASSWORD=pruebas -e POSTGRES_DB=voteranking -p 5432:5432 postgres:18` and use `postgresql://postgres:pruebas@localhost:5432/voteranking`.
+- **With a hosted PostgreSQL:** create a separate database for development and copy its connection string. Do not use the main one for testing.
 
 ```bash
 cd indexer
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env   # pon tu cuenta de Testnet y DATABASE_URL
+cp .env.example .env   # set your Testnet account and DATABASE_URL
 set -a && . ./.env && set +a
 
-python -m voteranking_indexer serve  # crea las tablas, lee la cadena y sirve la API en http://localhost:8000
+python -m voteranking_indexer serve  # creates the tables, reads the chain and serves the API at http://localhost:8000
 ```
 
-Las versiones van fijadas: `requirements.txt` y `requirements-dev.txt` dicen qué se usa, y `requirements-constraints.txt` da la versión exacta de cada paquete, también de los que llegan de la mano de otros. Así lo que se publica es lo mismo que pasó las pruebas.
+The versions are pinned: `requirements.txt` and `requirements-dev.txt` say what is used, and `requirements-constraints.txt` gives the exact version of each package, including the ones that others bring along. That way, what is published is the same as what passed the tests.
 
-Otros comandos: `sync` (solo lee), `api` (solo responde), `migrate`, `seed`, `check` (revisa catálogos sin base, ver [docs/CATALOGOS.md](../docs/CATALOGOS.md)), `rebuild` y `resync` (ver [docs/DATOS_EN_RED.md](../docs/DATOS_EN_RED.md), sección 7).
+Other commands: `sync` (only reads), `api` (only answers), `migrate`, `seed`, `check` (reviews catalogs without a database, see [docs/CATALOGOS.md](../docs/CATALOGOS.md)), `rebuild` and `resync` (see [docs/DATOS_EN_RED.md](../docs/DATOS_EN_RED.md), section 7).
 
-Para una cuenta de prueba con XRP de Testnet usa el faucet oficial de XRPL.
+For a test account with Testnet XRP, use XRPL's official faucet.
 
-## Pruebas
+## Tests
 
-Las pruebas corren contra un PostgreSQL de verdad. Pon en `TEST_DATABASE_URL` una base vacía y aparte (con Docker puede ser la misma de arriba; con Neon, otra rama). Cada prueba crea su propio esquema y lo borra al terminar.
+The tests run against a real PostgreSQL. Put an empty, separate database in `TEST_DATABASE_URL` (with Docker it can be the same one as above; with a hosted one, another separate database). Each test creates its own schema and deletes it when it ends.
 
 ```bash
 TEST_DATABASE_URL=postgresql://postgres:pruebas@localhost:5432/voteranking pytest
 ```
 
-Sin `TEST_DATABASE_URL`, las pruebas que necesitan base se saltan. En GitHub corren todas.
+Without `TEST_DATABASE_URL`, the tests that need a database are skipped. On GitHub they all run.
 
-**Dos atajos que conviene conocer** (`tests/conftest.py`). Casi todas las pruebas dan por abierta la cuenta de cada wallet y por contestada su edad (18 o más), para probar lo demás sin abrirlas una por una. La regla de que solo cuentan los votos de wallets con cuenta se prueba con cuentas de verdad en `tests/test_solo_con_cuenta.py`, con la marca `real_accounts`.
+**Two shortcuts worth knowing** (`tests/conftest.py`). Almost all the tests take each wallet's account as opened and its age as answered (18 or over), to test everything else without opening them one by one. The rule that only the votes of wallets with an account count is tested with real accounts in `tests/test_solo_con_cuenta.py`, with the `real_accounts` mark.
 
-## Dónde está cada cosa
+## Where each thing is
 
-| Archivo | Qué hace |
+| File | What it does |
 |---|---|
-| `voteranking_indexer/migrations/` | Las tablas, en SQL simple. Se aplican solas al arrancar. |
-| `voteranking_indexer/engine.py` | Las reglas: qué voto cuenta, mover el gratis, posiciones, historia y fotos. |
-| `voteranking_indexer/catalog.py` | La red, los rankings, sus miembros y temporadas. |
-| `voteranking_indexer/store.py` | Guarda lo leído y responde las consultas de la API. |
-| `voteranking_indexer/xaman_watch.py` | Los avisos de Xaman y cuándo mirar cada solicitud de firma ([docs/AVISOS_DE_XAMAN.md](../docs/AVISOS_DE_XAMAN.md)). |
-| `voteranking_indexer/chains/` | Un adaptador por cadena; hoy XRPL. |
+| `voteranking_indexer/migrations/` | The tables, in plain SQL. They are applied on their own at startup. |
+| `voteranking_indexer/engine.py` | The rules: which vote counts, moving the free vote, positions, history and season snapshots. |
+| `voteranking_indexer/catalog.py` | The network, the topics, their members and seasons. |
+| `voteranking_indexer/store.py` | Stores what was read and answers the API's queries. |
+| `voteranking_indexer/xaman_watch.py` | Xaman's notices and when to look at each signature request ([docs/AVISOS_DE_XAMAN.md](../docs/AVISOS_DE_XAMAN.md)). |
+| `voteranking_indexer/chains/` | One adapter per chain; today, XRPL. |

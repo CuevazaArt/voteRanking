@@ -43,7 +43,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from .follows import VISIBLE, WEEK, Follow, Follows, counted, followed, starts, week_of
+from .follows import VISIBLE, WEEK, Follow, Follows, active, counted, followed, starts, week_of
 from .forum import BANNED_SQL, Forum, ForumError
 from .paradigma import SITE_GALAXY
 from .store import _iso
@@ -201,8 +201,9 @@ class Missions:
             (list({f.topic for f in mine}), SITE_GALAXY)).fetchall()}
         own = [v for v in found.votes if v["kind"] == "free"]
         posts = self._posts(conn, member_id, now)
-        # Votar, decir "sigo" o escribir, en cualquier tema y también fuera de uno.
-        activity = [f.at for f in follows] + [v["cast_at"] for v in own] + [p["created_at"] for p in posts]
+        # Votar, decir "sigo" o escribir, en cualquier tema y también fuera de uno. Con la
+        # misma regla cuenta sus semanas el ranking de fans (fans.py).
+        activity = active(follows, (v["cast_at"] for v in own), (p["created_at"] for p in posts))
         steps = {
             "evolve": [Step(f.at, f.topic) for f in mine],
             "arrive": _nth(mine, lambda f: (seasons[f], f.topic), self.rules["arrive_weeks"]),

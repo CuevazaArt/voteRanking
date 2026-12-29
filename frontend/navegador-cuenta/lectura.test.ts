@@ -184,9 +184,13 @@ test("lee su voto: va al explorador, elige su número entre tres y la llave crec
     await cumple(pagina, "main", "Trove con votos por leer");
     await boton.click();
     // Primero el Empujón, que es su voto más nuevo: el enlace abre ese pago, en otra pestaña.
-    const enlace = hoja(pagina).getByRole("link", { name: /^Open my vote in the explorer/ });
+    // Sale del sitio: lo dice en su nombre y no le cuenta al explorador de dónde viene (docs/ACCESIBILIDAD.md).
+    const enlace = hoja(pagina).getByRole("link", { name: /^Open my vote in the explorer \(opens in a new tab\)$/ });
     assert.equal(await enlace.getAttribute("href"), `https://testnet.xrpl.org/transactions/${EMPUJON}`);
     assert.equal(await enlace.getAttribute("target"), "_blank");
+    assert.equal(await enlace.getAttribute("rel"), "noopener noreferrer");
+    // Parece botón: conserva su aspecto, sin la flecha de los enlaces de texto.
+    assert.equal(await enlace.getAttribute("class"), "button-link");
     await hoja(pagina).getByText("it shows your address and every vote").waitFor();
     // Sin haber ido no hay nada que tocar.
     await hoja(pagina).getByText("Open your vote first.").waitFor();
@@ -229,7 +233,11 @@ test("lee su voto: va al explorador, elige su número entre tres y la llave crec
     // Ya leyó todos: queda el enlace para mirarlo y cuándo lo leyó, con el foco ahí.
     await pulpo.getByText(/^Read on /).waitFor();
     assert.equal(await boton.count(), 0);
-    assert.equal(await pulpo.getByRole("link", { name: /^See your vote on the ledger/ }).count(), 1);
+    const enLaCadena = pulpo.getByRole("link", { name: /^See your vote on the ledger ?: Octopus \(opens in a new tab\)$/ });
+    assert.equal(await enLaCadena.count(), 1);
+    assert.equal(await enLaCadena.getAttribute("href"), `https://testnet.xrpl.org/transactions/${EMPUJON}`);
+    assert.equal(await enLaCadena.getAttribute("target"), "_blank");
+    assert.equal(await enLaCadena.getAttribute("rel"), "noopener noreferrer");
     await pagina.waitForFunction(() => document.activeElement?.classList.contains("voto-leido"));
     await alCentro(pagina, ".my-candidates");
     await captura(pagina, "5-leido-celular");

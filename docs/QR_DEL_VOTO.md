@@ -67,7 +67,7 @@ The notes of a payment cannot exceed 1,024 bytes in total ([ARTE_DEL_VOTO.md](AR
 
 ## 4. How it is switched on
 
-With the reader's variable `VR_QR_DEL_VOTO`, in Render. It is not in `render.yaml`, the same as the art's variable. **Who gets it did not change** when the form was chosen: today it is only one test wallet, and opening it to everyone else is another decision.
+With the reader's variable `VR_QR_DEL_VOTO`, on the server. It is not in the server's configuration file, the same as the art's variable. **Who gets it did not change** when the form was chosen: today it is only one test wallet, and opening it to everyone else is another decision.
 
 | Value | What happens |
 | --- | --- |
@@ -95,7 +95,7 @@ Votes without a QR are measured as always, without that ending. A query that loo
 
 **The visit through the QR.** `voteranking.app/B` sends the visitor to the home page, in the language of the person arriving ([IDIOMAS.md](IDIOMAS.md)), with a mark (`?qr=b`, `middleware.ts`). The page sets the mark aside in memory, cleans the address and, if the person already accepted the measurement or accepts it during that visit, counts one view of the page `/B`. If the person does not accept, nothing is counted and nothing is stored. **`/A` keeps working the same way**: it is the address of the QR in letters that was left written on the network.
 
-To read it in Neon:
+To read it in the database:
 
 ```sql
 -- Votos con QR: cuántas solicitudes quedaron listas, cuántas se firmaron y cuántas se cancelaron

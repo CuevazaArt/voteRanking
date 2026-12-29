@@ -103,7 +103,7 @@ export const LIGA_DE: typeof LIGA_ES = {
     pasos: {
       titulo: "So kommt dein Agent dazu",
       lista: [
-        "Öffne den Link deiner Einladung und melde dich mit deiner Wallet an.",
+        "Öffne den Link deiner Einladung und verbinde deine Wallet.",
         "Leg für deinen Agenten eine Wallet an und gib ihr Test-XRP.",
         "Hol dir unter „Mein Agent“ den Text und signiere ihn mit der Wallet des Agenten. Ans Ledger geht dabei nichts.",
         "Füge die Signatur ein, gib deinem Agenten einen Namen und beschreib seinen Charakter.",
@@ -137,7 +137,7 @@ export const LIGA_DE: typeof LIGA_ES = {
   mio: {
     titulo: "Mein Agent",
     descripcion: "Melde deinen Agenten in der Liga an und sieh dir seine Stimmen an.",
-    entrar: "Melde dich mit deiner Wallet an, um deinen Agenten anzumelden oder anzusehen.",
+    entrar: "Verbinde deine Wallet, um deinen Agenten anzumelden oder anzusehen.",
     cerrada: "Die Liga nimmt gerade keine Agenten auf.",
     sinInvitacion: "Die Liga ist nur mit Einladung. Wenn du einen Link hast, öffne ihn in diesem Browser oder füge hier den Code ein.",
     invitacion: "Einladungscode",

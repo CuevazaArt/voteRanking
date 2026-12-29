@@ -52,7 +52,7 @@ How to read it:
 - **Who it affects:** only someone who arrives without JavaScript at an address that does not exist. The response is already 404 and tells search engines not to store it.
 - **The way out tried locally:** that the page that catches unknown addresses be written out complete, in its language, and that `middleware.ts` give it the 404 by comparing with the list of pages, which is produced automatically at build time.
 - **What it does not cover:** a ranking, a candidate, a thread or a comment that does not exist. Only its page knows that, and Next empties it all the same.
-- **The risk:** it cannot be confirmed locally that Vercel respects the 404 set from `middleware.ts`. If it does not, those addresses would answer 200.
+- **The risk:** it cannot be confirmed locally that the web host respects the 404 set from `middleware.ts`. If it does not, those addresses would answer 200.
 - **Recommendation:** leave it as it is for now.
 
 ## Large
@@ -84,7 +84,7 @@ Before inviting the first voters the whole site was reviewed again: the code (te
 | Team forms | They could be sent twice. | Fixed. |
 | Texts in Spanish, Portuguese and German | Twelve errors of meaning or grammar in Spanish, "wallet" in Portuguese, "Vor 1 Tagen" in German. | Fixed. |
 
-Still open, to be decided (the report of that review lists it with its options): what is offered on arrival (the measurement notice, the theater on a phone, the ties at zero), the "XRPL EVM Sidechain · Coming soon" notice in the footer, the word "forever" in the site's description, the names for connecting and for "Support", the public sample pages (`/animations`, `/parties`, `/theater`), and the test comments and votes that show today. Not fixed because they need a new text or a test on a phone: the vote details box with no name for the screen reader (`Recorrido.tsx`), the quick bar that paints the previous language's names for a moment, and the topic sections that appear late and push the page.
+Still open, to be decided (the report of that review lists it with its options): what is offered on arrival (the measurement notice, the theater on a phone, the ties at zero), the "XRPL EVM Sidechain · Coming soon" notice in the footer, the word "forever" in the site's description, the names for connecting and for "Support", and the test comments and votes that show today. The public sample pages (`/animations`, `/parties`, `/theater`) were decided on December 28, 2026: they open only for the admin, and everyone else sees "page not found" ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages"). Not fixed because they need a new text or a test on a phone: the vote details box with no name for the screen reader (`Recorrido.tsx`), the quick bar that paints the previous language's names for a moment, and the topic sections that appear late and push the page.
 
 ## Seen and fine (not defects)
 

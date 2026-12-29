@@ -43,7 +43,7 @@ With more than 24 pieces (`CABEN`, in `lib/mapaDeCinta.ts`) the ribbon becomes a
 - With the map the rivals do not fly: in the theater, the map appears already in place.
 - The fan's own ribbon on the ranking page (`Cinta.tsx`) did not change: its rankings have 4 to 18 candidates.
 
-**To try it with many** (invented candidates; the page says so and is not offered to search engines): `/grand-ribbon?sample=368`, `/grand-ribbon?sample=1000` and `/theater?pieces=1000`. Limit: 5,000.
+**To try it with many** (invented candidates; the page says so and is not offered to search engines): `/grand-ribbon?sample=368`, `/grand-ribbon?sample=1000` and `/theater?pieces=1000`. Limit: 5,000. The theater one opens only for the admin since December 28, 2026 ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages"); the two of the Grand Ribbon open for everyone.
 
 ## 4. Open, to be discussed
 

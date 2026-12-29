@@ -12,6 +12,7 @@ export const PRACTICA_PT: typeof PRACTICA_ES = {
   votar: "Votar de verdade",
   aqui: "Seu voto de treino aqui está com {nombre}. Ele não conta.",
   quitar: "Tirar meu voto de treino",
+  quitarPregunta: "Tirar seu voto de treino neste tema? Ele é apagado da sua conta.",
   trove: {
     titulo: "Votos de treino",
     que: "Eles não contam. Só você os vê, em qualquer aparelho onde conectar esta carteira, até a temporada terminar.",

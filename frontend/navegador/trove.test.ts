@@ -216,8 +216,9 @@ for (const ancho of [360, 320]) {
 
 test("sin entrar invita a entrar; sin haber dicho nada, a decir algo", async () => {
   const fuera = await visita("/es/trove/comments", celular(360), { dentro: false });
-  await fuera.pagina.getByText("Entra para ver tus comentarios y lo que te contestaron.").waitFor();
-  assert.ok(await fuera.pagina.getByRole("button", { name: "Entrar con tu wallet" }).isVisible());
+  await fuera.pagina.getByText("Conecta tu wallet para ver tus comentarios y lo que te contestaron.").waitFor();
+  // El botón de la página, no el de la cabecera, que ahora se llama igual.
+  assert.ok(await fuera.pagina.locator("main").getByRole("button", { name: "Conectar wallet" }).isVisible());
   assert.equal(await fuera.pagina.locator(".mi-pagina-nombre").innerText(), "Tus votos, misiones, trofeos y comentarios");
   await captura(fuera.pagina, "5-sin-entrar");
   await cumple(fuera.pagina, "los comentarios sin entrar");

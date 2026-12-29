@@ -8,6 +8,7 @@ import { enlaceDeTransaccion } from "@/lib/explorador";
 import { celebrateSupport } from "@/lib/celebrate";
 import { Cancelada, conTope } from "@/lib/espera";
 import { WalletProblem, type SignPrompt } from "@/lib/wallets";
+import EnlaceAfuera from "./EnlaceAfuera";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
@@ -239,7 +240,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
               {done.practice ? t.gracias.dePractica(say(done.unidades)) : t.gracias.enviado(say(done.unidades))}
             </p>
             {explorer && (
-              <p><a href={explorer} target="_blank" rel="noopener noreferrer">{t.gracias.ver}</a></p>
+              <p><EnlaceAfuera href={explorer}>{t.gracias.ver}</EnlaceAfuera></p>
             )}
           </>
         )}

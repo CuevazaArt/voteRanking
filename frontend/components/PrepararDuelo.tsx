@@ -5,6 +5,7 @@ import { forumApi } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { fetchRanking, fetchTopics } from "@/lib/api";
+import { confirmar } from "@/lib/confirmar";
 import { displayName } from "@/lib/explorer";
 import { checkLength, LIMITS, type Duelo } from "@/lib/forum";
 import type { TopicSummary } from "@/lib/types";
@@ -98,6 +99,9 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
     const check = checkLength(motivo, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo);
     setProblema(check);
     if (check) return;
+    // Un duelo cancelado no vuelve: con el motivo ya escrito, pregunta antes. La acción ya se
+    // llama "cancelar": el botón que no hace nada dice otra cosa.
+    if (!(await confirmar({ accion: t.cancelar, texto: todos.confirmar.duelo, quedarse: todos.confirmar.conservar }))) return;
     try {
       await forumApi(`moderation/duels/${d.id}/cancel`, { method: "POST", body: { reason: motivo } });
       await cargar();

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { confirmar } from "@/lib/confirmar";
 import { forumApi, ForumProblem } from "@/lib/forumApi";
 import { MIS_RETOS, rutaDelReto, rutaDeLaSala } from "@/lib/rutas";
 import {
@@ -213,7 +214,8 @@ function UnReto({ reto, visto }: { reto: MiReto; visto: number }) {
   const [ahora] = useState(() => Date.now());
 
   async function cancelar() {
-    if (!window.confirm(t.seguro)) return;
+    // La acción ya se llama "cancelar": el botón que no hace nada dice otra cosa.
+    if (!(await confirmar({ accion: t.cancelar, texto: t.seguro, quedarse: todos.confirmar.conservar }))) return;
     setProblema("");
     try {
       await forumApi(`account/challenges/${reto.code}`, { method: "DELETE" });

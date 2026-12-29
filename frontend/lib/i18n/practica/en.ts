@@ -12,6 +12,7 @@ export const PRACTICA_EN: typeof PRACTICA_ES = {
   votar: "Vote for real",
   aqui: "Your practice vote here is with {nombre}. It doesn't count.",
   quitar: "Remove my practice vote",
+  quitarPregunta: "Remove your practice vote in this topic? It's deleted from your account.",
   trove: {
     titulo: "Practice votes",
     que: "They don't count. Only you see them, on any device where you connect this wallet, until the season ends.",

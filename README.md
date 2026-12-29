@@ -21,7 +21,7 @@ voteRanking is a platform for collective ranking where fan communities vote on t
 
 ## What's in the repository
 
-The documents in `docs/` were written in Spanish and are being translated into English, a few at a time. Some are still in Spanish for now, and file names stay as they are until the translation is done.
+The documents in `docs/` are in English, except the legal ones and [the guide to the site's translations](docs/TRADUCCION.md), which are still in Spanish. File names stay in Spanish.
 
 | Folder | What's there |
 |---|---|
@@ -115,7 +115,7 @@ Without the lector running, the interface shows sample data. Without a Xaman key
 ## Tests and publishing
 
 - **Automated tests:** on every push and PR, GitHub Actions runs the site's unit tests, checks its types and builds it; runs the lector's `pytest` against a real PostgreSQL; and tests the secrets and image tools ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
-- **Publishing:** the site runs on Vercel (folder `frontend/`) and the lector on Render with [render.yaml](render.yaml). The lector keeps everything in Neon's PostgreSQL database, connected through `DATABASE_URL`. The team keeps its operations guides (accounts, secrets, limits and what to do during an attack) outside this repository; to report a security flaw, see [SECURITY.md](SECURITY.md).
+- **Publishing:** the site runs on a web host (folder `frontend/`) and the lector on a server that is always on. The lector keeps everything in a PostgreSQL database, connected through `DATABASE_URL`. The team keeps its operations guides (accounts, secrets, limits and what to do during an attack) outside this repository; to report a security flaw, see [SECURITY.md](SECURITY.md).
 
 ## How it is built
 

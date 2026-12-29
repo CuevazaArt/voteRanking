@@ -317,7 +317,9 @@ export type PastVotes = {
   periods: { period: string; number: number; starts_at: string; ends_at: string; topics: number; votes: number }[];
   /** La que se está viendo; null si no hay ninguna o si se ve un solo tema. */
   period: string | null;
-  running: { number: number; starts_at: string; ends_at: string; topics: number; votes: number } | null;
+  /** `topics` y `votes` van sin el Gran Ranking, como en la portada; sus votos llegan aparte en `grand_votes`
+   * (null si esa temporada no lo incluye; ausente con un lector anterior, que todavía lo contaba dentro). */
+  running: { number: number; starts_at: string; ends_at: string; topics: number; votes: number; grand_votes?: number | null } | null;
   galaxies: { galaxy: string; galaxy_name?: string; topics: number }[];
   results: PastResult[];
   total: number;

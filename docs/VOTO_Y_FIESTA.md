@@ -64,11 +64,10 @@ It was reviewed against the code with the WCAG 2.1 AA list. The review with a br
 
 ## 6. What is left to verify
 
-None of this could be tested without accounts:
+On December 17, 2026 the first real votes, one free and one paid, were signed with Xaman on the Testnet on the published site ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)). What has no recorded test yet:
 
-- The connection and the signature with **the real Xaman** (API key, link on the phone, QR on the computer, notice to the phone).
+- Each way of reaching **the real Xaman**, one by one: link on the phone, QR on the computer, notice to the phone.
 - That the payment identifier Xaman hands over is the one the reader stores, to confirm the vote.
-- A real vote on the **Testnet** read by the reader on Render, end to end.
 - The share image seen in real social networks and messengers (it needs `NEXT_PUBLIC_SITE_URL` with the public address).
 
 ## 7. Pending from other milestones
@@ -79,7 +78,29 @@ None of this could be tested without accounts:
 
 ## 8. The big parties
 
-On December 21, 2026 it was requested that the parties and the piñatas grow ten times, look more saturated and last longer. All of them can be seen, each with its button, on the test page **`/parties`** (in each language: `/en/parties`, `/es/parties`…); the theater's piñata, at **`/theater`** and on the home page.
+On December 21, 2026 it was requested that the parties and the piñatas grow ten times, look more saturated and last longer. All of them can be seen, each with its button, on the test page **`/parties`** (in each language: `/en/parties`, `/es/parties`…); the theater's piñata, at **`/theater`** and on the home page. Both test pages open only for the admin (next section).
+
+### Who can open the sample pages
+
+**Rule since December 28, 2026:** the three sample pages, `/animations`, `/parties` and `/theater`, open only for the admin, with the administration wallet. Everyone else gets the site's "page not found" page at those addresses. Until that day they opened for anyone who knew the address; no page of the site links to them.
+
+How the admin opens one:
+
+1. Open the site and press **Connect wallet** in the header.
+2. Sign in Xaman with the administration wallet (one of the addresses in `VR_ADMIN_WALLETS`, the same one that opens the moderation console and the contact inbox).
+3. Open the address, for example `/en/theater`. If the address was already open and showing "page not found", it changes to the sample by itself as soon as the session is in; there is no need to reload.
+
+If the header shows the wallet connected and the page stays closed, the session is not open yet: this happens while the site connects and signs in with two signatures ([CUENTA.md](CUENTA.md)). Enter once at the console (`/jury-room/moderation`, its button to enter) and open the address again.
+
+How it works, and what it does not do:
+
+- It is the same check that guards the console, not a new one: who is signed in comes from `useForum()` and the role is checked with `can(member, "admin")` (`frontend/components/SoloElAdmin.tsx`). A fan and a moderator see "page not found", the same as someone who is not signed in. Without the forum server nobody can be recognized as admin, so the pages stay closed.
+- The session is known in the browser, not on the server that builds the page (its cookie only travels to `/api/forum`). So the server sends the same thing to everybody: the "page not found" content, in the language of the address, with that title in the tab, and `noindex, nofollow`. Nothing of the sample is in that HTML: not its title, its texts or its made-up data. The sample is drawn in the browser, and only once the session says admin; while the session is still loading, the page stays on "page not found".
+- **The address answers 200, not 404**, also for visitors. A real 404 would need the server to know who is asking, and with today's session it cannot. Search engines are told not to index or follow these pages, and they are not in the site map.
+- The code of the samples and their texts still travel in the site's public script files, like the console's own code and like every text of the dictionaries. The rule closes the pages; it does not make them a secret.
+- The old Spanish addresses (`/teatro`, `/animaciones`) still redirect to the new ones, and are just as closed.
+
+The tests that need the samples enter as admin the way the console's tests do: the forum bridge is answered from the test (`frontend/navegador/admin.ts`). `frontend/navegador/muestras.test.ts` watches the rule itself.
 
 ### How much they grew
 
