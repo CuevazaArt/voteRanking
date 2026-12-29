@@ -66,8 +66,8 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
     );
   }
 
-  // Los montos se escriben como en el idioma de la página: "2.5 XRP" o "2,5 XRP".
-  const say = (unidades: number) => formatoDeMonto(unidades, forma, todos.localidad);
+  // Los montos se escriben igual en los seis idiomas: "2.5 XRP".
+  const say = (unidades: number) => formatoDeMonto(unidades, forma);
   const limits = { min: say(aUnidades(forma.minimo, forma)), max: say(aUnidades(forma.maximo, forma)) };
   const read = () =>
     choice === OTRO ? leerMonto(custom, forma) : ({ ok: true, unidades: aUnidades(Number(choice), forma) } as const);

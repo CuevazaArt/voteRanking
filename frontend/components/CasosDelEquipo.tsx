@@ -90,7 +90,7 @@ function Caso({ c, admin, onChange }: { c: CasoDelEquipo; admin: boolean; onChan
         {!c.banned_at && <li data-alerta={c.again > 0 || undefined}>{t.repite(c.again)}</li>}
         {c.newcomers.length > 0 && <li data-alerta="true">{t.nuevas(c.newcomers.length)} <span className="note">{c.newcomers.map(corta).join(", ")}</span></li>}
         <li>{t.cuentan(c.counted)}</li>
-        {c.boosts > 0 && <li>{t.empujones(c.boosts, formatXrp(c.boost_drops, todos.localidad))}</li>}
+        {c.boosts > 0 && <li>{t.empujones(c.boosts, formatXrp(c.boost_drops))}</li>}
       </ul>
       {c.topics.length > 0 && (
         <ul className="clean-temas">

@@ -329,7 +329,7 @@ export const DE: TextosLegales = {
           parrafos: [],
           puntos: [
             "{b:voteRanking verlangt nichts} für die Teilnahme, und für Lose gibt es nichts zu kaufen.",
-            "Zur Teilnahme signierst du in deiner Wallet eine Zahlung von {b:0,000001 XRP} (1 Drop) an das Projektkonto. Das ist das Minimum, das das Netzwerk zulässt, "
+            "Zur Teilnahme signierst du in deiner Wallet eine Zahlung von {b:0.000001 XRP} (1 Drop) an das Projektkonto. Das ist das Minimum, das das Netzwerk zulässt, "
             + "um deine Teilnahme im Ledger festzuhalten, dazu kommt die Gebühr des Netzwerks. Es ist kein Preis und für alle gleich.",
             "Solange das Projekt im {b:Testnet} läuft, sind diese Zahlung und diese Gebühr Test-XRP ohne Wert.",
             "Lose entstehen daraus, dass du Themen folgst, und das kostet nichts: Derzeit bringen je 3 Wochen der Saison, in denen du einem Thema gefolgt bist, ein Los. "

@@ -131,12 +131,12 @@ _DRAW_NAME = {
 }
 
 
-def price(drops: int, lang: str) -> str:
-    """1500 drops -> "0.0015 XRP", con el signo decimal de cada idioma."""
+def price(drops: int) -> str:
+    """1500 drops -> "0.0015 XRP", igual en los seis idiomas y con punto, como los textos de la XRPL."""
     text = f"{Decimal(drops) / 1_000_000:f}"
     if "." in text:
         text = text.rstrip("0").rstrip(".")
-    return f"{text.replace('.', ',') if lang in ('es', 'pt', 'de') else text} XRP"
+    return f"{text} XRP"
 
 
 def _short(text: str, most: int) -> str:
@@ -149,7 +149,7 @@ def reading(kind: str, *, drops: int, lang: str | None, name: str = "", topic: s
     lang = lang if lang in _TEST else BASE_LANG
     parts = [_FIRST[kind][lang], *([_FREE[lang]] if kind in ("vote", "move") else []), _TEST[lang]]
     # Los nombres van recortados: el texto entero cabe siempre.
-    said = {"name": _short(name, 50), "topic": _short(topic, 55), "cost": price(drops, lang)}
+    said = {"name": _short(name, 50), "topic": _short(topic, 55), "cost": price(drops)}
     return ("" if lang == "ja" else " ").join(parts).format(**said)[:MAX_LETTERS]
 
 
@@ -161,7 +161,7 @@ def vote_sign_in(site: str, *, drops: int, lang: str | None, name: str, topic: s
     """El texto de quien entra votando. Dice más cosas que un voto: si no cabe, lo que se
     recorta son los nombres, nunca de qué sitio es ni la advertencia."""
     lang = lang if lang in _VOTE_SIGN_IN else BASE_LANG
-    text = partial(_VOTE_SIGN_IN[lang].format, site=site, cost=price(drops, lang))
+    text = partial(_VOTE_SIGN_IN[lang].format, site=site, cost=price(drops))
     room = MAX_LETTERS - len(text(name="", topic=""))
     name, topic = _short(name, 50), _short(topic, 55)
     if len(name) + len(topic) > room:
@@ -180,7 +180,7 @@ def draw_entry(kind: str, *, lang: str | None, tickets: int, drops: int, day: st
     def whole(topic_name: str) -> str:
         name = "Season Crown" if kind == "crown" and not season else _DRAW_NAME[kind][lang].format(
             day=day, season=season, topic=topic_name)
-        return joiner.join([_DRAW[lang].format(draw=name, n=tickets, cost=price(drops, lang)), _TEST[lang]])
+        return joiner.join([_DRAW[lang].format(draw=name, n=tickets, cost=price(drops)), _TEST[lang]])
 
     room = MAX_LETTERS - len(whole(""))
     return whole(_short(topic, max(room, 8)) if topic else "")[:MAX_LETTERS]

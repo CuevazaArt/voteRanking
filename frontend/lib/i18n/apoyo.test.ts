@@ -25,7 +25,7 @@ const forma = FORMAS_DE_APOYO[0];
 for (const { codigo } of IDIOMAS) {
   const todos = DICCIONARIOS[codigo];
   const t = todos.apoyo;
-  const monto = formatoDeMonto(5_000_000, forma, todos.localidad);
+  const monto = formatoDeMonto(5_000_000, forma);
   const textos = [
     ...textosFijos(t), ...textosDeFunciones(t),
     todos.identidad.sonidos.nombres.gracias, todos.identidad.sonidos.gracias,
@@ -64,8 +64,8 @@ for (const { codigo } of IDIOMAS) {
     const ejemplo = /\d+[.,]\d+/.exec(t.problemas.formato)?.[0] ?? "";
     assert.notEqual(ejemplo, "", t.problemas.formato);
     assert.deepEqual(leerMonto(ejemplo, forma), { ok: true, unidades: 2_500_000 });
-    // El ejemplo se escribe como los montos de ese idioma: "2.5" o "2,5".
-    assert.equal(`${ejemplo} XRP`, formatoDeMonto(2_500_000, forma, todos.localidad));
+    // El ejemplo se escribe como todos los montos: "2.5".
+    assert.equal(`${ejemplo} XRP`, formatoDeMonto(2_500_000, forma));
   });
 
   test(`${codigo}: los botones son cortos y la página cabe en un resultado de búsqueda`, () => {

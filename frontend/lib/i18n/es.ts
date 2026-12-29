@@ -1373,7 +1373,7 @@ export const ES = {
       no_votes: "Ese grupo no tiene votos que mostrar, así que no hay nada que publicar.",
       bad_trick: "Elige qué maña fue.",
       funder_listed: "Primero saca su cuenta de origen de la lista negra.",
-      bad_text: "La traducción debe tener entre 1 y 4\u00a0000 caracteres.",
+      bad_text: "La traducción debe tener entre 1 y 4,000 caracteres.",
       same_lang: "Ese texto ya está escrito en ese idioma.",
       bad_status: "Ese estado no existe.",
       bad_lang: "Ese idioma no está en el sitio.",
@@ -2237,7 +2237,7 @@ export const ES = {
         "Enciende el modo de pruebas: en Xaman abre {b:Settings}, luego {b:Advanced}, y enciende {b:Developer mode}.",
         "Cambia a la Testnet: en {b:Home} toca el botón de red, arriba a la derecha, y elige {b:XRPL Testnet}.",
         "Pide tu XRP de prueba: en {b:Home} toca {b:Activate your account} y luego {b:Activate account}. "
-        + "En un momento verás tu XRP de juguete, normalmente 1\u00a0000. Si no te sale, copia tu dirección, "
+        + "En un momento verás tu XRP de juguete, normalmente 1,000. Si no te sale, copia tu dirección, "
         + "ábrela en el {grifo:grifo de XRP de prueba de xrpl.org}, elige {b:Testnet} y pulsa {b:Get Test XRP}.",
       ],
       nota:
@@ -2256,7 +2256,7 @@ export const ES = {
         "Toca {b:Votar con Xaman} y escribe tu edad. Solo guardamos un rango.",
         "En la computadora verás un código QR: escanéalo con Xaman. En el celular, toca {b:Abrir Xaman para firmar}. Esa sola firma da tu voto, que es gratis, y abre tu cuenta.",
         "Xaman te muestra lo que vas a firmar. Revisa dos cosas: que diga {b:XRPL Testnet} y que el monto sea "
-        + "diminuto (0,000001 XRP en tu voto).",
+        + "diminuto (0.000001 XRP en tu voto).",
         "Si todo está bien, desliza para firmar. Si algo no te cuadra, cancela: no se envía nada.",
         "Vuelve a voteRanking. Primero verás {b:¡Firmado!} y, unos segundos después, {b:¡Voto confirmado!} ¡Listo, ya votaste!",
       ],
@@ -2287,7 +2287,7 @@ export const ES = {
           pregunta: "Si votar es gratis, ¿por qué Xaman dice que mando XRP?",
           respuesta:
             "Para que el voto quede escrito en el cuaderno, tiene que viajar como un pago con su nota. "
-            + "Tu voto manda lo mínimo que acepta XRPL, 0,000001 XRP de prueba, más una comisión igual de pequeña.",
+            + "Tu voto manda lo mínimo que acepta XRPL, 0.000001 XRP de prueba, más una comisión igual de pequeña.",
         },
         {
           pregunta: "¿Puedo explorar sin wallet?",
@@ -2818,7 +2818,7 @@ export const ES = {
     /** Lo que puede estar mal en el monto escrito a mano (lib/apoyo.ts). */
     problemas: {
       vacio: "Escribe un monto.",
-      formato: "Escribe el monto solo con números, por ejemplo 2,5.",
+      formato: "Escribe el monto solo con números, por ejemplo 2.5.",
       minimo: (minimo: string) => `El apoyo más chico es de ${minimo}.`,
       maximo: (maximo: string) => `El apoyo más grande es de ${maximo}.`,
     },
@@ -3010,7 +3010,7 @@ export const ES = {
       bad_email: "Ese correo no parece un correo. Revísalo.",
       bad_content: "Di qué contenido pides retirar: su enlace, o el tema y el candidato.",
       too_short: "Cuéntanos un poco más: el mensaje necesita más detalle.",
-      too_long: "El mensaje es demasiado largo: el máximo son 4\u00a0000 caracteres.",
+      too_long: "El mensaje es demasiado largo: el máximo son 4,000 caracteres.",
       not_confirmed: "Marca la casilla para confirmar que tu mensaje es verdadero.",
       duplicate: "Ese mensaje ya lo recibimos. No hace falta enviarlo otra vez.",
       rate_limited: "Llegaste al límite de mensajes por día. Vuelve mañana.",
@@ -3328,7 +3328,7 @@ export const ES = {
       cancelada: "Firma cancelada. No se envió nada.",
       fallo: "No se pudo firmar la entrada.",
       firmada: "¡Firmada! Tu entrada va en camino al ledger.",
-      costo: "voteRanking no cobra nada. XRPL pide un pago mínimo de 0,000001 XRP, que en la Testnet es dinero de prueba.",
+      costo: "voteRanking no cobra nada. XRPL pide un pago mínimo de 0.000001 XRP, que en la Testnet es dinero de prueba.",
     },
     espera: {
       titulo: "Esperan su ledger del sorteo",
@@ -3356,7 +3356,7 @@ export const ES = {
     reglas: {
       titulo: "Cómo funciona",
       boleto: (n: number) => `Cada ${n} semanas de la temporada en que sigues algún tema dan un boleto. Los Empujones no dan boletos.`,
-      entrar: "Entras con una firma por sorteo. Es un pago de 0,000001 XRP a la cuenta del proyecto: el mínimo de XRPL, no un precio. Solo entra quien lo pide.",
+      entrar: "Entras con una firma por sorteo. Es un pago de 0.000001 XRP a la cuenta del proyecto: el mínimo de XRPL, no un precio. Solo entra quien lo pide.",
       sitio: "Solo vale la entrada que nace de una solicitud del sitio. Un pago mandado directo a XRPL con la nota del sorteo no participa: no se borra ni se sanciona, y sale marcado en la lista.",
       antiguedad: (dias: number) => `Tu primer voto contado tiene que tener ${dias} días cuando cierre la lista.`,
       minimo: (n: number) => `Con menos de ${n} personas no hay sorteo, y nada se acumula.`,

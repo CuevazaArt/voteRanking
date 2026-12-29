@@ -121,7 +121,7 @@ const suave = (p) => 1 - (1 - p) ** 3;
 const entra = (p) => p * p;
 const rebote = (p) => { const c = 1.70158; const q = p - 1; return 1 + (c + 1) * q * q * q + c * q * q; };
 const mezcla = (a, b, p) => a + (b - a) * p;
-const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 // ------------------------------------------------------------ lo que se lee en el lienzo
 

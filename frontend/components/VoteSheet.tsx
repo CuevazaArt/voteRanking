@@ -729,7 +729,7 @@ export default function VoteSheet({
                       {/* El Empujón nunca es el botón principal: primero, que se entienda que es otro voto y se paga. */}
                       <p className="extra-vote">{t.estado.extra}</p>
                       <button type="button" className="secondary" onClick={() => void cast(choice)}>
-                        {t.opciones.pagado(formatXrp(choice.costDrops, todos.localidad))}
+                        {t.opciones.pagado(formatXrp(choice.costDrops))}
                       </button>
                       <p className="note">
                         {t.opciones.pagadoNota(choice.number - 1, status.max_paid_votes, name)}

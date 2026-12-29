@@ -141,7 +141,7 @@ test("términos y privacidad tienen todos los apartados de los borradores", () =
 test("los términos del sorteo dicen que el premio no vale dinero y que entrar no cuesta", () => {
   const sorteo = textosFijos(ES.terminos.sorteo).join(" ");
   for (const frase of [
-    "No tiene valor económico", "voteRanking no cobra nada", "0,000001 XRP", "más la comisión de la propia red",
+    "No tiene valor económico", "voteRanking no cobra nada", "0.000001 XRP", "más la comisión de la propia red",
     "No se puede transferir, vender ni canjear", "Solo vale la entrada que nace de una solicitud del sitio",
     "No se borra ni se sanciona", "Los Empujones no dan boletos", "Por quién votaste no se publica",
   ]) {

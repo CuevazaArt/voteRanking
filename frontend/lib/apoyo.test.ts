@@ -98,10 +98,10 @@ test("el aviso sale mientras se escribe, sin regañar a medio número", () => {
 
 test("el monto se escribe como lo lee la gente", () => {
   assert.equal(formatoDeMonto(5_000_000, xrp), "5 XRP");
-  assert.equal(formatoDeMonto(2_500_000, xrp), "2,5 XRP");
-  assert.equal(formatoDeMonto(100_000, xrp), "0,1 XRP");
-  assert.equal(formatoDeMonto(1_000_000_000, xrp), "1\u00a0000 XRP");
-  assert.equal(formatoDeMonto(1, xrp), "0,000001 XRP");
+  assert.equal(formatoDeMonto(2_500_000, xrp), "2.5 XRP");
+  assert.equal(formatoDeMonto(100_000, xrp), "0.1 XRP");
+  assert.equal(formatoDeMonto(1_000_000_000, xrp), "1,000 XRP");
+  assert.equal(formatoDeMonto(1, xrp), "0.000001 XRP");
   assert.equal(aUnidades(0.1, xrp), 100_000);
   assert.equal(aUnidades(20, xrp), 20_000_000);
 });

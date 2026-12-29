@@ -2212,7 +2212,7 @@ export const DE: Textos = {
         "Schalte den Testmodus ein: Öffne in Xaman {b:Settings}, dann {b:Advanced}, und schalte {b:Developer mode} ein.",
         "Wechsle ins Testnet: Tippe auf {b:Home} oben rechts auf den Netzwerk-Knopf und wähle {b:XRPL Testnet}.",
         "Hol dir Test-XRP: Tippe auf {b:Home} auf {b:Activate your account} und dann auf {b:Activate account}. "
-        + "Gleich siehst du dein Spielgeld, meist 1.000 XRP. Falls nicht, kopier deine Adresse, "
+        + "Gleich siehst du dein Spielgeld, meist 1,000 XRP. Falls nicht, kopier deine Adresse, "
         + "öffne den {grifo:Test-XRP-Faucet von xrpl.org}, wähle {b:Testnet} und drück {b:Get Test XRP}.",
       ],
       nota:
@@ -2230,7 +2230,7 @@ export const DE: Textos = {
         "Tippe auf {b:Mit Xaman abstimmen} und schreib dein Alter. Wir speichern nur eine Altersgruppe.",
         "Am Computer siehst du einen QR-Code: Scann ihn mit Xaman. Am Handy tippst du auf {b:Xaman öffnen und signieren}. Diese eine Signatur gibt deine Stimme ab, die keinen Preis hat, und eröffnet dein Konto.",
         "Xaman zeigt dir, was du signierst. Prüf zwei Dinge: dass dort {b:XRPL Testnet} steht und dass der Betrag "
-        + "winzig ist (0,000001 XRP bei deiner Stimme).",
+        + "winzig ist (0.000001 XRP bei deiner Stimme).",
         "Wenn alles stimmt, wisch zum Signieren. Wenn dir etwas komisch vorkommt, brich ab: Dann wird nichts gesendet.",
         "Geh zurück zu voteRanking. Zuerst siehst du {b:Signiert!} und ein paar Sekunden später {b:Stimme bestätigt!} Fertig, du hast abgestimmt!",
       ],
@@ -2261,7 +2261,7 @@ export const DE: Textos = {
           pregunta: "Wenn meine Stimme keinen Preis hat, warum sagt Xaman, dass ich XRP sende?",
           respuesta:
             "Damit die Stimme im Heft landet, muss sie als Zahlung mit ihrer Notiz reisen. "
-            + "Deine Stimme sendet den kleinsten Betrag, den XRPL annimmt, 0,000001 Test-XRP, plus eine ebenso winzige Gebühr.",
+            + "Deine Stimme sendet den kleinsten Betrag, den XRPL annimmt, 0.000001 Test-XRP, plus eine ebenso winzige Gebühr.",
         },
         {
           pregunta: "Kann ich mich ohne Wallet umsehen?",
@@ -2783,7 +2783,7 @@ export const DE: Textos = {
     },
     problemas: {
       vacio: "Gib einen Betrag ein.",
-      formato: "Gib den Betrag nur mit Zahlen ein, zum Beispiel 2,5.",
+      formato: "Gib den Betrag nur mit Zahlen ein, zum Beispiel 2.5.",
       minimo: (minimo: string) => `Der kleinste Betrag ist ${minimo}.`,
       maximo: (maximo: string) => `Der größte Betrag ist ${maximo}.`,
     },
@@ -3283,7 +3283,7 @@ export const DE: Textos = {
       cancelada: "Signatur abgebrochen. Es wurde nichts gesendet.",
       fallo: "Die Teilnahme konnte nicht signiert werden.",
       firmada: "Signiert! Deine Teilnahme ist auf dem Weg ins Ledger.",
-      costo: "voteRanking verlangt nichts. XRPL verlangt eine Mindestzahlung von 0,000001 XRP, im Testnet ist das Testgeld.",
+      costo: "voteRanking verlangt nichts. XRPL verlangt eine Mindestzahlung von 0.000001 XRP, im Testnet ist das Testgeld.",
     },
     espera: {
       titulo: "Warten auf ihren Verlosungs-Ledger",
@@ -3311,7 +3311,7 @@ export const DE: Textos = {
     reglas: {
       titulo: "So funktioniert es",
       boleto: (n: number) => `Je ${n} Wochen der Saison, in denen du einem Thema folgst, bringen ein Los. Schübe bringen keine Lose.`,
-      entrar: "Du nimmst mit einer Signatur pro Verlosung teil. Das ist eine Zahlung von 0,000001 XRP an das Projektkonto: das Minimum von XRPL, kein Preis. Dabei ist nur, wer es selbst verlangt.",
+      entrar: "Du nimmst mit einer Signatur pro Verlosung teil. Das ist eine Zahlung von 0.000001 XRP an das Projektkonto: das Minimum von XRPL, kein Preis. Dabei ist nur, wer es selbst verlangt.",
       sitio: "Es zählt nur eine Teilnahme, die aus einer Anfrage der Seite entsteht. Eine Zahlung, die mit der Notiz der Verlosung direkt an XRPL geht, nimmt nicht teil: Sie wird weder gelöscht noch bestraft und steht markiert in der Liste.",
       antiguedad: (dias: number) => `Deine erste gezählte Stimme muss bei Listenschluss ${dias} Tage alt sein.`,
       minimo: (n: number) => `Mit weniger als ${n} Personen gibt es keine Verlosung, und nichts wird übertragen.`,
