@@ -110,7 +110,7 @@ export function enOtroIdioma(ruta: string, idioma: Idioma): string {
 // `public/` tiene que estar aquí y en el `matcher` de middleware.ts: si falta,
 // sus archivos se mandan a una página con idioma que no existe y no cargan. La
 // prueba lo vigila.
-const SIN_IDIOMA = /^\/(api|_next|candidates|brands|icons|scenes|music|postulados|marcas|iconos|escenas)(\/|$)|^\/(favicon\.ico|robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest)$/;
+const SIN_IDIOMA = /^\/(api|_next|candidates|categories|brands|icons|scenes|music|postulados|marcas|iconos|escenas)(\/|$)|^\/(favicon\.ico|robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest)$/;
 
 /**
  * A dónde mandar una dirección que llegó sin idioma, o null si ya lo trae o

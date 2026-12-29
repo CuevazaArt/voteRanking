@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { HOJA } from "./emblema.ts";
-import { IMAGENES, imagenDe } from "./imagenes.ts";
+import { CATEGORIAS, IMAGENES, imagenDe } from "./imagenes.ts";
 import { NODOS } from "./pruebas/catalogos.ts";
 
 const carpeta = new URL("../public/candidates/", import.meta.url);
@@ -58,4 +58,21 @@ test("un postulado sin dibujo no tiene imagen propia (lleva su emblema)", () => 
   assert.equal(imagenDe("constructor"), null);
   assert.equal(imagenDe("toString"), null);
   assert.equal(imagenDe("axolotl")?.nombre, "Axolotl");
+});
+
+test("cada categoría del Gran Ranking tiene su dibujo, y no se confunde con un postulado", () => {
+  const categorias = [...NODOS].filter(([, nodo]) => nodo.kind === "category");
+  const carpetaDeCategorias = new URL("../public/categories/", import.meta.url);
+  assert.deepEqual(readdirSync(carpetaDeCategorias).sort(), Object.keys(CATEGORIAS).map((slug) => `${slug}.svg`).sort());
+  for (const [slug, nodo] of categorias) assert.equal(CATEGORIAS[slug]?.nombre, nodo.name, slug);
+  for (const [slug, imagen] of Object.entries(CATEGORIAS)) {
+    assert.ok(!Object.hasOwn(IMAGENES, slug), slug);
+    assert.equal(imagenDe(slug), imagen);
+    assert.ok(imagen.alt.length >= 20 && imagen.alt.length <= 140 && imagen.alt.endsWith("."), slug);
+    const svg = readFileSync(new URL(`${slug}.svg`, carpetaDeCategorias), "utf8");
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 240 240"/);
+    assert.doesNotMatch(svg, /<script|<image|<text|<foreignObject|<use|href=|url\(|on[a-z]+=|<style/i);
+    assert.ok(svg.length < 6_000, `${slug} pesa ${svg.length} bytes`);
+  }
+  assert.equal(new Set(Object.values(CATEGORIAS).map((c) => c.alt)).size, Object.keys(CATEGORIAS).length);
 });

@@ -127,6 +127,10 @@ test("la portada dice por qué votar antes de la mesa del Gran Ranking, y de ah�
     // Y la mesa del Gran Ranking sale al abrir su puerta.
     await p.locator("#grand-ranking > details > summary").click();
     await p.locator("#votar-titulo").waitFor({ state: "visible" });
+    // El dibujo de una categoría llega como imagen, sin que nadie lo mande a una página con idioma.
+    const dibujo = await p.request.get(`${SITIO}/categories/chemistry.svg`, { maxRedirects: 0 });
+    assert.equal(dibujo.status(), 200);
+    assert.match(dibujo.headers()["content-type"], /svg/);
   });
 });
 
