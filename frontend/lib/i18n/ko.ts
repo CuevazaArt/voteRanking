@@ -1480,6 +1480,7 @@ export const KO: Textos = {
       bandos: "여기서 응원받는 후보",
       bando: (quien: string, n: number) => `${quien}: ${cuenta(n, "명")}`,
     },
+    idiomaDelTexto: { campo: "쓴 언어", no: "아니요, 한국어예요" },
     escritura: {
       titulo: "어떻게 썼나요? (선택)",
       nada: "말하지 않을래요",

@@ -1509,6 +1509,7 @@ export const EN: Textos = {
       bandos: "Who's being defended here",
       bando: (quien: string, n: number) => `${quien}: ${cuenta(n, "person", "people")}`,
     },
+    idiomaDelTexto: { campo: "Written in", no: "No, it's in English" },
     escritura: {
       titulo: "How did you write it? (optional)",
       nada: "Rather not say",

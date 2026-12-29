@@ -2,7 +2,7 @@
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useAsistente } from "@/components/AsistenteDePropuestas";
-import { favoritoVigente, hayBorrador, PieDePublicar, Reglas, useBorrador, useEntrada } from "@/components/Borrador";
+import { favoritoVigente, hayBorrador, idiomaDelBorrador, PieDePublicar, Reglas, useBorrador, useEntrada } from "@/components/Borrador";
 import { useFanArt } from "@/components/Fotos";
 import { ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
@@ -262,7 +262,7 @@ function NewThread({ onCreated, sobre, clave }: { onCreated: () => void; sobre?:
     // Una conversación abierta desde un tema queda ligada a él; una propuesta de tema nuevo, no.
     const liga = sobre && kind === "discussion" ? { galaxy: sobre.galaxy, topic: sobre.topic, ...(favorito && { backs: favorito }) } : {};
     const thread = await forumApi<{ id: number; posts: { id: number }[] }>("threads", {
-      method: "POST", body: { kind, title: texto.title, body: texto.text, lang: idioma, ...liga, ...(borrador.valor.escritura && { written: borrador.valor.escritura }) },
+      method: "POST", body: { kind, title: texto.title, body: texto.text, lang: idiomaDelBorrador(borrador.valor, idioma), ...liga, ...(borrador.valor.escritura && { written: borrador.valor.escritura }) },
     });
     borrador.limpiar();
     medir("forum_post");
