@@ -549,6 +549,12 @@ test("salir a media firma no deja en el teléfono ni la wallet ni el candidato",
     assert.match(await apunte(), new RegExp(ANA));
     // Otra pestaña del mismo teléfono sale de la cuenta.
     const otra = await contexto.newPage();
+    // A los 1.5 s la barra de esa pestaña abre la hoja para retomar la firma, y tapa la cabecera. Aquí sale
+    // antes: sin alargar esa espera, la prueba dependía de qué tan rápido corriera la máquina.
+    await otra.addInitScript(() => {
+      const poner = window.setTimeout.bind(window);
+      window.setTimeout = ((hacer: TimerHandler, ms?: number, ...con: unknown[]) => poner(hacer, ms === 1_500 ? 60_000 : ms, ...con)) as typeof window.setTimeout;
+    });
     await otra.goto(`${SITIO}/en`, { waitUntil: "networkidle" });
     await abrirMenu(otra);
     await otra.locator(".account-chip").click();

@@ -679,7 +679,7 @@ test("un enlace ajeno con el comprobante de otra persona no mete a nadie en su c
     await llegar(pagina, `/en?access_token=${jwt(LEO)}&state=reto-ajeno&token_type=bearer`);
     await abrirMenu(pagina);
     await conectar(pagina).waitFor();
-    assert.ok(!pagina.url().includes("access_token"));
+    await pagina.waitForFunction(() => !location.href.includes("access_token"));
     assert.ok(!mundo.llamadas.includes("POST sign-in/receipt"));
     await pagina.locator(".account-error").getByText("started in another browser").waitFor();
     // Tampoco al abrir una hoja de voto, que carga la librería de Xaman.

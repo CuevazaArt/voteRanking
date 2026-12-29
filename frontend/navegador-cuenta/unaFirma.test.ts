@@ -346,6 +346,25 @@ test("Vote, tocado antes de que cargue la página, abre su hoja al terminar de c
   }
 });
 
+test("el menú, abierto antes de que cargue la página, no se cierra solo al terminar de cargar", async () => {
+  const { contexto, pagina, soltar } = await visita({ lenta: true });
+  try {
+    await pagina.locator(".menu-boton").tap();
+    await pagina.locator(".menu-hoja").waitFor();
+    soltar();
+    await pagina.waitForLoadState("networkidle");
+    await pagina.waitForTimeout(500);
+    assert.equal(await pagina.locator(".menu-hoja").isVisible(), true, "el menú se cerró solo");
+    // Al ir a otra página sí se cierra.
+    await pagina.locator(".menu-hoja a[href='/en/galaxy']").click();
+    await pagina.waitForURL("**/en/galaxy");
+    await pagina.locator(".menu-hoja").waitFor({ state: "hidden" });
+  } finally {
+    soltar();
+    await contexto.close();
+  }
+});
+
 test("Connect wallet, tocado tres veces antes de cargar, pide una sola firma", async () => {
   const { m, contexto, pagina, soltar } = await visita({ lenta: true });
   try {
