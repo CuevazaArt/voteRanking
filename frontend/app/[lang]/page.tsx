@@ -91,6 +91,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <section className="hero hero-portada" aria-labelledby="titulo">
         <Banderines />
         <h1 id="titulo"><Frases texto={PORTADA.inicio.titulo} /></h1>
+        {/* En un celular la bienvenida queda lejos: quien llega por primera vez baja a ella desde aquí. */}
+        <p className="hero-nuevo"><span className="bienvenida-etiqueta">{PORTADA.bienvenida.etiqueta}</span> <a href="#bienvenida-titulo">{PORTADA.bienvenida.comoFunciona}</a></p>
         {disputa ? <Teatro disputa={disputa} grande /> : <TeatroSinDatos />}
         {/* Pegada al teatro: es donde se mira primero, y el último día manda. */}
         {current?.season && <CierreDeTemporada endsAt={current.season_ends_at} season={current.season} conFecha className="season-banner" />}

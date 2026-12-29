@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { MarcaDeEscritura } from "@/components/ComoSeEscribio";
+import ConIndice from "@/components/ConIndice";
 import DibujoDelAsistente from "@/components/DibujoDelAsistente";
 import { ReglaDeLaLiga } from "@/components/EnlaceALaLiga";
 import { Enlace } from "@/components/Idioma";
@@ -49,7 +50,14 @@ export default async function AgentsPage({ params }: { params: Params }) {
   const p = t.preparado;
   const sitio = sitioALaVista();
   const servidor = servidorPublico(DEFAULT_CHAIN);
+  const secciones = [
+    { id: "regla-titulo", titulo: t.regla.titulo }, { id: "puede-titulo", titulo: t.puede.titulo }, { id: "preparado-titulo", titulo: p.titulo },
+    { id: "wallet-titulo", titulo: t.wallet.titulo }, { id: "jurado-titulo", titulo: t.jurado.titulo }, { id: "manual-titulo", titulo: m.titulo },
+    { id: "asistente-titulo", titulo: t.asistente.titulo }, { id: "invitar-titulo", titulo: m.invitar.titulo }, { id: "cadena-titulo", titulo: m.cadena.titulo },
+    { id: "cuidado-titulo", titulo: m.cuidado.titulo }, ...(servidor ? [{ id: "leer-titulo", titulo: t.leer.titulo }] : []),
+  ];
   return (
+    <ConIndice secciones={secciones}>
     <article className="guide agentes">
       <header className="legal-cabeza">
         <div>
@@ -147,5 +155,6 @@ export default async function AgentsPage({ params }: { params: Params }) {
       <p><Rico frase={t.reporta} con={{ sala: (x: string) => <Enlace href={SALA}>{x}</Enlace> }} /></p>
       <ReglasVigentes t={todos} dia={VERSION_DE_LAS_REGLAS.agentes} />
     </article>
+    </ConIndice>
   );
 }

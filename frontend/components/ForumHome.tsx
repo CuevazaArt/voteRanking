@@ -7,6 +7,7 @@ import { useFanArt } from "@/components/Fotos";
 import { ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
+import Puerta from "@/components/Puerta";
 import Rico from "@/components/Rico";
 import TarjetaDeDuelo, { useDuelo } from "@/components/Duelo";
 import ThreadCard, { EmblemaDelJurado } from "@/components/ThreadCard";
@@ -48,6 +49,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   const [hayMas, setHayMas] = useState(false);
   const [cargandoMas, setCargandoMas] = useState(false);
   const [escribiendo, setEscribiendo] = useState(false);
+  const [filtrando, setFiltrando] = useState(false);
   const [visitas, setVisitas] = useState<Visitas>({});
   const [failure, setFailure] = useState("");
   const [now, setNow] = useState(0);
@@ -123,15 +125,19 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   return (
     <>
       <header className="forum-head jury-head">
-        <EmblemaDelJurado size={112} />
+        <EmblemaDelJurado size={72} />
         <div>
           <h1>{t.titulo}</h1>
-          <p className="lead">{t.entrada}</p>
+          <p className="lead">{t.corta}</p>
         </div>
-        <ForumDoor />
-        <p className="note">
-          <Rico frase={t.moderacion} con={{ enlace: (texto) => <Enlace href="/jury-room/moderation">{texto}</Enlace> }} />
-        </p>
+        <div className="jury-acciones">
+          {available && (
+            <button type="button" className="forum-open" aria-expanded={escribiendo} aria-controls="abrir-hilo" onClick={() => setEscribiendo(!escribiendo)}>
+              {escribiendo ? t.lista.cerrar : t.lista.abrir}
+            </button>
+          )}
+          <ForumDoor corta />
+        </div>
       </header>
 
       {sobre && (
@@ -145,8 +151,30 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
 
       {available && (
         <>
+          {/* Se esconde sin borrarse: lo que alguien ya escribió sigue ahí al volver a abrirlo. */}
+          <div id="abrir-hilo" hidden={!escribiendo}><NewThread onCreated={load} sobre={sobre} clave={clave} /></div>
           {fijados.map((d) => <TarjetaDeDuelo key={d.id} duelo={d} />)}
-          <Reglas />
+          <Puerta id="house-rules" titulo={t.reglas.titulo} nota={t.reglas.nota}>
+            <Reglas />
+            <p className="note">
+              <Rico frase={t.moderacion} con={{ enlace: (texto) => <Enlace href="/jury-room/moderation">{texto}</Enlace> }} />
+            </p>
+          </Puerta>
+          {/* Un botón y qué se está viendo; los filtros, al abrirlo (docs/PUERTAS.md). */}
+          <div className="forum-filtro">
+            <button type="button" className="secondary" aria-expanded={filtrando} aria-controls="filtros-del-foro" aria-describedby="filtro-puesto"
+                    onClick={() => setFiltrando(!filtrando)}>
+              <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" focusable="false">
+                <path fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" d="M3 5h14M6 10h8M8.5 15h3" />
+              </svg>
+              {t.lista.filtrar}
+            </button>
+            <span id="filtro-puesto">
+              {[espera && t.lista.espera, kind ? t.filtros[kind] : t.filtros.todo, tema && (temas.find((x) => x.slug === tema)?.nombre ?? tema), t.lista.ordenes[orden]]
+                .filter(Boolean).join(todos.comun.punto)}
+            </span>
+          </div>
+          <div id="filtros-del-foro" hidden={!filtrando}>
           <nav aria-label={t.filtros.etiqueta} className="forum-kinds">
             <ul className="chips">
               {FILTERS.map((f) => (
@@ -179,18 +207,23 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
                 </select>
               </label>
             )}
-            <button type="button" className="forum-open" aria-expanded={escribiendo} aria-controls="abrir-hilo" onClick={() => setEscribiendo(!escribiendo)}>
-              {escribiendo ? t.lista.cerrar : t.lista.abrir}
-            </button>
           </div>
-          {/* Se esconde sin borrarse: lo que alguien ya escribió sigue ahí al volver a abrirlo. */}
-          <div id="abrir-hilo" hidden={!escribiendo}><NewThread onCreated={load} sobre={sobre} clave={clave} /></div>
+          </div>
 
           {failure && <p className="sheet-error" role="alert">{failure}</p>}
           {enLista === null ? (
             <p className="note" aria-live="polite">{t.cargandoHilos}</p>
           ) : enLista.length === 0 ? (
-            !failure && !(fijados.length && !filtrado) && <p className="note">{espera ? t.lista.nadieEspera : filtrado ? t.lista.nadaAqui : <>{t.vacio} {t.vacioDentro}</>}</p>
+            !failure && !(fijados.length && !filtrado) && (filtrado ? (
+              <p className="note">{espera ? t.lista.nadieEspera : t.lista.nadaAqui}</p>
+            ) : (
+              <div className="forum-vacio">
+                <svg viewBox="0 0 24 24" width={34} height={34} aria-hidden="true" focusable="false">
+                  <path fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" d="M3 4h18v13h-8l-4 4v-4H3z" />
+                </svg>
+                <p><strong>{t.vacio}</strong> <span>{t.vacioDentro}</span></p>
+              </div>
+            ))
           ) : (
             <ol className="thread-cards">
               {enLista.map((h) => <ThreadCard key={h.id} hilo={h} now={now} zona={zona} nuevos={nuevosEnHilo(h, visitas)} />)}

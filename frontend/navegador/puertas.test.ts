@@ -159,7 +159,7 @@ test("el menú guarda todo lo de la cabecera y del pie, se cierra al elegir y no
 });
 
 test("cerradas y abiertas cumplen WCAG 2.2 AA y caben, de 320 px a la computadora", async () => {
-  for (const [ruta, puertas] of [["/en", ["more-topics", "topics", "tendencias", "grand-ranking", "pulse", "party"]], [TEMA, ["my-ribbon", "charts"]]] as const) {
+  for (const [ruta, puertas] of [["/en", ["more-topics", "topics", "tendencias", "grand-ranking", "pulse", "party"]], [TEMA, ["how-voting-works", "my-ribbon", "charts"]]] as const) {
     for (const opciones of [{ ...CELULAR, viewport: { width: 320, height: 720 } }, CELULAR, COMPUTADORA]) {
       const donde = `${ruta} a ${opciones.viewport!.width} px`;
       await en(ruta, opciones, async (p) => {
@@ -173,6 +173,31 @@ test("cerradas y abiertas cumplen WCAG 2.2 AA y caben, de 320 px a la computador
       });
     }
   }
+});
+
+test("debajo de la lista de votar: las reglas a un toque y, en un celular, los tres primeros en una fila", async () => {
+  await en(TEMA, CELULAR, async (p) => {
+    const reglas = p.locator("#how-voting-works .note");
+    assert.ok(await reglas.isHidden());
+    // Lo de adentro viaja en la página, y se lee completo al abrir.
+    assert.match((await reglas.textContent())!, /one per wallet in this topic each season.*These settings are provisional/s);
+    await p.locator("#how-voting-works > details > summary").click();
+    assert.ok(await reglas.isVisible());
+    const cajas = await p.locator(".podium-big li").evaluateAll((l) => l.map((e) => {
+      const r = e.getBoundingClientRect();
+      return { lugar: e.className, x: r.x, abajo: Math.round(r.bottom), alto: r.height };
+    }));
+    assert.equal(cajas.length, 3);
+    assert.equal(new Set(cajas.map((c) => c.abajo)).size, 1, "en la misma fila");
+    assert.deepEqual([...cajas].sort((a, b) => a.x - b.x).map((c) => c.lugar), ["place-2", "place-1", "place-3"]);
+    assert.ok(Math.max(...cajas.map((c) => c.alto)) < 230, `el podio mide ${JSON.stringify(cajas)}`);
+    if (CAPTURAS) {
+      mkdirSync(CAPTURAS, { recursive: true });
+      await p.locator("#how-voting-works > details > summary").click();
+      await p.locator(".podium-big").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+      await p.screenshot({ path: `${CAPTURAS}/podio-chico-celular.png` });
+    }
+  });
 });
 
 // Con los datos de ejemplo. El número con el sitio de verdad va en docs/PUERTAS.md.

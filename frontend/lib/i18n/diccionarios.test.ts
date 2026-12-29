@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FORUM_CODES, LOG_ACTIONS, REPORT_REASONS } from "../forum.ts";
-import { IMAGENES } from "../imagenes.ts";
+import { CATEGORIAS, IMAGENES } from "../imagenes.ts";
 import { REJECTIONS } from "../vote.ts";
 import { diferencias, textosDeFunciones, textosFijos } from "./comparar.ts";
 import { ES } from "./es.ts";
@@ -95,7 +95,7 @@ for (const { codigo } of IDIOMAS) {
 
   test(`${codigo}: cada dibujo propio tiene su descripción`, () => {
     const dibujos: Record<string, string> = t.dibujos;
-    for (const slug of Object.keys(IMAGENES)) assert.ok(dibujos[slug], slug);
+    for (const slug of [...Object.keys(IMAGENES), ...Object.keys(CATEGORIAS)]) assert.ok(dibujos[slug], slug);
     // Y su nombre en /identidad, en el idioma de la página.
     const nombres: Record<string, string> = t.identidad.nombres;
     for (const slug of Object.keys(IMAGENES)) assert.ok(nombres[slug], slug);

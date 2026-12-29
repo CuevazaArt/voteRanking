@@ -1,4 +1,5 @@
 import { EleccionEnEspera } from "@/components/BienvenidaViva";
+import ConIndice from "@/components/ConIndice";
 import { DiagramaDeWallet, IconoDePalabra } from "@/components/Diagramas";
 import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Enlace } from "@/components/Idioma";
@@ -46,7 +47,21 @@ export default async function WalletGuide({ params }: { params: Params }) {
   const { lang } = await params;
   const todos = textos(lang);
   const t = todos.guia;
+  const secciones = [
+    { id: "diagrama-titulo", titulo: t.diagrama.tituloA.replace(/[.。]$/, "") },
+    { id: "palabras-titulo", titulo: t.palabras.titulo }, { id: "pasos-titulo", titulo: t.pasos.titulo },
+    { id: "primer-voto-titulo", titulo: t.voto.titulo }, { id: "cuidado-titulo", titulo: t.cuidado.titulo },
+    { id: "dudas-titulo", titulo: t.dudas.titulo },
+  ];
+  const yaTiene = (
+    <section className="card" aria-labelledby="ya-titulo">
+      <h2 id="ya-titulo">{t.indice.yaXaman}</h2>
+      <p>{t.indice.salta}</p>
+      <Enlace href="/#topics" className="button-link">{todos.portada.bienvenida.elegir}</Enlace>
+    </section>
+  );
   return (
+    <ConIndice secciones={secciones} caja={yaTiene}>
     <article className="guide">
       <h1>{t.titulo}</h1>
       <p className="lead">{t.entrada}</p>
@@ -122,5 +137,6 @@ export default async function WalletGuide({ params }: { params: Params }) {
 
       <p><Enlace href="/#topics" className="button-link">{t.verTemas}</Enlace></p>
     </article>
+    </ConIndice>
   );
 }

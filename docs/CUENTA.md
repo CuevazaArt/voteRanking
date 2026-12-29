@@ -22,7 +22,7 @@ There are two paths. The server says which one is in use in `/me` (`server_reque
 
 On connecting, a blank Xaman page used to open for a moment. The request was that the user **never see it**. That page was what gave the browser permission to ask for signatures, so removing it means the server has to request the sign-in **and also** the votes and the support payments. That was decided the same day.
 
-1. The person taps "Connect wallet". The reader creates the request with Xaman's "API Secret" (`xaman.py`) and the site shows the "Open Xaman" button, or the QR code on a computer. No window opens.
+1. The person taps "Connect wallet". The reader creates the request with Xaman's "API Secret" (`xaman.py`) and the site shows the "Open Xaman" button. No window opens. On a computer, whichever button was used, a sheet of its own opens with a large QR code and what to do with it in three steps (`components/HojaDeConexion.tsx`). If the image of the code does not load, the sheet says so and offers "Open Xaman instead". Escape and "Cancel" cancel the request.
 2. The person signs in their Xaman. It is free and does not touch the chain.
 3. The site asks how it is going. Once it is signed, the reader opens the session in that same response. Xaman tells the reader that it was signed ([AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md)); the notice opens nothing by itself.
 4. Votes and support payments go the same way. The site says what it wants ("a vote for mango in this topic") and **the server builds the transaction**: destination, note, network and deadline.

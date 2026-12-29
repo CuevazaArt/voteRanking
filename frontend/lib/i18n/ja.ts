@@ -221,6 +221,7 @@ export const JA: Textos = {
     /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
     bienvenida: {
       etiqueta: "はじめての方へ",
+      comoFunciona: "しくみを見る",
       titulo: "あなたの1票で、順位が動く。みんながそれを見ています。",
       entrada: "voteRankingは、あなたの好きなものの順位を、みんなの票でライブに決める場所です。",
       ocultar: "案内を閉じる",
@@ -686,6 +687,7 @@ export const JA: Textos = {
       titulo: "投票しよう",
       sinTemporada: "いま開催中のシーズンがないため、今は投票できません。",
       enlaceSinCandidato: "リンクで指定された候補は、このテーマにいません。一覧から選んでください。",
+      coronaLibre: "ここにはまだ票がありません。最初の1票が1位になります。",
       sinWallet:
         "「投票する」を押して、お気に入りを選びましょう。あなたの1票に値段はなく、あとから動かせます。"
         + "ウォレットがあれば、票として数えられます。{guia:テスト用ウォレットの作り方}",
@@ -713,6 +715,8 @@ export const JA: Textos = {
       empujonesTuyos: (n: number) => `あなたのひと押し：${numero(n)}回`,
       votarPor: (nombre: string) => `${nombre}に投票する`,
       votar: "投票する",
+      comoSeVota: "投票のしくみ",
+      comoSeVotaNota: "シーズンごとに1票。値段はなく、あとで動かせます",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `あなたの1票：このテーマで、シーズンごとにウォレット1つにつき1票。値段はなく、${espera}ごとに動かせます。順位はこの票だけで決まります。`
         + `ひと押し：このテーマで、シーズンごとに${tope}回まで。テスト用XRPで支払い、1回ごとに前より高くなり（${precios.join("、")}…）、`
@@ -916,6 +920,20 @@ export const JA: Textos = {
     abrir: "Xamanを開く",
     qrAlt: "Xamanと接続するためのQRコード",
     qrPie: "パソコンの場合：Xamanで読み取ってください。",
+    hoja: {
+      titulo: "ウォレットを接続",
+      pasos: [
+        { titulo: "Xamanを開く", texto: "スマホで、Testnetに切り替えておきます。" },
+        { titulo: "コードを読み取る", texto: "接続のリクエストが開きます。" },
+        { titulo: "スライドして署名", texto: "料金はかかりません。" },
+      ],
+      pie: "スマホのXamanで読み取ってください",
+      esperando: "Xamanを待っています…このページは開いたままにしてください。",
+      abrirMejor: "代わりにXamanを開く",
+      sinCodigo: "コードを読み込めませんでした",
+      sinCodigoQue: "Xamanのページで続けられます。",
+      sinWallet: "ウォレットがまだない方は{guia:テスト用を作る}",
+    },
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "ウォレットを接続できませんでした",
@@ -1112,6 +1130,7 @@ export const JA: Textos = {
     entrada:
       "ここではあなたが審査員です。候補や新しいテーマを提案し、語り合い、推しを全力で応援しましょう。"
       + "読むのは誰でもOK。書き込むにはウォレットを接続します。",
+    corta: "語り合い、推しを応援しましょう。",
     moderacion: "{enlace:モデレーションと公開記録}：何が非表示になり、誰がなぜ決めたのかを確認できます。",
     filtros: {
       etiqueta: "スレッドの種類",
@@ -1134,8 +1153,8 @@ export const JA: Textos = {
       other: "その他の理由",
     },
     cargandoHilos: "スレッドを読み込み中…",
-    vacio: "ここにはまだスレッドがありません。",
-    vacioDentro: "上のボタンから最初のスレッドを立てましょう。",
+    vacio: "最初のトークは、あなたから",
+    vacioDentro: "ここに表示され、誰でも読めます。",
     fila: {
       en: (topic: string) => `テーマ：${topic}`,
       mensajes: (n: number) => `メッセージ${cuenta(n, "件")}`,
@@ -1376,6 +1395,7 @@ export const JA: Textos = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "ハウスルール",
+      nota: "3つのルールと、モデレーションの公開記録",
       lista: ["推しを守ろう。", "人ではなく、考えに反論しよう。", "はじめての人を歓迎しよう。"],
       /** Son las reglas de la sala desde el 28 de diciembre de 2026. */
       cambian: "このルールはいつでも変わることがあります。",
@@ -1396,6 +1416,7 @@ export const JA: Textos = {
       alt: (titulo: string) => `トーク「${titulo}」のカード`,
     },
     lista: {
+      filtrar: "絞り込み",
       herramientas: "並べ替えと絞り込み",
       orden: "並べ替え",
       ordenes: { active: "最近の動き", new: "新しい順", replies: "投稿の多い順", support: "支持の多い順" },
@@ -2051,6 +2072,7 @@ export const JA: Textos = {
     entrada:
       "ブロックチェーンや暗号資産のことは何も知らなくて大丈夫です。ここでゼロから一歩ずつ説明します。"
       + "今の段階では、すべて練習用のネットワークで行われます。本物のお金は使わず、何も買う必要はありません。",
+    indice: { titulo: "このページの内容", yaXaman: "Xamanをもうお持ちですか？", salta: "最初の投票へ進めます。" },
     /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
     diagrama: {
       tituloA: "あなたのウォレットが書く。",
@@ -2745,7 +2767,8 @@ export const JA: Textos = {
     aviso: {
       region: "計測についてのあなたの選択",
       titulo: "アルファ版の改善に協力してくれますか？",
-      texto: "「はい」を選ぶと、開いたページと、投票やシェアをしたタイミングを数えます。IPアドレスは使わず、外部のサービスも使わず、90日後に削除します。",
+      texto: "開いたページと、投票やシェアをしたタイミングを数えます。IPアドレスは使いません。",
+      siCorto: "はい",
       si: "はい、訪問を数えてください",
       no: "いいえ",
       mas: "数える内容",
@@ -2766,7 +2789,9 @@ export const JA: Textos = {
   alpha: {
     titulo: "voteRankingアルファ版へようこそ",
     descripcion: "まだアルファ版のvoteRankingを、ひと足早く試すご招待です。",
-    entrada: "来てくれてありがとう！あなたはvoteRankingを試す最初のファンの一人です。すべてXRPLのTestnetで動いています。投票は本物の記録ですが、XRPは価値のないテスト用のお金です。",
+    gracias: "来てくれてありがとう！あなたは最初のファンの一人です。",
+    pasos: ["Xamanを準備", "推しをタップ", "署名する"],
+    entrada: "すべてXRPLのTestnetで動いています。投票は本物の記録ですが、XRPは価値のないテスト用のお金です。",
     probarTitulo: "試してほしいこと",
     probar: [
       "気になるテーマを選んで、あなたの1票を入れてみてください。あとで動かせます。",
@@ -3778,6 +3803,7 @@ export const JA: Textos = {
     datoDiferencia: (_n: number) => "票差",
     datoCambios: (_n: number) => "回の首位交代",
     datoVotos: (d: number) => `票（${numero(d)}日間）`,
+    mas: "その他",
     saltar: "スキップ",
     otra: "もう一度見る",
     verFuncion: "ショーを見る",
@@ -4200,5 +4226,30 @@ export const JA: Textos = {
     "fake-site-signature": "そっくりな2つの扉。2つ目の扉の陰から仮面がのぞいている。",
     "paying-more-in-fees": "小さなコイン1枚だけを運ぶ巨大なトラック。",
     "key-in-a-screenshot": "日常の写真が並ぶスマホのギャラリー。赤で囲まれた1枚に鍵が写っている。",
+    "programming-languages": "コードのような、斜線をはさんだ2つの山かっこ。",
+    "dev-tools": "交差したレンチとドライバー。",
+    "dev-culture": "2つの山かっこが描かれた、湯気の立つサンゴ色のマグカップ。",
+    cryptography: "鍵穴のある、閉じた薄紫色の南京錠。",
+    consensus: "チェックマークを囲んで三角形につながる3つの点。",
+    "crypto-culture": "金貨が入った吹き出し。",
+    machines: "中心が金色の、8つの歯がある歯車。",
+    algorithms: "低い順に並んだ4本の棒と、その上の矢印。",
+    "data-structures": "下へ枝分かれする、色とりどりの点の木。",
+    chemistry: "泡立つ緑の液体が入ったガラスのフラスコ。",
+    astronomy: "星々の中に浮かぶ、傾いた輪を持つ金色の惑星。",
+    fauna: "動物のオレンジ色の足あと。",
+    flora: "茎に2枚の緑の葉をつけたピンクの花。",
+    "traditional-cooking": "湯気の立つサンゴ色の鍋。",
+    desserts: "さくらんぼをのせた、層になったケーキの一切れ。",
+    fruits: "葉のついた、柄でつながる2つのさくらんぼ。",
+    colors: "5つの色がのった絵の具のパレット。",
+    geometry: "寄り添う三角形、円、正方形。",
+    numbers: "それぞれ色の違う、1、2、3の数字。",
+    mythology: "一対の翼を持つ金色の稲妻。",
+    "wonders-and-ruins": "柱の1本が折れた古代の神殿。",
+    "classic-literature": "ピンクの羽ペンがのった、開いた本。",
+    "classical-music": "弦に弓を当てたバイオリン。",
+    "time-and-the-calendar": "金色の砂が落ちる砂時計。",
+    sounds: "鳴り響く金色の鐘。",
   },
 };

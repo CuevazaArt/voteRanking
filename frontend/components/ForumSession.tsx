@@ -135,7 +135,8 @@ export function AvisoDeSancion() {
 }
 
 /** El botón para entrar, o quién está dentro. `para` dice para qué se entra. */
-export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "postular" | "equipo" | "bandeja" }) {
+/** `corta`: solo el botón, discreto, junto a otro que manda más (la cabecera de la Sala del jurado). */
+export function ForumDoor({ para = "escribir", corta = false }: { para?: "escribir" | "postular" | "equipo" | "bandeja"; corta?: boolean }) {
   const acercarse = useAlAcercarse();
   const { member, available, ready, busy, error, signIn, signOut } = useForum();
   const t = useTextos().foro.puerta;
@@ -159,11 +160,11 @@ export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "postular
   }
   return (
     <div className="forum-door">
-      <button type="button" onClick={() => void signIn()} disabled={busy} {...acercarse}>
+      <button type="button" className={corta ? "secondary" : undefined} onClick={() => void signIn()} disabled={busy} {...acercarse}>
         {busy ? t.entrando : t.entrar}
       </button>
       <EsperaDeXaman />
-      <span className="note"> {t.para[para]}</span>
+      {!corta && <span className="note"> {t.para[para]}</span>}
       {error && <p className="sheet-error" role="alert">{error}</p>}
     </div>
   );
