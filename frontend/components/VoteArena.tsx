@@ -6,7 +6,8 @@ import { displayName, duration } from "@/lib/explorer";
 import { ponerMesa } from "@/lib/hojaDeLaBarra";
 import { colorEn } from "@/lib/palette";
 import { clearPractice } from "@/lib/practice";
-import { carreraMasCerrada, rivalidad } from "@/lib/rivalidad";
+import { confirmar } from "@/lib/confirmar";
+import { carreraConVotos, rivalidad } from "@/lib/rivalidad";
 import { unir, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
@@ -119,8 +120,8 @@ export default function VoteArena({
   }, [galaxy, topic, season]);
 
   const top = Math.max(1, ...shown.map((r) => r.votes));
-  // La rivalidad sale de la misma tabla: qué carrera está más cerrada.
-  const carrera = useMemo(() => carreraMasCerrada(shown), [shown]);
+  // La rivalidad sale de la misma tabla: qué carrera está más cerrada, entre quienes ya tienen votos.
+  const carrera = useMemo(() => carreraConVotos(shown), [shown]);
 
   // La portada escucha los cambios para decidir la fiesta.
   const shownKey = shown.map((r) => `${r.candidate}:${r.votes}:${r.position}`).join("|");
@@ -283,7 +284,10 @@ export default function VoteArena({
         <p className="practice-note">
           <strong>{t.practicaFuerte}</strong> {t.practica}{" "}
           {ledger.length > 0 && (
-            <button type="button" className="link-button" onClick={clearPractice}>{t.borrar}</button>
+            <button type="button" className="link-button" onClick={async () => {
+              // Borra de este navegador los votos de práctica: pregunta antes.
+              if (await confirmar({ accion: t.borrar, texto: todos.confirmar.practica })) clearPractice();
+            }}>{t.borrar}</button>
           )}
         </p>
       )}
@@ -296,12 +300,13 @@ export default function VoteArena({
             const rival = mine ? rivalidad(shown, r.candidate) : null;
             return (
               <motion.li key={r.candidate} layout style={{ "--accent": colorEn(colores, r.candidate) } as CSSProperties}
-                         data-mine={mine ? "true" : undefined} data-place={r.rank}
+                         data-mine={mine ? "true" : undefined} data-place={r.votes > 0 ? r.rank : undefined}
                          data-pick={eleccion?.candidate === r.candidate ? "true" : undefined}
                          data-tied={r.tied ? "true" : undefined}
                          data-leader={r.position === 1 && r.votes > 0 ? "true" : undefined}
                          data-highlight={highlight === r.candidate ? "true" : undefined}>
-                <span className="arena-place">{todos.comun.lugar(r.rank)}</span>
+                {/* Sin votos no hay lugar que decir: "2nd · 0 votes" en ocho filas se leía como una lista sin gente. */}
+                <span className="arena-place">{r.votes > 0 ? todos.comun.lugar(r.rank) : null}</span>
                 <span className="arena-img">
                   <PostuladoImagen slug={r.candidate} size={52} />
                   {/* Su avatar, pegado a su elección. Solo lo ve quien votó. */}
@@ -323,7 +328,9 @@ export default function VoteArena({
                   {rowNote && <span className="arena-note">{rowNote(r)}</span>}
                   {defensas[r.candidate] ? <MejorDefensa defensa={defensas[r.candidate]} /> : <VocesDe voces={voces[r.candidate]} nombre={name} />}
                 </span>
-                <span className="arena-votes"><AnimatedNumber value={r.votes} unidad={todos.comun.unidadDeVotos} /></span>
+                <span className="arena-votes" data-vacio={r.votes > 0 ? undefined : "true"}>
+                  {r.votes > 0 ? <AnimatedNumber value={r.votes} unidad={todos.comun.unidadDeVotos} /> : todos.comun.sinVotos}
+                </span>
                 <span className="arena-bar" aria-hidden="true">
                   <motion.span animate={{ scaleX: r.votes / top }} initial={false} />
                 </span>

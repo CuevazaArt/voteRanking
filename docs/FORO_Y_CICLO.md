@@ -137,7 +137,7 @@ After seeing the study of forums it was decided to imitate the features that bes
 
 **Write first, sign afterwards.** The fields are visible without having signed in. What is written is stored in the browser (`vr-borradores`), and on signing in with the wallet it is still there. **Nothing is published by itself**: signing in does not send the text, the button has to be pressed again. If the chosen favorite no longer competes, the draft lets go of it. **On signing out or deleting the account everything is erased**, in the other tabs too, so that whoever uses that phone afterwards does not see it. Saying "Not now" to the age question does not erase it: that person did not finish signing in.
 
-**The rules in plain sight.** Three sentences at the top of the home page and next to each field: defend your favorite, argue with ideas and not with people, welcome whoever arrives. **The text is provisional**: it still has to be confirmed.
+**The rules in plain sight.** Three sentences at the top of the home page and next to each field: defend your favorite, argue with ideas and not with people, welcome whoever arrives. Since December 28, 2026 these are the rules of the room, no longer provisional. On the home page one line below them says that they can change at any time.
 
 **Sharing a conversation.** Each thread has its title, its first sentence and a 1200 × 630 image with the drawing in a medallion, like all the cards (`/{lang}/jury-room/thread/{id}/image`). A thread that is hidden, withdrawn, folded or on hold has neither. Thread pages carry `noindex`: opening the conversations to search engines is an architecture decision that is still pending.
 
@@ -145,7 +145,6 @@ After seeing the study of forums it was decided to imitate the features that bes
 | --- | --- | --- |
 | How long a draft is kept | 7 days, up to 12 | `lib/borradores.ts` |
 | Cards per topic on the home page | One | `threads()` in `forum.py` |
-| The three rules | See above | `foro.reglas` in each dictionary |
 
 **What changes in the database.** Nothing: there is no migration.
 

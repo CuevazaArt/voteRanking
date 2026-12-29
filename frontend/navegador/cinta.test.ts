@@ -14,8 +14,9 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContextOptions, type Locator, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { decirQueNo, decirQueSi } from "./confirmar.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -151,8 +152,15 @@ test("con el ratón: la pieza se levanta, las vecinas se abren y se queda donde 
     await abrirCinta(p);
     assert.deepEqual(await orden(p), quedo);
     assert.match(await p.locator(".cinta-guardado").innerText(), /Saved in this browser/);
-    // Empezar de nuevo se puede deshacer.
-    await p.getByRole("button", { name: "Start over" }).click();
+    // Empezar de nuevo pregunta antes: sin el sí la cinta sigue como estaba y el foco vuelve al botón.
+    const empezar = p.locator(".cinta-pie").getByRole("button", { name: "Start over" });
+    await empezar.click();
+    await decirQueNo(p, "Start over");
+    assert.deepEqual(await orden(p), quedo, "decir que no cambió la cinta");
+    assert.ok(await empezar.evaluate((b) => b === document.activeElement), "el foco no volvió a Empezar de nuevo");
+    // Con el sí vuelve al orden de todos, y se puede deshacer.
+    await empezar.click();
+    await decirQueSi(p, "Start over");
     assert.deepEqual(await orden(p), antes);
     await p.getByRole("button", { name: "Undo" }).click();
     assert.deepEqual(await orden(p), quedo);
@@ -364,6 +372,7 @@ test("con cuenta: se guarda sola, y lo del navegador pasa a ella", async () => {
     await p.getByText("Saved in your account.").waitFor({ timeout: 5_000 });
     assert.equal(cuenta.orden.indexOf("prospero"), 2);
     await p.getByRole("button", { name: "Start over" }).click();
+    await decirQueSi(p, "Start over");
     await p.waitForTimeout(1_300);
     assert.equal(cuenta.llegaron.at(-1)?.metodo, "DELETE");
   }, conCuenta(cuenta, ["prospero", "merlin"]));
@@ -397,9 +406,13 @@ async function votar(p: Page, fila: number) {
   return hoja;
 }
 
+/** La cinta de después de votar espera detrás de "More" (docs/PUERTAS.md). Con teclado: la fiesta tapa el toque. */
+const abrirMas = (hoja: Locator) => hoja.locator(".sigue-mas > summary").press("Enter");
+
 test("después de votar: primero de cerca, luego la cinta entera con su marca", async () => {
   await conPagina(CELULAR, async (p) => {
     const hoja = await votar(p, 2);
+    await abrirMas(hoja);
     const vista = hoja.locator(".camara-vista");
     await vista.waitFor({ state: "attached" });
     assert.equal(await vista.getAttribute("data-lejos"), null, "espera de cerca a que acabe la fiesta");
@@ -445,6 +458,8 @@ test("con menos movimiento: dos imágenes fijas, y la cinta se acomoda igual", a
     const chispas = await p.locator(".cinta-chispas i").evaluateAll((l) => l.filter((e) => getComputedStyle(e).opacity !== "0").length);
     assert.equal(chispas, 0, "y sin chispas");
     const hoja = await votar(p, 1);
+    await abrirMas(hoja);
+    await hoja.locator(".camara-vista").nth(1).waitFor();
     assert.equal(await hoja.locator(".camara-vista").count(), 2);
     await hoja.locator(".camara").scrollIntoViewIfNeeded();
     await captura(p, "ribbon-tras-votar-sin-movimiento");
@@ -466,7 +481,7 @@ test("axe no encuentra fallas con una pieza levantada ni después de votar", asy
       await revisa(".cinta", "con una pieza levantada");
       const ancho = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(ancho <= 0, "la cinta no ensancha la página");
-      await votar(p, 1);
+      await abrirMas(await votar(p, 1));
       await p.keyboard.press("Escape");
       await p.locator(".camara-vista[data-lejos]").waitFor({ timeout: 8_000 });
       await p.waitForTimeout(1_500);
@@ -497,7 +512,7 @@ test("cabe y se lee en los seis idiomas en un celular angosto", async () => {
   }
 });
 
-test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vista, antes y después de votar", async () => {
+test("en la hoja del voto, compartir y la Sala del jurado van juntos antes de votar; después, la Sala espera detrás de More", async () => {
   await conPagina({ ...CELULAR, reducedMotion: "reduce" }, async (p) => {
     const foro = "/en/jury-room?topic=most-powerful";
     await p.locator(".arena-list li button").first().click();
@@ -516,11 +531,16 @@ test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vist
     assert.equal(await p.locator("dialog[open]").count(), 1, "la hoja del voto sigue abierta");
     await p.keyboard.press("Escape");
     await hoja.waitFor({ state: "detached" });
+    // Con el voto confirmado queda a la vista compartir, una sola vez; la Sala del jurado espera detrás de "More".
     await votar(p, 1);
-    assert.equal(await juntos.count(), 1);
-    await juntos.scrollIntoViewIfNeeded();
+    assert.equal(await juntos.count(), 0);
+    assert.equal(await hoja.getByRole("button", { name: "Share", exact: true }).count(), 1);
+    await hoja.locator(".sigue").scrollIntoViewIfNeeded();
     await captura(p, "hoja-del-voto-despues");
-    await juntos.locator("a").click();
+    const sala = hoja.locator(`.sigue-mas a[href="${foro}"]`);
+    assert.equal(await sala.isVisible(), false);
+    await abrirMas(hoja);
+    await sala.click();
     await p.waitForURL(/\/en\/jury-room\?topic=most-powerful/);
   });
 });

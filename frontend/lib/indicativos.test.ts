@@ -37,12 +37,11 @@ test("hay tres indicativos, sin repetir, y cada uno enlaza al sitio de su proyec
   }
 });
 
-test("XRP Ledger se anuncia en red de prueba, nunca como red principal", () => {
+test("XRP Ledger se anuncia en la Testnet, nunca como red principal", () => {
   for (const conectado of [false, true]) {
     const [xrpl] = indicativos(conectado, ES);
     assert.equal(xrpl.estado, "activo");
     assert.equal(leido(xrpl), "Funciona sobre XRP Ledger");
-    assert.match(xrpl.etiqueta, /prueba/);
     assert.match(xrpl.etiqueta, /Testnet/);
   }
   for (const texto of fijos(ES)) assert.doesNotMatch(texto, /mainnet|red principal|dinero real/i, texto);

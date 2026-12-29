@@ -71,7 +71,7 @@ QUIET_WRITES = ("/xaman/notice",  # un aviso de Xaman no cuenta nada (xaman_watc
                 "/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
-                "/jury-room/account/follows",  # qué temas sigue un fan solo lo ve él (follows.py)
+                "/jury-room/account/follows",  # qué temas sigue un fan solo lo ve él (follows.py); el toque que se guarda descarta el caché en su ruta
                 "/jury-room/account/practice",  # la práctica no cuenta y solo la ve su dueño (practice.py)
                 "/jury-room/account/profile", "/jury-room/account/challenges", "/jury-room/challenges/",  # no salen en ninguna lectura guardada (profiles.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
@@ -1118,7 +1118,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/jury-room/account/follows")
     def follow_topic(body: FollowTopic, lang: str | None = None, authorization: str | None = Auth) -> dict:
         """El fan dice que sigue con su favorito. No se firma, no cuesta y no es un voto."""
-        return tr.localize(missions.follow(viewer(authorization), body.topic), lang)
+        out = missions.follow(viewer(authorization), body.topic)
+        if out["added"]:
+            # Un toque guardado puede sumar una semana en el ranking de fans, que es público
+            # (decisión del 28 de diciembre de 2026): su tabla guardada se descarta. Se guardan a
+            # lo más tres por semana y fan; el toque que no guarda nada no descarta nada (hallazgo A3).
+            written["version"] += 1
+        return tr.localize(out, lang)
 
     # ---- El sorteo de piezas únicas (draws.py, docs/SORTEO.md) ----
     # Apagado, `/draws` dice `enabled: false` y nada más. Todo lo que se enseña aquí

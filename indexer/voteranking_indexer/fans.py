@@ -6,7 +6,9 @@ peso al voto. Las tres medidas y sus números son de partida:
 
 - **Visionario:** le dio su voto a alguien antes de que llegaran los demás, y
   después subió.
-- **Constante:** semanas distintas en las que volvió.
+- **Constante:** semanas distintas en las que volvió. Desde el 28 de diciembre de 2026
+  es la misma regla que en las misiones (`follows.active`): un voto propio, un
+  "Sigo con…" o un mensaje a la vista.
 - **Buen jurado:** mensajes que otros apoyaron y recién llegados a quienes ayudó.
 
 Cómo se cuida lo decidido:
@@ -19,6 +21,8 @@ Cómo se cuida lo decidido:
    Ocultar los votos lo vacía, y la base no deja que las dos cosas convivan.
 4. **Una persona, una vez.** Las wallets del mismo origen cuentan como una, y
    nadie se da puntos a sí mismo con otra wallet.
+5. **El toque no se enseña.** De "Sigo con…" solo sale una semana más en la suma:
+   la tabla nunca dice en qué tema fue (docs/SEGUIR_UN_TEMA.md).
 
 Todo se calcula al preguntar, de lo que ya está en la base.
 """
@@ -27,11 +31,12 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Iterable, Literal
 
 from psycopg import Connection
 
+from .follows import active, followed, week_of
 from .forum import BANNED_SQL, Forum, ForumError, _now, same_person_sql
 from .missions import RULES as MISSION_RULES, Missions
 from .store import _iso
@@ -179,15 +184,20 @@ class Fans:
                     tally = out[ids[hit.pop("address")]]
                     tally.visionary += 1
                     tally.hits.append({**hit, "at": _iso(hit["at"])})
-        # Constante: semanas (ISO, UTC) con un voto propio o un mensaje a la vista.
-        weeks: dict[int, set] = defaultdict(set)
+        # Constante: semanas (de lunes a domingo, UTC) en que el fan volvió. Es la regla de las
+        # misiones (follows.active): un voto propio, un "Sigo con…" o un mensaje a la vista.
         posts = self._posts(conn, list(out), now)
-        for member_id, at in [*((ids[v["address"]], v["cast_at"]) for v in votes if v["address"] in ids),
-                              *((p["author_id"], p["created_at"]) for p in posts)]:
-            if at >= start:
-                weeks[member_id].add(at.astimezone(timezone.utc).isocalendar()[:2])
-        for member_id, seen in weeks.items():
-            out[member_id].steady = len(seen)
+        cast: dict[str, list[datetime]] = defaultdict(list)
+        wrote: dict[int, list[datetime]] = defaultdict(list)
+        for v in votes:
+            if v["address"] in ids:
+                cast[v["address"]].append(v["cast_at"])
+        for p in posts:
+            wrote[p["author_id"]].append(p["created_at"])
+        follows = followed(conn, self.chain, list(ids), now + timedelta(microseconds=1))
+        for address, member_id in ids.items():
+            back = active(follows[address], cast[address], wrote[member_id])
+            out[member_id].steady = len({week_of(at) for at in back if at >= start})
         # Buen jurado, con tope por día.
         days: Counter = Counter()
         for member_id, at in [*self._supported(conn, posts, now), *self._helped(conn, list(out), now)]:

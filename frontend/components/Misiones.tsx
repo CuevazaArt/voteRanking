@@ -132,6 +132,8 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
           {objeto}
           {!deMuestra && p.stage > 0 && <span className="mision-etapa">{t.pieza.forma(p.stage)}</span>}
           {nuevas.includes(p.piece) && <span className="mision-nueva">{t.pieza.nueva}</span>}
+          {/* La pieza que hoy no se puede empezar lo dice junto a su nombre; su renglón dice por qué y qué la abre. */}
+          {p.state === "soon" && <span className="mision-cerrada">{t.pieza.pronto}</span>}
         </p>
         <p>{como}</p>
         {!deMuestra && p.state === "locked" && (

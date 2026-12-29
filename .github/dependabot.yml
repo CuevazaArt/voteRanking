@@ -17,7 +17,7 @@ updates:
       # Los arreglos menores llegan juntos, en un solo pull request.
       menores:
         update-types: [minor, patch]
-    # Los saltos grandes (Next 16, ECharts 6...) se deciden a mano.
+    # Los saltos grandes (Next 16...) se deciden a mano.
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]

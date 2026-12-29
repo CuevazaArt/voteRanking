@@ -376,7 +376,7 @@ def test_xaman_says_who_the_vote_is_for_and_what_it_costs(requests, x, pool, mag
         made = requests.create(ana, kind, **{**({"topic": topic, "candidate": candidate} if kind == "vote" else {}), "amount": 1, **what})
         return x.made[made["uuid"]]["body"]["custom_meta"]["instruction"]
 
-    assert reads() == (f"Your vote for {name} in “{title}”. It has no price: the network only asks for a minimum payment of "
+    assert reads() == (f"Your vote for {name} in “{title}”. It has no price: XRPL only asks for a minimum payment of "
                        "0.000001 XRP. This is test money, with no real value.")
     assert reads(lang="de").startswith("Deine Stimme für Vanilleeis bei „Bestes Eis“.") and "0,000001 XRP" in reads(lang="de")
     assert reads(lang="es", move=True).startswith("Mueves tu voto a ")

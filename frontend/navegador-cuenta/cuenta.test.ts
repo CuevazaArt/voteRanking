@@ -17,6 +17,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { decirQueNo, decirQueSi, laPregunta } from "../navegador/confirmar.ts";
 import { abrirMenu } from "../navegador/menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -285,7 +286,15 @@ for (const celular of [false, true]) {
       await hoja(pagina).getByRole("textbox").fill("Ana Luz");
       await hoja(pagina).getByRole("button", { name: "Save" }).click();
       await hoja(pagina).getByRole("heading", { name: "Ana Luz" }).waitFor();
-      await hoja(pagina).getByRole("button", { name: "Delete my nickname" }).click();
+      // Borrar el apodo pregunta antes, en la hoja de confirmar, que se abre encima de la de la cuenta.
+      const borrarApodo = hoja(pagina).getByRole("button", { name: "Delete my nickname" });
+      await borrarApodo.click();
+      await decirQueNo(pagina, "Delete my nickname");
+      assert.ok(await hoja(pagina).evaluate((d) => (d as HTMLDialogElement).open), "decir que no cerró la hoja de la cuenta");
+      assert.ok(await borrarApodo.evaluate((b) => b === document.activeElement), "el foco no volvió al botón");
+      assert.equal(await hoja(pagina).getByRole("heading", { name: "Ana Luz" }).count(), 1, "decir que no borró el apodo");
+      await borrarApodo.click();
+      await decirQueSi(pagina, "Delete my nickname");
       await hoja(pagina).getByRole("heading", { name: "Sunny Otter" }).waitFor();
 
       assert.equal(mundo.firmas.length, 1, "fue una sola firma");
@@ -420,12 +429,12 @@ test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
     await pagina.evaluate(() => localStorage.removeItem("XummPkceJwt"));
     await llegar(pagina, "/en/jury-room");
     await abrirMenu(pagina);
-    await chip(pagina).getByText("Sign in again").waitFor();
+    await chip(pagina).getByText("Connect again").waitFor();
     await abrirMenu(pagina);
     await chip(pagina).click();
     await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
     await pagina.screenshot({ path: `${CAPTURAS}computadora-5-firma-vencida.png` });
-    await hoja(pagina).getByRole("button", { name: "Sign in again" }).click();
+    await hoja(pagina).getByRole("button", { name: "Connect again" }).click();
     await hoja(pagina).getByText("Connected").waitFor();
     assert.equal(mundo.firmas.length, 2);
   } finally {
@@ -782,6 +791,10 @@ test("hasta tres temas, que van primero en el inicio y se borran con un toque", 
     await abrirMenu(pagina);
     await chip(pagina).click();
     await hoja(pagina).getByRole("button", { name: "Clear my interests" }).click();
+    await decirQueNo(pagina, "Clear my interests");
+    assert.equal(mundo.sesion?.tastes.length, 3, "decir que no borró los gustos");
+    await hoja(pagina).getByRole("button", { name: "Clear my interests" }).click();
+    await decirQueSi(pagina, "Clear my interests");
     await hoja(pagina).getByRole("status").getByText("We no longer keep your interests").waitFor();
     assert.deepEqual(mundo.sesion?.tastes, []);
     await hoja(pagina).getByRole("button", { name: "Close" }).click();
@@ -808,6 +821,10 @@ test("la cuenta abre en su idioma donde nadie eligió otro, y se puede borrar", 
     await abrirMenu(pagina);
     await chip(pagina).click();
     await hoja(pagina).getByRole("button", { name: "Delete my language" }).click();
+    await decirQueNo(pagina, "Delete my language");
+    assert.equal(mundo.sesion?.language, "en", "decir que no borró el idioma");
+    await hoja(pagina).getByRole("button", { name: "Delete my language" }).click();
+    await decirQueSi(pagina, "Delete my language");
     await hoja(pagina).getByText("Your account doesn't keep a language.").waitFor();
     assert.equal(mundo.sesion?.language, null);
   } finally {
@@ -822,18 +839,30 @@ test("borrar la cuenta dice qué se queda, pide confirmar y no deja nada aquí",
     await abrirCuenta(pagina);
     await abrirMenu(pagina);
     await chip(pagina).click();
-    await hoja(pagina).getByRole("button", { name: "Delete my account" }).click();
-    await hoja(pagina).getByRole("heading", { name: "Delete your account?" }).waitFor();
-    await hoja(pagina).getByText("Your votes stay: they're written").waitFor();
+    // Pregunta en la hoja de confirmar, la misma de todo el sitio, encima de la de la cuenta: dice qué se va y qué se queda.
+    const borrar = hoja(pagina).getByRole("button", { name: "Delete my account" });
+    await borrar.click();
+    const pregunta = await laPregunta(pagina, "Delete my account");
+    await pagina.getByRole("alertdialog", { name: "Delete your account?" }).waitFor();
+    await pregunta.getByText("Your votes stay: they're written").waitFor();
     assert.ok(mundo.sesion, "abrir la pregunta no borra nada");
-    await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
-    await cabe(pagina, "dialog.account-sheet");
-    await hoja(pagina).getByRole("button", { name: "Keep my account" }).scrollIntoViewIfNeeded();
+    await sinFallasDeAccesibilidad(pagina, "dialog.confirm-sheet");
+    await cabe(pagina, "dialog.confirm-sheet");
+    // Con un texto así de largo, los dos botones siguen a la vista sin deslizar, y la lista empieza desde arriba.
+    const alto = pagina.viewportSize()!.height;
+    for (const nombre of ["Delete my account", "Keep my account"]) {
+      const caja = (await pregunta.getByRole("button", { name: nombre }).boundingBox())!;
+      assert.ok(caja.y >= 0 && caja.y + caja.height <= alto, `"${nombre}" no está a la vista`);
+    }
+    assert.equal(await pregunta.evaluate((h) => h.scrollTop), 0, "la pregunta se abrió ya deslizada");
     await pagina.screenshot({ path: `${CAPTURAS}celular-10-borrar.png` });
-    await hoja(pagina).getByRole("button", { name: "Keep my account" }).click();
+    await decirQueNo(pagina, "Delete my account");
+    assert.ok(mundo.sesion, "conservar la cuenta la borró");
+    assert.ok(await hoja(pagina).evaluate((d) => (d as HTMLDialogElement).open), "conservar la cuenta cerró su hoja");
+    assert.ok(await borrar.evaluate((b) => b === document.activeElement), "el foco no volvió al botón");
     await pagina.evaluate(() => localStorage.setItem("vr-borradores", JSON.stringify({ abrir: { texto: "Mango", at: Date.now() } })));
-    await hoja(pagina).getByRole("button", { name: "Delete my account" }).click();
-    await hoja(pagina).locator(".account-delete").getByRole("button", { name: "Delete my account" }).click();
+    await borrar.click();
+    await decirQueSi(pagina, "Delete my account");
     await abrirMenu(pagina);
     await conectar(pagina).waitFor();
     assert.equal(mundo.sesion, null);

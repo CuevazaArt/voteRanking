@@ -340,6 +340,7 @@ export function describeTopic(rows: RankingRow[], view: View, t: SummaryTexts): 
   const alltime = view === "alltime";
   if (!total) return t.sinVotos(alltime, rows.length);
   // El lugar compartido, como en la lista y el podio: dos con los mismos votos no son "2.º y 3.º".
-  const top = withPlaces(rows).slice(0, 3).map((r) => t.puesto(r.rank, displayName(r), r.votes));
+  // Solo quien ya tiene votos: "2nd: Mercury with 0 votes" era decir un lugar que nadie ganó.
+  const top = withPlaces(rows).slice(0, 3).filter((r) => r.votes > 0).map((r) => t.puesto(r.rank, displayName(r), r.votes));
   return t.conVotos(alltime, total, top);
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { confirmar } from "@/lib/confirmar";
 import { forumApi } from "@/lib/forumApi";
 import { conIdioma } from "@/lib/traduccion";
 import { MIS_RETOS, rutaDelTema, rutaDelVotoPreparado, rutaDeLaSala } from "@/lib/rutas";
@@ -18,6 +19,7 @@ import { useWallet } from "./WalletProvider";
  */
 export default function RetoAbierto({ inicial }: { inicial: Reto }) {
   const t = useTextos().social;
+  const alQuitar = useTextos().confirmar.respuesta;
   const idioma = useIdioma();
   const decir = useDecir();
   const { member, ready, social } = useWallet();
@@ -54,6 +56,8 @@ export default function RetoAbierto({ inicial }: { inicial: Reto }) {
   const nombreDelVoto = voto ? nombres[voto] : undefined;
 
   async function quitar() {
+    // Quitar la respuesta la borra: pregunta antes.
+    if (!(await confirmar({ accion: t.enlace.quitar, texto: alQuitar }))) return;
     try {
       await forumApi(`challenges/${reto.code}/answer`, { method: "DELETE" });
       setReto({ ...reto, answer: null });

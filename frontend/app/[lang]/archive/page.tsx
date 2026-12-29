@@ -114,7 +114,7 @@ export default async function PastVotesPage({ params, searchParams }: { params: 
         </nav>
       )}
       <p className="note">{t.notaHuella}</p>
-      {data.running && <p className="note">{t.enCurso(data.running.number, data.running.topics, data.running.votes)}</p>}
+      {data.running && <p className="note">{t.enCurso(data.running.number, data.running.topics, data.running.votes, data.running.grand_votes)}</p>}
       {!unoSolo && <Archivados lista={data.archived} todos={todos} />}
     </>
   );
@@ -143,7 +143,7 @@ function TodaviaNada({ curso, t }: { curso: PastVotes["running"]; t: Textos["his
         {curso && <p className="past-when"><Rico frase={t.vacio.cierra(curso.number)} con={{ fecha: <Fecha iso={curso.ends_at} /> }} /></p>}
         <p>{t.vacio.guarda}</p>
         <p><Rico frase={t.vacio.votar} con={{ topics: (texto) => <Enlace href="/#topics">{texto}</Enlace> }} /></p>
-        {curso && curso.topics > 0 && <p className="note">{t.enCurso(curso.number, curso.topics, curso.votes)}</p>}
+        {curso && curso.topics > 0 && <p className="note">{t.enCurso(curso.number, curso.topics, curso.votes, curso.grand_votes)}</p>}
       </div>
     </section>
   );

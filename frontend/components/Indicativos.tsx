@@ -1,3 +1,4 @@
+import EnlaceAfuera from "@/components/EnlaceAfuera";
 import Rico from "@/components/Rico";
 import { HOJA } from "@/lib/emblema";
 import { avisoDeIndicativos, indicativos, type Indicativo, type TextosDeIndicativos } from "@/lib/indicativos";
@@ -37,7 +38,7 @@ export default function Indicativos({ t }: { t: TextosDeIndicativos }) {
       <ul>
         {lista.map((i) => (
           <li key={i.id}>
-            <a className="indicativo" data-estado={i.estado} href={i.href} rel="noopener noreferrer">
+            <EnlaceAfuera sinFlecha className="indicativo" data-estado={i.estado} href={i.href}>
               {i.logo ? (
                 // El nombre va escrito al lado: la imagen no lo repite a quien usa lector de pantalla.
                 <img className="indicativo-logo" src={i.logo.archivo} width={i.logo.ancho} height={i.logo.alto} alt="" />
@@ -51,7 +52,7 @@ export default function Indicativos({ t }: { t: TextosDeIndicativos }) {
                 <span><Rico frase={i.frase} con={{ nombre: <strong lang="en">{i.nombre}</strong> }} /><span className="sr-only">. </span></span>
                 <span className="indicativo-estado">{i.etiqueta}</span>
               </span>
-            </a>
+            </EnlaceAfuera>
           </li>
         ))}
       </ul>

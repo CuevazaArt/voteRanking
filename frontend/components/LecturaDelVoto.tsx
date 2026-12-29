@@ -8,6 +8,7 @@ import { terminada } from "@/lib/misiones";
 import { notasDePieza } from "@/lib/misiones/sonidos";
 import { AYUDA_DEL_LEDGER, MISIONES } from "@/lib/rutas";
 import { audition, cue } from "@/lib/sound";
+import EnlaceAfuera from "./EnlaceAfuera";
 import { Fecha } from "./Fecha";
 import GuiaDelLedger from "./GuiaDelLedger";
 import Hoja from "./Hoja";
@@ -161,10 +162,9 @@ function HojaDeLectura({ cadena, tx, nombre, tema, onClose }: {
           <ol className="lectura-pasos">
             <li><GuiaDelLedger /></li>
             <li>
-              <a className="button-link" href={enlaceDeTransaccion(cadena, tx)!} target="_blank" rel="noopener noreferrer"
-                 onClick={fue} onAuxClick={fue}>
-                {t.abrir}<span className="sr-only"> ({todos.compartir.nuevaPestana})</span>
-              </a>
+              <EnlaceAfuera sinFlecha className="button-link" href={enlaceDeTransaccion(cadena, tx)!} onClick={fue} onAuxClick={fue}>
+                {t.abrir}
+              </EnlaceAfuera>
               <span className="note">{todos.cadena.aviso}</span>
             </li>
             <li>

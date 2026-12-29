@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { enlaceDeCuenta, enlaceDeTransaccion } from "@/lib/explorador";
 import { comprobar, RUTA_DEL_SORTEO, TERMINOS_DEL_SORTEO, walletCorta, type Comprobacion, type DetalleDelSorteo, type ReglasDelSorteo } from "@/lib/sorteo";
+import EnlaceAfuera from "./EnlaceAfuera";
 import { Fecha } from "./Fecha";
 import { Enlace, useTextos } from "./Idioma";
 import Rico from "./Rico";
@@ -52,13 +53,13 @@ export default function SorteoDetalle({ sorteo: s, cadena }: { sorteo: DetalleDe
                   return (
                     <tr key={e.tx}>
                       <th scope="row" title={e.wallet}>
-                        {cuenta ? <a href={cuenta} target="_blank" rel="noopener noreferrer">{walletCorta(e.wallet)}</a> : walletCorta(e.wallet)}
+                        {cuenta ? <EnlaceAfuera href={cuenta}>{walletCorta(e.wallet)}</EnlaceAfuera> : walletCorta(e.wallet)}
                       </th>
                       <td>{e.weeks ?? "·"}</td>
                       <td>{e.tickets ?? "·"}</td>
                       <td>
                         {e.left_out ? <PorQueFuera motivo={e.left_out} reglas={s.rules} /> : e.tickets === null ? t.detalle.firmo : t.detalle.enLista}
-                        {entrada && <> · <a href={entrada} target="_blank" rel="noopener noreferrer">{t.abiertos.verEntrada}</a></>}
+                        {entrada && <> · <EnlaceAfuera href={entrada}>{t.abiertos.verEntrada}</EnlaceAfuera></>}
                       </td>
                     </tr>
                   );

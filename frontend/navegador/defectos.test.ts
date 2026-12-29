@@ -86,9 +86,10 @@ test("M2: una categoría dice cuántos temas tiene lo que hay dentro", () => en(
 }));
 
 for (const width of [1440, 1280, 500, 390]) {
-  test(`P12: "on-chain" no se parte en la portada a ${width} px`, () => en("/en", { viewport: { width, height: 900 } }, async (pagina) => {
-    const palabra = pagina.locator(".hero .lead .entera", { hasText: "on-chain" });
-    assert.equal(await palabra.evaluate((el) => el.getClientRects().length), 1);
+  test(`P12: la entrada de la portada nombra el ledger y no se sale a ${width} px`, () => en("/en", { viewport: { width, height: 900 } }, async (pagina) => {
+    // Decía "on-chain" y la palabra se partía en dos renglones; desde el 28 de diciembre de 2026 dice "the ledger".
+    // Que una palabra con guion no se parta lo vigila lib/frases.test.ts.
+    assert.match(await pagina.locator(".hero .lead", { hasText: "every vote is written" }).innerText(), /written on the ledger for everyone to see/);
     // Y nada de esto ensancha la página.
     assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }));

@@ -159,7 +159,7 @@ test("1 a 4: elegir, preparar, aprobar en Xaman y abrir la sesión, cada una con
   servidor.abre = sesion.promesa;
   const reto = suelta();
   servidor.reta = reto.promesa;
-  await tocar(hoja(), "Connect Xaman", 60);
+  await tocar(hoja(), "Connect wallet", 60);
   assert.match(hoja().textContent!, /Connecting with Xaman/);
   assert.deepEqual(estado(), ["conectando"]);
   cubre("preparar");
@@ -176,7 +176,7 @@ test("1 a 4: elegir, preparar, aprobar en Xaman y abrir la sesión, cada una con
   assert.deepEqual(estado(), ["conectando"]);
   await act(async () => { sesion.ya(); await respiro(100); });
   assert.equal(w.account, ANA);
-  assert.match(hoja().textContent!, /You're in\. Nothing was charged\./);
+  assert.match(hoja().textContent!, /You're connected\. Nothing was charged\./);
   assert.deepEqual(estado(), ["conectado"]);
   assert.deepEqual(vibro, ["12", "20 60 20", "12", "20"], "conectando, te toca, casi listo, conectado");
   cubre("sesion");
@@ -231,7 +231,7 @@ test("6 a 12: revisar, pedir la firma, firmar, enviar, entrar, contar y celebrar
   Object.assign(xaman.creadas.at(-1)!, { firmada: "TX-OK", hex: hexHasta(500) });
   await foco();
   assert.deepEqual(estado(), ["escribiendo"]);
-  assert.match(hoja().textContent!, /Signed! Writing your vote on the chain/);
+  assert.match(hoja().textContent!, /Signed! Writing your vote on the ledger/);
   xaman.creadas.at(-1)!.red = "tesSUCCESS";
   await espera();
   assert.deepEqual(estado(), ["escribiendo"], "que la red lo aceptara todavía no es un voto contado");
@@ -265,7 +265,7 @@ test("falla: la red pone el pago en la fila, y se dice", async () => {
   await termina({ veredicto: null, leido: 500 });
   assert.deepEqual(estado(), ["no_entro"]);
   const alerta = hoja().querySelector("[role=alert]")!;
-  assert.match(alerta.textContent!, /didn't make it onto the chain.*Nothing was charged/, "se dice en el momento");
+  assert.match(alerta.textContent!, /didn't make it onto the ledger.*Nothing was charged/, "se dice en el momento");
   assert.ok(boton(hoja(), /^Give my vote/), "se puede votar otra vez");
   cubre("vencio");
   await abrir(null);
@@ -277,7 +277,7 @@ test("falla: con la hoja cerrada, la barra sigue el voto y dice cómo terminó",
   await firmar("avocado");
   await abrir(null);
   assert.match(barra()!.textContent!, /avocado.*Your vote is on its way/);
-  assert.match(dice(), /Your vote for avocado.*Writing your vote on the chain/);
+  assert.match(dice(), /Your vote for avocado.*Writing your vote on the ledger/);
   await abrirRecorrido();
   assert.equal(boton(recorrido(), "Copy details"), undefined);
   assert.deepEqual(estadoDe(recorrido()), ["escribiendo"]);
@@ -366,7 +366,7 @@ test("falla: la sesión se abrió en otra pestaña, y esta entra sola; al salir 
   await act(async () => { await w.disconnect(); await respiro(50); });
   assert.equal(barra(), null, "al salir la barra lo suelta");
   await abrir("mango");
-  await tocar(hoja(), "Connect Xaman", 300);
+  await tocar(hoja(), "Connect wallet", 300);
   assert.deepEqual(estado(), ["te_toca"]);
   servidor.sesion = ANA;
   await act(async () => {

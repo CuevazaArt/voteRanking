@@ -21,6 +21,13 @@ XRPL = "xrpl-testnet"
 TOPIC = "most-powerful"
 
 
+def answer(path: str, response):
+    """Lo que contestó una ruta pública. De `/trends` se quita desde qué hora mira: cambia con
+    el reloj, no con lo que hizo nadie."""
+    out = response.json()
+    return {**out, "since": None} if path == "/trends" else out
+
+
 def kept(pool) -> list[tuple]:
     with pool.connection() as conn:
         return [(r["slug"], r["week"], r["day"]) for r in conn.execute(
@@ -104,13 +111,15 @@ def test_the_tap_is_private_and_goes_with_the_account(store, magos, forum):  # n
     public = ("/topics", f"/topics/{TOPIC}", f"/topics/{TOPIC}/wallet/{PRACTICE}", "/fans", "/missions", "/home", "/trends",
               "/timeline", "/everyone", "/jury-room/threads", f"/topics/{TOPIC}/history", "/draws")
     assert all(client.get(p).status_code == 200 for p in public), {p: client.get(p).status_code for p in public}
-    before = {p: client.get(p).text for p in public}
+    before = {p: answer(p, client.get(p)) for p in public}
     said = client.post("/jury-room/account/follows", json={"topic": TOPIC}, headers=mine)
     assert said.status_code == 200 and said.json()["added"] is True and said.json()["counted"] == 1
     assert "arrive" in said.json()["grew"]  # segunda semana en el tema: Llegar nace
-    # Ninguna respuesta pública cambia con el toque.
+    # Ninguna respuesta pública cambia con el toque de quien no pidió salir en el ranking de
+    # fans. El toque guardado descarta el caché de lecturas, así que todas se vuelven a calcular.
     for path in public:
-        assert client.get(path).text == before[path], path
+        again = client.get(path)
+        assert again.headers.get("X-VR-Cache") != "hit" and answer(path, again) == before[path], path
     votes = client.get("/jury-room/account/votes", headers=mine).json()
     assert votes["topics"][0]["followed"] is True and votes["week"]["counted"] == 1
     # Se va con la cuenta.
@@ -119,8 +128,9 @@ def test_the_tap_is_private_and_goes_with_the_account(store, magos, forum):  # n
     assert kept(store.pool) == []
 
 
-def test_the_fan_ranking_does_not_read_the_tap(store, me, forum):  # noqa: F811
-    """El ranking de fans es público, así que el toque no mueve a nadie en él."""
+def test_the_fan_ranking_counts_the_week_of_the_tap(store, me, forum):  # noqa: F811
+    """Una sola regla (decisión del 28 de diciembre de 2026): la semana del toque suma un
+    punto de Constante, como en las misiones. Antes el ranking de fans no lo leía."""
     fans = Fans(forum)
     forum.set_nickname(me, "faustista", at("2026-07-02 12:00"))
     me = enter(forum, ME, at("2026-07-02 12:00"))
@@ -128,7 +138,34 @@ def test_the_fan_ranking_does_not_read_the_tap(store, me, forum):  # noqa: F811
     now = at("2026-07-08 12:00")
     before = fans.board(now=now)
     Follows(store.pool, XRPL, 3).follow(me, TOPIC, at("2026-07-08 10:00"))
-    assert fans.board(now=now) == before and before["rows"][0]["steady"] == 1
+    after = fans.board(now=now)
+    assert (before["rows"][0]["steady"], after["rows"][0]["steady"]) == (1, 2)
+    # Lo único que cambia son sus puntos: la tabla no dice qué tema ni qué día fue.
+    assert {**after, "rows": [{**after["rows"][0], "steady": 1, "points": 1}]} == before
+    assert TOPIC not in str(after) and "2026-07-08" not in str(after)
+
+
+def test_the_public_table_shows_the_tap_at_once_and_only_as_a_count(store, magos, forum):  # noqa: F811
+    """El toque que se guarda descarta la tabla guardada del ranking de fans, que es pública;
+    el que no guarda nada, no. De él solo sale un punto más: ni el tema ni el día."""
+    client = TestClient(create_app(store, forum=forum))
+    store.ingest(XRPL, [vote("A", ME, "faust", "2026-07-02 10:00")], None)
+    with forum.pool.connection() as conn:
+        token = forum._open_session(conn, ME, "wallet", at("2027-01-01 00:00").replace(year=2099))["token"]
+    mine = {"Authorization": f"Bearer {token}"}
+    assert client.post("/jury-room/account/fan-ranking", headers=mine, json={"show": True}).json()["member"]["fan_ranking"] is True
+    path = "/fans?by=steady&period=all"
+    before = client.get(path).json()["rows"]
+    assert [(r["address"], r["steady"]) for r in before] == [(ME, 1)] and client.get(path).headers["X-VR-Cache"] == "hit"
+    assert client.post("/jury-room/account/follows", json={"topic": TOPIC}, headers=mine).json()["added"] is True
+    after = client.get(path)
+    assert after.headers["X-VR-Cache"] == "miss"
+    assert after.json()["rows"] == [{**before[0], "steady": 2, "points": 2}]
+    assert TOPIC not in after.text and "faust" not in after.text
+    assert client.get("/jury-room/account/fan-ranking?period=all", headers=mine).json()["measures"]["steady"]["points"] == 2
+    # Tocar otra vez no guarda nada, así que tampoco descarta lo guardado.
+    assert client.post("/jury-room/account/follows", json={"topic": TOPIC}, headers=mine).json()["added"] is False
+    assert client.get(path).headers["X-VR-Cache"] == "hit"
 
 
 def test_a_hidden_message_does_not_count(store, me, forum):  # noqa: F811

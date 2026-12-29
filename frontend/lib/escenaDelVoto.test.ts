@@ -57,7 +57,7 @@ test("la hoja de estilos y el dibujo nombran las mismas piezas", async () => {
   const pintadas = new Set([...caja.querySelectorAll(".escena-voto *")].flatMap((e) => [...e.classList]));
   const conRegla = new Set([...CSS.matchAll(/\.(ev-[\w-]+)/g)].map((m) => m[1]));
   assert.deepEqual([...conRegla].filter((c) => !pintadas.has(c)), [], "reglas de piezas que no existen");
-  assert.equal([...caja.querySelectorAll("text")].map((e) => e.textContent).join("|"), "This page|Xaman|The chain");
+  assert.equal([...caja.querySelectorAll("text")].map((e) => e.textContent).join("|"), "This page|Xaman|The ledger");
   await pintar("cargando", { chica: true });
   assert.equal(caja.querySelectorAll("text").length, 0, "la pequeña va sin letreros");
 });

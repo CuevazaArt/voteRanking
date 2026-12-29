@@ -46,10 +46,11 @@ export default function Podium({ places }: { places: PodiumPlace[] }) {
             <span className="place-img">
               <PostuladoImagen slug={p.candidate} size={(p.rank ?? p.position) === 1 ? 132 : 104} />
             </span>
-            <span className="place-number">{t.comun.lugar(p.rank ?? p.position)}</span>
+            {/* Sin votos no se dice lugar ni "0 votes" (igual que en la lista, components/VoteArena.tsx). */}
+            <span className="place-number">{p.votes > 0 ? t.comun.lugar(p.rank ?? p.position) : null}</span>
             <span className="place-name">{p.name}</span>
             <span className="place-votes">
-              <AnimatedNumber value={p.votes} unidad={t.comun.unidadDeVotos} />
+              {p.votes > 0 ? <AnimatedNumber value={p.votes} unidad={t.comun.unidadDeVotos} /> : t.comun.sinVotos}
             </span>
             {p.climbed && p.climbed > 0 ? (
               <span className="mover">▲ {t.topic.subio(p.climbed)}</span>

@@ -125,7 +125,7 @@ test("si otra pestaña borró el comprobante, se pide conectar otra vez y no se 
   p.window.localStorage.removeItem("XummPkceJwt"); // sin avisar: esta pestaña dormía
   await tocar(/^Give my vote/);
   assert.match(texto(), /connect again before you sign/);
-  assert.ok(boton("Connect Xaman") ?? boton("Sign in again"), "el candidato sigue y se ofrece conectar");
+  assert.ok(boton("Connect wallet") ?? boton("Connect again"), "el candidato sigue y se ofrece conectar");
   assert.match(texto(), /Vote for avocado/i);
   assert.equal(xaman.creadas.length, 1, "no se pidió nada");
   await act(async () => { p.otraPestana("XummPkceJwt", antes); await respiro(80); });
@@ -203,7 +203,7 @@ test("un voto que venció sin entrar en la cadena se dice, y se puede firmar otr
   contesta = async () => NO_ENTRO;
   await volver();
   assert.equal(confirmados.at(-1)!.limite, 759670);
-  assert.match(texto(), /didn't make it onto the chain/);
+  assert.match(texto(), /didn't make it onto the ledger/);
   assert.equal(p.window.localStorage.getItem("vr-solicitud:voto"), null);
   contesta = null;
   await tocar(/^Give my vote/);
@@ -262,7 +262,7 @@ test("un voto que no se firmó nunca dice que se firmó: se espera al anterior y
   assert.notEqual(p.window.localStorage.getItem("vr-solicitud:voto"), null);
   await tocar(/^Give my vote/);
   await act(async () => { suelta(NO_ENTRO); await respiro(80); });
-  assert.match(texto(), /earlier vote didn't make it onto the chain/);
+  assert.match(texto(), /earlier vote didn't make it onto the ledger/);
   contesta = null;
   await tocar(/^Give my vote/);
   assert.equal(xaman.creadas.length, creadas + 1);

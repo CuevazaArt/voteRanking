@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carreraMasCerrada, conVotos, rivalidad } from "./rivalidad.ts";
+import { carreraConVotos, carreraMasCerrada, conVotos, rivalidad } from "./rivalidad.ts";
 
 const tabla = (votos: Record<string, number>) => Object.entries(votos).map(([candidate, votes]) => ({ candidate, votes }));
 
@@ -61,6 +61,23 @@ test("la carrera más cerrada es la de menos votos de diferencia, y entre iguale
 test("un empate con votos es la carrera más cerrada; los que están en cero no cuentan como empate", () => {
   assert.deepEqual(carreraMasCerrada(tabla({ merlin: 9, faust: 4, circe: 4, oberon: 0, morgana: 0 })),
     { tipo: "empate", lugar: 2, a: "faust", b: "circe" });
+});
+
+// Lo que se anuncia arriba de la lista (decisión del 28 de diciembre de 2026): con el que
+// persigue en cero no hay carrera. "8 candidates are 1 vote away" era la lista entera sin votos.
+test("la carrera que se anuncia es solo entre candidatos con votos", () => {
+  assert.equal(carreraConVotos(tabla({ merlin: 1, faust: 0, circe: 0, oberon: 0 })), null, "uno con votos y los demás en cero");
+  assert.equal(carreraConVotos(tabla({ merlin: 0, faust: 0 })), null, "nadie con votos");
+  assert.deepEqual(carreraConVotos(tabla({ merlin: 9, faust: 6, circe: 0 })),
+    { tipo: "cerca", faltan: 3, lider: "merlin", persigue: "faust", lugar: 1 }, "los que están en cero no entran");
+  assert.deepEqual(carreraConVotos(tabla({ oberon: 0, circe: 2, merlin: 9, faust: 6 })),
+    { tipo: "cerca", faltan: 3, lider: "merlin", persigue: "faust", lugar: 1 }, "no la que hay contra el que está en cero");
+  assert.deepEqual(carreraConVotos(tabla({ merlin: 9, faust: 4, circe: 4, oberon: 0 })),
+    { tipo: "empate", lugar: 2, a: "faust", b: "circe" }, "un empate con votos sigue siendo la más cerrada");
+  // Entre candidatos con votos, dos empatados siempre son la carrera más cerrada: nunca hay "varios que persiguen".
+  for (const votos of [{ a: 5, b: 3, c: 3 }, { a: 2, b: 1, c: 1, d: 1 }]) {
+    assert.equal(carreraConVotos(tabla(votos))?.tipo, "empate");
+  }
 });
 
 test("el veredicto del voto actualiza la tabla antes de que llegue la nueva", () => {

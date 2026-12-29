@@ -59,7 +59,7 @@ How to read it:
 
 | # | Where | What happens | Status |
 |---|-------|----------|--------|
-| G1 | Dependencies | The four postcss advisories, which arrive through Next 15, were closed without upgrading Next: `overrides` in `frontend/package.json` gives it a version without them, and the CSS comes out identical. One is left, from ECharts 5: it only affects "lines" series with a tooltip and a name, and the only one on the site (the lights of The Galaxy) has neither, so today it does not reach us. It is closed by moving to ECharts 6. | postcss, fixed; ECharts 6 and Next 16, pending decision |
+| G1 | Dependencies | The four postcss advisories, which arrive through Next 15, were closed without upgrading Next: `overrides` in `frontend/package.json` gives it a version without them, and the CSS comes out identical. The one from ECharts 5 ("lines" series with a tooltip and a name, which the site never had) was closed by moving to ECharts 6.1. | Fixed; Next 16, pending decision |
 
 No new large defect showed up in this review.
 
@@ -84,7 +84,7 @@ Before inviting the first voters the whole site was reviewed again: the code (te
 | Team forms | They could be sent twice. | Fixed. |
 | Texts in Spanish, Portuguese and German | Twelve errors of meaning or grammar in Spanish, "wallet" in Portuguese, "Vor 1 Tagen" in German. | Fixed. |
 
-Still open, to be decided (the report of that review lists it with its options): what is offered on arrival (the measurement notice, the theater on a phone, the ties at zero), the "XRPL EVM Sidechain · Coming soon" notice in the footer, the word "forever" in the site's description, the names for connecting and for "Support", the public sample pages (`/animations`, `/parties`, `/theater`), and the test comments and votes that show today. Not fixed because they need a new text or a test on a phone: the vote details box with no name for the screen reader (`Recorrido.tsx`), the quick bar that paints the previous language's names for a moment, and the topic sections that appear late and push the page.
+Still open, to be decided (the report of that review lists it with its options): what is offered on arrival (the measurement notice, the theater on a phone, the ties at zero), the "XRPL EVM Sidechain · Coming soon" notice in the footer, the word "forever" in the site's description, the names for connecting and for "Support", and the test comments and votes that show today. The public sample pages (`/animations`, `/parties`, `/theater`) were decided on December 28, 2026: they open only for the admin, and everyone else sees "page not found" ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages"). Not fixed because they need a new text or a test on a phone: the vote details box with no name for the screen reader (`Recorrido.tsx`), the quick bar that paints the previous language's names for a moment, and the topic sections that appear late and push the page.
 
 ## Seen and fine (not defects)
 
