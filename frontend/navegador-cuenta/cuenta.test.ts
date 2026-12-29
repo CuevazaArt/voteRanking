@@ -315,11 +315,13 @@ for (const celular of [false, true]) {
       const abrir = pagina.getByRole("link", { name: "Open Xaman" });
       await abrir.waitFor();
       assert.match(await abrir.getAttribute("href") ?? "", /^https:\/\/xumm\.app\/sign\//);
-      assert.equal(await pagina.getByAltText("QR code to connect with Xaman").isVisible(), !celular, "el código solo sirve en la computadora");
       // En la computadora, el código grande va en su propia hoja; en el celular, el aviso con su botón.
       const donde = celular ? ".account-espera" : "dialog.conexion-sheet[open]";
+      const codigo = pagina.locator(donde).getByAltText("QR code to connect with Xaman");
+      assert.equal(await codigo.isVisible(), !celular, "el código solo sirve en la computadora");
+      assert.equal(await pagina.locator('img[alt="QR code to connect with Xaman"]:visible').count(), celular ? 0 : 1, "un solo código a la vista");
       if (!celular) {
-        const caja = (await pagina.getByAltText("QR code to connect with Xaman").boundingBox())!;
+        const caja = (await codigo.boundingBox())!;
         assert.ok(caja.width >= 280, `el código mide ${caja.width}`);
         assert.deepEqual(await pagina.locator(`${donde} li strong`).allInnerTexts(), ["Open Xaman", "Scan the code", "Slide to sign"]);
       }
