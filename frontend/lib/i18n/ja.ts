@@ -180,6 +180,7 @@ export const JA: Textos = {
     /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
     bienvenida: {
       etiqueta: "はじめての方へ",
+      comoFunciona: "しくみを見る",
       titulo: "あなたの1票で、順位が動く。みんながそれを見ています。",
       entrada: "voteRankingは、あなたの好きなものの順位を、みんなの票でライブに決める場所です。",
       ocultar: "案内を閉じる",
@@ -2724,7 +2725,9 @@ export const JA: Textos = {
   alpha: {
     titulo: "voteRankingアルファ版へようこそ",
     descripcion: "まだアルファ版のvoteRankingを、ひと足早く試すご招待です。",
-    entrada: "来てくれてありがとう！あなたはvoteRankingを試す最初のファンの一人です。すべてXRPLのテストネットで動いています。投票は本物の記録ですが、XRPは価値のないテスト用のお金です。",
+    gracias: "来てくれてありがとう！あなたは最初のファンの一人です。",
+    pasos: ["Xamanを準備", "推しをタップ", "署名する"],
+    entrada: "すべてXRPLのテストネットで動いています。投票は本物の記録ですが、XRPは価値のないテスト用のお金です。",
     probarTitulo: "試してほしいこと",
     probar: [
       "気になるテーマを選んで、あなたの1票を入れてみてください。あとで動かせます。",
@@ -3733,6 +3736,7 @@ export const JA: Textos = {
     datoDiferencia: (_n: number) => "票差",
     datoCambios: (_n: number) => "回の首位交代",
     datoVotos: (d: number) => `票（${numero(d)}日間）`,
+    mas: "その他",
     saltar: "スキップ",
     otra: "もう一度見る",
     verFuncion: "ショーを見る",

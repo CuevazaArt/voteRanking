@@ -144,7 +144,30 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
   const duelo = disputa.escena === "duelo";
   const lienzo = useRef<HTMLCanvasElement>(null);
   const otraRef = useRef<HTMLButtonElement>(null);
+  const verRef = useRef<HTMLButtonElement>(null);
   const saltarRef = useRef<HTMLButtonElement>(null);
+  /** En un celular, con la cinta puesta, lo que no es votar espera detrás de "More" (docs/CINTA.md, sección 6). */
+  const [mas, setMas] = useState(false);
+  const masRef = useRef<HTMLButtonElement | null>(null);
+  /** El foco que espera a "More": la cinta puede tardar en llegar. */
+  const esperaFoco = useRef(false);
+  const ponMas = useCallback((b: HTMLButtonElement | null) => {
+    masRef.current = b;
+    if (!b || !esperaFoco.current) return;
+    esperaFoco.current = false;
+    // Solo si el foco se quedó sin lugar: en la página misma, o en un botón que ya no se ve.
+    const enfocado = document.activeElement as HTMLElement | null;
+    if (!enfocado?.offsetParent) b.focus();
+  }, []);
+  /** Lleva el foco a ese botón, o a "More" si el botón quedó detrás de él. */
+  const llevaElFoco = useCallback((a: () => HTMLElement | null) => {
+    requestAnimationFrame(() => {
+      const b = a();
+      if (b?.offsetParent) b.focus();
+      else if (masRef.current) masRef.current.focus();
+      else esperaFoco.current = true;
+    });
+  }, []);
   const motor = useRef<Motor | null>(null);
   const reloj = useRef({
     inicio: 0, cuadro: 0, ultimo: 0, plan: null as null | { fin: number; climax: number[] }, visible: true,
@@ -240,6 +263,7 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
   const muestraVista = useCallback((nueva: typeof vista) => {
     vistaRef.current = nueva;
     setVista(nueva);
+    setMas(false);
     if (nueva.que === "cinta") setRevelado(true);
   }, []);
 
@@ -383,8 +407,8 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
     r.inicio = performance.now() - r.fin * 1000;
     muestraVista({ que: "cinta", entrada: false, conSonido: false });
     reposo();
-    if (conFoco) requestAnimationFrame(() => otraRef.current?.focus());
-  }, [reposo, muestraVista]);
+    if (conFoco) llevaElFoco(() => otraRef.current);
+  }, [reposo, muestraVista, llevaElFoco]);
 
   // Arranque: carga el dibujo, pinta el reposo y, si hay fiesta, saca la
   // función cuando el escenario está a la vista y las letras ya llegaron.
@@ -545,6 +569,7 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
   function cambiaVista() {
     if (vista.que === "duelo") {
       cancelAnimationFrame(reloj.current.cuadro);
+      llevaElFoco(() => verRef.current);
       return muestraVista({ que: "cinta", entrada: false, conSonido: false });
     }
     muestraVista({ que: "duelo" });
@@ -587,7 +612,7 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
 
   return (
     <section className={grande ? "teatro teatro-grande" : "teatro"} data-estado={enFuncion ? "funcion" : "reposo"} data-escena={disputa.escena} data-vista={vista.que} data-momento={vista.que === "cinta" ? "cinta" : momento}
-             data-marimba="true" data-secreto={revelado ? undefined : "true"}
+             data-marimba="true" data-secreto={revelado ? undefined : "true"} data-mas={mas ? "true" : undefined}
              aria-labelledby="teatro-titulo">
       <p className="eyebrow">{muestra ? p.muestra : p.ceja(disputa.votos)}</p>
       <h2 id="teatro-titulo">{disputa.contienda.topic}</h2>
@@ -600,11 +625,12 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
           {p.saltar}
         </button>
         {vista.que === "cinta" && (
-          <CintaDelTeatro disputa={disputa} entrada={vista.entrada} conSonido={vista.conSonido} musica={vista.musica} enlaza={!muestra} destino={destino} />
+          <CintaDelTeatro disputa={disputa} entrada={vista.entrada} conSonido={vista.conSonido} musica={vista.musica} enlaza={!muestra} destino={destino}
+                          mas={mas} alPedirMas={() => setMas(!mas)} masRef={ponMas} />
         )}
         {/* Mientras la primera función no empieza no hay nada que volver a ver. */}
-        <div className="teatro-botones" hidden={enFuncion || !revelado}>
-          <button type="button" className="teatro-ver" onClick={cambiaVista} onPointerEnter={() => void traerCinta()}>
+        <div className="teatro-botones" id="teatro-botones" hidden={enFuncion || !revelado}>
+          <button type="button" className="teatro-ver" ref={verRef} onClick={cambiaVista} onPointerEnter={() => void traerCinta()}>
             {vista.que === "cinta" ? p.cinta.duelo : p.cinta.ver}
           </button>
           <button type="button" className="teatro-jugar" ref={otraRef} onClick={jugar}>

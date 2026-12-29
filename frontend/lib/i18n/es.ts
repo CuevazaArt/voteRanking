@@ -196,6 +196,8 @@ export const ES = {
     /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
     bienvenida: {
       etiqueta: "¿Primera vez aquí?",
+      /** Junto a la etiqueta, bajo el lema del celular: baja a esta sección. */
+      comoFunciona: "Mira cómo funciona",
       titulo: "Tu voto mueve la lista. Todos la ven moverse.",
       entrada: "voteRanking ordena lo que amas, en vivo, con los votos de todos.",
       ocultar: "Ocultar la bienvenida",
@@ -2823,7 +2825,10 @@ export const ES = {
   alpha: {
     titulo: "Te damos la bienvenida a la alpha de voteRanking",
     descripcion: "Te invitamos a probar voteRanking desde temprano, mientras todavía es una alpha.",
-    entrada: "¡Gracias por venir! Eres de los primeros fans que prueban voteRanking. Todo corre en la Testnet de XRPL: tus votos son registros de verdad, pero el XRP es dinero de prueba sin valor.",
+    gracias: "¡Gracias por venir! Eres de los primeros fans aquí.",
+    /** Los tres pasos para votar, en un renglón encima del teatro. El primero lleva a la guía de la wallet. */
+    pasos: ["Prepara Xaman", "Toca a tu favorito", "Fírmalo"],
+    entrada: "Todo corre en la Testnet de XRPL: tus votos son registros de verdad, pero el XRP es dinero de prueba sin valor.",
     probarTitulo: "Qué probar",
     probar: [
       "Elige un tema que te importe y dale tu voto. Puedes moverlo después.",
@@ -3889,6 +3894,8 @@ export const ES = {
     datoDiferencia: (n: number): string => (n === 1 ? "voto de diferencia" : "votos de diferencia"),
     datoCambios: (n: number): string => (n === 1 ? "cambio de líder" : "cambios de líder"),
     datoVotos: (d: number) => `votos en ${dias(d)}`,
+    /** En un celular, lo que no es votar, debajo de la cinta. */
+    mas: "Más",
     saltar: "Saltar",
     otra: "Ver otra vez",
     verFuncion: "Ver la función",

@@ -177,6 +177,7 @@ export const KO: Textos = {
     /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
     bienvenida: {
       etiqueta: "처음 오셨나요?",
+      comoFunciona: "어떻게 하는지 보기",
       titulo: "내 한 표가 순위를 움직여요. 모두가 그 순간을 지켜봐요.",
       entrada: "voteRanking은 좋아하는 것들의 순위를 모두의 표로, 실시간으로 정해요.",
       ocultar: "환영 인사 숨기기",
@@ -2737,7 +2738,9 @@ export const KO: Textos = {
   alpha: {
     titulo: "voteRanking 알파에 오신 것을 환영해요",
     descripcion: "아직 알파 단계인 voteRanking을 일찍 써 보시도록 초대합니다.",
-    entrada: "와 주셔서 고마워요! voteRanking을 가장 먼저 써 보는 팬 중 한 분이에요. 모든 것이 XRPL 테스트넷에서 돌아가요. 투표는 진짜 기록이지만 XRP는 가치가 없는 테스트용 돈이에요.",
+    gracias: "와 주셔서 고마워요! 가장 먼저 와 주신 팬 중 한 분이에요.",
+    pasos: ["Xaman 준비하기", "최애 누르기", "서명하기"],
+    entrada: "모든 것이 XRPL 테스트넷에서 돌아가요. 투표는 진짜 기록이지만 XRP는 가치가 없는 테스트용 돈이에요.",
     probarTitulo: "써 볼 것",
     probar: [
       "관심 있는 주제를 골라 내 한 표를 던져 보세요. 나중에 옮길 수 있어요.",
@@ -3746,6 +3749,7 @@ export const KO: Textos = {
     datoDiferencia: (_n: number) => "표 차",
     datoCambios: (_n: number) => "번의 선두 교체",
     datoVotos: (d: number) => `표 (${numero(d)}일간)`,
+    mas: "더 보기",
     saltar: "건너뛰기",
     otra: "다시 보기",
     verFuncion: "공연 보기",

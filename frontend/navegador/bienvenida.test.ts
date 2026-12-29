@@ -148,6 +148,23 @@ test("en el celular la bienvenida cabe sin desbordar y cumple WCAG 2.2 AA", asyn
   });
 });
 
+test("en el celular, quien llega por primera vez baja del lema a la bienvenida; quien ya la plegó no ve ese enlace", async () => {
+  await conPagina(CELULAR, "/en", async (p) => {
+    const enlace = p.locator(".hero-nuevo a");
+    assert.match(await p.locator(".hero-nuevo").innerText(), /New here\?\s*See how it works/);
+    assert.ok((await enlace.boundingBox())!.height >= 44);
+    assert.deepEqual(await fallasDeAxe(p, ".hero-nuevo"), []);
+    await enlace.click();
+    await p.waitForFunction(() => {
+      const r = document.querySelector("#bienvenida-titulo")!.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight;
+    });
+    await p.locator(".bienvenida-boton").click();
+    assert.ok(await p.locator(".hero-nuevo").isHidden());
+  });
+  await conPagina(ESCRITORIO, "/en", async (p) => assert.ok(await p.locator(".hero-nuevo").isHidden(), "en computadora no hace falta"));
+});
+
 test("la bienvenida se pliega y el navegador lo recuerda", async () => {
   await conPagina(ESCRITORIO, "/en", async (p) => {
     const cuerpo = p.locator("#bienvenida-cuerpo");

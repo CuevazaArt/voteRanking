@@ -179,6 +179,7 @@ export const PT: Textos = {
     /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
     bienvenida: {
       etiqueta: "Primeira vez aqui?",
+      comoFunciona: "Veja como funciona",
       titulo: "Seu voto move a lista. Todo mundo vê acontecer.",
       entrada: "O voteRanking coloca em ordem o que você ama, ao vivo, com os votos de todo mundo.",
       ocultar: "Ocultar as boas-vindas",
@@ -2754,7 +2755,9 @@ export const PT: Textos = {
   alpha: {
     titulo: "Boas-vindas à alpha do voteRanking",
     descripcion: "Este é um convite para você testar o voteRanking cedo, enquanto ele ainda é uma alpha.",
-    entrada: "Obrigado por vir! Você é um dos primeiros fãs que testam o voteRanking. Tudo roda na Testnet do XRPL: seus votos são registros de verdade, mas o XRP é dinheiro de teste sem valor.",
+    gracias: "Obrigado por vir! Você é um dos primeiros fãs aqui.",
+    pasos: ["Prepare a Xaman", "Toque no favorito", "Assine"],
+    entrada: "Tudo roda na Testnet do XRPL: seus votos são registros de verdade, mas o XRP é dinheiro de teste sem valor.",
     probarTitulo: "O que testar",
     probar: [
       "Escolha um tema que importa para você e dê a ele o seu voto. Você pode mudá-lo depois.",
@@ -3773,6 +3776,7 @@ export const PT: Textos = {
     datoDiferencia: (n: number) => (n === 1 ? "voto de diferença" : "votos de diferença"),
     datoCambios: (n: number) => (n === 1 ? "troca de líder" : "trocas de líder"),
     datoVotos: (d: number) => `votos em ${dias(d)}`,
+    mas: "Mais",
     saltar: "Pular",
     otra: "Ver de novo",
     verFuncion: "Ver o espetáculo",

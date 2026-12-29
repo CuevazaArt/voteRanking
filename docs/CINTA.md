@@ -117,7 +117,9 @@ The idea: in the space of that image, an interactive ribbon where the earlier co
 1. The ribbon can be used as soon as the pieces land, even if the marimba is still playing.
 2. It is the same ribbon as on the ranking page (`components/CintaRiel.tsx` is the rail they share): mouse, finger, buttons and keyboard.
 3. When a piece is moved, and while it is in the hand, the phrase below says what it would take. Each piece that needs votes shows how many, for example "+5".
-4. Below is what the person can do: their vote today, how many fans to invite, and the buttons to vote, share and go to the Jury Room.
+4. Below is what the person can do: their vote today, how many fans to invite, and the buttons to vote, share and go to the Jury Room. **Voting goes first and is the only orange button**, since December 28, 2026; trying the suggested move, sharing, the Jury Room, "Watch again" and "Back to the stage" are quiet buttons.
+   - On a phone (under 720 px) those quiet buttons and "Adjust the party" wait behind **"More"**, right below the vote. "Back to today's order" shows by itself as soon as a piece has been moved. While the marimba plays, "Skip" takes the place of "More".
+   - With more room everything is in view and "More" does not exist.
 5. "Back to the stage" returns to the stage and "See the ribbon" goes back to the ribbon. With animations paused or with the party set to "Still" there is no flight: that button is the way to get there.
 
 **The calculation** (`lib/cintaVotos.ts`, with tests):

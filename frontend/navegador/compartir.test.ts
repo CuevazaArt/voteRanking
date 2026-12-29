@@ -275,7 +275,9 @@ for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
           renglones: Math.round(h.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(h).lineHeight)),
           sobra: h.scrollWidth - h.clientWidth,
         }));
-        assert.ok(medida.sobra <= 1 && medida.renglones <= 4, `${ancho} px: ${JSON.stringify(medida)}`);
+        // Dos renglones grandes. En japonés y coreano la letra es la del sistema: se le deja uno más.
+        const tope = idioma === "ja" || idioma === "ko" ? 3 : 2;
+        assert.ok(medida.sobra <= 1 && medida.renglones >= 2 && medida.renglones <= tope, `${ancho} px: ${JSON.stringify(medida)}`);
         await captura(pagina, `lema-${idioma}-${ancho}`);
       }
     } finally {

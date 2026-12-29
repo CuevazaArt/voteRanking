@@ -6,6 +6,7 @@
 // - bajar a alguien se cuenta como los votos que otros necesitan para rebasarlo,
 // - no manda ningún voto ni guarda nada,
 // - con menos movimiento no hay función ni vuelo: la cinta se abre con un botón,
+// - en un celular, debajo de la cinta solo manda votar y lo demás espera en More,
 // - compartir y la Sala del jurado van juntos (en la hoja del voto, cinta.test.ts).
 //
 // - la portada abre con un tema de verdad, tenga los votos que tenga, y con los
@@ -353,6 +354,7 @@ test("en un celular con menos movimiento: sin función ni vuelo, con un botón, 
     await captura(p, "teatro-celular-duelo");
     await abre(p);
     assert.equal(await p.locator(".teatro-rival, .teatro [data-espera]").count(), 0);
+    await p.locator(".teatro-mas").click();
     await p.getByRole("button", { name: "Try Tea in 1st place" }).click();
     await p.waitForTimeout(200);
     await captura(p, "teatro-celular-cinta");
@@ -361,6 +363,80 @@ test("en un celular con menos movimiento: sin función ni vuelo, con un botón, 
     assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), []);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, "no ensancha la página");
   });
+});
+
+test("en un celular, debajo de la cinta solo manda votar: lo demás espera en More, sin perder nada", async () => {
+  await conPortada({ ...CELULAR, reducedMotion: "reduce" }, "en", async (p) => {
+    const mas = p.locator(".teatro-mas");
+    const votar = p.locator(".teatro-cinta-pie").getByRole("link", { name: "Vote for Tea" });
+    const loDemas = [
+      p.getByRole("button", { name: "Try Tea in 1st place" }), p.locator(".teatro").getByRole("button", { name: "Invite fans" }),
+      p.locator(".teatro .juntos-foro"), p.locator(".teatro-jugar"), p.getByRole("button", { name: "Back to the stage" }), p.locator(".teatro-pie summary"),
+    ];
+    // En el duelo todo sigue a la vista; al abrir la cinta con el teclado, el foco pasa a More.
+    await p.locator(".teatro-ver").waitFor();
+    await p.locator(".teatro-ver").focus();
+    await p.keyboard.press("Enter");
+    await votar.waitFor();
+    await p.waitForFunction(() => document.activeElement?.className.includes("teatro-mas"));
+    for (const cosa of loDemas) assert.ok(await cosa.isHidden(), String(cosa));
+    assert.equal(await mas.getAttribute("aria-expanded"), "false");
+    assert.ok((await mas.boundingBox())!.height >= 44);
+    await captura(p, "teatro-celular-votar-y-mas");
+
+    await p.keyboard.press("Enter");
+    for (const cosa of loDemas) assert.ok(await cosa.isVisible(), String(cosa));
+    assert.equal(await mas.getAttribute("aria-expanded"), "true");
+    // El único botón del color fuerte es el de votar.
+    const fondo = await votar.evaluate((e) => getComputedStyle(e).backgroundColor);
+    const fuertes = await p.locator(".teatro").evaluate((t, color) => [...t.querySelectorAll("button, a")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && getComputedStyle(e).backgroundColor === color;
+    }).map((e) => e.textContent), fondo);
+    assert.deepEqual(fuertes, ["Vote for Tea"]);
+    await captura(p, "teatro-celular-mas-abierto");
+
+    // Quien movió una pieza puede deshacerlo aunque cierre More.
+    await loDemas[0].click();
+    await mas.click();
+    assert.ok(await p.getByRole("button", { name: "Back to today's order" }).isVisible());
+    // De vuelta al duelo, y otra vez a la cinta: More llega cerrado.
+    await mas.click();
+    await loDemas[4].click();
+    assert.equal(await p.locator(".teatro-cinta").count(), 0);
+    assert.ok(await p.locator(".teatro-pie summary").isVisible());
+    await p.locator(".teatro-ver").click();
+    assert.equal(await mas.getAttribute("aria-expanded"), "false");
+  });
+  await conPortada({ ...ESCRITORIO, reducedMotion: "reduce" }, "en", async (p) => {
+    await p.locator(".teatro-ver").click();
+    await p.locator(".teatro-cinta").waitFor();
+    assert.ok(await p.locator(".teatro-mas").isHidden(), "con espacio de sobra todo está a la vista");
+    assert.ok(await p.getByRole("button", { name: "Try Tea in 1st place" }).isVisible());
+    assert.ok(await p.locator(".teatro-jugar").isVisible());
+  });
+});
+
+test("la bienvenida de los invitados dice en tres pasos cómo se vota, antes del teatro", async () => {
+  const contexto = await navegador!.newContext({ ...CELULAR, reducedMotion: "reduce" });
+  const p = await contexto.newPage();
+  try {
+    for (const idioma of ["en", "es", "ja", "ko", "pt", "de"] as const) {
+      await p.goto(`${SITIO}/${idioma}/alpha`, { waitUntil: "load" });
+      const t = DICCIONARIOS[idioma].alpha;
+      const pasos = p.locator(".alpha-pasos li");
+      assert.equal(await pasos.count(), 3);
+      for (const [i, paso] of t.pasos.entries()) assert.ok((await pasos.nth(i).innerText()).includes(paso), `${idioma}: ${paso}`);
+      assert.equal(await p.locator(".alpha-pasos a").getAttribute("href"), `/${idioma}/guide/wallet`);
+      const abajo = await p.locator(".alpha-pasos").evaluate((e) => e.getBoundingClientRect().bottom);
+      assert.ok(abajo <= await p.locator(".teatro").evaluate((e) => e.getBoundingClientRect().top), `${idioma}: van antes del teatro`);
+      if (idioma === "en") assert.equal(new Set(await pasos.evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)))).size, 1, "en un renglón");
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, idioma);
+      if (CAPTURAS) await p.screenshot({ path: `${CAPTURAS}/bienvenida-invitados-${idioma}.png` });
+    }
+  } finally {
+    await contexto.close();
+  }
 });
 
 test("compartir y la Sala del jurado, juntos: en el duelo y en la cinta, y llevan a ese ranking", async () => {
@@ -404,7 +480,9 @@ test("la cinta del teatro cabe en los seis idiomas en un celular angosto", async
       await p.goto(`${SITIO}/${idioma}`, { waitUntil: "load" });
       await p.locator(".teatro-ver").click();
       await p.locator(".teatro-cinta").waitFor();
-      await p.locator(".teatro-cinta-pie button").first().click();
+      await p.locator(".teatro-mas").click();
+      // Con el lector sin votos no hay carrera que probar: queda el botón de volver al orden de hoy.
+      await p.locator(".teatro-cinta-probar, .teatro-cinta-volver").click();
       await pieza(p, 0).click();
       await p.waitForTimeout(200);
       const sobra = await p.locator(".teatro").evaluate((c) => [...c.querySelectorAll("button, a, p, h3")].filter((e) => {

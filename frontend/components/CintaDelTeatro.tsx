@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
 import { fetchWalletStatus } from "@/lib/api";
 import { mover, PASO, PIEZA } from "@/lib/cinta";
@@ -41,6 +41,10 @@ type Props = {
   enlaza: boolean;
   /** La página del ranking, sin idioma delante. */
   destino: string;
+  /** En un celular, lo que no es votar espera detrás de "More": si está abierto, y su botón. */
+  mas: boolean;
+  alPedirMas(): void;
+  masRef: Ref<HTMLButtonElement>;
 };
 
 /** Los dos rivales se miran un momento antes de volar, y lo que tarda cada vuelo (segundos). */
@@ -52,7 +56,7 @@ const CAIDA = 0.26;
 /** Cuántos nombres caben en la frase cuando hacen falta varios. */
 const NOMBRES = 3;
 
-export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, enlaza, destino }: Props) {
+export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, enlaza, destino, mas, alPedirMas, masRef }: Props) {
   const todos = useTextos();
   const t = todos.teatro.cinta;
   const quieto = useReducedMotion();
@@ -225,21 +229,25 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
         </CintaRiel>
       )}
       <div className="teatro-cinta-pie">
+        {/* Votar va primero y es el único botón fuerte: lo demás es para jugar con la cinta. */}
+        {enlaza && (
+          <Enlace href={`${destino}#votar-titulo`} className="button-link">{apoyar ? todos.teatro.votarPor(nombreDe(apoyar.slug)) : todos.voto.votar}</Enlace>
+        )}
+        <button type="button" className="secondary teatro-mas" ref={masRef} aria-expanded={mas} aria-controls="teatro-botones" onClick={alPedirMas}>
+          {todos.teatro.mas}
+        </button>
         {cerca ? (
-          <button type="button" onClick={() => {
+          <button type="button" className="secondary teatro-cinta-probar" onClick={() => {
             mando.current?.dejar(cerca.slug, cerca.lugar);
             mando.current?.centrar(cerca.lugar);
           }}>{t.probar(nombreDe(cerca.slug), todos.comun.lugarLargo(cerca.lugar + 1))}</button>
         ) : (
-          <button type="button" className="secondary" onClick={() => {
+          <button type="button" className="secondary teatro-cinta-volver" onClick={() => {
             setOrden(comunidad);
             setMovida(null);
             mando.current?.bajar();
             mando.current?.avisar(t.devuelta);
           }}>{t.volver}</button>
-        )}
-        {enlaza && apoyar && (
-          <Enlace href={`${destino}#votar-titulo`} className="button-link voto-b">{todos.teatro.votarPor(nombreDe(apoyar.slug))}</Enlace>
         )}
         {enlaza && (
           <CompartirYForo topic={disputa.topic} destino={destino} sobre={disputa.contienda.topic}

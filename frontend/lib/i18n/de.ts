@@ -180,6 +180,7 @@ export const DE: Textos = {
     /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
     bienvenida: {
       etiqueta: "Neu hier?",
+      comoFunciona: "So geht's",
       titulo: "Deine Stimme bewegt die Liste. Alle schauen zu.",
       entrada: "voteRanking ordnet, was du liebst: live, mit den Stimmen von allen.",
       ocultar: "Begrüßung ausblenden",
@@ -2807,7 +2808,9 @@ export const DE: Textos = {
   alpha: {
     titulo: "Willkommen in der voteRanking-Alpha",
     descripcion: "Du bist eingeladen, voteRanking früh auszuprobieren, solange es noch eine Alpha ist.",
-    entrada: "Schön, dass du da bist! Du gehörst zu den ersten Fans, die voteRanking testen. Alles läuft im XRPL-Testnet: Deine Stimmen sind echte Einträge, aber das XRP ist Testgeld ohne Wert.",
+    gracias: "Schön, dass du da bist! Du gehörst zu den ersten Fans hier.",
+    pasos: ["Xaman einrichten", "Favorit antippen", "Signieren"],
+    entrada: "Alles läuft im XRPL-Testnet: Deine Stimmen sind echte Einträge, aber das XRP ist Testgeld ohne Wert.",
     probarTitulo: "Was du ausprobieren kannst",
     probar: [
       "Such dir ein Thema aus, das dir wichtig ist, und gib dort deine Stimme ab. Du kannst sie später verschieben.",
@@ -3829,6 +3832,7 @@ export const DE: Textos = {
     datoDiferencia: (n: number) => (n === 1 ? "Stimme Unterschied" : "Stimmen Unterschied"),
     datoCambios: (_n: number) => "Führungswechsel",
     datoVotos: (d: number) => `Stimmen in ${cuenta(d, "Tag", "Tagen")}`,
+    mas: "Mehr",
     saltar: "Überspringen",
     otra: "Noch einmal ansehen",
     verFuncion: "Show ansehen",

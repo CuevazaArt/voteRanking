@@ -39,7 +39,7 @@ The crypto phrases, the planets and the desserts left the front. They stay in th
 - "They overtook each other twice" is counted vote by vote with the topic's history, not by days.
 - Who wins is not seen until the show ends. A screen reader and anyone who has animations paused read it from the start.
 - **The candidate strip** (`components/EligeFavorito.tsx`) goes above the stage: each candidate opens the vote sheet with that candidate already chosen. They go by name and not by votes, so as not to give away the result or give an advantage to whoever is already ahead.
-- On a phone, the topic and the strip fit on the first screen: the header and the tagline take one line each.
+- On a phone, the topic and the strip fit on the first screen: the header takes one line and the tagline two large ones, since December 28, 2026. Below the tagline goes "New here? See how it works", which scrolls down to the welcome ([BIENVENIDA.md](BIENVENIDA.md)); whoever folded the welcome no longer sees it.
 
 **Everything else waits behind doors with their names**, since December 28, 2026: the other topics, the trends, the Grand Ranking, the pulse and the party test ([PUERTAS.md](PUERTAS.md)).
 
