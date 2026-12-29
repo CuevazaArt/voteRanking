@@ -630,7 +630,7 @@ class Forum:
         return self.me({**member, "age_range": chosen, "age_set_at": now})
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
-        """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, cintas,
+        """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, cintas, votos de práctica,
         etapas, sellos, votos leídos y temas seguidos de las misiones, revisiones del asistente, ranking de fans, voto oculto y lo
         que escribió de su agente en la liga. Los
         votos que ya contaban siguen contando; los que firme sin volver a abrirla esperan (engine.py). Si la wallet ya había
@@ -649,6 +649,7 @@ class Forum:
             conn.execute("DELETE FROM fan_ledger_reads WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM fan_ledger_misses WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM fan_follows WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM practice_votes WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM quick_reports WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM proposal_checks WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM clean_signals WHERE member_id = %s", (member["id"],))

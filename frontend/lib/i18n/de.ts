@@ -9,6 +9,7 @@
 // preposición que pida dativo ("in 3 Tagen"), para no depender del caso.
 import type { Textos } from "./es.ts";
 import { AJUSTES_DE } from "./ajustes/de.ts";
+import { PRACTICA_DE } from "./practica/de.ts";
 import { LIGA_DE } from "./liga/de.ts";
 import { MANUAL_DE } from "./manual/de.ts";
 import { SOCIAL_DE } from "./social/de.ts";
@@ -3707,6 +3708,8 @@ export const DE: Textos = {
   social: SOCIAL_DE,
   /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/de.ts. */
   ajustes: AJUSTES_DE,
+  /** Los votos de práctica por wallet (docs/PRACTICA.md): lib/i18n/practica/de.ts. */
+  practica: PRACTICA_DE,
   cinta: {
     titulo: "Dein Band",
     entrada:

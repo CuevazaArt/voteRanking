@@ -2,16 +2,30 @@
 # En el plan gratis de Neon un borrado solo se puede deshacer dentro de las
 # últimas 6 horas. Los votos se reconstruyen desde la cadena; el foro, los
 # comentarios, el contacto y el archivo de votos de una red ya reiniciada
-# (archived_votes) no. Este flujo guarda cada día una copia cifrada como
-# artefacto de GitHub por 14 días.
+# (archived_votes) no. Este flujo guarda cada día una copia cifrada en un
+# almacén privado: un depósito de Cloudflare R2 que solo sirve para respaldos.
 #
-# El repositorio es público: cualquiera con cuenta de GitHub puede bajar un
-# artefacto, por eso la copia va cifrada (AES-256 con la frase de
-# RESPALDO_FRASE) y nunca sale sin cifrar del runner. Necesita los secretos
-# RESPALDO_DATABASE_URL (mejor un rol de solo lectura) y RESPALDO_FRASE,
-# primero en Bitwarden. Sin ellos no hace nada. Para restaurar:
-#   gpg --decrypt voteranking.dump.gpg > voteranking.dump
-#   pg_restore --no-owner -d "$DESTINO" voteranking.dump
+# Desde el 28 de diciembre de 2026 la copia ya no se sube como artefacto de
+# GitHub. El repositorio es público: un artefacto lo baja cualquiera con cuenta
+# de GitHub, y quien lo baja puede probar frases sin límite de tiempo. En el
+# almacén privado solo la alcanza quien tenga la llave del depósito. Aun así va
+# cifrada (AES-256 con la frase de RESPALDO_FRASE) y nunca sale sin cifrar del
+# runner.
+#
+# Secretos de GitHub, primero en Bitwarden. Aquí van solo sus nombres:
+#   RESPALDO_DATABASE_URL      la base (mejor un rol de solo lectura)
+#   RESPALDO_FRASE             la frase que cifra la copia
+#   RESPALDO_R2_URL            la dirección S3 del almacén
+#   RESPALDO_R2_CUBO           el nombre del depósito de respaldos
+#   RESPALDO_R2_CLAVE_ID       la llave, limitada a ese depósito
+#   RESPALDO_R2_CLAVE_SECRETA
+# Sin los dos primeros no hace nada. Con ellos y sin los del almacén, falla:
+# la copia no se guarda en ningún otro lado. Cada copia dura 14 días y la borra
+# la regla del propio depósito; este flujo no borra nada. Si una corrida no
+# termina bien, queda un issue abierto en el repositorio (uno a la vez).
+#
+# Cómo se prepara, cómo se comprueba y cómo se restaura está en la guía de
+# operación del equipo, que no vive en este repositorio.
 name: Respaldo de la base
 
 on:
@@ -19,25 +33,51 @@ on:
     - cron: "41 6 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
+# El respaldo no lee el repositorio ni escribe en GitHub. Solo el aviso de una
+# falla, que corre aparte y sin ningún secreto, puede abrir un issue.
+permissions: {}
 
 jobs:
   respaldo:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Revisar los secretos
         id: secretos
         env:
           URL: ${{ secrets.RESPALDO_DATABASE_URL }}
           FRASE: ${{ secrets.RESPALDO_FRASE }}
+          R2_URL: ${{ secrets.RESPALDO_R2_URL }}
+          R2_CUBO: ${{ secrets.RESPALDO_R2_CUBO }}
+          R2_CLAVE_ID: ${{ secrets.RESPALDO_R2_CLAVE_ID }}
+          R2_CLAVE_SECRETA: ${{ secrets.RESPALDO_R2_CLAVE_SECRETA }}
         run: |
           if [ -z "$URL" ] || [ -z "$FRASE" ]; then
-            echo "Faltan RESPALDO_DATABASE_URL o RESPALDO_FRASE: no se respalda."
+            echo "::warning::Faltan RESPALDO_DATABASE_URL o RESPALDO_FRASE: no se respalda."
             echo "listo=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "listo=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          faltan=""
+          [ -n "$R2_URL" ] || faltan="$faltan RESPALDO_R2_URL"
+          [ -n "$R2_CUBO" ] || faltan="$faltan RESPALDO_R2_CUBO"
+          [ -n "$R2_CLAVE_ID" ] || faltan="$faltan RESPALDO_R2_CLAVE_ID"
+          [ -n "$R2_CLAVE_SECRETA" ] || faltan="$faltan RESPALDO_R2_CLAVE_SECRETA"
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan secretos del almacén privado:$faltan. No se guardó ninguna copia."
+            exit 1
+          fi
+          # Un espacio o un salto de línea pegados por error al principio o al final no cuentan.
+          recorta() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; v="${v%"${v##*[![:space:]]}"}"; printf '%s' "$v"; }
+          # La copia solo puede salir hacia un almacén de Cloudflare R2, por https y sin ruta.
+          if ! [[ "$(recorta "$R2_URL")" =~ ^https://[a-z0-9]+(\.[a-z0-9-]+)?\.r2\.cloudflarestorage\.com/?$ ]]; then
+            echo "::error::RESPALDO_R2_URL no es la dirección S3 de un almacén de Cloudflare R2. No se guardó ninguna copia."
+            exit 1
+          fi
+          if ! [[ "$(recorta "$R2_CUBO")" =~ ^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$ ]]; then
+            echo "::error::RESPALDO_R2_CUBO no es el nombre de un depósito. No se guardó ninguna copia."
+            exit 1
+          fi
+          echo "listo=true" >> "$GITHUB_OUTPUT"
       - name: Copiar y cifrar
         if: steps.secretos.outputs.listo == 'true'
         env:
@@ -53,10 +93,60 @@ jobs:
             | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 \
                   --output voteranking.dump.gpg 3<<<"$FRASE"
           ls -l voteranking.dump.gpg
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Guardar en el almacén privado
         if: steps.secretos.outputs.listo == 'true'
-        with:
-          name: respaldo-${{ github.run_id }}
-          path: voteranking.dump.gpg
-          retention-days: 14
-          if-no-files-found: error
+        env:
+          R2_URL: ${{ secrets.RESPALDO_R2_URL }}
+          R2_CUBO: ${{ secrets.RESPALDO_R2_CUBO }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.RESPALDO_R2_CLAVE_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.RESPALDO_R2_CLAVE_SECRETA }}
+          AWS_DEFAULT_REGION: auto
+          AWS_EC2_METADATA_DISABLED: "true"
+          # La CLI de AWS agrega por defecto sumas de comprobación que no todos los
+          # almacenes compatibles con S3 aceptan: aquí solo cuando la operación las exige.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          recorta() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; v="${v%"${v##*[![:space:]]}"}"; printf '%s' "$v"; }
+          direccion="$(recorta "$R2_URL")"
+          direccion="${direccion%/}"
+          cubo="$(recorta "$R2_CUBO")"
+          # El registro de este flujo es público: tampoco debe decir de qué cuenta es el almacén.
+          servidor="${direccion#https://}"
+          echo "::add-mask::${servidor}"
+          echo "::add-mask::${servidor%%.*}"
+          echo "::add-mask::${cubo}"
+          aws --version
+          nombre="voteranking-$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_RUN_ID}.dump.gpg"
+          aws s3 cp voteranking.dump.gpg "s3://${cubo}/${nombre}" --endpoint-url "$direccion" --only-show-errors
+          # La copia cuenta cuando se puede volver a bajar y es idéntica a la que salió de aquí.
+          aws s3 cp "s3://${cubo}/${nombre}" comprobacion.dump.gpg --endpoint-url "$direccion" --only-show-errors
+          cmp voteranking.dump.gpg comprobacion.dump.gpg
+          peso="$(wc -c < voteranking.dump.gpg | tr -d ' ')"
+          echo "Copia guardada y comprobada: ${nombre} (${peso} bytes)."
+          echo "Copia guardada y comprobada en el almacén privado: \`${nombre}\` (${peso} bytes)." >> "$GITHUB_STEP_SUMMARY"
+
+  # Una corrida en rojo no le avisa sola a nadie. Si el respaldo falla, queda un
+  # issue abierto (uno a la vez), igual que con la cuota de Neon.
+  aviso:
+    needs: respaldo
+    # También si se cancela o se pasa de tiempo: ese día tampoco hubo copia.
+    if: always() && needs.respaldo.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Abrir un aviso
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORRIDA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          abiertos=$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&labels=respaldo" --jq length)
+          if [ "$abiertos" = "0" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/labels" -f name=respaldo -f color=ff5fa8 >/dev/null 2>&1 || true
+            gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="El respaldo diario de la base falló" \
+              -f body="La corrida $CORRIDA no terminó bien: no quedó una copia comprobada de la base. Los pasos a seguir están en la guía de operación del equipo." \
+              -f "labels[]=respaldo" >/dev/null
+          fi

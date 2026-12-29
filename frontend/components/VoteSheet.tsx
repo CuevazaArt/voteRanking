@@ -33,6 +33,7 @@ import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { Invitacion } from "./PiezasDeCleanCount";
 import PostuladoImagen from "./PostuladoImagen";
+import { OfrecerPractica, PracticaGuardada } from "./Practica";
 import Precarga from "./Precarga";
 import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 import Rico from "./Rico";
@@ -93,7 +94,8 @@ type Props = {
 };
 
 // "earlier": no se firmó nada nuevo; se espera a saber qué pasó con un voto anterior.
-type Step = "choose" | "sign" | "earlier" | "signed" | "done" | "rejected" | "late";
+// "practiced": guardó un voto de práctica (docs/PRACTICA.md); no se pidió ni se firmó nada.
+type Step = "choose" | "sign" | "earlier" | "signed" | "done" | "rejected" | "late" | "practiced";
 const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
   { label: "elegir", steps: ["choose"] },
   { label: "firmar", steps: ["sign", "earlier"] },
@@ -405,6 +407,7 @@ export default function VoteSheet({
   const escena = practice ? null : estadoDeLaHoja();
   function estadoDeLaHoja(): Estado | null {
     switch (step) {
+      case "practiced": return null;
       case "sign": return !prompt || volvio ? "cargando" : abierta ? "abierto" : "te_toca";
       case "signed": return ESTADO_DE_ESPERA[esperaDe(enCurso?.camino ?? {}, enLinea)];
       case "earlier": case "late": return "tarda";
@@ -503,19 +506,19 @@ export default function VoteSheet({
               confirmado, se ponen lado a lado para que "Sigue votando" se vea sin desplazarse;
               en el resto no pintan caja y la hoja queda en una sola columna. */}
           <div className="sheet-main">
-          <ol className="steps" aria-label={t.pasos.etiqueta}>
+          {step !== "practiced" && <ol className="steps" aria-label={t.pasos.etiqueta}>
             {STAGES.map((s, i) => (
               <li key={s.label} aria-current={i === stage ? "step" : undefined} data-done={i < stage || step === "done"}>
                 {(i < stage || step === "done") && <><span aria-hidden="true">✓ </span><span className="sr-only">{t.pasos.listo}</span></>}
                 {t.pasos[s.label]}
               </li>
             ))}
-          </ol>
+          </ol>}
           {step === "done" && verdict
             ? <EscenaDelFan momento={momento} slug={row.candidate} nombre={name} color={colorEn(colores, row.candidate)} />
             : <span className="sheet-img"><PostuladoImagen slug={row.candidate} size={96} /></span>}
           <h2 id="voto-titulo" ref={heading} tabIndex={-1}>
-            {step === "done" ? (verdict?.kind === "paid" ? t.titulo.empujon : t.titulo.confirmado) : step === "rejected" ? t.titulo.rechazado : t.titulo.votarPor(name)}
+            {step === "done" ? (verdict?.kind === "paid" ? t.titulo.empujon : t.titulo.confirmado) : step === "rejected" ? t.titulo.rechazado : step === "practiced" ? todos.practica.titulo : t.titulo.votarPor(name)}
           </h2>
           <p className="sheet-ranking">{title}</p>
           {preparada && step === "choose" && (
@@ -742,6 +745,9 @@ export default function VoteSheet({
             </ul>
           )}
 
+          {/* Practicar va después de las opciones de verdad, y solo con su cuenta abierta. */}
+          {step === "choose" && <OfrecerPractica topic={topic} candidate={row.candidate} nombre={name} nombreDe={nameOf} alGuardar={() => { setAviso(null); setStep("practiced"); }} />}
+          {step === "practiced" && <PracticaGuardada topic={topic} nombre={name} alVotar={() => setStep("choose")} />}
           </div>
           <div className="sheet-side">
           {step === "done" && queSigue}

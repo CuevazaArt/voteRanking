@@ -10,6 +10,7 @@
 // "표" es voto aquí; para una tabla se dice "테이블", para que no se confundan.
 import type { Textos } from "./es.ts";
 import { AJUSTES_KO } from "./ajustes/ko.ts";
+import { PRACTICA_KO } from "./practica/ko.ts";
 import { LIGA_KO } from "./liga/ko.ts";
 import { MANUAL_KO } from "./manual/ko.ts";
 import { SOCIAL_KO } from "./social/ko.ts";
@@ -3629,6 +3630,8 @@ export const KO: Textos = {
   social: SOCIAL_KO,
   /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/ko.ts. */
   ajustes: AJUSTES_KO,
+  /** Los votos de práctica por wallet (docs/PRACTICA.md): lib/i18n/practica/ko.ts. */
+  practica: PRACTICA_KO,
   cinta: {
     titulo: "나의 리본",
     entrada: "이 주제의 후보를 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",

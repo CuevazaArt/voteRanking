@@ -11,6 +11,7 @@
 // conserva las mismas marcas y las pone donde le suene natural.
 
 import { AJUSTES_ES } from "./ajustes/es.ts";
+import { PRACTICA_ES } from "./practica/es.ts";
 import { LIGA_ES } from "./liga/es.ts";
 import { MANUAL_ES } from "./manual/es.ts";
 import { SOCIAL_ES } from "./social/es.ts";
@@ -3758,6 +3759,8 @@ export const ES = {
   social: SOCIAL_ES,
   /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/es.ts. */
   ajustes: AJUSTES_ES,
+  /** Los votos de práctica por wallet (docs/PRACTICA.md): lib/i18n/practica/es.ts. */
+  practica: PRACTICA_ES,
   cinta: {
     titulo: "Tu cinta",
     entrada:

@@ -43,6 +43,7 @@ from .limits import (
     WRITES_PER_WINDOW, RateLimiter,
 )
 from .measure import Measure
+from .practice import Practice
 from .draws import Draws
 from .missions import Missions
 from .profiles import Profiles, Social
@@ -71,6 +72,7 @@ QUIET_WRITES = ("/xaman/notice",  # un aviso de Xaman no cuenta nada (xaman_watc
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
                 "/jury-room/account/follows",  # qué temas sigue un fan solo lo ve él (follows.py); el toque que se guarda descarta el caché en su ruta
+                "/jury-room/account/practice",  # la práctica no cuenta y solo la ve su dueño (practice.py)
                 "/jury-room/account/profile", "/jury-room/account/challenges", "/jury-room/challenges/",  # no salen en ninguna lectura guardada (profiles.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
@@ -117,6 +119,11 @@ class LedgerRead(BaseModel):
 
 class FollowTopic(BaseModel):
     topic: str = Field(max_length=64)
+
+
+class PracticeVote(BaseModel):
+    topic: str = Field(max_length=64)
+    candidate: str = Field(max_length=64)
 
 
 class SignedOnce(BaseModel):
@@ -518,6 +525,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                         move_cooldown_seconds=settings.move_cooldown_seconds, recount=store.recount_league,
                         fetch_account_tx=settings.fetch_account_tx())
     ribbons = Ribbons(forum)
+    # Los votos de práctica por wallet. Apagados sin VR_PRACTICA (docs/PRACTICA.md).
+    practice_votes = Practice(forum, Social(settings.practice))
     duels = Duels(store.pool, forum)
     fans = Fans(forum)
     # El perfil público y los retos. Apagados sin VR_SOCIAL: sus rutas dicen 404.
@@ -648,7 +657,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             limiter = measures
         elif request.url.path in ("/jury-room/sign-in/wallet/check", "/jury-room/wallet-requests/check"):
             limiter = signature_checks
-        elif request.url.path.startswith("/jury-room/account/ribbons/"):
+        elif request.url.path.startswith(("/jury-room/account/ribbons/", "/jury-room/account/practice")):
             limiter = ribbon_saves
         else:
             limiter = writes
@@ -1247,6 +1256,20 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def delete_ribbon(topic: str, authorization: str | None = Auth) -> dict:
         return ribbons.delete(viewer(authorization), topic)
 
+    # ---- Los votos de práctica (practice.py, docs/PRACTICA.md): solo de su dueño, nunca un voto ----
+
+    @app.get("/jury-room/account/practice")
+    def own_practice(lang: str | None = None, authorization: str | None = Auth) -> dict:
+        return tr.localize(practice_votes.votes(viewer(authorization)), lang)
+
+    @app.post("/jury-room/account/practice")
+    def save_practice(body: PracticeVote, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        return tr.localize(practice_votes.save(viewer(authorization), body.topic, body.candidate), lang)
+
+    @app.delete("/jury-room/account/practice/{topic}")
+    def delete_practice(topic: str, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        return tr.localize(practice_votes.delete(viewer(authorization), topic), lang)
+
     @app.post("/jury-room/account/payment-permit")
     def payment_permit(body: Address, authorization: str | None = Auth) -> dict:
         return forum.payment_permit(viewer(authorization), body.address)
@@ -1292,6 +1315,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled, "draws": draws.enabled,
               # Con una lista de wallets, solo a ellas se les ofrece (docs/RETOS_Y_PERFIL.md).
               "social": profiles.social.wants(member and member["address"]),
+              "practice_votes": practice_votes.wants(member and member["address"]),
               "clean_count": clean_cases.enabled, "league": league.enabled}
         if member is None:
             return {"member": None, "account": rules, **on}
