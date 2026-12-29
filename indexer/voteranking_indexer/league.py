@@ -559,7 +559,7 @@ class League:
         now = _now(now)
         self._admin(actor, now)
         if self.fetch_account_tx is None:
-            raise ForumError(503, "chain_unavailable", "This server can't read the network right now")
+            raise ForumError(503, "chain_unavailable", "This server can't read the ledger right now")
         with self.pool.connection() as conn:
             edition = live_edition(conn)
             rows = conn.execute("SELECT id, address, owner_address FROM league_agents WHERE edition_id = %s AND origins_at IS NULL "

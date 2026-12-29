@@ -5,7 +5,7 @@
 import type { TextosLegales } from "./tipos.ts";
 
 export const JA: TextosLegales = {
-  enlaces: { soporte: "サポート", terminos: "利用規約", privacidad: "プライバシー" },
+  enlaces: { soporte: "ヘルプ", terminos: "利用規約", privacidad: "プライバシー" },
   indice: "このページの内容",
   aviso: {
     titulo: "暫定版",
@@ -17,7 +17,7 @@ export const JA: TextosLegales = {
   },
 
   soporte: {
-    titulo: "サポート",
+    titulo: "ヘルプ",
     descripcion:
       "Xamanウォレットを接続してvoteRankingで投票するためのヘルプです。voteRankingはいまのところXRPLのTestnetでのみ動いています。"
       + "よくある質問と、チームへの連絡方法をまとめました。",
@@ -33,7 +33,7 @@ export const JA: TextosLegales = {
         puntos: [],
       },
       {
-        titulo: "Xamanを接続して投票する",
+        titulo: "ウォレットを接続して投票する",
         parrafos: ["{guia:ウォレットガイド}で、ゼロから一歩ずつ説明しています。かんたんにまとめると："],
         puntos: [
           "スマホにXamanを入れて、遊ぶためだけの新しいアカウントを作ります。{b:Developer mode}をオンにして、{b:XRPL Testnet}に切り替えます。",

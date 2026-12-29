@@ -212,9 +212,9 @@ def check_anchor(result: dict, project_account: str, topic: str,
     tx = result.get("tx_json") or result.get("tx") or result
     meta = result.get("meta") or {}
     if not result.get("validated"):
-        return "The transaction isn't validated on the chain yet"
+        return "The transaction isn't validated on the ledger yet"
     if meta.get("TransactionResult") != "tesSUCCESS":
-        return "The transaction didn't succeed on the chain"
+        return "The transaction didn't succeed on the ledger"
     if tx.get("Account") != project_account:
         return "The fingerprint must be published by the project account"
     if (tx.get("TransactionType") != "AccountSet" or any(field in tx for field in _ACCOUNT_CHANGES)

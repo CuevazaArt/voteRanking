@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { confirmar } from "@/lib/confirmar";
 import { can } from "@/lib/forum";
 import { forumApi } from "@/lib/forumApi";
 import {
@@ -62,7 +63,7 @@ export default function EquipoDeLaLiga() {
             <section className="card">
               <h2>{t.abrir.titulo}</h2>
               <p>{t.abrir.lugares(vista.seats)} <ConFechas frase={t.abrir.texto} fecha={vista.closes_at} /></p>
-              <button type="button" disabled={ocupado} onClick={() => { if (window.confirm(t.abrir.confirma)) void da("league/team/open"); }}>{t.abrir.boton}</button>
+              <button type="button" disabled={ocupado} onClick={async () => { if (await confirmar({ accion: t.abrir.boton, texto: t.abrir.confirma })) void da("league/team/open"); }}>{t.abrir.boton}</button>
             </section>
           )}
           {vista.edition && (
@@ -172,6 +173,7 @@ function Tablero({ s, agentes, ocupado, leer }: { s: Senales; agentes: AgenteDel
 
 function Invitaciones({ vista, da, ocupado }: { vista: EquipoDeLiga; da: Paso; ocupado: boolean }) {
   const t = useTextos().liga.equipo.invitaciones;
+  const preguntas = useTextos().confirmar;
   const idioma = useIdioma();
   const [cuantas, setCuantas] = useState("5");
   const [enlaces, setEnlaces] = useState<string[]>([]);
@@ -201,7 +203,10 @@ function Invitaciones({ vista, da, ocupado }: { vista: EquipoDeLiga; da: Paso; o
             {i.state === "waiting" && (
               <>
                 <span className="note"><ConFechas frase={t.vence} fecha={i.expires_at} /></span>{" "}
-                <button type="button" className="link-button" disabled={ocupado} onClick={() => void da(`league/team/invitations/${i.id}/revoke`)}>
+                <button type="button" className="link-button" disabled={ocupado} onClick={async () => {
+                  // La acción ya se llama "cancelar": el botón que no hace nada dice otra cosa.
+                  if (await confirmar({ ...preguntas.invitacion, quedarse: preguntas.conservar })) void da(`league/team/invitations/${i.id}/revoke`);
+                }}>
                   {t.cancelar}<span className="sr-only"> ({t.linea(i.id)})</span>
                 </button>
               </>
@@ -222,7 +227,7 @@ function Ficha({ a, abierta, da, ocupado }: { a: AgenteDelEquipo; abierta: boole
   const avisos = Object.entries(a.reports);
 
   async function hace(accion: AccionDeAgente) {
-    if (accion === "remove" && !window.confirm(t.sacarConfirma)) return;
+    if (accion === "remove" && !(await confirmar({ accion: t.acciones.remove, texto: t.sacarConfirma }))) return;
     if (await da(`league/team/agents/${a.id}`, { action: accion, reason: motivo.trim() })) setMotivo("");
   }
   return (

@@ -217,7 +217,7 @@ test("con los votos ocultos no se ofrece entrar, y ocultarlos desde la cuenta sa
 test("en el celular cabe, en español y en japonés", async () => {
   conmigo = true; modo = "gente";
   const es = await abrir("/es/fans", CELULAR, {});
-  await es.pagina.getByText("Vas en el 5º lugar").waitFor();
+  await es.pagina.getByText("Vas en el 5.º lugar").waitFor();
   await cumple(es.pagina, "el ranking de fans en el celular");
   await captura(es.pagina, "celular");
   const ja = await abrir("/ja/fans?by=visionary&period=all", CELULAR, {});

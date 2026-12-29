@@ -52,6 +52,9 @@ export const PAGINAS: readonly string[] = [
   "/es/agents",
   "/es/contribute",
   "/es/identity",
+  // Las páginas de muestra abren solo para el admin desde el 28 de diciembre de 2026
+  // (components/SoloElAdmin.tsx): el servidor manda en ellas la página de "no existe", y eso es lo que
+  // aquí se revisa. Las muestras se revisan ya pintadas, entrando como admin (navegador/accesibilidad.test.ts).
   "/es/animations",
   "/es/parties",
   "/en/help",
@@ -139,10 +142,12 @@ for (const ruta of PAGINAS) {
   });
 }
 
-// La página de "no existe" no entra en la revisión: Next 15 la manda como un
-// cascarón vacío (<html id="__next_error__">, sin idioma) y la pinta el
-// navegador al cargar, así que axe no tiene nada que revisar aquí. Está
-// anotada en docs/DEFECTOS.md. Lo que sí se comprueba es que responda 404.
+// La página de "no existe" de una dirección que no es de ninguna página no
+// entra en la revisión: Next 15 la manda como un cascarón vacío
+// (<html id="__next_error__">, sin idioma) y la pinta el navegador al cargar,
+// así que axe no tiene nada que revisar aquí. Está anotada en docs/DEFECTOS.md.
+// Lo que sí se comprueba es que responda 404. Su contenido sí se revisa arriba,
+// en las páginas de muestra cerradas, que lo mandan ya armado y con su idioma.
 test("una dirección que no existe responde 404", async () => {
   const res = await fetch(`${SITIO}/es/no-existe`, { redirect: "manual" });
   await res.text();

@@ -198,7 +198,7 @@ test("Xaman volvió en otra pestaña: la que esperaba se conecta sola y conserva
     await abrirHoja(pagina);
     const titulo = await hoja(pagina).getByRole("heading", { level: 2 }).innerText();
     const ventana = contexto.waitForEvent("page");
-    await hoja(pagina).getByRole("button", { name: "Connect Xaman" }).click();
+    await hoja(pagina).getByRole("button", { name: "Connect wallet" }).click();
     await ventana;
     await hoja(pagina).getByRole("button", { name: "Connecting…" }).waitFor();
     await cumple(pagina, "esperando a Xaman");
@@ -262,7 +262,7 @@ test("cancelar la conexión deja volver a intentar, con el foco en su sitio", as
   try {
     await llegar(pagina);
     await abrirHoja(pagina);
-    const conectar = hoja(pagina).getByRole("button", { name: "Connect Xaman" });
+    const conectar = hoja(pagina).getByRole("button", { name: "Connect wallet" });
     const ventana = contexto.waitForEvent("page");
     await conectar.click();
     await (await ventana).waitForLoadState();
@@ -287,12 +287,12 @@ test("sin respuesta de Xaman, a los tres minutos el botón vuelve con un aviso",
     await llegar(pagina);
     await abrirHoja(pagina);
     const ventana = contexto.waitForEvent("page");
-    await hoja(pagina).getByRole("button", { name: "Connect Xaman" }).click();
+    await hoja(pagina).getByRole("button", { name: "Connect wallet" }).click();
     await ventana;
     await hoja(pagina).getByRole("button", { name: "Connecting…" }).waitFor();
     await pagina.clock.fastForward("03:01");
     await hoja(pagina).getByText("Xaman hasn't answered yet").waitFor();
-    assert.equal(await hoja(pagina).getByRole("button", { name: "Connect Xaman" }).isEnabled(), true);
+    assert.equal(await hoja(pagina).getByRole("button", { name: "Connect wallet" }).isEnabled(), true);
     await pagina.screenshot({ path: `${CAPTURAS}espera-2-tope.png` });
   } finally {
     await contexto.close();
@@ -584,7 +584,7 @@ test("durante la fiesta se deja listo el tema que sigue: al tocarlo ya está", a
     await lista.finished();
     // El servidor deja de contestar por ese tema: lo que se vea es lo que ya estaba.
     await contexto.route(`${SITIO}${destino}**`, (ruta) => ruta.abort());
-    await hoja(pagina).locator(".sheet-next > summary").click(); // seguir votando espera detrás de su nombre
+    await hoja(pagina).locator(".sigue-mas > summary").click(); // seguir votando espera detrás de "More"
     const titulo = await sigue.locator(".next-title").innerText();
     await sigue.click();
     await pagina.waitForURL(`${SITIO}${destino}`, { timeout: 2_000 });

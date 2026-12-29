@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { decirQueNo, decirQueSi, laPregunta } from "./confirmar.ts";
 import { abrirMenu } from "./menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -307,7 +308,15 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await segunda.getByText(/Don't download, copy, or forward it/).waitFor();
       await cumple(pagina, `el rechazo (${nombre})`);
       await foto(pagina, `rechazo-${nombre}`);
+      // Con el motivo elegido, rechazar pregunta antes. La que se sella no se borra, y la pregunta lo dice.
       await segunda.getByRole("button", { name: "Reject" }).click();
+      const pregunta = await laPregunta(pagina, "Reject image");
+      assert.match(await pregunta.innerText(), /it isn't erased because the law may require keeping it/);
+      await cumple(pagina, `la pregunta antes de rechazar (${nombre})`);
+      await decirQueNo(pagina);
+      assert.equal(mundo.decisiones.length, 1, "decir que no la rechazó");
+      await segunda.getByRole("button", { name: "Reject" }).click();
+      await decirQueSi(pagina, "Reject image");
       await pagina.getByText("No images are waiting.").waitFor();
       assert.deepEqual(mundo.decisiones, [
         { id: "31", decision: "publish", reason: "" }, { id: "32", decision: "reject", reason: "child_abuse" },

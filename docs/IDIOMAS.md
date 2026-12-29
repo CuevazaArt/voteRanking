@@ -99,6 +99,17 @@ Agreements of the polishing pass of December 15, 2026, so that the six dictionar
 - **What says goodbye is a topic**, not a ranking ("Farewell of a topic").
 - **The site speaks in the plural** when something fails ("We couldn't read your votes"), not in the first person.
 
+## Names that are always the same
+
+Decided on December 28, 2026, in the six languages:
+
+- **Entering with the wallet has one name, "Connect wallet"**, everywhere. Connecting is one signature that also opens the account, so there is no second name for signing in. Whoever has to enter again reads "Connect again".
+- **"Support" is giving XRP to the project. "Help" is the help page.** They are never swapped.
+- **The network has two names: "XRPL" and "the ledger"** (es "el ledger", pt "o ledger", de "das Ledger", ja 台帳, ko 원장). "The chain", "on-chain" and "the network" are not used for it. "Blockchain" stays only where the wallet guide and the glossary teach the word. The practice network is "Testnet", and in Spanish "la Testnet".
+- **In Spanish** a place carries its period, "5.º", and before "lugar" the short form, "1.er lugar". Where what a vote costs is said on its own, it is "Votar es gratis".
+
+`frontend/lib/i18n/nombresDeLaRed.test.ts` and `frontend/lib/i18n/diccionarios.test.ts` guard them.
+
 ## Doubts for the native review
 
 What the polishing pass left noted for whoever reviews each language. They are not confirmed errors: they are the points where a native speaker's ear is needed.

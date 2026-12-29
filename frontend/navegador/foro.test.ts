@@ -9,6 +9,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { contestada, decirQueNo, decirQueSi, hojaDeConfirmar, laPregunta } from "./confirmar.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -90,6 +91,8 @@ async function abrir(ruta: string, opciones: BrowserContextOptions, fuera = fals
   const posts = mensajes();
   const mandados: unknown[] = [];
   const pedidos: string[] = [];
+  /** Los mensajes que su autor retiró: quedan en su lugar, sin texto. */
+  const retirados = new Set<number>();
   let dentro = !fuera;
   const yo = { address: YO, role: extra.role ?? "fan", muted_until: null, age: "adult" };
   await contexto.route("**/api/forum/**", async (route) => {
@@ -113,8 +116,15 @@ async function abrir(ruta: string, opciones: BrowserContextOptions, fuera = fals
     if (camino.endsWith("/comments")) {
       const q = new URL(pedido.url()).searchParams;
       pedidos.push(q.toString());
-      const viejo = { ...mensaje(41, "Avocado is a fruit."), created_at: hace(30) }, nuevo = { ...mensaje(90, "Mango, always."), created_at: hace(1) };
+      const viejo = { ...mensaje(41, "Avocado is a fruit."), created_at: hace(30) };
+      const nuevo = { ...mensaje(90, retirados.has(90) ? "" : "Mango, always."), deleted: retirados.has(90), created_at: hace(1) };
       return route.fulfill({ json: q.get("include") === "41" ? { ...COMENTARIOS, included: 41, comments: [nuevo, viejo] } : { ...COMENTARIOS, comments: [nuevo] } });
+    }
+    if (/^posts\/\d+$/.test(camino) && pedido.method() === "DELETE") {
+      const id = Number(camino.split("/")[1]);
+      retirados.add(id);
+      mandados.push({ retirado: id });
+      return route.fulfill({ json: { ok: true } });
     }
     if (camino === "threads/7/posts" && pedido.method() === "POST") {
       const cuerpo = pedido.postDataJSON() as { body: string; reply_to?: number; backs?: string };
@@ -372,9 +382,9 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await pagina.waitForFunction(() => (document.querySelector("#respuesta") as HTMLTextAreaElement | null)?.value.startsWith("Saturn"));
       const formulario = pagina.locator("form.card", { has: campo });
       const boton = formulario.locator('button[type="submit"]');
-      assert.equal(await boton.innerText(), "Sign in to post");
+      assert.equal(await boton.innerText(), "Connect wallet to post");
       await boton.click();
-      await formulario.getByText("You're in, and your text is still here.").waitFor();
+      await formulario.getByText("You're connected, and your text is still here.").waitFor();
       // Entrar no publica: el foco queda en el botón, que ahora sí dice publicar.
       assert.deepEqual(mandados, []);
       assert.equal(await boton.innerText(), "Post reply");
@@ -400,10 +410,125 @@ test("la respuesta a un mensaje que quedó a medias se vuelve a abrir, y se pued
     await campo.waitFor();
     assert.equal(await campo.inputValue(), "Neptune is cold.");
     assert.equal(await campo.evaluate((c) => c === document.activeElement), false, "se llevó el foco al abrir la página");
-    await pagina.locator("#m9 .reply-form").getByRole("button", { name: "Discard it" }).click();
-    assert.equal(await campo.inputValue(), "");
+    // Descartar borra lo escrito y no se recupera: pregunta antes, y con el no todo sigue ahí.
+    const formulario = pagina.locator("#m9 .reply-form");
+    await formulario.getByRole("button", { name: "Discard it" }).click();
+    await decirQueNo(pagina, "Discard what I wrote");
+    assert.equal(await campo.inputValue(), "Neptune is cold.");
+    await formulario.getByRole("button", { name: "Discard it" }).click();
+    await decirQueSi(pagina, "Discard what I wrote");
+    await pagina.waitForFunction(() => (document.querySelector("#m9 .reply-form textarea") as HTMLTextAreaElement | null)?.value === "");
     assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-borradores")), null);
+    // Cancelar con algo escrito también lo borra, así que también pregunta.
+    await campo.fill("Neptune is windy.");
+    const cancelar = formulario.getByRole("button", { name: "Cancel" });
+    await cancelar.click();
+    const pregunta = await laPregunta(pagina, "Discard what I wrote");
+    assert.equal(await pregunta.locator("button.secondary").innerText(), "Keep it", "el botón que no hace nada no dice Cancel otra vez");
+    await decirQueNo(pagina);
+    assert.equal(await campo.inputValue(), "Neptune is windy.");
+    assert.ok(await cancelar.evaluate((b) => b === document.activeElement), "el foco no volvió a Cancel");
+    await cancelar.click();
+    await decirQueSi(pagina);
+    await formulario.waitFor({ state: "detached" });
+    assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-borradores")), null);
+    // Sin nada escrito no hay qué preguntar.
+    await pagina.locator("#m9 .reply-button").click();
+    await formulario.getByRole("button", { name: "Cancel" }).click();
+    await formulario.waitFor({ state: "detached" });
+    assert.equal(await hojaDeConfirmar(pagina).count(), 0);
     assert.deepEqual(mandados, []);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+// Una sola hoja para confirmar, y todo lo que borra pregunta antes (decisión del 28 de diciembre de 2026,
+// docs/ACCESIBILIDAD.md). En el celular más angosto que se cuida (320 px) y en la computadora.
+const ANGOSTO: BrowserContextOptions = { ...CELULAR, viewport: { width: 320, height: 640 } };
+for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["un celular de 320 px", ANGOSTO]] as const) {
+  test(`retirar un comentario pregunta antes: Escape y Cancelar lo dejan y el foco vuelve al botón, en ${nombre}`, async () => {
+    const { pagina, mandados } = await abrir("/en/topic/most-powerful", opciones);
+    try {
+      const comentario = pagina.locator("#comment-90");
+      const retirar = comentario.getByRole("button", { name: "Remove my post" });
+      await retirar.scrollIntoViewIfNeeded();
+      await retirar.click();
+      // Un diálogo de aviso que se llama como lo que va a hacer y dice qué pasa; el foco, en el botón que no hace nada.
+      const pregunta = await laPregunta(pagina, "Remove my post");
+      await pagina.getByRole("alertdialog", { name: "Remove my post" }).waitFor();
+      assert.equal(await pregunta.locator(".confirm-text").innerText(), "Remove your post? Its text will be deleted forever.");
+      assert.equal(await pregunta.locator("button.secondary").innerText(), "Cancel");
+      await cumple(pagina, `la pregunta antes de retirar un comentario (${nombre})`);
+      await cabe(pagina, `la pregunta antes de retirar un comentario (${nombre})`);
+      // La hoja cabe entera a lo ancho, con sus dos botones a la vista y del tamaño de un dedo.
+      const ancho = pagina.viewportSize()!.width;
+      for (const pieza of [pregunta, pregunta.locator("button.danger"), pregunta.locator("button.secondary")]) {
+        const caja = (await pieza.boundingBox())!;
+        assert.ok(caja.x >= 0 && caja.x + caja.width <= ancho + 0.5, `se sale de la pantalla: ${JSON.stringify(caja)}`);
+      }
+      for (const boton of [pregunta.locator("button.danger"), pregunta.locator("button.secondary")]) {
+        assert.ok((await boton.boundingBox())!.height >= 44, "un botón mide menos de 44 px de alto");
+        assert.ok(await boton.isVisible());
+      }
+      // Sin movimiento (así corren estas pruebas), la hoja aparece ya en su lugar.
+      assert.equal(await pregunta.evaluate((h) => getComputedStyle(h).animationName), "none");
+      // El tabulador no llega a la página de atrás, hacia adelante ni hacia atrás: pasa por los dos botones de
+      // la hoja y, como en todo <dialog> modal, por el propio navegador (ahí la página no tiene nada enfocado).
+      const visitados = new Set<string>();
+      for (const tecla of ["Tab", "Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab"]) {
+        await pagina.keyboard.press(tecla);
+        const donde = await pregunta.evaluate((h) => {
+          const e = document.activeElement;
+          return !e || e === document.body ? "navegador" : h.contains(e) ? e.className : `fuera: ${e.outerHTML.slice(0, 80)}`;
+        });
+        assert.doesNotMatch(donde, /^fuera/, `con ${tecla} el foco llegó a la página de atrás`);
+        visitados.add(donde);
+      }
+      assert.ok(visitados.has("danger") && visitados.has("secondary"), `el tabulador no pasó por los dos botones: ${[...visitados].join(", ")}`);
+      // El foco vuelve a la hoja antes de seguir.
+      await pregunta.locator("button.secondary").focus();
+      // Escape la cierra sin hacer nada, y el foco vuelve al botón que la abrió.
+      await pagina.keyboard.press("Escape");
+      await contestada(pagina);
+      assert.deepEqual(mandados, [], "Escape retiró el comentario");
+      assert.ok(await retirar.evaluate((b) => b === document.activeElement), "tras Escape el foco no volvió al botón");
+      // Enter, recién abierta, cae en el botón que no hace nada.
+      await pagina.keyboard.press("Enter");
+      await laPregunta(pagina);
+      await pagina.keyboard.press("Enter");
+      await contestada(pagina);
+      assert.deepEqual(mandados, [], "Enter retiró el comentario");
+      // Cancelar tampoco hace nada, y devuelve el foco.
+      await retirar.click();
+      await decirQueNo(pagina);
+      assert.deepEqual(mandados, [], "Cancelar retiró el comentario");
+      assert.ok(await retirar.evaluate((b) => b === document.activeElement), "tras Cancelar el foco no volvió al botón");
+      assert.match(await comentario.innerText(), /Mango, always\./);
+      // Solo el botón que dice lo que hace lo retira.
+      await retirar.click();
+      await decirQueSi(pagina, "Remove my post");
+      await comentario.getByText("The author removed this post.").waitFor();
+      assert.deepEqual(mandados, [{ retirado: 90 }]);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}
+
+test("retirar un mensaje de un hilo pregunta con la misma hoja", async () => {
+  const { pagina, mandados } = await abrir("/en/jury-room/thread/7", ESCRITORIO);
+  try {
+    const retirar = pagina.locator("#m2").getByRole("button", { name: "Remove my post" }).first();
+    await retirar.click();
+    await decirQueNo(pagina, "Remove my post");
+    assert.deepEqual(mandados, []);
+    assert.ok(await retirar.evaluate((b) => b === document.activeElement), "el foco no volvió al botón");
+    await retirar.click();
+    const contesto = pagina.waitForResponse((r) => r.request().method() === "DELETE" && r.url().endsWith("/api/forum/posts/2"));
+    await decirQueSi(pagina, "Remove my post");
+    await contesto;
+    assert.deepEqual(mandados, [{ retirado: 2 }]);
   } finally {
     await pagina.context().close();
   }

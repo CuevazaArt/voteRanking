@@ -392,12 +392,12 @@ export function demoTimeline(): TimelineVote[] {
 /** El histórico de ejemplo: el sitio está en su primera temporada, así que
  * todavía no hay resultados finales, igual que en el sitio de verdad. */
 export function demoPastVotes(_query = ""): PastVotes {
-  const abiertos = [...RANKINGS, GENERAL];
+  // Como el lector: los temas y sus votos van sin el Gran Ranking, que se cuenta aparte.
   return {
     periods: [], period: null, galaxies: [], results: [], total: 0, limit: 0, offset: 0, archived: [],
     running: {
-      number: 1, starts_at: SEASONS[0][0], ends_at: SEASONS[0][1], topics: abiertos.length,
-      votes: abiertos.reduce((suma, r) => suma + votesOf(r).length, 0),
+      number: 1, starts_at: SEASONS[0][0], ends_at: SEASONS[0][1], topics: RANKINGS.length,
+      votes: RANKINGS.reduce((suma, r) => suma + votesOf(r).length, 0), grand_votes: votesOf(GENERAL).length,
     },
   };
 }

@@ -13,6 +13,7 @@ It comes from points 9, 14, 15 and 37 of the alpha review (December 21, 2026).
 | **The pieces reward following and taking part, not voting in many topics** | Decided on December 27, 2026: see [SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md) |
 | Boosts no longer add to any piece. This replaces the rule that paying only speeds things up | Decided on December 27, 2026 |
 | Up to three topics per week count | Decided on December 27, 2026 |
+| One single rule for the week that counts: the "I'm staying with…" tap counts in the Fan Ranking the same as here | Decided on December 28, 2026: see "How a piece grows" |
 | One own vote per ranking and season, with no limit per day, as it already was | Decided |
 | The Jury Room adds progress in the missions and never votes | Decided |
 | When the season closes: a seal and the image of the whole shelf. What is earned is not taken away | Decided |
@@ -45,7 +46,7 @@ Each piece collects **steps**. With a certain number it moves to the next stage.
 | Back | Climb | The fan's favorite moves up **because of other people's votes**, once per topic and season |
 | Back | Repair | Each week the fan followed a topic and stayed with their favorite even though it was not first |
 | Back | Build | Another person's proposal that the fan supported and that was approved; the fan's first two supports in each round count |
-| Back | Sculpt | "Coming soon": it waits for the Ribbon |
+| Back | Sculpt | Closed for now: meant to count the ribbons a fan arranges, once it is decided how that counts (see "The closed piece") |
 | Community | Distill | A message that is still visible after 48 hours and that 3 different people with a counted vote supported |
 | Community | Help | Replying to someone whose account is 14 days old or less, also by answering the conversation that person opened; each person counts once, at 48 hours |
 | Community | Design | A candidate the fan proposed and that was approved |
@@ -54,6 +55,16 @@ Each piece collects **steps**. With a certain number it moves to the next stage.
 | Ledger | Read | Each own vote the fan went to read on the ledger, only once per vote |
 
 How many steps each stage of each piece asks for is in `misiones.json` (below) and not in this document, on purpose.
+
+**One rule for the week** (decided on December 28, 2026). The weeks that Fill counts are the same ones that give a point in "Steady" in the Fan Ranking ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)): a week counts if the fan voted or moved their vote, tapped "I'm staying with…" or wrote a message that is still in view. Before, the Fan Ranking did not count the tap. Both read the same list, `active` in `follows.py`, so there are not two rules to keep equal.
+
+### The closed piece
+
+There are fourteen pieces and one of them, Sculpt, cannot be started today. The decision of December 28, 2026 was to keep saying "Fourteen pieces" and to mark that piece instead of counting thirteen:
+
+- In the tree it carries the label "Closed for now" next to its name, and its line says why it is closed and what opens it: it is meant to grow when a fan arranges their ribbon in a topic, how that counts is not decided yet, and it opens once it is. The shelf shows the same label under its sketch.
+- The label and the line are shown with and without an open account, in the six languages (`misiones.pieza.pronto` and `misiones.piezas.sculpt.como`).
+- In the rules file the piece carries `"soon": true`, and the reader answers `state: "soon"` for it: it earns no steps and it never opens by itself. Opening it means taking that mark off and writing what gives it a step.
 
 ## The pace
 
@@ -110,7 +121,7 @@ What was done:
 - **No bar and no step count**: a hint with three levels, and the piece itself gets restless when it is about to change.
 - **When it is finished, the page does say so**: "Finished!", with its party. It is the only stage that looks like a party.
 - **What is shared** is the piece as its owner has it that day: the card no longer carries the row with all the stages. Whoever shares decides to show off their own; nobody sees other people's.
-- **The test page for the parties** (`/parties`) is public: there the pieces that have already grown appear as shadows.
+- **The test page for the parties** (`/parties`) was public until December 28, 2026; since then it opens only for the admin ([VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md), "Who can open the sample pages"). The pieces that have already grown still appear there as shadows: the page is closed, but its code travels with the site's.
 - **This document does not tell it either**: it does not describe what each piece turns into.
 
 What is **not** truly secret: the repository is public, so whoever reads the code in `frontend/lib/misiones/arte/` can see the drawings and the lists. Keeping them outside the repository (a private store that the site reads when drawing) is a pending architecture decision, and it was not done.
@@ -194,7 +205,7 @@ On December 15 haptics were left for later, documented. What is proposed for the
 ## What it does not do
 
 - **It does not count whoever arrives through a shared link.** A new fact would have to be measured, and that changes the measurement permission and the privacy text ([MEDICION.md](MEDICION.md)). It is a pending decision.
-- **Sculpt and the complete shelf** wait for the Ribbon.
+- **Sculpt and the complete shelf** wait for the decision on what a fan's ribbon counts for ([CINTA.md](CINTA.md), section 2).
 - **It does not notify** when a piece grows: it is seen on coming back ("Since your last visit, this grew", saved in the browser).
 - Practice mode does not make pieces grow, because its votes live only in the browser.
 

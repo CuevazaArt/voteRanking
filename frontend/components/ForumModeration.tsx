@@ -13,6 +13,7 @@ import Senales from "@/components/Senales";
 import ImageTray from "@/components/ImageTray";
 import { useWallet } from "@/components/WalletProvider";
 import type { CasosDelEquipo as VistaDeCasos } from "@/lib/cleanCount";
+import { confirmar } from "@/lib/confirmar";
 import {
   ago, can, checkLength, describeLog, LIMITS, SLUG, suggestSlug,
   type Cycle, type LogEntry, type Member, type QueueItem,
@@ -190,6 +191,7 @@ type FarmsView = {
 function Farms({ admin, onChange }: { admin: boolean; onChange: () => void }) {
   const todos = useTextos();
   const t = todos.moderacion.sanciones;
+  const preguntas = todos.confirmar;
   const decir = useDecir();
   const [view, setView] = useState<FarmsView | null>(null);
   const [problem, setProblem] = useState("");
@@ -223,24 +225,34 @@ function Farms({ admin, onChange }: { admin: boolean; onChange: () => void }) {
     const r = await forumApi<{ checked: number; with_funder: number }>("sanctions/funders", { method: "POST", body: {} });
     return t.leidas(r.checked, r.with_funder);
   });
-  const sanction = (c: Cluster, action: "warn" | "ban") => act(async () => {
+  // Lo que expulsa o borra pregunta antes, con los botones todavía vivos: si se cancela,
+  // el foco vuelve al botón que se tocó.
+  const sanction = async (c: Cluster, action: "warn" | "ban") => {
     const reason = (reasons[c.funder] ?? "").trim();
     const check = checkLength(reason, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo);
-    if (check) throw { origen: "local", message: check };
-    if (action === "ban" && !window.confirm(t.confirmar)) return "";
-    await forumApi("sanctions", { method: "POST", body: {
-      action, addresses: c.addresses, reason, case: c.funder, funder: action === "ban" ? c.funder : null,
-    } });
-    return t.hecho;
-  });
-  const lift = (address: string) => act(async () => {
-    await forumApi("sanctions", { method: "POST", body: { action: "lift", addresses: [address], reason: t.quitar } });
-    return t.hecho;
-  });
-  const unlist = (funder: string) => act(async () => {
-    await forumApi("sanctions/blacklist/remove", { method: "POST", body: { funder, reason: t.sacar } });
-    return t.hecho;
-  });
+    if (!check && action === "ban" && !(await confirmar({ accion: preguntas.expulsar, texto: t.confirmar }))) return;
+    await act(async () => {
+      if (check) throw { origen: "local", message: check };
+      await forumApi("sanctions", { method: "POST", body: {
+        action, addresses: c.addresses, reason, case: c.funder, funder: action === "ban" ? c.funder : null,
+      } });
+      return t.hecho;
+    });
+  };
+  const lift = async (address: string) => {
+    if (!(await confirmar(preguntas.sancion))) return;
+    await act(async () => {
+      await forumApi("sanctions", { method: "POST", body: { action: "lift", addresses: [address], reason: t.quitar } });
+      return t.hecho;
+    });
+  };
+  const unlist = async (funder: string) => {
+    if (!(await confirmar(preguntas.listaNegra))) return;
+    await act(async () => {
+      await forumApi("sanctions/blacklist/remove", { method: "POST", body: { funder, reason: t.sacar } });
+      return t.hecho;
+    });
+  };
 
   return (
     <section className="card" aria-labelledby="granjas-titulo">
@@ -458,11 +470,17 @@ function NewTopic() {
 
 function TeamForm({ team, onChange }: { team: Member[]; onChange: () => void }) {
   const t = useTextos().moderacion.nombrar;
+  const alQuitar = useTextos().confirmar.moderador;
   const decir = useDecir();
   const [address, setAddress] = useState("");
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false); // mientras va la solicitud no se manda otra
+
+  /** Quitar a alguien de moderación pregunta antes. */
+  async function quitar(who: string) {
+    if (await confirmar({ accion: t.quitar, texto: alQuitar })) await change("fan", who);
+  }
 
   async function change(role: "moderator" | "fan", who = address) {
     if (busy) return;
@@ -491,7 +509,7 @@ function TeamForm({ team, onChange }: { team: Member[]; onChange: () => void }) 
       {team.filter((m) => m.role === "moderator").map((m) => (
         <p key={m.address}>
           <code>{short(m.address)}</code>{" "}
-          <button type="button" className="link-button" disabled={busy} onClick={() => void change("fan", m.address)}>
+          <button type="button" className="link-button" disabled={busy} onClick={() => void quitar(m.address)}>
             {t.quitar}<span className="sr-only"> ({m.address})</span>
           </button>
         </p>
@@ -519,6 +537,8 @@ function NicknameForm({ onChange }: { onChange: () => void }) {
     const check = checkLength(reason, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo);
     setProblem(check);
     if (check) return;
+    // Borra el apodo que alguien eligió: pregunta antes.
+    if (!(await confirmar({ accion: t.boton, texto: todos.confirmar.apodoDelEquipo }))) return;
     setBusy(true);
     try {
       const { nickname } = await forumApi<{ nickname: string }>("moderation/nickname", {

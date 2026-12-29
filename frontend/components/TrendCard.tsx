@@ -27,12 +27,12 @@ export default function TrendCard({ trend, rank }: { trend: Trend; rank: number 
       <ol className="podium" aria-label={T.podio}>
         {withPlaces(trend.podium).map((p) => (
           <li key={p.candidate}>
-            <span className="podium-place">{t.comun.lugar(p.rank)}</span>
+            <span className="podium-place">{p.votes > 0 ? t.comun.lugar(p.rank) : null}</span>
             <span className="podium-name">{displayName(p)}</span>
             <span className="podium-bar" aria-hidden="true">
               <span style={{ width: `${(100 * p.votes) / top}%`, background: colorFor(p.candidate) }} />
             </span>
-            <span className="podium-votes">{t.comun.votos(p.votes)}</span>
+            <span className="podium-votes">{p.votes > 0 ? t.comun.votos(p.votes) : t.comun.sinVotos}</span>
           </li>
         ))}
       </ol>

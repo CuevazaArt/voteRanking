@@ -21,6 +21,7 @@ import {
   admiteRespuestas, anotarVisita, armarRamas, CLAVE_DE_VISITAS, contestable, leerVisitas, nuevosDesde, ordenarRamas,
   ORDENES_DE_RAMAS, type OrdenDeRamas,
 } from "@/lib/conversacion";
+import { confirmar } from "@/lib/confirmar";
 import {
   ago, can, checkLength, LIMITS, REMOVAL_CATEGORIES, REPORT_REASONS, type Candidato, type Post, type Thread,
 } from "@/lib/forum";
@@ -262,7 +263,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
   const traducible = useTraducible("post", post.id, post.lang);
 
   async function withdraw() {
-    if (!window.confirm(t.confirmarRetiro)) return;
+    if (!(await confirmar({ accion: t.retirar, texto: t.confirmarRetiro }))) return;
     try {
       await forumApi(`posts/${post.id}`, { method: "DELETE" });
       onChange();
@@ -408,6 +409,7 @@ export function ModTools({ kind, targetId, hidden, locked, reported, folded, pen
 }) {
   const todos = useTextos().foro;
   const t = todos.hilo.mod;
+  const alRetirar = useTextos().confirmar.mensaje;
   const decir = useDecir();
   const [action, setAction] = useState<ModAction | null>(null);
   const [reason, setReason] = useState("");
@@ -422,6 +424,8 @@ export function ModTools({ kind, targetId, hidden, locked, reported, folded, pen
     const check = checkLength(reason, LIMITS.reason, todos.campos.motivo, todos.largo)
       || (action === "remove" && !category ? t.categoria : "");
     if (check) return setProblem(check);
+    // Retirar borra el texto para siempre: con el motivo ya escrito, pregunta antes de hacerlo.
+    if (action === "remove" && !(await confirmar({ accion: alRetirar.accion, texto: alRetirar.texto }))) return;
     setBusy(true);
     try {
       const out = await forumApi<{ step?: "folded" | "review_required" | "forum_banned" }>("moderation", {

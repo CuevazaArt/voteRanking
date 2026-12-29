@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Enlace } from "@/components/Idioma";
 import ReglasVigentes from "@/components/ReglasVigentes";
 import Rico from "@/components/Rico";
@@ -50,7 +51,7 @@ export default async function LeagueGuidePage({ params }: { params: Params }) {
       <section className="card" aria-labelledby="pasos-titulo">
         <h2 id="pasos-titulo">{g.pasos.titulo}</h2>
         <ol>{g.pasos.lista.map((x) => <li key={x}>{x}</li>)}</ol>
-        <p><Rico frase={g.pasos.herramienta} con={{ enlace: (x: string) => <a href={HERRAMIENTA} target="_blank" rel="noopener noreferrer">{x}</a> }} /></p>
+        <p><Rico frase={g.pasos.herramienta} con={{ enlace: (x: string) => <EnlaceAfuera href={HERRAMIENTA}>{x}</EnlaceAfuera> }} /></p>
         <p className="my-actions"><Enlace href={MI_AGENTE} className="button-link">{g.pasos.mi}</Enlace></p>
       </section>
 
