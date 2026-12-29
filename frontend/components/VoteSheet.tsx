@@ -35,7 +35,7 @@ import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { Invitacion } from "./PiezasDeCleanCount";
 import PostuladoImagen from "./PostuladoImagen";
-import { OfrecerPractica, PracticaGuardada } from "./Practica";
+import { AnuncioDePractica, OfrecerPractica, PracticaGuardada } from "./Practica";
 import Precarga from "./Precarga";
 import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 import Rico from "./Rico";
@@ -684,6 +684,7 @@ export default function VoteSheet({
                       : wallet.votesIn ? t.unaFirma.yaTengo : t.conectar.conectarXaman}
                   </button>
                   <EsperaDeXaman sinDibujo />
+                  <AnuncioDePractica conectar={() => { setAceptada(true); void wallet.connect(); }} />
                   {wallet.votesIn && <p className="note">{t.unaFirma.yaTengoNota}</p>}
                 </>
               )}

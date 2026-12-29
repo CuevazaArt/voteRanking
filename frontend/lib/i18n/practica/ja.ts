@@ -4,6 +4,7 @@ import type { PRACTICA_ES } from "./es.ts";
 export const PRACTICA_JA: typeof PRACTICA_ES = {
   boton: (n: string) => `${n}で練習する`,
   nota: "まずは投票を試せます。署名も費用もなく、票には数えられません。",
+  antes: "まず試したい方は、{conectar:ウォレットを接続する}と練習の票を入れられます。費用はかからず、票には数えられません。",
   guardando: "保存しています…",
   titulo: "練習の票を保存しました",
   sello: "練習",

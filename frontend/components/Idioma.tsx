@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { conviene } from "@/lib/abrir";
 import { createContext, useCallback, useContext, type ComponentProps, type ReactNode } from "react";
 import type { Textos } from "@/lib/i18n/es";
 import { conIdioma, IDIOMA_POR_DEFECTO, type Idioma } from "@/lib/i18n/idiomas";
@@ -51,4 +53,15 @@ export function useDecir(): (err: unknown, respaldo?: string) => string {
 export function Enlace({ href, children, ...resto }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
   const destino = conIdioma(useIdioma(), href);
   return <Link href={destino} {...resto}>{children}<EnCamino destino={destino} /></Link>;
+}
+
+/**
+ * Un enlace a una página que casi nadie abre desde aquí (Ayuda, Términos, la guía…): Next pediría
+ * esa página en cuanto el enlace se ve; este espera a que se acerque el puntero, el dedo o el foco.
+ */
+export function EnlaceAlTocar({ href, ...resto }: Omit<ComponentProps<typeof Enlace>, "prefetch" | "onPointerEnter" | "onTouchStart" | "onFocus">) {
+  const router = useRouter();
+  const destino = conIdioma(useIdioma(), href);
+  const pide = () => { if (conviene((navigator as Navigator & { connection?: Parameters<typeof conviene>[0] }).connection)) router.prefetch(destino); };
+  return <Enlace href={href} prefetch={false} onPointerEnter={pide} onTouchStart={pide} onFocus={pide} {...resto} />;
 }

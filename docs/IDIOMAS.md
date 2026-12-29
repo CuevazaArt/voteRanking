@@ -58,6 +58,7 @@ In the server pages the texts are requested with `textos(lang)`; in the browser 
 - What people write in the forum is shown in its original language, with a **Translate** button (`docs/TRADUCCION.md`).
 - The sample data seen when the reader does not respond (`lib/demo.ts`).
 - The notices of the forum's server: the server answers in English, the base language, with a code for each notice. Each language, Spanish too, says its own phrase per code (`foro.errores` in the dictionaries). A notice with a new code would be seen in English until it is added to the dictionaries.
+- **The crypto phrases stay in English in the six languages** (decided on December 29, 2026): “Not your keys, not your coins”, “Few understand”, “To the moon” and the rest of the topic on the most iconic crypto phrase are written the way they are said. Each language keeps its quotation marks, and the descriptions are still translated. Migration `0160_frases_cripto_en_ingles.sql` corrected the ones already stored.
 - The names of Xaman's menus in the guide are left in English in all languages, because that is how they appear in the app.
 
 ## To add a language

@@ -8,6 +8,7 @@ import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { usePractica } from "./usePractica";
+import { useWallet } from "./WalletProvider";
 
 // Los votos de práctica por wallet (docs/PRACTICA.md). Siempre se dice que no cuentan, van aparte
 // de los votos y nunca cambian la tabla. Apagados o sin cuenta abierta, aquí no sale nada.
@@ -36,6 +37,20 @@ export function OfrecerPractica({ topic, candidate, nombre, nombreDe, alGuardar 
       )}
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
     </div>
+  );
+}
+
+/** Antes de conectar la wallet, en la hoja del voto y en la guía: una línea que dice que se puede practicar. Con `conectar`, ahí mismo se conecta. */
+export function AnuncioDePractica({ conectar }: { conectar?: () => void }) {
+  const { practiceAhead, busy } = useWallet();
+  const { antes } = useTextos().practica;
+  if (!practiceAhead) return null;
+  return (
+    <p className="note practica-antes">
+      <Rico frase={antes} con={{
+        conectar: (texto) => (conectar ? <button type="button" className="link-button" disabled={busy} onClick={conectar}>{texto}</button> : texto),
+      }} />
+    </p>
   );
 }
 

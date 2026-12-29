@@ -3,6 +3,7 @@ import ConIndice from "@/components/ConIndice";
 import { DiagramaDeWallet, IconoDePalabra } from "@/components/Diagramas";
 import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Enlace } from "@/components/Idioma";
+import { AnuncioDePractica } from "@/components/Practica";
 import Rico from "@/components/Rico";
 import { DEFAULT_CHAIN } from "@/lib/chains";
 import { explorador, FUERA } from "@/lib/explorador";
@@ -110,6 +111,7 @@ export default async function WalletGuide({ params }: { params: Params }) {
             <li key={i}><Rico frase={paso} con={PIEZAS} /></li>
           ))}
         </ol>
+        <AnuncioDePractica />
         <p className="note">{t.voto.pagado}</p>
       </section>
 

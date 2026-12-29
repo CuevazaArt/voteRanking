@@ -42,6 +42,12 @@ With the vote counted, the sheet invites the fan to other topics. While the part
 
 **From the bar** ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), "Next topic" opens the vote sheet without changing pages. What that sheet needs is requested during the party, again when the guide points to it and again when the finger comes close (`components/useAdelantarVoto.ts`): it is valid for 15 seconds. Before, when the finger came close the topic that had just been voted on was requested and not the next one.
 
+## What is not requested in advance
+
+Next requests the page of each link as soon as the link is on screen. Decided on December 29, 2026: **the pages almost nobody opens from there wait until the finger, the pointer or the focus comes close** (`EnlaceAlTocar`, in `components/Idioma.tsx`). They are Help, Terms, Privacy, the wallet guide, the rest of the site's list and the way back to the home page. Trove, the topics and the bottom bar are still requested in advance.
+
+With it, a topic page downloads 21 KB less of data the first time and the Jury Room 39 KB less. With data saver on, or on a 2G network, coming close requests nothing either: the page is requested on the tap.
+
 ## A topic page requests everything at once
 
 Before, it waited for the topic's details and then requested the rest. Now everything goes out together. Only a season requested in the address (`?season=`) waits for the details, which say whether it exists.
