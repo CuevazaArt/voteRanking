@@ -2259,6 +2259,17 @@ button.danger { background: var(--rosa); color: var(--tinta); }
 }
 .jury-head > :nth-child(n + 3) { grid-column: 1 / -1; margin: 8px 0 0; }
 .jury-head h1 { margin: 0 0 6px; }
+.jury-acciones, .forum-filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.jury-acciones .forum-door { margin: 0; }
+.forum-filtro { margin: 14px 0; color: var(--muted); }
+.forum-filtro button { gap: 10px; }
+.forum-vacio {
+  display: grid; justify-items: center; gap: 10px; margin: 14px 0; padding: 26px 18px; text-align: center;
+  border: 2px dashed var(--line-campo); border-radius: var(--radius); color: var(--muted);
+}
+.forum-vacio svg { color: var(--gold); }
+.forum-vacio p { margin: 0; }
+.forum-vacio strong { display: block; font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.4rem; line-height: 1.2; color: var(--text); }
 .jury-head .lead { margin: 0; }
 .chip-discussion { border-color: var(--turquesa); }
 .chip-proposal { border-color: var(--lima); }
@@ -2305,7 +2316,6 @@ p.thread-waiting { margin: 4px 0 0; font-size: 0.9rem; }
 .chip-comments { border-color: var(--rosa); }
 .kind-comments { color: var(--rosa); }
 .chip-waiting { min-height: 44px; padding: 6px 16px; border-color: var(--gold); }
-.forum-tools > .forum-open { margin-left: auto; }
 
 /* El duelo de la semana (docs/FORO_Y_CICLO.md, sección 12). */
 .duel {
@@ -2350,14 +2360,13 @@ p.thread-waiting { margin: 4px 0 0; font-size: 0.9rem; }
 .thread-open .duel { margin: 14px 0 0; }
 
 /* Las reglas de la casa: en la portada y, en un renglón, junto a donde se escribe. */
-.house-rules { margin: 0 0 16px; padding: 12px 18px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg-2); }
-.house-rules h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.house-rules .note { margin: 8px 0; }
 .house-rules ul { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0; padding: 0; }
 .house-rules li { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .house-rules li::before { content: ""; flex: none; width: 9px; height: 9px; rotate: 45deg; background: var(--turquesa); }
 .house-rules li:nth-child(2)::before { background: var(--gold); }
 .house-rules li:nth-child(3)::before { background: var(--rosa); }
-.house-rules.is-short { margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.9rem; }
+.house-rules.is-short { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
 .house-rules.is-short ul { gap: 2px 16px; }
 .house-rules.is-short li { font-weight: 400; gap: 6px; }
 .house-rules.is-short li::before { width: 7px; height: 7px; }
@@ -2470,10 +2479,8 @@ span.reaction { min-height: 32px; }
   .thread-total, .thread-answer { display: none; }
   .thread-tools .link-button { margin-left: auto; }
   .jury-head { padding: 16px; gap: 4px 14px; align-items: start; }
-  .jury-head > .pimg { width: 72px; height: 72px; }
-  .house-rules { padding: 10px 14px; }
+  .jury-head > .pimg { width: 48px; height: 48px; }
   .house-rules ul { display: grid; }
-  .forum-tools > .forum-open { margin-left: 0; }
   .post, .comment, #respuesta, #comments { scroll-margin-top: 112px; }
 }
 

@@ -1073,6 +1073,7 @@ export const JA: Textos = {
     entrada:
       "ここではあなたが審査員です。候補や新しいテーマを提案し、語り合い、推しを全力で応援しましょう。"
       + "読むのは誰でもOK。書き込むにはウォレットでログインします。",
+    corta: "語り合い、推しを応援しましょう。",
     moderacion: "{enlace:モデレーションと公開記録}：何が非表示になり、誰がなぜ決めたのかを確認できます。",
     filtros: {
       etiqueta: "スレッドの種類",
@@ -1095,8 +1096,8 @@ export const JA: Textos = {
       other: "その他の理由",
     },
     cargandoHilos: "スレッドを読み込み中…",
-    vacio: "ここにはまだスレッドがありません。",
-    vacioDentro: "上のボタンから最初のスレッドを立てましょう。",
+    vacio: "最初のトークは、あなたから",
+    vacioDentro: "ここに表示され、誰でも読めます。",
     fila: {
       en: (topic: string) => `テーマ：${topic}`,
       mensajes: (n: number) => `メッセージ${cuenta(n, "件")}`,
@@ -1337,6 +1338,8 @@ export const JA: Textos = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "ハウスルール",
+      nota: "3つのルールと、モデレーションの公開記録",
+      cambian: "このルールはいつでも変わることがあります。",
       lista: ["推しを守ろう。", "人ではなく、考えに反論しよう。", "はじめての人を歓迎しよう。"],
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
@@ -1355,6 +1358,7 @@ export const JA: Textos = {
       alt: (titulo: string) => `トーク「${titulo}」のカード`,
     },
     lista: {
+      filtrar: "絞り込み",
       herramientas: "並べ替えと絞り込み",
       orden: "並べ替え",
       ordenes: { active: "最近の動き", new: "新しい順", replies: "投稿の多い順", support: "支持の多い順" },

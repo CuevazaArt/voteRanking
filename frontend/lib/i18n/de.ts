@@ -1115,6 +1115,7 @@ export const DE: Textos = {
     entrada:
       "Hier bist du die Jury: Schlag Kandidaten und neue Themen vor, diskutier mit und verteidige deinen Favoriten. "
       + "Lesen können alle; zum Schreiben meldest du dich mit der Wallet an.",
+    corta: "Diskutier mit und verteidige deinen Favoriten.",
     moderacion: "{enlace:Moderation und öffentliches Protokoll}: was ausgeblendet wurde, wer das entschieden hat und warum.",
     filtros: {
       etiqueta: "Art des Threads",
@@ -1138,8 +1139,8 @@ export const DE: Textos = {
       other: "Anderer Grund",
     },
     cargandoHilos: "Threads laden…",
-    vacio: "Hier gibt es noch keine Threads.",
-    vacioDentro: "Eröffne den ersten mit dem Knopf oben.",
+    vacio: "Das erste Gespräch kann deins sein",
+    vacioDentro: "Es erscheint genau hier, für alle lesbar.",
     fila: {
       en: (topic: string) => `in ${topic}`,
       mensajes: (n: number) => cuenta(n, "Nachricht", "Nachrichten"),
@@ -1385,6 +1386,8 @@ export const DE: Textos = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "Hausregeln",
+      nota: "Drei Regeln und das öffentliche Moderationsprotokoll",
+      cambian: "Diese Regeln können sich jederzeit ändern.",
       lista: ["Verteidige deinen Favoriten.", "Streite über Ideen, nicht über Menschen.", "Heiße Neue willkommen."],
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
@@ -1403,6 +1406,7 @@ export const DE: Textos = {
       alt: (titulo: string) => `Karte mit dem Gespräch „${titulo}“`,
     },
     lista: {
+      filtrar: "Filtern",
       herramientas: "Sortieren und filtern",
       orden: "Sortieren nach",
       ordenes: { active: "Letzte Aktivität", new: "Neueste", replies: "Meiste Beiträge", support: "Meiste Zustimmung" },

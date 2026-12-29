@@ -21,6 +21,7 @@ The rule: **nothing is deleted and no address stops working.** Whatever is not t
 | Home page | The theater with its topic, the search box, the eight topics at the front and the welcome | `#more-topics`, `#tendencias`, `#grand-ranking`, `#pulse`, `#party`; the size of the party, under the theater |
 | A topic | The topic, **the voting table**, the podium (on a phone, the first three in one low row), the comments and the conversation | `#how-voting-works` (the full voting rules, under the list), `#my-ribbon` and `#charts` (the charts, the Boosts, the all-time total and the seasons) |
 | After voting | The party, "What's next" (comment, share, the next topic) and its place in the ribbon | "Keep voting", with the other topics, Trove and voting again. On screens of 960 px or more it comes open, at the side |
+| Jury Room | Its name, "Start a thread", connecting, the duel of the week and the conversations | `#house-rules` (the three rules, that they can change at any time, and the public moderation log); the thread type, the order and the topic, under "Filter", which says next to it what is being shown |
 | The footer | The notices, Help, Terms and Privacy | The other links of the site |
 
 `#charts` comes open when that is what the visitor came for: the all-time total, another season, a topic by regions or one that cannot be voted on.

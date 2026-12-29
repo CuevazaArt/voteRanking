@@ -1083,6 +1083,7 @@ export const PT: Textos = {
     entrada:
       "Aqui o júri é você: proponha candidatos e temas novos, discuta e defenda seu favorito. "
       + "Qualquer pessoa pode ler; para escrever, é só entrar com a carteira.",
+    corta: "Converse e defenda seu favorito.",
     moderacion: "{enlace:Moderação e registro público}: o que foi ocultado, quem decidiu e por quê.",
     filtros: {
       etiqueta: "Tipo de tópico",
@@ -1105,8 +1106,8 @@ export const PT: Textos = {
       other: "Outro motivo",
     },
     cargandoHilos: "Carregando tópicos…",
-    vacio: "Ainda não há tópicos aqui.",
-    vacioDentro: "Abra o primeiro com o botão acima.",
+    vacio: "A primeira conversa pode ser a sua",
+    vacioDentro: "Ela aparece aqui mesmo, à vista de todo mundo.",
     fila: {
       en: (topic: string) => `em ${topic}`,
       mensajes: (n: number) => cuenta(n, "mensagem", "mensagens"),
@@ -1351,6 +1352,8 @@ export const PT: Textos = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "Regras da casa",
+      nota: "Três regras e o registro público de moderação",
+      cambian: "Estas regras podem mudar a qualquer momento.",
       lista: ["Defenda seu favorito.", "Discuta ideias, não pessoas.", "Receba bem quem chega."],
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
@@ -1369,6 +1372,7 @@ export const PT: Textos = {
       alt: (titulo: string) => `Cartão com a conversa “${titulo}”`,
     },
     lista: {
+      filtrar: "Filtrar",
       herramientas: "Ordenar e filtrar",
       orden: "Ordenar por",
       ordenes: { active: "Atividade recente", new: "Mais novos", replies: "Mais mensagens", support: "Mais apoiados" },

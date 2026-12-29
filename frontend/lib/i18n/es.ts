@@ -1131,6 +1131,8 @@ export const ES = {
     entrada:
       "Aquí el jurado eres tú: propón candidatos y temas nuevos, discútelos y defiende a tu favorito. "
       + "Cualquiera puede leer; para escribir se entra con la wallet.",
+    /** Lo que se lee en la cabecera; `entrada`, completa, va a los buscadores. */
+    corta: "Discute y defiende a tu favorito.",
     moderacion: "{enlace:Moderación y registro público}: qué se ocultó, quién lo decidió y por qué.",
     filtros: {
       etiqueta: "Tipo de hilo",
@@ -1153,8 +1155,8 @@ export const ES = {
       other: "Otro motivo",
     },
     cargandoHilos: "Cargando hilos…",
-    vacio: "Todavía no hay hilos aquí.",
-    vacioDentro: "Abre el primero con el botón de arriba.",
+    vacio: "La primera conversación puede ser la tuya",
+    vacioDentro: "Sale aquí mismo, a la vista de todos.",
     fila: {
       en: (topic: string) => `en ${topic}`,
       mensajes: (n: number) => cuenta(n, "mensaje", "mensajes"),
@@ -1399,6 +1401,9 @@ export const ES = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "Reglas de la casa",
+      /** Lo que dice la puerta sin abrirla. */
+      nota: "Tres reglas y el registro público de moderación",
+      cambian: "Estas reglas pueden cambiar en cualquier momento.",
       lista: ["Defiende a tu favorito.", "Discute ideas, no a las personas.", "Recibe bien a quien llega."],
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
@@ -1418,6 +1423,7 @@ export const ES = {
     },
     /** La lista de hilos: orden, filtro y lo que se ve de cada uno (docs/FORO_Y_CICLO.md, sección 8). */
     lista: {
+      filtrar: "Filtrar",
       herramientas: "Ordenar y filtrar",
       orden: "Ordenar por",
       ordenes: { active: "Actividad reciente", new: "Más nuevos", replies: "Más mensajes", support: "Más reacciones" },

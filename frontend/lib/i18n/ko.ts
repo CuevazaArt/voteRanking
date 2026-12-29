@@ -1081,6 +1081,7 @@ export const KO: Textos = {
     entrada:
       "여기서는 여러분이 심사위원이에요. 후보와 새 주제를 제안하고, 함께 토론하고, 좋아하는 후보를 응원하세요. "
       + "읽기는 누구나 할 수 있고, 글을 쓰려면 지갑으로 로그인하세요.",
+    corta: "함께 토론하고 최애를 응원하세요.",
     moderacion: "{enlace:모더레이션과 공개 기록}: 무엇을 숨겼는지, 누가 왜 결정했는지 볼 수 있어요.",
     filtros: {
       etiqueta: "스레드 종류",
@@ -1103,8 +1104,8 @@ export const KO: Textos = {
       other: "다른 이유",
     },
     cargandoHilos: "스레드 불러오는 중…",
-    vacio: "여기에는 아직 스레드가 없어요.",
-    vacioDentro: "위 버튼으로 첫 스레드를 열어 보세요.",
+    vacio: "첫 대화를 직접 시작해 보세요",
+    vacioDentro: "바로 여기에 나오고, 누구나 읽을 수 있어요.",
     fila: {
       en: (topic: string) => `주제: ${topic}`,
       mensajes: (n: number) => `메시지 ${cuenta(n, "개")}`,
@@ -1344,6 +1345,8 @@ export const KO: Textos = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "심사위원실 규칙",
+      nota: "세 가지 규칙과 모더레이션 공개 기록",
+      cambian: "이 규칙은 언제든 바뀔 수 있어요.",
       lista: ["최애를 지켜 주세요.", "사람이 아니라 생각에 반박하세요.", "새로 온 사람을 반겨 주세요."],
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
@@ -1362,6 +1365,7 @@ export const KO: Textos = {
       alt: (titulo: string) => `대화 “${titulo}” 카드`,
     },
     lista: {
+      filtrar: "필터",
       herramientas: "정렬과 필터",
       orden: "정렬",
       ordenes: { active: "최근 활동순", new: "최신순", replies: "글 많은 순", support: "공감 많은 순" },

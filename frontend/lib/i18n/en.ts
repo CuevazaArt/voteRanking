@@ -1103,6 +1103,8 @@ export const EN: Textos = {
     entrada:
       "You're on the jury: propose candidates and new topics, talk them over, and defend your favorite. "
       + "Anyone can read; to post, sign in with your wallet.",
+    /** Lo que se lee en la cabecera; `entrada`, completa, va a los buscadores. */
+    corta: "Talk it over and defend your favorite.",
     moderacion: "{enlace:Moderation and public log}: what was hidden, who decided it, and why.",
     filtros: {
       etiqueta: "Thread type",
@@ -1125,8 +1127,8 @@ export const EN: Textos = {
       other: "Another reason",
     },
     cargandoHilos: "Loading threads…",
-    vacio: "No threads here yet.",
-    vacioDentro: "Start the first one with the button above.",
+    vacio: "The first conversation can be yours",
+    vacioDentro: "It shows up right here, for everyone to read.",
     fila: {
       en: (topic: string) => `in ${topic}`,
       mensajes: (n: number) => cuenta(n, "post", "posts"),
@@ -1369,6 +1371,9 @@ export const EN: Textos = {
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "House rules",
+      /** Lo que dice la puerta sin abrirla. */
+      nota: "Three rules and the public moderation log",
+      cambian: "These rules can change at any time.",
       lista: ["Defend your favorite.", "Argue with ideas, not with people.", "Welcome whoever is new."],
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
@@ -1387,6 +1392,7 @@ export const EN: Textos = {
       alt: (titulo: string) => `Card with the conversation “${titulo}”`,
     },
     lista: {
+      filtrar: "Filter",
       herramientas: "Sort and filter",
       orden: "Sort by",
       ordenes: { active: "Latest activity", new: "Newest", replies: "Most posts", support: "Most reactions" },
