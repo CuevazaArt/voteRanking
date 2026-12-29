@@ -148,3 +148,7 @@ The review with a browser, a screen reader and Axe is still missing; it is plann
 - **Texts and titles:** written for the alpha on December 14, 2026, pending review. They live in `frontend/lib/i18n/es.ts` and, translated, in the other dictionaries in that folder ([IDIOMAS.md](IDIOMAS.md)), with tests in `diccionarios.test.ts`. The home page title no longer uses a name that is another party's registered trademark: the site's own texts do not use other parties' trademarks.
 - The catalogs (another task): when they exist, their topics add their categories with `seed`.
 - The grand party of the season close (level 4): when and how it is shown.
+
+## Lists with no votes yet
+
+Decided on December 28, 2026. A candidate with no votes has no place to announce: the row, the podium and the cards say "No votes yet", with no place, no "0 votes" and no race against others at zero. The race of a topic is told only between candidates that already have votes (`carreraConVotos` in `lib/rivalidad.ts`). The order of the list does not change, and the ribbon keeps its numbers because it is an order the person arranges.
