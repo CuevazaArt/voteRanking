@@ -25,7 +25,7 @@ On December 17, 2026 the first real free vote and the first real paid vote were 
 The site is already public and on the Testnet, with no real money.
 
 1. **Private link, no lock.** 10 to 20 people are invited by message with the site's link and the wallet guide. Anyone who arrives can vote. It is the simplest option and the one that gets least in the way of measuring the voting experience.
-2. **Wallet list.** Browsing stays open to everyone, but voting and writing in the forum work only with the wallets on a list kept by the reader (a variable in Render). Each guest sends their Testnet address beforehand. It protects the forum from spam, but it adds a step.
+2. **Wallet list.** Browsing stays open to everyone, but voting and writing in the forum work only with the wallets on a list kept by the reader (a variable on the server). Each guest sends their Testnet address beforehand. It protects the forum from spam, but it adds a step.
 3. **Invitation codes.** Each guest receives a code that activates their wallet the first time. It is the most closed option and the one that takes the most building.
 
 Recommendation: option 1, because it is the Testnet with no money and what we want to learn is whether a new fan votes in a few taps. If spam appears, option 2 can be added later without changing anything else.
@@ -34,8 +34,8 @@ Recommendation: option 1, because it is the Testnet with no money and what we wa
 
 The plan asks for "basic and respectful measurement of use, with consent, to learn (without selling or sharing data)".
 
-1. **Our own measurement in the database.** A notice asks for permission the first time; only if the fan accepts, the site sends the reader a few events with no IP and no name (page viewed by type, vote sheet opened, vote signed, vote confirmed, vote failed and at which step, share). They are stored in Neon with a date and deleted after 90 days. There are no third parties. It has to be built and added to the privacy notice.
-2. **Vercel Web Analytics.** It comes with Vercel and uses no cookies, but it counts only visits per page (not the path of the vote) and the data stays in Vercel. The Hobby plan has an event limit that was not checked today.
+1. **Our own measurement in the database.** A notice asks for permission the first time; only if the fan accepts, the site sends the reader a few events with no IP and no name (page viewed by type, vote sheet opened, vote signed, vote confirmed, vote failed and at which step, share). They are stored in our database with a date and deleted after 90 days. There are no third parties. It has to be built and added to the privacy notice.
+2. **The web host's own analytics.** It comes with the hosting and uses no cookies, but it counts only visits per page (not the path of the vote) and the data stays with the host. It has an event limit that was not checked today.
 3. **No automatic measurement.** We learn from the chain (votes), from the forum and from a short survey of the guests.
 
 Recommendation: option 1, because it is the only one that measures at which step of the vote people stop, which is exactly what has to be decided for the beta.

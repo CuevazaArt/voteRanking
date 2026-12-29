@@ -2,7 +2,7 @@
 
 > **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-> **SWITCHED OFF and PROVISIONAL.** It is switched on with `VR_ASISTENTE=1` and a key in Render. The reasons, the phrases, the caps and the model are starting values and are still to be decided (section 8). The phrases in the six languages are drafts and are not legal advice.
+> **SWITCHED OFF and PROVISIONAL.** It is switched on with `VR_ASISTENTE=1` and a key on the server. The reasons, the phrases, the caps and the model are starting values and are still to be decided (section 8). The phrases in the six languages are drafts and are not legal advice.
 
 Approved on December 22, 2026 as stage 1: to guide whoever proposes something, without them having to know about laws. It runs in the reader, with the same AI provider as the translation (`TRADUCCION.md`). **It decides nothing:** what is green still goes through the usual curation, and what is red can always be seen by a person.
 
@@ -80,7 +80,7 @@ One review costs about 0.0004 USD with that model: 3,000 are around 1 USD per mo
 
 1. **Measure first.** With the key set: `python -m voteranking_indexer asistente probar`. It runs the 38 cases of `asistente_casos.json` through the real model, says which ones it got wrong and costs a couple of cents.
 2. Publish the line of the privacy notice.
-3. Set `VR_ASISTENTE=1` in Render. The site finds out by itself.
+3. Set `VR_ASISTENTE=1` on the server. The site finds out by itself.
 4. To switch it off, remove the variable. What is waiting for a person stays in Moderation.
 
 The tests (`indexer/tests/test_asistente.py`, `frontend/lib/asistente.test.ts`, `frontend/navegador/asistente.test.ts`) use a fake reviewer and never call the provider.

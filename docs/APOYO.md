@@ -6,7 +6,7 @@ On December 15, 2026 the request was to start with this button, to leave the doo
 
 ## 1. What the fan sees
 
-1. In the header there is a pink button, **♥ Support**, and a link in the footer. Both lead to `/apoyar`.
+1. In the header there is a pink button, **♥ Support**, and a link in the footer. Both lead to `/contribute`.
 2. The page offers three amounts (1, 5 and 20 XRP; 5 comes selected) and "Other amount", between 0.1 and 1,000 XRP.
 3. If no wallet is connected, the button connects it first. After that it says exactly what is going to happen: "Support with 5 XRP".
 4. It is signed in Xaman: a button on a phone, a QR code on a computer.
@@ -94,7 +94,7 @@ With more than one active form, the page will need a form selector; today it doe
 |---|---|
 | Forms of support, reading the amount, note and transaction, with tests | `frontend/lib/apoyo.ts`, `apoyo.test.ts` |
 | All the Support texts, in the six languages, with tests | the `apoyo` section of each dictionary in `frontend/lib/i18n/` (`es.ts` is the source one), `i18n/apoyo.test.ts` |
-| Page, one per language (`/en/apoyar`, `/es/apoyar`…) | `frontend/app/[lang]/contribute/page.tsx` |
+| Page, one per language (`/en/contribute`, `/es/contribute`…) | `frontend/app/[lang]/contribute/page.tsx` |
 | Panel to choose, sign and give thanks | `frontend/components/SupportPanel.tsx` |
 | Header button and footer link | `frontend/app/[lang]/layout.tsx` |
 | Thank-you sound and party | `thanks` in `frontend/lib/sound.ts`, `celebrateSupport` in `frontend/lib/celebrate.ts` |

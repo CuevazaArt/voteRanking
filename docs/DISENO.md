@@ -224,7 +224,7 @@ It must be **self-protective but at the same time permissive**. [Decided] The te
 | Reader and ranking | Python, xrpl-py, FastAPI, PostgreSQL | `indexer/` |
 | Design and legal | Markdown | `docs/` |
 
-Resources and technologies to grow: `RECURSOS_Y_STACK.md`. Stack of the alpha and decisions of December 13, 2026 (own forum, reader on Render, PostgreSQL from the start, forum only with a wallet until it matures): `PLAN_ALPHA.md`. Database: Neon; voluntary data tied to the wallet with consent, email later. [Decided]
+Resources and technologies to grow: `RECURSOS_Y_STACK.md`. Stack of the alpha and decisions of December 13, 2026 (own forum, reader on an always-on server, PostgreSQL from the start, forum only with a wallet until it matures): `PLAN_ALPHA.md`. Database: managed PostgreSQL; voluntary data tied to the wallet with consent, email later. [Decided]
 
 The data model (network of nodes and relations, dimensions as sibling rankings, seasons, vote in force versus historical, history of positions and season snapshots) **is already in the code** and is explained in `DATOS_EN_RED.md`. It is a starting point: the rules can be adjusted with experience and everything is recalculated from the chain. The Fan Ranking (`RANKING_DE_FANS.md`) and the Jury Room (`FORO_Y_CICLO.md`) are also in the code.
 

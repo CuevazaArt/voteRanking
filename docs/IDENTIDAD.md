@@ -71,7 +71,7 @@ When all the rankings of a topic are archived, the topic leaves the general rank
 - **The countdown** goes in the topic's row: "Says goodbye in 2 days and 5 hours". It is jacaranda violet; on the last day it turns cempasúchil gold and in the last hour pink. In the last ten seconds one marimba beat sounds per second (`components/CuentaAtras.tsx`).
 - **The farewell party:** when the topic has already left, the garland comes down one last time and the paper falls slowly, without bursting, while the marimba goes down the scale. It happens only once per browser and per exit. With "reduce motion" it only sounds.
 - **The farewell card** stays 24 hours under the general ranking: "See you soon", with the place and the votes it left with (`components/Despedidas.tsx`).
-- The timings and the rules are in `lib/despedida.ts`, with tests; the texts, in the dictionaries of `lib/i18n/` ([IDIOMAS.md](IDIOMAS.md)). The farewell can also be seen and heard at `/identidad`.
+- The timings and the rules are in `lib/despedida.ts`, with tests; the texts, in the dictionaries of `lib/i18n/` ([IDIOMAS.md](IDIOMAS.md)). The farewell can also be seen and heard at `/identity`.
 
 The tests (`sound.test.ts`) watch that everything is in G major, that nothing clips, that the fanfare grows with the vote's weight and that the farewell goes down and slows.
 

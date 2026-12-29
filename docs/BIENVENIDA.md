@@ -46,7 +46,7 @@ Decision of December 21, 2026 (point 21): the word "free" no longer names the vo
 | | English | Spanish | Japanese | Korean | Portuguese | German |
 |---|---|---|---|---|---|---|
 | Each wallet's vote | Your vote | Tu voto | あなたの1票 | 내 한 표 | Seu voto | Deine Stimme |
-| The extra, paid votes | Boost | Empujón | ひと押し | 밀어주기 | Empurrão | Schub |
+| The paid support | Boost | Empujón | ひと押し | 밀어주기 | Empurrão | Schub |
 | In tables | Fan votes / Boosts | Votos de fans / Empujones | ファンの票 / ひと押し | 팬 투표 / 밀어주기 | Votos de fãs / Empurrões | Fan-Stimmen / Schübe |
 
 - Where the cost matters it is stated in full: "Your vote has no price. Just the network's tiny fee."

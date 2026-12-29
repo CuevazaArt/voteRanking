@@ -61,7 +61,7 @@ The public response carries the address of each fan who joined, as already happe
 
 ## One person, once
 
-Wallets funded by the same account are a single person: they do not give each other points. The Testnet faucet funds everyone, so its address must be in `VR_FONDEADORES_COMUNES` (Render). **Without it, after the funding accounts are read from Moderation, almost nobody would have Visionary or Good juror points.**
+Wallets funded by the same account are a single person: they do not give each other points. The Testnet faucet funds everyone, so its address must be in `VR_FONDEADORES_COMUNES` (on the server). **Without it, after the funding accounts are read from Moderation, almost nobody would have Visionary or Good juror points.**
 
 While building this, two earlier things were fixed:
 

@@ -2,7 +2,7 @@
 
 > **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-> **DRAFT.** Switched off until a lawyer reviews what is stored and for how long. It is switched on with `VR_REPORTE_RAPIDO=1` in Render.
+> **DRAFT.** Switched off until a lawyer reviews what is stored and for how long. It is switched on with `VR_REPORTE_RAPIDO=1` on the server.
 
 Requested on December 21, 2026 (point 29 of the alpha review): a quick report button, with no reply to the user, with a record of origin and associates, as a fast indicator. For the origin the **daily fingerprint** was chosen.
 
@@ -41,7 +41,7 @@ It is the one from the contact form, now in a single place (`indexer/voteranking
 - Each use has its own fingerprint: a report cannot be joined with the name and email of a contact message.
 - On IPv6 the home network (/64) counts, not the full address, which the same device changes whenever it wants.
 
-**Limits that remain.** While the salt exists (two days at most), whoever has the database and the key at the same time can undo the fingerprints of those days; Neon also allows going back a few hours. Two people on the same connection count as one; a person who changes networks, or who reports without an account on different days, counts more than once. Without `VR_BRIDGE_KEY`, a program that calls the reader directly can invent addresses and inflate the count.
+**Limits that remain.** While the salt exists (two days at most), whoever has the database and the key at the same time can undo the fingerprints of those days; the database can also be taken back a few hours. Two people on the same connection count as one; a person who changes networks, or who reports without an account on different days, counts more than once. Without `VR_BRIDGE_KEY`, a program that calls the reader directly can invent addresses and inflate the count.
 
 ### How long: proposal for the lawyer
 
