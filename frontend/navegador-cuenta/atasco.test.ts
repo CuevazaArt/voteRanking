@@ -168,6 +168,17 @@ const llegar = (p: Page) => p.goto(`${SITIO}${RANKING}`, { waitUntil: "networkid
 const hoja = (p: Page) => p.locator("dialog.sheet[open]");
 const abrirHoja = (p: Page) => p.getByRole("button", { name: /^Vote for / }).first().click();
 const votar = (p: Page) => hoja(p).getByRole("button", { name: /^Give my vote to/ }).click();
+/**
+ * Irse a Xaman con la página cerrada, y volver. Lo que pasa allá se pone con la página ya fuera: si
+ * se pone con ella viva, a veces alcanza a verlo, confirma el voto ella misma y no deja nada que
+ * retomar al recargar. La prueba fallaba entonces a ratos sin que el sitio fallara.
+ */
+async function irseYVolver(p: Page, mientras: () => unknown) {
+  const donde = p.url();
+  await p.goto("about:blank");
+  await mientras();
+  await p.goto(donde, { waitUntil: "load" });
+}
 const vueltaDeXaman = (reto: string) => `${SITIO}${RANKING}?access_token=${jwt(ANA)}&state=${reto}&token_type=bearer`;
 
 async function sinFallas(p: Page, donde: string, contexto: string) {
@@ -328,8 +339,7 @@ test("recargar con el voto ya firmado lo retoma: no se pide otro pago", async ()
     await abrirHoja(pagina);
     await votar(pagina);
     await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
-    m.solicitudes[0].txid = "TX1";
-    await pagina.reload({ waitUntil: "load" });
+    await irseYVolver(pagina, () => { m.solicitudes[0].txid = "TX1"; });
     await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
     assert.equal(m.solicitudes.length, 1);
     assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-solicitud:voto")), null);
@@ -345,14 +355,40 @@ test("volver con el voto ya contado y Xaman sin contestar: se confirma, sin un a
     await abrirHoja(pagina);
     await votar(pagina);
     await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
-    m.solicitudes[0].txid = "TX1";
-    m.votos.push(m.solicitudes[0]);
-    await contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
-    await pagina.reload({ waitUntil: "load" });
+    await irseYVolver(pagina, () => {
+      m.solicitudes[0].txid = "TX1";
+      m.votos.push(m.solicitudes[0]);
+      return contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
+    });
     await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
     assert.equal(await hoja(pagina).getByText("couldn't check").count(), 0);
     assert.equal(m.solicitudes.length, 1);
     await pagina.screenshot({ path: `${CAPTURAS}espera-volver-ya-contado.png` });
+  } finally {
+    await contexto.close();
+  }
+});
+
+// La wallet se conoce antes que la sesión: el lector tiene que preguntar con la sesión en cuanto llega. Sin ella,
+// a quien oculta sus votos el lector no le dice nada, y la hoja se quedaba en "te toca abrir Xaman".
+test("volver con el voto ya contado y la sesión tardando: se confirma igual", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    await irseYVolver(pagina, async () => {
+      m.solicitudes[0].txid = "TX1";
+      m.votos.push(m.solicitudes[0]);
+      await contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
+      await contexto.route("**/api/forum/me", async (ruta) => {
+        await new Promise((listo) => setTimeout(listo, 1_000));
+        await ruta.fallback();
+      });
+    });
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(m.solicitudes.length, 1, "un solo pago");
   } finally {
     await contexto.close();
   }
@@ -388,10 +424,11 @@ test("votar desde la barra, lejos del tema, y volver con el voto ya contado: se 
     await mitad.click();
     await votar(pagina);
     await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
-    m.solicitudes[0].txid = "TX1";
-    m.votos.push(m.solicitudes[0]);
-    await contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
-    await pagina.reload({ waitUntil: "load" });
+    await irseYVolver(pagina, () => {
+      m.solicitudes[0].txid = "TX1";
+      m.votos.push(m.solicitudes[0]);
+      return contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
+    });
     await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
     assert.equal(await hoja(pagina).getByText("couldn't check").count(), 0);
     assert.equal(new URL(pagina.url()).pathname, "/en/fans");
