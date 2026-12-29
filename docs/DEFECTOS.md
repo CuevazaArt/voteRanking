@@ -52,7 +52,7 @@ How to read it:
 - **Who it affects:** only someone who arrives without JavaScript at an address that does not exist. The response is already 404 and tells search engines not to store it.
 - **The way out tried locally:** that the page that catches unknown addresses be written out complete, in its language, and that `middleware.ts` give it the 404 by comparing with the list of pages, which is produced automatically at build time.
 - **What it does not cover:** a ranking, a candidate, a thread or a comment that does not exist. Only its page knows that, and Next empties it all the same.
-- **The risk:** it cannot be confirmed locally that Vercel respects the 404 set from `middleware.ts`. If it does not, those addresses would answer 200.
+- **The risk:** it cannot be confirmed locally that the web host respects the 404 set from `middleware.ts`. If it does not, those addresses would answer 200.
 - **Recommendation:** leave it as it is for now.
 
 ## Large

@@ -4,7 +4,7 @@
 
 Two catalogs pre-curated by the staff to start the alpha with topics that have no intellectual property protection (idea of December 14: start with free elements and concepts while the framework for pop culture is put together).
 
-The files live inside the reader, in `indexer/voteranking_indexer/fundacion/`, because Render publishes only the `indexer` folder. **An empty database fills itself:** on startup, the reader loads there the Grand Ranking (`gran-ranking.json`), the two catalogs and their translations (`catalog.found`). If the database already holds something, it touches nothing.
+The files live inside the reader, in `indexer/voteranking_indexer/fundacion/`, because the server receives only the `indexer` folder. **An empty database fills itself:** on startup, the reader loads there the Grand Ranking (`gran-ranking.json`), the two catalogs and their translations (`catalog.found`). If the database already holds something, it touches nothing.
 
 | Catalog | File | For whom | Galaxies | Topics | Candidates |
 |---|---|---|---|---|---|
@@ -83,5 +83,5 @@ Written on December 14, 2026. In each candidate, `"textos": "listos"` means that
 - **Review of the texts [To be decided]:** the titles, the mottos and the alternative texts are already written (section 6). All the candidates stay in `borrador` until the staff approves them and resolves their notices.
 - **Images:** each candidate describes the image it needs; all of them the project's own or in the public domain.
 - **Initial order with everything at 0 [To be decided]:** if all start at 0, the first on the list has an advantage. Suggested: random order on each visit, or alphabetical.
-- **Example catalog in the alpha:** switched off. `catalogo_ejemplo.json` is only for testing locally. Until December 28, 2026 it carried characters from other people's works and real people; since then it carries figures from public-domain myths and legends (Merlin, Circe, Grendel…). It was switched off in the Render panel on December 17, 2026, but `render.yaml` still said `VR_SEED_EXAMPLE="1"` and on the 24th it was loaded again when that file changed. Now it says `"0"` and a test guards it (`indexer/tests/test_deploy.py`).
-- **Which topic debuts:** still open in the main chat.
+- **Example catalog in the alpha:** switched off. `catalogo_ejemplo.json` is only for testing locally. Until December 28, 2026 it carried characters from other people's works and real people; since then it carries figures from public-domain myths and legends (Merlin, Circe, Grendel…). It was switched off in the server's settings on December 17, 2026, but its configuration file still said `VR_SEED_EXAMPLE="1"` and on the 24th it was loaded again when that file changed. Now it says `"0"` and a test guards it (`indexer/tests/test_deploy.py`).
+- **Which topic debuts [To be decided].**

@@ -4,7 +4,7 @@
 
 For the closed alpha (milestone 6) we count visits and actions to learn what
 works and what does not. The founder decided it on December 17, 2026: our own
-measurement in Neon, with no IP address, deleted after 90 days, with no third parties. Nothing is counted
+measurement in our database, with no IP address, deleted after 90 days, with no third parties. Nothing is counted
 until the person says yes.
 
 ## What the person sees
@@ -64,7 +64,7 @@ address, the IP address, the text written or the browser.
   with each batch. The reader **does not store the code**: it stores a signed fingerprint
   (HMAC) made with the server's key. Without the key there is no way back to the code.
 - The key is `VR_CONTACT_SECRET` (the same one as the contact form). If it is not
-  set, it is derived from the database URL: changing the Neon password changes
+  set, it is derived from the database URL: changing the database password changes
   the fingerprints and everyone looks like a new visitor from that day on.
 - The IP address is used only by the in-memory rate limiter (40 batches per window per
   visitor, separate from the forum's quota). It is not written anywhere.
@@ -88,7 +88,7 @@ From the site they are reached through the bridge: `/api/forum/measure`,
 The summary gives visitors, alpha visitors, how many came back on another day,
 visitors and events per day, events by name, the 20 most viewed pages and, of those who voted, how many
 opened the AI panel (`ai_panel`).
-There is no screen yet: it is requested with the admin session or read in Neon, for
+There is no screen yet: it is requested with the admin session or read in the database, for
 example:
 
 ```sql
@@ -121,4 +121,4 @@ GROUP BY name, detail ORDER BY name, detail;
 
 - Review by the lawyer before leaving the alpha (it goes together with the rest of the
   privacy notice).
-- An admin screen for the summary, if more than Neon is needed.
+- An admin screen for the summary, if reading the database is not enough.

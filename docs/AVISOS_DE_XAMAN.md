@@ -67,17 +67,17 @@ Simulated with the reader's real code and a fake Xaman (`herramientas/firmas/sim
 
 **The cap that remains is Xaman's: about 30 new requests per minute**, about 25 people signing at the same time. A notice does not change it. When it is exceeded nobody loses a vote: whoever is only about to request one is told to try again in a moment. To raise it, Xaman's support has to be asked, and now their condition is met.
 
-The server is not the limit: with 200 people signing in at the same time, on a single test processor, it answered almost everything in less than 0.2 seconds and with no failures. The one on Render is smaller and was not measured.
+The server is not the limit: with 200 people signing in at the same time, on a single test processor, it answered almost everything in less than 0.2 seconds and with no failures. The published one is smaller and was not measured.
 
 ## 6. Switching it on (steps for whoever administers the project)
 
-There are no new secrets or variables: it uses `VR_XAMAN_API_SECRET`, which is already in Render.
+There are no new secrets or variables: it uses `VR_XAMAN_API_SECRET`, which is already on the server.
 
 1. **After** this change is published, go to the Xaman console, https://apps.xaman.dev, and open the app `voteRanking`.
-2. In the app's settings, find the field for the notice address (**webhook**) and paste: `https://voteranking-lector.onrender.com/xaman/notice`
+2. In the app's settings, find the field for the notice address (**webhook**) and paste the reader's public address followed by `/xaman/notice`.
 3. Save. Do not change anything else.
 
-**Checking that it is set up correctly:** connect or vote once with Xaman, and open `https://voteranking-lector.onrender.com/health`. At the end, `signature_notices` says:
+**Checking that it is set up correctly:** connect or vote once with Xaman, and open the reader's public address followed by `/health`. At the end, `signature_notices` says:
 
 | It says | It means |
 | --- | --- |
@@ -85,7 +85,7 @@ There are no new secrets or variables: it uses `VR_XAMAN_API_SECRET`, which is a
 | `not_seen` | None has arrived since the server started. This is normal right after publishing and before the first signature |
 | `missing` | Something was signed and its notice did not arrive: check the address |
 
-If the Render **Logs** show "Llegó un aviso que no está firmado con el secreto de Xaman", the address is correct and what does not match is the signature: report it, because a real notice has to be looked at.
+If the reader's log shows "Llegó un aviso que no está firmado con el secreto de Xaman", the address is correct and what does not match is the signature: report it, because a real notice has to be looked at.
 
 **Until you do it, everything keeps working as before**, and with fewer calls because of the caps in section 3: in the simulation it held 16 people signing at the same time. What is missing without the address is finding out soon when a page loses the live message: the worst wait went from 5 to 14 seconds with 16 people, and from 5 to about 90 with 25. To switch it off, delete the address in the console.
 

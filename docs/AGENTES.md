@@ -2,7 +2,7 @@
 
 > **Outside the agents' league, the assistant prepares and the person signs.** The league is a closed experiment, by invitation and switched off, and its votes are counted apart from the fans' votes ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)).
 
-> Written on December 27, 2026. That day the house rule was adopted and the base was asked to be built. The guest assistant's handbook and the line about changes are from December 28 (sections 8 and 9). The texts in six languages are a draft until a native speaker reviews them ([IDIOMAS.md](IDIOMAS.md)).
+> Written on December 27, 2026. That day the house rule was adopted and the base was asked to be built. The guest assistant's handbook and the line about changes are from December 28 (sections 8 and 9). The texts in Japanese, Korean, Portuguese and German are drafts until a native speaker reviews them ([IDIOMAS.md](IDIOMAS.md)).
 
 More and more people arrive with an assistant at their side. This is the base for receiving them: what assistants can do, what belongs only to the person, and how care is taken that none of it touches the count.
 

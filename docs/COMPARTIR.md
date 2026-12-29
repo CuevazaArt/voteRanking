@@ -61,7 +61,7 @@ The Facebook and Reddit links are recorded as `documentado: false` in `frontend/
 ## The rules
 
 1. **A button is an ordinary link.** The site loads no programs, images or widgets from any network. No network knows that someone visited voteRanking until that person taps a button. The links open in another tab with `rel="noopener noreferrer"`.
-2. **Only the network that works today goes in color.** The rest goes in gray, with "Coming soon" written on it. The gray accompanies; the status is read (the same as in `INDICATIVOS.md`).
+2. **Only the network that works today goes in color.** The rest goes in gray, with "Not from the web yet" written on it. The gray accompanies; the status is read (the same as in `INDICATIVOS.md`).
 3. **The name is written, next to the logo.** The logo is decorative (what is read is the name). See the next section.
 4. **The color is the network's own and what goes on top of it can be read.** Each pair of color and ink meets AA contrast (4.5 to 1). The black buttons (X and Threads) have a light border so that they show on the night background.
 5. **No sponsorship.** No text says "official", "partner" or "partnership". The notice under the buttons says that the names belong to their owners and that there is no affiliation.

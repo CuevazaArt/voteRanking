@@ -1,6 +1,6 @@
 # The AI Panel of each topic
 
-> **SWITCHED OFF.** It is switched on in Render with `VR_PANEL=1` and a spending cap (`VR_PANEL_MES_USD`), after its sentence is added to the privacy notice (section 7). Without both, or without a key, it does not appear in any topic and nothing else changes. Switching it on costs money, so it is a pending decision.
+> **SWITCHED OFF.** It is switched on with `VR_PANEL=1` on the server and a spending cap (`VR_PANEL_MES_USD`), after its sentence is added to the privacy notice (section 7). Without both, or without a key, it does not appear in any topic and nothing else changes. Switching it on costs money, so it is a pending decision.
 
 In each topic, the favorite that each of three AI models gave, apart from what the fans voted. Decided on December 27, 2026: build it directly, with three models from the same provider that the translation already uses, and with each one giving its favorite only once.
 
@@ -84,11 +84,11 @@ With a cap of 1 USD the first round may not be completed that month and may cont
 | --- | --- | --- |
 | `VR_PANEL` | off | `1` switches it on |
 | `VR_PANEL_MES_USD` | **off** | Spending cap per month, in dollars. It has no default value: it has to be written |
-| `VR_PANEL_CLAVE` | uses `VR_TRADUCIR_CLAVE` | The Anthropic key. Secret: Bitwarden first. Not used with Nebius |
+| `VR_PANEL_CLAVE` | uses `VR_TRADUCIR_CLAVE` | The Anthropic key. Secret: the secrets manager first. Not used with Nebius |
 | `VR_PANEL_MES_PREGUNTAS` | 200 | Cap on questions per month |
 | `VR_PANEL_MODELOS` | the provider's three | The models, separated by commas |
 | `VR_PANEL_PROVEEDOR` | `anthropic` | Who serves the models: `anthropic` or `nebius`. With any other word the panel stays off |
-| `VR_NEBIUS_CLAVE` | **off** with Nebius | The Nebius Token Factory key. Secret: Bitwarden first. It is the only one that is sent to Nebius |
+| `VR_NEBIUS_CLAVE` | **off** with Nebius | The Nebius Token Factory key. Secret: the secrets manager first. It is the only one that is sent to Nebius |
 
 ## 7. Switching on, asking again and switching off
 
@@ -103,7 +103,7 @@ With a cap of 1 USD the first round may not be completed that month and may cont
    | ja | テーマのAIパネルを開く操作 |
    | ko | 주제의 AI 패널 열기 |
 
-2. In Render, in the reader, add `VR_PANEL=1` and `VR_PANEL_MES_USD=2`. With the translation key already set, no other key is needed. With Nebius, also add `VR_PANEL_PROVEEDOR=nebius` and `VR_NEBIUS_CLAVE` (section 11).
+2. On the server, in the reader's variables, add `VR_PANEL=1` and `VR_PANEL_MES_USD=2`. With the translation key already set, no other key is needed. With Nebius, also add `VR_PANEL_PROVEEDOR=nebius` and `VR_NEBIUS_CLAVE` (section 11).
 3. The reader starts by itself, topic by topic. Each panel appears when its three models have finished.
 4. To ask again for one topic: `python -m voteranking_indexer panel otra-vez <topic>`. It spends three questions. The earlier answers stay visible until the three new ones are in.
 5. To switch it off, remove `VR_PANEL`. It disappears from the topics and what was answered stays stored.
@@ -180,7 +180,7 @@ On a site that compares providers, on December 21, 2026 the three cost between 0
 ### Switching it on with Nebius
 
 1. Open the account at Nebius Token Factory and create a key. Whoever administers the project opens the account.
-2. Store the key in Bitwarden (project `vr-produccion`) as `VR_NEBIUS_CLAVE`, and from there take it to Render. Never in the chat or in the repository.
+2. Store the key in the secrets manager as `VR_NEBIUS_CLAVE`, and from there take it to the server. Never in a chat or in the repository.
 3. Before spending anything, in the reader: `python -m voteranking_indexer panel`. It says whether the three models are in the Nebius list, with their price, and how much one round would cost.
 4. If one is missing, put another in `VR_PANEL_MODELOS`.
 5. The steps of section 7, with `VR_PANEL_PROVEEDOR=nebius`.
