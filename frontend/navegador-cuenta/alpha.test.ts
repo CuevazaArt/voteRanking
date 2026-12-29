@@ -194,6 +194,8 @@ for (const idioma of CODIGOS) {
       await mesa.getByRole("button", { name: T.voto.mesa.votarPor("Merlin"), exact: true }).click();
       await hoja(pagina).getByRole("button", { name: T.voto.hoja.unaFirma.votar }).waitFor();
       assert.equal(await hoja(pagina).locator(".practica-antes").innerText(), anuncio);
+      const boton = hoja(pagina).locator(".practica-antes .link-button");
+      assert.ok(await boton.evaluate((e) => e.clientWidth < e.parentElement!.clientWidth * 0.8), "el enlace no parte la frase");
       await captura("2-hoja");
       await cumple(pagina, "la hoja sin wallet", "dialog.sheet[open]");
       await hoja(pagina).getByRole("button", { name: T.voto.hoja.unaFirma.votar }).click();
