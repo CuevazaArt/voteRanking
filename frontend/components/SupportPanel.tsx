@@ -8,6 +8,7 @@ import { enlaceDeTransaccion } from "@/lib/explorador";
 import { celebrateSupport } from "@/lib/celebrate";
 import { Cancelada, conTope } from "@/lib/espera";
 import { WalletProblem, type SignPrompt } from "@/lib/wallets";
+import AbrirXaman from "./AbrirXaman";
 import EnlaceAfuera from "./EnlaceAfuera";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
@@ -215,9 +216,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
         ) : (
           <>
             <p>{prompt.pushed ? t.firma.enviada : t.firma.abre}</p>
-            <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">
-              {t.firma.abrir}
-            </a>
+            <AbrirXaman link={prompt.link} texto={t.firma.abrir} />
             {prompt.qr && (
               <figure className="qr">
                 <img src={prompt.qr} width={220} height={220} alt={t.firma.qr} />

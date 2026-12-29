@@ -618,6 +618,62 @@ test("al firmar, Xaman abre otra vez la página del tema, y ahí se ve el voto",
   }
 });
 
+/** Toca el botón que abre Xaman y vuelve al sitio, como cuando Xaman abrió sin la solicitud. */
+async function abrirYVolver(contexto: BrowserContext, p: Page, nombre: string) {
+  const otra = contexto.waitForEvent("page");
+  await hoja(p).getByRole("link", { name: nombre }).click();
+  await (await otra).close();
+  await p.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); });
+}
+
+test("Xaman abrió sin mostrar la solicitud: al volver se puede abrir otra vez, y es la misma", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    const enlace = hoja(pagina).getByRole("link", { name: "Open Xaman to sign" });
+    await enlace.waitFor();
+    const antes = await enlace.getAttribute("href");
+    // Mirar otra pestaña sin haber tocado el botón no es volver de Xaman.
+    await pagina.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    await pagina.waitForTimeout(3_500);
+    assert.equal(await hoja(pagina).getByText("Didn't the request show up").count(), 0, "todavía no abrió Xaman");
+    await abrirYVolver(contexto, pagina, "Open Xaman to sign");
+    await hoja(pagina).getByText("Didn't the request show up in Xaman?").waitFor();
+    const otraVez = hoja(pagina).getByRole("link", { name: "Open Xaman again" });
+    assert.equal(await otraVez.getAttribute("href"), antes, "es el mismo enlace");
+    await cumple(pagina, "con la salida para abrirla otra vez");
+    await pagina.screenshot({ path: `${CAPTURAS}espera-4-otra-vez.png` });
+    // Al abrirla otra vez, Xaman sí la muestra: el aviso se quita, y se firma.
+    m.solicitudes[0].vista = true;
+    await abrirYVolver(contexto, pagina, "Open Xaman again");
+    await enlace.waitFor();
+    await hoja(pagina).getByText("Didn't the request show up").waitFor({ state: "detached" });
+    m.solicitudes[0].txid = "TX1";
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(m.solicitudes.length, 1, "nunca se pidió otra firma");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("en la computadora no se ofrece abrir Xaman otra vez: ahí se escanea el código", async () => {
+  const { contexto, pagina } = await visita({ dentro: true, celular: false });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    await abrirYVolver(contexto, pagina, "Open Xaman to sign");
+    await pagina.waitForTimeout(3_500);
+    assert.equal(await hoja(pagina).getByText("Didn't the request show up").count(), 0);
+    assert.equal(await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).count(), 1);
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("en la computadora no se le pide a Xaman volver a ningún lado", async () => {
   const { contexto, pagina } = await visita({ dentro: true, celular: false });
   try {

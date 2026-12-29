@@ -132,14 +132,10 @@ const INTERNO = "es del propio sitio";
 // anotarlos. Quien añada uno nuevo decide: `Enlace` si es interno, `EnlaceAfuera` si sale
 // del sitio; aquí solo entra lo que no es ninguno de los dos.
 const A_MANO: Record<string, { href: string; veces?: number; porque: string }[]> = {
-  // El viaje a Xaman: el botón "Abrir Xaman" de cada firma. No se toca.
-  "components/EsperaDeXaman.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
-  "components/ForumSession.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
+  // El viaje a Xaman: el botón "Abrir Xaman" de cada firma, uno solo para todas. No se toca.
+  "components/AbrirXaman.tsx": [{ href: "{link}", porque: XAMAN }],
   "components/HojaDeConexion.tsx": [{ href: "{prompt.link}", veces: 2, porque: XAMAN }],
-  "components/SupportPanel.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
   "components/TopicCycle.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
-  "components/VoteSheet.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
-  "components/Sorteo.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
   // Internos que no pasan por `Enlace`.
   "components/ComoSeEscribio.tsx": [{ href: "{ruta(AGENTES)}", porque: `${INTERNO}, y abre en otra pestaña a propósito: el campo no guarda lo escrito al salir` }],
   "components/Bienvenida.tsx": [{ href: "{destino}", porque: `${INTERNO}: funciona antes de que cargue el programa de la página` }],

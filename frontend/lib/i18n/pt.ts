@@ -928,6 +928,9 @@ export const PT: Textos = {
     cancelar: "Cancelar",
     cancelando: "Cancelando…",
     abrir: "Abrir o Xaman",
+    /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
+    otraVez: "Abrir o Xaman de novo",
+    noSalio: "O pedido não apareceu no Xaman? Abra de novo por aqui. É o mesmo pedido, então nada é assinado duas vezes.",
     qrAlt: "QR code para conectar com o Xaman",
     qrPie: "No computador: escaneie com o Xaman.",
     hoja: {

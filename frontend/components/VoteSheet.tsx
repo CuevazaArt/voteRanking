@@ -21,6 +21,7 @@ import {
 import { NO_ENTRO, type Resultado } from "@/lib/veredicto";
 import { WalletProblem, type SignExtras, type SignPrompt, type SignResult } from "@/lib/wallets";
 import { numerosDelPago } from "@/lib/wallets/limite";
+import AbrirXaman from "./AbrirXaman";
 import CintaTrasVotar from "./CintaTrasVotar";
 import { EscenaDelFan, PremioDelFan, useMomento } from "./MomentoDelFan";
 import CierreDeTemporada from "./CierreDeTemporada";
@@ -617,9 +618,8 @@ export default function VoteSheet({
             <div className="sheet-status sheet-firma">
               {prompt && (
                 <>
-                  <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">
-                    {t.firma.abrir}
-                  </a>
+                  <AbrirXaman link={prompt.link} texto={t.firma.abrir} vista={abierta}
+                              alTocar={() => anotar("firmar", "tapped the button that opens the wallet")} />
                   <p className="note firma-vuelta">{t.firma.vuelta}</p>
                   {prompt.qr && (
                     <figure className="qr">
