@@ -13,8 +13,8 @@
 //
 // El lector de mentira da en cada idioma un momento distinto: en inglés, un
 // duelo muy reñido; en español, ocho candidatos con empates y uno sin votos; y
-// en los demás, los temas del frente con un solo voto (pt), con ninguno (ja),
-// con dos empatados (de) y con tres (ko).
+// en los demás, el tema que abre el frente, con sus seis candidatos de verdad,
+// con un solo voto (pt), con ninguno (ja), con dos empatados (de) y con tres (ko).
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -63,13 +63,19 @@ const FRUTA = { galaxy: "fruits", galaxy_name: "Frutas", topic: "best-fruit", ti
 
 
 /** El primero y el tercero de la lista del frente (lib/frente.ts), y uno que no va al frente. */
-const FRENTE = { galaxy: "crypto", topic: TEMAS_AL_FRENTE[0], title: "What is the most iconic phrase in crypto?" };
-const OTRO_DEL_FRENTE = { galaxy: "crypto", topic: TEMAS_AL_FRENTE[2], title: "Which consensus?" };
+const FRENTE = { galaxy: "crypto", topic: TEMAS_AL_FRENTE[0], title: "What is the best consensus mechanism?" };
+const OTRO_DEL_FRENTE = { galaxy: "crypto", topic: TEMAS_AL_FRENTE[2], title: "What is the worst crypto nightmare?" };
+/** Los seis candidatos de verdad del tema que abre: sus nombres largos son los que tienen que caber. */
+const CONSENSOS: [string, string][] = [
+  ["proof-of-work", "Proof of work"], ["validator-list-consensus", "Validator-list consensus"], ["proof-of-stake", "Proof of stake"],
+  ["byzantine-fault-tolerance", "Byzantine fault tolerance"], ["proof-of-authority", "Proof of authority"],
+  ["directed-acyclic-graph", "The directed acyclic graph"],
+];
+/** Por nombre, como los ordena la tira de "elige tu favorito". */
+const POR_NOMBRE = ["Byzantine fault tolerance", "Proof of authority", "Proof of stake", "Proof of work", "The directed acyclic graph", "Validator-list consensus"];
+const conVotos = (...votos: number[]) => CONSENSOS.map(([id, nombre], i): [string, string, number] => [id, nombre, votos[i] ?? 0]);
 const VOTOS_DEL_FRENTE: Record<string, [string, string, number][]> = {
-  pt: [["hodl", "HODL", 1], ["to-the-moon", "“To the moon”", 0], ["wagmi", "WAGMI", 0], ["gm", "gm", 0]],
-  ja: [["hodl", "HODL", 0], ["to-the-moon", "“To the moon”", 0], ["wagmi", "WAGMI", 0], ["gm", "gm", 0]],
-  de: [["hodl", "HODL", 1], ["wagmi", "WAGMI", 1], ["to-the-moon", "“To the moon”", 0], ["gm", "gm", 0]],
-  ko: [["hodl", "HODL", 1], ["wagmi", "WAGMI", 1], ["gm", "gm", 1], ["to-the-moon", "“To the moon”", 0]],
+  pt: conVotos(1), ja: conVotos(), de: conVotos(1, 1), ko: conVotos(1, 1, 1),
 };
 
 /** El tema que abre en cada idioma, con su tabla y su historia. */
@@ -129,7 +135,7 @@ before(async () => {
   sitio.stderr?.on("data", (d) => { salida += String(d); });
   // La portada compilada trae los datos de muestra: se espera a que se rehaga con los del lector.
   const limite = Date.now() + 90_000;
-  const espera = { en: "Coffee vs. Tea", es: "Mango contra Sandía", de: "HODL gegen WAGMI", pt: FRENTE.title, ja: FRENTE.title, ko: FRENTE.title };
+  const espera = { en: "Coffee vs. Tea", es: "Mango contra Sandía", de: "Proof of work gegen Validator-list consensus", pt: FRENTE.title, ja: FRENTE.title, ko: FRENTE.title };
   for (const [idioma, texto] of Object.entries(espera)) {
     for (;;) {
       try {
@@ -416,9 +422,9 @@ test("la cinta del teatro cabe en los seis idiomas en un celular angosto", async
 
 test("con uno, con ninguno, con dos empatados y con tres: siempre hay función, y dice la verdad", async () => {
   const casos = [
-    ["pt", "desfile", (t: Textos) => [t.teatro.solo("HODL", 1), t.teatro.alcanza], 1],
+    ["pt", "desfile", (t: Textos) => [t.teatro.solo("Proof of work", 1), t.teatro.alcanza], 1],
     ["ja", "desfile", (t: Textos) => [t.teatro.nadie], 0],
-    ["de", "duelo", (t: Textos) => [t.teatro.empate("HODL", "WAGMI", 1), t.teatro.desempata], 2],
+    ["de", "duelo", (t: Textos) => [t.teatro.empate("Proof of work", "Validator-list consensus", 1), t.teatro.desempata], 2],
     ["ko", "desfile", (t: Textos) => [t.teatro.empateDeMuchos(3, 1), t.teatro.desempata], 3],
   ] as const;
   await Promise.all(casos.map(([idioma, escena, dice, votos]) => conPortada(CELULAR, idioma, async (p) => {
@@ -439,7 +445,7 @@ test("con uno, con ninguno, con dos empatados y con tres: siempre hay función, 
     await captura(p, `real-${idioma}-2`);
     await p.locator(".teatro-saltar").click();
     await p.locator(".teatro-cinta").waitFor();
-    assert.equal((await orden(p)).length, 4);
+    assert.equal((await orden(p)).length, CONSENSOS.length);
   })));
 });
 
@@ -454,19 +460,19 @@ test("en la primera pantalla de un celular se ve el tema y se puede votar: la ti
     assert.ok(await abajo("#teatro-titulo") < barra, "el tema");
     assert.ok(await abajo(".elige-favorito a") < barra, "cómo votar");
     // Por nombre, no por votos.
-    assert.deepEqual(await p.locator(".elige-favorito li").allInnerTexts(), ["gm", "HODL", "“To the moon”", "WAGMI"]);
+    assert.deepEqual(await p.locator(".elige-favorito li").allInnerTexts(), POR_NOMBRE);
     const t = DICCIONARIOS.pt;
-    const hodl = p.locator(".elige-favorito").getByRole("link", { name: t.teatro.votarPor("HODL") });
-    assert.match((await hodl.getAttribute("href"))!, /most-iconic-crypto-phrase/, "sin JavaScript también lleva a votar");
+    const elegido = p.locator(".elige-favorito").getByRole("link", { name: t.teatro.votarPor("Proof of work") });
+    assert.ok((await elegido.getAttribute("href"))!.includes(`/topic/${FRENTE.topic}?`), "sin JavaScript también lleva a votar");
     // La hoja le pide el tema al lector desde el navegador, a la dirección con que se compiló el sitio.
     await p.context().route("http://localhost:8000/**", (r) => {
       const cuerpo = contesta(new URL(r.request().url()));
       return r.fulfill({ status: cuerpo ? 200 : 404, headers: { "Access-Control-Allow-Origin": "*" }, json: cuerpo ?? {} });
     });
-    await hodl.click();
+    await elegido.click();
     const hoja = p.locator("dialog.sheet[open]");
     await hoja.waitFor();
-    await hoja.getByText("HODL").first().waitFor();
+    await hoja.getByText("Proof of work").first().waitFor();
     assert.equal(new URL(p.url()).pathname, "/pt", "sin salir de la portada");
   });
 });
@@ -475,13 +481,13 @@ test("los temas del frente van primero, en su orden, y los demás más abajo", a
   await conPortada({ ...CELULAR, reducedMotion: "reduce" }, "pt", async (p) => {
     const t = DICCIONARIOS.pt;
     assert.deepEqual(await p.locator("#topics li strong").allInnerTexts(), [FRENTE.title, OTRO_DEL_FRENTE.title]);
-    assert.equal(await p.locator("#topics .frente-va").first().innerText(), t.portada.frente.va("HODL", 1));
+    assert.equal(await p.locator("#topics .frente-va").first().innerText(), t.portada.frente.va("Proof of work", 1));
     assert.equal(await p.locator("#topics .frente-va").count(), 1, "de un tema que no llegó con sus votos no se dice nada");
     // Los demás esperan detrás de su puerta (docs/PUERTAS.md).
     assert.doesNotMatch(await p.locator("#more-topics").innerText(), /mejor fruta/);
     await p.locator("#more-topics > details > summary").click();
     assert.match(await p.locator("#more-topics").innerText(), /mejor fruta/);
-    assert.doesNotMatch(await p.locator("#more-topics").innerText(), /iconic phrase/);
+    assert.doesNotMatch(await p.locator("#more-topics").innerText(), /consensus mechanism/);
     assert.ok(await p.evaluate(() => document.querySelector("#topics")!.getBoundingClientRect().top < document.querySelector("#more-topics")!.getBoundingClientRect().top));
     const { violations } = await new AxeBuilder({ page: p }).include("#topics").include(".teatro").withTags(ETIQUETAS).analyze();
     assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), []);

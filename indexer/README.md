@@ -19,6 +19,8 @@ set -a && . ./.env && set +a
 python -m voteranking_indexer serve  # crea las tablas, lee la cadena y sirve la API en http://localhost:8000
 ```
 
+Las versiones van fijadas: `requirements.txt` y `requirements-dev.txt` dicen qué se usa, y `requirements-constraints.txt` da la versión exacta de cada paquete, también de los que llegan de la mano de otros. Así lo que se publica es lo mismo que pasó las pruebas.
+
 Otros comandos: `sync` (solo lee), `api` (solo responde), `migrate`, `seed`, `check` (revisa catálogos sin base, ver [docs/CATALOGOS.md](../docs/CATALOGOS.md)), `rebuild` y `resync` (ver [docs/DATOS_EN_RED.md](../docs/DATOS_EN_RED.md), sección 7).
 
 Para una cuenta de prueba con XRP de Testnet usa el faucet oficial de XRPL.

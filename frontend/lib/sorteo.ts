@@ -1,13 +1,13 @@
-// El sorteo de piezas únicas: Lucky Draw y sus Treasures (docs/SORTEO.md).
+// El sorteo de piezas únicas: Piece Draw y sus Treasures (docs/SORTEO.md).
 //
 // Aquí vive la cuenta que cualquiera puede repetir, igual que la hace el lector
 // (indexer/voteranking_indexer/draws.py): la huella de la lista publicada, el
-// boleto que señala la huella del ledger de la suerte y la pieza que sale de
+// boleto que señala la huella del ledger del sorteo y la pieza que sale de
 // esa misma huella. Si aquí y allá no dieran lo mismo, lo dicen las pruebas
 // (sorteo.test.ts usa los mismos ejemplos que tests/test_sorteo.py).
 
-/** La página del sorteo. "Lucky Draw" es un nombre propio: no se traduce. */
-export const RUTA_DEL_SORTEO = "/lucky-draw";
+/** La página del sorteo. "Piece Draw" es un nombre propio: no se traduce. */
+export const RUTA_DEL_SORTEO = "/piece-draw";
 export const rutaDelSorteo = (id: string) => `${RUTA_DEL_SORTEO}/${encodeURIComponent(id)}`;
 /** Dónde empieza, dentro de /terms, la parte del sorteo (solo sale con el sorteo encendido). */
 export const ANCLA_DEL_SORTEO = "lucky-draw";
@@ -49,7 +49,7 @@ export type Sorteo = {
   /** La llave de los sellos: se publica al cerrar la lista. Antes, null. */
   seal_key: string | null;
   closing_ledger: number | null;
-  lucky_ledger: number | null;
+  draw_ledger: number | null;
   ledger_hash: string | null;
   drawn_at: string | null;
   winner: { wallet: string; ticket: string; position: number; attempt: number; withdrawn: boolean } | null;
@@ -125,7 +125,7 @@ export function textoDeLaLista(id: string, cierra: string, boletos: readonly str
 }
 
 /** El texto del que sale el ganador: el sorteo, la huella de la lista, la del
- * ledger de la suerte y el número de intento. */
+ * ledger del sorteo y el número de intento. */
 export const semilla = (id: string, huellaDeLaLista: string, huellaDelLedger: string, intento = 1) =>
   `${PREFIJO}|${id}|${huellaDeLaLista}|${huellaDelLedger.toUpperCase()}|${intento}`;
 
@@ -216,7 +216,7 @@ async function sellosEnOrden(d: Pick<DetalleDelSorteo, "rules" | "seal_commit" |
 
 // ================= La pieza: sale de una huella =================
 
-export const ADJETIVOS = ["Amber", "Velvet", "Lucky", "Midnight", "Golden", "Coral", "Electric", "Quiet", "Wild", "Silver",
+export const ADJETIVOS = ["Amber", "Velvet", "Starlit", "Midnight", "Golden", "Coral", "Electric", "Quiet", "Wild", "Silver",
   "Radiant", "Hidden", "Bright", "Wandering", "First", "Dancing"] as const;
 export const COSAS = ["Comet", "Lantern", "Compass", "Feather", "Crown", "Tide", "Ember", "Kite", "Garden", "Orbit", "Mask",
   "Drum", "Harbor", "Prism", "Seed", "Bell"] as const;

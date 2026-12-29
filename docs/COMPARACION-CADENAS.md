@@ -1,58 +1,60 @@
-# ¿Qué blockchain conviene a voteRanking?
+# Which blockchain suits voteRanking?
 
-> Comparación para decidir. **Nada está cambiado en el código:** el prototipo sigue en la Testnet de XRPL hasta que el fundador elija. Datos revisados el 13 de diciembre de 2026.
+> **Decision made: XRPL.** On December 13, 2026 it was decided to launch only on XRPL, with the core ready for several chains ([MULTICADENA.md](MULTICADENA.md)). This study is the analysis done before that decision and is kept as it was; its recommendation was to stay on XRPL.
 
-Se mide con las prioridades del proyecto (ver `DISENO.md`, sección 1 bis): primero accesibilidad y experiencia de voto, luego costo por voto, facilidad para crear la wallet, protección contra multicarteras e integración y difusión.
+> A comparison for deciding. **Nothing is changed in the code:** the prototype stays on the XRPL Testnet until the founder chooses. Data reviewed on December 13, 2026.
 
-## Opciones
+It is measured against the project's priorities (see `DISENO.md`, section 1 bis): first accessibility and the voting experience, then cost per vote, ease of creating the wallet, protection against multiple wallets, and integration and outreach.
 
-### A. XRPL (lo que hay hoy)
+## Options
 
-- **Votar:** un pago con memo, sin contratos inteligentes. Ya funciona en el código.
-- **Costo por voto:** la comisión de red es una fracción mínima de XRP.
-- **Crear la wallet:** hay que instalar una app (Xaman u otra) y guardar la clave de recuperación. Para activar la cuenta se bloquea una **reserva de 1 XRP** (más 0,2 XRP por cada objeto que tenga la cuenta).
-- **Multicarteras:** esa reserva encarece crear muchas wallets, que es justo el contrapeso que eligió el fundador.
-- **Ecosistema:** cumple el objetivo original de impulsar XRPL. Comunidad más pequeña que la de Ethereum.
+### A. XRPL (what there is today)
 
-### B. Ethereum (red principal)
+- **Voting:** a payment with a memo, without smart contracts. It already works in the code.
+- **Cost per vote:** the network fee is a tiny fraction of an XRP.
+- **Creating the wallet:** an app has to be installed (Xaman or another) and the recovery key has to be saved. To activate the account a **reserve of 1 XRP** is locked (plus 0.2 XRP for each object the account holds).
+- **Multiple wallets:** that reserve makes it more expensive to create many wallets, which is exactly the counterweight the founder chose.
+- **Ecosystem:** it meets the original goal of promoting XRPL. A smaller community than Ethereum's.
 
-- **Costo por voto:** variable y, en momentos de mucho uso, alto para votos pequeños y frecuentes.
-- **Crear la wallet:** MetaMask o similar; misma fricción de clave de recuperación.
-- **Ecosistema:** el más grande, pero el costo choca con "votar fácil y barato". No encaja con el prototipo.
+### B. Ethereum (Mainnet)
 
-### C. Base (red de capa 2 de Ethereum)
+- **Cost per vote:** variable and, at times of heavy use, high for small and frequent votes.
+- **Creating the wallet:** MetaMask or similar; the same recovery-key friction.
+- **Ecosystem:** the largest, but the cost clashes with "voting easily and cheaply". It does not fit the prototype.
 
-- **Costo por voto:** muy bajo; la documentación de Base pone como ejemplo unos 0,002 dólares de ejecución para una transacción grande, más una pequeña comisión de datos.
-- **Crear la wallet:** la mejor de todas. Las *smart wallets* se crean con una **passkey** (huella o Face ID), **sin frase de recuperación** y sin instalar nada.
-- **Voto gratis real:** la app puede **pagar la comisión por el usuario** (paymaster), así el primer voto es gratis de verdad.
-- **Multicarteras:** sin reserva, crear wallets es casi gratis; habría que buscar otro freno (por ejemplo, peso ganado del fan o verificación).
-- **Costo de cambiar:** requiere contratos inteligentes en Solidity y rehacer el lector; se abandona el objetivo de impulsar XRPL.
+### C. Base (an Ethereum layer 2 network)
+
+- **Cost per vote:** very low; Base's documentation gives as an example about 0.002 dollars of execution for a large transaction, plus a small data fee.
+- **Creating the wallet:** the best of all. *Smart wallets* are created with a **passkey** (fingerprint or Face ID), **without a recovery phrase** and without installing anything.
+- **A real free vote:** the app can **pay the fee for the user** (paymaster), so the first vote is truly free.
+- **Multiple wallets:** without a reserve, creating wallets is almost free; another brake would have to be found (for example, weight earned by the fan, or verification).
+- **Cost of switching:** it requires smart contracts in Solidity and redoing the reader; the goal of promoting XRPL is abandoned.
 
 ### D. XRPL EVM Sidechain
 
-- Red compatible con Ethereum, conectada a XRPL, que **usa XRP para pagar comisiones**; está en red principal desde 2025.
-- Permite contratos inteligentes en Solidity sin salir del ecosistema XRP.
-- Ecosistema y uso todavía pequeños; las wallets son del estilo MetaMask, con la misma fricción.
+- An Ethereum-compatible network, connected to XRPL, that **uses XRP to pay fees**; it has been on Mainnet since 2025.
+- It allows smart contracts in Solidity without leaving the XRP ecosystem.
+- Ecosystem and usage are still small; the wallets are MetaMask-style, with the same friction.
 
-## Resumen
+## Summary
 
-| Criterio | XRPL | Ethereum | Base | XRPL EVM |
+| Criterion | XRPL | Ethereum | Base | XRPL EVM |
 |---|---|---|---|---|
-| Experiencia de voto y wallet | Media (app + reserva) | Baja | **Alta** (passkey, voto patrocinado) | Media |
-| Costo por voto | **Mínimo** | Alto y variable | Muy bajo | Bajo |
-| Freno a multicarteras | **Reserva de 1 XRP** | Comisiones | Débil | Débil |
-| Impulsa el ecosistema XRPL | **Sí** | No | No | Sí |
-| Cambio de código | Ninguno | Grande | Grande | Grande |
+| Voting and wallet experience | Medium (app + reserve) | Low | **High** (passkey, sponsored vote) | Medium |
+| Cost per vote | **Minimal** | High and variable | Very low | Low |
+| Brake on multiple wallets | **Reserve of 1 XRP** | Fees | Weak | Weak |
+| Promotes the XRPL ecosystem | **Yes** | No | No | Yes |
+| Code change | None | Large | Large | Large |
 
-## Recomendación
+## Recommendation
 
-**Seguir en XRPL para el prototipo.** Es lo único que cumple el objetivo de impulsar XRPL, mantiene el freno a multicarteras que se eligió y no obliga a rehacer nada. La fricción de la wallet se puede bajar con una guía de creación y con el voto gratis bien visible.
+**Stay on XRPL for the prototype.** It is the only option that meets the goal of promoting XRPL, it keeps the brake on multiple wallets that was chosen, and it does not force anything to be redone. The wallet friction can be lowered with a creation guide and with the free vote clearly visible.
 
-Si con usuarios reales la creación de la wallet resulta ser la gran barrera, **Base** es la alternativa más fuerte para la accesibilidad, a cambio de dejar XRPL y buscar otro freno a las multicarteras. La **XRPL EVM Sidechain** sirve si más adelante se necesitan contratos inteligentes sin salir del ecosistema XRP.
+If, with real users, creating the wallet turns out to be the big barrier, **Base** is the strongest alternative for accessibility, in exchange for leaving XRPL and finding another brake on multiple wallets. The **XRPL EVM Sidechain** is useful if smart contracts are needed later without leaving the XRP ecosystem.
 
-## Fuentes
+## Sources
 
-- Reservas de XRPL: https://xrpl.org/docs/concepts/accounts/reserves
-- Comisiones de Base: https://docs.base.org/chain/fees
-- Smart wallet de Coinbase: https://help.coinbase.com/en/wallet/getting-started/smart-wallet
-- XRPL EVM Sidechain en red principal: https://ripple.com/insights/xrpl-evm-sidechain-mainnet-is-live/
+- XRPL reserves: https://xrpl.org/docs/concepts/accounts/reserves
+- Base fees: https://docs.base.org/chain/fees
+- Coinbase smart wallet: https://help.coinbase.com/en/wallet/getting-started/smart-wallet
+- XRPL EVM Sidechain on Mainnet: https://ripple.com/insights/xrpl-evm-sidechain-mainnet-is-live/

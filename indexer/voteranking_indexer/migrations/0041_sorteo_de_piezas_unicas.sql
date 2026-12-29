@@ -1,10 +1,10 @@
--- 0041: el sorteo de piezas únicas (Lucky Draw y sus Treasures).
+-- 0041: el sorteo de piezas únicas (Piece Draw y sus Treasures).
 --
 -- Diseño elegido el 26 de diciembre de 2026, con 18 elecciones
 -- (docs/SORTEO.md). APAGADO de origen: sin VR_SORTEO=1 nada escribe aquí.
 --
 --   - draws: cada sorteo, con las reglas que tenía al anunciarse, su lista
---     cerrada, el ledger de la suerte y el resultado.
+--     cerrada, el ledger del sorteo y el resultado.
 --   - chain_draw_entries: cada entrada firmada por un fan, con lo que el sorteo
 --     necesita de ella. La transacción entera ya queda en chain_transactions
 --     (migración 0040, tercera regla de uso del ledger): aquí no se repite.
@@ -60,7 +60,7 @@ CREATE TABLE draws (
     tickets          integer,
     list_text        text,     -- la lista publicada, tal cual
     list_hash        text,     -- su huella SHA-256
-    -- Al cerrar el ledger de la suerte.
+    -- Al cerrar el ledger del sorteo.
     drawn_at         timestamptz,
     ledger_hash      text,
     attempt          integer,  -- 1, o más si quien salió ya había ganado y cedió su turno

@@ -1,106 +1,106 @@
-# Xaman avisa cuando alguien firma
+# Xaman sends a notice when someone signs
 
-Decidido por Juan el 27 de diciembre de 2026: que Xaman avise cuando una firma está lista, en vez de preguntarle sin parar.
+Decided on December 27, 2026: Xaman sends a notice when a signature is ready, instead of the site asking it nonstop.
 
-## 1. Por qué
+## 1. Why
 
-Mientras alguien firmaba con la página a la vista, el servidor le preguntaba a Xaman 12 veces por minuto o más. Xaman frena a quien pregunta demasiado. Lo que dice su documentación (leída el 27 de diciembre de 2026):
+While someone was signing with the page in view, the server asked Xaman 12 times per minute or more. Xaman slows down whoever asks too much. What its documentation says (read on December 27, 2026):
 
-| Qué | Cuánto |
+| What | How much |
 | --- | --- |
-| Llamadas de una app, en promedio | De 60 a 200 por minuto, según la carga de su plataforma |
-| Solicitudes de firma nuevas | Unas 30 por minuto |
-| Quién puede pedir un límite mayor | Solo quien **no** pregunta sin parar cómo van sus firmas |
+| Calls from one app, on average | From 60 to 200 per minute, depending on the load of its platform |
+| New signature requests | About 30 per minute |
+| Who can ask for a higher limit | Only those who do **not** ask nonstop how their signatures are going |
 
-## 2. Las formas de enterarse, y la elegida
+## 2. The ways of finding out, and the one chosen
 
-| Forma | Qué tiene | Para qué se usa |
+| Way | What it has | What it is used for |
 | --- | --- | --- |
-| **Aviso al servidor** (webhook) | Xaman llama a una dirección nuestra al firmar o rechazar. Lo reintenta hasta 5 veces: a los 10 segundos, al minuto, y dos veces a los 10 minutos. Va firmado con nuestro secreto | La principal. Aguanta aunque la persona cierre la página, y no necesita nada abierto |
-| **Conexión en vivo** (WebSocket), una por solicitud | Al instante, pero se pierde si la página duerme. Su documentación no dice cuántas admite a la vez | La que ya abre el navegador de cada persona. Sirve de pista para mirar antes |
-| Conexión en vivo desde nuestro servidor | Habría que tener una abierta por cada persona, y se caen todas al publicar | No se usa |
-| **Preguntar** | Gasta el límite | Solo de respaldo |
+| **Notice to the server** (webhook) | Xaman calls an address of ours when someone signs or declines. It retries up to 5 times: after 10 seconds, after one minute, and twice after 10 minutes. It is signed with our secret | The main one. It holds even if the person closes the page, and it needs nothing open |
+| **Live connection** (WebSocket), one per request | Instant, but it is lost if the page sleeps. Its documentation does not say how many it allows at the same time | The one that each person's browser already opens. It serves as a hint to look sooner |
+| Live connection from our server | One would have to be kept open for each person, and they all drop when we publish | Not used |
+| **Asking** | It uses up the limit | Only as a fallback |
 
-## 3. Cómo funciona
+## 3. How it works
 
-1. La página le sigue preguntando a **nuestro** servidor cada 5 segundos. Él contesta de memoria (`indexer/voteranking_indexer/xaman_watch.py`).
-2. El servidor mira la solicitud en Xaman solo si:
-   - llegó un aviso (`POST /xaman/notice`);
-   - la página vio moverse algo: el mensaje en vivo de Xaman, o la persona acaba de volver (`moved`). Hasta 12 veces por solicitud, porque eso lo dice un navegador;
-   - toca el respaldo: cada 30 segundos, y nada si ya se hicieron 30 llamadas en el último minuto. A una que lleva 2 minutos sin mirarse se la mira siempre.
-3. Vale para entrar, votar, mover el voto, el Boost, el apoyo, la entrada al sorteo y la huella de una lista: todas pasan por ahí.
-4. Quien vota y entra con una sola firma y no vuelve a la página: el aviso dice cuál solicitud hizo ese pago, así que se mira esa y no diez.
+1. The page keeps asking **our** server every 5 seconds. The server answers from memory (`indexer/voteranking_indexer/xaman_watch.py`).
+2. The server looks at the request in Xaman only if:
+   - a notice arrived (`POST /xaman/notice`);
+   - the page saw something move: Xaman's live message, or the person has just come back (`moved`). Up to 12 times per request, because that is something a browser says;
+   - it is the fallback's turn: every 30 seconds, and nothing if 30 calls were already made in the last minute. A request that has gone 2 minutes without being looked at is always looked at.
+3. It applies to signing in, voting, moving the vote, the Boost, Support, the Piece Draw entry and the fingerprint of a list: they all go through there.
+4. Whoever votes and signs in with one signature and does not return to the page: the notice says which request made that payment, so that one is looked at and not ten.
 
-**Si los avisos no llegan**, el servidor lo nota y vuelve a preguntar cada pocos segundos, como antes. Pasa al arrancar, hasta que llega el primero, y si se sabe de una firma y su aviso no aparece en minuto y medio.
+**If the notices do not arrive**, the server notices it and goes back to asking every few seconds, as before. This happens at startup, until the first one arrives, and if a signature is known and its notice does not show up within a minute and a half.
 
-**Si Xaman dice que ya son demasiadas llamadas**, se deja de mirar de respaldo 20 segundos. Pedir firmas y mirarlas van aparte: quien ya firmó no espera por quien empieza.
+**If Xaman says that there are already too many calls**, the server stops looking as a fallback for 20 seconds. Requesting signatures and looking at them are kept apart: whoever already signed does not wait for whoever is starting.
 
-## 4. Un aviso nunca decide nada
+## 4. A notice never decides anything
 
-El aviso solo hace mirar antes. Lo que pasó con la firma lo dice la solicitud, leída de Xaman con el secreto. Y un voto cuenta cuando el lector lo ve en la red y con cuenta, como siempre.
+The notice only makes the server look sooner. What happened to the signature is stated by the request, read from Xaman with the secret. And a vote counts when the reader sees it on the network and with an account, as always.
 
-| Qué puede pasar | Qué se hace |
+| What can happen | What is done |
 | --- | --- |
-| Es falso | Sin la firma correcta, contesta 401 y no apunta nada. La firma es HMAC-SHA1 de la hora y el cuerpo, con el "API Secret" |
-| Se repite, o alguien repite uno que vio | Si ya se sabe que se firmó, no se mira otra vez. Por eso no hace falta rechazar los viejos |
-| Dice que se firmó y no es cierto | Se mira hasta 3 veces, y la solicitud manda |
-| Llega tarde, o antes que la respuesta de pedirla | Se junta con lo que se sepa. Uno viejo no deshace una firma |
-| Se pierde | Lo suplen el mensaje en vivo, volver a la página y el respaldo |
-| Es enorme | Más de 32 KB se rechaza sin leerlo entero |
-| El servidor se reinicia | La primera pregunta por cada solicitud vuelve a mirarla |
+| It is fake | Without the correct signature, the server answers 401 and notes nothing. The signature is HMAC-SHA1 of the time and the body, with the "API Secret" |
+| It is repeated, or someone replays one they saw | If it is already known that it was signed, it is not looked at again. That is why old ones do not need to be rejected |
+| It says that it was signed and that is not true | It is looked at up to 3 times, and the request has the last word |
+| It arrives late, or before the answer to requesting it | It is combined with what is known. An old one does not undo a signature |
+| It is lost | The live message, returning to the page and the fallback make up for it |
+| It is huge | More than 32 KB is rejected without reading it whole |
+| The server restarts | The first question about each request looks at it again |
 
-**Nadie ve la firma de otra persona.** La respuesta al aviso solo dice si se aceptó. Una solicitud solo se le enseña a quien la pidió: con su sesión, o con el número que se quedó en su navegador ([CUENTA.md](CUENTA.md), sección 2). `/health` dice si los avisos llegan, y nada de quién firma.
+**Nobody sees another person's signature.** The answer to the notice only says whether it was accepted. A request is shown only to whoever requested it: with their session, or with the number that stayed in their browser ([CUENTA.md](CUENTA.md), section 2). `/health` says whether the notices arrive, and nothing about who signs.
 
-En memoria queda lo justo de cada solicitud, 20 minutos: cómo va, la wallet que firmó y su pago. No se escribe en la base ni en el registro.
+Only the bare minimum of each request stays in memory, for 20 minutes: how it is going, the wallet that signed and its payment. It is not written to the database or to the log.
 
-## 5. Cuánta gente aguanta
+## 5. How many people it holds
 
-Simulado con el código de verdad del lector y un Xaman de mentira (`herramientas/firmas/simula.py`), sin tocar Xaman ni el sitio. Durante 10 minutos hay siempre esa cantidad de personas firmando; tardan de 15 segundos a 2 minutos, y la mitad usa el celular.
+Simulated with the reader's real code and a fake Xaman (`herramientas/firmas/simula.py`), without touching Xaman or the site. For 10 minutes there is always that number of people signing; they take from 15 seconds to 2 minutes, and half of them use a phone.
 
-| | Antes | Ahora |
+| | Before | Now |
 | --- | --- | --- |
-| Llamadas a Xaman por voto, con 4 firmando | 7.5 | 2.6 |
-| Con 25 firmando | De 7 a 10 | 2.2: pedirla y mirarla una vez |
-| Desde cuántos falla pedir un voto, si Xaman admite 60 por minuto | 8 | 25 |
-| Desde cuántos, si admite 200 | 50 (25 si cuenta el tope de 30 nuevas) | 100 (25 si cuenta el tope de 30 nuevas) |
-| Con 50 firmando y el tope de 30 nuevas: lo que tarda en enterarse el 95 % | 16 segundos | 2 segundos |
+| Calls to Xaman per vote, with 4 people signing | 7.5 | 2.6 |
+| With 25 people signing | From 7 to 10 | 2.2: requesting it and looking at it once |
+| From how many people requesting a vote fails, if Xaman allows 60 per minute | 8 | 25 |
+| From how many, if it allows 200 | 50 (25 if the cap of 30 new requests counts) | 100 (25 if the cap of 30 new requests counts) |
+| With 50 people signing and the cap of 30 new requests: how long 95% of them take to find out | 16 seconds | 2 seconds |
 
-**El tope que queda es de Xaman: unas 30 solicitudes nuevas por minuto**, unas 25 personas firmando a la vez. Un aviso no lo cambia. Al pasarlo nadie pierde un voto: a quien apenas va a pedirlo se le dice que lo intente en un momento. Para subirlo hay que pedírselo al soporte de Xaman, y ahora sí se cumple su condición.
+**The cap that remains is Xaman's: about 30 new requests per minute**, about 25 people signing at the same time. A notice does not change it. When it is exceeded nobody loses a vote: whoever is only about to request one is told to try again in a moment. To raise it, Xaman's support has to be asked, and now their condition is met.
 
-El servidor no es el límite: con 200 personas entrando a la vez, en un solo procesador de prueba, contestó casi todo en menos de 0.2 segundos y sin fallas. El de Render es más chico y no se midió.
+The server is not the limit: with 200 people signing in at the same time, on a single test processor, it answered almost everything in less than 0.2 seconds and with no failures. The one on Render is smaller and was not measured.
 
-## 6. Encenderlo (pasos de Juan)
+## 6. Switching it on (steps for whoever administers the project)
 
-No hay secretos nuevos ni variables: usa `VR_XAMAN_API_SECRET`, que ya está en Render.
+There are no new secrets or variables: it uses `VR_XAMAN_API_SECRET`, which is already in Render.
 
-1. **Después** de publicar este cambio, entra a la consola de Xaman, https://apps.xaman.dev, y abre la app `voteRanking`.
-2. En los ajustes de la app, busca el campo de la dirección del aviso (**webhook**) y pega: `https://voteranking-lector.onrender.com/xaman/notice`
-3. Guarda. No cambies nada más.
+1. **After** this change is published, go to the Xaman console, https://apps.xaman.dev, and open the app `voteRanking`.
+2. In the app's settings, find the field for the notice address (**webhook**) and paste: `https://voteranking-lector.onrender.com/xaman/notice`
+3. Save. Do not change anything else.
 
-**Comprobar que quedó bien:** conéctate o vota una vez con Xaman, y abre `https://voteranking-lector.onrender.com/health`. Al final, `signature_notices` dice:
+**Checking that it is set up correctly:** connect or vote once with Xaman, and open `https://voteranking-lector.onrender.com/health`. At the end, `signature_notices` says:
 
-| Dice | Significa |
+| It says | It means |
 | --- | --- |
-| `working` | Los avisos llegan |
-| `not_seen` | No ha llegado ninguno desde que arrancó el servidor. Es normal justo después de publicar y antes de la primera firma |
-| `missing` | Se firmó algo y su aviso no llegó: revisa la dirección |
+| `working` | The notices arrive |
+| `not_seen` | None has arrived since the server started. This is normal right after publishing and before the first signature |
+| `missing` | Something was signed and its notice did not arrive: check the address |
 
-Si en los **Logs** de Render sale "Llegó un aviso que no está firmado con el secreto de Xaman", la dirección está bien y lo que no coincide es la firma: avisa, porque hay que ver un aviso de verdad.
+If the Render **Logs** show "Llegó un aviso que no está firmado con el secreto de Xaman", the address is correct and what does not match is the signature: report it, because a real notice has to be looked at.
 
-**Mientras no lo hagas, todo sigue funcionando como antes**, y con menos llamadas por los topes de la sección 3: en la simulación aguantó 16 firmando a la vez. Lo que falta sin la dirección es enterarse pronto cuando a una página se le pierde el mensaje en vivo: la peor espera pasó de 5 a 14 segundos con 16 personas, y de 5 a unos 90 con 25. Para apagarlo, borra la dirección en la consola.
+**Until you do it, everything keeps working as before**, and with fewer calls because of the caps in section 3: in the simulation it held 16 people signing at the same time. What is missing without the address is finding out soon when a page loses the live message: the worst wait went from 5 to 14 seconds with 16 people, and from 5 to about 90 with 25. To switch it off, delete the address in the console.
 
-## 7. Lo que falta ver con el Xaman de verdad
+## 7. What is still to be seen with the real Xaman
 
-- Que la firma del aviso sea como en su ejemplo. Su código le quita al secreto solo el primer guion, y puede ser un descuido, así que se acepta también sin ninguno.
-- Que acepte guardar la dirección: si al guardarla manda una prueba sin firmar, recibirá un 401.
-- Cuánto tarda un aviso, y si ya trae lo que contestó la red.
-- Cómo se llama el campo en la consola: su documentación no lo dice.
-- Una solicitud vencida se puede firmar si ya estaba abierta en Xaman (el plazo es para abrirla). El voto cuenta igual cuando el lector lo ve. Pero la página ya la dio por cerrada y pudo pedir otra: con un Boost serían dos pagos. Es de antes de este cambio; falta comprobarlo y decidir.
+- That the signature of the notice is as in their example. Their code removes only the first hyphen from the secret, and that may be an oversight, so it is also accepted with none.
+- That it accepts saving the address: if on saving it sends an unsigned test, it will receive a 401.
+- How long a notice takes, and whether it already carries what the network answered.
+- What the field is called in the console: its documentation does not say.
+- An expired request can be signed if it was already open in Xaman (the time limit is for opening it). The vote counts all the same when the reader sees it. But the page already considered it closed and may have requested another one: with a Boost that would be two payments. This predates this change; it still has to be checked and decided.
 
-## Fuentes (consultadas el 27 de diciembre de 2026)
+## Sources (consulted on December 27, 2026)
 
-- Avisos: https://docs.xaman.dev/concepts/payloads-sign-requests/status-updates/webhooks
-- Cómo se comprueban: https://docs.xaman.dev/concepts/payloads-sign-requests/status-updates/webhooks/signature-verification
-- Conexión en vivo: https://docs.xaman.dev/concepts/payloads-sign-requests/status-updates/websocket
-- Preguntar: https://docs.xaman.dev/concepts/payloads-sign-requests/status-updates/api-call-polling
-- Límites: https://docs.xaman.dev/concepts/limitations/rate-limits
+- Notices: https://docs.xaman.dev/concepts/payloads-sign-requests/status-updates/webhooks
+- How they are verified: https://docs.xaman.dev/concepts/payloads-sign-requests/status-updates/webhooks/signature-verification
+- Live connection: https://docs.xaman.dev/concepts/payloads-sign-requests/status-updates/websocket
+- Asking: https://docs.xaman.dev/concepts/payloads-sign-requests/status-updates/api-call-polling
+- Limits: https://docs.xaman.dev/concepts/limitations/rate-limits

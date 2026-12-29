@@ -77,7 +77,7 @@ The documents in `docs/` were written in Spanish and are being translated into E
 | [docs/ABRIR_AL_TOQUE.md](docs/ABRIR_AL_TOQUE.md) | Links that answer the tap at once, and the next topic made ready during the vote party. |
 | [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: fourteen pieces that grow by following topics week after week, taking part in the Jury Room and reading your own votes on the ledger, season seals and where to change the numbers. |
 | [docs/SEGUIR_UN_TEMA.md](docs/SEGUIR_UN_TEMA.md) | Following a topic: the private "I'm staying with…" tap, what counts as a week, and what it feeds. |
-| [docs/SORTEO.md](docs/SORTEO.md) | Off: the Lucky Draw of one-of-a-kind pieces. Tickets from weeks following topics, a winner picked by a future ledger's hash, the season record, and how to turn it on. |
+| [docs/SORTEO.md](docs/SORTEO.md) | Off: the Piece Draw of one-of-a-kind pieces. Tickets from weeks following topics, a winner picked by a future ledger's hash, the season record, and how to turn it on. |
 | [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
 | [docs/RETOS_Y_PERFIL.md](docs/RETOS_Y_PERFIL.md) | Off: a fan's public page, with four parts each fan turns on, and challenges between friends. What they never show, and how to turn them on. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
@@ -123,6 +123,8 @@ voteRanking is built with the help of AI assistants. Automated tests run on ever
 ## Status
 
 Alpha under construction. The data model already has the network, dimensions, seasons and history ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); the interface shows them and voting works ([docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md)). The Jury Room and each topic's cycle are built ([docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md)). Votes with Xaman on the Testnet, accounts, missions and the Fan Ranking work today ([docs/CUENTA.md](docs/CUENTA.md), [docs/MISIONES.md](docs/MISIONES.md), [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md)). Only votes from wallets with an account here count. The economics will be decided later.
+
+The Piece Draw, a draw of one-of-a-kind pieces among fans who follow topics, is built and switched off, in the code and on the published site. It only runs when the reader is started with `VR_SORTEO=1` ([docs/SORTEO.md](docs/SORTEO.md)).
 
 ## Notice
 
