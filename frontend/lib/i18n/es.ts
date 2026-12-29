@@ -1548,6 +1548,8 @@ export const ES = {
       bando: (quien: string, n: number) => `${quien}: ${cuenta(n, "persona", "personas")}`,
     },
     /** Cómo se escribió: lo declara quien escribe, si quiere, y no cambia nada del conteo (docs/AGENTES.md). */
+    /** El idioma de lo que se escribe. `no` lo corrige de un toque: es el idioma de esta página. */
+    idiomaDelTexto: { campo: "Escrito en", no: "No, está en español" },
     escritura: {
       titulo: "¿Cómo lo escribiste? (opcional)",
       nada: "Prefiero no decirlo",

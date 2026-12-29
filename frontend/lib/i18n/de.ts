@@ -1521,6 +1521,7 @@ export const DE: Textos = {
       bandos: "Wer hier verteidigt wird",
       bando: (quien: string, n: number) => `${quien}: ${cuenta(n, "Person", "Personen")}`,
     },
+    idiomaDelTexto: { campo: "Geschrieben auf", no: "Nein, das ist Deutsch" },
     escritura: {
       titulo: "Wie hast du es geschrieben? (freiwillig)",
       nada: "Möchte ich nicht sagen",

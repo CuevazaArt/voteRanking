@@ -21,7 +21,7 @@ voteRanking is a platform for collective ranking where fan communities vote on t
 
 ## What's in the repository
 
-The documents in `docs/` are in English, except the legal ones and [the guide to the site's translations](docs/TRADUCCION.md), which are still in Spanish. File names stay in Spanish.
+The documents in `docs/` are in English, except the legal ones, which are still in Spanish. File names stay in Spanish.
 
 | Folder | What's there |
 |---|---|

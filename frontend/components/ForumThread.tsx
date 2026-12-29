@@ -3,7 +3,7 @@ import { useZonaLocal } from "@/components/Fecha";
 import {
   useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode,
 } from "react";
-import { favoritoVigente, PieDePublicar, respuestaGuardada, useBorrador, useEntrada } from "@/components/Borrador";
+import { favoritoVigente, idiomaDelBorrador, PieDePublicar, respuestaGuardada, useBorrador, useEntrada } from "@/components/Borrador";
 import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido, type Recorrido } from "@/components/Conversacion";
 import { MarcaDeEscritura } from "@/components/ComoSeEscribio";
@@ -510,7 +510,7 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
     setBusy(true);
     try {
       const nuevo = await forumApi<{ id: number }>(`threads/${threadId}/posts`, {
-        method: "POST", body: { body, lang: idioma, ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) },
+        method: "POST", body: { body, lang: idiomaDelBorrador(borrador.valor, idioma), ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) },
       });
       borrador.limpiar();
       medir("forum_post");

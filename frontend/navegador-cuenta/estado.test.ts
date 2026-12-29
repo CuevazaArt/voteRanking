@@ -257,8 +257,8 @@ test("desde la hoja de su favorito se llega a defenderlo, con él ya elegido", a
     await hoja(pagina).getByRole("link", { name: "Make the case for Merlin in the Jury Room" }).click();
     await pagina.waitForURL(/\?defend=merlin#comments$/);
     await hoja(pagina).waitFor({ state: "detached" });
-    const elegido = pagina.locator(".comment-form select");
-    await pagina.waitForFunction(() => document.querySelector<HTMLSelectElement>(".comment-form select")?.value === "merlin");
+    const elegido = pagina.locator(".comment-form .pick-favorite select");
+    await pagina.waitForFunction(() => document.querySelector<HTMLSelectElement>(".comment-form .pick-favorite select")?.value === "merlin");
     // Lo que la persona elija aquí manda sobre el enlace.
     await elegido.selectOption("");
     assert.equal(await elegido.inputValue(), "");
