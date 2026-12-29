@@ -20,7 +20,7 @@ The rule: **nothing is deleted and no address stops working.** Whatever is not t
 | --- | --- | --- |
 | Home page | The theater with its topic, the search box, the eight topics at the front and the welcome | `#more-topics`, `#tendencias`, `#grand-ranking`, `#pulse`, `#party`; the size of the party, under the theater |
 | A topic | The topic, **the voting table**, the podium, the comments and the conversation | `#my-ribbon` and `#charts` (the charts, the Boosts, the all-time total and the seasons) |
-| After voting | The party and what was won, the link to see the vote on the ledger, "Share" (once) and the next topic | "More", closed at every width: why the person voted that way, the Jury Room of the topic, challenging a friend, the phrase and the shelf, its place in the ribbon, "Keep voting" with the other topics, Trove and voting again, and the question about the visit count |
+| After voting | The party and what was won, the link to see the vote on the ledger, "Share" (once) and the next topic | "More", closed at every width: why the person voted that way, the Jury Room of the topic, challenging a friend, the phrase and the shelf, its place in the ribbon, "Keep voting" with the other topics, Trove and voting again. The question about counting visits stays in view, below, because it is asked only once |
 | The footer | The notices, Help, Terms and Privacy | The other links of the site |
 
 `#charts` comes open when that is what the visitor came for: the all-time total, another season, a topic by regions or one that cannot be voted on.

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, type ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import NoExiste from "@/app/[lang]/not-found";
 import { useForum } from "@/components/ForumSession";
 import { useTextos } from "@/components/Idioma";
@@ -29,8 +29,9 @@ export default function SoloElAdmin({ titulo, children }: { titulo: string; chil
   // pone el de la muestra. Al cambiar de vista dentro de la muestra, Next vuelve
   // a poner el del servidor: se le cambia otra vez, y solo ese, para no tocar el
   // título de la página a la que el admin se vaya después. Si el admin sale de su
-  // cuenta, la página de "no existe" pone el suyo.
-  useEffect(() => {
+  // cuenta, la página de "no existe" pone el suyo. Va en el mismo paso que la
+  // muestra: con `useEffect` la pestaña decía un momento que no existe.
+  useLayoutEffect(() => {
     if (!admin) return;
     document.title = deMuestra;
     const mira = new MutationObserver(() => {

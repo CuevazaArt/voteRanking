@@ -158,6 +158,7 @@ button.destello:not(.secondary, .barra-voto, .barra-jurado) .chispa { fill: var(
 .sigue-mas > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; cursor: pointer; }
 .sigue-mas-dentro { display: grid; gap: 12px; padding-top: 6px; }
 .sigue-mas-dentro > :is(button, .button-link) { width: 100%; }
+.sigue-mas .sheet-next > h3 { margin-bottom: 10px; }
 .sigue .compartir-rapido { margin-top: 0; }
 .sheet-otro { justify-self: start; }
 

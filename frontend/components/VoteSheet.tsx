@@ -439,7 +439,7 @@ export default function VoteSheet({
                 }}
                 mas={step === "done" && verdict && (
                   // Decisión del 28 de diciembre de 2026: con el voto confirmado quedan a la vista el ledger,
-                  // compartir una vez y el siguiente tema. Todo lo demás está aquí, completo.
+                  // compartir una vez y el siguiente tema. Lo demás está aquí, completo.
                   <>
                     <PremioDelFan parte="tocar" momento={momento} topic={topic} candidate={row.candidate} nombre={name}
                                   practica={Boolean(practice)} alSalir={salir}
@@ -474,7 +474,6 @@ export default function VoteSheet({
                         <button type="button" className="link-button" onClick={() => { setStep("choose"); setVerdict(null); }}>{t.acciones.otraVez}</button>
                       </p>
                     </section>
-                    {!practice && <MedicionTrasElVoto />}
                   </>
                 )}
                 alAbrirMas={setConMas} />
@@ -751,6 +750,8 @@ export default function VoteSheet({
           </div>
           <div className="sheet-side">
           {step === "done" && queSigue}
+          {/* Se pregunta una sola vez, y a la vista: detrás de "Más" casi nadie la vería (docs/MEDICION.md). */}
+          {step === "done" && verdict && !practice && <MedicionTrasElVoto />}
           {step === "choose" && alCambiar && (
             <button type="button" className="secondary sheet-otro" onClick={alCambiar}>{todos.acceso.elegir.cambiar}</button>
           )}
