@@ -977,6 +977,12 @@ button.secondary, .button-link.secondary {
 .grand > h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin: 4px 0 6px; }
 .grand::before { height: 6px; background-size: 200% 100%; }
 .grand-summary { margin: 0 0 12px; color: var(--muted); }
+/* En un celular la mesa va dentro de su puerta y queda angosta: con Votar al lado, "Programming languages" se
+   partía a media palabra. El nombre y su tema toman todo el renglón, y Votar va junto a los votos. */
+@media (min-width: 360px) and (max-width: 519px) {
+  .grand { padding: 16px 12px; }
+  .grand .arena-list:not(.con-reporte, [data-sin-votos]) li { grid-template-areas: "place img name name" "place img votes button" "bar bar bar bar"; }
+}
 .grand-total { display: inline-block; margin-left: 4px; color: var(--text); font-weight: 700; }
 .grand .arena-list li[data-leader] {
   border-color: var(--gold);

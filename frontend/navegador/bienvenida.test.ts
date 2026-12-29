@@ -140,6 +140,13 @@ test("en el celular la bienvenida cabe sin desbordar y cumple WCAG 2.2 AA", asyn
     assert.ok(await desborde(p) <= 0, "la portada se sale de la pantalla del celular");
     assert.deepEqual(await fallasDeAxe(p, "section.bienvenida"), []);
     await captura(p, "2-portada-celular", "section.bienvenida");
+    // En la mesa del Gran Ranking el nombre de cada categoría cabe sin partirse a media palabra.
+    await p.locator("#grand-ranking > details > summary").click();
+    const fila = p.locator("#grand-ranking .arena-list li").first();
+    await fila.waitFor({ state: "visible" });
+    assert.ok((await fila.locator(".arena-name").boundingBox())!.width > 170, "el nombre toma el renglón");
+    assert.ok(await desborde(p) <= 0, "la mesa se sale de la pantalla del celular");
+    await captura(p, "2b-gran-ranking-celular", "#grand-ranking");
   });
   // En japonés, con sus letras y sus frases sin espacios.
   await conPagina(CELULAR, "/ja", async (p) => {
