@@ -1,6 +1,6 @@
 # Clean Count: the votes taken out of the count, and who decides
 
-Decided by the founder on December 27, 2026. **It is switched off** until `VR_CLEAN_COUNT=1` is set on Render. Turning it on and publishing a case are separate decisions, and both are the founder's.
+Decided by the founder on December 27, 2026. **It is switched off** until `VR_CLEAN_COUNT=1` is set on the server. Turning it on and publishing a case are separate decisions, and both are the founder's.
 
 The penalty for pretending to be many people is still in [SANCIONES.md](SANCIONES.md). This document covers what changes with Clean Count.
 
@@ -79,7 +79,7 @@ The rule is in `engine.py` and it is counted the same way when rebuilding from t
 
 The repository and the public guides tell only the idea: the origin of the wallets is looked at, and it is a signal, not proof. **From how many wallets a group is formed lives on the server**, in `VR_GRUPO_MINIMO`. Do not write it here, in a PR or in a comment. While it is missing, the team sees every group that shares an origin, and the panel says so.
 
-## 7. Variables (Render, `voteranking-lector`)
+## 7. Variables (on the server, in the reader)
 
 | Variable | Without it | What it is for |
 | --- | --- | --- |

@@ -33,7 +33,7 @@ The account, the season, the candidate and the time it was saved (migration 0140
 
 ## How to turn it on
 
-1. In Render, `VR_PRACTICA=<your wallet>`: only that wallet sees it. With several wallets, separate them with commas.
+1. On the server, `VR_PRACTICA=<your wallet>`: only that wallet sees it. With several wallets, separate them with commas.
 2. `VR_PRACTICA=1` opens it to everyone.
 3. Empty, everything switches off on restart and what was stored stays where it was until the season ends.
 

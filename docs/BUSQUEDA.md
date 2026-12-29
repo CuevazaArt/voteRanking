@@ -45,7 +45,7 @@ Measured on December 21, 2026 on a cloud computer, with made-up data:
 The made-up names carry no translations; with them the list weighs about two or three times more. The comfortable limit is near **5,000 things**. When it gets close, it is time to choose:
 
 - **A. This list in the browser** (what exists today).
-- **B. Search in the database** with text similarity (`pg_trgm`, which Neon offers). It grows much further and also works for the forum; it is slower, and weak with very short names in Japanese and Korean.
+- **B. Search in the database** with text similarity (`pg_trgm`, which our database offers). It grows much further and also works for the forum; it is slower, and weak with very short names in Japanese and Korean.
 - **C. An external service.** The most complete option, with a monthly cost and another provider that sees the searches.
 
 ## Where it is

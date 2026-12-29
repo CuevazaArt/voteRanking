@@ -64,7 +64,7 @@ A new fan left one app for the other four times on their first vote: to Xaman to
 
 **The risk, stated plainly.** It is the same as in the table above, with one difference: a link to vote gets shared and approved with less care than a link to sign in. If someone asks to vote from their browser, sends that link to another person and that person signs it, the vote comes from that person's wallet and the account opens in the sender's browser. The sender could write in their name; not vote again or move funds. It is reduced by the request expiring after 5 minutes, by working only once, by Xaman showing that it **also signs in** and on which site, and by not working with the team's account. Xaman's 280 characters are not enough for very long names: the names get trimmed, never the warning (`firma.vote_sign_in`).
 
-It is turned off with `VR_VOTAR_AL_ENTRAR=0` on Render, without publishing anything: the site reads it in `/me` (`vote_sign_in`) and goes back to the two signatures by itself. With an older reader, or without the secret, it is not offered either.
+It is turned off with `VR_VOTAR_AL_ENTRAR=0` on the server, without publishing anything: the site reads it in `/me` (`vote_sign_in`) and goes back to the two signatures by itself. With an older reader, or without the secret, it is not offered either.
 
 The server stores only one new thing: the request's number, next to the single-use number, so it can ask about the request if the person does not come back. It does not say which wallet it is for, and it is deleted one day after it expires. The data Xaman uses to notify the phone stays in each person's browser (`vr-xaman`) and is deleted on signing out.
 
@@ -157,7 +157,7 @@ Opening a public page and choosing what it shows is a fourth, only for those who
 
 | Data | Who sees it | What it is for | How it is deleted |
 | --- | --- | --- | --- |
-| Up to three topics from the catalog | Only the person | Their trends and their rankings come first on the home page | "Clear my topics", or by tapping each one |
+| Up to three topics from the catalog | Only the person | Their trends and their rankings come first on the home page | "Clear my interests", or by tapping each one |
 | Language | Public, next to the nickname (`/identities`) | Opening the site in it on a device where they have not chosen another | "Delete my language" |
 
 - The topics are offered once, when the account is opened, with nothing ticked and with "Skip". They are the catalog's communities with at least one open ranking.
@@ -175,11 +175,11 @@ Whatever another feature stores per member must be deleted here too: `ON DELETE 
 
 ## 8. Turning it on
 
-1. **Render**, service `voteranking-lector` → Environment → `VR_XAMAN_API_KEY`, with the same value as `NEXT_PUBLIC_XAMAN_API_KEY` on Vercel. It is not secret.
-2. **Render**, the same place → `VR_XAMAN_API_SECRET`: that app's "API Secret". **It is secret**: first into Bitwarden and from there to Render, never in a chat or in the repository. With it, the server requests the signatures (section 2). To go back to the direct path it is enough to delete it. It is left out of `render.yaml` on purpose: every change to that file makes Render apply its values again.
+1. **On the server**, `VR_XAMAN_API_KEY`, with the same value as `NEXT_PUBLIC_XAMAN_API_KEY` on the web host. It is not secret.
+2. **On the server too**, `VR_XAMAN_API_SECRET`: that app's "API Secret". **It is secret**: first into the secrets manager and from there to the server, never in a chat or in the repository. With it, the server requests the signatures (section 2). To go back to the direct path it is enough to delete it. It is left out of the server's configuration file on purpose: every change to that file applies its values again.
 3. Publish the reader (by merging into `main`). The migrations apply themselves.
 
-Without the first one, or with an older reader, the site uses the two-signature method: nothing breaks. The challenge of that method names the domain where the person is, if it is on the reader's list: by default `voteranking.app` and `voteranking.vercel.app`, or the list in `VR_SITE_DOMAIN`, separated by commas. A signature made on one does not open a session on the other. See [DOMINIO.md](DOMINIO.md).
+Without the first one, or with an older reader, the site uses the two-signature method: nothing breaks. The challenge of that method names the domain where the person is, if it is on the reader's list: by default `voteranking.app` and the site's earlier address, or the list in `VR_SITE_DOMAIN`, separated by commas. A signature made on one does not open a session on the other. See [DOMINIO.md](DOMINIO.md).
 
 ## 9. What is still to be verified
 
