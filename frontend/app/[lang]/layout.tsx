@@ -25,6 +25,8 @@ import "../liga.css";
 import "../ledger.css";
 // El engranaje, la hoja de Ajustes y la invitación a poner el ícono en el teléfono (docs/EN_EL_CELULAR.md).
 import "../ajustes.css";
+// Los votos de práctica por wallet (docs/PRACTICA.md).
+import "../practica.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";

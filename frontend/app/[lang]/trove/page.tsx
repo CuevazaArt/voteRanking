@@ -1,6 +1,7 @@
 import Banderines from "@/components/Banderines";
 import EstadoDeCuenta from "@/components/EstadoDeCuenta";
 import MyVotes from "@/components/MyVotes";
+import { PracticasEnTrove } from "@/components/Practica";
 import MisRetos from "@/components/Retos";
 import { alternativas, textos } from "@/lib/i18n";
 import { TROVE } from "@/lib/rutas";
@@ -32,6 +33,7 @@ export default async function MyVotesPage({ params }: { params: Params }) {
       <p className="lead">{t.entrada}</p>
       <EstadoDeCuenta />
       <MyVotes />
+      <PracticasEnTrove />
       <MisRetos />
     </article>
   );
