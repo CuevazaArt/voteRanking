@@ -46,7 +46,7 @@ The sheet reads the fan's shelf when it opens and again when the vote is confirm
 
 What the fan already saw here is not announced again as new when they open their shelf.
 
-**The Vercel preview uses the published reader**, which does not have the missions yet: there the avatar comes in, but the prize does not appear until publishing to `main`. That is why the sample at `/parties` exists.
+**The preview of a pull request uses the published reader**, which does not have the missions yet: there the avatar comes in, but the prize does not appear until publishing to `main`. That is why the sample at `/parties` exists.
 
 ## The avatar and the voices next to the favorite (point 20)
 

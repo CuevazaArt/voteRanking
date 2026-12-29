@@ -1,6 +1,6 @@
 # Moving the site to voteranking.app
 
-The site was born at `voteranking.vercel.app`. The project's own domain was bought on December 23, 2026 at Cloudflare. This guide says what is tied to the address, in which order it is changed so that nobody is left unable to sign in or to sign, and what happens to the old address.
+The site was born at the free address that its web host gives. The project's own domain was bought on December 23, 2026. This guide says what is tied to the address, in which order it is changed so that nobody is left unable to sign in or to sign, and what happens to the old address.
 
 **The rule:** during the move both addresses work in full. The old one is redirected only once the new one has been tested with the real Xaman.
 
@@ -10,7 +10,7 @@ The site was born at `voteranking.vercel.app`. The project's own domain was boug
 |---|---|---|
 | Permission to open Xaman | Xaman console, **Origin/Redirect URIs** | From the new address nobody can connect or sign. **It goes before everything else** |
 | Text that the wallet signs (two-signature method) | Reader, `VR_SITE_DOMAIN` | It would name a site where the person is not |
-| Share cards and the address written in the footer | Vercel, `NEXT_PUBLIC_SITE_URL` (fixed at build time) | The cards would keep saying and pointing to the old one |
+| Share cards and the address written in the footer | Web host, `NEXT_PUBLIC_SITE_URL` (fixed at build time) | The cards would keep saying and pointing to the old one |
 | Help, terms and privacy of the app | Xaman console, the three fields in [LEGALES.md](LEGALES.md) | They keep opening through the redirect |
 | Repository link | GitHub, **About**, **Website** | The same |
 | Links already shared, comments and the alpha invitation | Out of our hands | They keep opening through the redirect |
@@ -22,32 +22,32 @@ These do not depend on the address: signing in with one signature (it checks the
 
 ## The two domains at the same time
 
-- The reader accepts a **list** of domains. By default they are `voteranking.app` and `voteranking.vercel.app`; `VR_SITE_DOMAIN` changes it, separated by commas, and the first one is the main one.
+- The reader accepts a **list** of domains. By default they are `voteranking.app` and the earlier address; `VR_SITE_DOMAIN` changes it, separated by commas, and the first one is the main one.
 - The bridge tells the reader which domain the person is on (`X-VR-Sitio`), and the challenge names that one.
 - A signature made on one domain does **not** open a session on the other, even if both are on the list. A domain outside the list is never named: the challenge carries the main one.
-- If the list contains something that is not a domain, the reader does not start and Render leaves the previous one running.
+- If the list contains something that is not a domain, the reader does not start and the server leaves the previous one running.
 
 ## The order
 
-1. **Publish this change** and wait for Render to finish.
+1. **Publish this change** and wait for the server to finish.
 2. **Xaman**, app console, **Origin/Redirect URIs**: add `https://voteranking.app` on a new line, **without removing** the earlier one.
-3. **Vercel**, project, **Settings > Domains > Add Existing**: add `voteranking.app` as the main one and `www.voteranking.app` redirected to it.
-4. **Cloudflare**, domain, **DNS > Records**: the records that Vercel shows, in **DNS only** (gray cloud).
-5. Wait for Vercel to mark the two domains as valid. `.app` domains only open with https: before Vercel issues the certificate, the browser shows an error.
-6. **Vercel, Settings > Environment Variables**: `NEXT_PUBLIC_SITE_URL` = `https://voteranking.app`, with no trailing slash, and **Redeploy** of the latest deployment.
+3. **Web host**: add `voteranking.app` as the main domain and `www.voteranking.app` redirected to it.
+4. **Domain provider**: add the DNS records that the web host asks for, pointing straight at it, with nothing in between.
+5. Wait for the web host to mark the two domains as valid. `.app` domains only open with https: before the certificate is issued, the browser shows an error.
+6. **Web host**: `NEXT_PUBLIC_SITE_URL` = `https://voteranking.app`, with no trailing slash, and publish the latest version again.
 7. **Test on the phone**, at `https://voteranking.app`: connect Xaman, sign in, vote and share a card. Afterwards, connect at the old address too.
-8. **Redirect the old one:** Vercel, **Settings > Domains**, `voteranking.vercel.app`, **Edit**, **Redirect to** `voteranking.app`, temporary (307).
+8. **Redirect the old one:** in the web host, from the old address to `voteranking.app`, temporary (307).
 9. **Xaman**: change the three addresses in [LEGALES.md](LEGALES.md). **GitHub**: change **Website**.
 
 If something fails before step 8, the old address keeps working the same way. If it fails afterwards, removing the redirect is enough.
 
 ## The old address
 
-- The redirect keeps the path and whatever follows it: `/en/topic/...` opens the same page on the new domain. This has to be checked with a long link when the redirect is switched on. If the dashboard does not allow redirecting the Vercel address, it is done in `next.config.mjs` with a rule for that domain.
+- The redirect keeps the path and whatever follows it: `/en/topic/...` opens the same page on the new domain. This has to be checked with a long link when the redirect is switched on. If the web host does not allow redirecting that address, it is done in `next.config.mjs` with a rule for that domain.
 - PR previews have other addresses and are not redirected.
 - Anyone who is in the middle of signing when it is switched on will have to start again.
 - One week later, if there are no problems: make it permanent (308), remove the old address from Xaman and leave only `voteranking.app` on the reader's list.
-- The project keeps `voteranking.vercel.app`: the redirect is never removed, so that old links keep opening.
+- The project keeps the old address: the redirect is never removed, so that old links keep opening.
 
 ## Later, not yet decided
 

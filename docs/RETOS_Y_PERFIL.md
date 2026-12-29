@@ -114,7 +114,7 @@ The name of someone who opened their page is a link in the Jury Room, the commen
 
 ## Switching it on
 
-1. In Render, `VR_SOCIAL=<your wallet>`: only that wallet opens a profile and challenges, and anyone can read its links. With several wallets, separate them with commas.
+1. On the server, `VR_SOCIAL=<your wallet>`: only that wallet opens a profile and challenges, and anyone can read its links. With several wallets, separate them with commas.
 2. Try it on a phone with Xaman: challenge, open the link from another account, vote and answer.
 3. `VR_SOCIAL=1` opens it to everyone. Empty, everything switches off on restart and what was stored stays where it was.
 

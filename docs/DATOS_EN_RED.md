@@ -6,7 +6,7 @@
 
 ## 1. The idea on one page
 
-The database (PostgreSQL, on Neon) has three layers:
+The database (PostgreSQL) has three layers:
 
 | Layer | What it stores | Can it be changed? |
 |---|---|---|
@@ -80,7 +80,7 @@ The forest (field, trees, branches, leaves) is one way of using this network, no
 - **Stage of the topic:** proposal, curated, voting, consolidated or archived. Today it is an informative label; what really opens and closes voting are the seasons.
 - **Rounds of new members:** each round is recorded, with room to store the fingerprint of the final list if it is decided to publish it on XRPL.
 
-While the forum does not exist, the catalog is loaded from a file. The reader ships a sample one (`indexer/voteranking_indexer/catalogo_ejemplo.json`) with wizards, monsters and charioteers from public-domain myths and legends. It is only for local testing: on Render it is switched off (`VR_SEED_EXAMPLE` set to `0`).
+While the forum does not exist, the catalog is loaded from a file. The reader ships a sample one (`indexer/voteranking_indexer/catalogo_ejemplo.json`) with wizards, monsters and charioteers from public-domain myths and legends. It is only for local testing: on the server it is switched off (`VR_SEED_EXAMPLE` set to `0`).
 
 ## 4. The voting rules, with examples
 
@@ -247,15 +247,15 @@ In addition to what was already there (`/health`, `/config`, `/topics`, `/timeli
 
 The site's explorer (home page, search, topic pages and [The Galaxy](GALAXIA.md)) uses all of this. While no reader is running, the site shows demo data and says so.
 
-## 6. Mind Neon's free hours
+## 6. Letting the database sleep
 
-Neon's free plan gives 100 compute hours a month per project and puts the database to sleep after 5 minutes without use (figure from neon.com, checked on December 13, 2026). If the hours run out, the database is suspended until the next month. A reader that touched the database every 5 seconds would keep it awake all month and use them up.
+The database goes to sleep after a few minutes without use, and the hours it spends awake are limited. A reader that touched it every 5 seconds would keep it awake all month and use them up.
 
 That is why:
 
 - The read progress lives in memory and is saved only when votes arrive or, if none arrive, once an hour (`VR_CURSOR_SAVE_SECONDS`).
-- `/health`, which Render checks every few seconds, does not touch the database.
-- The database wakes up with each vote and with each visit to the site. With an alpha's traffic it fits in the free plan; it is worth watching the usage in Neon's panel during the first month.
+- `/health`, which the server checks every few seconds, does not touch the database.
+- The database wakes up with each vote and with each visit to the site. With an alpha's traffic it fits within the limit; it is worth watching the usage during the first month.
 
 ## 7. Rebuilding everything
 

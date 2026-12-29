@@ -8,7 +8,7 @@ voteRanking's own forum and the life cycle of each topic, from the proposal to t
 
 ## 1. What was decided (December 13, 2026)
 
-1. **Where it lives.** The forum is in the same Python service (Render) and the same PostgreSQL database. The site talks to it through a bridge at `/api/forum/...`, so the session is a cookie of the site itself (HttpOnly) and never ends up in JavaScript.
+1. **Where it lives.** The forum is in the same Python service as the reader and the same PostgreSQL database. The site talks to it through a bridge at `/api/forum/...`, so the session is a cookie of the site itself (HttpOnly) and never ends up in JavaScript.
 2. **Sign-in with a wallet.** The server gives a single-use challenge; the wallet signs it without sending it or paying; the server checks the signature and opens a 30-day session. **Since December 21, 2026, with Xaman the signature that connects the wallet is enough:** see [CUENTA.md](CUENTA.md).
 3. **Moderation.** Roles: fan, moderation and admin. The admin is defined by wallet (`VR_ADMIN_WALLETS`) and appoints moderation. Publishing comes first and moderating afterwards: with 3 reports (from wallets with some age, see section 3) a message is hidden until someone reviews it; nothing is deleted, only hidden, and everything stays in a public log. There is a daily limit per wallet.
 4. **What goes to the chain.** Only the SHA-256 fingerprint of the final list of each round, signed from Xaman with the project's account. The forum's content never goes to the chain. It is also rule 2 of the [rules for using the ledger](DATOS_EN_RED.md#1-bis-the-three-rules-for-using-the-ledger).
@@ -21,7 +21,7 @@ voteRanking's own forum and the life cycle of each topic, from the proposal to t
 - **Daily limits per wallet:** 5 threads, 40 messages, 5 proposals, 20 reports.
 - **Founding list:** it needs at least 2 approved candidates.
 - **Rounds of new members:** they open by themselves when each season starts (from season 2 on), when someone visits the forum or the topic, not from the chain reader, so that the database can sleep.
-- **Practice entry:** only with `VR_FORUM_PRACTICE=1`. Off by default and never on Render. Without a signature nobody has team powers: the admin cannot enter this way, whoever enters this way is a fan in that session, and when practice is switched off those sessions stop being valid.
+- **Practice entry:** only with `VR_FORUM_PRACTICE=1`. Off by default and never on the published server. Without a signature nobody has team powers: the admin cannot enter this way, whoever enters this way is a fan in that session, and when practice is switched off those sessions stop being valid.
 - Only signatures with the wallet's **master key** are accepted (no regular keys yet). On sign-in, the reader looks up the account on XRPL: it must exist and must not have the master key disabled.
 - **Sign-in challenges:** one live per wallet (asking for another replaces the previous one) and a total cap, so that nobody fills the database by asking for challenges.
 
@@ -57,9 +57,9 @@ Each of these actions (pauses, hidings, decisions) still stays in the moderation
 
 | Variable | Where | What for |
 | --- | --- | --- |
-| `VR_ADMIN_WALLETS` | Render (reader) | The admin's addresses, separated by commas |
+| `VR_ADMIN_WALLETS` | The server (reader) | The admin's addresses, separated by commas |
 | `VR_FORUM_PRACTICE` | Local only | `1` allows entering without signing, for testing |
-| `INDEXER_URL` | Vercel (site, optional) | The reader's address for the bridge; if it is missing it uses `NEXT_PUBLIC_INDEXER_URL` |
+| `INDEXER_URL` | The web host (site, optional) | The reader's address for the bridge; if it is missing it uses `NEXT_PUBLIC_INDEXER_URL` |
 
 ## 7. What is left to verify
 

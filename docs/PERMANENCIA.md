@@ -2,9 +2,9 @@
 
 > **Today's words:** since December 24, 2026 the site uses the words in [GLOSARIO.md](GLOSARIO.md). What this document calls a "ranking" when it is voted on is now a **topic**, and the "community" that groups content is now a **galaxy**.
 
-Before, when a vote was confirmed there were only three paths: share, vote again or close. Here are the four ideas that give a reason to stay on the site and to come back.
+Before, when a vote was confirmed there were only three paths: share, vote again or close. Here are the six ideas that give a reason to stay on the site and to come back.
 
-Request of December 15, 2026: add all the ideas of medium and small effort, and link each ranking to its conversation in the forum. The fifth idea, notices by email or notification, is left out: it needs a pending architecture decision (see "What is not here").
+Request of December 15, 2026: add all the ideas of medium and small effort, and link each ranking to its conversation in the forum. One more idea, notices by email or notification, is left out: it needs a pending architecture decision (see "What is not here").
 
 ## What there is
 
@@ -53,7 +53,7 @@ It stores no new data: everything comes from the votes that are already on the c
 Request of December 21, 2026 (point 32 of the alpha review): that there be some link to explore the chain. Three links, each one where curiosity arises (`frontend/lib/explorador.ts`):
 
 - **"See your vote on the ledger"**, when the vote is confirmed and on each favorite in Trove: the vote payment in the network's public explorer. In Trove the most recent payment in force appears (`last_tx`, which the reader sends in `by_candidate`). A practice vote has no payment and does not show it. While the person still has to read a vote there, "Read it on the ledger" goes in its place, which leads to the same payment and asks for its number ([MISIONES.md](MISIONES.md), "The reading test").
-- **"Check the count"**, on each ranking: the account that receives the votes. It does not appear with sample data.
+- **"See the votes on the ledger"**, on each ranking: the account that receives the votes. It does not appear with sample data.
 - **"Curious?"**, in the wallet guide: the XRPL glossary and basic course, and the explorer. Since December 28, 2026 it also leads to the help for reading one's own vote there ([MISIONES.md](MISIONES.md), "The drawn guide").
 
 The explorer shows the wallet's address and everything it has signed: a one-line notice says so before opening it. This has to be thought through again together with hiding the wallet and with the hidden vote (points 24 and 28 of the review).
@@ -76,4 +76,4 @@ The "Conversation" section of each ranking does not appear when the forum has no
 - **Notices** (when a favorite is overtaken or a season closes). Notifying outside the site requires an email or notification permission, a sending service and storing whom to notify: a pending architecture and privacy decision.
 - **Comments on each ranking.** The "Conversation" section is the natural place for them; today it only links to the forum.
 - **Rewards for participation milestones.** They are handled separately.
-- It has not been seen in a browser or on a phone, and none of the four ideas has been tested with a real Xaman wallet.
+- **A record of a test with a real Xaman wallet on a phone.** The automated tests open Trove and the missions in a browser; what a person saw on a phone is not written down here for any of the six ideas.
