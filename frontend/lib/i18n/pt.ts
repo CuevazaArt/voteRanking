@@ -10,6 +10,7 @@
 // nombra al público: se dice "o site" o "a blockchain".
 import type { Textos } from "./es.ts";
 import { AJUSTES_PT } from "./ajustes/pt.ts";
+import { PRACTICA_PT } from "./practica/pt.ts";
 import { LIGA_PT } from "./liga/pt.ts";
 import { MANUAL_PT } from "./manual/pt.ts";
 import { SOCIAL_PT } from "./social/pt.ts";
@@ -3611,6 +3612,8 @@ export const PT: Textos = {
   social: SOCIAL_PT,
   /** Ajustes y el ícono en el teléfono (docs/EN_EL_CELULAR.md): lib/i18n/ajustes/pt.ts. */
   ajustes: AJUSTES_PT,
+  /** Los votos de práctica por wallet (docs/PRACTICA.md): lib/i18n/practica/pt.ts. */
+  practica: PRACTICA_PT,
   cinta: {
     titulo: "Sua fita",
     entrada:

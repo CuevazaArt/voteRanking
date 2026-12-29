@@ -77,6 +77,7 @@ The documents in `docs/` were written in Spanish and are being translated into E
 | [docs/ABRIR_AL_TOQUE.md](docs/ABRIR_AL_TOQUE.md) | Links that answer the tap at once, and the next topic made ready during the vote party. |
 | [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: fourteen pieces that grow by following topics week after week, taking part in the Jury Room and reading your own votes on the ledger, season seals and where to change the numbers. |
 | [docs/SEGUIR_UN_TEMA.md](docs/SEGUIR_UN_TEMA.md) | Following a topic: the private "I'm staying with…" tap, what counts as a week, and what it feeds. |
+| [docs/PRACTICA.md](docs/PRACTICA.md) | Off: practice votes tied to the wallet. They follow the fan between devices, aren't signed and never count; what is stored and how to turn them on. |
 | [docs/SORTEO.md](docs/SORTEO.md) | Off: the Piece Draw of one-of-a-kind pieces. Tickets from weeks following topics, a winner picked by a future ledger's hash, the season record, and how to turn it on. |
 | [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
 | [docs/RETOS_Y_PERFIL.md](docs/RETOS_Y_PERFIL.md) | Off: a fan's public page, with four parts each fan turns on, and challenges between friends. What they never show, and how to turn them on. |
