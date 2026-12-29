@@ -28,7 +28,8 @@ import "../ajustes.css";
 // Los votos de práctica por wallet (docs/PRACTICA.md).
 import "../practica.css";
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import Silueta from "@/components/AbrirAlToque";
@@ -39,7 +40,7 @@ import { AccountChip } from "@/components/Cuenta";
 import EnlaceATrove from "@/components/EnlaceATrove";
 import EnlacesDelSitio from "@/components/EnlacesDelSitio";
 import HojaDeConfirmar from "@/components/HojaDeConfirmar";
-import { Enlace } from "@/components/Idioma";
+import { Enlace, EnlaceAlTocar } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
 import InvitacionAInstalar from "@/components/Instalar";
@@ -63,8 +64,17 @@ import { VERBENA } from "@/lib/verbena";
 // Next las descarga al compilar y las sirve desde el propio sitio: quien entra
 // no hace ninguna petición a Google. El japonés y el coreano usan la letra
 // del sistema de cada quien (app/globals.css), sin descargar nada más.
-const letraDeTitulos = Bricolage_Grotesque({
-  subsets: ["latin"], axes: ["wdth"], display: "swap", variable: "--font-display",
+// La de los títulos es Bricolage Grotesque en un solo ancho, el del sitio: pesa la mitad que la de
+// todos los anchos, y es lo primero que descarga un celular. Se hace con herramientas/letras/angosta.py.
+// Conserva su nombre porque los dibujos del teatro y de la marimba la piden por él.
+const letraDeTitulos = localFont({
+  src: "../../letras/bricolage-75.woff2", weight: "200 800", display: "swap", variable: "--font-display",
+  declarations: [{ prop: "font-family", value: "\"Bricolage Grotesque\"" }, { prop: "unicode-range", value: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD" }],
+});
+// Las letras de otros alfabetos latinos (ł, ő, ş…): solo se descarga si la página trae alguna.
+const letraDeTitulosExt = localFont({
+  src: "../../letras/bricolage-75-ext.woff2", weight: "200 800", display: "swap", variable: "--font-display-ext", preload: false, adjustFontFallback: false,
+  declarations: [{ prop: "font-family", value: "\"Bricolage Grotesque\"" }, { prop: "unicode-range", value: "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF" }],
 });
 // adjustFontFallback: false porque Next no trae las medidas de esta letra para
 // ajustar la de reserva: al compilar escribía "Failed to find font override
@@ -120,7 +130,7 @@ export default async function RootLayout({ children, params }: Props) {
     // temporada (lib/disfraces.ts), también antes de pintar. El tercero guarda el
     // aviso del navegador de que puede poner el ícono (lib/instalar.ts). El último
     // guarda el toque de quien no esperó a que cargara la página (lib/toqueGuardado.ts).
-    <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTexto.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTitulosExt.variable} ${letraDeTexto.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_ANIMACIONES }} />
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_DISFRAZ }} />
@@ -134,9 +144,9 @@ export default async function RootLayout({ children, params }: Props) {
         <WalletProvider>
         <ForumSessionProvider>
         <header className="site-header">
-          <Enlace href="/" className="brand" aria-label={t.cabecera.inicio}>
+          <EnlaceAlTocar href="/" className="brand" aria-label={t.cabecera.inicio}>
             <Marca /> voteRanking
-          </Enlace>
+          </EnlaceAlTocar>
           <Menu>
             <nav aria-label={t.cabecera.principal}>
               <ul>
@@ -158,7 +168,7 @@ export default async function RootLayout({ children, params }: Props) {
               <AccountChip />
             </div>
             {/* Lo demás, solo en el celular: en pantallas anchas está en la puerta del pie. */}
-            <nav className="solo-en-el-menu" aria-label={t.cabecera.masDelSitio}><EnlacesDelSitio t={t} enElMenu /></nav>
+            <nav className="solo-en-el-menu" aria-label={t.cabecera.masDelSitio}><EnlacesDelSitio t={t} ayuda={legales.soporte} /></nav>
           </Menu>
           <Ambiente />
           {/* En el celular el engranaje va afuera del menú, junto al sonido y la pausa. */}
@@ -177,11 +187,11 @@ export default async function RootLayout({ children, params }: Props) {
             <EnlacesDelSitio t={t} />
           </details>
           <p className="pie-legales">
-            <Enlace href={RUTAS_LEGALES.soporte}>{legales.soporte}</Enlace>
+            <EnlaceAlTocar href={RUTAS_LEGALES.soporte}>{legales.soporte}</EnlaceAlTocar>
             {" · "}
-            <Enlace href={RUTAS_LEGALES.terminos}>{legales.terminos}</Enlace>
+            <EnlaceAlTocar href={RUTAS_LEGALES.terminos}>{legales.terminos}</EnlaceAlTocar>
             {" · "}
-            <Enlace href={RUTAS_LEGALES.privacidad}>{legales.privacidad}</Enlace>
+            <EnlaceAlTocar href={RUTAS_LEGALES.privacidad}>{legales.privacidad}</EnlaceAlTocar>
           </p>
         </footer>
         <InvitacionAInstalar />

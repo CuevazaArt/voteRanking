@@ -170,15 +170,32 @@ async function cumple(p: Page, contexto: string, donde = "body") {
 for (const idioma of CODIGOS) {
   test(`un fan nuevo vota, reta, practica, abre su perfil y lo encuentra todo en Trove (${idioma})`, async () => {
     const T = DICCIONARIOS[idioma];
+    const anuncio = T.practica.antes.replace(/\{conectar:([^}]+)\}/, "$1");
     const { m, contexto, pagina, errores, ir } = await fan(idioma);
     const captura = (n: string, fullPage = false) => pagina.screenshot({ path: `${CAPTURAS}alpha-${idioma}-${n}.jpg`, type: "jpeg", quality: 80, fullPage, scale: "css" });
     try {
+      // Antes de conectar: la guía le dice que puede practicar, y el menú del celular lleva a la Ayuda.
+      await ir("/guide/wallet");
+      await pagina.locator(".practica-antes").scrollIntoViewIfNeeded();
+      assert.equal(await pagina.locator(".practica-antes").innerText(), anuncio);
+      await captura("0-guia");
+      await cumple(pagina, "la guía con la práctica");
+      await abrirMenu(pagina);
+      const ayuda = pagina.locator(`.menu-hoja .del-sitio a[href="/${idioma}/help"]`);
+      assert.equal(await ayuda.count(), 1, "la Ayuda en el menú");
+      await ayuda.scrollIntoViewIfNeeded();
+      await captura("0-menu");
+      await cumple(pagina, "el menú con la Ayuda", ".menu-hoja");
+
       // Su primer voto, con un solo viaje a Xaman.
       await ir("/topic/most-powerful");
       await captura("1-tema", true);
       const mesa = pagina.locator(".arena").first();
       await mesa.getByRole("button", { name: T.voto.mesa.votarPor("Merlin"), exact: true }).click();
       await hoja(pagina).getByRole("button", { name: T.voto.hoja.unaFirma.votar }).waitFor();
+      assert.equal(await hoja(pagina).locator(".practica-antes").innerText(), anuncio);
+      const boton = hoja(pagina).locator(".practica-antes .link-button");
+      assert.ok(await boton.evaluate((e) => e.clientWidth < e.parentElement!.clientWidth * 0.8), "el enlace no parte la frase");
       await captura("2-hoja");
       await cumple(pagina, "la hoja sin wallet", "dialog.sheet[open]");
       await hoja(pagina).getByRole("button", { name: T.voto.hoja.unaFirma.votar }).click();
@@ -230,6 +247,8 @@ for (const idioma of CODIGOS) {
       await cumple(pagina, "la cuenta con el perfil", "dialog.sheet[open]");
 
       // Trove junta el voto con su arte y su QR, la práctica y los retos, cada cosa en su parte.
+      await ir("/guide/wallet");
+      assert.equal(await pagina.locator(".practica-antes").count(), 0, "con su wallet ya no se le anuncia");
       await ir("/trove");
       await pagina.locator(".my-ranking").first().waitFor();
       await pagina.locator(".practicas").waitFor();

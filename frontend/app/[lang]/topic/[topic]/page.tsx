@@ -7,7 +7,7 @@ import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
 import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Fecha, RangoDeTemporada } from "@/components/Fecha";
-import { Enlace } from "@/components/Idioma";
+import { Enlace, EnlaceAlTocar } from "@/components/Idioma";
 import PanelDeIA from "@/components/PanelDeIA";
 import ParadigmNote from "@/components/ParadigmNote";
 import Podium from "@/components/Podium";
@@ -227,7 +227,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
     <>
       <nav aria-label={t.migas.etiqueta} className="breadcrumb">
         <ol>
-          <li><Enlace href="/">{t.migas.inicio}</Enlace></li>
+          <li><EnlaceAlTocar href="/">{t.migas.inicio}</EnlaceAlTocar></li>
           <li><Enlace href={`/search?q=${encodeURIComponent(info.galaxy_name ?? galaxy)}`}>{info.galaxy_name ?? pretty(galaxy)}</Enlace></li>
           <li aria-current="page">
             {/* "Main" solo dice algo si el tema tiene familia; el que va solo sale con su pregunta. */}

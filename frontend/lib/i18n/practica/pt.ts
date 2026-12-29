@@ -4,6 +4,7 @@ import type { PRACTICA_ES } from "./es.ts";
 export const PRACTICA_PT: typeof PRACTICA_ES = {
   boton: (n: string) => `Treinar com ${n}`,
   nota: "Experimente o voto antes: sem assinar, sem custo e sem contar.",
+  antes: "Quer experimentar antes? {conectar:Conecte sua carteira} e dê um voto de treino: não custa nada e não conta.",
   guardando: "Salvando…",
   titulo: "Voto de treino salvo",
   sello: "Treino",

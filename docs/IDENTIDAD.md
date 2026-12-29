@@ -29,7 +29,8 @@ The living sample is on the site, at `/identity` (link in the footer of every pa
 
 - **Bricolage Grotesque**, condensed (75 % width) and heavy, for the titles, the brand mark and the place numbers.
 - **Atkinson Hyperlegible Next** for everything that is read. It is drawn so that no letter is mistaken for another, which looks after the accessibility priority.
-- Both have a free license (SIL Open Font License). They are loaded with `next/font` in `frontend/app/[lang]/layout.tsx`: Next downloads them at build time and serves them from the site itself, so whoever comes in makes no request to Google.
+- Both have a free license (SIL Open Font License). They are loaded with `next/font` in `frontend/app/[lang]/layout.tsx` and served from the site itself, so whoever comes in makes no request to Google. Next downloads the reading one at build time.
+- **The title typeface has a single width** (decided on December 29, 2026). The full file brought every width and weighed 76 KB; the one in `frontend/letras/` keeps only the 75 % that the site uses, with all its weights, and weighs 39 KB. It is made with `herramientas/letras/angosta.py`, and its license goes next to it. That is why no title can be drawn wider: `font-stretch` no longer changes anything in this typeface.
 - The charts (ECharts) are painted on a canvas and do not inherit the typeface: `components/Chart.tsx` passes it to them.
 
 ## The brand mark

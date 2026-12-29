@@ -4,6 +4,8 @@ export const PRACTICA_ES = {
   /** En la hoja del voto, debajo de las opciones de verdad. */
   boton: (n: string) => `Practicar con ${n}`,
   nota: "Prueba el voto antes: no se firma, no cuesta y no cuenta.",
+  /** Antes de conectar la wallet, en la hoja del voto y en la guía: que se puede practicar. En la hoja, {conectar} es el botón. */
+  antes: "¿Quieres probar primero? {conectar:Conecta tu wallet} y haz un voto de práctica: no cuesta y no cuenta.",
   guardando: "Guardando…",
   /** Con la práctica guardada: el título, el sello (también junto al candidato, en la mesa), cómo quedó y qué cambia en un voto de verdad. */
   titulo: "Voto de práctica guardado",

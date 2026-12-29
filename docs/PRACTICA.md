@@ -23,6 +23,8 @@ A practice vote lets a fan try voting before doing it for real. It is not signed
 
 Someone with no wallet cannot practice. Their pick is still saved in the browser, as before ([BIENVENIDA.md](BIENVENIDA.md)).
 
+**It is announced before connecting** (decided on December 29, 2026). With practice open to everyone, one line in the vote sheet and in the wallet guide says that connecting the wallet lets the fan cast a practice vote. It goes away once the wallet is connected, and with practice switched off, or open only to a list of wallets, it does not appear.
+
 ## What it never touches
 
 The table `practice_votes` is separate from `votes` and `chain_votes`. The count, the season tables, the missions, the Fan Ranking, the Piece Draw, "I'm staying with…" and the AI Panel do not read it. Nothing is written on the ledger. A test saves a practice vote and checks that the public routes, and the fan's own votes and missions, answer exactly the same as before.

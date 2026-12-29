@@ -18,7 +18,7 @@ import { candidatoPedido, sinVotoPedido } from "@/lib/votoPreparado";
 import AnimatedNumber from "./AnimatedNumber";
 import BotonDeReporte, { NotaDeReporte } from "./BotonDeReporte";
 import CierreDeTemporada from "./CierreDeTemporada";
-import { Enlace, useIdioma, useTextos } from "./Idioma";
+import { Enlace, EnlaceAlTocar, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import { MiPractica } from "./Practica";
 import Puerta from "./Puerta";
@@ -241,7 +241,7 @@ export default function VoteArena({
         </p>
       ) : !quien ? (
         <p className="summary">
-          <Rico frase={t.sinWallet} con={{ guia: (texto) => <Enlace href="/guide/wallet">{texto}</Enlace> }} />
+          <Rico frase={t.sinWallet} con={{ guia: (texto) => <EnlaceAlTocar href="/guide/wallet">{texto}</EnlaceAlTocar> }} />
         </p>
       ) : status.hidden ? (
         <p className="summary">{todos.cuenta.oculto.entra}</p>

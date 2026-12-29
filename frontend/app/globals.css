@@ -1113,6 +1113,8 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .voto-preparado { display: grid; gap: 2px; justify-items: start; margin: 0 0 14px; padding: 12px 16px; border: 2px dashed var(--turquesa); border-radius: var(--radius); background: var(--bg-3); text-align: left; }
 .voto-preparado p { margin: 0; }
 .voto-preparado .link-button { min-height: 44px; }
+/* Dentro de la frase, sin huecos de botón. */
+.sheet .practica-antes .link-button { width: auto; min-height: 0; padding: 0; font-size: inherit; text-align: start; }
 .enlace-sin-candidato { padding: 10px 14px; border: 2px dashed var(--gold); border-radius: var(--radius); color: var(--text); }
 .sheet-close {
   position: absolute; top: 12px; right: 12px; width: 44px; min-height: 44px; padding: 0;

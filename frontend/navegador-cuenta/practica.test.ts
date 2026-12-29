@@ -218,6 +218,8 @@ test("apagada o sin cuenta abierta, la página no la enseña ni pide nada", asyn
       await hoja(pagina).waitFor();
       await pagina.waitForTimeout(500);
       assert.equal(await pagina.locator(".practica-oferta, .practica-marca, .practice-note").count(), 0, JSON.stringify(caso));
+      // Sin cuenta solo se le anuncia, y conecta desde ahí mismo.
+      assert.equal(await hoja(pagina).locator(".practica-antes button").count(), caso.encendida === false ? 0 : 1, JSON.stringify(caso));
       assert.deepEqual(pedidos, [], JSON.stringify(caso));
     } finally {
       await contexto.close();

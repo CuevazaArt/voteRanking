@@ -79,6 +79,8 @@ type Wallet = {
   /** ¿Se le ofrecen a esta wallet los votos de práctica? (docs/PRACTICA.md). No es `connector.practice`,
    * la wallet de mentira de un sitio sin clave de Xaman. */
   practiceVotes: boolean;
+  /** Están encendidos y a esta persona solo le falta conectar su wallet: se le anuncian. */
+  practiceAhead: boolean;
   /** ¿Está encendida la liga de agentes? (docs/LIGA_DE_AGENTES.md) */
   league: boolean;
   /** De dónde se leen los votos de esta persona (docs/VOTO_OCULTO.md). */
@@ -557,14 +559,15 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const social = encendido && member?.age === "adult" && !member.practice;
   // Con una wallet en la lista de prueba, el servidor lo dice de ella: sin sesión no hay a quién ofrecérsela.
   const practiceVotes = practica && Boolean(member) && !member?.practice && !connector.practice;
+  const practiceAhead = practica && ready && !address && !connector.practice;
   const value = useMemo(
     () => ({
       account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, chain, connector, connect, votesIn, voteIn, cancelConnect, resync, disconnect, prepare,
-      member, setMember, rules, available, setAvailable, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, league, votesFrom, refresh, askToPay, noAccount,
+      member, setMember, rules, available, setAvailable, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount,
       accountDeleted,
     }),
     [account, address, state, busy, paso, prompt, error, chain, connector, connect, votesIn, voteIn, cancelConnect, resync, disconnect, prepare,
-     member, rules, available, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, league, votesFrom, refresh, askToPay, noAccount, accountDeleted],
+     member, rules, available, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }
