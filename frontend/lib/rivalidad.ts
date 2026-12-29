@@ -84,3 +84,22 @@ export function conVotos<T extends Contendiente>(filas: T[], candidato: string, 
   if (votos == null) return filas;
   return filas.map((f) => (f.candidate === candidato ? { ...f, votes: votos } : f));
 }
+
+/**
+ * La tabla con el voto recién confirmado, o null si contradice al lector. El veredicto dice cómo va
+ * el candidato ahora; las demás filas son de cuando se abrió la página. Si otros votaron mientras
+ * tanto, juntarlas decía "#1" arriba y "3rd of 5" abajo. Entonces no se dice nada de los demás hasta
+ * que llegue la tabla nueva, que se pide al confirmarse. A quien movió su voto se le resta del
+ * candidato que dejó, si la tabla todavía no trae el cambio.
+ */
+export function tablaConfirmada<T extends Contendiente>(
+  filas: T[], candidato: string, v: { rank?: number | null; candidate_votes?: number | null; moved_from?: string | null },
+): T[] | null {
+  const suya = filas.find((f) => f.candidate === candidato);
+  const votos = v.candidate_votes;
+  if (!suya || votos == null) return filas;
+  const deAntes = suya.votes < votos;
+  const tabla = conVotos(filas, candidato, votos)
+    .map((f) => (deAntes && f.candidate === v.moved_from ? { ...f, votes: Math.max(0, f.votes - 1) } : f));
+  return v.rank != null && lugarDe(tabla, votos) !== v.rank ? null : tabla;
+}

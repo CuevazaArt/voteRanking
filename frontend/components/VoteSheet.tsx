@@ -8,7 +8,7 @@ import { Cancelada, conTope } from "@/lib/espera";
 import { displayName, duration, pretty } from "@/lib/explorer";
 import { despertarGuia, empezarGuia, useGuia } from "@/lib/guiaDelVoto";
 import { colorEn } from "@/lib/palette";
-import { conVotos, rivalidad } from "@/lib/rivalidad";
+import { rivalidad, tablaConfirmada } from "@/lib/rivalidad";
 import { placeShown } from "@/lib/places";
 import { destino, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
@@ -422,10 +422,10 @@ export default function VoteSheet({
   const stage = STAGES.findIndex((s) => s.steps.includes(step));
 
   // La rivalidad del candidato: antes de votar, con la tabla como está; al
-  // confirmarse, con los votos que trae el veredicto (la tabla nueva llega después).
-  const rival = row
-    ? rivalidad(step === "done" ? conVotos(rows, row.candidate, verdict?.candidate_votes) : rows, row.candidate)
-    : null;
+  // confirmarse, con los votos que trae el veredicto (la tabla nueva llega después). Si esa tabla
+  // contradice el lugar del veredicto, de los demás no se dice nada hasta que llegue la nueva.
+  const tabla = row && step === "done" && verdict ? tablaConfirmada(rows, row.candidate, verdict) : rows;
+  const rival = row && tabla ? rivalidad(tabla, row.candidate) : null;
   // Al salir hacia otra página, la hoja se cierra: no debe seguir abierta sobre otro tema.
   const salir = () => dialog.current?.close();
   const queSigue = row && (
@@ -611,9 +611,9 @@ export default function VoteSheet({
           )}
 
           {/* Tras un Empujón no: la cinta habla de lugares, y no se movió ninguno. */}
-          {step === "done" && verdict && verdict.kind !== "paid" && (
+          {step === "done" && verdict && verdict.kind !== "paid" && tabla && (
             <CintaTrasVotar
-              rows={conVotos(rows, row.candidate, verdict.candidate_votes)} votado={row.candidate}
+              rows={tabla} votado={row.candidate}
               mios={status.by_candidate.map((v) => v.candidate)} empieza={fiestaAcabo} colores={colores}
               destino={`${base}#my-ribbon`} alSalir={salir}
             />

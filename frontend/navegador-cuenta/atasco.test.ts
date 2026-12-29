@@ -61,11 +61,14 @@ type Solicitud = {
   /** Firmada, pero el lector todavía no la ve. */
   enCamino?: boolean;
 };
-type Mundo = { dentro: boolean; ventanas: URL[]; recibidos: string[]; solicitudes: Solicitud[]; votos: Solicitud[] };
+type Mundo = { dentro: boolean; ventanas: URL[]; recibidos: string[]; solicitudes: Solicitud[]; votos: Solicitud[]
+  /** El lugar que dice el lector para el voto. */
+  lugar: number;
+};
 
 /** Un celular (o una computadora) con su Xaman y su servidor de mentira. */
 async function visita({ dentro = false, celular = true, edad = "adult" as string | null } = {}) {
-  const m: Mundo = { dentro, ventanas: [], recibidos: [], solicitudes: [], votos: [] };
+  const m: Mundo = { dentro, ventanas: [], recibidos: [], solicitudes: [], votos: [], lugar: 3 };
   const contexto = await navegador!.newContext({
     locale: "en-US", reducedMotion: "reduce",
     ...(celular ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
@@ -116,7 +119,7 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
     if (visto && !m.votos.includes(s)) m.votos.push(s);
     return ruta.fulfill({ headers: CORS, json: visto ? {
       found: true, accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
-      candidate: s.candidato, position: 1, rank: 1, candidate_votes: 9,
+      candidate: s.candidato, position: m.lugar, rank: m.lugar, candidate_votes: 9,
     } : { found: false } });
   });
   // Los datos de muestra no traen la cuenta del proyecto, y sin ella no se vota.
@@ -345,6 +348,28 @@ test("recargar con el voto ya firmado lo retoma: no se pide otro pago", async ()
     assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-solicitud:voto")), null);
   } finally {
     await contexto.close();
+  }
+});
+
+test("la hoja no se contradice: si la tabla de la página ya no va con el lugar del voto, de los demás no dice nada", async () => {
+  for (const lugar of [3, 1]) { // con 9 votos va en 3.er lugar en la tabla de la página; 1 es que otros votaron después
+    const { m, contexto, pagina } = await visita({ dentro: true });
+    try {
+      m.lugar = lugar;
+      await llegar(pagina);
+      await abrirHoja(pagina);
+      await votar(pagina);
+      await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+      m.solicitudes[0].txid = "TX1";
+      await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+      assert.match(await hoja(pagina).locator(".standing").innerText(), new RegExp(`#${lugar} with 9 votes`));
+      const coincide = lugar === 3 ? 1 : 0;
+      assert.equal(await hoja(pagina).locator(".sheet-rival").count(), coincide, `lugar ${lugar}: la rivalidad`);
+      assert.equal(await hoja(pagina).locator(".camara").count(), coincide, `lugar ${lugar}: la cinta`);
+      if (coincide) assert.match(await hoja(pagina).locator(".camara").innerText(), /3rd of 5/);
+    } finally {
+      await contexto.close();
+    }
   }
 });
 

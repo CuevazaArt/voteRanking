@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carreraMasCerrada, conVotos, rivalidad } from "./rivalidad.ts";
+import { carreraMasCerrada, conVotos, rivalidad, tablaConfirmada } from "./rivalidad.ts";
 
 const tabla = (votos: Record<string, number>) => Object.entries(votos).map(([candidate, votes]) => ({ candidate, votes }));
 
@@ -68,4 +68,18 @@ test("el veredicto del voto actualiza la tabla antes de que llegue la nueva", ()
   assert.deepEqual(rivalidad(conVotos(filas, "faust", 3), "faust"), { tipo: "empate", lugar: 1, con: ["merlin"] });
   assert.deepEqual(rivalidad(conVotos(filas, "faust", 4), "faust"), { tipo: "lider", ventaja: 1, rival: "merlin" });
   assert.equal(conVotos(filas, "faust", null), filas);
+});
+
+test("tras el voto, la tabla de la página solo se usa si coincide con el lugar que dice el lector", () => {
+  const filas = [{ candidate: "faust", votes: 5 }, { candidate: "merlin", votes: 4 }, { candidate: "nimue", votes: 2 }];
+  // Nadie más votó: la tabla de la página, con el voto nuevo, dice lo mismo que el lector.
+  assert.deepEqual(tablaConfirmada(filas, "nimue", { rank: 3, candidate_votes: 3 })?.map((f) => f.votes), [5, 4, 3]);
+  // Otros votaron mientras tanto: 6 votos serían el primer lugar aquí, y el lector dice segundo.
+  assert.equal(tablaConfirmada(filas, "nimue", { rank: 2, candidate_votes: 6 }), null);
+  // Al mover el voto se le quita a quien lo tenía, solo si la tabla es la de antes.
+  assert.deepEqual(tablaConfirmada(filas, "merlin", { rank: 1, candidate_votes: 5, moved_from: "faust" })?.map((f) => f.votes), [4, 5, 2]);
+  const nueva = [{ candidate: "faust", votes: 4 }, { candidate: "merlin", votes: 5 }, { candidate: "nimue", votes: 2 }];
+  assert.deepEqual(tablaConfirmada(nueva, "merlin", { rank: 1, candidate_votes: 5, moved_from: "faust" }), nueva);
+  // Un lector que no dice el lugar: como siempre.
+  assert.deepEqual(tablaConfirmada(filas, "nimue", { rank: null, candidate_votes: 3 })?.map((f) => f.votes), [5, 4, 3]);
 });

@@ -126,7 +126,7 @@ async function visita({ celular = true, idioma = "en", lenta = false, sinContest
   });
   const veredicto = () => m.veredicto ?? {
     accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
-    candidate: m.solicitudes[0].candidato, position: 1, rank: 1, candidate_votes: 9,
+    candidate: m.solicitudes[0].candidato, position: 3, rank: 3, candidate_votes: 9,
   };
   await contexto.route("http://localhost:8000/**", (ruta) => {
     const camino = new URL(ruta.request().url()).pathname;
