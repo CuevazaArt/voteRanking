@@ -61,11 +61,14 @@ type Solicitud = {
   /** Firmada, pero el lector todavía no la ve. */
   enCamino?: boolean;
 };
-type Mundo = { dentro: boolean; ventanas: URL[]; recibidos: string[]; solicitudes: Solicitud[]; votos: Solicitud[] };
+type Mundo = { dentro: boolean; ventanas: URL[]; recibidos: string[]; solicitudes: Solicitud[]; votos: Solicitud[]
+  /** El lugar que dice el lector para el voto. */
+  lugar: number;
+};
 
 /** Un celular (o una computadora) con su Xaman y su servidor de mentira. */
 async function visita({ dentro = false, celular = true, edad = "adult" as string | null } = {}) {
-  const m: Mundo = { dentro, ventanas: [], recibidos: [], solicitudes: [], votos: [] };
+  const m: Mundo = { dentro, ventanas: [], recibidos: [], solicitudes: [], votos: [], lugar: 3 };
   const contexto = await navegador!.newContext({
     locale: "en-US", reducedMotion: "reduce",
     ...(celular ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
@@ -116,7 +119,7 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
     if (visto && !m.votos.includes(s)) m.votos.push(s);
     return ruta.fulfill({ headers: CORS, json: visto ? {
       found: true, accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
-      candidate: s.candidato, position: 1, rank: 1, candidate_votes: 9,
+      candidate: s.candidato, position: m.lugar, rank: m.lugar, candidate_votes: 9,
     } : { found: false } });
   });
   // Los datos de muestra no traen la cuenta del proyecto, y sin ella no se vota.
@@ -168,6 +171,17 @@ const llegar = (p: Page) => p.goto(`${SITIO}${RANKING}`, { waitUntil: "networkid
 const hoja = (p: Page) => p.locator("dialog.sheet[open]");
 const abrirHoja = (p: Page) => p.getByRole("button", { name: /^Vote for / }).first().click();
 const votar = (p: Page) => hoja(p).getByRole("button", { name: /^Give my vote to/ }).click();
+/**
+ * Irse a Xaman con la página cerrada, y volver. Lo que pasa allá se pone con la página ya fuera: si
+ * se pone con ella viva, a veces alcanza a verlo, confirma el voto ella misma y no deja nada que
+ * retomar al recargar. La prueba fallaba entonces a ratos sin que el sitio fallara.
+ */
+async function irseYVolver(p: Page, mientras: () => unknown) {
+  const donde = p.url();
+  await p.goto("about:blank");
+  await mientras();
+  await p.goto(donde, { waitUntil: "load" });
+}
 const vueltaDeXaman = (reto: string) => `${SITIO}${RANKING}?access_token=${jwt(ANA)}&state=${reto}&token_type=bearer`;
 
 async function sinFallas(p: Page, donde: string, contexto: string) {
@@ -328,13 +342,35 @@ test("recargar con el voto ya firmado lo retoma: no se pide otro pago", async ()
     await abrirHoja(pagina);
     await votar(pagina);
     await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
-    m.solicitudes[0].txid = "TX1";
-    await pagina.reload({ waitUntil: "load" });
+    await irseYVolver(pagina, () => { m.solicitudes[0].txid = "TX1"; });
     await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
     assert.equal(m.solicitudes.length, 1);
     assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-solicitud:voto")), null);
   } finally {
     await contexto.close();
+  }
+});
+
+test("la hoja no se contradice: si la tabla de la página ya no va con el lugar del voto, de los demás no dice nada", async () => {
+  for (const lugar of [3, 1]) { // con 9 votos va en 3.er lugar en la tabla de la página; 1 es que otros votaron después
+    const { m, contexto, pagina } = await visita({ dentro: true });
+    try {
+      m.lugar = lugar;
+      await llegar(pagina);
+      await abrirHoja(pagina);
+      await votar(pagina);
+      await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+      m.solicitudes[0].txid = "TX1";
+      await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+      assert.match(await hoja(pagina).locator(".standing").innerText(), new RegExp(`#${lugar} with 9 votes`));
+      const coincide = lugar === 3 ? 1 : 0;
+      assert.equal(await hoja(pagina).locator(".sheet-rival").count(), coincide, `lugar ${lugar}: la rivalidad`);
+      await hoja(pagina).locator(".sigue-mas > summary").click(); // la cinta espera detrás de "More"
+      assert.equal(await hoja(pagina).locator(".camara").count(), coincide, `lugar ${lugar}: la cinta`);
+      if (coincide) assert.match(await hoja(pagina).locator(".camara").innerText(), /3rd of 5/);
+    } finally {
+      await contexto.close();
+    }
   }
 });
 
@@ -345,14 +381,40 @@ test("volver con el voto ya contado y Xaman sin contestar: se confirma, sin un a
     await abrirHoja(pagina);
     await votar(pagina);
     await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
-    m.solicitudes[0].txid = "TX1";
-    m.votos.push(m.solicitudes[0]);
-    await contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
-    await pagina.reload({ waitUntil: "load" });
+    await irseYVolver(pagina, () => {
+      m.solicitudes[0].txid = "TX1";
+      m.votos.push(m.solicitudes[0]);
+      return contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
+    });
     await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
     assert.equal(await hoja(pagina).getByText("couldn't check").count(), 0);
     assert.equal(m.solicitudes.length, 1);
     await pagina.screenshot({ path: `${CAPTURAS}espera-volver-ya-contado.png` });
+  } finally {
+    await contexto.close();
+  }
+});
+
+// La wallet se conoce antes que la sesión: el lector tiene que preguntar con la sesión en cuanto llega. Sin ella,
+// a quien oculta sus votos el lector no le dice nada, y la hoja se quedaba en "te toca abrir Xaman".
+test("volver con el voto ya contado y la sesión tardando: se confirma igual", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    await irseYVolver(pagina, async () => {
+      m.solicitudes[0].txid = "TX1";
+      m.votos.push(m.solicitudes[0]);
+      await contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
+      await contexto.route("**/api/forum/me", async (ruta) => {
+        await new Promise((listo) => setTimeout(listo, 1_000));
+        await ruta.fallback();
+      });
+    });
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(m.solicitudes.length, 1, "un solo pago");
   } finally {
     await contexto.close();
   }
@@ -388,10 +450,11 @@ test("votar desde la barra, lejos del tema, y volver con el voto ya contado: se 
     await mitad.click();
     await votar(pagina);
     await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
-    m.solicitudes[0].txid = "TX1";
-    m.votos.push(m.solicitudes[0]);
-    await contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
-    await pagina.reload({ waitUntil: "load" });
+    await irseYVolver(pagina, () => {
+      m.solicitudes[0].txid = "TX1";
+      m.votos.push(m.solicitudes[0]);
+      return contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
+    });
     await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
     assert.equal(await hoja(pagina).getByText("couldn't check").count(), 0);
     assert.equal(new URL(pagina.url()).pathname, "/en/fans");

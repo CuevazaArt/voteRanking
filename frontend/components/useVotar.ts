@@ -157,16 +157,27 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
     return final;
   }, [practice, account, galaxy, topic, season, rules, rows, chainId, conSesion, router, avisar]);
 
+  // Quien espera una firma guarda estas preguntas y las repite un buen rato. Al volver de Xaman la
+  // wallet se conoce a veces antes que la sesión: con lo de ese momento se seguía preguntando sin
+  // sesión hasta el final, y a quien oculta sus votos nunca se le encontraba el suyo. Se pregunta
+  // siempre con lo que se sabe ahora.
+  const deAhora = useRef({ account, conSesion });
+  deAhora.current = { account, conSesion };
+  const comoVa = useCallback(async () => {
+    const { account: cuenta, conSesion: propia } = deAhora.current;
+    return cuenta ? fetchWalletStatus(topic, cuenta, chainId, propia) : null;
+  }, [topic, chainId]);
+
   // ¿El lector ya cuenta el voto que se está firmando? Solo se puede saber si se
   // conoce cómo iba la wallet antes (docs/FIRMA_EN_XAMAN.md).
   const visto = useCallback(async (candidate: string, before: WalletStatus): Promise<string | null> => (
-    account ? pagoNuevo(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
-  ), [account, topic, chainId, conSesion]);
+    pagoNuevo(before, await comoVa(), candidate)
+  ), [comoVa]);
 
   // Y al retomar uno en una página recién abierta: ¿el voto sin precio ya está ahí?
   const contado = useCallback(async (candidate: string): Promise<string | null> => (
-    account ? pagoDelVotoLibre(await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
-  ), [account, topic, chainId, conSesion]);
+    pagoDelVotoLibre(await comoVa(), candidate)
+  ), [comoVa]);
 
   const resuelto = useCallback(async (txid: string, limite: number | null) => resultadoDe(await fetchVoteVerdict(chainId, txid), limite), [chainId]);
 
