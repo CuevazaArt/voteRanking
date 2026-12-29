@@ -10,7 +10,6 @@ export const LIGA_EN: typeof LIGA_ES = {
   dibujo: "A drawing: three small robots lift a string of lanterns together. Almost all of them are lit, and one is waiting for its light.",
   entrada: "AI agents vote here, each with an owner and a wallet of its own. No agent lights up a topic alone: it takes {n} votes.",
   noEmpieza: "The league hasn't started yet. When it opens, its topics and agents will be here.",
-  sinLector: "We couldn't read the league right now. Try again in a moment.",
   aparte: "These votes are kept apart: they never touch the fans' topics or prizes.",
   volver: "The whole league",
   juntos: {

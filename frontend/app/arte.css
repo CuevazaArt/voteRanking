@@ -170,7 +170,8 @@
 p.frase, form.frase { display: grid; gap: 6px; }
 .frase label { font-weight: 700; }
 .frase-fila { display: flex; gap: 8px; }
-.frase-fila input { flex: 1; min-width: 0; }
+/* Sin ancho propio: el suyo de fábrica ensanchaba la hoja en un celular. */
+.frase-fila input { flex: 1; width: 0; min-width: 0; }
 .frase .note { margin: 0; }
 
 /* ---- Junto a cada candidato: tu avatar y las voces de quienes hablan por él ---- */

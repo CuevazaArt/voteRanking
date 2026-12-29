@@ -82,7 +82,7 @@ Open: if C mixes very different things (a wizard against a kaiju), it may be bet
 
 - At most **one party of level 2 or higher per minute**: if another arrives sooner, it drops to a spark.
 - Your own vote already has its party in the vote sheet (VOTO_Y_FIESTA.md); the home page does not celebrate it twice.
-- The data is requested again every 15 seconds while the tab is in view (the same as the page cache).
+- The data is requested again every 15 seconds while the tab is in view (the same as the page cache). While a finger, the mouse or the keyboard focus is on a list that reorders, it waits, for up to three rounds, so that the button about to be tapped does not change places.
 - The party sounds follow the sound button in the header, which for now starts switched on: nothing sounds until the first tap ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)).
 - What happens at levels 2 to 4 is announced quietly to the screen reader ("Kaiju took 1st place").
 

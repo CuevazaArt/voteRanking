@@ -3,6 +3,7 @@ import { MascarasCaidas } from "@/components/DibujosDeCleanCount";
 import { Enlace } from "@/components/Idioma";
 import { ConFechas } from "@/components/PiezasDeCleanCount";
 import { fetchCaso } from "@/lib/api";
+import { LectorCaido } from "@/lib/lectorCaido";
 import { CLEAN_COUNT, type Correccion } from "@/lib/cleanCount";
 import { textos } from "@/lib/i18n";
 import { rutaDelTema } from "@/lib/rutas";
@@ -28,7 +29,8 @@ export default async function CasoPage({ params }: { params: Params }) {
   const caso = await fetchCaso(id, lang);
   if (caso === "no existe") notFound();
   const volver = <p><Enlace href={CLEAN_COUNT}>{t.caso.volver}</Enlace></p>;
-  if (!caso) return <><h1>{t.caso.titulo}</h1><p className="card" role="status">{t.sinLector}</p>{volver}</>;
+  // Sin respuesta nadie sabe si está encendida: se dice que la página no cargó, sin contar qué hay aquí.
+  if (!caso) throw new LectorCaido("/clean-count");
 
   const errores = caso.corrections.map((k, i) => <Corregido key={i} k={k} lang={lang} />);
   if (caso.wallets === 0) return <><h1>{t.error.titulo}</h1>{errores}{volver}</>;

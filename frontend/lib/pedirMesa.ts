@@ -20,7 +20,8 @@ async function pedir(topic: string, lang: string, textos: Parameters<typeof arma
     fetchTopicInfo(topic, lang), fetchRanking(topic, "today", undefined, lang), fetchConfig(), fetchTrends(7, 6, lang),
   ]);
   // Con datos de ejemplo solo se practica: un pago de verdad a un tema inventado se perdería.
-  if ((info.demo || rows.demo) && !practica) return "falla";
+  // Sin la configuración tampoco se vota: faltaría la cuenta a la que se paga.
+  if ((info.demo || rows.demo || config.demo) && !practica) return "falla";
   if (!info.data) return "cerrado";
   return armarMesa({
     info: info.data, rows: rows.data, config: config.data, lang, textos, ahora: Date.now(),

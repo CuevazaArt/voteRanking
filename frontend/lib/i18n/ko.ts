@@ -199,7 +199,7 @@ export const KO: Textos = {
 
   noEncontrado: {
     titulo: "페이지를 찾을 수 없어요",
-    texto: "아직 없는 주제거나 주소가 잘못됐을 수 있어요. 여기서 찾아보세요:",
+    texto: "주소가 잘못됐거나 여기 있던 내용이 사라졌을 수 있어요. 여기서 찾아보세요:",
     volver: "홈으로 돌아가기",
   },
   fallo: {
@@ -973,6 +973,7 @@ export const KO: Textos = {
     estado: { dentro: "연결됨", practica: "연습", vencida: "다시 연결하기" },
     vencida: "Xaman은 서명을 24시간 동안 기억해요. 투표하려면 한 번 더 서명해 주세요. 그동안에도 읽고 쓸 수 있어요.",
     salir: "로그아웃",
+    saliendo: "로그아웃 중…",
     salirNota: "로그아웃하면 이 브라우저에서 세션이 끝나고 지갑 연결도 끊겨요. 표는 그대로 남아요.",
     direccion: {
       titulo: "내 지갑 주소",
@@ -1170,6 +1171,7 @@ export const KO: Textos = {
       en: (topic: string) => `주제: ${topic}`,
       mensajes: (n: number) => `메시지 ${cuenta(n, "개")}`,
       ultimo: (hace: string) => `마지막 메시지 ${hace}`,
+      empezo: (hace: string) => `${hace} 시작`,
       cerrado: "답글 잠김",
       oculto: "모더레이션으로 숨김",
     },
@@ -1371,6 +1373,14 @@ export const KO: Textos = {
       no_server: "지금 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.",
       bad_origin: "이 작업은 voteRanking에서만 할 수 있어요.",
       bridge_only: "심사위원실 서버가 요청을 받지 않았어요. 몇 분 뒤에 다시 시도해 주세요.",
+      one_wallet: "한 번에 지갑 하나만 해제할 수 있어요.",
+      bad_number: "숫자가 범위를 벗어났어요.",
+      team_member: "경고는 팬에게만 줄 수 있어요. 팀원에 대해서는 관리자와 이야기하세요.",
+      not_pending: "그 글은 이제 승인을 기다리지 않아요.",
+      common_funder: "그 계정은 거래소나 파우셋처럼 실제 팬 여러 명에게 자금을 보내서 차단 목록에 넣을 수 없어요.",
+      no_wallets: "지갑을 하나 이상 입력하세요.",
+      too_many: "한 번에 보내기에는 너무 많아요.",
+      bad_part: "그 부분은 없어요.",
       too_big: "보내기에는 너무 커요.",
       bad_server: "심사위원실 서버가 알 수 없는 응답을 보냈어요.",
     } as Record<string, string>,
@@ -1440,7 +1450,7 @@ export const KO: Textos = {
       cerrar: "양식 닫기",
       mas: "스레드 더 보기",
       cargando: "스레드를 더 불러오는 중…",
-      nadaAqui: "이 조건에 맞는 스레드가 없어요.",
+      nadaAqui: "이 조건에 맞는 스레드가 아직 없어요. 첫 스레드를 열어 보세요.",
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "첫 답글을 기다리는 글",
       sinRespuesta: "첫 답글을 남겨 보세요",
@@ -1505,6 +1515,8 @@ export const KO: Textos = {
       /** `hace` llega ya escrito: "5분 전", "어제", "2027년 1월 3일". */
       abrio: (hace: string) => `${hace} 스레드를 열었어요`,
       respondio: (hace: string) => `${hace} 답글을 달았어요`,
+      /** Un comentario de un tema que no contesta a nadie. */
+      comento: (hace: string) => `${hace} 댓글을 달았어요`,
       retirado: "작성자가 이 메시지를 내렸어요.",
       /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
       traduccion: {
@@ -1573,7 +1585,6 @@ export const KO: Textos = {
 
   /** 제안 도우미 (docs/ASISTENTE.md). 임시: 아직 원어민이 확인하지 않은 초안이에요. */
   asistente: {
-    nombre: "제안 도우미",
     aviso: "올리기 전에 AI가 글을 읽고 들어갈 수 있는지 알려 줘요. AI에는 글만 전달되고 지갑은 전달되지 않아요. 틀릴 수도 있어요. 마지막 결정은 사람이 해요.",
     revisando: "확인하는 중…",
     sinAsistente: "지금은 도우미를 쓸 수 없어요. 제안은 올라갔고, 늘 그렇듯 운영팀이 확인해요.",
@@ -2183,7 +2194,8 @@ export const KO: Textos = {
         "{b:Xaman으로 투표하기}를 누르고 나이를 적으세요. 연령대만 저장해요.",
         "컴퓨터에서는 QR 코드가 나오니 Xaman으로 찍으세요. 휴대폰에서는 {b:Xaman 열고 서명하기}를 누르세요. 이 한 번의 서명으로 투표하고 계정도 만들어요. 내 한 표에는 가격이 없어요.",
         "Xaman이 서명할 내용을 보여 줘요. 두 가지를 확인하세요. {b:XRPL Testnet}이라고 적혀 있는지, "
-        + "금액이 아주 작은지(내 한 표는 0.000001 XRP).",
+        + "금액이 아주 작은지(내 한 표는 0.000001 XRP). "
+        + "글자로 그린 그림과 코드 한 줄이 보일 수도 있어요. 내 한 표의 그림과 QR 코드예요.",
         "모두 괜찮으면 밀어서 서명하세요. 뭔가 이상하면 취소하세요. 아무것도 보내지지 않아요.",
         "voteRanking으로 돌아가세요. 먼저 {b:서명 완료!}가 보이고, 몇 초 뒤 {b:투표 확정!}이 떠요. 이제 투표 끝!",
       ],
@@ -3340,7 +3352,6 @@ export const KO: Textos = {
     entrada: "여기서는 팬 한 명이 한 사람이에요. 찾아내고 확인해서 집계에서 뺀 것을 보여드려요.",
     temporada: (n: number) => `시즌 ${numero(n)}`,
     cifras: { cuentan: "집계된 표", fuera: "뺀 표", devueltos: "돌려준 표" },
-    sinLector: "지금은 사례를 읽을 수 없어요. 잠시 후 다시 시도해 주세요.",
     /** La galería: la burla es a la maña, nunca a una persona, y no enseña a hacerla. */
     manas: {
       titulo: "이 수법, 이미 다 알아요",
@@ -3562,7 +3573,6 @@ export const KO: Textos = {
       tuVoto: "내 표",
     },
     jurado: {
-      entra: "팬들의 이야기 보기",
       teContestaron: (n: number) => (n === 1 ? "답글이 달렸어요" : `답글 ${cuenta(n, "개")}`),
       defensa: "최고의 응원",
       tuDijiste: "내가 한 말",
@@ -3835,7 +3845,6 @@ export const KO: Textos = {
       ligera: "가볍게: 시간은 절반, 불꽃은 조금만, 스포트라이트와 섬광은 없어요.",
       quieta: "정지: 움직임 없이 결과만 보여 드려요. 원하면 공연을 볼 수 있어요.",
     },
-    menosMovimiento: "기기에서 동작 줄이기를 요청하고 있어요.",
     enPausa: "사이트 애니메이션이 일시 정지되어 있어요.",
     lienzo: {
       hoy: "오늘", hace: (d: number) => (d === 7 ? "일주일 전" : `${numero(d)}일 전`),

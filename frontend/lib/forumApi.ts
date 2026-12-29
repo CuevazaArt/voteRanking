@@ -17,6 +17,9 @@ export class ForumProblem extends Error {
   }
 }
 
+/** Lo que se espera al puente. Al escribir es más: traducir o preguntarle a una IA tarda. */
+const tope = (escribe: boolean) => AbortSignal.timeout?.(escribe ? 110_000 : 20_000);
+
 /** Llama al puente del foro. Lanza ForumProblem si algo falla. */
 export async function forumApi<T>(path: string, init?: {
   method?: string; body?: unknown;
@@ -34,9 +37,11 @@ export async function forumApi<T>(path: string, init?: {
       credentials: "same-origin",
       cache: "no-store",
       keepalive: init?.keepalive,
+      signal: tope((init?.method ?? "GET") !== "GET"),
     });
-  } catch {
-    throw new ForumProblem("offline");
+  } catch (err) {
+    // Pasado el tope hay red, y quien no contesta es el servidor.
+    throw new ForumProblem((err as Error)?.name === "TimeoutError" ? "no_server" : "offline");
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) {

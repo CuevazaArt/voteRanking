@@ -202,7 +202,7 @@ export const DE: Textos = {
 
   noEncontrado: {
     titulo: "Diese Seite haben wir nicht gefunden",
-    texto: "Vielleicht gibt es das Thema noch nicht, oder in der Adresse steckt ein Fehler. Such doch danach:",
+    texto: "Vielleicht steckt in der Adresse ein Fehler, oder das, was hier war, gibt es nicht mehr. Such doch danach:",
     volver: "Zurück zur Startseite",
   },
   fallo: {
@@ -347,7 +347,7 @@ export const DE: Textos = {
     /** Los temas que van al frente (lib/frente.ts). */
     frente: {
       titulo: "Fang hier an",
-      resumen: (n: number) => `${numero(n)} Themen, in denen man deine Stimme sofort sieht.`,
+      resumen: (n: number) => n === 1 ? "1 Thema, in dem man deine Stimme sofort sieht." : `${numero(n)} Themen, in denen man deine Stimme sofort sieht.`,
       /** El enlace a los que siguen más abajo. */
       resto: (n: number) => `Die anderen ${numero(n)} ansehen`,
       nadie: "Noch keine Stimmen: Deine wäre die erste",
@@ -397,7 +397,7 @@ export const DE: Textos = {
       `Eine Saison dauert ${cuenta(meses, "Monat", "Monate")}. Wartezeit, bis du deine Stimme `
       + `verschieben kannst: ${espera}. Zu Beginn jeder Saison gibt es eine Runde für neue Kandidaten: `
       + `${dias(diasParaPostular)} Zeit für Vorschläge.`,
-    tope: (n: number) => `Bis zu ${n} Schübe pro Wallet in jedem Thema, in jeder Saison.`,
+    tope: (n: number) => `Bis zu ${cuenta(n, "Schub", "Schübe")} pro Wallet in jedem Thema, in jeder Saison.`,
     freno: "Schübe werden außerdem teurer, je mehr Schübe ein Kandidat in der Saison sammelt.",
     cierre: "Sie werden mit der Erfahrung angepasst.",
   },
@@ -1007,6 +1007,7 @@ export const DE: Textos = {
     estado: { dentro: "Verbunden", practica: "Übung", vencida: "Neu verbinden" },
     vencida: "Xaman merkt sich deine Signatur 24 Stunden lang. Signiere noch einmal, um abzustimmen. Lesen und schreiben kannst du weiterhin.",
     salir: "Abmelden",
+    saliendo: "Wird abgemeldet…",
     salirNota: "Beim Abmelden endet deine Sitzung und deine Wallet wird in diesem Browser getrennt. Deine Stimmen bleiben.",
     direccion: {
       titulo: "Deine Wallet-Adresse",
@@ -1206,6 +1207,7 @@ export const DE: Textos = {
       mensajes: (n: number) => cuenta(n, "Nachricht", "Nachrichten"),
       /** `hace` llega ya escrito: "vor 5 Minuten", "gestern", "am 3. Januar 2027". */
       ultimo: (hace: string) => `letzte Nachricht ${hace}`,
+      empezo: (hace: string) => `begonnen ${hace}`,
       cerrado: "für Antworten geschlossen",
       oculto: "von der Moderation ausgeblendet",
     },
@@ -1412,6 +1414,14 @@ export const DE: Textos = {
       no_server: "Der Server antwortet gerade nicht. Versuch es gleich noch einmal.",
       bad_origin: "Diese Aktion geht nur von voteRanking aus.",
       bridge_only: "Der Server des Jury-Raums hat die Anfrage nicht angenommen. Versuch es in ein paar Minuten noch einmal.",
+      one_wallet: "Heb die Sperre immer nur für eine Wallet auf.",
+      bad_number: "Diese Zahl liegt außerhalb des erlaubten Bereichs.",
+      team_member: "Verstöße gelten für Fans. Sprich mit der Administration über jemanden aus dem Team.",
+      not_pending: "Dieser Beitrag wartet nicht mehr auf Freigabe.",
+      common_funder: "Dieses Konto finanziert viele echte Fans, zum Beispiel eine Börse oder ein Faucet: Es kann nicht auf die Sperrliste.",
+      no_wallets: "Nenn mindestens eine Wallet.",
+      too_many: "Das sind zu viele auf einmal.",
+      bad_part: "Diesen Teil gibt es nicht.",
       too_big: "Das ist zu groß zum Senden.",
       bad_server: "Der Server des Jury-Raums hat etwas Unverständliches geantwortet.",
     } as Record<string, string>,
@@ -1481,7 +1491,7 @@ export const DE: Textos = {
       cerrar: "Formular schließen",
       mas: "Mehr Threads anzeigen",
       cargando: "Weitere Threads werden geladen…",
-      nadaAqui: "Zu diesem Filter gibt es keine Threads.",
+      nadaAqui: "Zu diesem Filter gibt es noch keine Threads. Der erste kann deiner sein.",
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "Warten auf die erste Antwort",
       sinRespuesta: "Antworte als Erstes",
@@ -1546,6 +1556,8 @@ export const DE: Textos = {
       /** Va después de la dirección de quien escribió: "rPEPP…6GDY hat den Thread gestern eröffnet". */
       abrio: (hace: string) => `hat den Thread ${hace} eröffnet`,
       respondio: (hace: string) => `hat ${hace} geantwortet`,
+      /** Un comentario de un tema que no contesta a nadie. */
+      comento: (hace: string) => `hat ${hace} kommentiert`,
       retirado: "Wer das geschrieben hat, hat die Nachricht zurückgezogen.",
       /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
       traduccion: {
@@ -1615,7 +1627,6 @@ export const DE: Textos = {
 
   /** Der Vorschlagsassistent (docs/ASISTENTE.md). VORLÄUFIG: Entwurf ohne muttersprachliche Prüfung. */
   asistente: {
-    nombre: "Vorschlagsassistent",
     aviso: "Eine KI liest deinen Text vor dem Veröffentlichen und sagt dir, ob er passt. Sie bekommt nur den Text, nie deine Wallet. Sie kann sich irren: Das letzte Wort hat immer ein Mensch.",
     revisando: "Wird geprüft…",
     sinAsistente: "Der Assistent ist gerade nicht erreichbar. Dein Vorschlag wurde veröffentlicht, und das Team sieht ihn wie immer.",
@@ -1941,7 +1952,7 @@ export const DE: Textos = {
       vacio: "Keine Gruppen von abstimmenden Wallets mit demselben finanzierenden Konto.",
       /** `{fondeo}` llega como pieza. */
       grupo: (wallets: number, gratis: number, pagados: number) =>
-        `${numero(wallets)} Wallets, finanziert von {fondeo}: ${numero(gratis)} Fan-Stimmen und ${numero(pagados)} Schübe.`,
+        `${numero(wallets)} Wallets, finanziert von {fondeo}: ${cuenta(gratis, "Fan-Stimme", "Fan-Stimmen")} und ${cuenta(pagados, "Schub", "Schübe")}.`,
       motivo: "Grund (die Wallets sehen ihn)",
       advertir: "Diese Gruppe verwarnen",
       expulsar: "Diese Gruppe ausschließen und ihr finanzierendes Konto auf die schwarze Liste setzen",
@@ -2230,7 +2241,8 @@ export const DE: Textos = {
         "Tippe auf {b:Mit Xaman abstimmen} und schreib dein Alter. Wir speichern nur eine Altersgruppe.",
         "Am Computer siehst du einen QR-Code: Scann ihn mit Xaman. Am Handy tippst du auf {b:Xaman öffnen und signieren}. Diese eine Signatur gibt deine Stimme ab, die keinen Preis hat, und eröffnet dein Konto.",
         "Xaman zeigt dir, was du signierst. Prüf zwei Dinge: dass dort {b:XRPL Testnet} steht und dass der Betrag "
-        + "winzig ist (0.000001 XRP bei deiner Stimme).",
+        + "winzig ist (0.000001 XRP bei deiner Stimme). "
+        + "Vielleicht siehst du auch eine Zeichnung aus Buchstaben und eine Zeile Code: Das sind das Bild deiner Stimme und ihr QR-Code.",
         "Wenn alles stimmt, wisch zum Signieren. Wenn dir etwas komisch vorkommt, brich ab: Dann wird nichts gesendet.",
         "Geh zurück zu voteRanking. Zuerst siehst du {b:Signiert!} und ein paar Sekunden später {b:Stimme bestätigt!} Fertig, du hast abgestimmt!",
       ],
@@ -3415,7 +3427,6 @@ export const DE: Textos = {
     entrada: "Hier ist ein Fan ein Mensch. Das haben wir gefunden, geprüft und aus der Zählung genommen.",
     temporada: (n: number) => `Saison ${numero(n)}`,
     cifras: { cuentan: "Stimmen gezählt", fuera: "Stimmen gestrichen", devueltos: "Stimmen wieder gezählt" },
-    sinLector: "Wir können die Fälle gerade nicht lesen. Versuch es gleich noch einmal.",
     /** La galería: la burla es a la maña, nunca a una persona, y no enseña a hacerla. */
     manas: {
       titulo: "Diese Tricks kennen wir schon",
@@ -3640,7 +3651,6 @@ export const DE: Textos = {
       tuVoto: "Deine Stimme",
     },
     jurado: {
-      entra: "Sieh, was die Fans sagen",
       teContestaron: (n: number) => (n === 1 ? "Antwort für dich" : `${numero(n)} Antworten`),
       defensa: "Bestes Argument",
       tuDijiste: "Du hast gesagt",
@@ -3918,7 +3928,6 @@ export const DE: Textos = {
       ligera: "Leicht: halbe Zeit, wenige Funken, ohne Scheinwerfer und Blitz.",
       quieta: "Still: nur das Ergebnis, ohne Bewegung. Die Show läuft, wenn du sie startest.",
     },
-    menosMovimiento: "Dein Gerät wünscht weniger Bewegung.",
     enPausa: "Die Animationen der Seite sind pausiert.",
     lienzo: {
       hoy: "Heute", hace: (d: number) => (d === 7 ? "Vor einer Woche" : `Vor ${cuenta(d, "Tag", "Tagen")}`),

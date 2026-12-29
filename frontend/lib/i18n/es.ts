@@ -220,7 +220,7 @@ export const ES = {
 
   noEncontrado: {
     titulo: "No encontramos esa página",
-    texto: "Puede que el tema todavía no exista o que la dirección tenga un error. Búscalo aquí:",
+    texto: "Puede que la dirección tenga un error o que lo que había aquí ya no esté. Búscalo aquí:",
     volver: "Volver a la portada",
   },
   /** Cuando una página no se pudo armar: casi siempre, el lector no contestó (app/[lang]/error.tsx). */
@@ -362,7 +362,7 @@ export const ES = {
     /** Los temas que van al frente (lib/frente.ts). */
     frente: {
       titulo: "Empieza por aquí",
-      resumen: (n: number) => `${numero(n)} temas donde tu voto se nota de inmediato.`,
+      resumen: (n: number) => `${cuenta(n, "tema", "temas")} donde tu voto se nota de inmediato.`,
       /** El enlace a los que siguen más abajo. */
       resto: (n: number) => `Ver los otros ${numero(n)}`,
       nadie: "Todavía sin votos: el tuyo sería el primero",
@@ -410,7 +410,7 @@ export const ES = {
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `temporadas de ${meses} meses, ${espera} de espera para mover tu voto y una ronda de `
       + `candidatos nuevos al inicio de cada temporada, con ${diasParaPostular} días para postular.`,
-    tope: (n: number) => `Hasta ${n} Empujones por wallet en cada tema, cada temporada.`,
+    tope: (n: number) => `Hasta ${cuenta(n, "Empujón", "Empujones")} por wallet en cada tema, cada temporada.`,
     freno: "Los Empujones también suben de precio conforme un candidato junta Empujones en la temporada.",
     cierre: "Se ajustarán con la experiencia.",
   },
@@ -1027,6 +1027,7 @@ export const ES = {
     estado: { dentro: "Conectada", practica: "Práctica", vencida: "Conectar otra vez" },
     vencida: "Xaman recuerda tu firma por 24 horas. Firma una vez más para votar. Mientras, puedes seguir leyendo y escribiendo.",
     salir: "Salir",
+    saliendo: "Saliendo…",
     salirNota: "Salir cierra tu sesión y desconecta tu wallet en este navegador. Tus votos se quedan.",
     direccion: {
       titulo: "La dirección de tu wallet",
@@ -1226,6 +1227,7 @@ export const ES = {
       en: (topic: string) => `en ${topic}`,
       mensajes: (n: number) => cuenta(n, "mensaje", "mensajes"),
       ultimo: (hace: string) => `último mensaje ${hace}`,
+      empezo: (hace: string) => `empezó ${hace}`,
       cerrado: "cerrado a respuestas",
       oculto: "oculto por moderación",
     },
@@ -1432,6 +1434,14 @@ export const ES = {
       no_server: "El servidor no responde ahora. Inténtalo en un momento.",
       bad_origin: "Esto solo se puede hacer desde voteRanking.",
       bridge_only: "El servidor de la Sala del jurado no aceptó la solicitud. Inténtalo en unos minutos.",
+      one_wallet: "Levanta el castigo de una wallet a la vez.",
+      bad_number: "Ese número está fuera de rango.",
+      team_member: "Las faltas son para los fans. Habla con quien administra sobre alguien del equipo.",
+      not_pending: "Ese mensaje ya no espera aprobación.",
+      common_funder: "Esa cuenta fondea a muchos fans de verdad, como un exchange o un grifo: no puede ir a la lista negra.",
+      no_wallets: "Pon al menos una wallet.",
+      too_many: "Son demasiadas a la vez.",
+      bad_part: "Esa parte no existe.",
       too_big: "Eso es demasiado grande para enviarlo.",
       bad_server: "El servidor de la Sala del jurado mandó una respuesta que no pudimos entender.",
     } as Record<string, string>,
@@ -1503,7 +1513,7 @@ export const ES = {
       cerrar: "Cerrar el formulario",
       mas: "Ver más hilos",
       cargando: "Cargando más hilos…",
-      nadaAqui: "Ningún hilo coincide con este filtro.",
+      nadaAqui: "Todavía no hay hilos con este filtro. El primero puede ser tuyo.",
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "Esperan su primera respuesta",
       sinRespuesta: "Sé quien conteste primero",
@@ -1574,6 +1584,8 @@ export const ES = {
       notaCerrado: "Este hilo está cerrado a respuestas.",
       abrio: (hace: string) => `abrió el hilo ${hace}`,
       respondio: (hace: string) => `respondió ${hace}`,
+      /** Un comentario de un tema que no contesta a nadie. */
+      comento: (hace: string) => `comentó ${hace}`,
       retirado: "Su autor retiró este mensaje.",
       /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
       traduccion: {
@@ -1642,7 +1654,6 @@ export const ES = {
 
   /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases quedan por decidir. */
   asistente: {
-    nombre: "Asistente de postulados",
     aviso: "Una IA lee el texto antes de publicarlo y te dice si entra. Solo recibe el texto, nunca tu wallet. Puede equivocarse: la última palabra es de una persona.",
     revisando: "Revisando…",
     sinAsistente: "El asistente no está disponible ahora. Tu postulado se publicó y lo verá el equipo, como siempre.",
@@ -1962,7 +1973,7 @@ export const ES = {
       vacio: "No hay grupos de wallets que votan con la misma cuenta de origen.",
       /** `{fondeo}` llega como pieza. */
       grupo: (wallets: number, gratis: number, pagados: number) =>
-        `${numero(wallets)} wallets fondeadas por {fondeo}: ${numero(gratis)} votos de fans y ${numero(pagados)} Empujones.`,
+        `${numero(wallets)} wallets fondeadas por {fondeo}: ${cuenta(gratis, "voto de fan", "votos de fans")} y ${cuenta(pagados, "Empujón", "Empujones")}.`,
       motivo: "Motivo (las wallets lo ven)",
       advertir: "Advertir a este grupo",
       expulsar: "Expulsar a este grupo y poner su cuenta de origen en la lista negra",
@@ -2256,7 +2267,8 @@ export const ES = {
         "Toca {b:Votar con Xaman} y escribe tu edad. Solo guardamos un rango.",
         "En la computadora verás un código QR: escanéalo con Xaman. En el celular, toca {b:Abrir Xaman para firmar}. Esa sola firma da tu voto, que es gratis, y abre tu cuenta.",
         "Xaman te muestra lo que vas a firmar. Revisa dos cosas: que diga {b:XRPL Testnet} y que el monto sea "
-        + "diminuto (0.000001 XRP en tu voto).",
+        + "diminuto (0.000001 XRP en tu voto). "
+        + "Quizá veas también un dibujo hecho de letras y un renglón de código: son la imagen de tu voto y su QR.",
         "Si todo está bien, desliza para firmar. Si algo no te cuadra, cancela: no se envía nada.",
         "Vuelve a voteRanking. Primero verás {b:¡Firmado!} y, unos segundos después, {b:¡Voto confirmado!} ¡Listo, ya votaste!",
       ],
@@ -3462,7 +3474,6 @@ export const ES = {
     entrada: "Aquí un fan es una persona. Esto es lo que encontramos, comprobamos y sacamos del conteo.",
     temporada: (n: number) => `Temporada ${numero(n)}`,
     cifras: { cuentan: "votos que cuentan", fuera: "votos fuera", devueltos: "votos devueltos" },
-    sinLector: "No pudimos leer los casos en este momento. Inténtalo en un rato.",
     /** La galería: la burla es a la maña, nunca a una persona, y no enseña a hacerla. */
     manas: {
       titulo: "Estas mañas ya las conocemos",
@@ -3696,8 +3707,6 @@ export const ES = {
       tuVoto: "Tu voto",
     },
     jurado: {
-      /** Todavía no toca ningún tema. */
-      entra: "Mira qué dicen los fans",
       teContestaron: (n: number) => (n === 1 ? "Te contestaron" : `${numero(n)} respuestas`),
       /** Más corta que `voces.defensa`: en la barra cabe poco. */
       defensa: "Mejor defensa",
@@ -3992,7 +4001,6 @@ export const ES = {
       ligera: "Ligera: la mitad del tiempo, pocas chispas, sin focos ni destello.",
       quieta: "Quieta: solo el resultado, sin movimiento. La función sale si la pides.",
     },
-    menosMovimiento: "Tu aparato pide reducir el movimiento.",
     enPausa: "Las animaciones del sitio están en pausa.",
     /** Lo que se escribe dentro del escenario, debajo de las barras. */
     lienzo: {

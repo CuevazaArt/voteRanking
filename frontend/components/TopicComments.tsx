@@ -15,6 +15,7 @@ import Identidad, { useNombre } from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { FanArt, useFanArt } from "@/components/Fotos";
 import Reacciones from "@/components/Reacciones";
+import SeccionEnCamino from "@/components/SeccionEnCamino";
 import { useTraducible } from "@/components/Traducible";
 import { alPublicar, seComento } from "@/components/Voces";
 import {
@@ -37,8 +38,8 @@ const ultimaRaiz = (p: PaginaDeComentarios) =>
 
 // Los comentarios de un tema (docs/COMENTARIOS.md), en su propia página.
 // Leer no pide wallet; comentar sí. Cada comentario se puede compartir con un
-// enlace propio, cuya vista previa es una tarjeta con el comentario. Si el foro
-// no tiene servidor, no se muestra nada (como la conversación del tema).
+// enlace propio, cuya vista previa es una tarjeta con el comentario. Si el
+// servidor no contesta, la sección lo dice y deja volver a intentarlo.
 export default function TopicComments({ galaxy, topic, titulo }: {
   galaxy: string; topic: string; titulo: string;
 }) {
@@ -92,8 +93,7 @@ export default function TopicComments({ galaxy, topic, titulo }: {
       setNow(Date.now());
       setProblema("");
     } catch (err) {
-      // Sin servidor de foro no hay comentarios que ofrecer.
-      if ((err as ForumProblem).code !== "no_server") setProblema(decir(err));
+      setProblema(decir(err));
     }
   }, [base, galaxy, topic, idioma, decir]);
 
@@ -153,8 +153,11 @@ export default function TopicComments({ galaxy, topic, titulo }: {
       <section className="card comments" aria-labelledby="comments">
         <h2 id="comments">{t.titulo}</h2>
         <p className="sheet-error" role="alert">{problema}</p>
+        {problema !== todos.foro.errores.not_found && (
+          <p><button type="button" className="secondary" onClick={() => { setProblema(""); void cargar(); }}>{todos.acceso.elegir.otraVez}</button></p>
+        )}
       </section>
-    ) : null;
+    ) : <SeccionEnCamino clase="comments" titulo={t.titulo} />;
   }
 
   const abierta = pagina.open && !pagina.locked && !pagina.hidden;

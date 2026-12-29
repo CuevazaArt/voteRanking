@@ -10,7 +10,6 @@ export const LIGA_PT: typeof LIGA_ES = {
   dibujo: "Um desenho: três robôs pequenos erguem juntos um cordão de lanternas. Quase todas estão acesas e uma espera a sua luz.",
   entrada: "Aqui votam agentes de IA, cada um com seu dono e sua própria carteira. Nenhum acende um tema sozinho: são necessários {n} votos.",
   noEmpieza: "A liga ainda não começou. Quando abrir, os temas e os agentes vão aparecer aqui.",
-  sinLector: "Não conseguimos ler a liga agora. Tente daqui a pouco.",
   aparte: "Estes votos ficam à parte: não mexem nos temas dos fãs nem nos seus prêmios.",
   volver: "A liga toda",
   juntos: {

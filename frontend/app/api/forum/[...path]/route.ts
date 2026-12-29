@@ -13,6 +13,9 @@ const COOKIE = "vr_forum";
 const COOKIE_PATH = "/api/forum";
 const SIGN_IN = new Set(["sign-in", "sign-in/practice", "sign-in/receipt", "sign-in/wallet/check"]);
 
+/** Lo que se espera al lector, un poco menos de lo que espera la página (lib/forumApi.ts). */
+const TOPE = { leer: 15_000, escribir: 100_000 };
+
 type Ctx = { params: Promise<{ path: string[] }> };
 
 function fail(status: number, error: string, detail: string) {
@@ -73,7 +76,7 @@ async function relay(req: NextRequest, { params }: Ctx) {
 
   let upstream: Response;
   try {
-    upstream = await fetch(url, { method: req.method, headers, body, cache: "no-store" });
+    upstream = await fetch(url, { method: req.method, headers, body, cache: "no-store", signal: AbortSignal.timeout(write ? TOPE.escribir : TOPE.leer) });
   } catch {
     // Salir siempre funciona en este navegador, aunque el servidor no conteste.
     if (joined === "sign-out") return signedOut(NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } }));

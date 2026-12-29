@@ -6,6 +6,7 @@ import { ElegirEscritura } from "@/components/ComoSeEscribio";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
+import SeccionEnCamino from "@/components/SeccionEnCamino";
 import { useZonaLocal } from "@/components/Fecha";
 import { useWallet } from "@/components/WalletProvider";
 import { confirmar } from "@/lib/confirmar";
@@ -25,7 +26,8 @@ export default function TopicCycle({ galaxy, topic }: { galaxy: string; topic: s
   const { member, available, ready } = useForum();
   const todos = useTextos();
   const t = todos.ciclo;
-  const [cycle, setCycle] = useState<Cycle | null>(null);
+  /** null: este tema no tiene rondas, o el servidor no contesta. undefined: todavía no se sabe. */
+  const [cycle, setCycle] = useState<Cycle | null>();
   const [now, setNow] = useState(0);
   const zona = useZonaLocal();
   const path = `topics/${encodeURIComponent(topic)}`;
@@ -35,12 +37,14 @@ export default function TopicCycle({ galaxy, topic }: { galaxy: string; topic: s
       setCycle(await forumApi<Cycle>(`${path}/cycle`));
       setNow(Date.now());
     } catch (err) {
-      if ((err as ForumProblem).code === "not_found" || (err as ForumProblem).code === "no_server") setCycle(null);
+      const { code } = err as ForumProblem;
+      setCycle((antes) => (code === "not_found" || code === "no_server" ? null : antes ?? null));
     }
   }, [path]);
 
   useEffect(() => { void load(); }, [load, member]);
 
+  if (cycle === undefined && (!ready || available)) return <SeccionEnCamino clase="cycle" titulo={t.titulo.sinRonda} />;
   if (!ready || !available || !cycle) return null;
   const round = cycle.current_round;
   const last = cycle.rounds.filter((r) => r.list_closed_at).at(-1);

@@ -202,7 +202,7 @@ export const JA: Textos = {
 
   noEncontrado: {
     titulo: "ページが見つかりません",
-    texto: "そのテーマがまだないか、アドレスが間違っているのかもしれません。こちらから探せます：",
+    texto: "アドレスが間違っているか、ここにあったものがなくなったのかもしれません。こちらから探せます：",
     volver: "ホームに戻る",
   },
   fallo: {
@@ -965,6 +965,7 @@ export const JA: Textos = {
     estado: { dentro: "接続中", practica: "練習", vencida: "もう一度接続する" },
     vencida: "Xamanが署名を覚えているのは24時間です。投票するには、もう一度署名してください。その間も、読んだり書いたりできます。",
     salir: "ログアウト",
+    saliendo: "ログアウト中…",
     salirNota: "ログアウトすると、このブラウザーのセッションが終了し、ウォレットの接続も切れます。投票はそのまま残ります。",
     direccion: {
       titulo: "ウォレットのアドレス",
@@ -1162,6 +1163,7 @@ export const JA: Textos = {
       en: (topic: string) => `テーマ：${topic}`,
       mensajes: (n: number) => `メッセージ${cuenta(n, "件")}`,
       ultimo: (hace: string) => `最終投稿：${hace}`,
+      empezo: (hace: string) => `作成：${hace}`,
       cerrado: "返信は締め切り",
       oculto: "モデレーションにより非表示",
     },
@@ -1364,6 +1366,14 @@ export const JA: Textos = {
       no_server: "いまサーバーが応答していません。少ししてからお試しください。",
       bad_origin: "この操作はvoteRankingからしか行えません。",
       bridge_only: "審査員ルームのサーバーがリクエストを受け付けませんでした。数分後にもう一度お試しください。",
+      one_wallet: "解除できるのは一度にウォレット1つです。",
+      bad_number: "その数字は範囲外です。",
+      team_member: "違反の記録はファンが対象です。チームのメンバーについては管理者に相談してください。",
+      not_pending: "その投稿はもう承認待ちではありません。",
+      common_funder: "そのアカウントは取引所やフォーセットのように多くの本物のファンに送金しているため、ブロックリストに入れられません。",
+      no_wallets: "ウォレットを1つ以上入力してください。",
+      too_many: "一度に送る数が多すぎます。",
+      bad_part: "その部分は存在しません。",
       too_big: "送るにはサイズが大きすぎます。",
       bad_server: "審査員ルームのサーバーから、読み取れない応答が返ってきました。",
     },
@@ -1433,7 +1443,7 @@ export const JA: Textos = {
       cerrar: "フォームを閉じる",
       mas: "スレッドをもっと見る",
       cargando: "スレッドを読み込み中…",
-      nadaAqui: "この条件に合うスレッドはありません。",
+      nadaAqui: "この条件に合うスレッドはまだありません。最初の1つを立ててみませんか。",
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "最初の返信を待っています",
       sinRespuesta: "最初に返信する",
@@ -1498,6 +1508,8 @@ export const JA: Textos = {
       /** Va después de la dirección de quien escribió. */
       abrio: (hace: string) => `スレッドを作成（${hace}）`,
       respondio: (hace: string) => `返信（${hace}）`,
+      /** Un comentario de un tema que no contesta a nadie. */
+      comento: (hace: string) => `コメント（${hace}）`,
       retirado: "投稿者がこのメッセージを取り下げました。",
       /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
       traduccion: {
@@ -1566,7 +1578,6 @@ export const JA: Textos = {
 
   /** 提案アシスタント（docs/ASISTENTE.md）。暫定版：ネイティブによる確認はまだの下書きです。 */
   asistente: {
-    nombre: "提案アシスタント",
     aviso: "投稿の前にAIが文章を読み、参加できる内容かどうかをお知らせします。AIに渡るのは文章だけで、ウォレットは渡りません。間違えることもあります。最後に決めるのは人です。",
     revisando: "確認中…",
     sinAsistente: "アシスタントは今使えません。提案は投稿され、いつもどおり運営チームが確認します。",
@@ -2171,7 +2182,8 @@ export const JA: Textos = {
         "{b:Xamanで投票する}をタップして、年齢を入力します。保存するのは年齢の範囲だけです。",
         "パソコンではQRコードが出るので、Xamanで読み取ります。スマホでは{b:Xamanを開いて署名する}をタップします。この1回の署名で、あなたの1票が入り、アカウントも作られます。票に値段はありません。",
         "Xamanに署名する内容が表示されます。2つを確認してください：{b:XRPL Testnet}と表示されていること、"
-        + "金額がごく小さいこと（あなたの1票なら0.000001 XRP）。",
+        + "金額がごく小さいこと（あなたの1票なら0.000001 XRP）。"
+        + "文字で描いた絵と1行のコードが見えることもあります。あなたの1票の絵とそのQRコードです。",
         "問題なければ、スライドして署名します。おかしいと思ったらキャンセルしてください。何も送られません。",
         "voteRankingに戻ります。まず{b:署名できました！}、数秒後に{b:投票が確定しました！}と表示されます。これで投票完了です！",
       ],
@@ -3327,7 +3339,6 @@ export const JA: Textos = {
     entrada: "ここではファン1人は1人の人間です。見つけて確かめ、集計から外したものをお見せします。",
     temporada: (n: number) => `シーズン${numero(n)}`,
     cifras: { cuentan: "数えた票", fuera: "外した票", devueltos: "戻した票" },
-    sinLector: "いまは事例を読み込めません。少ししてからもう一度お試しください。",
     /** La galería: la burla es a la maña, nunca a una persona, y no enseña a hacerla. */
     manas: {
       titulo: "この手口はもうお見通し",
@@ -3549,7 +3560,6 @@ export const JA: Textos = {
       tuVoto: "あなたの票",
     },
     jurado: {
-      entra: "ファンの声を見る",
       teContestaron: (n: number) => (n === 1 ? "返信が届きました" : `返信${cuenta(n, "件")}`),
       defensa: "いちばんの応援",
       tuDijiste: "あなたのコメント",
@@ -3822,7 +3832,6 @@ export const JA: Textos = {
       ligera: "ライト：時間は半分、火花は控えめで、スポットライトと閃光はありません。",
       quieta: "静止：動きなしで結果だけを表示します。ショーはいつでも再生できます。",
     },
-    menosMovimiento: "お使いの端末は動きを減らす設定になっています。",
     enPausa: "サイトのアニメーションは一時停止中です。",
     lienzo: {
       hoy: "今日", hace: (d: number) => (d === 7 ? "1週間前" : `${numero(d)}日前`),

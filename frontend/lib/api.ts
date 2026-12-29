@@ -75,6 +75,9 @@ function delServidor(init: RequestInit): RequestInit {
   return llave ? { ...init, headers: { "X-VR-Puente": llave } } : init;
 }
 
+/** Ninguna lectura espera para siempre. Un navegador viejo no sabe poner tope y se queda sin él. */
+const tope = () => AbortSignal.timeout?.(10_000);
+
 async function get<T>(path: string, fallback: () => T, revalidate = REVALIDATE_SECONDS): Promise<Loaded<T>> {
   try {
     const res = await traerAlDia(enElLector(path), delServidor({}), revalidate);
@@ -177,7 +180,7 @@ export const fetchRadar = (topic: string, view: View = "today", lang?: string) =
  */
 export async function fetchFans(por: Medida, periodo: Periodo): Promise<TablaDeFans | null> {
   try {
-    const res = await fetch(enElLector(`/fans?by=${por}&period=${periodo}`), delServidor({ cache: "no-store" }));
+    const res = await fetch(enElLector(`/fans?by=${por}&period=${periodo}`), delServidor({ cache: "no-store", signal: tope() }));
     if (!res.ok) return null;
     const data = (await res.json()) as TablaDeFans;
     return Array.isArray(data.rows) ? data : null;
@@ -239,7 +242,7 @@ export async function fetchCleanCount(lang?: string): Promise<Tablero | "apagado
 /** Un caso publicado. Se pide cada vez: si se corrige o se retira, deja de verse en la siguiente visita. */
 export async function fetchCaso(id: string, lang?: string): Promise<PaginaDelCaso | "no existe" | null> {
   try {
-    const res = await fetch(enElLector(conIdioma(`/clean-count/${part(id)}`, lang)), delServidor({ cache: "no-store" }));
+    const res = await fetch(enElLector(conIdioma(`/clean-count/${part(id)}`, lang)), delServidor({ cache: "no-store", signal: tope() }));
     if (res.status === 404) return "no existe";
     return res.ok ? ((await res.json()) as PaginaDelCaso) : null;
   } catch {
@@ -297,7 +300,7 @@ export async function fetchIdentities(wallets: string[]): Promise<Record<string,
  */
 async function leerSocial<T>(ruta: string, lang?: string): Promise<T | null> {
   try {
-    const res = await fetch(enElLector(conIdioma(ruta, lang)), { ...delServidor({}), cache: "no-store" });
+    const res = await fetch(enElLector(conIdioma(ruta, lang)), { ...delServidor({}), cache: "no-store", signal: tope() });
     return res.ok ? ((await res.json()) as T) : null;
   } catch {
     return null;
@@ -323,7 +326,7 @@ export async function fetchWalletStatus(
     : enElLector(`${topicPath(topic)}/wallet/${part(wallet)}?chain=${part(chain)}`);
   try {
     const res = await fetch(path, {
-      cache: "no-store", signal: AbortSignal.timeout?.(10_000), // sin tope, "revisando tu voto" no terminaba nunca
+      cache: "no-store", signal: tope(), // sin tope, "revisando tu voto" no terminaba nunca
     });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletStatus>;
@@ -345,7 +348,7 @@ export async function fetchWalletVotes(
     ? `${PUENTE}${conIdioma("/account/votes?limit=100", lang)}` // un lector anterior lo baja a 50
     : enElLector(conIdioma(`/wallets/${part(wallet)}/votes?chain=${part(chain)}`, lang));
   try {
-    const res = await fetch(path, { cache: "no-store" });
+    const res = await fetch(path, { cache: "no-store", signal: tope() });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletVotes>;
     if (!Array.isArray(data.topics)) return null;
@@ -365,7 +368,7 @@ export async function fetchWalletVotes(
 
 /** Con Clean Count, si un voto contó lo lee solo su dueño: con su sesión, por el puente. */
 async function deSuDueno(txHash: string): Promise<Respuesta> {
-  const res = await fetch(`${PUENTE}/account/payments/${part(txHash)}`, { cache: "no-store", signal: AbortSignal.timeout?.(10_000) });
+  const res = await fetch(`${PUENTE}/account/payments/${part(txHash)}`, { cache: "no-store", signal: tope() });
   // Sin sesión todavía (la misma firma la abre enseguida) o de otra wallet: el pago llegó, y no se dice más.
   const data = res.ok ? (await res.json()) as { found: boolean; private?: boolean } & Partial<VoteVerdict> : null;
   if (data && !data.private) return { veredicto: data.found ? data as VoteVerdict : null };
@@ -378,7 +381,7 @@ export async function fetchVoteVerdict(chain: string, txHash: string): Promise<R
   if (!BASE) return nada;
   try {
     const res = await fetch(enElLector(`/votes/${part(chain)}/${part(txHash)}`), {
-      cache: "no-store", signal: AbortSignal.timeout?.(10_000), // una pregunta colgada no detiene la espera
+      cache: "no-store", signal: tope(), // una pregunta colgada no detiene la espera
     });
     if (!res.ok) return nada;
     const data = (await res.json()) as { found: boolean; private?: boolean; read_until?: number } & Partial<VoteVerdict>;

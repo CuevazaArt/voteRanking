@@ -25,6 +25,8 @@ export type Eleccion = {
   /** El nombre del candidato y el título del tema, como se veían al elegir. */
   name: string;
   title: string;
+  /** En qué idioma están. Las guardadas antes del 29 de diciembre de 2026 no lo traen. */
+  lang?: string;
   /** Cuándo se eligió, en segundos. */
   at: number;
 };
@@ -36,6 +38,7 @@ function valida(e: unknown): e is Eleccion {
   const x = e as Record<string, unknown>;
   return texto(x.galaxy, 80) && texto(x.topic, 80) && texto(x.candidate, 120)
     && texto(x.name, 200) && texto(x.title, 200)
+    && (x.lang === undefined || texto(x.lang, 5))
     && (x.season === null || Number.isInteger(x.season))
     && typeof x.at === "number" && Number.isFinite(x.at);
 }
@@ -108,6 +111,14 @@ export function elegir(e: Omit<Eleccion, "at">): boolean {
   if (antes?.candidate === e.candidate) return false;
   guardar(conEleccion(todas, { ...e, at: ahoraEnSegundos() }));
   return true;
+}
+
+/** La misma elección, con sus nombres en otro idioma. */
+export function renombrarEleccion(de: Eleccion, nombres: { title: string; name?: string; lang: string }) {
+  const todas = elecciones();
+  const esta = (e: Eleccion) => mismo(e, de.galaxy, de.topic) && e.candidate === de.candidate && e.at === de.at;
+  if (!todas.some(esta)) return; // mientras se pedían, eligió otra cosa
+  guardar(todas.map((e) => (esta(e) ? { ...e, title: nombres.title, name: nombres.name ?? e.name, lang: nombres.lang } : e)));
 }
 
 /** Olvida la elección de un tema. */

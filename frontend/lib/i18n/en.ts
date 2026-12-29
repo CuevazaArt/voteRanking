@@ -212,7 +212,7 @@ export const EN: Textos = {
 
   noEncontrado: {
     titulo: "We couldn't find that page",
-    texto: "The topic may not exist yet, or the address may have a typo. Try searching for it:",
+    texto: "The address may have a typo, or what was here may be gone. Try searching for it:",
     volver: "Back to the home page",
   },
   fallo: {
@@ -349,7 +349,7 @@ export const EN: Textos = {
     /** Los temas que van al frente (lib/frente.ts). */
     frente: {
       titulo: "Start here",
-      resumen: (n: number) => `${numero(n)} topics where your vote shows right away.`,
+      resumen: (n: number) => `${cuenta(n, "topic", "topics")} where your vote shows right away.`,
       /** El enlace a los que siguen más abajo. */
       resto: (n: number) => `See the other ${numero(n)}`,
       nadie: "No votes yet: be the first",
@@ -398,7 +398,7 @@ export const EN: Textos = {
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `${meses}-month seasons, a wait of ${espera} to move your vote, and a round for new `
       + `candidates at the start of each season, with ${diasParaPostular} days to propose them.`,
-    tope: (n: number) => `Up to ${n} Boosts per wallet in each topic, each season.`,
+    tope: (n: number) => `Up to ${cuenta(n, "Boost", "Boosts")} per wallet in each topic, each season.`,
     freno: "Boosts also get pricier as a candidate gathers Boosts in the season.",
     cierre: "We'll tune them as we learn.",
   },
@@ -997,6 +997,7 @@ export const EN: Textos = {
     estado: { dentro: "Connected", practica: "Practice", vencida: "Connect again" },
     vencida: "Xaman remembers your signature for 24 hours. Sign once more to vote. You can keep reading and writing in the meantime.",
     salir: "Sign out",
+    saliendo: "Signing out…",
     salirNota: "Signing out closes your session and disconnects your wallet in this browser. Your votes stay.",
     direccion: {
       titulo: "Your wallet address",
@@ -1196,6 +1197,7 @@ export const EN: Textos = {
       mensajes: (n: number) => cuenta(n, "post", "posts"),
       /** `hace` llega ya escrito: "5 minutes ago", "yesterday", "on January 3, 2027". */
       ultimo: (hace: string) => `last post ${hace}`,
+      empezo: (hace: string) => `started ${hace}`,
       cerrado: "closed to replies",
       oculto: "hidden by moderators",
     },
@@ -1399,6 +1401,14 @@ export const EN: Textos = {
       no_server: "The server isn't responding right now. Try again in a moment.",
       bad_origin: "This can only be done from voteRanking.",
       bridge_only: "The Jury Room server didn't accept the request. Try again in a few minutes.",
+      one_wallet: "Lift one wallet at a time.",
+      bad_number: "That number is out of range.",
+      team_member: "Strikes are for fans. Talk to the admin about a team member.",
+      not_pending: "That post isn't waiting for approval anymore.",
+      common_funder: "That account funds many real fans, like an exchange or a faucet, so it can't be blacklisted.",
+      no_wallets: "Name at least one wallet.",
+      too_many: "That's too many at once.",
+      bad_part: "That part doesn't exist.",
       too_big: "That's too big to send.",
       bad_server: "The Jury Room server sent a response we couldn't understand.",
     },
@@ -1469,7 +1479,7 @@ export const EN: Textos = {
       cerrar: "Close the form",
       mas: "See more threads",
       cargando: "Loading more threads…",
-      nadaAqui: "No threads match this filter.",
+      nadaAqui: "No threads match this filter yet. The first one can be yours.",
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "Waiting for a first reply",
       sinRespuesta: "Be the first to reply",
@@ -1533,6 +1543,8 @@ export const EN: Textos = {
       notaCerrado: "This thread is closed to replies.",
       abrio: (hace: string) => `started the thread ${hace}`,
       respondio: (hace: string) => `replied ${hace}`,
+      /** Un comentario de un tema que no contesta a nadie. */
+      comento: (hace: string) => `commented ${hace}`,
       retirado: "The author removed this post.",
       /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
       traduccion: {
@@ -1601,7 +1613,6 @@ export const EN: Textos = {
 
   /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases quedan por decidir. */
   asistente: {
-    nombre: "Proposal assistant",
     aviso: "An AI reads your text before it's posted and tells you if it fits. It only gets the text, never your wallet. It can be wrong: a person always has the last word.",
     revisando: "Checking…",
     sinAsistente: "The assistant isn't available right now. Your proposal was posted, and the team will see it as always.",
@@ -1922,7 +1933,7 @@ export const EN: Textos = {
       vacio: "No groups of voting wallets with the same funding account.",
       /** `{fondeo}` llega como pieza. */
       grupo: (wallets: number, gratis: number, pagados: number) =>
-        `${numero(wallets)} wallets funded by {fondeo}: ${numero(gratis)} fan votes and ${numero(pagados)} Boosts.`,
+        `${numero(wallets)} wallets funded by {fondeo}: ${cuenta(gratis, "fan vote", "fan votes")} and ${cuenta(pagados, "Boost", "Boosts")}.`,
       motivo: "Reason (the wallets see it)",
       advertir: "Warn this group",
       expulsar: "Ban this group and blacklist its funder",
@@ -2211,7 +2222,8 @@ export const EN: Textos = {
         "Tap {b:Vote with Xaman} and write your age. We only keep an age range.",
         "On a computer you'll see a QR code: scan it with Xaman. On your phone, tap {b:Open Xaman to sign}. That one signature casts your vote, which has no price, and opens your account.",
         "Xaman shows you what you're about to sign. Check two things: that it says {b:XRPL Testnet} and that the amount is "
-        + "tiny (0.000001 XRP for your vote).",
+        + "tiny (0.000001 XRP for your vote). "
+        + "You may also see a drawing made of letters and a line of code: they are your vote's picture and its QR code.",
         "If everything looks right, slide to sign. If something seems off, cancel: nothing gets sent.",
         "Go back to voteRanking. First you'll see {b:Signed!} and, a few seconds later, {b:Vote confirmed!} That's it, you voted!",
       ],
@@ -3383,7 +3395,6 @@ export const EN: Textos = {
     entrada: "Here, one fan is one person. This is what we found, checked, and took out of the count.",
     temporada: (n: number) => `Season ${numero(n)}`,
     cifras: { cuentan: "votes counted", fuera: "votes thrown out", devueltos: "votes given back" },
-    sinLector: "We can't read the cases right now. Try again in a little while.",
     /** La galería: la burla es a la maña, nunca a una persona, y no enseña a hacerla. */
     manas: {
       titulo: "We already know these tricks",
@@ -3608,7 +3619,6 @@ export const EN: Textos = {
       tuVoto: "Your vote",
     },
     jurado: {
-      entra: "See what fans are saying",
       teContestaron: (n: number) => (n === 1 ? "Replied to you" : `${numero(n)} replies`),
       defensa: "Best defense",
       tuDijiste: "You said",
@@ -3886,7 +3896,6 @@ export const EN: Textos = {
       ligera: "Light: half the time, few sparks, no spotlights or flash.",
       quieta: "Still: just the result, no motion. The show plays if you ask for it.",
     },
-    menosMovimiento: "Your device asks for reduced motion.",
     enPausa: "The site's animations are paused.",
     lienzo: {
       hoy: "Today", hace: (d: number) => (d === 7 ? "A week ago" : `${dias(d)} ago`),

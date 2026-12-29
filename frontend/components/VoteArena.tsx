@@ -236,7 +236,7 @@ export default function VoteArena({
           <span><Rico frase={t.eleccionEnEspera} con={{ nombre: <strong>{nameOf(eleccion.candidate)}</strong> }} /></span>
           <span className="eleccion-acciones">
             <button type="button" onClick={() => setTarget(eleccion.candidate)} aria-haspopup="dialog">{t.hacerContar}</button>
-            <button type="button" className="link-button" onClick={() => olvidarEleccion(galaxy, topic)}>{t.quitarEleccion}</button>
+            <button type="button" className="link-button" onClick={() => { olvidarEleccion(galaxy, topic); titulo.current?.focus(); }}>{t.quitarEleccion}</button>
           </span>
         </p>
       ) : !quien ? (

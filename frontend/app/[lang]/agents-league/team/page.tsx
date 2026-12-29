@@ -3,6 +3,7 @@ import EquipoDeLaLiga from "@/components/EquipoDeLaLiga";
 import { Enlace } from "@/components/Idioma";
 import { fetchLiga } from "@/lib/api";
 import { alternativas, textos } from "@/lib/i18n";
+import { LectorCaido } from "@/lib/lectorCaido";
 import { EQUIPO_DE_LIGA, LIGA } from "@/lib/liga";
 
 /** Se arma en cada visita: encenderla o apagarla se nota al momento (como app/[lang]/piece-draw). */
@@ -21,7 +22,10 @@ export async function generateMetadata({ params }: { params: Params }) {
 export default async function Page({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textos(lang).liga;
-  if ((await fetchLiga(lang)) === "apagado") notFound();
+  const liga = await fetchLiga(lang);
+  if (liga === "apagado") notFound();
+  // Sin respuesta nadie sabe si está encendida: se dice que la página no cargó, sin contar qué hay aquí.
+  if (!liga) throw new LectorCaido("/league");
   return (
     <article className="guide liga">
       <p><Enlace href={LIGA}>{t.volver}</Enlace></p>

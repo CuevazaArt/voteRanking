@@ -87,7 +87,7 @@ export const PT: TextosLegales = {
         pasos: [
           "No {misVotos:Trove}, toque em {botonLeer} ao lado de um dos seus votos. Se já leu esse voto, toque em {botonVer}.",
           "O explorador se abre: uma página pública que mostra seu pagamento exatamente como foi escrito.",
-          "Quer ver para quem é o voto? Abra a segunda aba, {b:Detailed}, e olhe a nota: ela diz o tema e o candidato.",
+          "Quer ver para quem é o voto? Abra a segunda aba, {b:Detailed}, e olhe a primeira nota: ela diz o tema e o candidato.",
         ],
       },
       para: {

@@ -216,7 +216,7 @@ a:hover { text-decoration-thickness: 2px; }
    fichas y botones se leían partidos en el celular. Donde el navegador no lo sabe hacer, queda como antes.
    Una frase más ancha que su caja sí se parte (`overflow-wrap: anywhere`): sin eso, en una pantalla
    angosta la página se salía de lado (lo halló navegador/liga.test.ts en /ja/agents-league). */
-:lang(ja) :is(h1, h2, h3, button, .button-link, .chip, .tile-title, .sheet p, .note) { word-break: auto-phrase; overflow-wrap: anywhere; }
+:lang(ja) :is(h1, h2, h3, button, .button-link, .chip, .tile-title, .sheet p, .note, .elige-favorito a) { word-break: auto-phrase; overflow-wrap: anywhere; }
 
 /* La guirnalda sobre el título (.banderines) cambia con el disfraz de la temporada: vive en app/disfraces.css. */
 
@@ -1077,6 +1077,17 @@ button.secondary, .button-link.secondary {
   .carousel-dots button[aria-current="true"] span { background: Highlight; }
 }
 
+/* Una sección que se pide al llegar guarda su lugar (components/SeccionEnCamino.tsx): el alto de
+   cada una vacía, que es como empiezan casi todas. */
+.en-camino.cycle { min-height: 114px; }
+.en-camino.comments { min-height: 563px; }
+.en-camino.talk { min-height: 158px; }
+@media (max-width: 600px) {
+  .en-camino.cycle { min-height: 167px; }
+  .en-camino.comments { min-height: 700px; }
+  .en-camino.talk { min-height: 180px; }
+}
+
 /* ---- La hoja del voto ---- */
 dialog.sheet {
   width: 100%; max-width: 560px; max-height: 92dvh; margin: auto auto 0; padding: 0;
@@ -1085,6 +1096,8 @@ dialog.sheet {
   /* Al llegar al final de la hoja, el gesto no sigue en la página de atrás. */
   overscroll-behavior: contain;
 }
+/* Con una hoja abierta, el dedo tampoco mueve la página de atrás. Solo en pantallas táctiles: con ratón, quitar la barra movería todo de lado. */
+@media (hover: none) { html:has(dialog.sheet[open]) { overflow: hidden; } }
 dialog.sheet[open] { animation: sheet-up 0.32s var(--ease); }
 /* Sin movimiento, la hoja aparece ya en su lugar. Acortar la animación no basta: el primer cuadro sale
    28 px más abajo y salta, y quien toca un botón en ese instante lo suelta fuera de él. */
@@ -1873,7 +1886,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   border-left: 5px solid var(--accent, var(--gold));
 }
 .my-img { grid-area: img; display: block; width: 48px; }
-.my-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 4px; }
+.my-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; }
 .my-tools .compartir-rapido { margin-top: 0; }
 .my-name { grid-area: name; font-weight: 800; overflow-wrap: anywhere; }
 .my-place { grid-area: place; color: var(--muted); font-size: 0.92rem; }

@@ -154,6 +154,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
   const acercarse = useAlAcercarse();
   const hoja = useHoja(abierta);
   const id = useId();
+  const [saliendo, setSaliendo] = useState(false);
   const [copiada, setCopiada] = useState<"" | "si" | "no">("");
   useEffect(() => { if (abierta) setCopiada(""); }, [abierta]);
 
@@ -222,7 +223,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
             <Enlace href={TROVE} className="button-link" aria-label={todos.trove.abrir} onClick={() => hoja.current?.close()}>
               <Cofre size={22} />{todos.trove.nombre}
             </Enlace>
-            <button type="button" className="secondary" onClick={() => void disconnect()}>{t.salir}</button>
+            <button type="button" className="secondary" disabled={saliendo} onClick={() => { setSaliendo(true); void disconnect().finally(() => setSaliendo(false)); }}>{saliendo ? t.saliendo : t.salir}</button>
           </div>
           <p className="note">{t.salirNota}</p>
           {member && !member.practice && rules?.max_tastes && <BorrarCuenta />}

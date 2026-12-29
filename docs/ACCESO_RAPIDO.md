@@ -47,7 +47,7 @@ The face of whoever is speaking, what it is about and the start of the message. 
 
 ## The last thing you touched
 
-`vr-ultimo`, in the browser's storage: the topic, the candidate, their names and when. It is written by a topic page, its ribbons, The Grand Ribbon, the theater ribbon, The Galaxy, the "I voted for X" page and the bar itself; voting and commenting write it too.
+`vr-ultimo`, in the browser's storage: the topic, the candidate, their names and when. It is written by a topic page, its ribbons, The Grand Ribbon, the theater ribbon, The Galaxy, the "I voted for X" page and the bar itself; voting and commenting write it too. Each tab reads it once, when it opens, and goes on with what is touched in it: another tab does not change its bar. If the names were stored in another language, the bar waits without text until they arrive in the language of the page, and keeps the old ones only if the server does not answer.
 
 - **No server knows what anyone looked at.** The reader only receives the same questions as when a topic page is opened: its comments, its best defense and, with a session, how the person's vote stands.
 - **It does not store whether the person already voted.** The reader says that only to its owner ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
