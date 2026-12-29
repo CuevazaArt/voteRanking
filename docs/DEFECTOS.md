@@ -59,7 +59,7 @@ How to read it:
 
 | # | Where | What happens | Status |
 |---|-------|----------|--------|
-| G1 | Dependencies | The four postcss advisories, which arrive through Next 15, were closed without upgrading Next: `overrides` in `frontend/package.json` gives it a version without them, and the CSS comes out identical. One is left, from ECharts 5: it only affects "lines" series with a tooltip and a name, and the only one on the site (the lights of The Galaxy) has neither, so today it does not reach us. It is closed by moving to ECharts 6. | postcss, fixed; ECharts 6 and Next 16, pending decision |
+| G1 | Dependencies | The four postcss advisories, which arrive through Next 15, were closed without upgrading Next: `overrides` in `frontend/package.json` gives it a version without them, and the CSS comes out identical. The one from ECharts 5 ("lines" series with a tooltip and a name, which the site never had) was closed by moving to ECharts 6.1. | Fixed; Next 16, pending decision |
 
 No new large defect showed up in this review.
 

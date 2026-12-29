@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { EChartsType } from "echarts";
+import { esAngosta } from "@/lib/graficas";
 import { imagenDe } from "@/lib/imagenes";
 import { acomodar, direccion, largoDe, renglones, tipoDe, type NodoDeVista, type Punto, type Tipo, type Vista } from "@/lib/mapa";
 import { MARCAS } from "@/lib/marcas";
@@ -163,7 +164,8 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
       // Lo que queda arriba de su galaxia lleva el nombre arriba: abajo taparía el sol.
       const [suyo, de] = [lugares.get(n.id), lugares.get(n.padre ?? "")];
       const arriba = !vista.centro && suyo && de && suyo.y < de.y - 0.02;
-      const letra = n.anillo === 0 ? 14 : n.anillo === 1 ? 12 : 11;
+      // En el celular, un punto más grande: es donde se leía peor.
+      const letra = (n.anillo === 0 ? 14 : n.anillo === 1 ? 12 : 11) + (esAngosta(caja?.w ?? 0) ? 1 : 0);
       const nombre = renglones(n.nombre, n.anillo === 0 && (caja?.w ?? 0) > 600 ? 22 : 18);
       // Junto a la orilla, el nombre se recorre hacia adentro en vez de salir cortado.
       const mitad = Math.max(...nombre.split("\n").map(largoDe)) * letra * 0.32 + 6;
@@ -190,7 +192,7 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
           color: n.anillo === 2 ? GRAFICA.textoTenue : GRAFICA.texto,
           fontSize: letra,
           fontWeight: n.anillo === 0 ? 800 : 500,
-          align: "center", lineHeight: n.anillo === 0 ? 16 : 14,
+          align: "center", lineHeight: letra + (n.anillo === 1 || n.anillo === 0 ? 2 : 3),
           textBorderColor: VERBENA.noche, textBorderWidth: 3,
         },
       };
