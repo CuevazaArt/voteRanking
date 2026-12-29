@@ -155,6 +155,9 @@ class Settings:
     # docs/RETOS_Y_PERFIL.md). Vacío: apagado, y la web no enseña nada. "1": para todos.
     # Una lista de wallets separadas por comas: solo ellas abren perfil y retan, para probarlo.
     social: str = ""
+    # Los votos de práctica por wallet (practice.py, docs/PRACTICA.md). Vacío: apagado, y la web
+    # no enseña nada. "1": para todos. Una lista de wallets separadas por comas: solo ellas.
+    practice: str = ""
     # El asistente de propuestas con IA (docs/ASISTENTE.md). APAGADO hasta que el
     # fundador lo encienda: hace falta VR_ASISTENTE=1 y una clave. Todo lo demás
     # es PROVISIONAL. Sin clave propia usa la de la traducción.
@@ -245,6 +248,7 @@ class Settings:
             records_seed=os.environ.get("VR_ACTAS_SEMILLA", "").strip(),
             records_account=os.environ.get("VR_ACTAS_CUENTA", "").strip(),
             social=os.environ.get("VR_SOCIAL", "").strip(),
+            practice=os.environ.get("VR_PRACTICA", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
