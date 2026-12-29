@@ -298,14 +298,15 @@ test("el idioma se reconoce al escribir, se corrige con un toque y se manda con 
     const idioma = pagina.locator(".reply-form .idioma-del-texto select");
     const no = pagina.getByRole("button", { name: "No, it's in English" });
     assert.equal(await idioma.count(), 0, "sin nada escrito no estorba");
-    // Lo que no está claro se queda en el idioma de la página.
-    await campo.fill("Saturno");
-    assert.equal(await idioma.inputValue(), "en");
-    assert.equal(await no.count(), 0);
+    // Lo que va en el idioma de la página, o no está claro, no enseña nada.
+    for (const escrito of ["Saturno", "The rings are beautiful"]) {
+      await campo.fill(escrito);
+      assert.equal(await idioma.count(), 0, escrito);
+    }
     await campo.fill("Son muy bonitos !");
     assert.equal(await idioma.inputValue(), "es");
     await cumple(pagina, "el idioma de la respuesta");
-    // Un toque lo corrige, y ya no cambia solo.
+    // Un toque lo corrige, ya no cambia solo y la lista se queda por si se arrepiente.
     await no.click();
     assert.equal(await idioma.inputValue(), "en");
     assert.equal(await no.count(), 0);

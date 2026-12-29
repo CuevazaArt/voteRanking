@@ -10,13 +10,13 @@ import { JA } from "./i18n/ja.ts";
 import { KO } from "./i18n/ko.ts";
 
 const FRASES: Record<string, string[]> = {
-  es: ["Son muy pelables !", "La mejor prueba, la de trabajo*", "Es dulce, muy dulce", "Porque nunca llegó tarde.", "¡Viva Saturno!", "me encanta",
-    "Gandalf volvió de la muerte, eso cuenta doble", "el pulpo es mas listo que yo", "Tiene anillos y los demás no", "Sin duda, el tiramisú"],
+  es: ["Son muy sabrosas !", "La mejor prueba, la de trabajo*", "Es dulce, muy dulce", "Porque nunca llegó tarde.", "¡Viva Saturno!", "me encanta",
+    "El dragón volvió de la muerte, eso cuenta doble", "el pulpo es mas listo que yo", "Tiene anillos y los demás no", "Sin duda, el tiramisú"],
   en: ["It s great!", "my home! :D", "Merlin taught a king. Nobody tops that!", "I just like the hats.", "Still Merlin.", "The original. Everyone else is a remix.",
     "best fruit ever", "it's the only one with rings", "Pizza is life", "Don Quijote de la Mancha is the best book"],
   pt: ["São muito fáceis de descascar!", "É doce, muito doce", "o melhor de todos", "eu adoro banana", "Porque nunca chegou atrasado, não é?", "nao tem igual", "A minha casa!"],
   de: ["Das ist die beste Frucht", "Es ist süß, sehr süß", "Ich liebe Bananen", "Weil er nie zu spät kam.", "Mein Zuhause!", "Einfach schön"],
-  ja: ["とても甘いです", "マーリンが最高！", "Zatannaが一番好き", "土星の輪がきれい"],
+  ja: ["とても甘いです", "マーリンが最高！", "Axolotlが一番好き", "土星の輪がきれい"],
   ko: ["정말 달콤해요", "멀린이 최고!", "Merlin이 제일 좋아요"],
 };
 
@@ -28,17 +28,17 @@ test("reconoce los seis idiomas del sitio en frases de fans", () => {
 
 test("cuando no está claro no adivina", () => {
   for (const f of ["", "   ", "Pulposo", "Banana", "😍😍😍", "10/10", "https://voteranking.app/es/topic/best-fruit", "@la_mejor #todos", "jajaja", "no", "最高",
-    "Merlin", "ok", "Пока лучший", "الأفضل"]) assert.equal(detectarIdioma(f), null, f);
+    "Merlin", "ok", "gracias", "Danke!", "¡Genial!", "Die hard", "Hat trick", "Top man", "Пока лучший", "الأفضل"]) assert.equal(detectarIdioma(f), null, f);
   // Los que no son del sitio tampoco se hacen pasar por uno parecido.
   for (const f of ["C'est le meilleur de tous", "Je l'adore, il est très bon", "È il migliore di tutti", "Mi piace molto perché è dolce"]) assert.equal(detectarIdioma(f), null, f);
 });
 
 test("sin seguridad queda el de la página, y lo que elige quien escribe manda", () => {
-  assert.equal(idiomaDelTexto("Son muy pelables !", undefined, "en"), "es");
+  assert.equal(idiomaDelTexto("Son muy sabrosas !", undefined, "en"), "es");
   assert.equal(idiomaDelTexto("Pulposo", undefined, "en"), "en");
   assert.equal(idiomaDelTexto("Pulposo", undefined, "de"), "de");
   assert.equal(idiomaDelTexto("Pulposo", "es", "en"), "es");
-  assert.equal(idiomaDelTexto("Son muy pelables !", "pt", "en"), "pt");
+  assert.equal(idiomaDelTexto("Son muy sabrosas !", "pt", "en"), "pt");
 });
 
 test("con los textos del propio sitio casi nunca se equivoca", () => {

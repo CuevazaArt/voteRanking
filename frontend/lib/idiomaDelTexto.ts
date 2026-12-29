@@ -1,19 +1,20 @@
 // En qué idioma está escrito un comentario (docs/TRADUCCION.md). Antes se guardaba
-// el de la página, y "Son muy pelables !" quedó como inglés: a quien lee en inglés
+// el de la página, y "Son muy sabrosas !" quedó como inglés: a quien lee en inglés
 // no se le ofrecía traducirlo.
 //
 // Se mira aquí mismo, en el navegador: el texto no sale a ningún servicio ni cuesta
 // nada. Reconoce la escritura (japonés, coreano) y las palabras más comunes de cada
 // idioma del sitio. Si no está claro devuelve null y se guarda el de la página, como
-// antes. Quien escribe siempre puede cambiarlo. Sin React. Se prueba en idiomaDelTexto.test.ts.
+// antes; una sola palabra nunca lo está. Sin React. Se prueba en idiomaDelTexto.test.ts.
 
 import type { Idioma } from "./i18n/idiomas.ts";
 
 // Palabras que casi cualquier frase lleva. Las que comparten dos idiomas ("es", "no",
-// "die") van en los dos y valen la mitad en cada uno. El francés y el italiano no son
+// "die") van en los dos y valen la mitad en cada uno: por eso el inglés lleva también "man",
+// "hat" o "son". El francés y el italiano no son
 // del sitio: están para no confundirlos con el español o el portugués.
 const COMUNES = {
-  en: "the a an and or but not no is are was were be been it its it's i i'm im my me you your we our they their he she his her this that these those of to in on at for from with by as so if than then because just only very really too more most best better great good love like have has had do does did don't can can't will would should all always never ever everyone who what when where why how there here about out up one yes thanks wins win still think know than into over also nothing something else back when much many him them us off",
+  en: "the a an and or but not no is are was were be been it its it's i i'm im my me you your we our they their he she his her this that these those of to in on at for from with by as so if than then because just only very really too more most best better great good love like have has had do does did don't can can't will would should all always never ever everyone who what when where why how there here about out up one yes thanks wins win still think know than into over also nothing something else back when much many him them us off man die hat war sin son mag",
   es: "el la los las un una unos unas y e o u pero no ni es son soy eres somos fue era ser está están estoy estar hay de del al a en con por para sin sobre se me te le les lo nos mi mis tu tus su sus que qué como cómo cuando donde quien porque si sí más mas muy mucho mucha muchos muchas también tambien todo toda todos todas nada nadie siempre nunca ya aún solo sólo mejor mejores peor bien bueno buena gusta gustan encanta creo tiene tienen tengo hace esto esta este estos estas eso esa ese yo él ella ellos nosotros gracias hasta desde entre otro otra así aquí mejor viva puede",
   pt: "o a os as um uma uns umas e ou mas não nao nem é são sao sou somos foi era ser está estão estou estar há tem têm tenho de do da dos das no na nos nas em com por pelo pela para pra sem sobre se me te lhe eu ele ela eles elas você voce vocês nós meu minha meus minhas seu sua seus suas que como quando onde quem porque sim mais muito muita muitos muitas também tambem tudo todo toda todos todas nada ninguém sempre nunca já só melhor melhores pior bem bom boa gosto adoro acho isso isto esse essa este esta obrigado obrigada até entre outro outra assim aqui ao aos à às",
   de: "der die das den dem des ein eine einen einem einer und oder aber nicht kein keine ist sind war waren bin bist sein hat haben habe ich du er sie es wir ihr mich mir dich dir uns mein meine dein deine sein seine ihre zu zum zur in im am an auf aus bei mit nach von vom vor für fur über uber unter um als wie wenn weil dass daß so auch nur noch schon sehr mehr viel viele immer nie alle alles nichts besser beste bester besten gut guter gute liebe mag was wer wo warum hier da doch mal ja nein danke ganz einfach man kann wird werden",
@@ -59,9 +60,12 @@ export function detectarIdioma(texto: string): Idioma | null {
   // Solo ideogramas puede ser chino, y las demás escrituras no son del sitio.
   if (latinas * 2 <= letras) return null;
 
+  const palabras = limpio.match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
+  // Una sola palabra puede ser un nombre o de varios idiomas a la vez.
+  if (palabras.length < 2) return null;
   const puntos: Record<Latino, number> = { en: 0, es: 0, pt: 0, de: 0, fr: 0, it: 0 };
   if (/[¿¡]/.test(limpio)) puntos.es += 1;
-  for (const palabra of limpio.match(/\p{L}+(?:'\p{L}+)*/gu) ?? []) {
+  for (const palabra of palabras) {
     const suyos = DE_QUIEN.get(palabra);
     if (suyos) for (const l of suyos) puntos[l] += 1 / suyos.size;
     else for (const [sena, l, vale] of SENAS) if (sena.test(palabra)) puntos[l] += vale;
