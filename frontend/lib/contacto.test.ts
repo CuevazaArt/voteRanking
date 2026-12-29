@@ -36,6 +36,15 @@ test("la revisión dice lo primero que falta, de arriba abajo, con el código de
   assert.deepEqual(revisar({ ...BUENO, mensaje: "ja".repeat(40) }), { campo: "mensaje", code: "too_short" });
 });
 
+test("a quien administra no se le pide la casilla, y lo demás sí; el envío no dice que es una prueba", () => {
+  const b = { ...BUENO, confirmo: false };
+  assert.equal(revisar(b, true), null);
+  assert.deepEqual(revisar({ ...b, mensaje: "No funciona." }, true), { campo: "mensaje", code: "too_short" });
+  // Quién manda una prueba lo sabe el servidor por la sesión: en lo que se envía no va nada de eso.
+  assert.deepEqual(Object.keys(cuerpoDelEnvio(b, "v1.boleto", "es")).sort(),
+    ["body", "confirmed", "content_ref", "email", "lang", "name", "reason", "ticket", "website"]);
+});
+
 test("el contenido señalado solo se pide y solo se manda al pedir un retiro", () => {
   assert.equal(revisar({ ...BUENO, contenido: "" }), null);
   assert.equal(cuerpoDelEnvio({ ...BUENO, contenido: "algo que sobró" }, "b", "es").content_ref, "");

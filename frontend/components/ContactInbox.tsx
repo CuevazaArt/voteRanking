@@ -94,6 +94,7 @@ export default function ContactInbox() {
               <li key={m.id} className="inbox-item" data-status={m.status}>
                 <p className="inbox-meta">
                   <strong className="folio-code">{m.folio}</strong>
+                  {m.test && <strong className="inbox-prueba">{t.prueba}</strong>}
                   <span>{motivos[m.reason]}</span>
                   <span>{t.estados[m.status]}</span>
                   <time dateTime={m.created_at}>{fecha(m.created_at)}</time>

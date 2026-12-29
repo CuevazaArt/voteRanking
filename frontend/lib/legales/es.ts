@@ -333,7 +333,7 @@ export const ES: TextosLegales = {
           parrafos: [],
           puntos: [
             "{b:voteRanking no cobra nada} por entrar, y no hay nada que comprar para tener boletos.",
-            "Para entrar firmas en tu wallet un pago de {b:0.000001 XRP} (1 drop) a la cuenta del proyecto. Es el mínimo que admite la red para dejar "
+            "Para entrar firmas en tu wallet un pago de {b:0,000001 XRP} (1 drop) a la cuenta del proyecto. Es el mínimo que admite la red para dejar "
             + "escrita tu entrada en el ledger, más la comisión de la propia red. No es un precio, y es igual para todos.",
             "Mientras el proyecto opere en la {b:Testnet}, ese pago y esa comisión son XRP de prueba sin valor.",
             "Los boletos salen de seguir temas, que no cuesta: hoy, cada 3 semanas de la temporada en las que seguiste algún tema dan un boleto. "

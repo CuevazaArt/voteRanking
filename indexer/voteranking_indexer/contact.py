@@ -16,6 +16,10 @@ Qué frena el abuso, sin servicios de terceros ni rastreadores:
    un mínimo de detalle y confirmar que el asunto es real. Un mensaje
    idéntico a otro reciente no se guarda dos veces.
 
+Lo que manda quien administra, con su sesión abierta, es una **prueba**: queda
+marcado, no pide confirmar que el asunto es real y no gasta los topes de los
+demás; tiene el suyo. Decisión del 29 de diciembre de 2026.
+
 Todos los números son provisionales, como el resto del paradigma, y se
 ajustan con la experiencia. Los mensajes solo los lee el admin
 (docs/CONTACTO.md).
@@ -63,6 +67,8 @@ class ContactRules:
     # legal: llenar el tope general con otros motivos no debe bloquearlos
     # (revisión de ataques, hallazgo M2, 19 de diciembre de 2026).
     legal_per_day: int = 100
+    # Las pruebas de quien administra: tope aparte, para que no gasten el de nadie.
+    tests_per_day: int = 10
     # Detalle mínimo del mensaje, en caracteres.
     min_detail: int = 40
 
@@ -131,8 +137,10 @@ class Contact:
 
     def send(self, *, ticket: str, reason: str, name: str, email: str, body: str, confirmed: bool,
              content_ref: str = "", lang: str = "", trap: str = "", visitor: str | None = None,
-             now: datetime | None = None) -> dict:
-        """Guarda un mensaje y devuelve su folio."""
+             test: bool = False, now: datetime | None = None) -> dict:
+        """Guarda un mensaje y devuelve su folio.
+
+        `test`: lo manda quien administra. Lo dice su sesión (api.py), nunca el formulario."""
         now = _now(now)
         if (trap or "").strip():
             raise ForumError(422, "trap", "We couldn't receive the message. Reload the page and try again.")
@@ -151,7 +159,7 @@ class Contact:
             raise ForumError(422, "too_long", "The message is too long (4,000 characters at most)")
         if detail(body) < self.rules.min_detail or len(set(body.lower())) < 8:
             raise ForumError(422, "too_short", "Tell us a bit more: the message needs more detail")
-        if not confirmed:
+        if not confirmed and not test:
             raise ForumError(422, "not_confirmed", "Confirm that your message is true to send it")
         ticket_id = self._read_ticket(ticket, now)
         lang = lang if re.fullmatch(r"[a-z]{2}", lang or "") else ""
@@ -169,15 +177,22 @@ class Contact:
                 "count(*) FILTER (WHERE visitor_hash = ANY(%s)) AS visitor, "
                 "count(*) FILTER (WHERE email = %s) AS email, "
                 "max(folio) FILTER (WHERE body_hash = %s) AS same "
-                "FROM contact_messages WHERE created_at > %s",
+                "FROM contact_messages WHERE created_at > %s AND NOT is_test",
                 (hashes, email, body_hash, since),
             ).fetchone()
-            if row["same"]:
+            if test:
+                # Una prueba se puede repetir igual, y su único tope es el suyo.
+                tests = conn.execute("SELECT count(*) AS n FROM contact_messages WHERE created_at > %s AND is_test",
+                                     (since,)).fetchone()["n"]
+                if tests >= self.rules.tests_per_day:
+                    raise ForumError(429, "rate_limited", "You've reached the daily message limit. Come back tomorrow.")
+            elif row["same"]:
                 raise ForumError(409, "duplicate", "We already received that message. There's no need to send it again.")
-            if row["visitor"] >= self.rules.per_visitor_per_day or row["email"] >= self.rules.per_email_per_day:
+            elif row["visitor"] >= self.rules.per_visitor_per_day or row["email"] >= self.rules.per_email_per_day:
                 raise ForumError(429, "rate_limited", "You've reached the daily message limit. Come back tomorrow.")
             legal = reason in LEGAL_REASONS
-            if (row["legal"] >= self.rules.legal_per_day) if legal else (row["total"] >= self.rules.total_per_day):
+            if not test and ((row["legal"] >= self.rules.legal_per_day) if legal
+                             else (row["total"] >= self.rules.total_per_day)):
                 raise ForumError(429, "contact_full", "Too many messages arrived today. Try again tomorrow.")
             try:
                 with conn.transaction():
@@ -187,10 +202,10 @@ class Contact:
             folio = self._new_folio(conn)
             conn.execute(
                 "INSERT INTO contact_messages (folio, reason, name, email, content_ref, body, lang, "
-                "visitor_hash, body_hash, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                (folio, reason, name, email, content_ref, body, lang, hashes[0], body_hash, now),
+                "visitor_hash, body_hash, is_test, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                (folio, reason, name, email, content_ref, body, lang, hashes[0], body_hash, test, now),
             )
-        return {"folio": folio, "reason": reason, "received_at": _iso(now)}
+        return {"folio": folio, "reason": reason, "received_at": _iso(now), "test": test}
 
     @staticmethod
     def _new_folio(conn) -> str:
@@ -212,7 +227,7 @@ class Contact:
         limit = max(1, min(limit, 100))
         with self.pool.connection() as conn:
             rows = conn.execute(
-                "SELECT id, folio, reason, status, name, email, content_ref, body, lang, created_at, status_at "
+                "SELECT id, folio, reason, status, name, email, content_ref, body, lang, is_test AS test, created_at, status_at "
                 "FROM contact_messages WHERE (%s::text IS NULL OR status = %s) AND (%s::bigint IS NULL OR id < %s) "
                 "ORDER BY id DESC LIMIT %s",
                 (status, status, before, before, limit),

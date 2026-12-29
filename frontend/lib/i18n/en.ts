@@ -2901,6 +2901,8 @@ export const EN: Textos = {
       faltan: (n: number) => `Tell us a little more: ${cuenta(n, "more character", "more characters")} to go.`,
       suficiente: "That's enough. You can add more detail if you like.",
       confirmo: "I confirm that what I'm writing is true and that this is a real matter.",
+      /** En vez de la casilla, a quien administra (docs/CONTACTO.md, sección 2). */
+      prueba: "You're in with the admin wallet, so this goes out as a test: no box to check, and it doesn't use up anyone's daily limit.",
       trampa: "Leave this field empty",
       guardamos:
         "We keep what you write here and the date, so we can help you. No trackers.",
@@ -2910,6 +2912,7 @@ export const EN: Textos = {
       bandeja: "Open the contact inbox",
     },
     recibo: {
+      prueba: "This was a test. It's marked as one in the inbox and in the email notice.",
       sello: "Received",
       titulo: "We got your message",
       folio: "Your reference number",
@@ -2951,6 +2954,7 @@ export const EN: Textos = {
       tituloDePagina: "Contact inbox",
       titulo: "Contact inbox",
       entrada: "The messages that arrive through the contact form. Only the admin sees them.",
+      prueba: "Test",
       soloAdmin: "This inbox is only for the site's admin.",
       filtros: { new: "New", attended: "Handled", discarded: "Discarded", all: "All" },
       estados: { new: "New", attended: "Handled", discarded: "Discarded" },

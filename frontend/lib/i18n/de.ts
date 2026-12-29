@@ -2933,6 +2933,8 @@ export const DE: Textos = {
         `Erzähl uns etwas mehr: Es ${n === 1 ? "fehlt" : "fehlen"} noch ${cuenta(n, "Zeichen", "Zeichen")}.`,
       suficiente: "Das reicht. Du kannst gern noch mehr schreiben.",
       confirmo: "Ich bestätige, dass meine Angaben wahr sind und es um ein echtes Anliegen geht.",
+      /** En vez de la casilla, a quien administra (docs/CONTACTO.md, sección 2). */
+      prueba: "Du bist mit der Admin-Wallet drin, also geht das als Test raus: kein Kästchen nötig, und es verbraucht niemandes Tageslimit.",
       trampa: "Dieses Feld bitte leer lassen",
       guardamos:
         "Wir speichern, was du hier schreibst, und das Datum, um dir helfen zu können. Ohne Tracker.",
@@ -2942,6 +2944,7 @@ export const DE: Textos = {
       bandeja: "Kontakt-Postfach öffnen",
     },
     recibo: {
+      prueba: "Das war ein Test. So ist er auch im Postfach und in der E-Mail-Benachrichtigung markiert.",
       sello: "Eingegangen",
       titulo: "Deine Nachricht ist angekommen",
       folio: "Deine Vorgangsnummer",
@@ -2983,6 +2986,7 @@ export const DE: Textos = {
       tituloDePagina: "Kontakt-Postfach",
       titulo: "Kontakt-Postfach",
       entrada: "Die Nachrichten aus dem Kontaktformular. Nur der Admin sieht sie.",
+      prueba: "Test",
       soloAdmin: "Dieses Postfach ist nur für den Admin der Website.",
       filtros: { new: "Neu", attended: "Erledigt", discarded: "Verworfen", all: "Alle" },
       estados: { new: "Neu", attended: "Erledigt", discarded: "Verworfen" },

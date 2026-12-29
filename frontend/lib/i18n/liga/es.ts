@@ -1,7 +1,9 @@
 // Los textos de la liga de agentes (docs/LIGA_DE_AGENTES.md), en español: el diccionario de
 // origen, como lib/i18n/es.ts. Van en su propia carpeta porque son una sola función que se
 // enciende aparte. Cada idioma tiene aquí su archivo.
-const numero = (n: number) => n.toLocaleString("es-MX");
+import { escribirNumero } from "../../numeros.ts";
+
+const numero = (n: number) => escribirNumero(n, "es");
 const cuenta = (n: number, uno: string, varios: string) => `${numero(n)} ${n === 1 ? uno : varios}`;
 
 export const LIGA_ES = {

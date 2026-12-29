@@ -2879,6 +2879,8 @@ export const PT: Textos = {
         `Conte um pouco mais: ${n === 1 ? "falta" : "faltam"} ${cuenta(n, "caractere", "caracteres")}.`,
       suficiente: "Já está bom assim. Se quiser, pode dar mais detalhes.",
       confirmo: "Confirmo que o que escrevo é verdadeiro e que é um assunto real.",
+      /** En vez de la casilla, a quien administra (docs/CONTACTO.md, sección 2). */
+      prueba: "Você entrou com a carteira de administração, então isto sai como teste: não há caixa para marcar e não gasta o limite diário de ninguém.",
       trampa: "Deixe este campo vazio",
       guardamos:
         "Guardamos o que você escreve aqui e a data, para poder atender você. Sem rastreadores.",
@@ -2888,6 +2890,7 @@ export const PT: Textos = {
       bandeja: "Abrir a caixa de contato",
     },
     recibo: {
+      prueba: "Foi um teste. Fica marcado assim na caixa de entrada e no aviso por e-mail.",
       sello: "Recebido",
       titulo: "Recebemos sua mensagem",
       folio: "Seu protocolo",
@@ -2929,6 +2932,7 @@ export const PT: Textos = {
       tituloDePagina: "Caixa de contato",
       titulo: "Caixa de contato",
       entrada: "As mensagens que chegam pelo formulário de contato. Só o admin vê.",
+      prueba: "Teste",
       soloAdmin: "Esta caixa é só para o admin do site.",
       filtros: { new: "Novas", attended: "Atendidas", discarded: "Descartadas", all: "Todas" },
       estados: { new: "Nova", attended: "Atendida", discarded: "Descartada" },

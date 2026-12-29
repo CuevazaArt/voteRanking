@@ -52,7 +52,9 @@ export const BORRADOR_VACIO: Borrador = { motivo: "", nombre: "", correo: "", co
 export type Boleto = { ticket: string; min_seconds: number; expires_at: string };
 
 /** Lo que responde el servidor al recibir un mensaje. */
-export type Recibo = { folio: string; reason: Motivo; received_at: string };
+export type Recibo = { folio: string; reason: Motivo; received_at: string;
+  /** Lo mandó quien administra: el servidor lo sabe por su sesión, el formulario no lo dice. */
+  test?: boolean };
 
 /** Un mensaje en la bandeja del admin. */
 export type Mensaje = {
@@ -65,6 +67,7 @@ export type Mensaje = {
   content_ref: string;
   body: string;
   lang: string;
+  test?: boolean;
   created_at: string;
   status_at: string | null;
 };
@@ -102,8 +105,9 @@ export const correoValido = (correo: string): boolean => {
 /**
  * Lo primero que le falta al borrador, con el código que daría el servidor, o
  * null si se puede enviar. El orden es el del formulario, de arriba abajo.
+ * `prueba`: lo escribe quien administra, y no se le pide confirmar que es real.
  */
-export function revisar(b: Borrador): { campo: Campo; code: ContactCode } | null {
+export function revisar(b: Borrador, prueba = false): { campo: Campo; code: ContactCode } | null {
   if (!(MOTIVOS as readonly string[]).includes(b.motivo)) return { campo: "motivo", code: "bad_reason" };
   const nombre = largo(limpiar(b.nombre));
   if (nombre < LIMITES.nombre[0] || nombre > LIMITES.nombre[1]) return { campo: "nombre", code: "bad_name" };
@@ -115,7 +119,7 @@ export function revisar(b: Borrador): { campo: Campo; code: ContactCode } | null
   const mensaje = limpiar(b.mensaje);
   if (largo(mensaje) > LIMITES.mensaje) return { campo: "mensaje", code: "too_long" };
   if (detalle(mensaje) < LIMITES.detalle || new Set(mensaje.toLowerCase()).size < 8) return { campo: "mensaje", code: "too_short" };
-  if (!b.confirmo) return { campo: "confirmo", code: "not_confirmed" };
+  if (!b.confirmo && !prueba) return { campo: "confirmo", code: "not_confirmed" };
   return null;
 }
 

@@ -58,7 +58,7 @@ after(async () => {
   servidor?.kill();
 });
 
-type Fan = { address: string; nickname: string; nickname_custom: boolean; age: string | null; votes_hidden: boolean; tastes: string[]; language: string | null };
+type Fan = { address: string; nickname: string; nickname_custom: boolean; age: string | null; votes_hidden: boolean; tastes: string[]; language: string | null; role?: string };
 type Mundo = {
   /** Las ventanas de Xaman que se abrieron: cada una es una firma. */
   firmas: URL[];
@@ -827,6 +827,93 @@ test("la cuenta abre en su idioma donde nadie eligió otro, y se puede borrar", 
     await decirQueSi(pagina, "Delete my language");
     await hoja(pagina).getByText("Your account doesn't keep a language.").waitFor();
     assert.equal(mundo.sesion?.language, null);
+  } finally {
+    await contexto.close();
+  }
+});
+
+// Quien administra manda pruebas por el mismo formulario (docs/CONTACTO.md, sección 2).
+const ADMIN = { address: ANA, nickname: "Violet Axolotl", nickname_custom: false, age: "adult", votes_hidden: false, tastes: [], language: null, role: "admin" };
+
+/** Llena el formulario de contacto, sin tocar la casilla. */
+async function escribir(pagina: Page) {
+  await pagina.getByLabel("Something isn't working").check();
+  await pagina.getByLabel("Your name").fill("Ana");
+  await pagina.getByLabel("Your email").fill("ana@example.org");
+  await pagina.getByLabel("Your message").fill("Checking that the contact form reaches the inbox and the notice.");
+}
+
+/** El servidor del contacto, de mentira: `test` lo decide él, por la sesión. */
+async function contacto(contexto: BrowserContext, test: boolean) {
+  const enviados: Record<string, unknown>[] = [];
+  await contexto.route("**/api/forum/contact/ticket", (r) => r.fulfill({ json: { ticket: "v1.boleto", min_seconds: 0, expires_at: new Date(Date.now() + 7_200_000).toISOString() } }));
+  await contexto.route("**/api/forum/contact", (r) => {
+    const cuerpo = r.request().postDataJSON() as Record<string, unknown>;
+    enviados.push(cuerpo);
+    if (!cuerpo.confirmed && !test) return r.fulfill({ status: 422, json: { error: "not_confirmed", detail: "" } });
+    return r.fulfill({ json: { folio: "VR-7K2M-9QXD", reason: "support", received_at: "2026-12-29T04:00:00Z", test } });
+  });
+  return enviados;
+}
+
+test("quien administra manda una prueba sin casilla, y se ve que es una prueba en el recibo y en la bandeja", async () => {
+  const { pagina, contexto } = await visita({ sesion: ADMIN }, true);
+  try {
+    const enviados = await contacto(contexto, true);
+    await contexto.route("**/api/forum/contact/inbox?*", (r) => r.fulfill({ json: {
+      counts: { new: 2, attended: 0, discarded: 0 },
+      messages: [true, false].map((test, i) => ({
+        id: 2 - i, folio: i ? "VR-4T8N-2WXA" : "VR-7K2M-9QXD", reason: "support", status: "new", name: "Ana", email: "ana@example.org", content_ref: "",
+        body: "Checking that the contact form reaches the inbox.", lang: "en", test, created_at: "2026-12-29T04:00:00Z", status_at: null,
+      })),
+    } }));
+    await llegar(pagina, "/en/contact");
+    await pagina.getByText("this goes out as a test").waitFor();
+    assert.equal(await pagina.getByRole("checkbox").count(), 0, "a quien administra no se le pide la casilla");
+    await escribir(pagina);
+    await sinFallasDeAccesibilidad(pagina, ".contact");
+    await pagina.locator(".contact-prueba").scrollIntoViewIfNeeded();
+    await pagina.screenshot({ path: `${CAPTURAS}contacto-1-prueba.png` });
+    await pagina.getByRole("button", { name: "Send message" }).click();
+    await pagina.getByText("This was a test.").waitFor();
+    assert.equal(enviados.length, 1);
+    assert.equal("test" in enviados[0], false, "el formulario no dice que es una prueba: lo sabe el servidor");
+    await llegar(pagina, "/en/contact/inbox");
+    await pagina.locator(".inbox-item").first().waitFor();
+    assert.deepEqual(await pagina.locator(".inbox-item").evaluateAll((todos) => todos.map((e) => e.querySelector(".inbox-prueba")?.textContent ?? "")), ["Test", ""]);
+    await sinFallasDeAccesibilidad(pagina, ".inbox");
+    await pagina.locator(".inbox-item").first().scrollIntoViewIfNeeded();
+    await pagina.screenshot({ path: `${CAPTURAS}contacto-2-bandeja.png` });
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("si la sesión de quien administra ya venció para el servidor, la casilla vuelve a salir", async () => {
+  const { pagina, contexto } = await visita({ sesion: ADMIN });
+  try {
+    const enviados = await contacto(contexto, false);
+    await llegar(pagina, "/en/contact");
+    await pagina.getByText("this goes out as a test").waitFor();
+    await escribir(pagina);
+    await pagina.getByRole("button", { name: "Send message" }).click();
+    await pagina.getByText("Check the box to confirm that your message is true.").waitFor();
+    await pagina.getByRole("checkbox").check();
+    await pagina.getByRole("button", { name: "Send message" }).click();
+    await pagina.getByRole("heading", { name: "We got your message" }).waitFor();
+    assert.deepEqual(enviados.map((e) => e.confirmed), [false, true]);
+    assert.equal(await pagina.getByText("This was a test.").count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("un fan ve la casilla de siempre", async () => {
+  const { pagina, contexto } = await visita({ sesion: { ...ADMIN, role: "fan" } as never });
+  try {
+    await llegar(pagina, "/en/contact");
+    await pagina.getByRole("checkbox").waitFor();
+    assert.equal(await pagina.getByText("this goes out as a test").count(), 0);
   } finally {
     await contexto.close();
   }

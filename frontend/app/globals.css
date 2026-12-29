@@ -1983,6 +1983,8 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .contact-form [data-ok="true"] { color: var(--lima); }
 .contact-form p { margin: 6px 0 0; }
 .contact-form .contact-confirm { margin-top: 10px; align-items: flex-start; font-weight: 400; }
+/* En vez de la casilla, a quien administra: su mensaje sale como prueba. */
+.contact-form .contact-prueba { margin: 10px 0 0; padding: 10px 14px; border: 2px dashed var(--turquesa); border-radius: var(--radius); }
 .contact-form .contact-confirm input { flex: none; margin-top: 2px; min-height: 0; padding: 0; }
 .contact-form .sheet-actions { margin-top: 8px; }
 .contact-form button .waiting { color: inherit; }
@@ -2017,6 +2019,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .inbox-item[data-status="new"] { border-left: 4px solid var(--cempasuchil); padding-left: 10px; }
 .inbox-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; color: var(--muted); font-size: 0.9rem; }
 .inbox-meta .folio-code { color: var(--text); }
+.inbox-prueba { padding: 0 8px; border: 2px dashed var(--turquesa); border-radius: 8px; color: var(--text); }
 .inbox-from a, .inbox-ref { overflow-wrap: anywhere; }
 .inbox-body { white-space: pre-wrap; overflow-wrap: anywhere; }
 

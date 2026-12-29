@@ -110,6 +110,10 @@ Decided on December 28, 2026, in the six languages:
 
 `frontend/lib/i18n/nombresDeLaRed.test.ts` and `frontend/lib/i18n/diccionarios.test.ts` guard them.
 
+## How numbers are written in Spanish
+
+Decided on December 29, 2026: thousands with a space and decimals with a comma, "1 000" and "12 345,5", also in amounts ("0,000001 XRP"). It points to no country. The space does not break, so a number is never split between two lines. Everything goes through `escribirNumero` (`frontend/lib/numeros.ts`), and a test rejects any number written another way; the text that Xaman shows when signing does the same (`firma.py`). The other languages keep their own form. Whoever types an amount can use a comma or a point.
+
 ## Doubts for the native review
 
 What the polishing pass left noted for whoever reviews each language. They are not confirmed errors: they are the points where a native speaker's ear is needed.

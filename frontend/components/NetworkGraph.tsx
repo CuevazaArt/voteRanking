@@ -8,6 +8,7 @@ import { acomodar, direccion, largoDe, renglones, tipoDe, type NodoDeVista, type
 import { MARCAS } from "@/lib/marcas";
 import { useAnimacionesEnPausa } from "@/lib/motion";
 import { enLaRed } from "@/lib/nombres";
+import { escribirNumero } from "@/lib/numeros";
 import { colorFor } from "@/lib/palette";
 import { GRAFICA, VERBENA } from "@/lib/verbena";
 import Chart from "./Chart";
@@ -318,7 +319,7 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
       <div className="mapa-filtros" role="group" aria-label={t.mapa.filtros}>
         {vista.tipos.map(({ tipo, cuantos, visible }) => (
           <button key={tipo} type="button" className="chip" aria-pressed={visible} onClick={() => filtrar(tipo)}>
-            <MarcaDeTipo kind={tipo} size={14} /> {t.plurales[tipo]} <small>{cuantos.toLocaleString(textos.localidad)}</small>
+            <MarcaDeTipo kind={tipo} size={14} /> {t.plurales[tipo]} <small>{escribirNumero(cuantos, textos.localidad)}</small>
           </button>
         ))}
         <button

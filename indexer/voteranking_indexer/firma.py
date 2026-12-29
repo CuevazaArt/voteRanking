@@ -136,7 +136,7 @@ def price(drops: int, lang: str) -> str:
     text = f"{Decimal(drops) / 1_000_000:f}"
     if "." in text:
         text = text.rstrip("0").rstrip(".")
-    return f"{text.replace('.', ',') if lang in ('pt', 'de') else text} XRP"
+    return f"{text.replace('.', ',') if lang in ('es', 'pt', 'de') else text} XRP"
 
 
 def _short(text: str, most: int) -> str:

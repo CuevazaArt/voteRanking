@@ -1693,13 +1693,16 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return {**contact.ticket(), "reasons": list(CONTACT_REASONS)}
 
     @app.post("/jury-room/contact")
-    def contact_send(body: NewContact, after: BackgroundTasks, x_vr_visitante: str | None = Header(default=None)) -> dict:
+    def contact_send(body: NewContact, after: BackgroundTasks, authorization: str | None = Auth,
+                     x_vr_visitante: str | None = Header(default=None)) -> dict:
+        # Lo que manda quien administra es una prueba. Lo dice su sesión: el formulario no puede.
+        member = viewer(authorization)
         # El puente de la web dice desde dónde escribe la persona; aquí solo
         # se guarda una huella diaria, nunca la dirección.
         sent = contact.send(
             ticket=body.ticket, reason=body.reason, name=body.name, email=body.email, body=body.body,
             confirmed=body.confirmed, content_ref=body.content_ref, lang=body.lang, trap=body.website,
-            visitor=(x_vr_visitante or "")[:64] or None,
+            visitor=(x_vr_visitante or "")[:64] or None, test=member is not None and member["role"] == "admin",
         )
         if contact_notice is not None:
             # Con el mensaje ya guardado y después de contestar: la persona no espera al correo.

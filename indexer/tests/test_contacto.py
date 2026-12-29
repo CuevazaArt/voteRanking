@@ -315,6 +315,41 @@ def test_contact_never_reaches_the_public_moderation_log(contact, forum):
     assert forum.log(50, None) == []
 
 
+# ================= Las pruebas de quien administra =================
+
+def test_a_test_needs_no_confirmation_and_is_marked(contact, forum):
+    assert send(contact)["test"] is False
+    assert send(contact, test=True, confirmed=False)["test"] is True
+    assert [m["test"] for m in contact.inbox(enter(forum, ADMIN))["messages"]] == [True, False]
+
+
+def test_the_other_brakes_hold_for_a_test_too(contact):
+    for changes, expected in (({"website_trap": True}, "trap"), ({"email": "nada"}, "bad_email"), ({"body": "hola"}, "too_short"),
+                              ({"wait": 2}, "too_fast"), ({"ticket": "v1.1.a.b"}, "bad_ticket")):
+        if changes.pop("website_trap", None):
+            changes = {"trap": "x"}
+        with pytest.raises(ForumError) as exc:
+            send(contact, test=True, confirmed=False, **changes)
+        assert code(exc) == expected
+
+
+def test_tests_have_their_own_cap_and_never_spend_the_one_of_the_rest(contact):
+    # Iguales, del mismo sitio y con el mismo correo: una prueba se puede repetir.
+    for n in range(contact.rules.tests_per_day):
+        send(contact, T0 + timedelta(minutes=n), test=True, confirmed=False)
+    with pytest.raises(ForumError) as exc:
+        send(contact, T0 + timedelta(minutes=20), test=True, confirmed=False)
+    assert code(exc) == "rate_limited"
+    # Los tres del día siguen enteros para esa misma persona, y el mismo texto no cuenta como repetido.
+    for n in range(3):
+        send(contact, T0 + timedelta(minutes=30 + n), body=MENSAJE + " " + "abc"[n] * 3)
+    with pytest.raises(ForumError) as exc:
+        send(contact, T0 + timedelta(minutes=40))
+    assert code(exc) == "rate_limited"
+    # Y al revés: con lo suyo gastado, al día siguiente la prueba vuelve a pasar.
+    assert send(contact, T0 + timedelta(days=1, minutes=30), test=True)["test"] is True
+
+
 # ================= Por HTTP =================
 
 @pytest.fixture
@@ -351,6 +386,22 @@ def test_sending_over_http(client, forum):
     res = client.post(f"/jury-room/contact/inbox/{message_id}", json={"status": "attended"}, headers=admin)
     assert res.json()["status"] == "attended"
     assert client.post(f"/jury-room/contact/inbox/{message_id}", json={"status": "leido"}, headers=admin).status_code == 422
+
+
+def test_only_the_session_makes_a_test(client, forum):
+    """El formulario no puede decir que es una prueba: lo dice la sesión, y solo la de quien administra."""
+    admin = {"Authorization": f"Bearer {enter(forum, ADMIN)['token']}"}
+    fan = {"Authorization": f"Bearer {enter(forum, FAN)['token']}"}
+    lie = {"confirmed": False, "test": True, "is_test": True, "role": "admin", "address": ADMIN}
+    for headers in ({}, fan, {"Authorization": "Bearer inventado"}):
+        res = client.post("/jury-room/contact", json=payload(client, **lie), headers=headers)
+        assert (res.status_code, res.json()["error"]) == (422, "not_confirmed")
+    res = client.post("/jury-room/contact", json=payload(client, test=True), headers=fan)
+    assert res.status_code == 200 and res.json()["test"] is False
+    res = client.post("/jury-room/contact", json=payload(client, confirmed=False), headers=admin)
+    assert res.status_code == 200 and res.json()["test"] is True
+    box = client.get("/jury-room/contact/inbox", headers=admin).json()["messages"]
+    assert [m["test"] for m in box] == [True, False]
 
 
 def test_other_sites_cannot_send_from_a_browser(client):

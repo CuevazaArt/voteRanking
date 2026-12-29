@@ -2860,6 +2860,8 @@ export const KO: Textos = {
       faltan: (n: number) => `조금 더 자세히 적어 주세요. ${cuenta(n, "자")} 정도 더 필요해요.`,
       suficiente: "이 정도면 충분해요. 원하면 더 자세히 적어도 돼요.",
       confirmo: "제가 쓴 내용이 사실이고 실제 용건임을 확인해요.",
+      /** En vez de la casilla, a quien administra (docs/CONTACTO.md, sección 2). */
+      prueba: "관리자 지갑으로 들어와 있어서 테스트로 보내져요. 확인란이 없고, 누구의 하루 한도도 줄지 않아요.",
       trampa: "이 칸은 비워 두세요",
       guardamos:
         "도움을 드리기 위해 여기에 쓴 내용과 날짜를 보관해요. 추적기는 쓰지 않아요.",
@@ -2869,6 +2871,7 @@ export const KO: Textos = {
       bandeja: "문의함 열기",
     },
     recibo: {
+      prueba: "테스트였어요. 문의함과 이메일 알림에도 테스트로 표시돼요.",
       sello: "접수됨",
       titulo: "메시지를 잘 받았어요",
       folio: "접수 번호",
@@ -2909,6 +2912,7 @@ export const KO: Textos = {
       tituloDePagina: "문의함",
       titulo: "문의함",
       entrada: "문의 양식으로 들어온 메시지예요. 관리자만 볼 수 있어요.",
+      prueba: "테스트",
       soloAdmin: "이 문의함은 사이트 관리자 전용이에요.",
       filtros: { new: "새 메시지", attended: "처리됨", discarded: "버림", all: "전체" },
       estados: { new: "새 메시지", attended: "처리됨", discarded: "버림" },

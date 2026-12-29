@@ -6,6 +6,7 @@
 //   1. Lo que la pantalla necesita para explicarle al fan qué puede hacer.
 //   2. Una copia pequeña de esas reglas para el "modo práctica", que deja probar
 //      el voto sin wallet ni cadena. Debe dar los mismos veredictos que el lector.
+import { escribirNumero } from "./numeros.ts";
 import type { RankingRow } from "./types";
 
 export const DROPS_PER_XRP = 1_000_000;
@@ -141,7 +142,7 @@ export type WaitTexts = {
 /** 1500 drops -> "0.0015 XRP". En Testnet es XRP de prueba, sin valor. */
 export function formatXrp(drops: number, localidad: string): string {
   const xrp = drops / DROPS_PER_XRP;
-  return `${xrp.toLocaleString(localidad, { maximumFractionDigits: 6 })} XRP`;
+  return `${escribirNumero(xrp, localidad, { maximumFractionDigits: 6 })} XRP`;
 }
 
 /** Lo mismo, pero un costo de cero se dice con la palabra del idioma ("gratis"). */
