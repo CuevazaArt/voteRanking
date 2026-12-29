@@ -121,7 +121,7 @@ test("cada idioma cuenta los votos y los lugares a su manera", () => {
   assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111].map(en.comun.lugar),
     ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st", "111th"]);
   assert.deepEqual([es.comun.lugar(3), pt.comun.lugar(3), de.comun.lugar(3), ja.comun.lugar(3), ko.comun.lugar(3)],
-    ["3º", "3º", "3.", "3位", "3위"]);
+    ["3.º", "3º", "3.", "3位", "3위"]);
 });
 
 test("español: la entrada dice que se explora sin wallet", () => {
@@ -150,7 +150,7 @@ test("español: los votos se cuentan en singular y en plural", () => {
   assert.equal(p.tendencias.conVotos(3, 1), "3 votos esta semana, de 1 fan");
   assert.equal(p.tendencias.conVotos(1, 2), "1 voto esta semana, de 2 fans");
   assert.equal(p.tendencias.sinVotos(0), "Sin votos esta semana; 0 votos en la temporada");
-  assert.equal(p.tendencias.subio("Ajolote", 3, 1), "Ajolote subió del 3º al 1º");
+  assert.equal(p.tendencias.subio("Ajolote", 3, 1), "Ajolote subió del 3.º al 1.º");
 });
 
 test("el comparador avisa de lo que falta, lo que sobra y lo que no cuadra", () => {
@@ -211,7 +211,8 @@ test("cada clase de nodo tiene nombre en cada idioma", () => {
 // Punto 21 de la revisión de la alpha (docs/BIENVENIDA.md): el voto de cada
 // wallet ya no se llama "gratis" en ningún idioma, y los votos extra son el
 // Empujón. Las palabras que hablan del precio de otra cosa (Xaman, el XRP de
-// prueba) no pasan por aquí.
+// prueba) no pasan por aquí. La única excepción es la frase que el español usa desde
+// el 28 de diciembre de 2026: "Votar es gratis", en lugar de "Tu voto no tiene precio".
 test("el voto no se llama gratis ni pagado en ningún idioma", () => {
   const GRATIS: Record<string, RegExp> = {
     en: /\bfree\b|paid vote/i, es: /gratis|votos? pagados?/i, pt: /grátis|gratuito|votos? pagos?/i,
@@ -234,7 +235,7 @@ test("el voto no se llama gratis ni pagado en ningún idioma", () => {
       t.topic.empujones.titulo, t.topic.empujones.nota, mesa.empujonesTuyos(2), hoja.hecho.empujones(3), hoja.titulo.empujon,
       t.topic.grafica.columnas.pagados, t.paradigma.tope(10), t.paradigma.freno, t.voto.gratis,
     ];
-    for (const texto of delVoto) assert.doesNotMatch(texto, GRATIS[codigo], `${codigo}: ${texto}`);
+    for (const texto of delVoto) assert.doesNotMatch(texto.replace("Votar es gratis", ""), GRATIS[codigo], `${codigo}: ${texto}`);
     // Los votos extra llevan el nombre decidido.
     for (const texto of [hoja.opciones.pagado("x"), hoja.hecho.pagado("a"), t.topic.empujones.titulo, rechazos.paid_cap,
       mesa.empujonesTuyos(1), mesa.empujonesTuyos(2), hoja.hecho.empujones(1), hoja.titulo.empujon, hoja.hecho.selloEmpujon,

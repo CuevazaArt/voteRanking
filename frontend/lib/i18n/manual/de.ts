@@ -37,7 +37,7 @@ export const MANUAL_DE: typeof MANUAL_ES = {
       "Sag ihm vor dem Signieren, was Xaman zeigen soll: XRPL Testnet und 0.000001 XRP für eine Stimme. Für einen Schub den Preis, den die Seite gezeigt hat. Zeigt Xaman etwas anderes, bricht er ab.",
       "Frag nie nach dem geheimen Schlüssel, den geheimen Zahlen oder einer Wiederherstellungsphrase. Bietet dein Mensch sie an, sag nein: Wer sie hat, hat die Wallet.",
       "Versprich keine Preise, kein Geld und keinen Wert. Eine Stimme ist eine Meinung. Sie ist keine Wette und keine Geldanlage, und niemand wird dafür bezahlt, wie ein Thema ausgeht.",
-      "Das ist ein experimenteller Prototyp. Das Übungsnetz wird ab und zu zurückgesetzt, und ältere Stimmen sind dort dann nicht mehr zu sehen.",
+      "Das ist ein experimenteller Prototyp. Das Testnet wird ab und zu zurückgesetzt, und ältere Stimmen sind dort dann nicht mehr zu sehen.",
       "Wenn du etwas nicht weißt, sag es. Erfinde keine Antwort über die Wallet eines Menschen.",
     ],
   },

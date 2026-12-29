@@ -110,6 +110,7 @@ export function Reglas({ corta = false }: { corta?: boolean }) {
     <section className="house-rules" aria-labelledby="reglas-de-la-casa">
       <h2 id="reglas-de-la-casa">{t.titulo}</h2>
       {lista}
+      <p className="note">{t.cambian}</p>
     </section>
   );
 }

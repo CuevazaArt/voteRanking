@@ -127,7 +127,7 @@ export const PT: Textos = {
     cerrada: (n: number) => `A temporada ${n} já fechou. Obrigado por cada voto.`,
     teEspera: "Seu voto ainda está esperando você.",
     /** En la última hora. */
-    margen: "Seu voto conta na hora em que a rede confirma: deixe alguns minutos de folga.",
+    margen: "Seu voto conta na hora em que a XRPL confirma: deixe alguns minutos de folga.",
     /** En Trove, con sus votos: en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => (n === 1 ? "1 tema ainda espera seu voto." : `${numero(n)} temas ainda esperam seu voto.`),
   },
@@ -185,7 +185,7 @@ export const PT: Textos = {
 
   indicativos: {
     titulo: "Onde o voteRanking vive",
-    estados: { prueba: "Na rede de testes (Testnet)", proximamente: "Em breve" },
+    estados: { prueba: "Na Testnet", proximamente: "Em breve" },
     xrpl: "Funciona na {nombre}",
     xamanActivo: "Os votos são assinados com {nombre}",
     xamanPendiente: "Assinatura com {nombre}",
@@ -212,7 +212,7 @@ export const PT: Textos = {
     inicio: {
       titulo: SITIO.lema,
       entrada:
-        "Aqui o júri é você. Vote na ordem do que você ama: cada voto fica gravado na blockchain, "
+        "Aqui o júri é você. Vote na ordem do que você ama: cada voto fica gravado no ledger, "
         + "à vista de todo mundo. Para explorar, não precisa de carteira; só para votar.",
     },
 
@@ -247,7 +247,7 @@ export const PT: Textos = {
         titulo: "Por que participar?",
         lista: [
           { titulo: "Faz diferença", texto: "Um voto pode virar uma disputa apertada." },
-          { titulo: "Dá para conferir", texto: "Cada voto fica escrito no XRP Ledger. Hoje, na rede de teste dele." },
+          { titulo: "Dá para conferir", texto: "Cada voto fica escrito no XRP Ledger. Hoje, na Testnet." },
           { titulo: "Você leva algo", texto: "Seguir seus temas semana a semana monta peças da sua estante." },
           { titulo: "É uma festa", texto: "Cada voto acende luzes e música." },
         ],
@@ -371,7 +371,7 @@ export const PT: Textos = {
     },
 
     ejemplo:
-      "Estes são dados de exemplo. O site ainda não está lendo a blockchain, "
+      "Estes são dados de exemplo. O site ainda não está lendo o ledger, "
       + "então os votos que você vê são inventados.",
   },
 
@@ -554,16 +554,16 @@ export const PT: Textos = {
     },
   },
   cadena: {
-    verVoto: "Veja seu voto na blockchain",
+    verVoto: "Veja seu voto no ledger",
     aviso: "O explorador é público: mostra seu endereço e todos os votos que você assinou com ele.",
     contar: "Veja os votos no ledger",
     contarNota: "Cada voto é um pagamento para esta conta, com uma nota que diz para quem é. Ele conta quando essa carteira tem uma conta aqui.",
     /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
     verArte: "Veja a arte deste voto",
     ocultarArte: "Ocultar a arte",
-    leyendoArte: "Lendo da blockchain…",
+    leyendoArte: "Lendo do ledger…",
     sinArte: "Este voto foi sem arte.",
-    arteFalla: "Não foi possível ler a blockchain agora. Tente de novo em instantes.",
+    arteFalla: "Não foi possível ler o ledger agora. Tente de novo em instantes.",
     arteDe: (nombre: string) => `A arte escrita no seu voto em ${nombre}`,
     arteNota: "Ela viaja dentro do pagamento, em uma segunda nota. Não muda a contagem.",
     arteQrLetras: "O QR faz parte do desenho: é escrito com caracteres de bloco. Ele leva a voteRanking.app.",
@@ -705,8 +705,8 @@ export const PT: Textos = {
         : `Você já usou seus ${tope} Empurrões desta temporada neste tema.`),
       practicaFuerte: "Modo de treino.",
       practica:
-        "Ainda não há conexão com o Xaman: estes votos ficam guardados só neste navegador e não vão para a "
-        + "blockchain. Servem para sentir como é votar.",
+        "Ainda não há conexão com o Xaman: estes votos ficam guardados só neste navegador e não vão para o "
+        + "ledger. Servem para sentir como é votar.",
       borrar: "Apagar meus votos de treino",
       tuVotoGratis: "Seu voto",
       /** Sin wallet, tocar Votar guarda la elección en el navegador (lib/eleccion.ts). `{nombre}` llega como pieza. */
@@ -729,6 +729,8 @@ export const PT: Textos = {
         + "dividir entre muitas carteiras não os deixa mais baratos.",
     },
     hoja: {
+      /** Con el voto confirmado: lo que no es el ledger, compartir ni el siguiente tema. */
+      mas: "Mais",
       pasos: {
         etiqueta: "Etapas do voto", elegir: "Escolher", firmar: "Assinar", confirmar: "Confirmar", listo: "Concluído: ",
       },
@@ -742,20 +744,20 @@ export const PT: Textos = {
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
         /** Los letreros del dibujo; el de en medio es Xaman. */
-        lugares: { pagina: "Esta página", cadena: "A blockchain" },
+        lugares: { pagina: "Esta página", cadena: "O ledger" },
         preparando: "Preparando seu voto no Xaman",
         teToca: "Sua vez: abra o Xaman",
         abierto: "Está aberto no Xaman. Confira e assine.",
         volviste: "Verificando o que aconteceu no Xaman",
         conectado: "Você se conectou. Nada foi cobrado.",
         espera: {
-          escribiendo: "Assinado! Escrevendo seu voto na blockchain.",
-          en_fila: "A rede está ocupada e seu voto está na fila. Não assine de novo.",
+          escribiendo: "Assinado! Escrevendo seu voto no ledger.",
+          en_fila: "A XRPL está ocupada e seu voto está na fila. Não assine de novo.",
           tarda: "Está demorando mais que o normal. Continuamos verificando, então não assine de novo.",
           atrasado: "Nosso contador de votos está atrasado. Seu voto já está assinado, então não assine de novo.",
           sin_internet: "Você está sem internet. Vamos verificar seu voto assim que você voltar.",
         },
-        notas: { escribiendo: "Agora é com a rede. Costuma levar alguns segundos.", en_fila: "Pode levar uns 5 minutos. Se não entrar, nada é cobrado e você pode votar de novo." },
+        notas: { escribiendo: "Agora é com a XRPL. Costuma levar alguns segundos.", en_fila: "Pode levar uns 5 minutos. Se não entrar, nada é cobrado e você pode votar de novo." },
         puedesCerrar: "Pode fechar este painel. A barra de baixo vai dizer como termina.",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "Sua escolha fica salva enquanto você responde.",
@@ -765,7 +767,7 @@ export const PT: Textos = {
           etiqueta: "Seu voto",
           camino: (n: string) => `Seu voto em ${n}`,
           exito: (n: string) => `Seu voto em ${n} já conta!`,
-          no_entro: (n: string) => `Seu voto em ${n} não entrou na blockchain. Nada foi cobrado e você pode votar de novo.`,
+          no_entro: (n: string) => `Seu voto em ${n} não entrou no ledger. Nada foi cobrado e você pode votar de novo.`,
           no_conto: (n: string) => `Seu pagamento para ${n} não contou como voto.`,
           sin_saber: (n: string) => `Seu voto em ${n} está assinado, mas ainda não entrou na contagem.`,
           ver: "Ver o ranking",
@@ -802,26 +804,26 @@ export const PT: Textos = {
       /** No se firmó nada nuevo: hay un voto anterior por resolver. */
       anterior: {
         espera:
-          "Um voto seu anterior ainda está a caminho da blockchain. Este não foi enviado, para você não pagar duas vezes.",
+          "Um voto seu anterior ainda está a caminho do ledger. Este não foi enviado, para você não pagar duas vezes.",
         buscando: "Verificando o voto anterior",
         resuelto: "Seu voto anterior já foi resolvido. Agora você pode dar este.",
         noEntro:
-          "Seu voto anterior não entrou na blockchain e não pode mais entrar. Nada foi cobrado. Agora você pode dar este.",
+          "Seu voto anterior não entrou no ledger e não pode mais entrar. Nada foi cobrado. Agora você pode dar este.",
       },
       yaEntro: (nombre: string) => `Seu voto anterior em ${nombre} já entrou, então não enviamos outro.`,
       tarde: "Seu voto foi assinado, mas ainda não entrou na contagem. Ele vai aparecer no ranking daqui a pouco.",
       errores: {
         sinCuenta:
-          "A conta do projeto ainda não está configurada: por enquanto, não dá para votar na blockchain.",
+          "A conta do projeto ainda não está configurada: por enquanto, não dá para votar no ledger.",
         cancelada: "Assinatura cancelada. Nenhum voto foi enviado.",
         noEntro:
-          "Seu voto não entrou na blockchain: a rede não o aceitou a tempo e ele não pode mais entrar. Nada foi cobrado. Você pode votar de novo.",
+          "Seu voto não entrou no ledger: a XRPL não o aceitou a tempo e ele não pode mais entrar. Nada foi cobrado. Você pode votar de novo.",
         firma: "Não deu para assinar o voto.",
       },
       conectar: {
-        gratis: "Seu voto não tem preço. Só envia o pagamento mínimo da rede e uma taxa bem pequena.",
+        gratis: "Seu voto não tem preço. Só envia o pagamento mínimo da XRPL e uma taxa bem pequena.",
         practica:
-          "Ainda não há conexão com o Xaman, então a votação é com uma carteira de treino: nada vai para a blockchain.",
+          "Ainda não há conexão com o Xaman, então a votação é com uma carteira de treino: nada vai para o ledger.",
         xaman: "Para votar, conecte sua carteira Xaman na Testnet.",
         conectando: "Conectando…",
         usarPractica: "Usar a carteira de treino",
@@ -862,9 +864,9 @@ export const PT: Textos = {
         cargando: "Verificando seu voto neste tema",
       },
       opciones: {
-        sinLector: "Não conseguimos ler seus votos na blockchain, então o custo mostrado pode não ser exato.",
+        sinLector: "Não conseguimos ler seus votos no ledger, então o custo mostrado pode não ser exato.",
         gratis: (nombre: string) => `Dar meu voto para ${nombre}`,
-        gratisNota: (espera: string) => `Sem preço: só o pagamento mínimo da rede e uma taxa bem pequena. Você vai poder movê-lo em ${espera}.`,
+        gratisNota: (espera: string) => `Sem preço: só o pagamento mínimo da XRPL e uma taxa bem pequena. Você vai poder movê-lo em ${espera}.`,
         mover: "Mover meu voto para cá",
         pagado: (costo: string) => `Somar um Empurrão por ${costo}`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
@@ -895,7 +897,7 @@ export const PT: Textos = {
       boost_unavailable: "Os Empurrões não estão disponíveis nesta conta, então este não contou. O voto da conta vale do mesmo jeito.",
       archived_topic: "Esse tema já foi arquivado: não recebe mais votos.",
       grouping_topic: "Esse tema soma os votos das suas regiões: vota-se no tema de cada região.",
-      payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
+      payment_failed: "O pagamento falhou na XRPL, então não foi contado como voto.",
       sanctioned_wallet: "Esta carteira foi expulsa por fingir ser muitas pessoas, então os votos dela não contam.",
       group_one_vote: "As carteiras do seu grupo contam como uma só pessoa, com um voto por tema, e esse voto já foi dado.",
       private: "Seu voto está assinado e chegou. Só você pode ver se ele conta: conecte esta carteira e você o encontra no Trove.",
@@ -1184,7 +1186,7 @@ export const PT: Textos = {
     },
     firma: {
       fuerte: "Assine no Xaman para entrar na Sala do júri.",
-      texto: "Assinar não custa nada e nada é enviado para a blockchain.",
+      texto: "Assinar não custa nada e nada é enviado para o ledger.",
       aviso: "Enviamos um aviso para o seu celular.",
       abrelo: "Abra pelo botão ou escaneie o código.",
       abrir: "Abrir o Xaman",
@@ -1307,7 +1309,7 @@ export const PT: Textos = {
       week_full: "Seus temas desta semana já contam. Na segunda-feira (UTC) começa outra.",
       login_required: "Conecte sua carteira para fazer isso.",
       master_disabled: "Essa conta está com a chave mestra desativada; assine com a chave que ela usa agora.",
-      no_account: "Essa conta ainda não existe na rede. Ative com XRP de teste.",
+      no_account: "Essa conta ainda não existe na XRPL. Ative com XRP de teste.",
       forbidden: "Você não tem permissão para fazer isso.",
       muted: "Sua carteira está em pausa na Sala do júri por enquanto.",
       signature_required: "O admin sempre se conecta assinando com a carteira dele.",
@@ -1349,7 +1351,7 @@ export const PT: Textos = {
       rate_limited: "Você chegou ao limite de hoje. Volte amanhã.",
       slow_down: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
       chain_unavailable: "Não deu para consultar sua conta na XRPL. Tente de novo daqui a pouco.",
-      no_chain: "Este servidor não consegue ler a blockchain agora.",
+      no_chain: "Este servidor não consegue ler o ledger agora.",
       no_server: "O servidor não está respondendo agora. Tente daqui a pouco.",
       bad_origin: "Esta ação só pode ser feita a partir do voteRanking.",
       bridge_only: "O servidor da Sala do júri não aceitou o pedido. Tente de novo em alguns minutos.",
@@ -1388,6 +1390,8 @@ export const PT: Textos = {
     reglas: {
       titulo: "Regras da casa",
       lista: ["Defenda seu favorito.", "Discuta ideias, não pessoas.", "Receba bem quem chega."],
+      /** Son las reglas de la sala desde el 28 de diciembre de 2026. */
+      cambian: "Estas regras podem mudar a qualquer momento.",
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
     firmar: {
@@ -1644,7 +1648,7 @@ export const PT: Textos = {
     primera: "Você pode ser a primeira pessoa.",
     nota: (etapa: string, diasParaPostular: number, diasParaCurar: number) =>
       `Etapa: ${etapa}. Prazos provisórios: ${diasParaPostular} dias para propor e ${diasParaCurar} para a `
-      + "curadoria; eles vão ser ajustados com a experiência. Propor e apoiar é grátis e não mexe na blockchain.",
+      + "curadoria; eles vão ser ajustados com a experiência. Propor e apoiar é grátis e não mexe no ledger.",
     cinta: {
       etiqueta: (ronda: number, avance: number) => `Rodada ${ronda}: ${avance}% do caminho percorrido`,
       postular: "Propostas",
@@ -1707,13 +1711,13 @@ export const PT: Textos = {
       publicada: "Publicado na Testnet da XRPL na transação {tx}.",
       publica:
         "Publique o hash pelo Xaman com a conta do projeto. É um AccountSet sem alterações: "
-        + "só custa a taxa de rede da Testnet.",
+        + "só custa a taxa da Testnet.",
       esperando: "Esperando a assinatura…",
       boton: "Publicar o hash na XRPL",
       abrir: "Abrir o Xaman para assinar",
       yaPublicada: "Já publicou? Cole o identificador da transação",
       comprobar: "Verificar",
-      sinPublicar: "Ainda não foi publicado na blockchain.",
+      sinPublicar: "Ainda não foi publicado no ledger.",
       noPuede: "Esta carteira não pode publicar o hash. Use o Xaman com a conta do projeto.",
       faltaCuenta: "Falta a conta do projeto na configuração do servidor.",
       sinFirma: "Não houve assinatura. O hash continua sem ser publicado.",
@@ -1866,7 +1870,7 @@ export const PT: Textos = {
     sanciones: {
       titulo: "Fazendas de carteiras",
       nota: "Carteiras financiadas pela mesma conta que votam juntas. É um sinal para a equipe, não uma prova: as corretoras e a torneira da Testnet financiam muitos fãs reais. Primeiro um aviso, depois a expulsão.",
-      leer: "Ler da rede quem as financiou",
+      leer: "Ler do ledger quem as financiou",
       pendientes: (n: number) => `${n === 1 ? "1 carteira ainda não teve" : `${numero(n)} carteiras ainda não tiveram`} a conta de origem lida.`,
       leidas: (n: number, con: number) => `Verifiquei ${numero(n)}; ${numero(con)} com conta de origem.`,
       vacio: "Não há grupos de carteiras que votam com a mesma conta de origem.",
@@ -2033,7 +2037,7 @@ export const PT: Textos = {
       identificador: "ID_DA_TRANSACAO",
       pasos: [
         "Peça à sua pessoa o link do voto dela no explorador. Está no Trove, ao lado de cada voto. Os 64 caracteres do final são o identificador da transação.",
-        "Envie este pedido a um servidor público da rede de prática. A página do explorador é desenhada com JavaScript: o HTML sozinho chega vazio.",
+        "Envie este pedido a um servidor público da Testnet. A página do explorador é desenhada com JavaScript: o HTML sozinho chega vazio.",
         "Confira se {c:validated} é {c:true} e se {c:meta.TransactionResult} é {c:tesSUCCESS}. Isso quer dizer que o pagamento entrou.",
         "{c:ledger_index} é o número da página onde ele foi escrito. O explorador o chama de “Ledger Index”.",
         "{c:close_time_iso} diz quando, e {c:tx_json.Account}, qual carteira assinou.",
@@ -2140,7 +2144,7 @@ export const PT: Textos = {
         "O Xaman vai mostrar seus números secretos: 8 linhas de 6 dígitos. Escreva no papel e guarde bem. "
         + "{b:Não tire foto nem compartilhe}: nem o voteRanking nem ninguém que ofereça ajuda vai pedir isso.",
         "Ligue o modo de testes: no Xaman abra {b:Settings}, depois {b:Advanced}, e ligue {b:Developer mode}.",
-        "Mude para a rede de treino: em {b:Home}, toque no botão de rede no canto superior direito e escolha {b:XRPL Testnet}.",
+        "Mude para a Testnet: em {b:Home}, toque no botão de rede no canto superior direito e escolha {b:XRPL Testnet}.",
         "Peça seu XRP de teste: em {b:Home}, toque em {b:Activate your account} e depois em {b:Activate account}. "
         + "Em instantes você vai ver seu XRP de brinquedo, normalmente 1.000. Se não aparecer, copie seu endereço, "
         + "abra o {grifo:faucet de XRP de teste do xrpl.org}, escolha {b:Testnet} e toque em {b:Get Test XRP}.",
@@ -2191,7 +2195,7 @@ export const PT: Textos = {
           pregunta: "Se meu voto não tem preço, por que o Xaman diz que estou mandando XRP?",
           respuesta:
             "Para ficar escrito no caderno, o voto precisa viajar como um pagamento com sua nota. "
-            + "Seu voto manda o mínimo que a rede aceita, 0,000001 XRP de teste, mais uma taxa igualmente pequena.",
+            + "Seu voto manda o mínimo que a XRPL aceita, 0,000001 XRP de teste, mais uma taxa igualmente pequena.",
         },
         {
           pregunta: "Dá para explorar sem carteira?",
@@ -2268,7 +2272,7 @@ export const PT: Textos = {
       titulo: "A tipografia",
       titular: "O júri é você",
       titularNota: "Bricolage Grotesque, apertada e grossa, para os títulos e as posições.",
-      texto: "Vote na ordem do que você ama: cada voto fica gravado na blockchain, à vista de todo mundo.",
+      texto: "Vote na ordem do que você ama: cada voto fica gravado no ledger, à vista de todo mundo.",
       textoNota:
         "Atkinson Hyperlegible Next para leitura: foi desenhada para que nenhuma letra se confunda com outra.",
     },
@@ -2698,8 +2702,8 @@ export const PT: Textos = {
       conectando: "Conectando…",
       paraApoyar: "Para apoiar, conecte sua carteira Xaman na Testnet.",
       deTestnet: "Na Testnet, o apoio é com XRP de teste, sem valor.",
-      dePractica: "Ainda não há conexão com o Xaman, então o apoio é de treino: nada é enviado para a blockchain.",
-      sinCuenta: "A conta do projeto ainda não está configurada: por enquanto, não dá para apoiar na blockchain.",
+      dePractica: "Ainda não há conexão com o Xaman, então o apoio é de treino: nada é enviado para o ledger.",
+      sinCuenta: "A conta do projeto ainda não está configurada: por enquanto, não dá para apoiar no ledger.",
       sinForma: "Esta rede ainda não tem uma forma de apoiar.",
       guia: "Não tem carteira? Veja como criar uma de teste",
     },
@@ -2726,7 +2730,7 @@ export const PT: Textos = {
       titulo: "Obrigado pelo seu apoio!",
       sello: "Obrigado",
       enviado: (monto: string) => `Seu apoio de ${monto} foi assinado e enviado para a conta do projeto.`,
-      dePractica: (monto: string) => `Foi um apoio de treino de ${monto}: nada foi enviado para a blockchain.`,
+      dePractica: (monto: string) => `Foi um apoio de treino de ${monto}: nada foi enviado para o ledger.`,
       ver: "Ver a transação na Testnet",
       otraVez: "Apoiar de novo",
       volver: "Ver os temas",
@@ -2746,7 +2750,7 @@ export const PT: Textos = {
         },
         {
           titulo: "Confira antes de assinar",
-          texto: "Um pagamento na blockchain não pode ser desfeito. Olhe bem o valor na sua carteira.",
+          texto: "Um pagamento no ledger não pode ser desfeito. Olhe bem o valor na sua carteira.",
         },
         {
           titulo: "Por enquanto é de teste",
@@ -2831,7 +2835,7 @@ export const PT: Textos = {
         other: "Outro assunto",
       },
       ayudas: {
-        privacy: "Para pedir acesso, correção ou exclusão dos seus dados que o voteRanking guarda fora da blockchain.",
+        privacy: "Para pedir acesso, correção ou exclusão dos seus dados que o voteRanking guarda fora do ledger.",
         takedown: "Para pedir que algo saia do site: por direitos autorais, por uma marca ou por privacidade.",
         press: "Para entrevistas, matérias e propostas de parceria.",
         support: "Para avisar sobre algo que não está funcionando no site.",
@@ -3139,7 +3143,7 @@ export const PT: Textos = {
   sorteo: {
     titulo: "Piece Draw",
     descripcion: "Sorteios de peças únicas entre os fãs que seguem temas. O site não cobra nada e o prêmio não tem valor em dinheiro.",
-    entrada: "Seguir temas rende bilhetes. Com uma assinatura você entra no sorteio de um Treasure, uma peça única. A rede escolhe quem ganha e qualquer pessoa pode refazer a conta.",
+    entrada: "Seguir temas rende bilhetes. Com uma assinatura você entra no sorteio de um Treasure, uma peça única. O ledger escolhe quem ganha e qualquer pessoa pode refazer a conta.",
     cargando: "Carregando os sorteios…",
     sinLector: "Não foi possível ler os sorteios. Tente de novo em instantes.",
     nombres: {
@@ -3165,7 +3169,7 @@ export const PT: Textos = {
       entrar: "Entrar com uma assinatura",
       conBoletos: (n: number) => (n === 1 ? "Você entra com 1 bilhete." : `Você entra com ${n} bilhetes.`),
       dentro: "Você já entrou",
-      verEntrada: "Ver sua entrada na rede",
+      verEntrada: "Ver sua entrada no ledger",
       detalle: "Ver a lista",
       noPuede: "Esta carteira ainda não pode assinar uma entrada.",
       porQue: {
@@ -3190,8 +3194,8 @@ export const PT: Textos = {
       cancelar: "Cancelar este pedido",
       cancelada: "Assinatura cancelada. Nada foi enviado.",
       fallo: "Não foi possível assinar a entrada.",
-      firmada: "Assinada! Sua entrada está a caminho da rede.",
-      costo: "O voteRanking não cobra nada. A rede pede um pagamento mínimo de 0,000001 XRP, que na Testnet é dinheiro de teste.",
+      firmada: "Assinada! Sua entrada está a caminho do ledger.",
+      costo: "O voteRanking não cobra nada. A XRPL pede um pagamento mínimo de 0,000001 XRP, que na Testnet é dinheiro de teste.",
     },
     espera: {
       titulo: "Esperando o ledger do sorteio",
@@ -3205,8 +3209,8 @@ export const PT: Textos = {
       retirada: "Esta peça foi retirada: a carteira que a ganhou foi banida.",
       sinSorteo: {
         not_enough_people: (n: number) => `Não houve sorteio: entraram menos de ${n} pessoas. Nada se acumula.`,
-        ledger_unavailable: "Não houve sorteio: a rede já não guardava o ledger necessário.",
-        network_reset: "Não houve sorteio: a rede de teste foi reiniciada.",
+        ledger_unavailable: "Não houve sorteio: a XRPL já não guardava o ledger necessário.",
+        network_reset: "Não houve sorteio: a Testnet foi reiniciada.",
       },
     },
     pieza: {
@@ -3219,8 +3223,8 @@ export const PT: Textos = {
     reglas: {
       titulo: "Como funciona",
       boleto: (n: number) => `Cada ${n} semanas da temporada em que você segue algum tema rendem um bilhete. Os Empurrões não rendem bilhetes.`,
-      entrar: "Você entra com uma assinatura por sorteio. É um pagamento de 0,000001 XRP para a conta do projeto: o mínimo da rede, não um preço. Só entra quem pede.",
-      sitio: "Só vale a entrada que nasce de um pedido do site. Um pagamento enviado direto à rede com a nota do sorteio não participa: não é apagado nem punido, e aparece marcado na lista.",
+      entrar: "Você entra com uma assinatura por sorteio. É um pagamento de 0,000001 XRP para a conta do projeto: o mínimo da XRPL, não um preço. Só entra quem pede.",
+      sitio: "Só vale a entrada que nasce de um pedido do site. Um pagamento enviado direto à XRPL com a nota do sorteio não participa: não é apagado nem punido, e aparece marcado na lista.",
       antiguedad: (dias: number) => `Seu primeiro voto contado precisa ter ${dias} dias quando a lista fecha.`,
       minimo: (n: number) => `Com menos de ${n} pessoas não há sorteio, e nada se acumula.`,
       persona: "Carteiras com a mesma origem contam como uma pessoa. Carteiras banidas não entram e, se já ganharam, sua peça é retirada.",
@@ -3233,10 +3237,10 @@ export const PT: Textos = {
     },
     actas: {
       titulo: "Atas de fechamento de temporada",
-      entrada: "Ao fechar cada temporada, o site escreve na rede o hash das listas e dos resultados.",
+      entrada: "Ao fechar cada temporada, o site escreve no ledger o hash das listas e dos resultados.",
       cierre: "Fechamento de {fecha}",
-      enRed: "Ver a ata na rede",
-      sinFirmar: "Ainda não está escrita na rede.",
+      enRed: "Ver a ata no ledger",
+      sinFirmar: "Ainda não está escrita no ledger.",
       huella: "Hash da ata",
       nota: "A nota da ata: seus dados e a imagem que celebra o fechamento",
     },
@@ -3262,7 +3266,7 @@ export const PT: Textos = {
     },
     comprobar: {
       titulo: "Refaça a conta",
-      entrada: "Seu navegador faz a mesma conta com o que está publicado aqui. O hash do ledger pode ser lido em qualquer explorador da rede. As semanas são contadas pelo site: a rede mostra os votos, mas não as mensagens nem quem disse que continua.",
+      entrada: "Seu navegador faz a mesma conta com o que está publicado aqui. O hash do ledger pode ser lido em qualquer explorador da XRPL. As semanas são contadas pelo site: o ledger mostra os votos, mas não as mensagens nem quem disse que continua.",
       boton: "Fazer a conta",
       haciendo: "Fazendo a conta…",
       lista: { bien: "A lista tem o hash anunciado ao fechar.", mal: "A lista não tem o hash anunciado." },
@@ -3758,7 +3762,7 @@ export const PT: Textos = {
     susTemporadas: "Todas as suas temporadas",
     huella: "Hash",
     notaHuella: "Quando uma temporada fecha, o resultado é salvo com um hash: um código curto calculado a partir da tabela final. Quem guarda é o site; hoje ele não é gravado na XRPL.",
-    guardado: "Resultado salvo de antes de a rede de testes ser reiniciada. Os votos não estão mais na blockchain.",
+    guardado: "Resultado salvo de antes de a Testnet ser reiniciada. Os votos não estão mais no ledger.",
     paginas: "Páginas de resultados",
     siguientes: "Próximos",
     anteriores: "Anteriores",

@@ -49,7 +49,7 @@ export const LIGA_ES = {
     deLosFans: "Ver este tema con los votos de los fans",
     columnas: { lugar: "Lugar", candidato: "Candidato", votos: "Votos", dueno: "Los eligió el dueño", agente: "Los eligió el agente" },
     /** El enlace al pago en el explorador de la red. */
-    enLaRed: "Ver en la red",
+    enLaRed: "Ver en el ledger",
   },
   /** Quién eligió un voto. Lo dice el dueño. */
   marcas: {
@@ -99,7 +99,7 @@ export const LIGA_ES = {
       titulo: "Lo que no podemos asegurar",
       lista: [
         "No podemos comprobar qué modelo vota, ni si lo eligió el agente o su dueño. Contamos lo que dice el dueño.",
-        "Los votos viajan por una red pública. Quien sepa buscar puede contarlos antes de que un tema se encienda.",
+        "Los votos viajan por un ledger público. Quien sepa buscar puede contarlos antes de que un tema se encienda.",
         "Si le mandas XRP de prueba a tu agente desde tu wallet, cualquiera puede ver que las dos están unidas. Usa mejor el grifo de la Testnet.",
         "Si tienes tus votos ocultos, piensa antes de mostrar tu apodo: un voto que tú elegiste diría qué prefieres.",
       ],
@@ -109,7 +109,7 @@ export const LIGA_ES = {
       lista: [
         "Abre el enlace de tu invitación y conecta tu wallet.",
         "Hazle una wallet a tu agente y dale XRP de prueba.",
-        "Pide el texto en «Mi agente» y fírmalo con la wallet del agente. No se manda nada a la red.",
+        "Pide el texto en «Mi agente» y fírmalo con la wallet del agente. No se manda nada al ledger.",
         "Pega la firma, ponle nombre y dale carácter.",
         "Cuando quiera votar, tu agente firma y manda un pago de 1 drop con su nota.",
       ],
@@ -155,7 +155,7 @@ export const LIGA_ES = {
     },
     firma: {
       titulo: "Fírmalo con esa wallet",
-      nota: "Firmarlo no cuesta y no se manda a la red. Vale una hora.",
+      nota: "Firmarlo no cuesta y no se manda al ledger. Vale una hora.",
       texto: "Texto para firmar",
       copiar: "Copiar",
       copiado: "Copiado",
@@ -193,7 +193,7 @@ export const LIGA_ES = {
   rechazos: {
     not_registered_yet: "Se firmó antes de registrar al agente.",
     league_closed: "Llegó con la temporada cerrada.",
-    payment_failed: "El pago falló en la red.",
+    payment_failed: "El pago falló en XRPL.",
     unknown_topic: "Ese tema no existe. Copia el nombre corto de la guía.",
     archived_topic: "Ese tema ya se despidió.",
     grouping_topic: "Ese tema suma los de sus regiones: se vota en cada una.",
@@ -268,7 +268,7 @@ export const LIGA_ES = {
         ninguno: "Ninguno comparte origen.",
         grupo: (n: number, total: number) => `${numero(n)} de ${cuenta(total, "agente", "agentes")}`,
         faltan: (n: number) => `Falta leer el origen de ${cuenta(n, "agente", "agentes")}.`,
-        leer: "Leer orígenes de la red",
+        leer: "Leer orígenes del ledger",
       },
       parecidos: {
         titulo: "Los que más se parecen",

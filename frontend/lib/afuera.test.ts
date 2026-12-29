@@ -125,7 +125,6 @@ function etiquetas(fuente: string, nombre: string): Etiqueta[] {
 }
 
 const XAMAN = "abre Xaman o su pedido de firma: es el viaje a Xaman, no un enlace a otro sitio, y queda como está (docs/FIRMA_EN_XAMAN.md)";
-const SORTEO = "el sorteo no se toca en este cambio: ya abre en otra pestaña y con su rel; le falta el aviso, y está anotado como pendiente";
 const INTERNO = "es del propio sitio";
 
 // Los únicos <a> que quedan escritos a mano fuera de EnlaceAfuera, con su razón. Los de la
@@ -139,12 +138,7 @@ const A_MANO: Record<string, { href: string; veces?: number; porque: string }[]>
   "components/SupportPanel.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
   "components/TopicCycle.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
   "components/VoteSheet.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
-  "components/Sorteo.tsx": [
-    { href: "{prompt.link}", porque: XAMAN },
-    { href: "{entrada}", porque: SORTEO },
-    { href: "{enlace}", porque: SORTEO },
-  ],
-  "components/SorteoDetalle.tsx": [{ href: "{cuenta}", porque: SORTEO }, { href: "{entrada}", porque: SORTEO }],
+  "components/Sorteo.tsx": [{ href: "{prompt.link}", porque: XAMAN }],
   // Internos que no pasan por `Enlace`.
   "components/ComoSeEscribio.tsx": [{ href: "{ruta(AGENTES)}", porque: `${INTERNO}, y abre en otra pestaña a propósito: el campo no guarda lo escrito al salir` }],
   "components/Bienvenida.tsx": [{ href: "{destino}", porque: `${INTERNO}: funciona antes de que cargue el programa de la página` }],
@@ -168,10 +162,6 @@ test("ningún enlace a otro sitio se escribe a mano: todos pasan por EnlaceAfuer
     for (const e of aMano) {
       // Una dirección escrita entera hacia otro sitio nunca va a mano, ni en un archivo anotado.
       assert.doesNotMatch(e.href, /^[{"'`\s]*(https?:)?\/\//i, `${ruta}: ${e.href}`);
-      // Los del sorteo ya abren en otra pestaña y con su rel: que no lo pierdan mientras esperan.
-      if (A_MANO[ruta].find((p) => p.href === e.href)?.porque === SORTEO) {
-        assert.match(e.entera, / target="_blank" rel="noopener noreferrer"/, `${ruta}: ${e.href}`);
-      }
     }
   }
   // La lista no guarda archivos que ya no tienen nada a mano.

@@ -139,7 +139,7 @@ export const EN: Textos = {
     cerrada: (n: number) => `Season ${n} is closed. Thanks for every vote.`,
     teEspera: "Your vote is still waiting for you.",
     /** En la última hora. */
-    margen: "Your vote counts at the time the network confirms it, so leave yourself a few minutes.",
+    margen: "Your vote counts at the time XRPL confirms it, so leave yourself a few minutes.",
     /** En Trove, con sus votos: en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => `${cuenta(n, "topic still has", "topics still have")} your vote waiting.`,
   },
@@ -196,7 +196,7 @@ export const EN: Textos = {
 
   indicativos: {
     titulo: "Where voteRanking lives",
-    estados: { prueba: "On the test network (Testnet)", proximamente: "Coming soon" },
+    estados: { prueba: "On the Testnet", proximamente: "Coming soon" },
     xrpl: "Runs on {nombre}",
     xamanActivo: "Votes are signed with {nombre}",
     xamanPendiente: "Signing with {nombre}",
@@ -223,7 +223,7 @@ export const EN: Textos = {
     inicio: {
       titulo: SITIO.lema,
       entrada:
-        "You're the jury here. Vote on the order of what you love: every vote is written on-chain "
+        "You're the jury here. Vote on the order of what you love: every vote is written on the ledger "
         + "for everyone to see. You don't need a wallet to explore, only to vote.",
     },
 
@@ -258,7 +258,7 @@ export const EN: Textos = {
         titulo: "Why join in?",
         lista: [
           { titulo: "It counts", texto: "One vote can flip a close race." },
-          { titulo: "Anyone can check it", texto: "Every vote is written on the XRP Ledger. Today, on its test network." },
+          { titulo: "Anyone can check it", texto: "Every vote is written on the XRP Ledger. Today, on the Testnet." },
           { titulo: "You keep something", texto: "Following your topics week by week builds pieces for your shelf." },
           { titulo: "It's a party", texto: "Every vote sets off lights and music." },
         ],
@@ -384,7 +384,7 @@ export const EN: Textos = {
     },
 
     ejemplo:
-      "This is sample data. The site isn't reading the chain yet, "
+      "This is sample data. The site isn't reading the ledger yet, "
       + "so the votes you see are made up.",
   },
 
@@ -724,7 +724,7 @@ export const EN: Textos = {
         : `You've used all ${tope} of your Boosts in this topic this season.`),
       practicaFuerte: "Practice mode.",
       practica:
-        "There's no connection to Xaman yet: these votes are saved only in this browser and don't go on-chain. "
+        "There's no connection to Xaman yet: these votes are saved only in this browser and don't go on the ledger. "
         + "They're here so you can get a feel for voting.",
       borrar: "Delete my practice votes",
       tuVotoGratis: "Your vote",
@@ -748,6 +748,8 @@ export const EN: Textos = {
         + "spreading them across many wallets doesn't make them cheaper.",
     },
     hoja: {
+      /** Con el voto confirmado: lo que no es el ledger, compartir ni el siguiente tema. */
+      mas: "More",
       pasos: { etiqueta: "Voting steps", elegir: "Choose", firmar: "Sign", confirmar: "Confirm", listo: "Done: " },
       cerrar: "Close",
       titulo: {
@@ -759,20 +761,20 @@ export const EN: Textos = {
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
         /** Los letreros del dibujo; el de en medio es Xaman. */
-        lugares: { pagina: "This page", cadena: "The chain" },
+        lugares: { pagina: "This page", cadena: "The ledger" },
         preparando: "Preparing your vote in Xaman",
         teToca: "Your turn: open Xaman",
         abierto: "It's open in Xaman. Review it and sign.",
         volviste: "Checking what happened in Xaman",
         conectado: "You're connected. Nothing was charged.",
         espera: {
-          escribiendo: "Signed! Writing your vote on the chain.",
-          en_fila: "The network is busy and your vote is in line. Don't sign again.",
+          escribiendo: "Signed! Writing your vote on the ledger.",
+          en_fila: "XRPL is busy and your vote is in line. Don't sign again.",
           tarda: "This is taking longer than usual. We're still checking, so don't sign again.",
           atrasado: "Our vote counter is running behind. Your vote is signed, so don't sign again.",
           sin_internet: "You're offline. We'll check your vote again as soon as you're back.",
         },
-        notas: { escribiendo: "Now it's up to the network. It usually takes a few seconds.", en_fila: "It can take about 5 minutes. If it doesn't make it, nothing is charged and you can vote again." },
+        notas: { escribiendo: "Now it's up to XRPL. It usually takes a few seconds.", en_fila: "It can take about 5 minutes. If it doesn't make it, nothing is charged and you can vote again." },
         puedesCerrar: "You can close this sheet. The bar at the bottom will tell you how it ends.",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "Your pick is saved while you answer.",
@@ -782,7 +784,7 @@ export const EN: Textos = {
           etiqueta: "Your vote",
           camino: (n: string) => `Your vote for ${n}`,
           exito: (n: string) => `Your vote for ${n} counts!`,
-          no_entro: (n: string) => `Your vote for ${n} didn't make it onto the chain. Nothing was charged, and you can vote again.`,
+          no_entro: (n: string) => `Your vote for ${n} didn't make it onto the ledger. Nothing was charged, and you can vote again.`,
           no_conto: (n: string) => `Your payment for ${n} didn't count as a vote.`,
           sin_saber: (n: string) => `Your vote for ${n} is signed, but it isn't in the count yet.`,
           ver: "See the ranking",
@@ -819,25 +821,25 @@ export const EN: Textos = {
       /** No se firmó nada nuevo: hay un voto anterior por resolver. */
       anterior: {
         espera:
-          "An earlier vote of yours is still on its way to the chain. This one hasn't been sent, so you don't pay twice.",
+          "An earlier vote of yours is still on its way to the ledger. This one hasn't been sent, so you don't pay twice.",
         buscando: "Checking the earlier vote",
         resuelto: "Your earlier vote is settled. Now you can cast this one.",
         noEntro:
-          "Your earlier vote didn't make it onto the chain, and it can't go through anymore. Nothing was charged. Now you can cast this one.",
+          "Your earlier vote didn't make it onto the ledger, and it can't go through anymore. Nothing was charged. Now you can cast this one.",
       },
       yaEntro: (nombre: string) => `Your earlier vote for ${nombre} already went through, so we didn't send another one.`,
       tarde: "Your vote is signed, but it isn't in the count yet. You'll see it in the ranking in a few moments.",
       errores: {
         sinCuenta:
-          "The project account isn't set up yet, so on-chain voting isn't available for now.",
+          "The project account isn't set up yet, so voting on the ledger isn't available for now.",
         cancelada: "Signature canceled. No vote was sent.",
         noEntro:
-          "Your vote didn't make it onto the chain: the network didn't take it in time, and it can't go through anymore. Nothing was charged. You can vote again.",
+          "Your vote didn't make it onto the ledger: XRPL didn't take it in time, and it can't go through anymore. Nothing was charged. You can vote again.",
         firma: "The vote couldn't be signed.",
       },
       conectar: {
-        gratis: "Your vote has no price. It sends only the network's minimum payment and a tiny fee.",
-        practica: "There's no connection to Xaman yet, so you vote with a practice wallet: nothing goes on-chain.",
+        gratis: "Your vote has no price. It sends only XRPL's minimum payment and a tiny fee.",
+        practica: "There's no connection to Xaman yet, so you vote with a practice wallet: nothing goes on the ledger.",
         xaman: "To vote, connect your Xaman wallet on the Testnet.",
         conectando: "Connecting…",
         usarPractica: "Use the practice wallet",
@@ -878,9 +880,9 @@ export const EN: Textos = {
         cargando: "Checking your vote in this topic",
       },
       opciones: {
-        sinLector: "We couldn't read your votes from the chain, so the cost shown may not be exact.",
+        sinLector: "We couldn't read your votes from the ledger, so the cost shown may not be exact.",
         gratis: (nombre: string) => `Give my vote to ${nombre}`,
-        gratisNota: (espera: string) => `No price: only the network's minimum payment and a tiny fee. You can move it in ${espera}.`,
+        gratisNota: (espera: string) => `No price: only XRPL's minimum payment and a tiny fee. You can move it in ${espera}.`,
         mover: "Move my vote here",
         pagado: (costo: string) => `Add a Boost for ${costo}`,
         pagadoNota: (cual: number, tope: number, nombre: string) =>
@@ -911,7 +913,7 @@ export const EN: Textos = {
       boost_unavailable: "Boosts aren't available for this account, so this one didn't count. The account's vote counts all the same.",
       archived_topic: "That topic has been archived and no longer takes votes.",
       grouping_topic: "That topic adds up the votes of its regions: you vote in each region's topic.",
-      payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
+      payment_failed: "The payment failed on XRPL, so it wasn't counted as a vote.",
       sanctioned_wallet: "This wallet was banned for pretending to be many people, so its votes don't count.",
       group_one_vote: "Your group's wallets count as one person, with one vote per topic, and that vote is already in.",
       private: "Your vote is signed and it arrived. Only you can see whether it counts: connect this wallet and you'll find it in Trove.",
@@ -1201,7 +1203,7 @@ export const EN: Textos = {
     },
     firma: {
       fuerte: "Sign with Xaman to enter the Jury Room.",
-      texto: "Signing is free, and nothing is sent to the chain.",
+      texto: "Signing is free, and nothing is sent to the ledger.",
       aviso: "We sent a notification to your phone.",
       abrelo: "Open it with the button or scan the code.",
       abrir: "Open Xaman",
@@ -1322,7 +1324,7 @@ export const EN: Textos = {
       week_full: "Your topics for this week already count. A new week starts on Monday (UTC).",
       login_required: "Connect your wallet to do this.",
       master_disabled: "That account has its master key turned off; sign with the key it uses now.",
-      no_account: "That account doesn't exist on the network yet. Activate it with test XRP.",
+      no_account: "That account doesn't exist on XRPL yet. Activate it with test XRP.",
       forbidden: "You don't have permission to do this.",
       muted: "Your wallet is paused in the Jury Room for now.",
       signature_required: "The admin always connects with a wallet signature.",
@@ -1364,7 +1366,7 @@ export const EN: Textos = {
       rate_limited: "You've hit today's limit. Come back tomorrow.",
       slow_down: "Too many tries in a row. Wait a few minutes and try again.",
       chain_unavailable: "We couldn't check your account on XRPL. Try again in a moment.",
-      no_chain: "This server can't read the chain right now.",
+      no_chain: "This server can't read the ledger right now.",
       no_server: "The server isn't responding right now. Try again in a moment.",
       bad_origin: "This can only be done from voteRanking.",
       bridge_only: "The Jury Room server didn't accept the request. Try again in a few minutes.",
@@ -1403,6 +1405,8 @@ export const EN: Textos = {
     reglas: {
       titulo: "House rules",
       lista: ["Defend your favorite.", "Argue with ideas, not with people.", "Welcome whoever is new."],
+      /** Son las reglas de la sala desde el 28 de diciembre de 2026. */
+      cambian: "These rules can change at any time.",
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
     firmar: {
@@ -1660,7 +1664,7 @@ export const EN: Textos = {
     primera: "You could be the first.",
     nota: (etapa: string, diasParaPostular: number, diasParaCurar: number) =>
       `Stage: ${etapa}. Provisional deadlines: ${diasParaPostular} days to propose and ${diasParaCurar} to curate; `
-      + "we'll tune them as we learn. Proposing and supporting are free and don't touch the chain.",
+      + "we'll tune them as we learn. Proposing and supporting are free and don't touch the ledger.",
     cinta: {
       etiqueta: (ronda: number, avance: number) => `Round ${ronda}: ${avance}% of the way there`,
       postular: "Propose",
@@ -1722,13 +1726,13 @@ export const EN: Textos = {
       publicada: "Published on the XRPL Testnet in transaction {tx}.",
       publica:
         "Publish the fingerprint from Xaman with the project account. It's an AccountSet with no changes: "
-        + "it only costs the Testnet network fee.",
+        + "it only costs the Testnet fee.",
       esperando: "Waiting for the signature…",
       boton: "Publish the fingerprint on XRPL",
       abrir: "Open Xaman to sign",
       yaPublicada: "Already published it? Paste the transaction ID",
       comprobar: "Check",
-      sinPublicar: "Not published on-chain yet.",
+      sinPublicar: "Not published on the ledger yet.",
       noPuede: "This wallet can't publish the fingerprint. Use Xaman with the project account.",
       faltaCuenta: "The project account is missing from the server's settings.",
       sinFirma: "It wasn't signed. The fingerprint is still unpublished.",
@@ -1879,7 +1883,7 @@ export const EN: Textos = {
     sanciones: {
       titulo: "Wallet farms",
       nota: "Wallets funded by the same account that vote together. It's a signal for the team, not proof: exchanges and the Testnet faucet fund many real fans. One warning first, then a ban.",
-      leer: "Read funding accounts from the chain",
+      leer: "Read funding accounts from the ledger",
       pendientes: (n: number) => `${numero(n)} ${n === 1 ? "wallet still has" : "wallets still have"} no funding account read.`,
       leidas: (n: number, con: number) => `Checked ${numero(n)}; ${numero(con)} with a funding account.`,
       vacio: "No groups of voting wallets with the same funding account.",
@@ -2046,7 +2050,7 @@ export const EN: Textos = {
       identificador: "TRANSACTION_ID",
       pasos: [
         "Ask your person for the link to their vote in the explorer. It's in Trove, next to each vote. The 64 characters at the end are the transaction ID.",
-        "Send this request to a public server of the practice network. The explorer's page is drawn with JavaScript, so its HTML alone comes empty.",
+        "Send this request to a public server of the Testnet. The explorer's page is drawn with JavaScript, so its HTML alone comes empty.",
         "Check that {c:validated} is {c:true} and that {c:meta.TransactionResult} is {c:tesSUCCESS}. That means the payment went in.",
         "{c:ledger_index} is the number of the page where it was written. The explorer calls it “Ledger Index.”",
         "{c:close_time_iso} says when, and {c:tx_json.Account} says which wallet signed.",
@@ -2152,7 +2156,7 @@ export const EN: Textos = {
         "Xaman will show you your secret numbers: 8 rows of 6 digits. Write them on paper and keep them safe. "
         + "{b:Don't take a photo of them or share them}: neither voteRanking nor anyone offering to help will ever ask for them.",
         "Turn on test mode: in Xaman open {b:Settings}, then {b:Advanced}, and turn on {b:Developer mode}.",
-        "Switch to the practice network: on {b:Home}, tap the network button at the top right and choose {b:XRPL Testnet}.",
+        "Switch to the Testnet: on {b:Home}, tap the network button at the top right and choose {b:XRPL Testnet}.",
         "Get your test XRP: on {b:Home}, tap {b:Activate your account} and then {b:Activate account}. "
         + "In a moment you'll see your play XRP, usually 1,000. If that doesn't show up, copy your address, "
         + "open the {grifo:test XRP faucet at xrpl.org}, choose {b:Testnet}, and press {b:Get Test XRP}.",
@@ -2203,7 +2207,7 @@ export const EN: Textos = {
           pregunta: "If my vote has no price, why does Xaman say I'm sending XRP?",
           respuesta:
             "To get written in the notebook, the vote has to travel as a payment with its note. "
-            + "Your vote sends the smallest amount the network accepts, 0.000001 test XRP, plus an equally tiny fee.",
+            + "Your vote sends the smallest amount XRPL accepts, 0.000001 test XRP, plus an equally tiny fee.",
         },
         {
           pregunta: "Can I explore without a wallet?",
@@ -2280,7 +2284,7 @@ export const EN: Textos = {
       titulo: "The type",
       titular: "You're the jury",
       titularNota: "Bricolage Grotesque, tight and bold, for headings and place numbers.",
-      texto: "Vote on the order of what you love: every vote is written on-chain for everyone to see.",
+      texto: "Vote on the order of what you love: every vote is written on the ledger for everyone to see.",
       textoNota:
         "Atkinson Hyperlegible Next for reading: it's drawn so no letter gets mistaken for another.",
     },
@@ -2710,8 +2714,8 @@ export const EN: Textos = {
       conectando: "Connecting…",
       paraApoyar: "To support, connect your Xaman wallet on the Testnet.",
       deTestnet: "On the Testnet, you support with test XRP, which has no value.",
-      dePractica: "There's no connection to Xaman yet, so this is a practice run: nothing is sent on-chain.",
-      sinCuenta: "The project account isn't set up yet, so on-chain support isn't available for now.",
+      dePractica: "There's no connection to Xaman yet, so this is a practice run: nothing is sent to the ledger.",
+      sinCuenta: "The project account isn't set up yet, so supporting on the ledger isn't available for now.",
       sinForma: "This network doesn't have a way to support yet.",
       guia: "No wallet? Here's how to create a test one",
     },
@@ -2738,7 +2742,7 @@ export const EN: Textos = {
       titulo: "Thank you for your support!",
       sello: "Thank you",
       enviado: (monto: string) => `Your support of ${monto} was signed and sent to the project account.`,
-      dePractica: (monto: string) => `That was a practice run for ${monto}: nothing was sent on-chain.`,
+      dePractica: (monto: string) => `That was a practice run for ${monto}: nothing was sent to the ledger.`,
       ver: "See the transaction on the Testnet",
       otraVez: "Support again",
       volver: "See the topics",
@@ -2758,7 +2762,7 @@ export const EN: Textos = {
         },
         {
           titulo: "Check before you sign",
-          texto: "An on-chain payment can't be undone. Take a good look at the amount in your wallet.",
+          texto: "A payment on the ledger can't be undone. Take a good look at the amount in your wallet.",
         },
         {
           titulo: "For now, it's a test",
@@ -2845,7 +2849,7 @@ export const EN: Textos = {
         other: "Something else",
       },
       ayudas: {
-        privacy: "To ask for access to, correction of, or deletion of the data about you that voteRanking keeps off-chain.",
+        privacy: "To ask for access to, correction of, or deletion of the data about you that voteRanking keeps off the ledger.",
         takedown: "To ask for something to be removed from the site: over copyright, a trademark, or privacy.",
         press: "For interviews, stories, and partnership proposals.",
         support: "To tell us about something that's broken on the site.",
@@ -3152,7 +3156,7 @@ export const EN: Textos = {
   sorteo: {
     titulo: "Piece Draw",
     descripcion: "Draws of one-of-a-kind pieces among the fans who follow topics. The site charges nothing and the prize has no cash value.",
-    entrada: "Following topics earns you tickets. One signature enters you in the draw for a Treasure, a one-of-a-kind piece. The network picks the winner, and anyone can redo the math.",
+    entrada: "Following topics earns you tickets. One signature enters you in the draw for a Treasure, a one-of-a-kind piece. The ledger picks the winner, and anyone can redo the math.",
     cargando: "Loading the draws…",
     sinLector: "We couldn't read the draws. Try again in a moment.",
     nombres: {
@@ -3178,7 +3182,7 @@ export const EN: Textos = {
       entrar: "Enter with one signature",
       conBoletos: (n: number) => (n === 1 ? "You enter with 1 ticket." : `You enter with ${n} tickets.`),
       dentro: "You're in",
-      verEntrada: "See your entry on the network",
+      verEntrada: "See your entry on the ledger",
       detalle: "See the list",
       noPuede: "This wallet can't sign an entry yet.",
       porQue: {
@@ -3203,8 +3207,8 @@ export const EN: Textos = {
       cancelar: "Cancel this request",
       cancelada: "Signature canceled. Nothing was sent.",
       fallo: "The entry couldn't be signed.",
-      firmada: "Signed! Your entry is on its way to the network.",
-      costo: "voteRanking charges nothing. The network asks for a minimum payment of 0.000001 XRP, which on the Testnet is test money.",
+      firmada: "Signed! Your entry is on its way to the ledger.",
+      costo: "voteRanking charges nothing. XRPL asks for a minimum payment of 0.000001 XRP, which on the Testnet is test money.",
     },
     espera: {
       titulo: "Waiting for their draw ledger",
@@ -3218,8 +3222,8 @@ export const EN: Textos = {
       retirada: "This piece was withdrawn: the wallet that won it was banned.",
       sinSorteo: {
         not_enough_people: (n: number) => `No draw: fewer than ${n} people entered. Nothing carries over.`,
-        ledger_unavailable: "No draw: the network no longer kept the ledger it needed.",
-        network_reset: "No draw: the test network was reset.",
+        ledger_unavailable: "No draw: XRPL no longer kept the ledger it needed.",
+        network_reset: "No draw: the Testnet was reset.",
       },
     },
     pieza: {
@@ -3232,8 +3236,8 @@ export const EN: Textos = {
     reglas: {
       titulo: "How it works",
       boleto: (n: number) => `Every ${n} weeks of the season in which you follow a topic earn a ticket. Boosts don't earn tickets.`,
-      entrar: "You enter with one signature per draw. It's a payment of 0.000001 XRP to the project account: the network's minimum, not a price. Only those who ask are entered.",
-      sitio: "Only an entry made from a request on the site counts. A payment sent straight to the network with the draw's note doesn't take part: it isn't deleted or penalized, and it shows flagged on the list.",
+      entrar: "You enter with one signature per draw. It's a payment of 0.000001 XRP to the project account: XRPL's minimum, not a price. Only those who ask are entered.",
+      sitio: "Only an entry made from a request on the site counts. A payment sent straight to XRPL with the draw's note doesn't take part: it isn't deleted or penalized, and it shows flagged on the list.",
       antiguedad: (dias: number) => `Your first counted vote has to be ${dias} days old when the list closes.`,
       minimo: (n: number) => `With fewer than ${n} people there's no draw, and nothing carries over.`,
       persona: "Wallets with the same origin count as one person. Banned wallets can't enter, and if they already won, their piece is withdrawn.",
@@ -3246,10 +3250,10 @@ export const EN: Textos = {
     },
     actas: {
       titulo: "Season close records",
-      entrada: "At each season close, the site writes the fingerprint of the lists and the results on the network.",
+      entrada: "At each season close, the site writes the fingerprint of the lists and the results on the ledger.",
       cierre: "Close of {fecha}",
-      enRed: "See the record on the network",
-      sinFirmar: "Not written on the network yet.",
+      enRed: "See the record on the ledger",
+      sinFirmar: "Not written on the ledger yet.",
       huella: "Record fingerprint",
       nota: "The record's note: its data and the picture that celebrates the close",
     },
@@ -3275,7 +3279,7 @@ export const EN: Textos = {
     },
     comprobar: {
       titulo: "Check it yourself",
-      entrada: "Your browser does the same math with what's published here. You can read the ledger's fingerprint (its hash) in any explorer of the network. The site counts the weeks: the network shows the votes, but not the messages or who said they're staying.",
+      entrada: "Your browser does the same math with what's published here. You can read the ledger's fingerprint (its hash) in any XRPL explorer. The site counts the weeks: the ledger shows the votes, but not the messages or who said they're staying.",
       boton: "Do the math",
       haciendo: "Doing the math…",
       lista: { bien: "The list has the fingerprint announced when it closed.", mal: "The list doesn't have the announced fingerprint." },
@@ -3772,7 +3776,7 @@ export const EN: Textos = {
     susTemporadas: "All its seasons",
     huella: "Fingerprint",
     notaHuella: "When a season closes, its result is saved with a fingerprint: a short code computed from the final table. The site keeps it; it isn't written on XRPL today.",
-    guardado: "Result saved from before the test network restarted. Its votes are no longer on the chain.",
+    guardado: "Result saved from before the Testnet restarted. Its votes are no longer on the ledger.",
     paginas: "Result pages",
     siguientes: "Next",
     anteriores: "Previous",

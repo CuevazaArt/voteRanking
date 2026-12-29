@@ -453,7 +453,7 @@ class Forum:
             raise ForumError(503, "chain_unavailable", "I couldn't check your account on XRPL. Try again in a moment.") from exc
         data = result.get("account_data") if isinstance(result, dict) else None
         if not data:
-            raise ForumError(401, "no_account", "That account doesn't exist on the network yet. Activate it with test XRP.")
+            raise ForumError(401, "no_account", "That account doesn't exist on XRPL yet. Activate it with test XRP.")
         if master_key and int(data.get("Flags", 0)) & LSF_DISABLE_MASTER:
             raise ForumError(401, "master_disabled",
                              "That account turned off its master key; for now you can only sign in with it")
@@ -2432,7 +2432,7 @@ class Forum:
         if not re.fullmatch(r"[0-9A-F]{64}", tx_hash):
             raise ForumError(422, "bad_tx", "That doesn't look like an XRPL transaction ID")
         if self.fetch_tx is None or not self.project_account:
-            raise ForumError(503, "no_chain", "This server can't read the chain right now")
+            raise ForumError(503, "no_chain", "This server can't read the ledger right now")
         with self.pool.connection() as conn:
             r = self._topic_row(conn, topic)
             rnd = conn.execute(

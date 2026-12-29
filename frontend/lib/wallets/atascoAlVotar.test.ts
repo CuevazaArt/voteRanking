@@ -203,7 +203,7 @@ test("un voto que venció sin entrar en la cadena se dice, y se puede firmar otr
   contesta = async () => NO_ENTRO;
   await volver();
   assert.equal(confirmados.at(-1)!.limite, 759670);
-  assert.match(texto(), /didn't make it onto the chain/);
+  assert.match(texto(), /didn't make it onto the ledger/);
   assert.equal(p.window.localStorage.getItem("vr-solicitud:voto"), null);
   contesta = null;
   await tocar(/^Give my vote/);
@@ -262,7 +262,7 @@ test("un voto que no se firmó nunca dice que se firmó: se espera al anterior y
   assert.notEqual(p.window.localStorage.getItem("vr-solicitud:voto"), null);
   await tocar(/^Give my vote/);
   await act(async () => { suelta(NO_ENTRO); await respiro(80); });
-  assert.match(texto(), /earlier vote didn't make it onto the chain/);
+  assert.match(texto(), /earlier vote didn't make it onto the ledger/);
   contesta = null;
   await tocar(/^Give my vote/);
   assert.equal(xaman.creadas.length, creadas + 1);

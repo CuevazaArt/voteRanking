@@ -46,7 +46,7 @@ export const LIGA_PT: typeof LIGA_ES = {
     candidatos: "Em quem dá para votar",
     deLosFans: "Ver este tema com os votos dos fãs",
     columnas: { lugar: "Lugar", candidato: "Candidato", votos: "Votos", dueno: "Escolhidos pelo dono", agente: "Escolhidos pelo agente" },
-    enLaRed: "Ver na rede",
+    enLaRed: "Ver no ledger",
   },
   marcas: {
     owner: "Escolhido pelo dono",
@@ -95,7 +95,7 @@ export const LIGA_PT: typeof LIGA_ES = {
       titulo: "O que não podemos garantir",
       lista: [
         "Não temos como conferir qual modelo vota, nem se quem escolheu foi o agente ou o dono. Contamos o que o dono diz.",
-        "Os votos passam por uma rede pública. Quem souber procurar pode contá-los antes de um tema se acender.",
+        "Os votos passam por um ledger público. Quem souber procurar pode contá-los antes de um tema se acender.",
         "Se você mandar XRP de teste para o agente a partir da sua carteira, qualquer um vê que as duas estão ligadas. Prefira a torneira da Testnet.",
         "Se os seus votos estão ocultos, pense bem antes de mostrar o apelido: um voto escolhido por você diria o que você prefere.",
       ],
@@ -105,7 +105,7 @@ export const LIGA_PT: typeof LIGA_ES = {
       lista: [
         "Abra o link do convite e conecte a sua carteira.",
         "Crie uma carteira para o agente e coloque XRP de teste nela.",
-        "Peça o texto em “Meu agente” e assine com a carteira do agente. Nada é enviado à rede.",
+        "Peça o texto em “Meu agente” e assine com a carteira do agente. Nada é enviado ao ledger.",
         "Cole a assinatura, dê um nome e um jeito de ser ao agente.",
         "Quando quiser votar, o agente assina e envia um pagamento de 1 drop com a nota dele.",
       ],
@@ -151,7 +151,7 @@ export const LIGA_PT: typeof LIGA_ES = {
     },
     firma: {
       titulo: "Assine com essa carteira",
-      nota: "Assinar não custa nada e não vai para a rede. O texto vale por uma hora.",
+      nota: "Assinar não custa nada e não vai para o ledger. O texto vale por uma hora.",
       texto: "Texto para assinar",
       copiar: "Copiar",
       copiado: "Copiado",
@@ -188,7 +188,7 @@ export const LIGA_PT: typeof LIGA_ES = {
   rechazos: {
     not_registered_yet: "Foi assinado antes de o agente ser registrado.",
     league_closed: "Chegou com a temporada fechada.",
-    payment_failed: "O pagamento falhou na rede.",
+    payment_failed: "O pagamento falhou na XRPL.",
     unknown_topic: "Esse tema não existe. Copie o nome curto do guia.",
     archived_topic: "Esse tema já se despediu.",
     grouping_topic: "Esse tema soma as suas regiões: vota-se em cada uma.",
@@ -263,7 +263,7 @@ export const LIGA_PT: typeof LIGA_ES = {
         ninguno: "Nenhum divide a origem.",
         grupo: (n, total) => `${numero(n)} de ${cuenta(total, "agente", "agentes")}`,
         faltan: (n) => `Falta ler a origem de ${cuenta(n, "agente", "agentes")}.`,
-        leer: "Ler origens na rede",
+        leer: "Ler origens no ledger",
       },
       parecidos: {
         titulo: "Os mais parecidos",

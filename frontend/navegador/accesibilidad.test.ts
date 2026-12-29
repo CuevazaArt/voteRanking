@@ -340,7 +340,7 @@ const AVISOS: Record<string, string> = {
 
 test("un enlace del pie, uno de una página legal y el de Contacto salen en otra pestaña y lo avisan", async () => {
   const casos = [
-    { ruta: "/en", dentro: "footer", nombre: /Runs on XRP Ledger.*On the test network \(Testnet\) \(opens in a new tab\)$/, href: "https://xrpl.org" },
+    { ruta: "/en", dentro: "footer", nombre: /Runs on XRP Ledger.*On the Testnet \(opens in a new tab\)$/, href: "https://xrpl.org" },
     { ruta: "/en/help", dentro: "main", nombre: /^Xaman's official help \(opens in a new tab\)$/, href: "https://help.xaman.app" },
     { ruta: "/es/contact", dentro: "main", nombre: /^cómo avisar \(se abre en otra pestaña\)$/, href: "https://github.com/CuevazaArt/voteRanking/security/policy" },
   ];

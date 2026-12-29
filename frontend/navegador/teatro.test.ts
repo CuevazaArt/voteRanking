@@ -384,7 +384,7 @@ test("con muchos candidatos: van todos, con empatados y sin votos, y no se dice 
     await abre(p);
     assert.deepEqual(await orden(p), FRUTAS.map(([, nombre]) => nombre));
     // Los empatados comparten lugar, y quien no tiene votos no lleva medalla.
-    assert.deepEqual(await p.locator(".teatro .cinta-lugar").allInnerTexts(), ["🥇", "🥈", "🥉", "🥉", "5º", "6º", "7º", "8º"]);
+    assert.deepEqual(await p.locator(".teatro .cinta-lugar").allInnerTexts(), ["🥇", "🥈", "🥉", "🥉", "5.º", "6.º", "7.º", "8.º"]);
     assert.match(await cuenta(p), /A? ?Guayaba está a 1 voto de pasar a Piña/);
     assert.match(await consejo(p), /Con tu voto basta/);
     assert.doesNotMatch(await p.locator(".teatro-cuenta").innerText(), /inventados/);

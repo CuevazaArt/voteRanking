@@ -130,7 +130,7 @@ export const JA: Textos = {
     cerrada: (n: number) => `シーズン${n}は終了しました。たくさんの投票をありがとうございました。`,
     teEspera: "あなたの1票がまだ残っています。",
     /** En la última hora. */
-    margen: "票はネットワークが承認した時刻で数えます。数分の余裕をもって投票しましょう。",
+    margen: "票はXRPLが承認した時刻で数えます。数分の余裕をもって投票しましょう。",
     /** En Trove, con sus votos: en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => `${numero(n)}件のテーマが、あなたの1票を待っています。`,
   },
@@ -186,7 +186,7 @@ export const JA: Textos = {
 
   indicativos: {
     titulo: "voteRankingが動いている場所",
-    estados: { prueba: "テストネットワーク（Testnet）で稼働中", proximamente: "近日対応" },
+    estados: { prueba: "Testnetで稼働中", proximamente: "近日対応" },
     xrpl: "{nombre}の上で動いています",
     xamanActivo: "投票の署名は{nombre}で行います",
     xamanPendiente: "{nombre}での署名",
@@ -213,7 +213,7 @@ export const JA: Textos = {
     inicio: {
       titulo: SITIO.lema,
       entrada:
-        "ここでは、決めるのはあなたです。好きなものの順位に投票しましょう。1票1票がブロックチェーンに刻まれ、"
+        "ここでは、決めるのはあなたです。好きなものの順位に投票しましょう。1票1票が台帳に刻まれ、"
         + "誰でも見られます。見てまわるだけならウォレットは不要。必要なのは投票するときだけです。",
     },
 
@@ -248,7 +248,7 @@ export const JA: Textos = {
         titulo: "なぜ参加するの？",
         lista: [
           { titulo: "1票が効く", texto: "接戦は、1票でひっくり返ることがあります。" },
-          { titulo: "誰でも確かめられる", texto: "票はすべてXRP Ledgerに書き込まれます。いまはテスト用のネットワークです。" },
+          { titulo: "誰でも確かめられる", texto: "票はすべてXRP Ledgerに書き込まれます。いまはTestnetです。" },
           { titulo: "手元に残る", texto: "テーマを毎週追いつづけると、あなたの棚の作品が育ちます。" },
           { titulo: "毎回がお祝い", texto: "投票するたびに、光と音楽がはじけます。" },
         ],
@@ -368,7 +368,7 @@ export const JA: Textos = {
     },
 
     ejemplo:
-      "これはサンプルデータです。サイトがまだチェーンを読み込んでいないため、"
+      "これはサンプルデータです。サイトがまだ台帳を読み込んでいないため、"
       + "表示されている票は架空のものです。",
   },
 
@@ -551,7 +551,7 @@ export const JA: Textos = {
   cadena: {
     verVoto: "台帳で自分の票を見る",
     aviso: "エクスプローラーは公開されています。あなたのアドレスと、そのアドレスで署名したすべての票が表示されます。",
-    contar: "レジャーで票を見る",
+    contar: "台帳で票を見る",
     contarNota: "1票ごとに、だれへの票かを書いたメモつきで、このアカウントに支払いが送られます。そのウォレットがここでアカウントを開いていれば、票として数えられます。",
     /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
     verArte: "この票のアートを見る",
@@ -698,7 +698,7 @@ export const JA: Textos = {
         : `このテーマの今シーズンのひと押し${tope}回は使い切りました。`),
       practicaFuerte: "練習モード。",
       practica:
-        "Xamanにまだ接続できないため、この票はこのブラウザにだけ保存され、チェーンには送られません。"
+        "Xamanにまだ接続できないため、この票はこのブラウザにだけ保存され、台帳には送られません。"
         + "投票の感覚を試すためのものです。",
       borrar: "練習の票を消す",
       tuVotoGratis: "あなたの1票",
@@ -722,6 +722,8 @@ export const JA: Textos = {
         + "たくさんのウォレットに分けても安くはなりません。",
     },
     hoja: {
+      /** Con el voto confirmado: lo que no es el ledger, compartir ni el siguiente tema. */
+      mas: "もっと見る",
       pasos: { etiqueta: "投票のステップ", elegir: "選ぶ", firmar: "署名", confirmar: "確定", listo: "完了：" },
       cerrar: "閉じる",
       titulo: {
@@ -733,20 +735,20 @@ export const JA: Textos = {
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
         /** Los letreros del dibujo; el de en medio es Xaman. */
-        lugares: { pagina: "このページ", cadena: "チェーン" },
+        lugares: { pagina: "このページ", cadena: "台帳" },
         preparando: "Xamanで投票を準備しています",
         teToca: "あなたの番です。Xamanを開いてください",
         abierto: "Xamanで開いています。内容を確認して署名してください。",
         volviste: "Xamanでの結果を確認しています",
         conectado: "接続できました。何も支払われていません。",
         espera: {
-          escribiendo: "署名できました！票をチェーンに書き込んでいます。",
-          en_fila: "ネットワークが混み合っていて、票は順番待ちです。もう一度署名しないでください。",
+          escribiendo: "署名できました！票を台帳に書き込んでいます。",
+          en_fila: "XRPLが混み合っていて、票は順番待ちです。もう一度署名しないでください。",
           tarda: "いつもより時間がかかっています。確認を続けているので、もう一度署名しないでください。",
           atrasado: "票の集計が遅れています。署名は済んでいるので、もう一度署名しないでください。",
           sin_internet: "オフラインです。接続が戻りしだい、票をもう一度確認します。",
         },
-        notas: { escribiendo: "あとはネットワークの処理を待つだけです。通常は数秒で終わります。", en_fila: "5分ほどかかることがあります。記録されなかった場合は何も支払われず、もう一度投票できます。" },
+        notas: { escribiendo: "あとはXRPLの処理を待つだけです。通常は数秒で終わります。", en_fila: "5分ほどかかることがあります。記録されなかった場合は何も支払われず、もう一度投票できます。" },
         puedesCerrar: "このシートは閉じても大丈夫です。結果は下のバーに表示されます。",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "回答している間も、選んだ候補は保存されています。",
@@ -756,7 +758,7 @@ export const JA: Textos = {
           etiqueta: "あなたの票",
           camino: (n: string) => `${n}への票`,
           exito: (n: string) => `${n}への票が数えられました！`,
-          no_entro: (n: string) => `${n}への票はチェーンに記録されませんでした。何も支払われていません。もう一度投票できます。`,
+          no_entro: (n: string) => `${n}への票は台帳に記録されませんでした。何も支払われていません。もう一度投票できます。`,
           no_conto: (n: string) => `${n}への支払いは票として数えられませんでした。`,
           sin_saber: (n: string) => `${n}への票は署名済みですが、まだ集計に入っていません。`,
           ver: "ランキングを見る",
@@ -793,25 +795,25 @@ export const JA: Textos = {
       /** No se firmó nada nuevo: hay un voto anterior por resolver. */
       anterior: {
         espera:
-          "以前の票がまだチェーンに向かっています。二重に支払わないよう、今回の票は送っていません。",
+          "以前の票がまだ台帳に向かっています。二重に支払わないよう、今回の票は送っていません。",
         buscando: "以前の票を確認しています",
         resuelto: "以前の票の結果が出ました。今回の票を入れられます。",
         noEntro:
-          "以前の票はチェーンに記録されず、もう記録されることはありません。何も支払われていません。今回の票を入れられます。",
+          "以前の票は台帳に記録されず、もう記録されることはありません。何も支払われていません。今回の票を入れられます。",
       },
       yaEntro: (nombre: string) => `${nombre}への前回の票はすでに届いているため、新しいリクエストは送っていません。`,
       tarde: "票の署名は済みましたが、まだ集計に入っていません。まもなくランキングに表示されます。",
       errores: {
         sinCuenta:
-          "プロジェクトのアカウントがまだ設定されていないため、チェーンではまだ投票できません。",
+          "プロジェクトのアカウントがまだ設定されていないため、台帳ではまだ投票できません。",
         cancelada: "署名をキャンセルしました。票は送られていません。",
         noEntro:
-          "票はチェーンに記録されませんでした。ネットワークが時間内に受け付けず、もう記録されることはありません。何も支払われていません。もう一度投票できます。",
+          "票は台帳に記録されませんでした。XRPLが時間内に受け付けず、もう記録されることはありません。何も支払われていません。もう一度投票できます。",
         firma: "票に署名できませんでした。",
       },
       conectar: {
-        gratis: "あなたの1票に値段はありません。送るのは、ネットワークの最低額の支払いと、ごく小さな手数料だけです。",
-        practica: "Xamanにまだ接続できないため、練習用ウォレットで投票します。チェーンには何も送られません。",
+        gratis: "あなたの1票に値段はありません。送るのは、XRPLの最低額の支払いと、ごく小さな手数料だけです。",
+        practica: "Xamanにまだ接続できないため、練習用ウォレットで投票します。台帳には何も送られません。",
         xaman: "投票するには、TestnetでXamanウォレットを接続してください。",
         conectando: "接続中…",
         usarPractica: "練習用ウォレットを使う",
@@ -852,9 +854,9 @@ export const JA: Textos = {
         cargando: "このテーマでのあなたの1票を確認しています",
       },
       opciones: {
-        sinLector: "チェーンからあなたの票を読み込めなかったため、表示中の料金は正確でないことがあります。",
+        sinLector: "台帳からあなたの票を読み込めなかったため、表示中の料金は正確でないことがあります。",
         gratis: (nombre: string) => `私の1票を${nombre}に入れる`,
-        gratisNota: (espera: string) => `値段はなく、ネットワークの最低額の支払いとごく小さな手数料だけです。入れてから${espera}たつと動かせます。`,
+        gratisNota: (espera: string) => `値段はなく、XRPLの最低額の支払いとごく小さな手数料だけです。入れてから${espera}たつと動かせます。`,
         mover: "私の1票をここに動かす",
         pagado: (costo: string) => `${costo}でひと押しする`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
@@ -885,7 +887,7 @@ export const JA: Textos = {
       boost_unavailable: "このアカウントではひと押しは使えないため、今回の分は数えられませんでした。アカウントの1票は同じように数えられます。",
       archived_topic: "そのテーマはアーカイブ済みのため、投票を受け付けていません。",
       grouping_topic: "そのテーマは各地域の票を合計するものです。投票は各地域のテーマで行います。",
-      payment_failed: "支払いがネットワーク上で失敗したため、票として数えられませんでした。",
+      payment_failed: "支払いがXRPL上で失敗したため、票として数えられませんでした。",
       sanctioned_wallet: "このウォレットは大勢のふりをしたため追放されたので、票は数えられません。",
       group_one_vote: "あなたのグループのウォレットはひとりとして数えられ、1テーマに1票です。その票はもう入っています。",
       private: "票は署名され、届いています。数えられたかどうかを見られるのはあなただけです。このウォレットを接続すると、Troveで確認できます。",
@@ -1172,7 +1174,7 @@ export const JA: Textos = {
     },
     firma: {
       fuerte: "Xamanで署名して、審査員ルームに入りましょう。",
-      texto: "署名は無料で、チェーンには送られません。",
+      texto: "署名は無料で、台帳には送られません。",
       aviso: "スマホに通知を送りました。",
       abrelo: "ボタンから開くか、コードを読み取ってください。",
       abrir: "Xamanを開く",
@@ -1335,7 +1337,7 @@ export const JA: Textos = {
       rate_limited: "今日の上限に達しました。また明日お試しください。",
       slow_down: "続けて試した回数が多すぎます。数分待ってから、もう一度お試しください。",
       chain_unavailable: "XRPLであなたのアカウントを確認できませんでした。少ししてからもう一度お試しください。",
-      no_chain: "このサーバーは、いまチェーンを読み取れません。",
+      no_chain: "このサーバーは、いま台帳を読み取れません。",
       no_server: "いまサーバーが応答していません。少ししてからお試しください。",
       bad_origin: "この操作はvoteRankingからしか行えません。",
       bridge_only: "審査員ルームのサーバーがリクエストを受け付けませんでした。数分後にもう一度お試しください。",
@@ -1374,6 +1376,8 @@ export const JA: Textos = {
     reglas: {
       titulo: "ハウスルール",
       lista: ["推しを守ろう。", "人ではなく、考えに反論しよう。", "はじめての人を歓迎しよう。"],
+      /** Son las reglas de la sala desde el 28 de diciembre de 2026. */
+      cambian: "このルールはいつでも変わることがあります。",
     },
     /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
     firmar: {
@@ -1631,7 +1635,7 @@ export const JA: Textos = {
     primera: "あなたが最初のひとりになれます。",
     nota: (etapa: string, diasParaPostular: number, diasParaCurar: number) =>
       `現在のステージ：${etapa}。期間は暫定で、提案に${diasParaPostular}日、審査に${diasParaCurar}日です。`
-      + "運用しながら調整していきます。提案も応援も無料で、チェーンには何も送られません。",
+      + "運用しながら調整していきます。提案も応援も無料で、台帳には何も送られません。",
     cinta: {
       etiqueta: (ronda: number, avance: number) => `ラウンド${ronda}：全体の${avance}%まで進みました`,
       postular: "提案",
@@ -1691,13 +1695,13 @@ export const JA: Textos = {
       publicada: "XRPLのTestnetに、トランザクション{tx}で公開されています。",
       publica:
         "プロジェクトのアカウントを使って、Xamanからハッシュを公開してください。変更なしのAccountSetなので、"
-        + "かかるのはTestnetのネットワーク手数料だけです。",
+        + "かかるのはTestnetの手数料だけです。",
       esperando: "署名を待っています…",
       boton: "ハッシュをXRPLに公開する",
       abrir: "Xamanを開いて署名する",
       yaPublicada: "もう公開しましたか？トランザクションIDを貼り付けてください",
       comprobar: "確認する",
-      sinPublicar: "まだチェーンに公開されていません。",
+      sinPublicar: "まだ台帳に公開されていません。",
       noPuede: "このウォレットではハッシュを公開できません。プロジェクトのアカウントでXamanを使ってください。",
       faltaCuenta: "サーバーの設定にプロジェクトのアカウントがありません。",
       sinFirma: "署名されませんでした。ハッシュはまだ公開されていません。",
@@ -1849,7 +1853,7 @@ export const JA: Textos = {
     sanciones: {
       titulo: "ウォレットファーム",
       nota: "同じアカウントから資金を受け、一緒に投票しているウォレットです。チームへの手がかりであって証拠ではありません。取引所やTestnetのフォーセットは多くの本物のファンに資金を出しています。まず警告し、その後に追放します。",
-      leer: "資金元をチェーンから読み込む",
+      leer: "資金元を台帳から読み込む",
       pendientes: (n: number) => `資金元をまだ読み込んでいないウォレット：${numero(n)}件。`,
       leidas: (n: number, con: number) => `${numero(n)}件を確認し、${numero(con)}件で資金元がわかりました。`,
       vacio: "同じ資金元で投票しているウォレットのグループはありません。",
@@ -2013,7 +2017,7 @@ export const JA: Textos = {
       identificador: "TRANSACTION_ID",
       pasos: [
         "手伝っている相手に、エクスプローラーの票のリンクをもらってください。Troveの、それぞれの票の横にあります。末尾の64文字がトランザクションIDです。",
-        "練習用ネットワークの公開サーバーに、次のリクエストを送ります。エクスプローラーのページはJavaScriptで描かれるため、HTMLだけでは中身がありません。",
+        "Testnetの公開サーバーに、次のリクエストを送ります。エクスプローラーのページはJavaScriptで描かれるため、HTMLだけでは中身がありません。",
         "{c:validated}が{c:true}で、{c:meta.TransactionResult}が{c:tesSUCCESS}であることを確かめます。支払いが入ったという意味です。",
         "{c:ledger_index}は、書き込まれたページの番号です。エクスプローラーでは「Ledgerインデックス」（英語では「Ledger Index」）と表示されます。",
         "{c:close_time_iso}は日時、{c:tx_json.Account}は署名したウォレットです。",
@@ -2120,7 +2124,7 @@ export const JA: Textos = {
         "Xamanにシークレットナンバー（6けたの数字が8行）が表示されます。紙に書いて大切に保管してください。"
         + "{b:写真を撮ったり人に教えたりしないでください}。voteRankingも、手助けを申し出る人も、それを尋ねることはありません。",
         "テストモードをオンにします。Xamanで{b:Settings}、{b:Advanced}の順に開き、{b:Developer mode}をオンにします。",
-        "練習用ネットワークに切り替えます。{b:Home}で右上のネットワークボタンをタップし、{b:XRPL Testnet}を選びます。",
+        "Testnetに切り替えます。{b:Home}で右上のネットワークボタンをタップし、{b:XRPL Testnet}を選びます。",
         "テスト用XRPをもらいます。{b:Home}で{b:Activate your account}、続けて{b:Activate account}をタップします。"
         + "すぐにおもちゃのXRP（ふつうは1,000）が入ります。表示されない場合は、アドレスをコピーして"
         + "{grifo:xrpl.orgのテスト用XRPフォーセット}を開き、{b:Testnet}を選んで{b:Get Test XRP}を押します。",
@@ -2171,7 +2175,7 @@ export const JA: Textos = {
           pregunta: "私の1票に値段はないのに、なぜXamanにXRPを送ると表示されるのですか？",
           respuesta:
             "票をノートに書き込むには、メモ付きの支払いとして届ける必要があるからです。"
-            + "あなたの1票は、ネットワークが受け付ける最小額の0.000001テスト用XRPと、同じくらい小さな手数料だけを送ります。",
+            + "あなたの1票は、XRPLが受け付ける最小額の0.000001テスト用XRPと、同じくらい小さな手数料だけを送ります。",
         },
         {
           pregunta: "ウォレットなしでも見てまわれますか？",
@@ -2247,7 +2251,7 @@ export const JA: Textos = {
       titulo: "書体",
       titular: "決めるのはあなた",
       titularNota: "Bricolage Grotesque。詰まった太い字で、見出しと順位に使います。",
-      texto: "好きなものの順位に投票しましょう。1票1票がブロックチェーンに刻まれ、誰でも見られます。",
+      texto: "好きなものの順位に投票しましょう。1票1票が台帳に刻まれ、誰でも見られます。",
       textoNota: "読む文字にはAtkinson Hyperlegible Next。どの文字もほかの文字と見間違えないように作られた書体です。",
     },
     sonido: {
@@ -2672,8 +2676,8 @@ export const JA: Textos = {
       conectando: "接続中…",
       paraApoyar: "応援するには、TestnetでXamanウォレットを接続してください。",
       deTestnet: "Testnetでは、価値のないテスト用XRPで応援します。",
-      dePractica: "Xamanにまだ接続できないため、応援は練習になります。チェーンには何も送られません。",
-      sinCuenta: "プロジェクトのアカウントがまだ設定されていないため、チェーンではまだ応援できません。",
+      dePractica: "Xamanにまだ接続できないため、応援は練習になります。台帳には何も送られません。",
+      sinCuenta: "プロジェクトのアカウントがまだ設定されていないため、台帳ではまだ応援できません。",
       sinForma: "このネットワークには、まだ応援する方法がありません。",
       guia: "ウォレットがまだありませんか？テスト用の作り方はこちら",
     },
@@ -2700,7 +2704,7 @@ export const JA: Textos = {
       titulo: "応援ありがとうございます！",
       sello: "ありがとう",
       enviado: (monto: string) => `${monto}の応援に署名し、プロジェクトのアカウントに送りました。`,
-      dePractica: (monto: string) => `${monto}の練習の応援でした。チェーンには何も送られていません。`,
+      dePractica: (monto: string) => `${monto}の練習の応援でした。台帳には何も送られていません。`,
       ver: "Testnetで取引を見る",
       otraVez: "もう一度応援する",
       volver: "テーマを見る",
@@ -2718,7 +2722,7 @@ export const JA: Textos = {
         },
         {
           titulo: "署名の前に確認を",
-          texto: "チェーン上の支払いは取り消せません。ウォレットで金額をよく確認してください。",
+          texto: "台帳上の支払いは取り消せません。ウォレットで金額をよく確認してください。",
         },
         {
           titulo: "今はテストです",
@@ -2761,7 +2765,7 @@ export const JA: Textos = {
   alpha: {
     titulo: "voteRankingアルファ版へようこそ",
     descripcion: "まだアルファ版のvoteRankingを、ひと足早く試すご招待です。",
-    entrada: "来てくれてありがとう！あなたはvoteRankingを試す最初のファンの一人です。すべてXRPLのテストネットで動いています。投票は本物の記録ですが、XRPは価値のないテスト用のお金です。",
+    entrada: "来てくれてありがとう！あなたはvoteRankingを試す最初のファンの一人です。すべてXRPLのTestnetで動いています。投票は本物の記録ですが、XRPは価値のないテスト用のお金です。",
     probarTitulo: "試してほしいこと",
     probar: [
       "気になるテーマを選んで、あなたの1票を入れてみてください。あとで動かせます。",
@@ -2800,7 +2804,7 @@ export const JA: Textos = {
         other: "その他",
       },
       ayudas: {
-        privacy: "voteRankingがチェーンの外で保存しているあなたのデータの開示・訂正・削除を求めるとき。",
+        privacy: "voteRankingが台帳の外で保存しているあなたのデータの開示・訂正・削除を求めるとき。",
         takedown: "著作権、商標、プライバシーを理由に、サイトから何かを削除してほしいとき。",
         press: "インタビュー、記事、コラボレーションのご提案に。",
         support: "サイトでうまく動かないところを知らせるとき。",
@@ -3106,7 +3110,7 @@ export const JA: Textos = {
   sorteo: {
     titulo: "Piece Draw",
     descripcion: "テーマを追うファンの中から、一点ものの作品が当たる抽選です。サイトは料金を取らず、賞品に金銭的な価値はありません。",
-    entrada: "テーマを追うとチケットがもらえます。署名ひとつで、一点ものの作品「Treasure」の抽選に参加できます。当選者はネットワークが選び、その計算は誰でも確かめられます。",
+    entrada: "テーマを追うとチケットがもらえます。署名ひとつで、一点ものの作品「Treasure」の抽選に参加できます。当選者は台帳が選び、その計算は誰でも確かめられます。",
     cargando: "抽選を読み込んでいます…",
     sinLector: "抽選を読み込めませんでした。少ししてからもう一度お試しください。",
     nombres: {
@@ -3131,7 +3135,7 @@ export const JA: Textos = {
       entrar: "署名ひとつで参加する",
       conBoletos: (n: number) => `チケット${n}枚で参加します。`,
       dentro: "参加済みです",
-      verEntrada: "ネットワーク上の参加記録を見る",
+      verEntrada: "台帳の参加記録を見る",
       detalle: "リストを見る",
       noPuede: "このウォレットでは、まだ参加の署名ができません。",
       porQue: {
@@ -3156,13 +3160,13 @@ export const JA: Textos = {
       cancelar: "このリクエストをキャンセルする",
       cancelada: "署名はキャンセルされました。何も送信されていません。",
       fallo: "参加の署名ができませんでした。",
-      firmada: "署名しました！参加の記録がネットワークに向かっています。",
-      costo: "voteRankingは料金を取りません。ネットワークが最低額の0.000001 XRPを求めるだけで、Testnetではテスト用のお金です。",
+      firmada: "署名しました！参加の記録が台帳に向かっています。",
+      costo: "voteRankingは料金を取りません。XRPLが最低額の0.000001 XRPを求めるだけで、Testnetではテスト用のお金です。",
     },
     espera: {
-      titulo: "抽選のレジャーを待っています",
+      titulo: "抽選の台帳を待っています",
       linea: (boletos: number, personas: number) => `リスト締め切り済み：${personas}人、チケット${boletos}枚。`,
-      ledger: (n: number) => `当選者は、まだ存在しないレジャー${n}のハッシュから決まります。`,
+      ledger: (n: number) => `当選者は、まだ存在しない台帳${n}のハッシュから決まります。`,
     },
     resultados: {
       titulo: "結果",
@@ -3171,8 +3175,8 @@ export const JA: Textos = {
       retirada: "この作品は取り消されました。当選したウォレットが追放されたためです。",
       sinSorteo: {
         not_enough_people: (n: number) => `抽選なし：参加者が${n}人に満たなかったためです。繰り越しはありません。`,
-        ledger_unavailable: "抽選なし：必要なレジャーをネットワークがもう保持していなかったためです。",
-        network_reset: "抽選なし：テストネットワークがリセットされたためです。",
+        ledger_unavailable: "抽選なし：必要な台帳をXRPLがもう保持していなかったためです。",
+        network_reset: "抽選なし：Testnetがリセットされたためです。",
       },
     },
     pieza: {
@@ -3185,30 +3189,30 @@ export const JA: Textos = {
     reglas: {
       titulo: "しくみ",
       boleto: (n: number) => `シーズン中にテーマを追った${n}週ごとに、チケットが1枚もらえます。ひと押しではチケットはもらえません。`,
-      entrar: "抽選ごとに署名ひとつで参加します。プロジェクトのアカウントへの0.000001 XRPの支払いで、ネットワークの最低額であり、料金ではありません。参加するのは、自分で申し込んだ人だけです。",
-      sitio: "有効なのは、サイトのリクエストから作られた参加だけです。抽選のメモを付けてネットワークに直接送られた支払いは参加になりません。削除も処分もされず、リストに印付きで載ります。",
+      entrar: "抽選ごとに署名ひとつで参加します。プロジェクトのアカウントへの0.000001 XRPの支払いで、XRPLの最低額であり、料金ではありません。参加するのは、自分で申し込んだ人だけです。",
+      sitio: "有効なのは、サイトのリクエストから作られた参加だけです。抽選のメモを付けてXRPLに直接送られた支払いは参加になりません。削除も処分もされず、リストに印付きで載ります。",
       antiguedad: (dias: number) => `リストが締め切られる時点で、最初にカウントされた票から${dias}日たっている必要があります。`,
       minimo: (n: number) => `参加者が${n}人に満たない場合、抽選は行われず、繰り越しもありません。`,
       persona: "同じ資金元のウォレットは1人として数えます。追放されたウォレットは参加できず、すでに当選していた場合は作品が取り消されます。",
       semanal: "毎週Weekly Treasureがあります。リストは月曜日の00:00（UTC）に締め切られます。1人が当選できるのはシーズンに1回です。",
       cierre: "シーズン終了時には、テーマごとにTopic Treasureがあり、そのテーマで投票した人が1人1枚のチケットで参加します。さらに、持っているチケットすべてで参加するSeason Crownがあります。",
-      suerte: (n: number) => `締め切りと同時に、リストがハッシュ付きで公開されます。当選者は、まだ存在しないレジャーのハッシュから決まります。締め切りのレジャーに${n}を足したもので、約1時間後です。誰にも選べません。`,
+      suerte: (n: number) => `締め切りと同時に、リストがハッシュ付きで公開されます。当選者は、まだ存在しない台帳のハッシュから決まります。締め切りの台帳に${n}を足したもので、約1時間後です。誰にも選べません。`,
       premio: "賞品はTreasureです。そのハッシュから生まれ、あなたのTroveに置かれる一点ものの作品です。トークンではなく、譲渡も販売もできず、経済的な価値はありません。",
       publico: "各抽選のリストは公開されます。ウォレット、週の数、チケットの枚数です。どのテーマか、誰に投票したかは表示されません。",
       terminos: "すべてのルールは{terminos:利用規約}にあります。",
     },
     actas: {
       titulo: "シーズン終了の記録",
-      entrada: "シーズンが終わるたびに、サイトはリストと結果のハッシュをネットワークに書き込みます。",
+      entrada: "シーズンが終わるたびに、サイトはリストと結果のハッシュを台帳に書き込みます。",
       cierre: "{fecha}の終了",
-      enRed: "ネットワーク上の記録を見る",
-      sinFirmar: "まだネットワークに書き込まれていません。",
+      enRed: "台帳の記録を見る",
+      sinFirmar: "まだ台帳に書き込まれていません。",
       huella: "記録のハッシュ",
       nota: "記録のメモ：データと、終了を祝う絵",
     },
     detalle: {
       volver: "すべての抽選",
-      estado: { open: "受付中", closed: "リスト締め切り済み：抽選のレジャーを待っています", drawn: "抽選済み", void: "抽選なし" },
+      estado: { open: "受付中", closed: "リスト締め切り済み：抽選の台帳を待っています", drawn: "抽選済み", void: "抽選なし" },
       entrantes: "参加した人",
       nadie: "まだ誰も参加していません。",
       columnas: { wallet: "ウォレット", semanas: "週", boletos: "チケット", nota: "メモ" },
@@ -3220,15 +3224,15 @@ export const JA: Textos = {
       llave: "シールの鍵（締め切り時に公開）",
       huellaLlave: "シールの鍵のハッシュ（発表時に公開）",
       sello: "シール",
-      ledgerCierre: "締め切りのレジャー",
-      ledgerSuerte: "抽選のレジャー",
-      huellaLedger: "抽選のレジャーのハッシュ",
+      ledgerCierre: "締め切りの台帳",
+      ledgerSuerte: "抽選の台帳",
+      huellaLedger: "抽選の台帳のハッシュ",
       semilla: "当選者を決めるテキスト",
       intento: (n: number) => `${n}回目：先に出たチケットは今シーズンすでに当選した人のものだったため、順番が次に移りました。`,
     },
     comprobar: {
       titulo: "自分で確かめる",
-      entrada: "ここに公開されている内容を使って、あなたのブラウザが同じ計算をします。レジャーのハッシュは、ネットワークのどのエクスプローラーでも読めます。週はサイトが数えます。ネットワークには票は載りますが、メッセージや「変わらず応援」は載らないからです。",
+      entrada: "ここに公開されている内容を使って、あなたのブラウザが同じ計算をします。台帳のハッシュは、XRPLのどのエクスプローラーでも読めます。週はサイトが数えます。台帳には票は載りますが、メッセージや「変わらず応援」は載らないからです。",
       boton: "計算する",
       haciendo: "計算しています…",
       lista: { bien: "リストのハッシュは、締め切り時に発表されたものと同じです。", mal: "リストのハッシュが、発表されたものと違います。" },
@@ -3718,7 +3722,7 @@ export const JA: Textos = {
     susTemporadas: "全シーズンを見る",
     huella: "ハッシュ",
     notaHuella: "シーズンが終わると、結果がハッシュとともに保存されます。ハッシュは最終結果の表から計算した短いコードです。保存するのはこのサイトで、現在XRPLには書き込まれません。",
-    guardado: "テストネットがリセットされる前に保存された結果です。投票はもうチェーン上にありません。",
+    guardado: "Testnetがリセットされる前に保存された結果です。投票はもう台帳上にありません。",
     paginas: "結果のページ",
     siguientes: "次へ",
     anteriores: "前へ",

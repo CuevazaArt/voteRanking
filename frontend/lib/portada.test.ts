@@ -42,7 +42,7 @@ test("niveles de fiesta", () => {
     snap(["wizards", 5], ["drivers", 5], ["kaiju", 4]));
   assert.deepEqual([wave.level, wave.candidate], [2, "drivers"]);
   assert.deepEqual(wave.reason, { kind: "climbed", name: "drivers", position: 2 });
-  assert.equal(partyReasonText(wave.reason!, FIESTA), "drivers subió al 2º lugar");
+  assert.equal(partyReasonText(wave.reason!, FIESTA), "drivers subió al 2.º lugar");
   // Racha: diez votos o más en diez minutos.
   assert.equal(partyLevel(before, snap(["wizards", 6], ["kaiju", 4], ["drivers", 1]), { votesLast10m: 10 }).level, 2);
   // Nuevo primer lugar: fiesta.

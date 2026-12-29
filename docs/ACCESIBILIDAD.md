@@ -45,7 +45,6 @@ Rule since December 28, 2026: **every link that leaves the site opens in a new t
 - **The trip to Xaman is not one of these links.** The button that opens Xaman or its sign request, the QR and the way back stay exactly as they are (FIRMA_EN_XAMAN.md) and do not go through this component.
 - **Not through it either:** links to the same page, downloads of the site's own images, `mailto:` links, and internal links, which use `Enlace`.
 - **Text written by fans** (the Jury Room, comments) is shown as plain text: an address in it is not a link. If that changes, those links go through the same component with `rel="ugc nofollow"`.
-- **Pending:** the explorer links of the Lucky Draw already open in a new tab with the same `rel`, but do not carry the notice yet. They are listed by hand in the guard test until that part is opened for changes.
 
 Two tests watch it. `frontend/lib/afuera.test.ts` reads the code: a hand-written `<a>` fails unless it is on its short list with a reason (the Xaman buttons, the internal exceptions, `mailto:`), and so does an outside address given to `Enlace`. `frontend/navegador/accesibilidad.test.ts` opens the built site: a footer link, one inside Help and the one in Contact open a new tab, say so in their name and leave the page where it was, and a page in each language has no outside link without it. `frontend/navegador-cuenta/lectura.test.ts` checks the explorer links of a vote.
 

@@ -231,7 +231,7 @@ test("6 a 12: revisar, pedir la firma, firmar, enviar, entrar, contar y celebrar
   Object.assign(xaman.creadas.at(-1)!, { firmada: "TX-OK", hex: hexHasta(500) });
   await foco();
   assert.deepEqual(estado(), ["escribiendo"]);
-  assert.match(hoja().textContent!, /Signed! Writing your vote on the chain/);
+  assert.match(hoja().textContent!, /Signed! Writing your vote on the ledger/);
   xaman.creadas.at(-1)!.red = "tesSUCCESS";
   await espera();
   assert.deepEqual(estado(), ["escribiendo"], "que la red lo aceptara todavía no es un voto contado");
@@ -265,7 +265,7 @@ test("falla: la red pone el pago en la fila, y se dice", async () => {
   await termina({ veredicto: null, leido: 500 });
   assert.deepEqual(estado(), ["no_entro"]);
   const alerta = hoja().querySelector("[role=alert]")!;
-  assert.match(alerta.textContent!, /didn't make it onto the chain.*Nothing was charged/, "se dice en el momento");
+  assert.match(alerta.textContent!, /didn't make it onto the ledger.*Nothing was charged/, "se dice en el momento");
   assert.ok(boton(hoja(), /^Give my vote/), "se puede votar otra vez");
   cubre("vencio");
   await abrir(null);
@@ -277,7 +277,7 @@ test("falla: con la hoja cerrada, la barra sigue el voto y dice cómo terminó",
   await firmar("avocado");
   await abrir(null);
   assert.match(barra()!.textContent!, /avocado.*Your vote is on its way/);
-  assert.match(dice(), /Your vote for avocado.*Writing your vote on the chain/);
+  assert.match(dice(), /Your vote for avocado.*Writing your vote on the ledger/);
   await abrirRecorrido();
   assert.equal(boton(recorrido(), "Copy details"), undefined);
   assert.deepEqual(estadoDe(recorrido()), ["escribiendo"]);
