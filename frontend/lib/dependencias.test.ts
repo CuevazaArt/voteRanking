@@ -2,8 +2,8 @@
 // mayor (docs/DEFECTOS.md, G1). Estas pruebas leen archivos, no ejecutan nada:
 // - postcss: Next 15 pide la 8.4.31, que tiene cuatro avisos. "overrides" en
 //   package.json le da una sin ellos; si alguien lo quita, aquí se nota.
-// - ECharts 5: las series "lines" escriben el nombre de cada dato en el globo
-//   sin escaparlo (se arregló en la 6.1). Aquí esas series van sin globo.
+// - ECharts: hasta la 6.1, las series "lines" escribían el nombre de cada dato en el
+//   globo sin escaparlo (CVE-2026-45249). Va la 6.1 o mayor, y esas series, sin globo.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -21,6 +21,14 @@ test("ningún postcss instalado es anterior a la 8.5.23", () => {
     const [mayor, menor, parche] = version!.split(".").map(Number);
     assert.ok(mayor * 1e6 + menor * 1e3 + parche >= 8_005_023, `${ruta} es la ${version}`);
   }
+});
+
+test("ECharts es la 6.1 o mayor", () => {
+  const { packages } = JSON.parse(readFileSync(join(RAIZ, "package-lock.json"), "utf8")) as {
+    packages: Record<string, { version?: string }>;
+  };
+  const [mayor, menor] = packages["node_modules/echarts"].version!.split(".").map(Number);
+  assert.ok(mayor * 1e3 + menor >= 6_001, `echarts es la ${packages["node_modules/echarts"].version}`);
 });
 
 test("las series de líneas que viajan no abren globo", () => {
