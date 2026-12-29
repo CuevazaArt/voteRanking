@@ -19,7 +19,7 @@ The rule: **nothing is deleted and no address stops working.** Whatever is not t
 | Screen | In view | Behind its door |
 | --- | --- | --- |
 | Home page | The theater with its topic, the search box, the eight topics at the front and the welcome | `#more-topics`, `#tendencias`, `#grand-ranking`, `#pulse`, `#party`; the size of the party, under the theater |
-| A topic | The topic, **the voting table**, the podium, the comments and the conversation | `#my-ribbon` and `#charts` (the charts, the Boosts, the all-time total and the seasons) |
+| A topic | The topic, **the voting table**, the podium (on a phone, the first three in one low row), the comments and the conversation | `#how-voting-works` (the full voting rules, under the list), `#my-ribbon` and `#charts` (the charts, the Boosts, the all-time total and the seasons) |
 | After voting | The party, "What's next" (comment, share, the next topic) and its place in the ribbon | "Keep voting", with the other topics, Trove and voting again. On screens of 960 px or more it comes open, at the side |
 | The footer | The notices, Help, Terms and Privacy | The other links of the site |
 

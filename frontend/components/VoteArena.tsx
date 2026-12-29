@@ -324,13 +324,16 @@ export default function VoteArena({
         </ol>
       </LayoutGroup>
       {reportable && <NotaDeReporte />}
-      <p className="note">
-        {t.reglas(
-          duration(cooldownSeconds, todos.tiempo), maxPaid,
-          [2, 3, 4].map((n) => formatXrp(costUnit * (n - 1) ** 2, todos.localidad)),
-        )}
-        {(status.price_scale ?? priceScale) ? ` ${t.freno}` : ""}
-      </p>
+      {/* Las reglas completas, a un toque: a la vista ocupaban nueve renglones en un celular (docs/PUERTAS.md). */}
+      <Puerta id="how-voting-works" titulo={t.comoSeVota} nota={t.comoSeVotaNota}>
+        <p className="note">
+          {t.reglas(
+            duration(cooldownSeconds, todos.tiempo), maxPaid,
+            [2, 3, 4].map((n) => formatXrp(costUnit * (n - 1) ** 2, todos.localidad)),
+          )}
+          {(status.price_scale ?? priceScale) ? ` ${t.freno}` : ""}
+        </p>
+      </Puerta>
 
       <VoteSheet
         season={season} seasonEndsAt={seasonEndsAt}

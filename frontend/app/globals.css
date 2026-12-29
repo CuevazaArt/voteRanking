@@ -625,6 +625,25 @@ th { font-weight: 700; color: var(--muted); }
 .place-number { font-size: 1.8rem; font-weight: 900; color: var(--medal, var(--text)); }
 .place-name { font-size: 1.25rem; font-weight: 800; }
 .place-votes { color: var(--muted); }
+/* En un celular los tres primeros van en una fila baja, con el primero en medio, como en la computadora:
+   debajo de la lista de votar, el podio solo la resume. El de los fans es su página y sigue grande. */
+@media (max-width: 719px) {
+  .podium-big:not(.fans-podio) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+  .podium-big:not(.fans-podio) li { gap: 0; padding: 10px 6px 12px; border-radius: 16px; }
+  .podium-big:not(.fans-podio) .place-1 { order: 2; padding: 12px 6px 20px; }
+  .podium-big:not(.fans-podio) .place-2 { order: 1; }
+  .podium-big:not(.fans-podio) .place-3 { order: 3; }
+  .podium-big:not(.fans-podio) .pimg { width: 44px; height: 44px; }
+  .podium-big:not(.fans-podio) .place-1 .pimg { width: 54px; height: 54px; }
+  .podium-big:not(.fans-podio) .place-img { margin-bottom: 2px; }
+  .podium-big:not(.fans-podio) .place-number { font-size: 1.15rem; line-height: 1.2; }
+  .podium-big:not(.fans-podio) .place-name {
+    max-width: 100%; font-size: 1rem; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .podium-big:not(.fans-podio) .place-votes { font-size: 0.88rem; }
+  .podium-big:not(.fans-podio) .mover { margin-top: 0; font-size: 0.78rem; line-height: 1.2; }
+}
 
 .vote-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .vote { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

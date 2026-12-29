@@ -15,6 +15,11 @@
 .puerta > details > summary:hover h2 { color: var(--link); }
 .puerta-nota { grid-column: 1; color: var(--muted); font-size: 0.95rem; font-weight: 400; }
 .puerta-adentro { padding: 4px 16px 16px; }
+/* Dentro de la mesa de votar la puerta es chica: no compite con los botones de votar. */
+.arena .puerta { margin: 12px 0 0; border-radius: 14px; }
+.arena .puerta > details > summary { border-radius: 13px; padding: 8px 14px; }
+.arena .puerta > details > summary h2 { font-size: 1.1rem; }
+.arena .puerta .note { margin: 0; }
 /* Las tarjetas de adentro no repiten la caja de la puerta. */
 .puerta-adentro > :first-child { margin-top: 0; }
 .puerta-adentro > :last-child { margin-bottom: 0; }

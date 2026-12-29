@@ -724,6 +724,9 @@ export const ES = {
       empujonesTuyos: (n: number) => cuenta(n, "Empujón tuyo", "Empujones tuyos"),
       votarPor: (nombre: string) => `Votar por ${nombre}`,
       votar: "Votar",
+      /** La puerta que guarda las reglas, debajo de la lista, y lo que dice de ellas sin abrirla. */
+      comoSeVota: "Cómo se vota",
+      comoSeVotaNota: "Un voto por temporada, sin precio, y lo puedes mover",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `Tu voto: uno por wallet en este tema, cada temporada, sin precio, y se puede mover cada ${espera}. El ranking sale solo de estos votos. `
         + `Empujones: hasta ${tope} en este tema por temporada, pagados con XRP de prueba, cada uno más caro que el anterior (${precios.join(", ")}…), `

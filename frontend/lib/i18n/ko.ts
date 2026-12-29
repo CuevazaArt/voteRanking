@@ -682,6 +682,8 @@ export const KO: Textos = {
       empujonesTuyos: (n: number) => `내 밀어주기 ${numero(n)}회`,
       votarPor: (nombre: string) => `${nombre}에 투표하기`,
       votar: "투표하기",
+      comoSeVota: "투표는 이렇게 해요",
+      comoSeVotaNota: "시즌마다 한 표, 가격은 없고 나중에 옮길 수 있어요",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `내 한 표: 이 주제에서 시즌마다 지갑 하나에 1표이고, 가격이 없으며 ${espera}마다 옮길 수 있어요. 순위는 이 표로만 정해져요. `
         + `밀어주기: 이 주제에서 시즌마다 최대 ${tope}회이고 테스트용 XRP로 내요. 할 때마다 이전보다 비싸지며(${precios.join(", ")}…) `

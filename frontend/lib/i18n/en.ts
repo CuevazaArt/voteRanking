@@ -700,6 +700,9 @@ export const EN: Textos = {
       empujonesTuyos: (n: number) => `${cuenta(n, "Boost", "Boosts")} from you`,
       votarPor: (nombre: string) => `Vote for ${nombre}`,
       votar: "Vote",
+      /** La puerta que guarda las reglas, debajo de la lista, y lo que dice de ellas sin abrirla. */
+      comoSeVota: "How voting works",
+      comoSeVotaNota: "One vote each season, no price, and you can move it",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `Your vote: one per wallet in this topic each season, at no price, and you can move it every ${espera}. The ranking comes only from these votes. `
         + `Boosts: up to ${tope} in this topic each season, paid with test XRP, each one pricier than the last (${precios.join(", ")}…), `

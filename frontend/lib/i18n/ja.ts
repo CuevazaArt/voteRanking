@@ -673,6 +673,8 @@ export const JA: Textos = {
       empujonesTuyos: (n: number) => `あなたのひと押し：${numero(n)}回`,
       votarPor: (nombre: string) => `${nombre}に投票する`,
       votar: "投票する",
+      comoSeVota: "投票のしくみ",
+      comoSeVotaNota: "シーズンごとに1票。値段はなく、あとで動かせます",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `あなたの1票：このテーマで、シーズンごとにウォレット1つにつき1票。値段はなく、${espera}ごとに動かせます。順位はこの票だけで決まります。`
         + `ひと押し：このテーマで、シーズンごとに${tope}回まで。テスト用XRPで支払い、1回ごとに前より高くなり（${precios.join("、")}…）、`

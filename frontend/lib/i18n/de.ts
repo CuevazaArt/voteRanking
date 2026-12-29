@@ -701,6 +701,8 @@ export const DE: Textos = {
       empujonesTuyos: (n: number) => `${cuenta(n, "Schub", "Schübe")} von dir`,
       votarPor: (nombre: string) => `Abstimmen für ${nombre}`,
       votar: "Abstimmen",
+      comoSeVota: "So funktioniert die Abstimmung",
+      comoSeVotaNota: "Eine Stimme pro Saison, ohne Preis, und du kannst sie verschieben",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `Deine Stimme: eine pro Wallet in diesem Thema, in jeder Saison, ohne Preis. Du kannst sie verschieben, Wartezeit dazwischen: ${espera}. Das Ranking entsteht nur aus diesen Stimmen. `
         + `Schübe: bis zu ${tope} in diesem Thema pro Saison, bezahlt mit Test-XRP, jeder teurer als der davor (${precios.join(", ")}…), `

@@ -680,6 +680,8 @@ export const PT: Textos = {
       empujonesTuyos: (n: number) => cuenta(n, "Empurrão seu", "Empurrões seus"),
       votarPor: (nombre: string) => `Votar em ${nombre}`,
       votar: "Votar",
+      comoSeVota: "Como funciona o voto",
+      comoSeVotaNota: "Um voto por temporada, sem preço, e você pode mudá-lo",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `Seu voto: um por carteira neste tema, em cada temporada, sem preço, e dá para movê-lo a cada ${espera}. O ranking sai só desses votos. `
         + `Empurrões: até ${tope} neste tema por temporada, pagos com XRP de teste, cada um mais caro que o anterior (${precios.join(", ")}…), `
