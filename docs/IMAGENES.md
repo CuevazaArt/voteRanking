@@ -4,12 +4,12 @@
 
 ## 1. What was decided (December 21, 2026)
 
-1. **Cloudflare R2:** the photos (point 10) and the fan art (point 16) are stored there. Whoever administers the project opens the account.
+1. **Private storage:** the photos (point 10) and the fan art (point 16) are stored there, outside the database. Whoever administers the project opens the account.
 2. The photo is **optional and can be deleted**, lives on our server and never goes to XRPL. Without a photo, everyone keeps their drawn creature.
 3. **The project's own domain is decided later.** The filter against child abuse material needs it, so everything stays switched off in the meantime.
 4. **A single reviewer for now:** during the alpha one person reviews.
 
-## 2. The numbers (provisional, proposed by Claude)
+## 2. The numbers (provisional, proposed by the AI assistant)
 
 They live together in `ImageRules` (`indexer/voteranking_indexer/images.py`).
 
@@ -45,7 +45,7 @@ Photos of other people, sexual content, logos and copies of official art are not
 | The team rejects it or takes it down | It is deleted |
 | It is marked as possible child abuse | **It is sealed** (section 5) |
 
-A copy can remain visible for up to 10 minutes on Cloudflare's network and in the browsers that already opened it. If someone downloaded it, there is no way to take it from them.
+A copy can remain visible for up to 10 minutes on the network that serves the images and in the browsers that already opened it. If someone downloaded it, there is no way to take it from them.
 
 If the storage does not answer, the deletion is noted (`image_trash`) and is repeated at the next change or at startup.
 
@@ -57,31 +57,31 @@ When that reason is chosen, the image stops being shown, leaves the public bucke
 
 It is not deleted because, in the United States, [the law](https://www.law.cornell.edu/uscode/text/18/2258A) requires providers to report it to NCMEC and to keep what was reported for one year. Whether that applies to this project, and what other jurisdictions require, is for the lawyer to say. The steps are in the [guide](GUIA_IMAGENES.md).
 
-**The filter does not replace the review.** [Cloudflare compares](https://developers.cloudflare.com/changelog/2025-02-04-easier-onboarding-for-csam-scanning-tool) the images with lists of already known material when they enter its cache, that is, after they are published. What waits in the tray has not gone through it yet, and it does not detect what is new or unknown.
+**The filter does not replace the review.** The filter compares the images with lists of already known material once they are being served, that is, after they are published. What waits in the tray has not gone through it yet, and it does not detect what is new or unknown.
 
 ## 6. How it is built
 
 | Part | Where |
 | --- | --- |
 | Rules, review and cleanup | `indexer/voteranking_indexer/images.py` |
-| Storage (R2, with two buckets) | `indexer/voteranking_indexer/storage.py` |
+| Storage (two buckets, one private and one public) | `indexer/voteranking_indexer/storage.py` |
 | Tables `fan_images` and `image_trash` | the `imagenes_de_fans` migration |
 | What is missing to switch on | `Settings.images_missing()` in `config.py` |
 | Photo, fan art and tray | `frontend/components/Fotos.tsx`, `ImageTray.tsx` |
 
-- **New libraries in the reader:** Pillow, to open and redraw images, and boto3, to talk to R2. boto3 is only loaded if there are keys.
+- **New libraries in the reader:** Pillow, to open and redraw images, and boto3, to talk to the storage. boto3 is only loaded if there are keys.
 - The site shows them only if the reader offers them in `/me`. With the reader switched off no button appears.
-- The file goes through the site's bridge (`/api/forum`), the same as posts. Vercel cuts off at 4.5 MB, and that is why the cap is 4.
+- The file goes through the site's bridge (`/api/forum`), the same as posts. The web host cuts off a little above 4 MB, and that is why the cap is 4.
 - The photo does **not** go into the images for sharing on social networks: those copies could no longer be deleted. The drawn creature stays there.
 - One image is opened at a time, because the server is small.
 
-**Switching them off in an emergency:** empty `VR_IMAGENES` in Render. They stop being shown and received across the whole site. So that their direct addresses stop opening too, the domain has to be disabled on the public bucket.
+**Switching them off in an emergency:** empty `VR_IMAGENES` on the server. They stop being shown and received across the whole site. So that their direct addresses stop opening too, the domain has to be disabled on the public bucket.
 
 ## 7. What is left to verify
 
-- **With real R2:** the tests use an in-memory storage and a fake S3 server.
-- The Cloudflare filter on the domain, when it exists.
-- The memory on Render (512 MB) with large photos.
+- **With the real storage:** the tests use an in-memory storage and a fake S3 server.
+- The filter on the domain, when it exists.
+- The server's memory with large photos.
 - On a real phone: choosing from the camera and from the gallery.
 - The texts in Japanese, Korean, Portuguese and German, with a native speaker.
 - The lawyer: [legal/borrador-imagenes.md](legal/borrador-imagenes.md).

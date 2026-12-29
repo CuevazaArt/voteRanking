@@ -48,7 +48,7 @@ That text weighs 891 bytes. With the vote's note, the payment carries 977 of the
 2. **The vote never fails because of the art.** If the piece does not exist, does not fit, is not ASCII or something breaks while building it, the vote is requested without it (`arte.py`, `WalletRequests._art`). The season for the seal is remembered for ten minutes: the art does not add a query to each vote. Building the note takes about 7 millionths of a second.
 3. **Only our own pieces.** They come from the site's own drawings and from the catalog texts, made in advance (`herramientas/arte`). Never free text from fans.
 4. **Testnet only**, like everything else for now.
-5. **Switched off until someone switches it on** (section 4).
+5. **Switched off until someone switches it on** (section 5).
 
 ## 2. Why it is text 38 characters wide
 
@@ -90,7 +90,7 @@ The network measures the notes once they are serialized: each note with its wrap
 
 ## 5. How it is switched on
 
-With the reader's variable `VR_ARTE_DEL_VOTO`, in Render:
+With the reader's variable `VR_ARTE_DEL_VOTO`, on the server:
 
 | Value | What happens |
 | --- | --- |
@@ -98,9 +98,9 @@ With the reader's variable `VR_ARTE_DEL_VOTO`, in Render:
 | one or more wallets, separated by commas | Only the votes of those wallets carry art. This is useful to see it on a phone before opening it. |
 | `1` | All votes carry art. |
 
-It is not in `render.yaml` on purpose: every change to that file makes Render apply its values again. There is art only when the server requests the signatures (`VR_XAMAN_API_SECRET`, [CUENTA.md](CUENTA.md)); on the old path, in which the browser builds the payment, votes go without art.
+It is not in the server's configuration file on purpose: every change to that file applies its values again. There is art only when the server requests the signatures (`VR_XAMAN_API_SECRET`, [CUENTA.md](CUENTA.md)); on the old path, in which the browser builds the payment, votes go without art.
 
-To try it on a phone: put the test wallet there, wait for Render to restart the reader, and vote. Xaman shows the drawing before signing and Trove shows it afterwards.
+To try it on a phone: put the test wallet there, wait for the reader to restart, and vote. Xaman shows the drawing before signing and Trove shows it afterwards.
 
 ## 6. Where it is seen
 
@@ -114,6 +114,6 @@ With `herramientas/arte` (its [README](../herramientas/arte/README.md)), by hand
 
 ## 8. What is still to be checked
 
-- **Xaman on a real phone:** that the width is enough, that it respects line breaks, and how it looks with the light theme. What is known comes from its code and from a screenshot of a test phone.
-- **A real payment on Testnet with the two notes**, and how each explorer shows it. Testnet cannot be reached from where this was built.
+- **Xaman on a real phone:** on December 28, 2026 a vote with its art was seen in Xaman, on Android, in the form with the QR in letters that was dropped that same day ([QR_DEL_VOTO.md](QR_DEL_VOTO.md), section 7). For the art in plain characters it is still to be seen that the width is enough, that it respects line breaks, and how it looks with the light theme.
+- **How each explorer shows the two notes.** That vote of December 28 is a real payment on Testnet that carries them.
 - With many long notes, the signing screen gets taller: the button to sign ends up at the bottom.

@@ -10,7 +10,7 @@ The three legal drafts that asked for a contact already point here: privacy (acc
 
 ## 1. What the person sees
 
-1. In the footer of every page there is a link, **Contact**, that leads to `/contacto` (in the six languages).
+1. In the footer of every page there is a link, **Contact**, that leads to `/contact` (in the six languages).
    The page says at the top that no wallet or account is needed (Help says the same when it sends people to this form).
 2. They choose what they are writing about: **My data**, **Take content down**, **Press and partnerships**, **Something isn't working** or **Something else**. Each reason explains in one line what it is for.
 3. They write their name, their email (only to reply to them; it is not published) and the message. If they ask for a takedown, they also say which content: its link, or the ranking and the candidate.
@@ -42,7 +42,7 @@ All the numbers are provisional, like the rest of the paradigm: they are in `Con
 In the `contact_messages` table (migration `0008_contacto.sql`): reference number, reason, name, email, content in question, message, language of the page, date and status.
 
 - **The internet address is not stored.** Only a fingerprint that changes every day and that serves to count the submissions; with it nobody can be followed from one day to the next.
-- **The fingerprint cannot be undone.** Since December 21, 2026 it carries a random salt for that day (`huella.py`, table `daily_salts`), which is deleted after two days at most. Before, whoever had the server's key could try all the addresses until hitting the right one; the fingerprints stored before that change still have that limit.
+- **After two days at most, the fingerprint cannot be undone.** Since December 21, 2026 it carries a random salt for that day (`huella.py`, table `daily_salts`), which is then deleted. While the salt exists, whoever has the database and the server's key at the same time could undo it ([REPORTE_RAPIDO.md](REPORTE_RAPIDO.md)). Before, whoever had the server's key could try all the addresses until hitting the right one; the fingerprints stored before that change still have that limit.
 - The messages **never** go into the public moderation log.
 - The `contact_tickets` table keeps the tickets already used for one day, so that they do not work twice.
 - **Pending with the lawyer:** how long the messages are kept. Today they are not deleted automatically.
@@ -51,8 +51,8 @@ In the `contact_messages` table (migration `0008_contacto.sql`): reference numbe
 
 **There is no notification when a message arrives**: with no email, someone has to go in and look.
 
-1. **The inbox**, at `/contacto/bandeja`. Only the admin sees it (the wallet in `VR_ADMIN_WALLETS`), who signs in by signing with Xaman the same as in the forum's moderation. It shows the new, handled and discarded messages; each one can be marked, and the "Reply by email" button opens the mail program with the reference number in the subject. It depends on the site having its Xaman key (`NEXT_PUBLIC_XAMAN_API_KEY` in Vercel): **while it is missing, the inbox cannot be opened.**
-2. **Meanwhile, in Neon**, with the SQL editor:
+1. **The inbox**, at `/contact/inbox`. Only the admin sees it (the wallet in `VR_ADMIN_WALLETS`), who signs in by signing with Xaman the same as in the forum's moderation. It shows the new, handled and discarded messages; each one can be marked, and the "Reply by email" button opens the mail program with the reference number in the subject. It depends on the site having its Xaman key (`NEXT_PUBLIC_XAMAN_API_KEY` on the web host): **while it is missing, the inbox cannot be opened.**
+2. **Meanwhile, in the database**, with this query:
 
 ```sql
 SELECT folio, reason, name, email, content_ref, body, created_at
@@ -64,13 +64,13 @@ ORDER BY created_at DESC;
 ## 5. Where each thing lives
 
 - Server: `indexer/voteranking_indexer/contact.py` and the `/jury-room/contact...` routes in `api.py`. They live under `/jury-room` to use the bridge that already exists, with no new parts.
-- Site: `/contacto` (`components/ContactForm.tsx`), `/contacto/bandeja` (`components/ContactInbox.tsx`), the footer link and the logic in `lib/contacto.ts`.
+- Site: `/contact` (`components/ContactForm.tsx`), `/contact/inbox` (`components/ContactInbox.tsx`), the footer link and the logic in `lib/contacto.ts`.
 - Texts: the `contacto` section of each dictionary (`frontend/lib/i18n/`). The translations are drafts, like the others.
 - Tests: `indexer/tests/test_contacto.py` and `frontend/lib/contacto.test.ts`.
 
 | Variable | Where | What for |
 | --- | --- | --- |
-| `VR_CONTACT_SECRET` | Render (reader), optional | The key that signs the tickets. If it is missing, it is derived from `DATABASE_URL`, which is already secret: nothing needs to be configured. |
+| `VR_CONTACT_SECRET` | The server (reader), optional | The key that signs the tickets. If it is missing, it is derived from `DATABASE_URL`, which is already secret: nothing needs to be configured. |
 
 ## 6. What is missing
 

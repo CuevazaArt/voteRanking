@@ -23,17 +23,17 @@
 The rule is **few pieces, and each one grows by changing plan, not technology**. The code that already exists is respected (`frontend/` in Next.js and `indexer/` in Python).
 
 ```
-[Browser] --(explores without a wallet)--> [Site: Next.js on Vercel] --(signs the vote)--> [Xaman] --> [XRPL Testnet]
+[Browser] --(explores without a wallet)--> [Site: Next.js, web host] --(signs the vote)--> [Xaman] --> [XRPL Testnet]
                                                 |                                                      |
                                                 v                                                      v
-                                      [PostgreSQL on Neon] <------- writes votes -------- [Python reader + API, always on]
+                                      [Managed PostgreSQL] <------- writes votes -------- [Python reader + API, always on]
                                                 |
-                                      [Images on Cloudflare R2]
+                                      [Images in private storage]
 ```
 
-### 2.1 Flagship site: Next.js on Vercel
+### 2.1 Flagship site: Next.js on a web host
 - **What it does:** the explorer (home page with trends, search, each ranking's pages), the charts, the voting flow with Xaman and the forum.
-- **Why:** it is already written in Next.js, React and TypeScript with ECharts. Vercel is the natural home of Next.js: every change in GitHub is published by itself, with a preview per branch.
+- **Why:** it is already written in Next.js, React and TypeScript with ECharts. On a host made for Next.js every change in GitHub is published by itself, with a preview per branch.
 - **How it scales:** the ranking pages are stored in the CDN and refreshed every few seconds; more traffic means a bigger plan, not another technology. Each read is kept for 15 seconds; the first visit after that waits for the new one instead of seeing the old one, and if the reader does not answer it sees the last one there was (`lib/alDia.ts`).
 - **Charts:** ECharts covers bars, timeline, radar and **network graphs** (for the multidimensional network). The celebration already exists in `lib/celebrate.ts`.
 
@@ -48,7 +48,7 @@ The rule is **few pieces, and each one grows by changing plan, not technology**.
 - **A network data model, not a tree:** elements (nodes) and relations (edges with a type: "belongs to", "is a subcategory of", "competes in"). This way the forest and any other way of organizing fit without redoing tables.
 - **How it scales:** increase the size; read-only replicas for the explorer; a dedicated search engine (Meilisearch or Typesense) when Postgres is no longer enough.
 
-### 2.4 Images: Cloudflare R2
+### 2.4 Images: private storage
 - Donated art and cards for social networks. It is paid by storage space and data egress costs nothing.
 
 ### 2.5 Wallet: Xaman on Testnet
@@ -61,9 +61,9 @@ A dedicated cache (Redis), a dedicated search engine, job queues, an XRPL node o
 
 | Decision | Status | Detail |
 |---|---|---|
-| Neon or Supabase | **[Decided] Neon** | The founder asked about the classic account with email to collect voluntary data. It was decided: in the alpha, the voluntary data (age, country, interests) is tied to the wallet with consent, and the database is left ready to add accounts with email later. |
+| Database only, or database with accounts included | **[Decided] Database only** | The founder asked about the classic account with email to collect voluntary data. It was decided: in the alpha, the voluntary data (age, country, interests) is tied to the wallet with consent, and the database is left ready to add accounts with email later. |
 | Own forum or Discourse | **[Decided] Own forum** | To have more power and control. |
-| Where the reader lives | **[Decided] Render** | It takes work off a small team. A $7 per month service in the alpha. |
+| Where the reader lives | **[Decided] A managed server** | It takes work off a small team. A few dollars per month in the alpha. |
 | Writing in the forum | **[Decided] Only with a wallet until maturity is reached** | Reading and exploring stay without a wallet. |
 | When to move to PostgreSQL | **[Decided] From the start** | It makes transitions and costs easier later, and leaves experience in its use. In milestone 1 SQLite was removed completely: the tests also run against PostgreSQL. |
 | New members in a consolidated ranking | **[Decided] Yes, by periodic rounds, entering from the bottom** | No inherited votes; their history starts that day. How often there are rounds: [Open]. |
@@ -112,7 +112,7 @@ Each milestone ends with something that can be used. No dates are set: the pace 
 
 | Milestone | Deliverables | Ready when |
 |---|---|---|
-| **0. Foundations** | PR from `primera-version` to `main`; automatic tests on GitHub; preview on Vercel; reader on Render; database on Neon | Every change is published by itself and the tests pass |
+| **0. Foundations** | PR from `primera-version` to `main`; automatic tests on GitHub; preview of each branch; reader on its server; managed database | Every change is published by itself and the tests pass |
 | **1. Data as a network** | Schema in Postgres with nodes and relations, seasons, season snapshots, history of positions and vote in force versus historical; migration from SQLite. **Built in December 2026:** see [DATOS_EN_RED.md](DATOS_EN_RED.md) | The reader stores votes in Postgres and everything can be rebuilt by reading the Testnet |
 | **2. Explorer** | Home page with trends, search, ranking pages with bars, timeline, radar and network view. **Built in December 2026**, with the provisional paradigm of quarterly seasons and 7 days of waiting (see [DATOS_EN_RED.md](DATOS_EN_RED.md), 4.8) | Someone without a wallet finds a ranking and understands its history |
 | **3. Vote and party** | Polished voting flow with Xaman, moving the free vote with waiting time, guide to create a test wallet, celebration in two beats, image to share. **Built in December 2026.** Since December 17 voting works with Xaman on the Testnet on the published site ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)). "Practice mode" remains only for when the Xaman key is missing, as when working locally (see [VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). Sub-milestone: a visual identity of its own and sounds with files on the base of [SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md) | A new fan votes in a few taps from the phone |
@@ -123,26 +123,25 @@ After the alpha: public beta on Testnet or Mainnet, depending on what was learne
 
 ## 6. Associated costs
 
-Prices reviewed on December 13, 2026 on official pages (sources at the end). In dollars, without taxes; they change often, so it is advisable to review them before contracting.
+Prices reviewed on December 13, 2026 on the official pages of the providers. In dollars, without taxes; they change often, so it is advisable to review them before contracting.
 
 ### 6.1 Monthly infrastructure by stage
 
 | Piece | Alpha (Testnet, few fans) | Public beta (thousands of users) | Mainnet and growth |
 |---|---|---|---|
-| Site (Vercel) | $0, Hobby plan | $20, Pro plan (includes $20 of usage) | $20 + extra usage; hundreds at large scale |
-| Reader + API (Render) | $7 (512 MB) | $7 to $25 | Several machines, hundreds |
-| Database (Neon) | $0, Free plan (1 GB per project) | By usage: $0.106 per compute hour and $0.35 per GB-month; tens of dollars | Hundreds, with replicas |
-| Images (R2) | $0 (10 GB free) | Cents to a few dollars | Tens |
+| Site (web host) | $0 | About $20 | About $20 + extra usage; hundreds at large scale |
+| Reader + API (server) | About $7 | $7 to $25 | Several machines, hundreds |
+| Database | $0 | By usage: tens of dollars | Hundreds, with replicas |
+| Images (private storage) | $0 | Cents to a few dollars | Tens |
 | Error alerts | Free plan of a tool such as Sentry (not verified today) | The same or a few dollars | Tens |
 | **Approximate total** | **about $7 per month** | **$30 to $80 per month** | **$150 and up, depending on traffic** |
 
 Notes:
-- With Hetzner instead of Render, the alpha drops to about €5.49 per month.
-- Vercel Hobby does not allow buying more usage and Vercel presents Pro as the plan for businesses; it is advisable to move to Pro before receiving real money.
-- If Neon Free falls short, its paid plan has no monthly minimum.
+- With a server run by the team itself instead of a managed one, the alpha costs a little less per month.
+- The free plans do not allow buying more usage, or are not meant for businesses; it is advisable to move to paid plans before receiving real money.
 
 ### 6.2 One-time or yearly costs
-- **Domain:** `voteranking.app` was bought on December 23, 2026 at Cloudflare ([DOMINIO.md](DOMINIO.md)). Cloudflare Registrar charges the registry price with no markup; what was paid is not recorded in the guides.
+- **Domain:** `voteranking.app` was bought on December 23, 2026 ([DOMINIO.md](DOMINIO.md)). What was paid is not recorded in the guides.
 - **Legal review** (terms, privacy, license, legal form): to be quoted with a lawyer; there is no reliable reference price.
 - **Trademark registration** of the name, if it is decided: to be quoted.
 
@@ -166,13 +165,6 @@ Development is done with **an AI assistant** while the available credit lasts, a
 
 ## Sources (consulted on December 13, 2026)
 
-- Vercel, pricing: https://vercel.com/pricing
-- Neon, pricing: https://neon.com/pricing
-- Supabase, pricing: https://supabase.com/pricing
-- Render, pricing: https://render.com/pricing
-- Hetzner Cloud, Regular Performance: https://www.hetzner.com/cloud/regular-performance/
-- Cloudflare R2, pricing: https://developers.cloudflare.com/r2/pricing/
-- Cloudflare Registrar, `.com`: https://www.cloudflare.com/application-services/products/registrar/buy-com-domains
 - XRPL, reserves: https://xrpl.org/docs/concepts/accounts/reserves
 - XRPL, transaction cost: https://xrpl.org/docs/concepts/transactions/transaction-cost
 - Xaman, developers: https://xaman.app/developers and https://docs.xaman.dev/

@@ -64,11 +64,10 @@ It was reviewed against the code with the WCAG 2.1 AA list. The review with a br
 
 ## 6. What is left to verify
 
-None of this could be tested without accounts:
+On December 17, 2026 the first real votes, one free and one paid, were signed with Xaman on the Testnet on the published site ([ALPHA_CERRADA.md](ALPHA_CERRADA.md)). What has no recorded test yet:
 
-- The connection and the signature with **the real Xaman** (API key, link on the phone, QR on the computer, notice to the phone).
+- Each way of reaching **the real Xaman**, one by one: link on the phone, QR on the computer, notice to the phone.
 - That the payment identifier Xaman hands over is the one the reader stores, to confirm the vote.
-- A real vote on the **Testnet** read by the reader on Render, end to end.
 - The share image seen in real social networks and messengers (it needs `NEXT_PUBLIC_SITE_URL` with the public address).
 
 ## 7. Pending from other milestones
