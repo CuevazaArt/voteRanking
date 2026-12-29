@@ -96,6 +96,18 @@ test("varios toques son uno: cuenta el último", async () => {
   assert.equal(hoja().open, false, "volvió a abrirse sola");
 });
 
+test("un toque que el botón ya respondió, justo al terminar de cargar, no se repite: cerrada la hoja, no vuelve a abrirse", async () => {
+  await act(async () => {
+    raiz = hydrateRoot(caja, pagina());
+    votar(1).click(); // React termina de cargar esta parte en ese momento y responde; la mesa todavía no avisó que ya puede
+    await respiro(20);
+  });
+  assert.equal(hoja().open, true, "el botón respondió solo");
+  await act(async () => { hoja().close(); await respiro(20); });
+  await espera(2_700); // lo más que la mesa espera para repetir un toque guardado
+  assert.equal(hoja().open, false, "volvió a abrirse sola");
+});
+
 test("Connect wallet, tocado tres veces antes de cargar, pide una sola firma", async () => {
   conectar().click(); conectar().click(); conectar().click();
   await carga();

@@ -3,6 +3,7 @@ import { useId, useRef } from "react";
 import { haptic } from "@/lib/celebrate";
 import { displayName } from "@/lib/explorer";
 import { rutaDelTema, rutaDelVotoPreparado } from "@/lib/rutas";
+import { alPintar, enfocarElPrimero } from "@/lib/foco";
 import { cue } from "@/lib/sound";
 import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
@@ -19,13 +20,16 @@ export function OfrecerPractica({ topic, candidate, nombre, nombreDe, alGuardar 
 }) {
   const t = useTextos().practica;
   const { ofrece, en, guardando, problema, guardar, quitar } = usePractica();
+  const caja = useRef<HTMLDivElement>(null);
   if (!ofrece) return null;
   const mia = en(topic);
   return (
-    <div className="practica-oferta">
+    <div className="practica-oferta" ref={caja}>
       {mia && <p><Rico frase={t.aqui} con={{ nombre: <strong>{nombreDe(mia.candidate)}</strong> }} /></p>}
       {mia?.candidate === candidate ? (
-        <button type="button" className="link-button" disabled={guardando} onClick={() => void quitar(topic)}>{t.quitar}</button>
+        <button type="button" className="link-button" disabled={guardando}
+                // En su lugar queda el de practicar: el foco pasa ahí.
+                onClick={() => void quitar(topic).then((listo) => { if (listo) alPintar(() => enfocarElPrimero(caja.current?.querySelector("button"))); })}>{t.quitar}</button>
       ) : (
         <>
           <button type="button" className="secondary" disabled={guardando}
@@ -82,7 +86,8 @@ export function MiPractica({ topic }: { topic: string }) {
   return (
     <p className="practice-note">
       <Rico frase={t.aqui} con={{ nombre: <strong>{displayName(mia)}</strong> }} />{" "}
-      <button type="button" className="link-button" disabled={guardando} onClick={() => void quitar(topic)}>{t.quitar}</button>
+      <button type="button" className="link-button" disabled={guardando}
+              onClick={() => void quitar(topic).then((listo) => { if (listo) document.getElementById("votar-titulo")?.focus(); })}>{t.quitar}</button>
       {problema && <span className="sheet-error" role="alert">{problema}</span>}
     </p>
   );
@@ -109,9 +114,9 @@ export function PracticasEnTrove() {
             </span>
             <span className="practica-botones">
               <Enlace href={rutaDelVotoPreparado(v.topic, v.candidate)} className="button-link secondary">{t.votar}</Enlace>
-              {/* Al quitarla se va su renglón: el foco vuelve al título. */}
+              {/* Al quitarla se va su renglón: el foco vuelve al título, o al de la página si era la última. */}
               <button type="button" className="link-button" disabled={guardando} aria-label={t.trove.quitarEn(v.title)}
-                      onClick={() => void quitar(v.topic).then((listo) => { if (listo) titulo.current?.focus(); })}>{t.quitar}</button>
+                      onClick={() => void quitar(v.topic).then((listo) => { if (listo) alPintar(() => enfocarElPrimero(titulo.current, document.querySelector<HTMLElement>("main h1"))); })}>{t.quitar}</button>
             </span>
           </li>
         ))}

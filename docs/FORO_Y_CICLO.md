@@ -131,6 +131,8 @@ Pieces: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.t
 
 After seeing the study of forums it was decided to imitate the features that best served the forums that succeeded. This is the first on the list: that whoever arrives finds conversation and that nobody is left without a reply.
 
+**Withdrawing the message that opens a conversation.** Its title was written by the same person, so it goes with it: the thread stays, with the replies of the others, under "Conversation removed by its author" (or "by moderators"). The title of a proposal is the candidate's name and does not change. Since December 29, 2026.
+
 **Waiting for a first reply.** A button on the Jury Room's home page leaves only the threads in which nobody else has written. The cards say so with "Be the first to reply". What counts is a reply from another person that can be read: replying to oneself does not count, nor does a message that is hidden, withdrawn, folded or on hold. In a topic's comments what waits is each comment, not the topic: the card says so next to the comment it shows, and with the filter on it shows the oldest of those waiting.
 
 **A single square.** The comments of each topic also appear on the home page, with **one card per topic** that shows the newest comment and leads straight to it (`#comment-41`). If that comment is no longer on the first page, it is requested separately (`include`). Those of an archived topic do not appear, nor do sections with nothing to read. The comments still live in the topic.

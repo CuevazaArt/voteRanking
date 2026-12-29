@@ -24,6 +24,12 @@ test("la mitad del voto: los seis estados de la muestra", () => {
   assert.equal(mitad({ enCurso: { final: null } as never }), "camino");
 });
 
+test("un Empujón no es el voto: con solo eso, sigue libre, y con el voto en otro sigue en otro", () => {
+  const empujon = { candidate: "saturn", votes: 1, free: false };
+  assert.equal(mitad({ status: { ...emptyStatus(), paid_votes: 1, by_candidate: [empujon] } as WalletStatus }), "libre");
+  assert.equal(mitad({ status: { ...con("mars"), paid_votes: 1, by_candidate: [empujon, { candidate: "mars", votes: 1, free: true }] } as WalletStatus }), "otro");
+});
+
 test("un voto firmado manda sobre lo cargado, y dice en qué terminó", () => {
   assert.equal(mitad({ ultimo: null, enCurso: { final: "exito" } as never }), "contado");
   assert.equal(mitad({ status: con("saturn"), enCurso: { final: "sin_saber" } as never }), "problema");

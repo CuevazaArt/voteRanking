@@ -16,7 +16,7 @@ import { cue } from "@/lib/sound";
 import { ForumProblem } from "@/lib/forumApi";
 import type { RankingRow } from "@/lib/types";
 import {
-  celebrationPower, formatXrp, paymentDrops, rejectionText, voteChoices,
+  celebrationPower, formatXrp, paymentDrops, rejectionText, voteChoices, walletLabel,
   type VoteChoice, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import { NO_ENTRO, type Resultado } from "@/lib/veredicto";
@@ -43,6 +43,7 @@ import { FraseDeRivalidad } from "./Rivalidad";
 import LoQueSigue from "./LoQueSigue";
 import { seComento, useYaDefendio } from "./Voces";
 import VotoEnLaCadena from "./VotoEnLaCadena";
+import { usePedirVotados } from "./useVotados";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { medir, MedicionTrasElVoto } from "./Medicion";
 import { conForma, type FormaDelQr } from "@/lib/qrDelVoto";
@@ -185,7 +186,22 @@ export default function VoteSheet({
   }, [step, candidate, connected]);
   // Al conectar desde aquí se dice que ya entró; el aviso que lo pedía sobra.
   const conectando = useRef(false);
+  // "Sigue votando" no propone un tema donde ya votó: se sabe al confirmarse el voto, y si no se sabe, van todos.
+  const pedirVotados = usePedirVotados();
+  const [votados, setVotados] = useState<Set<string> | null>(null);
+  const termino = step === "done" && Boolean(verdict);
+  useEffect(() => {
+    if (!termino) return;
+    let vivo = true;
+    void pedirVotados().then((v) => { if (vivo) setVotados(v); }, () => {});
+    return () => { vivo = false; };
+  }, [termino, pedirVotados]);
+  const porVotar = votados ? siguientes.filter((s) => !votados.has(s.topic)) : siguientes;
   if (wallet.busy) conectando.current = true;
+  // La espera que empezó en esta hoja termina con ella: cerrarla la dejaba sin verse y sin cómo cancelarla.
+  const [desdeAqui, setDesdeAqui] = useState(false);
+  const conectar = () => { setDesdeAqui(true); void wallet.connect().finally(() => setDesdeAqui(false)); };
+  const esperando = step === "sign" || (desdeAqui && wallet.busy);
   useEffect(() => {
     if (!connected) return;
     setAviso(candidate && conectando.current && !practice ? { estado: "conectado", texto: t.recorrido.conectado } : null);
@@ -458,10 +474,10 @@ export default function VoteSheet({
                     )}
                     <section className="sheet-next" aria-labelledby="sigue-votando">
                       <h3 id="sigue-votando">{p.siguiente.titulo}</h3>
-                      {siguientes.length > 0 && <Precarga href={destino(siguientes[0])} />}
-                      {siguientes.length > 0 && (
+                      {porVotar.length > 0 && <Precarga href={destino(porVotar[0])} />}
+                      {porVotar.length > 0 && (
                         <ul className="next-list">
-                          {siguientes.map((s) => (
+                          {porVotar.map((s) => (
                             <li key={`${s.galaxy}/${s.topic}`}>
                               <Enlace href={destino(s)} className="next-card" onClick={salir}>
                                 <span className="next-title">{s.title}</span>
@@ -492,13 +508,14 @@ export default function VoteSheet({
       // La hoja de compartir se abre encima de esta y React sube su cierre hasta aquí: no es el de esta hoja.
       onClose={(e) => {
         if (e.target !== dialog.current) return;
+        if (desdeAqui && wallet.busy) wallet.cancelConnect();
         corte.current?.abort(); // la solicitud sin firmar se cancela, aunque esta hoja se quite de la página al cerrarla
         onClose();
       }}
       // A medio firmar, ni Escape ni un toque en el fondo cierran: cancelarían la solicitud que se está
       // aprobando en el teléfono. Quedan la ✕ y "Cancelar esta solicitud", que dicen lo que hacen.
-      onCancel={(e) => { if (e.target === dialog.current && step === "sign") e.preventDefault(); }}
-      onClick={(e) => { if (e.target === dialog.current && step !== "sign") dialog.current?.close(); }}
+      onCancel={(e) => { if (e.target === dialog.current && esperando) e.preventDefault(); }}
+      onClick={(e) => { if (e.target === dialog.current && !esperando) dialog.current?.close(); }}
     >
       {row && (
         <div className="sheet-body">
@@ -605,6 +622,10 @@ export default function VoteSheet({
                   </p>
                 )}
                 {practice && <p className="note">{t.hecho.practica}</p>}
+                {/* En Xaman se elige con qué cuenta firmar: si no fue la que está conectada aquí, se dice de quién es el voto. */}
+                {!practice && wallet.address && verdict.wallet && verdict.wallet !== wallet.address && (
+                  <p className="sheet-error otra-cuenta"><Rico frase={t.hecho.otraCuenta} con={{ cuenta: <strong>{walletLabel(verdict.wallet)}</strong> }} /></p>
+                )}
               </>
             )}
             {/* El voto sin precio solo queda corto si esa wallet ya lo había usado aquí. */}
@@ -678,13 +699,13 @@ export default function VoteSheet({
                       {t.unaFirma.votar}
                     </button>
                   )}
-                  <button type="button" className={wallet.votesIn ? "secondary" : undefined} onClick={() => { setAceptada(true); void wallet.connect(); }}
+                  <button type="button" className={wallet.votesIn ? "secondary" : undefined} onClick={() => { setAceptada(true); conectar(); }}
                           disabled={wallet.busy} {...acercarse}>
                     {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica
                       : wallet.votesIn ? t.unaFirma.yaTengo : t.conectar.conectarXaman}
                   </button>
                   <EsperaDeXaman sinDibujo />
-                  <AnuncioDePractica conectar={() => { setAceptada(true); void wallet.connect(); }} />
+                  <AnuncioDePractica conectar={() => { setAceptada(true); conectar(); }} />
                   {wallet.votesIn && <p className="note">{t.unaFirma.yaTengoNota}</p>}
                 </>
               )}
@@ -699,7 +720,7 @@ export default function VoteSheet({
           {step === "choose" && wallet.account && status.hidden && (
             <div className="choices">
               <p>{todos.cuenta.oculto.entra}</p>
-              <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
+              <button type="button" onClick={() => conectar()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.conectar.conectando : todos.cuenta.estado.vencida}
               </button>
               <EsperaDeXaman sinDibujo />

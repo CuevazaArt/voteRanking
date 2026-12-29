@@ -2,6 +2,7 @@
 // temporada que corre, cómo van sus favoritos y qué cambió desde su última
 // visita. Los datos llegan del lector (GET /wallets/{wallet}/votes) o, en modo
 // práctica, de los votos guardados en este navegador. Lógica pura, con prueba.
+import { displayName } from "./explorer.ts";
 import type { Semana } from "./seguir.ts";
 import { withPlaces } from "./places.ts";
 import { rivalidad, type Rivalidad } from "./rivalidad.ts";
@@ -74,6 +75,8 @@ export type MiTema = {
   /** Su voto vigente en este tema: 1, o 0 si solo ha dado Empujones. */
   mios: number;
   candidatos: MiCandidato[];
+  /** Cómo se llama cada candidato del tema, también los que no son míos: la rivalidad nombra al de junto. */
+  nombres: Record<string, string>;
   /** Dónde está el voto gratis y cuántos segundos faltan para poder moverlo (0: ya se puede). */
   gratis: { candidate: string; espera: number } | null;
   pagadosQuedan: number;
@@ -108,6 +111,7 @@ export function miTema(r: WalletTopic, ahora: number): MiTema {
     cierra: r.season_ends_at,
     mios: libre ? 1 : 0,
     candidatos,
+    nombres: Object.fromEntries(filas.map((f) => [f.candidate, displayName(f)])),
     gratis: libre ? { candidate: libre.candidate, espera: Math.max(0, libre.can_move_at - ahora) } : null,
     pagadosQuedan: Math.max(0, r.status.max_paid_votes - r.status.paid_votes),
     topePagados: r.status.max_paid_votes,
@@ -233,6 +237,8 @@ export function cambios(antes: Foto | null, r: MiTema): Cambio[] {
   return r.candidatos.flatMap((c): Cambio[] => {
     const previo = Object.hasOwn(previos, c.candidate) ? previos[c.candidate] : undefined;
     if (!previo || typeof previo.lugar !== "number" || typeof previo.votos !== "number") return [];
+    if (c.total <= 0) return []; // sin votos no hay lugares: no subió ni bajó
+    if (previo.votos <= 0) return [{ tipo: "sumo", candidate: c.candidate, name: c.name, votos: c.total, lugar: c.lugar }];
     if (c.lugar < previo.lugar) return [{ tipo: "subio", candidate: c.candidate, name: c.name, de: previo.lugar, a: c.lugar }];
     if (c.lugar > previo.lugar) return [{ tipo: "bajo", candidate: c.candidate, name: c.name, de: previo.lugar, a: c.lugar }];
     if (c.total > previo.votos) return [{ tipo: "sumo", candidate: c.candidate, name: c.name, votos: c.total - previo.votos, lugar: c.lugar }];

@@ -501,14 +501,16 @@ class WalletRequests:
         try:
             with self.forum.pool.connection() as conn:
                 row = conn.execute(
-                    "SELECT s.number FROM seasons s JOIN topics t ON t.id = s.topic_id WHERE t.slug = %s "
+                    "SELECT s.number, extract(epoch FROM s.ends_at - now()) AS left_for FROM seasons s JOIN topics t ON t.id = s.topic_id WHERE t.slug = %s "
                     "AND s.starts_at <= now() AND (s.ends_at IS NULL OR s.ends_at > now()) "
                     "ORDER BY s.starts_at DESC LIMIT 1", (topic,)).fetchone()
         except Exception:  # sin temporada, el sello va sin ella
             log.warning("No se pudo leer la temporada de un tema", exc_info=True)
             return None
         number = row["number"] if row is not None else None
-        self._seasons[topic] = (time.monotonic() + SEASON_KEPT, number)
+        # Nunca más allá de su cierre: el arte del primer voto de una temporada traía el número de la anterior.
+        left = row["left_for"] if row is not None else None
+        self._seasons[topic] = (time.monotonic() + min(SEASON_KEPT, SEASON_KEPT if left is None else max(0.0, float(left))), number)
         return number
 
     def _own_request(self, member: dict | None, uuid: str, moved: bool = False) -> dict:

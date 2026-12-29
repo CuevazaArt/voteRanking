@@ -209,7 +209,10 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .frase { display: inline-block; }
 .entera { white-space: nowrap; }
-:lang(ko) .frase { word-break: keep-all; }
+/* En coreano los renglones se cortan entre palabras: sin esto un título se partía a media palabra
+   ("상 / 징적인"). Una palabra más ancha que su caja sí se parte, para que la página no se salga de lado. */
+:lang(ko) { word-break: keep-all; }
+:lang(ko) :is(h1, h2, h3, h4, p, li, dt, dd, th, td, summary, button, .button-link, .chip, .tile-title) { overflow-wrap: anywhere; }
 /* En japonés no hay espacios: así "ランキング" no se parte (donde el navegador sabe hacerlo). */
 :lang(ja) .frase { font-size: 0.9em; word-break: auto-phrase; }
 /* En japonés los renglones se cortan entre frases, no a media palabra ("いちば / ん"): títulos,
@@ -847,6 +850,10 @@ body:has(.account-espera) main .xaman-espera { display: none; }
 @media (max-width: 719px) {
   .account-error { position: fixed; z-index: 40; inset: auto 12px 12px; width: auto; max-width: none; }
 }
+/* Lo que falló al conectar o al salir se puede quitar. */
+.account-fallo { display: flex; align-items: center; gap: 8px; }
+.account-fallo > :first-child { flex: 1; }
+.account-quitar { flex: none; min-width: 44px; min-height: 44px; padding: 0; background: none; color: var(--text); border-color: transparent; }
 .account-sheet, .age-sheet { max-width: 480px; }
 .account-sheet h3 { margin: 0 0 6px; font-size: 1.05rem; }
 .account-head { display: flex; align-items: center; gap: 14px; }
@@ -2568,6 +2575,8 @@ span.reaction { min-height: 32px; }
      El campo para responder al hilo ya está al final. */
   .thread-tools { gap: 4px 10px; padding: 4px 8px; }
   .thread-total, .thread-answer { display: none; }
+  /* Con un solo mensaje no queda nada adentro: sin esto se veía una caja vacía. */
+  .thread-tools:not(:has(button, label)) { display: none; }
   .thread-tools .link-button { margin-left: auto; }
   .jury-head { padding: 16px; gap: 4px 14px; align-items: start; }
   .jury-head > .pimg { width: 48px; height: 48px; }

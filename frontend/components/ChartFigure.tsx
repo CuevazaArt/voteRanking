@@ -22,7 +22,8 @@ export default function ChartFigure({ id, title, summary, children, table }: Pro
       {children}
       <details className="data-table">
         <summary>{t.graficas.verTabla}</summary>
-        <div className="table-scroll">
+        {/* En el celular la tabla se recorre de lado: con el teclado, enfocándola. */}
+        <div className="table-scroll" tabIndex={0} role="region" aria-label={table.caption}>
           <table>
             <caption>{table.caption}</caption>
             <thead>

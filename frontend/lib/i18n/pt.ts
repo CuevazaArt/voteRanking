@@ -805,6 +805,7 @@ export const PT: Textos = {
         /** `{nombre}`, `{lugar}` (el número solo; aquí se le pone el "º") y `{votos}` llegan como piezas. */
         posicion: (votos: number) => `{nombre} está em {lugar}º lugar com {votos} ${votos === 1 ? "voto" : "votos"}.`,
         practica: "Foi um voto de treino: ficou guardado só neste navegador.",
+        otraCuenta: "Você assinou com outra conta do Xaman, {cuenta}. O voto vale para essa conta, não para a que está conectada aqui.",
       },
       /** No se firmó nada nuevo: hay un voto anterior por resolver. */
       anterior: {

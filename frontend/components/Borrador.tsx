@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ElegirEscritura } from "@/components/ComoSeEscribio";
+import EsperaDeXaman from "@/components/EsperaDeXaman";
 import { useForum } from "@/components/ForumSession";
 import { useTextos } from "@/components/Idioma";
 import { IdiomaDelTexto } from "@/components/IdiomaDelTexto";
@@ -101,7 +102,7 @@ export function useEntrada() {
     boton.current?.focus();
   }, [member, pidio]);
   return {
-    dentro: Boolean(member), ready, busy, boton, entro, error: pidio ? error : "",
+    dentro: Boolean(member), ready, busy, pidio, boton, entro, error: pidio ? error : "",
     entrar: () => { setPidio(true); void signIn(); },
     /** Ya no hay nada escrito que recordarle. */
     olvidar: useCallback(() => setEntro(false), []),
@@ -127,7 +128,7 @@ export function PieDePublicar({ entrada, borrador, publicar, publicando, ocupado
   const t = useTextos().foro;
   const preguntas = useTextos().confirmar;
   const acercarse = useAlAcercarse();
-  const { dentro, ready, busy, boton, entro, error } = entrada;
+  const { dentro, ready, busy, pidio, boton, entro, error } = entrada;
   const escrito = Boolean(borrador.valor.texto.trim() || borrador.valor.titulo?.trim());
   const { olvidar } = entrada;
   useEffect(() => { if (!escrito) olvidar(); }, [escrito, olvidar]);
@@ -151,6 +152,8 @@ export function PieDePublicar({ entrada, borrador, publicar, publicando, ocupado
         )}
         {children}
       </div>
+      {/* Conectar desde aquí es como desde cualquier otro botón: cómo abrir Xaman, en qué va y cómo salir. */}
+      {!dentro && pidio && <EsperaDeXaman vuelve={boton} />}
     </>
   );
 }

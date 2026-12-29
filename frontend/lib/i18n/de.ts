@@ -832,6 +832,7 @@ export const DE: Textos = {
         posicion: (votos: number) =>
           `{nombre} liegt auf Platz {lugar} mit {votos} ${votos === 1 ? "Stimme" : "Stimmen"}.`,
         practica: "Das war eine Übungsstimme: Sie bleibt nur in diesem Browser.",
+        otraCuenta: "Du hast mit einem anderen Xaman-Konto unterschrieben, {cuenta}. Die Stimme zählt für dieses Konto, nicht für das, das hier verbunden ist.",
       },
       /** No se firmó nada nuevo: hay un voto anterior por resolver. */
       anterior: {

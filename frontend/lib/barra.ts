@@ -5,7 +5,7 @@
 import type { Comentario } from "./comentarios.ts";
 import type { Respuesta } from "./forum.ts";
 import type { Ultimo } from "./ultimo.ts";
-import { myVotes, type WalletStatus } from "./vote.ts";
+import type { WalletStatus } from "./vote.ts";
 import type { Defensa } from "./voces.ts";
 import type { VotoEnCurso } from "./votoEnCurso.ts";
 
@@ -37,8 +37,9 @@ export function estadoDeLaMitad({ ultimo, candidato, status, enCurso }: {
   if (enCurso) return !enCurso.final ? "camino" : enCurso.final === "exito" ? "contado" : "problema";
   if (!ultimo) return "nuevo";
   if (!status || status.hidden) return "neutro";
-  if (!status.free_vote && !status.by_candidate.length) return "libre";
-  return !candidato || myVotes(status, candidato) ? "aqui" : "otro";
+  // Solo el voto gratis es "tu voto": un Empujón es un apoyo, y con él el voto sigue sin usar.
+  if (!status.free_vote) return "libre";
+  return !candidato || status.free_vote.candidate === candidato ? "aqui" : "otro";
 }
 
 // ---- La mitad del Jury Room ----

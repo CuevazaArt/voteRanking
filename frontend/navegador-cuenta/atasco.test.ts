@@ -64,6 +64,8 @@ type Solicitud = {
 type Mundo = { dentro: boolean; ventanas: URL[]; recibidos: string[]; solicitudes: Solicitud[]; votos: Solicitud[]
   /** El lugar que dice el lector para el voto. */
   lugar: number;
+  /** Con qué cuenta quedó firmado el voto, si el lector lo dice. */
+  cuenta?: string;
 };
 
 /** Un celular (o una computadora) con su Xaman y su servidor de mentira. */
@@ -119,7 +121,7 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
     if (visto && !m.votos.includes(s)) m.votos.push(s);
     return ruta.fulfill({ headers: CORS, json: visto ? {
       found: true, accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
-      candidate: s.candidato, position: m.lugar, rank: m.lugar, candidate_votes: 9,
+      candidate: s.candidato, position: m.lugar, rank: m.lugar, candidate_votes: 9, ...(m.cuenta && { wallet: m.cuenta }),
     } : { found: false } });
   });
   // Los datos de muestra no traen la cuenta del proyecto, y sin ella no se vota.
@@ -289,6 +291,48 @@ test("cancelar la conexión deja volver a intentar, con el foco en su sitio", as
     await hoja(pagina).getByRole("button", { name: "Connecting…" }).waitFor();
     for (let i = 0; i < 50 && m.ventanas.length < 2; i += 1) await pagina.waitForTimeout(100);
     assert.deepEqual(m.ventanas.map((v) => v.searchParams.get("state")), ["reto-1", "reto-2"]);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("esperando a Xaman, Escape no cierra la hoja; cerrarla con la ✕ cancela la conexión y al volver se puede pedir otra", async () => {
+  const { m, contexto, pagina } = await visita();
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    const conectar = hoja(pagina).getByRole("button", { name: "Connect wallet" });
+    const ventana = contexto.waitForEvent("page");
+    await conectar.click();
+    await (await ventana).waitForLoadState();
+    await hoja(pagina).getByRole("button", { name: "Connecting…" }).waitFor();
+    await pagina.keyboard.press("Escape");
+    await pagina.waitForTimeout(300);
+    assert.equal(await hoja(pagina).count(), 1, "la hoja se cerró a media conexión");
+    await hoja(pagina).locator(".sheet-close").click();
+    await hoja(pagina).waitFor({ state: "detached" });
+    await abrirHoja(pagina);
+    await conectar.waitFor();
+    assert.equal(await conectar.isEnabled(), true, "la conexión que se dejó seguía esperando");
+    await conectar.click();
+    for (let i = 0; i < 50 && m.ventanas.length < 2; i += 1) await pagina.waitForTimeout(100);
+    assert.deepEqual(m.ventanas.map((v) => v.searchParams.get("state")), ["reto-1", "reto-2"]);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("si en Xaman se firmó con otra cuenta, la hoja dice de quién es el voto", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    m.cuenta = PROYECTO;
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    m.solicitudes[0].txid = "A".repeat(64);
+    await irseYVolver(pagina, () => {});
+    await hoja(pagina).getByText("You signed with another account in Xaman").waitFor();
   } finally {
     await contexto.close();
   }
@@ -505,6 +549,12 @@ test("salir a media firma no deja en el teléfono ni la wallet ni el candidato",
     assert.match(await apunte(), new RegExp(ANA));
     // Otra pestaña del mismo teléfono sale de la cuenta.
     const otra = await contexto.newPage();
+    // A los 1.5 s la barra de esa pestaña abre la hoja para retomar la firma, y tapa la cabecera. Aquí sale
+    // antes: sin alargar esa espera, la prueba dependía de qué tan rápido corriera la máquina.
+    await otra.addInitScript(() => {
+      const poner = window.setTimeout.bind(window);
+      window.setTimeout = ((hacer: TimerHandler, ms?: number, ...con: unknown[]) => poner(hacer, ms === 1_500 ? 60_000 : ms, ...con)) as typeof window.setTimeout;
+    });
     await otra.goto(`${SITIO}/en`, { waitUntil: "networkidle" });
     await abrirMenu(otra);
     await otra.locator(".account-chip").click();

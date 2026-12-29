@@ -3,7 +3,7 @@ import Chart from "./Chart";
 import { displayName } from "@/lib/explorer";
 import { colorDeRegion, type RegionEnGrafica } from "@/lib/familia";
 import { barrasConNombreArriba, esAngosta, LETRA, leyendaAngosta } from "@/lib/graficas";
-import { medal, withPlaces } from "@/lib/places";
+import { conSuLugar, withPlaces } from "@/lib/places";
 import type { RankingRow } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
 
@@ -13,7 +13,7 @@ import { GRAFICA } from "@/lib/verbena";
 // única señal: la leyenda nombra cada región y la tabla trae los mismos datos.
 export default function RegionBars({ rows, regiones }: { rows: RankingRow[]; regiones: RegionEnGrafica[] }) {
   const ordered = withPlaces(rows).map((r, i) => ({ r, i })).reverse();
-  const nombres = ordered.map(({ r }) => `${medal(r.rank, r.votes) ?? `#${r.rank}`} ${displayName(r)}`);
+  const nombres = ordered.map(({ r }) => conSuLugar(r, displayName(r)));
   const pinta = (ancho: number) => {
     // En el celular, el nombre va encima de su barra y las regiones, abajo (lib/graficas.ts).
     const encima = esAngosta(ancho) ? barrasConNombreArriba(nombres, ancho) : null;

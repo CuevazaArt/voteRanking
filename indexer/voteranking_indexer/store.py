@@ -1122,8 +1122,13 @@ class Store:
                 "  WHERE e.valid_to IS NULL AND e.type = 'belongs-to'), "
                 "found AS ("
                 "  SELECT n.id AS node, r.id AS topic FROM nodes n "
-                "  JOIN topics r ON (r.category_id = n.id OR r.dimension_id = n.id OR r.id IN (SELECT g.topic_id FROM topic_galaxies g WHERE g.id = n.id)) "
+                "  JOIN topics r ON (r.category_id = n.id OR r.dimension_id = n.id) "
                 "  WHERE n.id = ANY(%(ids)s) AND r.status <> 'archived' "
+                "  UNION "
+                # La vista de galaxias se lee una vez: dentro del JOIN se calculaba completa por cada par de
+                # nodo y tema, y una búsqueda corta ocupaba la base casi un segundo.
+                "  SELECT g.id, r.id FROM topic_galaxies g JOIN topics r ON r.id = g.topic_id "
+                "  WHERE g.id = ANY(%(ids)s) AND r.status <> 'archived' "
                 "  UNION "
                 "  SELECT i.root, r.id FROM inside i "
                 "  JOIN nodes c ON c.id = i.node AND c.kind = 'candidate' AND c.retired_at IS NULL "

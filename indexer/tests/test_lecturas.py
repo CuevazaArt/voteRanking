@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from voteranking_indexer.api import create_app
 from voteranking_indexer.cache import ReadCache, cacheable
 from voteranking_indexer.config import Settings
+from voteranking_indexer.forum import Forum
 
 from conftest import vote
 
@@ -85,8 +86,15 @@ def test_a_null_character_is_bad_data_and_not_a_failure(store, magos):
 
 
 def test_a_write_forgets_the_cache(store, magos, pool):
-    client = TestClient(create_app(store, _settings()))
+    forum = Forum(pool, practice_login=True)
+    client = TestClient(create_app(store, _settings(), forum=forum))
+    # Quien no ha entrado puede pedir un reto o salir las veces que quiera: el caché sigue.
     client.get("/topics")
+    client.post("/jury-room/sign-in/challenge", json={"address": "rPracticaFanXXXXXXXXXXXXXXXXX"})
+    client.post("/jury-room/sign-out")
     assert client.get("/topics").headers["x-vr-cache"] == "hit"
-    client.post("/jury-room/sign-out")  # cualquier escritura aceptada
+    token = forum.practice_login("rPracticaFanXXXXXXXXXXXXXXXXX")["token"]
+    said = client.post("/jury-room/threads", headers={"Authorization": f"Bearer {token}"},
+                       json={"kind": "discussion", "title": "A thread", "body": "Hello"})
+    assert said.status_code < 300, said.text
     assert client.get("/topics").headers["x-vr-cache"] == "miss"

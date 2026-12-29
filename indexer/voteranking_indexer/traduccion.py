@@ -365,6 +365,12 @@ class Translations:
             raise ForumError(502, "translation_failed", "Couldn't translate right now. Try again in a little while.")
         text = text[:12000]
         with self.pool.connection() as conn:
+            # Mientras se traducía, quien lo escribió pudo retirarlo: entonces ni se guarda ni se entrega.
+            alive = conn.execute(
+                "SELECT 1 FROM forum_posts WHERE id = %s AND body = %s AND deleted_at IS NULL FOR SHARE" if kind == "post"
+                else "SELECT 1 FROM forum_threads WHERE id = %s AND title = %s FOR SHARE", (target_id, source)).fetchone()
+            if alive is None:
+                raise ForumError(404, "not_found", "That post doesn't exist or was hidden")
             conn.execute(
                 "INSERT INTO translations (source_hash, lang, scope, source_lang, source_text, text, origin, status, "
                 " model, created_at, updated_at) VALUES (%s, %s, 'forum', %s, %s, %s, 'machine', 'draft', %s, %s, %s) "

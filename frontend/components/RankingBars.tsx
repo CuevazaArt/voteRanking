@@ -3,7 +3,7 @@ import Chart from "./Chart";
 import { colorEn } from "@/lib/palette";
 import { displayName } from "@/lib/explorer";
 import { barrasConNombreArriba, esAngosta, LETRA } from "@/lib/graficas";
-import { medal, withPlaces } from "@/lib/places";
+import { conSuLugar, withPlaces } from "@/lib/places";
 import type { RankingRow } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
 
@@ -12,7 +12,7 @@ import { GRAFICA } from "@/lib/verbena";
 // propia tabla, al lado (TablaDeEmpujones).
 export default function RankingBars({ rows, colores }: { rows: RankingRow[]; colores?: Record<string, string> }) {
   const ordered = withPlaces(rows).reverse();
-  const nombres = ordered.map((r) => `${medal(r.rank, r.votes) ?? `#${r.rank}`} ${displayName(r)}`);
+  const nombres = ordered.map((r) => conSuLugar(r, displayName(r)));
   const pinta = (ancho: number) => {
     // En el celular, el nombre va encima de su barra (lib/graficas.ts).
     const encima = esAngosta(ancho) ? barrasConNombreArriba(nombres, ancho) : null;

@@ -285,8 +285,7 @@ function Ranking({ r, movidos, cadena, conArte, semana, alSeguir }: {
   const idioma = useIdioma();
   const t = todos.permanencia.misVotos;
   const mesa = todos.voto.mesa;
-  const nombres = new Map(r.candidatos.map((c) => [c.candidate, displayName(c)]));
-  const nombreDe = (slug: string) => nombres.get(slug) ?? displayName({ candidate: slug });
+  const nombreDe = (slug: string) => (Object.hasOwn(r.nombres, slug) ? r.nombres[slug] : displayName({ candidate: slug }));
   const id = `mis-${r.galaxy}-${r.topic}`;
   const datos = [
     r.galaxyName,
@@ -323,7 +322,7 @@ function Ranking({ r, movidos, cadena, conArte, semana, alSeguir }: {
                 {[c.gratis && mesa.tuVotoGratis, c.empujones > 0 && mesa.empujonesTuyos(c.empujones)].filter(Boolean).join(todos.comun.punto)}
               </span>
             </span>
-            <span className="my-place">{c.empatado ? t.empatado(c.lugar, c.total) : t.candidato(c.lugar, c.total)}</span>
+            <span className="my-place">{c.total <= 0 ? todos.comun.sinVotos : c.empatado ? t.empatado(c.lugar, c.total) : t.candidato(c.lugar, c.total)}</span>
             {c.rivalidad && (
               <span className="my-rival">
                 <FraseDeRivalidad de={c.rivalidad} nombre={nombreDe(c.candidate)} nombreDe={nombreDe}

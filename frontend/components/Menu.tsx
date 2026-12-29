@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cue } from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
@@ -22,7 +22,14 @@ export function cerrarMenu() {
 export default function Menu({ children }: { children: ReactNode }) {
   const t = useTextos().cabecera;
   const pagina = usePathname();
-  useEffect(cerrarMenu, [pagina]);
+  // Solo al cambiar de página: abre sin JavaScript, y quien lo tocó antes de que la página terminara de
+  // cargar veía que se cerraba solo.
+  const vista = useRef(pagina);
+  useEffect(() => {
+    if (vista.current === pagina) return;
+    vista.current = pagina;
+    cerrarMenu();
+  }, [pagina]);
   return (
     <>
       <button type="button" className="menu-boton" popoverTarget={ID} onClick={() => cue("tap")}>

@@ -49,6 +49,8 @@ type Wallet = {
   voteIn(req: VoteRequest, years: number | null, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<VotedIn & { noAccount?: boolean }>;
   /** Deja de esperar a Xaman: el botón de conectar vuelve a servir. */
   cancelConnect(): void;
+  /** Quita el aviso de lo que falló al conectar o al salir. */
+  dismissError(): void;
   /** Vuelve a mirar si la wallet sigue conectada: otra pestaña pudo cambiarla. */
   resync(): Promise<string | null>;
   /** Cierra la sesión y desconecta la wallet: una sola salida para las dos. Borra lo
@@ -474,6 +476,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     soltar.current?.(null);
   }, [connector]);
 
+  const dismissError = useCallback(() => setError(""), []);
+
   const disconnect = useCallback(async ({ conservar = false }: { conservar?: boolean } = {}) => {
     setError("");
     if (member) {
@@ -562,11 +566,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const practiceAhead = practica && ready && !address && !connector.practice;
   const value = useMemo(
     () => ({
-      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, chain, connector, connect, votesIn, voteIn, cancelConnect, resync, disconnect, prepare,
+      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, chain, connector, connect, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
       member, setMember, rules, available, setAvailable, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount,
       accountDeleted,
     }),
-    [account, address, state, busy, paso, prompt, error, chain, connector, connect, votesIn, voteIn, cancelConnect, resync, disconnect, prepare,
+    [account, address, state, busy, paso, prompt, error, chain, connector, connect, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
      member, rules, available, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;

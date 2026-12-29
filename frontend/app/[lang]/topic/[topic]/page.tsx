@@ -39,10 +39,10 @@ import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i1
 import { getChain } from "@/lib/chains";
 import { colorEn, colorFor, coloresDeTema } from "@/lib/palette";
 import { enlaceDelHistorico } from "@/lib/pasadas";
-import { placeShown, withPlaces } from "@/lib/places";
+import { placeInTable, withPlaces } from "@/lib/places";
 import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
-import type { TopicInfo, SeasonInfo } from "@/lib/types";
+import type { History, Loaded, SeasonInfo, TopicInfo } from "@/lib/types";
 import { esAutomatica, idiomaOriginal } from "@/lib/traduccion";
 import { rutaDelTema, rutaDelVotoPreparado } from "@/lib/rutas";
 import { votoPedido } from "@/lib/votoPreparado";
@@ -134,6 +134,10 @@ function Regiones({ info, lang, t, punto }: { info: TopicInfo; lang: string; t: 
   );
 }
 
+/** Las gráficas y las sugerencias acompañan: si su lectura falla, la página sale sin ellas y se puede votar igual. */
+const sinCaer = <T,>(lectura: Promise<Loaded<T>>, vacio: T): Promise<Loaded<T>> => lectura.catch(() => ({ data: vacio, demo: false }));
+const SIN_HISTORIA: History = { season: null, changes: [] };
+
 export default async function TopicPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { lang, topic } = await params;
   const todos = textos(lang);
@@ -144,8 +148,8 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   const asked = view === "today" ? parseSeason(query.season ?? query.temporada) : undefined;
   // Todo se pide a la vez. Solo una temporada pedida en la dirección espera a la
   // ficha, que dice si existe; sin número, el lector da la que corre o la última.
-  const deHoy = asked ? null : [fetchRanking(topic, view, undefined, lang), fetchHistory(topic, undefined, lang)] as const;
-  const demas = [fetchRadar(topic, view, lang), fetchConfig(), fetchTrends(7, 6, lang)] as const;
+  const deHoy = asked ? null : [fetchRanking(topic, view, undefined, lang), sinCaer(fetchHistory(topic, undefined, lang), SIN_HISTORIA)] as const;
+  const demas = [sinCaer(fetchRadar(topic, view, lang), null), fetchConfig(), sinCaer(fetchTrends(7, 6, lang), { days: 7, topics: [] })] as const;
   const infoLoaded = await fetchTopicInfo(topic, lang);
   const info = infoLoaded.data;
   if (!info) notFound();
@@ -165,7 +169,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   const regiones = hermanosDe(info, regionDeIdioma(lang));
 
   const [rows, history, radarDelLector, config, trends] = await Promise.all([
-    ...(deHoy ?? [fetchRanking(topic, view, seasonNumber, lang), fetchHistory(topic, season?.number, lang)] as const),
+    ...(deHoy ?? [fetchRanking(topic, view, seasonNumber, lang), sinCaer(fetchHistory(topic, season?.number, lang), SIN_HISTORIA)] as const),
     ...demas,
   ]);
   // "Sigue votando": al confirmarse un voto, la hoja invita a los rankings
@@ -352,15 +356,15 @@ export default async function TopicPage({ params, searchParams }: { params: Para
           table={agrupa ? {
             caption: t.regiones.grafica.tabla,
             headers: [col.candidato, col.lugar, t.regiones.grafica.total, ...series.map((g) => g.nombre), col.fans],
-            rows: rows.data.map((r, i) => [displayName(r), placeShown(r), r.votes, ...series.map((g) => g.votos[i] ?? 0), r.fans]),
+            rows: rows.data.map((r, i) => [displayName(r), placeInTable(r) ?? "—", r.votes, ...series.map((g) => g.votos[i] ?? 0), r.fans]),
           } : {
             caption: view === "alltime" ? t.grafica.posicionesHistorico : t.grafica.posicionesDeTemporada(season?.number ?? 0),
             headers: view === "alltime"
               ? [col.candidato, col.lugar, col.votos, col.fans, col.temporadasConVotos]
               : [col.candidato, col.lugar, col.votos],
             rows: rows.data.map((r) => view === "alltime"
-              ? [displayName(r), placeShown(r), r.votes, r.fans, r.seasons ?? 0]
-              : [displayName(r), placeShown(r), r.votes]),
+              ? [displayName(r), placeInTable(r) ?? "—", r.votes, r.fans, r.seasons ?? 0]
+              : [displayName(r), placeInTable(r) ?? "—", r.votes]),
           }}
         >
           {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} colores={colores} />}

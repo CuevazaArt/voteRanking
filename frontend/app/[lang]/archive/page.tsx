@@ -13,7 +13,7 @@ import {
   RUTA_DEL_HISTORICO,
 } from "@/lib/pasadas";
 import { hayEmpujones } from "@/lib/empujones";
-import { withPlaces } from "@/lib/places";
+import { placeInTable, withPlaces } from "@/lib/places";
 import { idiomaDeRegion } from "@/lib/regiones";
 import { idiomaOriginal } from "@/lib/traduccion";
 import type { ArchivedTopic, PastResult, PastVotes } from "@/lib/types";
@@ -185,14 +185,14 @@ function Resultado({ r, todos, conHermanas }: { r: PastResult; todos: Textos; co
       {filas.length > 0 && (
         <details className="data-table past-order">
           <summary>{t.orden(filas.length)}</summary>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label={t.tabla(r.title, r.season)}>
             <table>
               <caption className="sr-only">{t.tabla(r.title, r.season)}</caption>
               <thead><tr>{[col.lugar, col.candidato, col.votos, ...(conEmpujones ? [col.pagados] : [])].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
               <tbody>
                 {filas.map((f) => (
                   <tr key={f.candidate}>
-                    <td>{f.rank}</td>
+                    <td>{placeInTable(f) ?? "—"}</td>
                     <th scope="row">
                       {displayName(f)}
                       <span className="past-bar" aria-hidden="true">

@@ -190,3 +190,16 @@ test("si mi candidato se retiró, el tema sigue en mis votos: ahí ya voté", ()
   // Se invita a defender al del voto propio, no al del Empujón.
   assert.equal(aDefender([retirado, miTema(magos(), AHORA)])?.candidate, "circe");
 });
+
+test("la rivalidad nombra al de junto con su nombre, aunque no sea mío", () => {
+  const r = miTema(magos(), AHORA);
+  assert.equal(r.nombres.merlin, "MERLIN");
+  assert.equal(Object.keys(r.nombres).length, 4);
+});
+
+test("sin votos no hay lugares: quien no tenía ninguno suma, y quien no tiene no sube ni baja", () => {
+  const con = (merlin: number, circe: number) => miTema(magos({ rows: [fila("merlin", merlin, 1), fila("circe", circe, 2)] }), AHORA);
+  assert.deepEqual(cambios(foto([con(1, 0)], AHORA), con(1, 0)), []);
+  assert.deepEqual(cambios(foto([con(1, 0)], AHORA), con(3, 0)), [], "un Empujón no le da lugar");
+  assert.deepEqual(cambios(foto([con(1, 0)], AHORA), con(1, 2)).map((c) => c.tipo), ["sumo"], "antes no iba en ninguno");
+});

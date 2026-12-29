@@ -796,6 +796,7 @@ export const JA: Textos = {
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (_votos: number) => "{nombre}は現在{lugar}位、{votos}票です。",
         practica: "練習の票でした。このブラウザにだけ保存されています。",
+        otraCuenta: "Xamanの別のアカウント（{cuenta}）で署名しました。この票はそのアカウントのものになり、ここで接続しているアカウントの票にはなりません。",
       },
       /** No se firmó nada nuevo: hay un voto anterior por resolver. */
       anterior: {

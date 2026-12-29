@@ -40,6 +40,7 @@ import { AccountChip } from "@/components/Cuenta";
 import EnlaceATrove from "@/components/EnlaceATrove";
 import EnlacesDelSitio from "@/components/EnlacesDelSitio";
 import HojaDeConfirmar from "@/components/HojaDeConfirmar";
+import FocoDeVuelta from "@/components/FocoDeVuelta";
 import { Enlace, EnlaceAlTocar } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
@@ -198,6 +199,7 @@ export default async function RootLayout({ children, params }: Props) {
         <BarraRapida />
         {/* La pregunta antes de borrar: una sola hoja para todo el sitio (lib/confirmar.ts). */}
         <HojaDeConfirmar />
+        <FocoDeVuelta />
         </ForumSessionProvider>
         </WalletProvider>
         </IdiomaProvider>

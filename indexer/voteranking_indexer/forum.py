@@ -659,6 +659,8 @@ class Forum:
             conn.execute("UPDATE assistant_usage SET member_id = NULL WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
                          "nickname_set_at = NULL, votes_hidden = false, language = NULL, "
+                         # El cargo se va con la cuenta: si vuelve, el admin decide si lo nombra otra vez.
+                         "role = CASE WHEN role = 'moderator' THEN 'fan' ELSE role END, "
                          "fan_ranking_at = NULL, account_opened_at = NULL, closed_at = %s "
                          "WHERE id = %s", (now, member["id"]))
             self._forget_social(conn, member["id"], close=True)
@@ -887,6 +889,8 @@ class Forum:
         return now if member.get("review_required_at") is not None and member["role"] == "fan" else None
 
     def _limit(self, conn: Connection, sql: str, member_id: int, now: datetime, limit: int, what: str) -> None:
+        # De una en una por persona: con varios pedidos a la vez, todos contaban antes de que ninguno guardara.
+        conn.execute("SELECT 1 FROM forum_members WHERE id = %s FOR NO KEY UPDATE", (member_id,))
         count = conn.execute(sql, (member_id, now - timedelta(days=1))).fetchone()["n"]
         if count >= limit:
             raise ForumError(429, "rate_limited", f"You've reached the limit of {limit} {what} per day. Come back tomorrow.")
@@ -1360,7 +1364,7 @@ class Forum:
                                (post_id, member["id"])).fetchone() or {"body": ""}
             row = conn.execute(
                 "UPDATE forum_posts SET body = '', backs_id = NULL, written = NULL, deleted_at = %s WHERE id = %s AND author_id = %s "
-                "AND deleted_at IS NULL RETURNING id",
+                "AND deleted_at IS NULL RETURNING id, thread_id",
                 (now, post_id, member["id"]),
             ).fetchone()
             if row is None:
@@ -1372,6 +1376,21 @@ class Forum:
                 conn.execute("DELETE FROM translations WHERE scope = 'forum' AND source_hash = %s "
                              "AND NOT EXISTS (SELECT 1 FROM forum_posts WHERE body = %s AND deleted_at IS NULL)",
                              (hashlib.sha256(old["body"].encode("utf-8")).hexdigest(), old["body"]))
+            self._forget_title(conn, row["thread_id"], post_id, "Conversation removed by its author")
+
+    def _forget_title(self, conn: Connection, thread_id: int, post_id: int, instead: str) -> None:
+        """El título lo escribió quien abrió el hilo: si se retira el mensaje que lo abre, se va con él, con
+        su traducción. Lo que contestaron los demás se queda. El de una postulación es el nombre del candidato."""
+        old = conn.execute(
+            "SELECT title FROM forum_threads WHERE id = %s AND kind IN ('discussion', 'topic_proposal') "
+            "AND %s = (SELECT min(id) FROM forum_posts WHERE thread_id = %s) FOR UPDATE",
+            (thread_id, post_id, thread_id)).fetchone()
+        if old is None:
+            return
+        conn.execute("UPDATE forum_threads SET title = %s, lang = 'en' WHERE id = %s", (instead, thread_id))
+        conn.execute("DELETE FROM translations WHERE scope = 'forum' AND source_hash = %s "
+                     "AND NOT EXISTS (SELECT 1 FROM forum_threads WHERE title = %s)",
+                     (hashlib.sha256(old["title"].encode("utf-8")).hexdigest(), old["title"]))
 
     def answers_to(self, member: dict | None, now: datetime | None = None) -> list[dict]:
         """Lo que otras personas le contestaron: a un mensaje suyo, o al hilo que
@@ -1715,9 +1734,9 @@ class Forum:
             if not hidden and counts["counting"] >= self.rules.auto_hide_reports \
                     and today < self.rules.auto_hide_per_day:
                 conn.execute(f"UPDATE {table} SET hidden_at = %s, hidden_reason = %s WHERE id = %s",
-                             (now, "Oculto por reportes, pendiente de revisión", target_id))
+                             (now, "Hidden after reports, waiting for review", target_id))
                 self._log(conn, now, None, "auto_hide", target_kind, target_id,
-                          f"{counts['counting']} reportes de wallets distintas con antigüedad",
+                          f"{counts['counting']} reports from different wallets that aren't new",
                           {"reports": counts["n"], "counting": counts["counting"]})
                 hidden = True
         return {"reported": True, "already": False, "hidden": hidden}
@@ -1829,7 +1848,7 @@ class Forum:
             if post is None:
                 raise ForumError(404, "not_found", "That no longer exists")
             if action == "approve":
-                if post["pending_at"] is None:
+                if post["pending_at"] is None or post["deleted_at"] is not None:  # quien lo escribió pudo retirarlo mientras esperaba
                     raise ForumError(409, "not_pending", "That post isn't waiting for approval")
                 conn.execute("UPDATE forum_posts SET pending_at = NULL WHERE id = %s", (post_id,))
                 conn.execute("UPDATE forum_threads SET last_post_at = GREATEST(last_post_at, %s), "
@@ -1851,6 +1870,7 @@ class Forum:
                 if old_body:
                     conn.execute("DELETE FROM translations WHERE scope = 'forum' AND source_hash = %s",
                                  (hashlib.sha256(old_body.encode("utf-8")).hexdigest(),))
+                self._forget_title(conn, post["thread_id"], post_id, "Conversation removed by moderators")
                 self._resolve(conn, "post", post_id, actor, "hidden", now)
                 kind = "removed"
             else:
@@ -1968,6 +1988,10 @@ class Forum:
         """
         rounds = self._rounds(conn, topic_id)
         if any(r["list_closed_at"] is None for r in rounds):
+            return
+        # En el Gran Ranking compiten las comunidades, y las pone el equipo: abrir ahí una ronda invitaba a
+        # postular lo que después no se puede aceptar.
+        if conn.execute("SELECT 1 FROM topics WHERE id = %s AND slug = %s", (topic_id, paradigma.GRAND_RANKING)).fetchone():
             return
         season = conn.execute(
             "SELECT number, starts_at FROM seasons WHERE topic_id = %s AND starts_at <= %s "
@@ -2200,7 +2224,7 @@ class Forum:
             ).fetchone()
             if member_already:
                 raise ForumError(409, "already_member", "It already competes in this topic")
-            tid = self._insert_thread(conn, member, "proposal", f"Postulación: {name}", description, r["id"], now,
+            tid = self._insert_thread(conn, member, "proposal", f"Proposal: {name}", description, r["id"], now,
                                       _site_lang(lang), written=written)
             try:
                 nid = conn.execute(
