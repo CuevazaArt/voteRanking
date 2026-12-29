@@ -87,7 +87,7 @@ export const DE: TextosLegales = {
         pasos: [
           "Tipp in {misVotos:Trove} neben einer deiner Stimmen auf {botonLeer}. Hast du sie schon gelesen, tipp auf {botonVer}.",
           "Der Explorer öffnet sich: eine öffentliche Seite, die deine Zahlung genau so zeigt, wie sie eingetragen wurde.",
-          "Willst du sehen, für wen die Stimme ist? Öffne den zweiten Tab, {b:Detailed}, und sieh dir die Notiz an. Dort stehen Thema und Kandidat.",
+          "Willst du sehen, für wen die Stimme ist? Öffne den zweiten Tab, {b:Detailed}, und sieh dir die erste Notiz an. Dort stehen Thema und Kandidat.",
         ],
       },
       para: {

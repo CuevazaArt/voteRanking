@@ -2202,7 +2202,8 @@ export const PT: Textos = {
         "Toque em {b:Votar com o Xaman} e escreva sua idade. Só guardamos uma faixa.",
         "No computador você verá um código QR: escaneie com o Xaman. No celular, toque em {b:Abrir o Xaman para assinar}. Essa única assinatura dá seu voto, que não tem preço, e abre sua conta.",
         "O Xaman mostra o que você vai assinar. Confira duas coisas: que diga {b:XRPL Testnet} e que o valor seja "
-        + "minúsculo (0.000001 XRP no seu voto).",
+        + "minúsculo (0.000001 XRP no seu voto). "
+        + "Talvez apareçam também um desenho feito de letras e uma linha de código: são a imagem do seu voto e o QR dele.",
         "Se estiver tudo certo, deslize para assinar. Se algo parecer estranho, cancele: nada é enviado.",
         "Volte ao voteRanking. Primeiro você verá {b:Assinado!} e, alguns segundos depois, {b:Voto confirmado!} Pronto, você votou!",
       ],

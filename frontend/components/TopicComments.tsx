@@ -153,7 +153,9 @@ export default function TopicComments({ galaxy, topic, titulo }: {
       <section className="card comments" aria-labelledby="comments">
         <h2 id="comments">{t.titulo}</h2>
         <p className="sheet-error" role="alert">{problema}</p>
-        <p><button type="button" className="secondary" onClick={() => { setProblema(""); void cargar(); }}>{todos.acceso.elegir.otraVez}</button></p>
+        {problema !== todos.foro.errores.not_found && (
+          <p><button type="button" className="secondary" onClick={() => { setProblema(""); void cargar(); }}>{todos.acceso.elegir.otraVez}</button></p>
+        )}
       </section>
     ) : <SeccionEnCamino clase="comments" titulo={t.titulo} />;
   }

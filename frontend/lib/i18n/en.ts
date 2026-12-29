@@ -2222,7 +2222,8 @@ export const EN: Textos = {
         "Tap {b:Vote with Xaman} and write your age. We only keep an age range.",
         "On a computer you'll see a QR code: scan it with Xaman. On your phone, tap {b:Open Xaman to sign}. That one signature casts your vote, which has no price, and opens your account.",
         "Xaman shows you what you're about to sign. Check two things: that it says {b:XRPL Testnet} and that the amount is "
-        + "tiny (0.000001 XRP for your vote).",
+        + "tiny (0.000001 XRP for your vote). "
+        + "You may also see a drawing made of letters and a line of code: they are your vote's picture and its QR code.",
         "If everything looks right, slide to sign. If something seems off, cancel: nothing gets sent.",
         "Go back to voteRanking. First you'll see {b:Signed!} and, a few seconds later, {b:Vote confirmed!} That's it, you voted!",
       ],

@@ -82,7 +82,7 @@ export const EN: TextosLegales = {
         pasos: [
           "In {misVotos:Trove}, tap {botonLeer} next to one of your votes. If you've already read it, tap {botonVer}.",
           "The explorer opens: a public page that shows your payment exactly as it was written.",
-          "Want to see who the vote is for? Open the second tab, {b:Detailed}, and look at the note. It says the topic and the candidate.",
+          "Want to see who the vote is for? Open the second tab, {b:Detailed}, and look at the first note. It says the topic and the candidate.",
         ],
       },
       para: {
