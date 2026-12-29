@@ -36,6 +36,12 @@ updates:
       menores:
         update-types: [minor, patch]
     ignore:
+      # Major versions are decided by hand, as on the web: xrpl-py caps several of its
+      # own packages (Deprecated, websockets, pycryptodome), and pip can't install a
+      # version above the cap. Minor and patch versions keep arriving. This rule only
+      # covers routine updates: security updates are still proposed, majors included.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
       # xrpl-py (hasta la 5.2.1) solo admite httpx menor que 0.29, así que una
       # propuesta de httpx 0.29 o mayor no se puede instalar. Quitar esta regla
       # cuando xrpl-py lo permita.
