@@ -5,6 +5,10 @@ import { displayName } from "@/lib/explorer";
 import type { Radar } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
 
+// Qué parte del lado corto ocupa el radar. Va fijado porque lo que trae ECharts de
+// fábrica cambió (75 % en la 5, 50 % en la 6).
+const RADIO = { ancho: "72%", angosto: "50%" };
+
 // Cada candidato visto en el Gran Ranking y en sus dimensiones: qué parte
 // de los votos tiene en cada una. Con menos de tres ejes, barras agrupadas.
 export default function RadarChart({ radar, colores }: { radar: Radar; colores?: Record<string, string> }) {
@@ -15,6 +19,7 @@ export default function RadarChart({ radar, colores }: { radar: Radar; colores?:
       tooltip: { trigger: "item" },
       legend,
       radar: {
+        radius: RADIO.ancho,
         indicator: radar.axes.map((a) => ({ name: a.label, max: 100 })),
         axisName: { color: GRAFICA.texto, fontSize: 14 },
         splitLine: { lineStyle: { color: GRAFICA.guiaSuave } },
@@ -33,6 +38,11 @@ export default function RadarChart({ radar, colores }: { radar: Radar; colores?:
         })),
         animationDuration: 1200,
       }],
+      // En una pantalla angosta, más chico: así los nombres de los lados caben enteros.
+      media: [
+        { query: { maxWidth: 520 }, option: { radar: { radius: RADIO.angosto } } },
+        { query: { minWidth: 521 }, option: { radar: { radius: RADIO.ancho } } },
+      ],
     };
     return <Chart option={option} style={{ height: 420 }} />;
   }
