@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { favoritoVigente, PieDePublicar, useBorrador, useEntrada } from "@/components/Borrador";
+import { favoritoVigente, idiomaDelBorrador, PieDePublicar, useBorrador, useEntrada } from "@/components/Borrador";
 import { forumApi } from "@/components/ForumSession";
 import { ElegirFavorito } from "@/components/Favorito";
 import { useNombre } from "@/components/Identidad";
@@ -159,7 +159,7 @@ export function CampoDeRespuesta({ a, clave, enfocar = true, ruta, limite, medid
     if (!entrada.dentro) return entrada.entrar();
     setBusy(true);
     try {
-      const nuevo = await forumApi<{ id: number }>(ruta, { method: "POST", body: { body: texto, lang: idioma, reply_to: a.id, ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) } });
+      const nuevo = await forumApi<{ id: number }>(ruta, { method: "POST", body: { body: texto, lang: idiomaDelBorrador(borrador.valor, idioma), reply_to: a.id, ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) } });
       borrador.limpiar();
       medir(medida);
       cue("rise");
