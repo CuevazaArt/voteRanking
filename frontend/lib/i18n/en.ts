@@ -2801,7 +2801,7 @@ export const EN: Textos = {
     descripcion: "You're invited to try voteRanking early, while it's still an alpha.",
     gracias: "Thanks for coming! You're one of the first fans here.",
     /** Los tres pasos para votar, en un renglón encima del teatro. El primero lleva a la guía de la wallet. */
-    pasos: ["Get Xaman ready", "Tap a favorite", "Sign it"],
+    pasos: ["Get Xaman", "Tap a favorite", "Sign it"],
     entrada: "Everything runs on the XRPL Testnet: your votes are real records, but the XRP is test money with no value.",
     probarTitulo: "What to try",
     probar: [

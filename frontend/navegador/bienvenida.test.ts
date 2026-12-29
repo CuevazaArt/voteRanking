@@ -302,6 +302,8 @@ test("con la wallet de práctica, el voto cumple la elección y deja de estar en
 
 test("el voto ya no se llama free ni paid: Your vote y Boost", async () => {
   await conPagina(ESCRITORIO, RANKING, async (p) => {
+    // Las reglas del voto esperan detrás de su puerta (docs/PUERTAS.md).
+    await p.locator("#how-voting-works > details > summary").click();
     const texto = await p.locator("main").innerText();
     assert.doesNotMatch(texto, /free vote|paid vote|love votes|bought boosts/i);
     assert.match(texto, /Your vote: one per wallet in this topic each season, at no price/);
