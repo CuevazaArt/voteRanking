@@ -58,13 +58,14 @@ type Solicitud = { candidato: string; edad: number; firmada: boolean; usada: boo
 type Mundo = { dentro: boolean; solicitudes: Solicitud[]; contado: boolean; llamadas: string[]; veredicto: object | null; cerrada: boolean; solo: boolean };
 
 /** `reservado`: si un voto contó lo lee solo su dueño, por el puente (docs/CLEAN_COUNT.md). `lenta`: la página se ve y su programa no llega hasta `soltar()`. `sinContestar`: no ha dicho nada de la medición. */
-async function visita({ celular = true, idioma = "en", lenta = false, sinContestar = false, reservado = false, dentro = false, solo = false } = {}) {
+async function visita({ celular = true, idioma = "en", lenta = false, sinContestar = false, reservado = false, dentro = false, solo = false, ancho = 390, llega = "", pidio = false } = {}) {
   const m: Mundo = { dentro, solo, solicitudes: [], contado: false, llamadas: [], veredicto: null, cerrada: false };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
-    ...(celular ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
+    ...(celular ? { viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
   });
   if (!sinContestar) await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
+  if (pidio) await contexto.addInitScript(() => localStorage.setItem("vr-pidio", String(Date.now() - 60_000)));
   let soltar = () => {};
   if (lenta) {
     const llega = new Promise<void>((listo) => { soltar = listo; });
@@ -155,7 +156,7 @@ async function visita({ celular = true, idioma = "en", lenta = false, sinContest
   const cerrar = contexto.close.bind(contexto);
   contexto.close = async (opciones) => { await contexto.unrouteAll({ behavior: "ignoreErrors" }); await cerrar(opciones); };
   const pagina = await contexto.newPage();
-  await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful`, { waitUntil: lenta ? "commit" : "networkidle" });
+  await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful${llega}`, { waitUntil: lenta ? "commit" : "networkidle" });
   return { m, contexto, pagina, soltar };
 }
 
@@ -317,6 +318,42 @@ for (const idioma of ["en", "es", "ja", "ko", "pt", "de"] as const) {
     }
   });
 }
+
+// Visto en un celular el 30 de diciembre de 2026: se volvía a votar porque Xaman regresó en otro navegador.
+for (const [idioma, t] of Object.entries({ en: EN, es: ES, ja: JA, ko: KO, pt: PT, de: DE })) {
+  test(`si Xaman regresa en otro navegador, se dice arriba y no se pierde nada (${idioma})`, async () => {
+    const { contexto, pagina } = await visita({ idioma, ancho: 320, llega: "?back=xaman#comments" });
+    try {
+      const aviso = pagina.locator(".otro-navegador");
+      await aviso.getByText(t.wallet.otroNavegador.que).waitFor();
+      assert.equal(new URL(pagina.url()).search, "", "la marca se quedó en la dirección");
+      const r = await new AxeBuilder({ page: pagina }).withTags(ETIQUETAS).include(".otro-navegador").analyze();
+      assert.deepEqual(r.violations.map((v) => v.id), []);
+      assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "se sale a lo ancho");
+      await aviso.scrollIntoViewIfNeeded();
+      await pagina.screenshot({ path: `${CAPTURAS}otro-navegador-${idioma}.png` });
+      const cerrar = aviso.getByRole("button", { name: t.wallet.otroNavegador.cerrar });
+      assert.ok((await cerrar.boundingBox())!.height >= 43.5);
+      await cerrar.click();
+      assert.equal(await aviso.count(), 0);
+    } finally {
+      await contexto.close();
+    }
+  });
+}
+
+test("de vuelta en el mismo navegador, o con la sesión también aquí, ese aviso no sale", async () => {
+  for (const mundo of [{ pidio: true }, { dentro: true }, { llega: "" }]) {
+    const { contexto, pagina } = await visita({ llega: "?back=xaman", ...mundo });
+    try {
+      await pagina.waitForTimeout(400);
+      assert.equal(await pagina.locator(".otro-navegador").count(), 0, JSON.stringify(mundo));
+      assert.equal(new URL(pagina.url()).search, "");
+    } finally {
+      await contexto.close();
+    }
+  }
+});
 
 test("con menos de 13 no se pide ninguna firma y no se dice por qué", async () => {
   const { m, contexto, pagina } = await visita();

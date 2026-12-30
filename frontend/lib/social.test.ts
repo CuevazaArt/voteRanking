@@ -117,6 +117,24 @@ test("antes de enseñar un voto se dice por quién, en cada idioma", () => {
   }
 });
 
+// Quien lanza un reto puede mover su voto después: el reto dice cuál era entonces, no cuál es hoy.
+test("el reto dice que ese era el voto al lanzarlo, en cada idioma y también en su imagen y su vista previa", () => {
+  const ALLANZAR: Record<string, RegExp> = {
+    en: /when (they|I) made this challenge/, es: /al lanzar este reto/, ja: /このチャレンジを作ったとき/, ko: /이 챌린지를 만들 때/,
+    pt: /ao lançar este desafio/, de: /bei(m Erstellen)? dieser Herausforderung/,
+  };
+  const GUARDA: Record<string, RegExp> = {
+    en: /keeps this vote, even if you move yours/, es: /conserva este voto, aunque después muevas el tuyo/, ja: /票を移しても、リンクにはこの票が残ります/,
+    ko: /표를 옮겨도 링크에는 이 표가 그대로 남아요/, pt: /guarda este voto, mesmo que você mude o seu/, de: /behält diese Stimme, auch wenn du deine später verschiebst/,
+  };
+  for (const [idioma, { social: t }] of Object.entries(DICCIONARIOS)) {
+    for (const dicho of [t.enlace.voto("Ana"), t.enlace.descripcion("Merlin", "Wizards"), t.enlace.enImagen]) assert.match(dicho, ALLANZAR[idioma], idioma);
+    assert.ok(t.enlace.descripcion("Merlin", "Wizards").includes("Merlin") && t.enlace.descripcion("Merlin", "Wizards").includes("Wizards"), idioma);
+    // Quien reta lo sabe antes de crear el enlace, con los votos a la vista o escondidos.
+    for (const aviso of [t.crear.que(30), t.crear.oculto]) assert.match(aviso, GUARDA[idioma], idioma);
+  }
+});
+
 test("los días que quedan cuentan el de hoy", () => {
   const ahora = Date.parse("2026-12-27T12:00:00Z");
   assert.equal(diasQueQuedan("2027-01-26T12:00:00Z", ahora), 30);

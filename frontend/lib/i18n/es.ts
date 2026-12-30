@@ -985,6 +985,13 @@ export const ES = {
     noSalio: "¿No salió la solicitud en Xaman? Ábrela otra vez desde aquí. Es la misma, así que nada se firma dos veces.",
     /** Junto al botón que abre Xaman, cuando la solicitud dice quién puede firmarla. `{cuenta}` llega como pieza. */
     soloEsa: "Solo {cuenta}, la cuenta que conectaste aquí, puede firmarla. Si Xaman dice que no la tiene, sal aquí y conecta con la que usas allá.",
+    /** Al volver de Xaman en un navegador que no es donde se empezó (components/OtroNavegador.tsx). */
+    otroNavegador: {
+      titulo: "Estás en otro navegador",
+      que: "Empezaste en uno distinto. Si ya firmaste en Xaman, quedó allá: regresa a ese y verás tu cuenta y tu voto.",
+      consejo: "Xaman vuelve en el navegador principal de tu celular. Si abres voteRanking ahí desde el inicio, no te pasará.",
+      cerrar: "Entendido",
+    },
     qrAlt: "Código QR para conectar con Xaman",
     qrPie: "En la computadora: escanéalo con Xaman.",
     /** La hoja de conectar en una computadora (components/HojaDeConexion.tsx). */

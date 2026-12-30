@@ -72,8 +72,8 @@ export const SOCIAL_ES = {
   /** Crear un reto, después de votar. */
   crear: {
     boton: "Reta a un amigo",
-    que: (dias: number) => `Tu amigo verá tu apodo y que votaste por {nombre}. El enlace dura ${dias} días.`,
-    oculto: "Tus votos están ocultos. Quien tenga el enlace verá tu apodo y que votaste por {nombre}. Tus demás votos siguen ocultos.",
+    que: (dias: number) => `Tu amigo verá tu apodo y que votaste por {nombre}. El enlace dura ${dias} días y conserva este voto, aunque después muevas el tuyo.`,
+    oculto: "Tus votos están ocultos. Quien tenga el enlace verá tu apodo y que votaste por {nombre}. El enlace conserva este voto, aunque después muevas el tuyo. Tus demás votos siguen ocultos.",
     si: "Crear el enlace",
     siOculto: "Enseñar solo este voto",
     no: "Mejor no",
@@ -85,9 +85,13 @@ export const SOCIAL_ES = {
     fallo: "No se pudo crear el reto",
   },
   /** La página que abre el amigo. */
+  /** El reto dice el voto que tenía quien lo lanzó, no el de hoy: puede moverlo después
+   * (decisión del 30 de diciembre de 2026). */
   enlace: {
-    descripcion: (nombre: string, titulo: string) => `Un amigo votó por ${nombre} en «${titulo}». ¿Estás de acuerdo?`,
-    voto: (apodo: string) => `${apodo} votó por`,
+    descripcion: (nombre: string, titulo: string) => `El voto de un amigo al lanzar este reto: ${nombre}, en «${titulo}». ¿Estás de acuerdo?`,
+    voto: (apodo: string) => `El voto de ${apodo} al lanzar este reto:`,
+    /** Arriba del nombre, en la imagen del enlace. */
+    enImagen: "Mi voto al lanzar este reto",
     pregunta: "¿Y tú?",
     contigo: (nombre: string) => `Estoy con ${nombre}`,
     otro: "Tengo otro favorito",
@@ -95,8 +99,8 @@ export const SOCIAL_ES = {
     propio: "Este es tu reto. Así lo ven tus amigos.",
     verRespuestas: "Ver quién contestó",
     termina: (dias: number) => (dias <= 1 ? "Este reto termina hoy." : `Este reto termina en ${dias} días.`),
-    juntos: "¡Están juntos!",
-    distintos: (apodo: string, nombre: string) => `Tú votaste por ${nombre}. ${apodo} no está contigo en esto.`,
+    juntos: "¡Están juntos en este reto!",
+    distintos: (apodo: string, nombre: string) => `Tú votaste por ${nombre}. ${apodo} lanzó este reto con otro favorito.`,
     sala: "Arréglenlo en la Sala del jurado",
     quitar: "Quitar mi respuesta",
     quitada: "Tu respuesta se borró.",

@@ -965,6 +965,12 @@ export const DE: Textos = {
     otraVez: "Xaman noch einmal öffnen",
     noSalio: "Wurde die Anfrage in Xaman nicht angezeigt? Öffne sie hier noch einmal. Es ist dieselbe Anfrage, also wird nichts doppelt signiert.",
     soloEsa: "Nur {cuenta}, das hier verbundene Konto, kann das unterschreiben. Wenn Xaman sagt, dass es dieses Konto nicht hat, tippe hier auf „Abmelden“ und verbinde dann das Konto, das du dort nutzt.",
+    otroNavegador: {
+      titulo: "Du bist in einem anderen Browser",
+      que: "Angefangen hast du in einem anderen. Wenn du in Xaman unterschrieben hast, ist es dort: Geh dorthin zurück und du siehst dein Konto und deine Stimme.",
+      consejo: "Xaman kehrt in den Standardbrowser deines Handys zurück. Öffne voteRanking gleich dort, dann passiert das nicht.",
+      cerrar: "Verstanden",
+    },
     qrAlt: "QR-Code zum Verbinden mit Xaman",
     qrPie: "Am Computer: Scann ihn mit Xaman.",
     hoja: {

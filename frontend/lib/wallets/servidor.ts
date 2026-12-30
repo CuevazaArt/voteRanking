@@ -9,6 +9,7 @@ import { ForumProblem, forumApi } from "../forumApi.ts";
 import { CLAVE_DEL_COMPROBANTE } from "../cuenta.ts";
 import type { Member } from "../forum.ts";
 import { conTope } from "../espera.ts";
+import { anotarQuePidio } from "./otroNavegador.ts";
 import { regreso } from "./regreso.ts";
 import {
   cancelarSueltas, enCamino, olvidar, pedirFirma, ponerDueno, POR_ENTRAR, revisarVencidas, sigueViva, soltarApuntes, vencidasPorRevisar,
@@ -88,7 +89,11 @@ const comoXaman = (c: Creada) => ({
 /** En qué idioma lo lee la persona dentro de Xaman: el de la página. */
 const idioma = () => document.documentElement.lang || null;
 /** A qué página vuelve Xaman; solo en el celular (regreso.ts). El dominio lo pone el servidor. */
-const vuelta = () => { const r = regreso(); return r && new URL(r.web).pathname; };
+const vuelta = () => {
+  const r = regreso();
+  if (r) anotarQuePidio();
+  return r && new URL(r.web).pathname;
+};
 
 /** El aviso inmediato de Xaman. Es público: solo dice que algo pasó, y lo que pasó se
  * le pregunta a nuestro servidor. */
