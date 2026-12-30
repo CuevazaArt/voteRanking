@@ -58,7 +58,7 @@ type Solicitud = { candidato: string; edad: number; firmada: boolean; usada: boo
 type Mundo = { dentro: boolean; solicitudes: Solicitud[]; contado: boolean; llamadas: string[]; veredicto: object | null; cerrada: boolean; solo: boolean };
 
 /** `reservado`: si un voto contó lo lee solo su dueño, por el puente (docs/CLEAN_COUNT.md). `lenta`: la página se ve y su programa no llega hasta `soltar()`. `sinContestar`: no ha dicho nada de la medición. */
-async function visita({ celular = true, idioma = "en", lenta = false, sinContestar = false, reservado = false, dentro = false, solo = false, ancho = 390, llega = "", pidio = false } = {}) {
+async function visita({ celular = true, idioma = "en", lenta = false, sinContestar = false, reservado = false, dentro = false, solo = false, toca = false, ancho = 390, llega = "", pidio = false } = {}) {
   const m: Mundo = { dentro, solo, solicitudes: [], contado: false, llamadas: [], veredicto: null, cerrada: false };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
@@ -72,7 +72,7 @@ async function visita({ celular = true, idioma = "en", lenta = false, sinContest
     await contexto.route("**/_next/static/**/*.js", async (ruta) => { await llega; await ruta.continue(); });
   }
   const miembro = () => (m.dentro ? {
-    address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult",
+    address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult", age_due: toca,
     votes_hidden: false, tastes: [], language: idioma,
   } : null);
   await contexto.route("**/api/forum/**", async (ruta) => {
@@ -112,6 +112,10 @@ async function visita({ celular = true, idioma = "en", lenta = false, sinContest
         const uuid = `00000000-0000-4000-8000-00000000000${n}`;
         return dar({ uuid, nonce: `n${n}`, link: `https://xumm.app/sign/${uuid}`, qr: "https://xumm.app/codigo.svg", pushed: false });
       }
+      case "account/age":
+        if (cuerpo.season && cuerpo.years < 18) return dar({ error: "age_lower", detail: "" }, 409);
+        toca = false;
+        return dar({ member: miembro() });
       // Quien ya conectó: el servidor pide el pago y, encendido, dice qué cuenta puede firmarlo.
       case "wallet-requests": {
         m.solicitudes.push({ candidato: cuerpo.candidate, edad: 0, firmada: false, usada: false, cancelada: false });
@@ -352,6 +356,84 @@ test("de vuelta en el mismo navegador, o con la sesión también aquí, ese avis
     } finally {
       await contexto.close();
     }
+  }
+});
+
+// Preguntar primero, y la edad una vez por temporada (docs/CUENTA.md, secciones 2 y 6).
+for (const [idioma, t] of Object.entries({ en: EN, es: ES, ja: JA, ko: KO, pt: PT, de: DE })) {
+  const una = t.voto.hoja.unaFirma;
+  test(`la hoja pregunta primero si ya votó aquí, y recuerda que ya se conectó una wallet (${idioma})`, async () => {
+    const { m, contexto, pagina } = await visita({ idioma, ancho: 320 });
+    const orden = () => hoja(pagina).locator(".primera-vez button").allInnerTexts();
+    try {
+      await abrirHoja(pagina, t.voto.mesa.votar);
+      await hoja(pagina).getByRole("heading", { name: una.pregunta }).waitFor();
+      assert.deepEqual(await orden(), [una.votar, una.yaTengo]);
+      await cumple(pagina, `${idioma}: primera vez`);
+      await hoja(pagina).getByRole("heading", { name: una.pregunta }).scrollIntoViewIfNeeded();
+      await pagina.screenshot({ path: `${CAPTURAS}primera-vez-${idioma}.png` });
+      await pagina.evaluate(() => localStorage.setItem("vr-ya-conecto", "1"));
+      await pagina.reload({ waitUntil: "networkidle" });
+      await abrirHoja(pagina, t.voto.mesa.votar);
+      await hoja(pagina).getByText(una.yaConecto).waitFor();
+      assert.deepEqual(await orden(), [una.yaTengo, una.votar]);
+      await cumple(pagina, `${idioma}: ya se conectó`);
+      await hoja(pagina).getByRole("heading", { name: una.pregunta }).scrollIntoViewIfNeeded();
+      await pagina.screenshot({ path: `${CAPTURAS}primera-vez-${idioma}-vuelve.png` });
+      assert.equal(m.solicitudes.length, 0);
+    } finally {
+      await contexto.close();
+    }
+  });
+
+  test(`en una temporada nueva pregunta la edad una vez antes de votar (${idioma})`, async () => {
+    const edad = t.cuenta.edad;
+    const { contexto, pagina } = await visita({ idioma, ancho: 320, dentro: true, toca: true });
+    try {
+      await abrirHoja(pagina, t.voto.mesa.votar);
+      await hoja(pagina).getByRole("heading", { name: edad.temporada }).waitFor();
+      // La línea de ambiente se lee antes, y no entra en el nombre ni en la nota del campo.
+      await hoja(pagina).getByText(edad.mundo).waitFor();
+      const campo = hoja(pagina).getByRole("textbox", { name: edad.campo, exact: true });
+      assert.ok(!(await campo.evaluate((c) => document.getElementById(c.getAttribute("aria-describedby")!.split(" ")[0])!.textContent!)).includes(edad.mundo));
+      await hoja(pagina).getByRole("textbox").fill("12");
+      await hoja(pagina).getByRole("button", { name: edad.seguir }).click();
+      await hoja(pagina).getByText(t.foro.errores.age_lower).waitFor();
+      await hoja(pagina).getByRole("button", { name: edad.corregir }).waitFor();
+      await cumple(pagina, `${idioma}: temporada nueva`);
+      await hoja(pagina).getByRole("heading", { name: edad.temporada }).scrollIntoViewIfNeeded();
+      await pagina.screenshot({ path: `${CAPTURAS}edad-de-temporada-${idioma}.png` });
+      await hoja(pagina).getByRole("textbox").fill("30");
+      await pagina.keyboard.press("Enter");
+      const votar = hoja(pagina).locator(".choices button").first();
+      await votar.waitFor();
+      assert.equal(await votar.evaluate((b) => b === document.activeElement), true, "el foco se perdió");
+      assert.equal(await hoja(pagina).getByRole("textbox").count(), 0);
+    } finally {
+      await contexto.close();
+    }
+  });
+}
+
+test("quien ya votó por ese candidato conecta y ve su voto: no se le pide otra firma de pago", async () => {
+  const { m, contexto, pagina } = await visita();
+  try {
+    await abrirHoja(pagina);
+    await hoja(pagina).getByRole("button", { name: T.unaFirma.yaTengo }).click();
+    await pagina.waitForTimeout(300);
+    assert.equal(m.solicitudes.length, 1);
+    const candidato = (await hoja(pagina).locator("#voto-titulo").innerText()).replace(/^Vote for /, "");
+    m.solicitudes[0].candidato = candidato.toLowerCase().replaceAll(" ", "-");
+    Object.assign(m, { contado: true });
+    m.solicitudes[0].firmada = true;
+    await hoja(pagina).getByRole("heading", { name: T.estado.titulo }).waitFor();
+    await hoja(pagina).getByText("You've already used your vote here").waitFor();
+    assert.equal(await hoja(pagina).getByRole("button", { name: T.opciones.gratis(candidato) }).count(), 0);
+    assert.equal(m.solicitudes.length, 1);
+    await cumple(pagina, "ya votó aquí");
+    await pagina.screenshot({ path: `${CAPTURAS}ya-vote-aqui.png` });
+  } finally {
+    await contexto.close();
   }
 });
 

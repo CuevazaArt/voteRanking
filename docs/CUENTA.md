@@ -43,8 +43,8 @@ On connecting, a blank Xaman page used to open for a moment. The request was tha
 
 A new fan left one app for the other four times on their first vote: to Xaman to sign in, back, to Xaman to sign the vote, and back. That day the choice was to make it **one signature**: the payment of the vote with no price also opens the account. Two jumps remain, there and back.
 
-1. Without having signed in, the vote sheet offers "Vote with Xaman". Next to it "I already have an account" remains, which signs in first, as before.
-2. The sheet asks the age right there, **before** opening Xaman: after signing, the vote is already on its way and cannot be undone.
+1. Without having signed in, the vote sheet asks first: **"Have you voted here before?"** (since December 30, 2026, `components/PrimeraVez.tsx`). "It's my first time" goes on with one signature. "I've voted here before" connects first.
+2. For someone on their first time, the sheet asks the age right there, **before** opening Xaman: after signing, the vote is already on its way and cannot be undone.
 3. The server asks Xaman for the vote's payment (`start_vote_sign_in`), for the network minimum and without saying which wallet it is for. It ties it to that browser's single-use number, the same as a sign-in.
 4. The person signs. On learning of it, the server opens the session of the wallet that signed, and the vote carries on by its payment number like any other. "Vote confirmed!" appears only when the reader has already counted it.
 
@@ -65,6 +65,8 @@ A new fan left one app for the other four times on their first vote: to Xaman to
 **The risk, stated plainly.** It is the same as in the table above, with one difference: a link to vote gets shared and approved with less care than a link to sign in. If someone asks to vote from their browser, sends that link to another person and that person signs it, the vote comes from that person's wallet and the account opens in the sender's browser. The sender could write in their name; not vote again or move funds. It is reduced by the request expiring after 5 minutes, by working only once, by Xaman showing that it **also signs in** and on which site, and by not working with the team's account. Xaman's 280 characters are not enough for very long names: the names get trimmed, never the warning (`firma.vote_sign_in`).
 
 It is turned off with `VR_VOTAR_AL_ENTRAR=0` on the server, without publishing anything: the site reads it in `/me` (`vote_sign_in`) and goes back to the two signatures by itself. With an older reader, or without the secret, it is not offered either.
+
+**Why it asks first.** Until someone signs, nobody knows which wallet they will use, and with one signature the vote is already paid by then. In a real test on a phone, a person who had voted came back without a session, was asked the age again and paid for a second vote for the same candidate, which did not count. Whoever connects first sees where their vote is before paying anything, and their age is already with their wallet. The browser remembers that a wallet was connected in it (`vr-ya-conecto`, without saying which one, and it stays after signing out): there, "I've voted here before" goes first. Someone who has voted and says it is their first time can still pay for a vote that does not count; the sheet says so afterwards, as before.
 
 The server stores only one new thing: the request's number, next to the single-use number, so it can ask about the request if the person does not come back. It does not say which wallet it is for, and it is deleted one day after it expires. The data Xaman uses to notify the phone stays in each person's browser (`vr-xaman`) and is deleted on signing out.
 
@@ -128,9 +130,13 @@ avatarSvg(wallet)                        // for share images
 
 ## 6. Age
 
-- It is asked once, when the account is opened, with an empty field: "How old are you, in years?". No text says which answer lets someone through.
-- Whoever votes and signs in with one signature answers it on the vote sheet, before opening Xaman, and the question is the same (`components/EdadParaVotar.tsx`). If their account already had a range, the new one does not change it. That person is not offered the topics on signing in, so as not to interrupt their vote: they are in their account sheet.
-- **The range** is stored (13 to 17, or 18 or older), never the age or the date. It can be corrected after 30 days.
+- It is asked with an empty field: "How old are you, in years?". No text says which answer lets someone through. Beside it goes one line of atmosphere, the same in the three places where it is asked: "It's a complex world, and every age sees it differently." It is ordinary text before the field, not part of its label or its note.
+- **Once per season, and it goes with the wallet** (decided on December 30, 2026). The first time, when the account is opened. In each later season, before the first vote (`components/EdadDeTemporada.tsx`), not on arrival. Signing out, changing browsers or phones does not bring it back: the server knows when that wallet answered (`age_set_at`) and which season is running (`catalog.season_now`), and says so only to its owner (`age_due`).
+- Until they answer in the new season, their earlier range still holds, so nothing they had stops working.
+- **Nobody gets younger.** An answer below the earlier one is not saved (`age_lower`): it is almost always a mistyped number, and the page asks to check it. If the wrong one was the earlier answer, the person says so there and it is corrected under the usual rule, 30 days after answering. Someone who turned 18 between seasons does not wait those 30 days.
+- Whoever votes and signs in with one signature answers it on the vote sheet, before opening Xaman, and the question is the same (`components/EdadParaVotar.tsx`). If their account already had a range from this season, the new one does not change it; if it was from another season, it counts as this season's answer, unless it is lower. That person is not offered the topics on signing in, so as not to interrupt their vote: they are in their account sheet.
+- **The range** is stored (13 to 17, or 18 or older), never the age or the date. It can be corrected 30 days after the last answer.
+- **It is a private part of the fan's profile.** It is not on their public page, in a challenge, in any public answer of the server or on the ledger. What can be deduced: a public page and a challenge only exist for those who answered 18 or older, so having one says it. The terms and the privacy notice say what is stored.
 - Under 13 there is no account. The answer is not stored: the session is closed and the newly created account is deleted. That browser does not offer to open another one for one day.
 - From 13 to 17 they vote for free and write, but do not pay: no paid votes and no support payments.
 

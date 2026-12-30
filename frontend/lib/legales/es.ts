@@ -17,7 +17,7 @@ export const ES: TextosLegales = {
       + "consejo legal. Debe revisarlo un abogado de la jurisdicción donde opere el proyecto antes de "
       + "publicarse como definitivo, así que puede cambiar.",
     traduccion: "",
-    fecha: "Borrador del 22 de diciembre de 2026.",
+    fecha: "Borrador del 30 de diciembre de 2026.",
   },
 
   soporte: {
@@ -44,7 +44,7 @@ export const ES: TextosLegales = {
         puntos: [
           "Instala Xaman en tu celular y crea una cuenta nueva, solo para jugar. Enciende {b:Developer mode} y cambia a {b:XRPL Testnet}.",
           "Consigue XRP de prueba desde Xaman o en el {grifo:grifo oficial}. Es gratis y no vale dinero.",
-          "Abre un tema en voteRanking, toca {b:Votar} junto a tu favorito y luego {b:Votar con Xaman}. Te preguntamos tu edad una sola vez. Después, "
+          "Abre un tema en voteRanking, toca {b:Votar} junto a tu favorito y luego {b:Es mi primera vez}. Te preguntamos tu edad una vez por temporada. Después, "
           + "en la computadora escaneas un código QR; en el celular, Xaman se abre desde la página.",
           "Revisa en Xaman que diga {b:XRPL Testnet} y desliza para firmar. El voto queda confirmado unos segundos después.",
         ],
@@ -154,6 +154,7 @@ export const ES: TextosLegales = {
           "Las transacciones en XRPL son {b:públicas e irreversibles}. Revisa cada pago antes de firmarlo.",
           "La reserva de XRP que XRPL bloquea al activar una cuenta la exige la red, no voteRanking.",
           "Mientras el proyecto opere en la {b:Testnet}, los votos usan XRP de prueba sin valor.",
+          "{b:Tu edad}: antes de tu primer voto de cada temporada te preguntamos cuántos años tienes, y solo guardamos un rango: de 13 a 17, o 18 o más. Queda ligado a tu wallet como parte privada de tu perfil de fan. El sitio no se lo muestra a nadie más.",
         ],
       },
       {
@@ -379,7 +380,7 @@ export const ES: TextosLegales = {
 
   privacidad: {
     titulo: "Aviso de privacidad",
-    fecha: "Borrador del 24 de diciembre de 2026.",
+    fecha: "Borrador del 30 de diciembre de 2026.",
     descripcion:
       "Qué guarda hoy voteRanking sobre ti, qué puede ver todo el mundo, quién más lo maneja y cómo borrarlo. "
       + "Versión provisional.",
@@ -415,13 +416,13 @@ export const ES: TextosLegales = {
       {
         titulo: "3. Lo que guarda tu cuenta",
         parrafos: [
-          "Necesitas al menos 13 años para tener cuenta y al menos 18 para pagar desde este sitio. Preguntamos tu edad una vez y confiamos en tu respuesta.",
+          "Necesitas al menos 13 años para tener cuenta y al menos 18 para pagar desde este sitio. Preguntamos tu edad una vez por temporada y confiamos en tu respuesta.",
           "En el sitio, solo tú ves tus temas, tus cintas y tus misiones. Quienes administran voteRanking pueden leer la base de datos.",
           "Aquí una huella es un código calculado a partir de otro dato, no algo de tu cuerpo.",
         ],
         puntos: [
           "{b:Tu cuenta}: la dirección de tu wallet, tu apodo, tu idioma, el día en que la abriste y la última vez que entraste.",
-          "{b:Tu rango de edad}: de 13 a 17, o 18 o más. Nunca tu edad exacta ni tu fecha de nacimiento. El sitio no se lo muestra a nadie más. "
+          "{b:Tu rango de edad}: de 13 a 17, o 18 o más. Nunca tu edad exacta ni tu fecha de nacimiento. Queda ligado a tu wallet como parte privada de tu perfil de fan, y el sitio no se lo muestra a nadie más. "
           + "Si dices que tienes menos de 13, no abrimos la cuenta ni guardamos tu respuesta.",
           "{b:Tus temas}, hasta tres, si eliges alguno.",
           "{b:Tus cintas y tus misiones}: el orden que le das a un ranking, y las etapas y los sellos que has ganado. Una cinta no es un voto.",
@@ -464,7 +465,7 @@ export const ES: TextosLegales = {
         parrafos: [],
         puntos: [
           "{b:Hasta dos cookies}: una mantiene abierta tu sesión y la otra recuerda por un año el idioma que elegiste. Ninguna te sigue a otros sitios.",
-          "{b:Notas que se quedan en este navegador}: tus ajustes de sonido y apariencia, los favoritos que eliges sin wallet, lo que ya viste "
+          "{b:Notas que se quedan en este navegador}: tus ajustes de sonido y apariencia, los favoritos que eliges sin wallet, lo que ya viste, si aquí se conectó una wallet "
           + "y tu respuesta sobre la medición. Si conectas Xaman, su comprobante de entrada también se queda aquí.",
           "{b:Lo que escribes en la Sala del jurado antes de publicarlo}: el texto, el título y el favorito que elegiste, hasta 7 días. No nos llega hasta que lo publicas, y se borra al publicarlo o descartarlo.",
           "{b:Un pago que espera tu firma}: la dirección de tu wallet, el monto, la hora, el enlace de Xaman y, si es un voto, el ranking y el candidato. "

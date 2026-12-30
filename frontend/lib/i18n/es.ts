@@ -893,9 +893,12 @@ export const ES = {
       unaFirma: {
         que: "Firmas una sola vez en Xaman: la misma firma da tu voto y abre tu cuenta.",
         sinContar: "Todavía no cuenta. Con una firma en Xaman, cuenta.",
-        votar: "Votar con Xaman",
-        yaTengo: "Ya tengo cuenta",
-        yaTengoNota: "Si ya votaste en este tema, conecta primero tu wallet para ver tu voto o moverlo.",
+        /** Se pregunta antes de abrir Xaman: quien ya votó conecta primero y ve su voto (30 de diciembre de 2026). */
+        pregunta: "¿Ya votaste aquí antes?",
+        votar: "Es mi primera vez",
+        yaTengo: "Ya voté aquí",
+        yaTengoNota: "Conecta primero tu wallet. Verás tu voto antes de firmar otra cosa.",
+        yaConecto: "En este navegador ya se conectó una wallet.",
         porQueAhora: "Te la preguntamos antes de firmar porque tu voto sale enseguida.",
         volver: "Volver",
         yaUsado: "Esta wallet ya había usado su voto en este tema, así que este no contó. Tu voto anterior sigue donde estaba.",
@@ -1108,8 +1111,12 @@ export const ES = {
     },
     edad: {
       titulo: "Una pregunta para terminar tu cuenta",
+      /** Una línea de ambiente junto a la pregunta: no dice qué contestar ni para qué sirve (30 de diciembre de 2026). */
+      mundo: "El mundo es complejo, y cada edad lo mira distinto.",
       campo: "¿Cuántos años tienes?",
-      nota: "Solo guardamos un rango de edad, nunca tu edad exacta.",
+      nota: "Solo guardamos un rango de edad, nunca tu edad exacta. Queda con tu wallet y lo preguntamos una vez por temporada.",
+      temporada: "Nueva temporada: una pregunta antes de votar",
+      corregir: "Mi última respuesta estaba mal",
       seguir: "Continuar",
       ahoraNo: "Ahora no, salir",
       numero: "Escribe tu edad en años, con números.",
@@ -1329,6 +1336,7 @@ export const ES = {
       wrong_wallet: "Tu sesión es de otra wallet. Sal y conecta esta.",
       bad_age: "Escribe tu edad en años, con números.",
       age_set: "Ya contestaste esto. Puedes cambiarlo 30 días después de contestar.",
+      age_lower: "No coincide con la última respuesta de esta wallet. Revisa el número.",
       age_required: "Para hacer esto, primero termina tu cuenta: falta tu edad.",
       pay_age: "Los pagos no están disponibles en esta cuenta. Tu voto cuenta igual.",
       too_many_tastes: "Puedes elegir hasta tres gustos.",
@@ -2274,7 +2282,7 @@ export const ES = {
       titulo: "Tu primer voto",
       lista: [
         "En voteRanking abre un tema y toca {b:Votar} junto a tu favorito.",
-        "Toca {b:Votar con Xaman} y escribe tu edad. Solo guardamos un rango.",
+        "Toca {b:Es mi primera vez} y escribe tu edad. Solo guardamos un rango.",
         "En la computadora verás un código QR: escanéalo con Xaman. En el celular, toca {b:Abrir Xaman para firmar}. Esa sola firma da tu voto, que es gratis, y abre tu cuenta.",
         "Xaman te muestra lo que vas a firmar. Revisa dos cosas: que diga {b:XRPL Testnet} y que el monto sea "
         + "diminuto (0.000001 XRP en tu voto). "

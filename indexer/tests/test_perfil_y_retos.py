@@ -218,6 +218,18 @@ def test_the_name_links_to_an_open_profile(site):
     assert read() is None
 
 
+def test_the_age_is_not_in_the_profile_nor_in_a_challenge(site):
+    """El rango de edad va con la wallet y solo lo ve su dueño (docs/CUENTA.md, sección 6)."""
+    ana, leo = enter(site, ANA), enter(site, LEO)
+    code, asked = open_profile(site, ana, *PARTS), challenge(site, ana)["code"]
+    assert site.get("/jury-room/me", headers=ana).json()["member"]["age"] == "adult"
+    for path in (f"/jury-room/profiles/{code}", f"/jury-room/challenges/{asked}", f"/identities?wallets={ANA}"):
+        for who in ({}, leo):
+            answer = site.get(path, headers=who)
+            assert answer.status_code == 200, path
+            assert not any(word in answer.text for word in ('"age', "adult", "teen")), path
+
+
 # ================= El voto oculto manda =================
 
 def test_hidden_votes_leave_only_the_jury_room(site):
