@@ -164,13 +164,18 @@ a:hover { text-decoration-thickness: 2px; }
 /* En el celular la cabecera es un renglón: el nombre, los dos ajustes de la fiesta y el menú. Así
    la portada enseña su tema en la primera pantalla y lo demás espera a un toque (docs/PUERTAS.md). */
 @media (max-width: 719px) {
-  .site-header { flex-wrap: nowrap; gap: 8px; padding: 8px 16px 4px; }
+  .site-header { position: relative; flex-wrap: nowrap; gap: 8px; padding: 8px 16px 4px; }
   .site-header .brand { font-size: 1.2rem; gap: 6px; margin-right: auto; }
   .site-header .brand-mark { width: 26px; height: 26px; }
   .menu-boton {
     order: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none; margin: 0;
     color: var(--text); background: var(--panel-2); border: 1px solid var(--line); box-shadow: none; border-radius: 50%;
   }
+  /* Solo la pausa, redonda como sus vecinos. Lo que cuelga de ella se mide con todo el renglón, para que quepa. */
+  .site-header .ambiente { position: static; }
+  .ambiente .sound-toggle, .ambiente .motion-toggle::before { display: none; }
+  .ambiente .motion-toggle { flex: none; width: 44px; padding: 0; }
+  .ambiente > .ambiente-aviso { top: 100%; right: 16px; }
   .menu-boton path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   .menu-hoja:popover-open {
     position: fixed; inset: 58px 12px auto auto; display: grid; gap: 14px; width: min(340px, calc(100vw - 24px));
@@ -442,6 +447,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .carousel-dots button:active { box-shadow: none; }
 
 /* ---- Sonido y animaciones en la cabecera (components/Ambiente.tsx) ---- */
+/* En el celular solo queda aquí la pausa: el sonido va en la barra (app/barra.css). */
 /* Dos botones en una sola pastilla: el sonido y la pausa
    de las animaciones. En pantallas angostas quedan solo los dibujos; el nombre
    sigue ahí para quien usa lector de pantalla. */
@@ -2255,13 +2261,16 @@ html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-datos { opacity:
 .teatro-letrero p:focus { outline: none; }
 .teatro-letrero button { flex: none; min-height: 44px; padding: 6px 11px; font-size: 0.92rem; }
 .teatro:has(.teatro-letrero) .teatro-resultado { opacity: 0; }
-/* Colgado del altavoz de la cabecera, sobre la guirnalda. En el celular, después del altavoz van el engranaje y el menú. */
+/* Colgado del altavoz de la cabecera, sobre la guirnalda. En el celular cuelga del renglón entero y sin pico: el altavoz está en la barra. */
 .ambiente > .teatro-letrero { top: calc(100% + 6px); left: auto; right: 0; z-index: 45; max-width: calc(100vw - 32px); }
 .ambiente:has(> .teatro-letrero)::after {
   content: ""; position: absolute; z-index: 45; top: 100%; left: 16px; width: 12px; height: 12px; rotate: 45deg;
   background: linear-gradient(var(--panel-2) 0 0) var(--bg-2); border: 1px solid var(--gold); border-width: 1px 0 0 1px; animation: letrero-sale 0.3s var(--ease) both;
 }
-@media (max-width: 719px) { .ambiente > .teatro-letrero { right: -104px; } }
+@media (max-width: 719px) {
+  .ambiente > .teatro-letrero { top: calc(100% + 2px); right: 16px; }
+  .ambiente:has(> .teatro-letrero)::after { content: none; }
+}
 @keyframes letrero-sale { from { opacity: 0; translate: 0 -6px; } }
 .teatro-acciones { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }
 .teatro-acciones .voto-b { background: var(--turquesa); box-shadow: 0 4px 0 #127a6e; }

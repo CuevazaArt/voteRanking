@@ -64,7 +64,7 @@ Without browser storage there is no invitation: there would be no way to know th
 
 ## 4. The gear and the Settings sheet
 
-The gear goes in the header, next to the language button, on every page (`components/Ajustes.tsx`). On a phone it goes in the row with the name, with the sound, the pause and the menu ([PUERTAS.md](PUERTAS.md)); on one narrower than 360 px, the name drops its drawing to make room for it (`app/ajustes.css`).
+The gear goes in the header, next to the language button, on every page (`components/Ajustes.tsx`). On a phone it goes in the row with the name, with the pause, Trove and the menu ([PUERTAS.md](PUERTAS.md)); on one narrower than 360 px, the name drops its drawing to make room for it (`app/ajustes.css`).
 
 It opens a sheet like the vote sheet (`components/HojaDeAjustes.tsx`), which arrives when the gear is tapped and does not travel with the page. It gathers what each person arranges on their device:
 

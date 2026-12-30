@@ -33,7 +33,7 @@ It is on the page of every ranking with an open season, behind its door, below t
 
 Dragging is never the only way (WCAG 2.5.7). Every move is announced to the screen reader and can be undone.
 
-- **Sound:** each place is a key; the higher the place, the higher the note. First place sounds with a chord. It follows the sound button in the header.
+- **Sound:** each place is a key; the higher the place, the higher the note. First place sounds with a chord. It follows the sound button.
 - **Animations paused:** the pieces reach their place without flying and without sparks, and nothing vibrates.
 
 ### The look, the touch and the juice (point 3, December 22, 2026)

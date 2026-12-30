@@ -37,7 +37,7 @@ import Ajustes, { BotonDeAjustes } from "@/components/Ajustes";
 import Ambiente from "@/components/Ambiente";
 import BarraRapida from "@/components/BarraRapida";
 import { AccountChip } from "@/components/Cuenta";
-import EnlaceATrove from "@/components/EnlaceATrove";
+import EnlaceATrove, { TroveConAvatar } from "@/components/EnlaceATrove";
 import EnlacesDelSitio from "@/components/EnlacesDelSitio";
 import HojaDeConfirmar from "@/components/HojaDeConfirmar";
 import FocoDeVuelta from "@/components/FocoDeVuelta";
@@ -173,7 +173,8 @@ export default async function RootLayout({ children, params }: Props) {
             <nav className="solo-en-el-menu" aria-label={t.cabecera.masDelSitio}><EnlacesDelSitio t={t} ayuda={legales.soporte} /></nav>
           </Menu>
           <Ambiente />
-          {/* En el celular el engranaje va afuera del menú, junto al sonido y la pausa. */}
+          {/* En el celular, Trove y el engranaje van afuera del menú, junto a la pausa. El sonido va en la barra. */}
+          <TroveConAvatar className="trove-del-celular" size={28} />
           <BotonDeAjustes className="ajustes-en-el-celular" />
           <Ajustes />
         </header>

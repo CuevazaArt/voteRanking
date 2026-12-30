@@ -27,7 +27,14 @@ test("del silencio del navegador al primer toque", async () => {
   p.toca([".sound-toggle"]);
   assert.equal(contextos.length, 0);
 
-  // El primer toque lo despierta. Mientras el navegador contesta, lo que se pide no se pierde…
+  // Tampoco entre que levanta el dedo y llega el clic, aunque el teatro pida ahí mismo su música.
+  p.manda("pointerup", ["[data-sin-sonido]"]);
+  assert.equal(siteAudio(), null, "a quien está apagando el sonido no le suena nada");
+  p.manda("click", ["[data-sin-sonido]"], {}, () => setSoundEnabled(false));
+  assert.equal(contextos.length, 0);
+  setSoundEnabled(true);
+
+  // El primer toque en otra parte lo despierta. Mientras el navegador contesta, lo que se pide no se pierde…
   p.manda("click", []);
   assert.equal(contextos.length, 1);
   cue("tap");

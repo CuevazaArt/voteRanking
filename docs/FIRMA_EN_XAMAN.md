@@ -88,7 +88,7 @@ Sources (read on December 29, 2026): https://github.com/WietseWind/Xaman-App/iss
 
 ## 7. Only the connected account signs (December 30, 2026)
 
-**Switched off.** Without `VR_SOLO_LA_CONECTADA` in the reader, requests go out as before and the site says nothing new.
+**Switched on for everyone** since December 30, 2026, after a trial on a real phone. Without `VR_SOLO_LA_CONECTADA` in the reader, requests go out as before and the site says nothing new.
 
 **What happened.** In Xaman the person picks the account that signs. Whoever had another account open signed with that one, and the vote belonged to an account that was not the one connected here. The site says so afterwards ("You signed with another account in Xaman"), but the vote is already cast.
 
@@ -102,10 +102,10 @@ Sources (read on December 29, 2026): https://github.com/WietseWind/Xaman-App/iss
 | The fingerprint of a list | No: the project account signs it, not the admin's |
 | Requests made from the browser, if the server did not ask for signatures | No. The published site does not use them |
 
-**What the person sees in Xaman**, read in its public code and not yet seen on a phone:
+**What the person sees in Xaman:**
 
-- With another account open, Xaman offers only the connected one. There is nothing to switch.
-- If Xaman does not have that account, or has it as read-only, it does not let them sign: "This request can only be signed by (the address). This accounts are not present with signing access."
+- With another account open, Xaman offers only the connected one. There is nothing to switch. Seen on a real phone on December 30, 2026: the vote was signed with the connected account and it counted.
+- Read in its public code and not yet seen on a phone: if Xaman does not have that account, or has it as read-only, it does not let them sign: "This request can only be signed by (the address). This accounts are not present with signing access."
 
 **What the site says.** Next to the button that opens Xaman: "Only (the account), the account you connected here, can sign this. If Xaman says it doesn't have it, sign out here and connect with the one you use there." (`components/AbrirXaman.tsx`). It appears only when the request carries it. The notice after signing with another account stays, in case Xaman ever lets one through.
 
@@ -115,6 +115,6 @@ Sources (read on December 29, 2026): https://github.com/WietseWind/Xaman-App/iss
 2. On a real phone with two accounts in Xaman: open the other one, vote here and see that Xaman offers only the connected one.
 3. `VR_SOLO_LA_CONECTADA=1` extends it to everyone. Empty, it is switched off on restart.
 
-**Still to be verified** with a real Xaman: all of the above. The tests use a fake one.
+**Still to be verified** with a real Xaman: what it says when it does not have the connected account, or has it as read-only. The tests use a fake one.
 
 Sources (read on December 30, 2026): https://raw.githubusercontent.com/XRPL-Labs/Xaman-App/main/src/screens/Modal/ReviewTransaction/Steps/Preflight/PreflightStep.tsx, https://github.com/WietseWind/Xaman-App/issues/504 and the request types of `xumm-sdk`. Xaman's guide for grouped transactions writes the option as `signer`, with a single address: https://docs.xaman.dev/concepts/special-transaction-types/batch-multiple-inner-signers

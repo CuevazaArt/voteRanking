@@ -26,7 +26,7 @@ export const AJUSTES_DE: typeof AJUSTES_ES = {
   letrero: {
     nombre: "Ton im Theater", espera: "Tippe für Musik", suena: "Die Musik läuft", bajar: "Leiser", apagar: "Aus",
     bajo: "Jetzt leiser. Das änderst du in den Einstellungen.",
-    apagado: "Ton aus. Mit dem Lautsprecher oben schaltest du ihn ein.",
+    apagado: "Ton aus. Mit dem Lautsprecher-Knopf schaltest du ihn ein.",
   },
   animaciones: "Alles, was sich bewegt. Ausgeschaltet bleibt die Seite ruhig.",
   cuenta: {

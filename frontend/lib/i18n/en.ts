@@ -379,8 +379,8 @@ export const EN: Textos = {
     fiesta: {
       titulo: "Try the party",
       texto:
-        "This is what a confirmed vote looks and sounds like. Turn the sound on or off with the button "
-        + "in the header. With animations paused, no confetti falls.",
+        "This is what a confirmed vote looks and sounds like. Turn the sound on or off with the speaker "
+        + "button. With animations paused, no confetti falls.",
       celebrar: "Celebrate a vote",
       celebrarFuerte: "Celebrate a big vote",
     },
@@ -4022,7 +4022,7 @@ export const EN: Textos = {
     titulo: "The parties, as a test",
     entrada: "Every party on the site, so you can see each one before its moment comes. Nothing here votes, and the vote counts are examples.",
     pausa: "Animations are paused in this browser: the milestone parties show a still frame, and the others don't play. The animations button is in the header.",
-    sonido: "Sound is off. Turn it on with the button in the header.",
+    sonido: "Sound is off. Turn it on with the speaker button.",
     voto: {
       titulo: "When you vote",
       entrada: "These play over the whole page. A tap or the Escape key ends them.",

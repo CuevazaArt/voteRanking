@@ -26,7 +26,7 @@ export const AJUSTES_PT: typeof AJUSTES_ES = {
   letrero: {
     nombre: "O som do teatro", espera: "Toque para ouvir", suena: "Música tocando", bajar: "Diminuir", apagar: "Desligar",
     bajo: "Agora está mais baixo. Mude em Ajustes.",
-    apagado: "Som desligado. Ligue no alto-falante lá em cima.",
+    apagado: "Som desligado. Ligue no botão do alto-falante.",
   },
   animaciones: "Tudo o que se move. Desligadas, o site fica parado.",
   cuenta: {

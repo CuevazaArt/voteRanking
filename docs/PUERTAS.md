@@ -32,7 +32,7 @@ What was decided before stays the same: the home page opens with a real topic, w
 
 ## 3. The phone menu
 
-`frontend/components/Menu.tsx`. Below 720 px the header is one row: the name, the sound, the pause, the Settings gear ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)) and the menu button. Inside go the six links, Support, the language, the account and the rest of the site. It is a browser popover: it opens without JavaScript, closes with Escape, by tapping outside or on choosing, and returns the focus.
+`frontend/components/Menu.tsx`. Below 720 px the header is one row: the name, the pause, Trove, the Settings gear ([EN_EL_CELULAR.md](EN_EL_CELULAR.md)) and the menu button. The sound is in the bar at the foot since December 30, 2026 ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). Inside go the six links, Support, the language, the account and the rest of the site. It is a browser popover: it opens without JavaScript, closes with Escape, by tapping outside or on choosing, and returns the focus.
 
 Since December 30, 2026 "Sign out" is next to the account in the menu, one tap away: before, it was at the end of the account sheet. The sheet has it at the top, under the name, on a phone and on a computer ([CUENTA.md](CUENTA.md)).
 

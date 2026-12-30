@@ -548,9 +548,10 @@ test("el letrero del sonido: en los seis idiomas cabe, no tapa nada que se toque
     assert.equal(await letrero(p).getAttribute("data-estado"), "espera");
     assert.equal(await letrero(p).locator("p").innerText(), t.espera);
     await p.waitForTimeout(500);
-    // Al llegar, sin deslizar nada, ya se ve: cuelga del altavoz.
+    // Al llegar, sin deslizar nada, ya se ve: cuelga de la cabecera, y en la barra el altavoz lleva su aro.
     assert.equal(await p.evaluate(() => scrollY), 0);
     assert.equal(await p.locator(".ambiente > .teatro-letrero").count(), 1);
+    assert.notEqual(await p.locator(".barra-altavoz .ambiente-icono").evaluate((e) => getComputedStyle(e).boxShadow), "none");
     await seVeLibre(p, `${idioma}, antes del toque`);
     await capturaDeTodo(p, `letrero-1-${idioma}`);
     if (idioma === "en") {
