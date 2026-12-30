@@ -50,7 +50,7 @@ function Muestra({ reintentar }: { reintentar?: () => void }) {
     <>
       {reintentar && (
         <>
-          <p className="sheet-error" role="alert">{t.estanteria.sinLector}</p>
+          <p className="sheet-error" role="alert" data-suena="error">{t.estanteria.sinLector}</p>
           <p className="my-actions"><button type="button" onClick={reintentar}>{todos.acceso.elegir.otraVez}</button></p>
         </>
       )}

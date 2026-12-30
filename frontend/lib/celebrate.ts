@@ -15,7 +15,7 @@ import { alVerse, oculta } from "./alVerse";
 import { animacionesEnPausa } from "./animaciones";
 import type { FinDeFiesta } from "./fiesta/funcion";
 import type { Guion } from "./fiesta/voto";
-import { fanfare, farewell, signedSound, thanks, thunder } from "./sound";
+import { cue, fanfare, farewell, say, signedSound, thanks, thunder } from "./sound";
 
 export { setSoundEnabled, soundEnabled } from "./sound";
 export type { FinDeFiesta } from "./fiesta/funcion";
@@ -78,9 +78,22 @@ function alRegreso(): Promise<boolean> {
   });
 }
 
+/** El voto no contó: la fiesta de la firma que esperaba a que la persona volviera ya no viene a cuento. */
+export function olvidarFiesta() { enEspera?.(false); }
+
 /** Primer tiempo: el voto quedó firmado y va en camino. Corto y ligero. */
 export function celebrateSigned(power = 1) {
   return party(signedSound, (g) => g.guionDeFirma(power), [20]);
+}
+
+/** Algo suyo llegó y ya se guardó, como un mensaje. El papel de la firma, con el sonido de lo guardado. */
+export function celebrateSent() {
+  return party(() => say("chico"), (g) => g.guionDeFirma(1), [20]);
+}
+
+/** El Gran Ranking se movió con los votos de otros. Papel como el de la firma, pero suena a cambio: aquí nadie firmó. */
+export function celebrateMove(power = 1) {
+  return party(() => cue("switch"), (g) => g.guionDeFirma(power), [20]);
 }
 
 /**

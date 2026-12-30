@@ -7,7 +7,7 @@ import { anotarAbierto, avisarLectura, minutos, yaAbierto, type Eleccion, type L
 import { terminada } from "@/lib/misiones";
 import { notasDePieza } from "@/lib/misiones/sonidos";
 import { AYUDA_DEL_LEDGER, MISIONES } from "@/lib/rutas";
-import { audition, cue } from "@/lib/sound";
+import { audition, cue, say } from "@/lib/sound";
 import EnlaceAfuera from "./EnlaceAfuera";
 import { Fecha } from "./Fecha";
 import GuiaDelLedger from "./GuiaDelLedger";
@@ -124,13 +124,14 @@ function HojaDeLectura({ cadena, tx, nombre, tema, onClose }: {
       if (!r.match) {
         setElegido(null);
         setFallo(r.match === false);
+        if (r.match === false) say("fallo");
         setEleccion(r.wait ? { choices: [], wait: r.wait } : null);
         if (!r.wait) setVuelta((v) => v + 1);
         return;
       }
       setHecha(r);
       avisarLectura();
-      if (!r.grew) return cue("rise");
+      if (!r.grew) return say("chico");
       // Como al votar (components/MomentoDelFan.tsx): suena su tonada, y solo si se terminó hay fiesta grande.
       if (terminada({ piece: "read", stage: r.stage })) void celebrate(5);
       else if (soundEnabled()) audition(notasDePieza("read", r.stage));

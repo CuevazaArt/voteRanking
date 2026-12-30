@@ -10,7 +10,7 @@ import Rico from "@/components/Rico";
 import { confirmar } from "@/lib/confirmar";
 import { aLaVista, type Rama } from "@/lib/conversacion";
 import { checkLength, type Candidato, type Post } from "@/lib/forum";
-import { cue } from "@/lib/sound";
+import { cue, say } from "@/lib/sound";
 
 // Las piezas para seguir una conversación (docs/FORO_Y_CICLO.md, sección 8).
 // Las usan los hilos del foro y los comentarios de cada tema.
@@ -162,7 +162,7 @@ export function CampoDeRespuesta({ a, clave, enfocar = true, ruta, limite, medid
       const nuevo = await forumApi<{ id: number }>(ruta, { method: "POST", body: { body: texto, lang: idiomaDelBorrador(borrador.valor, idioma), reply_to: a.id, ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) } });
       borrador.limpiar();
       medir(medida);
-      cue("rise");
+      say("chico");
       onListo(nuevo.id);
     } catch (err) {
       setProblema(decir(err));

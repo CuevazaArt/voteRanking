@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { celebrateConfirmed, celebrateSigned } from "@/lib/celebrate";
+import { celebrateConfirmed, celebrateMove } from "@/lib/celebrate";
 import { displayName } from "@/lib/explorer";
 import {
   limitParty, mood as moodOf, partyLevel, partyReasonText, type Mood, type PartyLevel, type Snapshot,
@@ -71,8 +71,8 @@ export default function GrandRanking({ home, projectAccount, costUnit, priceScal
     }
     const chosen = limitParty(found, at, lastBigAt.current);
     if (chosen.level >= 2) lastBigAt.current = at;
-    if (chosen.level === 1) cue("rise");
-    if (chosen.level === 2) celebrateSigned(2);
+    if (chosen.level === 1) cue("switch");
+    if (chosen.level === 2) celebrateMove(2);
     if (chosen.level === 3) celebrateConfirmed(3);
     if (chosen.level === 4) celebrateConfirmed(6);
     if (chosen.level >= 2 && chosen.reason) setAnnouncement(partyReasonText(chosen.reason, T.fiesta));

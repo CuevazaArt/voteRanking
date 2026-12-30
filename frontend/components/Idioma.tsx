@@ -5,6 +5,7 @@ import { conviene } from "@/lib/abrir";
 import { createContext, useCallback, useContext, type ComponentProps, type ReactNode } from "react";
 import type { Textos } from "@/lib/i18n/es";
 import { conIdioma, IDIOMA_POR_DEFECTO, type Idioma } from "@/lib/i18n/idiomas";
+import { anotarFrase } from "@/lib/lenguaje";
 import { textoDelProblema } from "@/lib/problemas";
 import { EnCamino } from "./AbrirAlToque";
 
@@ -44,7 +45,7 @@ export function useDecir(): (err: unknown, respaldo?: string) => string {
   const t = useTextos();
   return useCallback(
     (err: unknown, respaldo?: string) =>
-      textoDelProblema(err, { foro: t.foro.errores, wallet: t.wallet.errores }, respaldo ?? t.foro.errores.error),
+      anotarFrase(textoDelProblema(err, { foro: t.foro.errores, wallet: t.wallet.errores }, respaldo ?? t.foro.errores.error), err),
     [t],
   );
 }

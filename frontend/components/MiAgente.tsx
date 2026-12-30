@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { confirmar } from "@/lib/confirmar";
 import { enlaceDeTransaccion } from "@/lib/explorador";
 import { forumApi, type ForumProblem } from "@/lib/forumApi";
+import { anotarFrase } from "@/lib/lenguaje";
 import {
   CARACTER_MAX, codigoDeInvitacion, GUIA_DE_LIGA, MODELO_MAX, NOMBRE_MAX, rutaDeAgente, rutaDeTemaEnLiga,
   type MiAgente as Mio, type RetoDeAgente,
@@ -18,7 +19,7 @@ export function useDecirDeLiga(): (err: unknown) => string {
   const decir = useDecir();
   return useCallback((err: unknown) => {
     const code = (err as ForumProblem | null)?.code ?? "";
-    return Object.hasOwn(propias, code) ? propias[code] : decir(err);
+    return Object.hasOwn(propias, code) ? anotarFrase(propias[code], err) : decir(err);
   }, [propias, decir]);
 }
 

@@ -25,7 +25,7 @@ import { confirmar } from "@/lib/confirmar";
 import { armarRamas, contestable } from "@/lib/conversacion";
 import { alPintar, enfocarElPrimero } from "@/lib/foco";
 import { ago, can, checkLength, LIMITS, shareable, type Candidato } from "@/lib/forum";
-import { cue } from "@/lib/sound";
+import { cue, say } from "@/lib/sound";
 import { medir } from "@/components/Medicion";
 import { rutaDeComentario, rutaDelHilo } from "@/lib/rutas";
 
@@ -292,7 +292,7 @@ export function NuevoComentario({ base, clave, maximo, candidatos, defiende, rot
       borrador.limpiar();
       medir("comment_post");
       setAviso(t.publicado);
-      cue("rise");
+      say("chico");
       const { imagen, problema: sinImagen } = await arte.subir(nuevo.id);
       setProblema(sinImagen ?? "");
       onListo({ ...nuevo, image: imagen });

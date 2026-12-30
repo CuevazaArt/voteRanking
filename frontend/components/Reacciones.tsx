@@ -4,7 +4,6 @@ import { forumApi } from "@/components/ForumSession";
 import { useDecir, useTextos } from "@/components/Idioma";
 import { REACCIONES, type Post, type Reaccion } from "@/lib/forum";
 import { admiteReacciones, conReaccion } from "@/lib/reacciones";
-import { cue } from "@/lib/sound";
 
 // Las reacciones a un mensaje (docs/FORO_Y_CICLO.md, sección 10): cuatro
 // propias y ninguna negativa. Se ven las que alguien usó; "Reaccionar" abre
@@ -78,7 +77,6 @@ export default function Reacciones({ post, puede }: {
     setProblema("");
     setOcupado(true);
     setEstado(conReaccion(estado, cual, poner)); // se ve al instante; si falla, vuelve
-    cue(poner ? "rise" : "tap");
     try {
       setEstado(await forumApi<Pick<Post, "reactions" | "reacted" | "support">>(
         `posts/${post.id}/reactions`, { method: "POST", body: { kind: cual, on: poner } }));

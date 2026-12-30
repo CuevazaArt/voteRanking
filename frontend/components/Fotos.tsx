@@ -6,6 +6,7 @@ import {
   enEspera, LARGO_DE_DESCRIPCION, ofrece, revisarArchivo, type ImagenDeFan, type MiFoto, type OfertaDeImagenes,
 } from "@/lib/fotos";
 import type { Member, Post } from "@/lib/forum";
+import { say } from "@/lib/sound";
 import BotonDeReporte from "./BotonDeReporte";
 import Identidad from "./Identidad";
 import { useDecir, useTextos } from "./Idioma";
@@ -102,6 +103,7 @@ export function FotoDeCuenta({ member }: { member: Member }) {
       const { photo } = await tarea();
       setMember({ ...member, photo });
       setNota(listo);
+      say("chico");
       setAbierta(false);
       setBorrador(SIN_IMAGEN);
     } catch (err) {
@@ -229,6 +231,7 @@ export function FanArt({ post, onChange }: { post: Post; onChange: () => void })
     setOcupado(true); setProblema("");
     try {
       await tarea();
+      say("chico");
       setAbierto(false);
       setBorrador(SIN_IMAGEN);
       onChange();

@@ -9,6 +9,8 @@ import Rico from "@/components/Rico";
 import { useAlAcercarse, useWallet } from "@/components/WalletProvider";
 import { practiceForumAddress, signInTransaction, type Member, type XrplMemo } from "@/lib/forum";
 import { forumApi, ForumProblem } from "@/lib/forumApi";
+import { dicha } from "@/lib/lenguaje";
+import { say } from "@/lib/sound";
 import type { SignPrompt } from "@/lib/wallets";
 
 export { forumApi, ForumProblem };
@@ -62,12 +64,13 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
                                                          { signal: (corte.current = new AbortController()).signal });
         setPrompt(null);
         if (!blob) {
-          setError(t.firma.sinFirma);
+          setError(dicha(t.firma.sinFirma, "vuelta"));
           return;
         }
         session = await forumApi("sign-in", { method: "POST", body: { nonce: challenge.nonce, signed_blob: blob } });
       }
       setMember(session.member);
+      say("chico");
     } catch (err) {
       const problem = err as ForumProblem;
       setError(decir(err, t.errores.entrar));

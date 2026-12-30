@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { confirmar } from "@/lib/confirmar";
 import { forumApi, ForumProblem } from "@/lib/forumApi";
 import { MIS_RETOS, rutaDelReto, rutaDeLaSala } from "@/lib/rutas";
+import { say } from "@/lib/sound";
 import {
   CLAVE_DE_PENDIENTES, conPendiente, DIAS_DE_UN_RETO, diasQueQuedan, fraseDelReto, imagenDelReto, leerPendientes, sinPendiente, type MiReto, type Pendiente, type Reto,
 } from "@/lib/social";
@@ -59,6 +60,7 @@ export function RetarAUnAmigo({ topic, candidate, nombre }: { topic: string; can
     setOcupado(true); setProblema("");
     try {
       setReto(await forumApi<MiReto>(`account/challenges?lang=${idioma}`, { method: "POST", body: { topic, show_anyway: oculto } }));
+      say("chico");
       void pedirRetos(member!.address, idioma, true);
     } catch (err) {
       const code = err instanceof ForumProblem ? err.code : "";
@@ -122,6 +124,7 @@ export function MandarRespuesta({ code, apodo, nombre, alMandar, alNo }: {
     try {
       const reto = await forumApi<Reto>(`challenges/${code}/answer?lang=${idioma}`, { method: "POST", body: { show_anyway: esconde } });
       olvidarReto(code);
+      say("chico");
       alMandar(reto);
     } catch (err) {
       if (err instanceof ForumProblem && err.code === "votes_hidden") setOculto(true);

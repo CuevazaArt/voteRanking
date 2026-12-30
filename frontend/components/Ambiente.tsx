@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { pausarAnimaciones } from "@/lib/animaciones";
+import { answerAlerts } from "@/lib/avisos";
 import { useAnimacionesEnPausa } from "@/lib/motion";
 import {
   answerTouches, onSoundAwake, onSoundChange, onSoundMuted, SOUND_DEFAULTS, soundAwake, soundEnabled, switchSound, wakeOnTouch,
@@ -34,6 +35,7 @@ export default function Ambiente() {
     const dejarElToque = wakeOnTouch();
     // Está en todas las páginas: desde aquí contesta todo lo que se toca en el sitio.
     const dejarDeContestar = answerTouches();
+    const dejarDeDecir = answerAlerts();
     const dejarDeAvisar = onSoundMuted(() => setLlama((n) => n + 1));
     return () => {
       dejarDeOir();
@@ -41,6 +43,7 @@ export default function Ambiente() {
       dejarDeEsperar();
       dejarElToque();
       dejarDeContestar();
+      dejarDeDecir();
       if (reloj.current) clearTimeout(reloj.current);
     };
   }, []);

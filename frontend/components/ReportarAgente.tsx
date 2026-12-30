@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { REPORT_REASONS } from "@/lib/forum";
 import { forumApi } from "@/lib/forumApi";
+import { say } from "@/lib/sound";
 import { ForumDoor, useForum } from "./ForumSession";
 import { useTextos } from "./Idioma";
 import { useDecirDeLiga } from "./MiAgente";
@@ -22,6 +23,7 @@ export default function ReportarAgente({ id }: { id: number }) {
     try {
       await forumApi(`league/agents/${id}/report`, { method: "POST", body: { reason: motivo } });
       setEstado("listo");
+      say("chico");
     } catch (err) {
       setProblema(decir(err));
       setEstado("");

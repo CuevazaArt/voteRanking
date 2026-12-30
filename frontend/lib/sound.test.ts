@@ -2,17 +2,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  countdownNotes, cueNotes, fanfareNotes, farewellNotes, guideNotes, ribbonDropNotes, ribbonFreq, settingValue, signedNotes, SOUND_DEFAULTS, soundOnNotes,
+  countdownNotes, cueNotes, familyNotes, fanfareNotes, farewellNotes, guideNotes, ribbonDropNotes, ribbonFreq, settingValue, signedNotes, SOUND_DEFAULTS, soundOnNotes,
   thanksNotes, type Note,
 } from "./sound.ts";
+import { FAMILIAS } from "./lenguaje.ts";
 
-const CUES = ["tap", "switch", "rise", "fall"] as const;
+const CUES = ["tap", "switch"] as const;
+/** Las de un momento chico: el voto que cuenta trae la fanfarria. */
+const CHICAS = FAMILIAS.filter((f) => f !== "exito");
 const end = (notes: Note[]) => Math.max(...notes.map((n) => n.at + n.length));
 const loudest = (notes: Note[]) => Math.max(...notes.map((n) => n.gain));
 const marimba = (notes: Note[]) => notes.filter((n) => n.voice === "marimba");
 const everything = (): Note[] => [
   ...[1, 2, 3, 5, 10].flatMap((power) => fanfareNotes(power)), ...signedNotes(),
-  ...CUES.flatMap((c) => cueNotes(c)), ...countdownNotes(), ...countdownNotes(true), ...farewellNotes(),
+  ...CUES.flatMap((c) => cueNotes(c)), ...FAMILIAS.filter((f) => f !== "error").flatMap((f) => familyNotes(f)), ...countdownNotes(), ...countdownNotes(true), ...farewellNotes(),
   ...[1, 3, 5].flatMap((power) => thanksNotes(power)), ...soundOnNotes(), ...ribbonDropNotes(0, 10), ...ribbonDropNotes(5, 10),
   ...[0, 1, 2].flatMap((paso) => guideNotes(paso)),
 ];
@@ -73,9 +76,50 @@ test("toda la música está en sol mayor: ninguna tecla choca con otra", () => {
   }
 });
 
+test("solo el error trae una nota de fuera, y suena junto a su vecina: por eso choca", () => {
+  const notas = marimba(familyNotes("error")).filter((n) => n.at === 0 && n.freq > 500);
+  assert.equal(notas.length, 2);
+  assert.ok(Math.abs(12 * Math.log2(notas[1].freq / notas[0].freq) - 1) < 0.02, "a un semitono");
+});
+
+test("cada familia se reconoce: el dibujo de su melodía es suyo", () => {
+  const arriba = (f: (typeof FAMILIAS)[number]) => {
+    const por = new Map<number, number>();
+    for (const n of marimba(familyNotes(f))) por.set(n.at, Math.max(por.get(n.at) ?? 0, n.freq));
+    return [...por].sort(([a], [b]) => a - b).map(([, freq]) => freq);
+  };
+  const pasos = (f: (typeof FAMILIAS)[number]) => arriba(f).slice(1).map((x, i) => Math.sign(Math.round(12 * Math.log2(x / arriba(f)[i]))));
+  // Te toca pregunta y el fallo contesta al revés: dos golpes iguales, y uno que sube o que baja.
+  assert.deepEqual(pasos("toca"), [0, 1]);
+  assert.deepEqual(pasos("fallo"), [0, -1]);
+  assert.deepEqual(pasos("vuelta"), [-1]);
+  assert.deepEqual(pasos("camino"), [1]);
+  assert.deepEqual(pasos("sigue"), [0]);
+  assert.deepEqual(pasos("chico"), [1, 1, 1]);
+  assert.equal(new Set(FAMILIAS.map((f) => JSON.stringify(familyNotes(f)))).size, FAMILIAS.length);
+  // Lo que termina bien cierra en sol, la nota de casa; el fallo no llega.
+  const esSol = (freq: number) => Math.abs(((12 * Math.log2(freq / 392)) % 12 + 12.5) % 12 - 0.5) < 0.05;
+  assert.ok(esSol(arriba("chico").at(-1)!) && esSol(arriba("vuelta").at(-1)!));
+  assert.ok(!esSol(arriba("fallo").at(-1)!) && !esSol(arriba("camino").at(-1)!));
+});
+
+test("cada familia se oye en la bocina de un celular, que casi no da los graves", () => {
+  // Cada golpe lleva al menos una nota de 490 hercios o más.
+  for (const f of FAMILIAS) {
+    for (const at of new Set(marimba(familyNotes(f)).map((n) => n.at))) {
+      if (f === "camino" || f === "exito") continue; // la fanfarria sube: la reconoce lo que sigue
+      assert.ok(marimba(familyNotes(f)).some((n) => n.at === at && n.freq > 490), `${f} en ${at}`);
+    }
+  }
+});
+
 test("los sonidos de la interfaz son más suaves que la fanfarria", () => {
   assert.ok(loudest(CUES.flatMap((c) => cueNotes(c))) < loudest(fanfareNotes(1)));
   for (const c of CUES) assert.ok(end(cueNotes(c)) < 0.5, `${c} es corto`);
+  for (const f of CHICAS) {
+    assert.ok(loudest(familyNotes(f)) < loudest(fanfareNotes(1)), `${f} es suave`);
+    assert.ok(end(familyNotes(f)) < 0.8, `${f} es corto`);
+  }
 });
 
 test("cada paso de la guía suena suave, corto y más alto que el anterior", () => {
@@ -177,7 +221,7 @@ test("ningún sonido de la fiesta suena sin mirar el ajuste", () => {
   assert.deepEqual(directas.sort(), ["audition", "switchSound"]);
   assert.match(fuente, /export function switchSound\(on: boolean\) \{\n  setSoundEnabled\(on\);\n  if \(on\) sound\(/);
   // La fiesta pasa por `party`, que primero pregunta si el sonido está encendido.
-  assert.match(fuente, /function party\(.*\) \{\n  if \(soundEnabled\(\)\) return sound\(/);
+  assert.match(fuente, /function party\(.*\) \{\n  if \(soundEnabled\(\)\) \{\n.*\n    return sound\(/);
   for (const nombre of ["signedSound", "fanfare", "farewell", "thanks"]) {
     assert.match(fuente, new RegExp(`export function ${nombre}\\([^)]*\\) \\{\\n  party\\(`), nombre);
   }

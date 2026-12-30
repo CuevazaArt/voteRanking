@@ -10,6 +10,7 @@ import type { Member } from "@/lib/forum";
 import { forumApi, salirEnElRanking } from "@/lib/forumApi";
 import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA } from "@/lib/i18n/idiomas";
 import { TROVE } from "@/lib/rutas";
+import { say } from "@/lib/sound";
 import { walletLabel } from "@/lib/vote";
 import { useVotoEnCurso } from "@/lib/votoEnCurso";
 import AvatarConFoto from "./AvatarConFoto";
@@ -296,6 +297,7 @@ function Apodo({ member }: { member: Member }) {
       });
       setMember({ ...member, ...nuevo });
       setNota(method === "POST" ? t.guardado : t.borrado(nuevo.nickname ?? ""));
+      say("chico");
     } catch (err) {
       setProblema(decir(err, t.fallo));
     } finally {
@@ -397,6 +399,7 @@ function Gustos({ member, tope }: { member: Member; tope: number }) {
       const { member: nuevo } = await forumApi<{ member: Member }>("account/tastes", { method: "POST", body: { tastes: nuevos } });
       setMember({ ...member, ...nuevo });
       setNota(nuevos.length ? t.van(nuevos.length, tope) : t.borrados);
+      say("chico");
     } catch (err) {
       setProblema(decir(err, t.fallo));
     } finally {
@@ -555,7 +558,7 @@ function PreguntaDeEdad() {
   // Recién abierta la cuenta se ofrecen los gustos, una sola vez y sin insistir.
   const [conGustos, setConGustos] = useState(false);
   const falta = faltaLaEdad(member);
-  useEffect(() => { if (falta) anotar("edad", "asked"); }, [falta]);
+  useEffect(() => { if (falta) { anotar("edad", "asked"); say("toca"); } }, [falta]);
   const eligiendo = conGustos && Boolean(member && rules?.max_tastes);
   const hoja = useHoja(falta || sinCuenta || eligiendo);
   const paso = useRef<HTMLHeadingElement>(null);
