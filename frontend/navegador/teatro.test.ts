@@ -539,9 +539,9 @@ test("el letrero del sonido: en los seis idiomas cabe, no tapa nada que se toque
       const r = e.getBoundingClientRect();
       return !l.contains(e) && !e.closest(".barra, .skip") && r.width > 0 && r.right > c.left + 1 && r.left < c.right - 1 && r.bottom > c.top + 1 && r.top < c.bottom - 1;
     }).map((e) => `${e.tagName} ${e.textContent}`);
-    return { debajo, sobra: c.left < 0 || c.right > innerWidth || [...l.children].some((e) => { const r = e.getBoundingClientRect(); return r.left < c.left || r.right > c.right; }) };
+    return { debajo, seTransparenta: !getComputedStyle(l).backgroundColor.startsWith("rgb("), sobra: c.left < 0 || c.right > innerWidth || [...l.children].some((e) => { const r = e.getBoundingClientRect(); return r.left < c.left || r.right > c.right; }) };
   });
-  const seVeLibre = async (p: Page, como: string) => assert.deepEqual(await tapa(p), { debajo: [], sobra: false }, como);
+  const seVeLibre = async (p: Page, como: string) => assert.deepEqual(await tapa(p), { debajo: [], seTransparenta: false, sobra: false }, como);
   await Promise.all((["en", "es", "de", "pt", "ja", "ko"] as const).map((idioma) => conPortada(CELULAR, idioma, async (p) => {
     const t = DICCIONARIOS[idioma].ajustes.letrero;
     await letrero(p).waitFor({ timeout: 25_000 });
