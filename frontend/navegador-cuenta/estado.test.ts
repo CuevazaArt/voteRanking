@@ -11,6 +11,8 @@ import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { NODOS, TEMAS } from "../lib/pruebas/catalogos.ts";
 import { QR_DEL_VOTO_EN_LETRAS, VOTO_EN_LETRAS } from "../lib/pruebas/votoEnLetras.ts";
+import { DICCIONARIOS } from "../lib/i18n/index.ts";
+import { CODIGOS } from "../lib/i18n/idiomas.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -106,14 +108,17 @@ const DEFENSA = {
   excerpt: "Merlin taught a king and planned a whole kingdom. Faust had an army; Merlin only had advice.",
 };
 
-async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false, qr, defendio = [] }: {
+async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false, qr, defendio = [], idioma = "en", conEmpujones = false }: {
   aqui?: ReturnType<typeof estado>; votados?: number; tarda?: number; defensa?: boolean; celular?: boolean; ancho?: number; arte?: boolean;
   qr?: "letters" | "bits";
   /** A quiénes ya defendió Ana en los comentarios. */
   defendio?: string[];
+  idioma?: string;
+  /** En Trove, su voto y diez Empujones van al mismo candidato. */
+  conEmpujones?: boolean;
 }) {
   const contexto = await navegador!.newContext({
-    locale: "en-US", reducedMotion: "reduce",
+    locale: idioma === "en" ? "en-US" : idioma, reducedMotion: "reduce",
     ...(celular ? { viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } }),
   });
   await contexto.addInitScript((c) => {
@@ -122,7 +127,7 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
   }, JSON.stringify({ jwt: jwt(ANA), me: { sub: ANA } }));
   const miembro = {
     address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult",
-    votes_hidden: false, tastes: [], language: "en",
+    votes_hidden: false, tastes: [], language: idioma,
   };
   await contexto.route("**/api/forum/**", async (ruta) => {
     const camino = new URL(ruta.request().url()).pathname.replace("/api/forum/", "");
@@ -135,7 +140,7 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
     if (camino === "account/votes") {
       const mios = ABIERTOS.slice(0, votados);
       // Cada voto con su pago: el del favorito del primer tema lleva arte; los demás viajaron sin él.
-      const topics = mios.map(votado).map((t, i) => ({
+      const topics = mios.map((r, i) => ({ ...votado(r, i), ...(conEmpujones ? { status: estado(r.candidatos[1], { otros: { [r.candidatos[1]]: 10 } }) } : {}) })).map((t, i) => ({
         ...t, status: { ...t.status, by_candidate: t.status.by_candidate.map((v) => ({ ...v, last_tx: i === 0 && v.free ? TX_CON_ARTE : TX_SIN_ARTE })) },
       }));
       return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics, voted: mios.map(({ galaxy, topic }) => ({ galaxy, topic })) });
@@ -325,6 +330,50 @@ test("a quien ya dijo por qué, ni Trove ni la hoja se lo vuelven a pedir", asyn
     assert.equal(await hoja(pagina).getByRole("link", { name: /Make the case/ }).count(), 0);
   } finally {
     await contexto.close();
+  }
+});
+
+/** Las etiquetas "Tu voto" y "N Empujones tuyos": si alguna va en más de un renglón o sus letras se salen de su fondo. */
+const etiquetasRotas = (p: Page, donde: string) => p.locator(`${donde} .arena-mine`).evaluateAll((todas) => todas.flatMap((e) => {
+  const letras = document.createRange();
+  letras.selectNodeContents(e);
+  const renglones = new Set([...letras.getClientRects()].map((r) => Math.round(r.top))).size;
+  const [l, c] = [letras.getBoundingClientRect(), e.getBoundingClientRect()];
+  return renglones > 1 || l.left < c.left || l.right > c.right ? [`${e.textContent} (${renglones} renglones)`] : [];
+}));
+
+test("en un celular, su voto y sus Empujones se leen enteros en la fila de su candidato, en los seis idiomas", async () => {
+  for (const idioma of CODIGOS) {
+    const t = DICCIONARIOS[idioma].voto.mesa;
+    for (const ancho of [390, 360, 320]) {
+      const caso = `${idioma}, ${ancho} px`;
+      const { contexto, pagina } = await visita({ aqui: estado("faust", { otros: { faust: 10, merlin: 3 } }), idioma, ancho });
+      try {
+        await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful`, { waitUntil: "networkidle" });
+        const suya = pagina.locator(".arena-list > li[data-mine]").first();
+        await suya.locator(".arena-mine").first().waitFor();
+        assert.deepEqual(await etiquetasRotas(pagina, ".arena-list"), [], caso);
+        assert.deepEqual(await suya.locator(".arena-mine").allInnerTexts(), [t.tuVotoGratis, t.empujonesTuyos(10)], caso);
+        assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${caso}: se sale de lado`);
+        if (ancho !== 390) await suya.screenshot({ path: `${CAPTURAS}estado-9-fila-${idioma}-${ancho}.png` });
+      } finally {
+        await contexto.close();
+      }
+    }
+  }
+});
+
+test("en Trove, esas etiquetas tampoco se parten en un celular angosto, en los seis idiomas", async () => {
+  for (const idioma of CODIGOS) {
+    const { contexto, pagina } = await visita({ votados: 2, idioma, ancho: 320, conEmpujones: true });
+    try {
+      await pagina.goto(`${SITIO}/${idioma}/trove`, { waitUntil: "networkidle" });
+      await pagina.locator(".my-candidates .arena-mine").first().waitFor({ state: "attached" });
+      for (const d of await pagina.locator("details:has(.my-candidates)").all()) await d.evaluate((x) => { (x as HTMLDetailsElement).open = true; });
+      assert.deepEqual(await etiquetasRotas(pagina, ".my-candidates"), [], idioma);
+    } finally {
+      await contexto.close();
+    }
   }
 });
 

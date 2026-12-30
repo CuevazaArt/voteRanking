@@ -21,6 +21,7 @@ import { Enlace, EnlaceAlTocar, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import { MiPractica } from "./Practica";
 import Puerta from "./Puerta";
+import EtiquetaDeMiVoto from "./EtiquetaDeMiVoto";
 import Rico from "./Rico";
 import { FraseDeCarrera, rivalidadCorta } from "./Rivalidad";
 import Avatar from "./Avatar";
@@ -309,12 +310,7 @@ export default function VoteArena({
                 </span>
                 <span className="arena-name">
                   {name}
-                  {mine && (
-                    <span className="arena-mine">
-                      {[mine.free && t.tuVotoGratis, misEmpujones(mine) > 0 && t.empujonesTuyos(misEmpujones(mine))]
-                        .filter(Boolean).join(todos.comun.punto)}
-                    </span>
-                  )}
+                  {mine && <EtiquetaDeMiVoto voto={Boolean(mine.free)} empujones={misEmpujones(mine)} />}
                   {practicado === r.candidate && <span className="arena-mine practica-marca">{todos.practica.sello}</span>}
                   {!mine && eleccion?.candidate === r.candidate && (
                     <span className="arena-mine arena-pick">{t.tuEleccion} · {t.eleccionSinContar}</span>

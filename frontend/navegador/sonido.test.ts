@@ -197,7 +197,12 @@ const letrero = (p: Page) => p.locator(".teatro-letrero");
 test("el letrero: apagar desde ahí, como primer toque, no deja oír nada y se recuerda", () => en("/en/theater", CELULAR, null, async (p) => {
   await letrero(p).waitFor({ timeout: 20_000 });
   assert.equal(await letrero(p).locator("p").innerText(), EN.ajustes.letrero.espera);
-  await letrero(p).getByRole("button", { name: EN.ajustes.letrero.apagar }).tap();
+  // Un toque como el de un dedo, ya con el letrero quieto. El `tap` de Playwright desliza la página si algo
+  // se mueve: el letrero se iba al escenario y el toque caía en la guirnalda, que sí enciende la música.
+  const apagar = letrero(p).getByRole("button", { name: EN.ajustes.letrero.apagar });
+  await letrero(p).evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+  const donde = (await apagar.boundingBox())!;
+  await p.touchscreen.tap(donde.x + donde.width / 2, donde.y + donde.height / 2);
   await letrero(p).getByText(EN.ajustes.letrero.apagado).waitFor();
   await p.waitForTimeout(600);
   assert.deepEqual([(await apuntes(p)).contextos, (await apuntes(p)).notas.length], [0, 0]);
