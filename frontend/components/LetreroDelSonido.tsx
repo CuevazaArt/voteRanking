@@ -11,9 +11,11 @@ const SUENA_MS = 8000;
 /** Lo que se queda lo que contesta a la elección. */
 const DICHO_MS = 4500;
 
-// El letrero del sonido (docs/SONIDO_Y_ANIMACION.md). Cuelga del altavoz de la
-// cabecera, sobre la guirnalda: en un celular es lo único que se ve al llegar, y
-// enseña dónde se cambia. Con la cabecera fuera de la vista sale debajo del
+// El letrero del sonido (docs/SONIDO_Y_ANIMACION.md). Cuelga de la cabecera, sobre
+// la guirnalda: en un celular es lo único que se ve al llegar. En la computadora sale
+// del altavoz. En el celular el altavoz está en la barra de abajo, y encima de ella el
+// letrero taparía la función: se queda arriba y, mientras se ve, el altavoz lleva un
+// aro dorado que enseña dónde se cambia (app/barra.css). Con la cabecera fuera de la vista sale debajo del
 // escenario, donde lo escrito todavía espera para no adelantar quién gana. En
 // ninguno de los dos tapa la función ni nada que se toque.
 //  - Antes del primer toque dice cómo oír la música. Nunca que ya suena: ningún
@@ -32,13 +34,14 @@ export default function LetreroDelSonido({ momento, alSalir }: {
   const dicho = useRef<HTMLParagraphElement>(null);
   /** La elección salió de aquí: el aviso del cambio no lo quita. */
   const mia = useRef(false);
-  /** El altavoz de la cabecera, mientras se ve. */
-  const [altavoz, setAltavoz] = useState<Element | null>(null);
+  /** De dónde cuelga en la cabecera, mientras se ve. */
+  const [percha, setPercha] = useState<Element | null>(null);
   const aLaVista = useRef(false);
   const hayFuncion = momento !== null;
   const quita = () => {
     if (caja.current?.contains(document.activeElement)) {
-      const boton = caja.current.closest(".ambiente")?.querySelector("button");
+      // Colgado de la cabecera, el foco pasa al altavoz que se ve: el de arriba o el de la barra.
+      const boton = caja.current.closest(".ambiente") && [...document.querySelectorAll<HTMLElement>(".sound-toggle")].find((b) => b.offsetParent);
       if (boton) boton.focus({ preventScroll: true });
       else alSalir();
     }
@@ -49,7 +52,7 @@ export default function LetreroDelSonido({ momento, alSalir }: {
     if (!hayFuncion || !tocaLetrero()) return;
     const suena = soundAwake();
     const cabecera = document.querySelector(".ambiente");
-    setAltavoz(cabecera && cabecera.getBoundingClientRect().bottom > 0 ? cabecera : null);
+    setPercha(cabecera && cabecera.getBoundingClientRect().bottom > 0 ? cabecera : null);
     setEstado(suena ? "suena" : "espera");
     // Una sola vez: si el audio se duerme y vuelve a despertar, no hay nada nuevo que decir.
     const dejaDeEsperar = suena ? () => {} : onSoundAwake(() => {
@@ -86,7 +89,7 @@ export default function LetreroDelSonido({ momento, alSalir }: {
     if (!seVe || !cabecera) return;
     const mira = new IntersectionObserver(([e]) => {
       // Mudarlo con el foco adentro lo soltaría.
-      if (!caja.current?.contains(document.activeElement)) setAltavoz(e.isIntersecting ? cabecera : null);
+      if (!caja.current?.contains(document.activeElement)) setPercha(e.isIntersecting ? cabecera : null);
     });
     mira.observe(cabecera);
     return () => mira.disconnect();
@@ -96,7 +99,7 @@ export default function LetreroDelSonido({ momento, alSalir }: {
     const mira = new IntersectionObserver(([e]) => { aLaVista.current = e.isIntersecting; if (e.isIntersecting) vioElLetrero(); }, { threshold: 0.9 });
     mira.observe(caja.current);
     return () => { aLaVista.current = false; mira.disconnect(); };
-  }, [seVe, altavoz]);
+  }, [seVe, percha]);
 
   if (!estado) return null;
 
@@ -128,5 +131,5 @@ export default function LetreroDelSonido({ momento, alSalir }: {
       )}
     </div>
   );
-  return altavoz ? createPortal(letrero, altavoz) : letrero;
+  return percha ? createPortal(letrero, percha) : letrero;
 }

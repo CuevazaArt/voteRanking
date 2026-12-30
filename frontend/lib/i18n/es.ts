@@ -392,8 +392,8 @@ export const ES = {
     fiesta: {
       titulo: "Prueba la fiesta",
       texto:
-        "Así se ve y así suena un voto confirmado. El sonido se enciende y se apaga con el botón de "
-        + "la cabecera. Con las animaciones en pausa no cae confeti.",
+        "Así se ve y así suena un voto confirmado. El sonido se enciende y se apaga con el botón del "
+        + "altavoz. Con las animaciones en pausa no cae confeti.",
       celebrar: "Celebrar un voto",
       celebrarFuerte: "Celebrar un voto fuerte",
     },
@@ -4137,7 +4137,7 @@ export const ES = {
     titulo: "Las fiestas, de prueba",
     entrada: "Todas las fiestas del sitio, para verlas antes de que llegue su momento. Aquí nada vota y los números de votos son de ejemplo.",
     pausa: "Las animaciones están en pausa en este navegador: las fiestas por hitos muestran un cuadro fijo y las demás no salen. El botón de animaciones está en la cabecera.",
-    sonido: "El sonido está apagado: se enciende con el botón de la cabecera.",
+    sonido: "El sonido está apagado: se enciende con el botón del altavoz.",
     voto: {
       titulo: "Cuando votas",
       entrada: "Salen encima de toda la página. Un toque o la tecla Escape las termina.",

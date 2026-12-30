@@ -26,7 +26,7 @@ export const AJUSTES_JA: typeof AJUSTES_ES = {
   letrero: {
     nombre: "劇場の音", espera: "タップで音が出ます", suena: "音楽が流れています", bajar: "小さく", apagar: "オフ",
     bajo: "音を小さくしました。設定で変えられます。",
-    apagado: "音をオフにしました。上のスピーカーでオンにできます。",
+    apagado: "音をオフにしました。スピーカーのボタンでオンにできます。",
   },
   animaciones: "動くものすべてです。オフにすると、サイトは動かなくなります。",
   cuenta: {

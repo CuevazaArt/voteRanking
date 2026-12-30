@@ -44,7 +44,7 @@ A **candidate** is what competes in a topic, with its complete card. It was defi
 - **From the topic** comes the base: an animation *preset* (the shape of the party: `codigo-que-cae`, `constelacion`, `vapor`…) and a sound timbre (`sine`, `triangle`, `square`, `sawtooth`, the four of Web Audio).
 - **From the candidate** comes its accent: a color (`#RRGGBB`) for its bars, its confetti and its seal, and a motif of 1 to 8 notes, written as degrees (from 1 to 8) of the same C major scale that the fanfare in `frontend/lib/sound.ts` already uses. That way each candidate sounds different without a single audio file to license.
 - A candidate can ask for its own preset in `animacion.preset`; if it does not, it uses the topic's.
-- The usual rules still apply: the sound starts switched on (for now) and is switched off with the button in the header, pausing animations (or "reduce motion") removes the animation, and color is never the only signal.
+- The usual rules still apply: the sound starts switched on (for now) and is switched off with the speaker button, pausing animations (or "reduce motion") removes the animation, and color is never the only signal.
 - The initial accent and motif were generated from the slug, so that each candidate has its own from the start; the staff can change them.
 
 ## 2. Its place in the glossary

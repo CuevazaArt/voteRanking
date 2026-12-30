@@ -74,7 +74,7 @@ const visible = (e: Element) => [".barra-ceja", ".barra-dice"].map((q) => {
   copia.querySelectorAll(".sr-only").forEach((x) => x.remove());
   return texto(copia);
 }).join(" | ");
-const dicho = () => texto(caja.querySelector(".barra [role=status]"));
+const dicho = () => texto(caja.querySelector(".barra > [role=status]"));
 const abierta = () => [...caja.querySelectorAll<HTMLDialogElement>("dialog")].filter((d) => d.open);
 const destellos = () => [...caja.querySelectorAll(".barra .destello")].map((e) => (e.matches(".barra-voto") ? "voto" : "jurado"));
 const espera = (ms = 120) => act(() => respiro(ms));

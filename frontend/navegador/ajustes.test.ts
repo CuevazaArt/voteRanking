@@ -163,13 +163,13 @@ test("en el celular, el engranaje cabe en el primer renglón y abre Ajustes con 
   try {
     await ir("/en");
     assert.equal(await engranaje(pagina).getAttribute("aria-label"), T.abrir);
-    // En el renglón del nombre, con el sonido, la pausa y el menú, también en un celular angosto.
+    // En el renglón del nombre, con la pausa, Trove y el menú, también en un celular angosto.
     for (const width of [390, 360, 320]) {
       await pagina.setViewportSize({ width, height: 844 });
       await quieta(pagina);
       const mide = await pagina.evaluate(() => {
         const de = (s: string) => document.querySelector(`.site-header ${s}`)!.getBoundingClientRect();
-        const [e, a, n, menu] = [de(".ajustes-en-el-celular"), de(".ambiente"), de(".brand"), de(".menu-boton")];
+        const [e, a, n, menu] = [de(".ajustes-en-el-celular"), de(".trove-del-celular"), de(".brand"), de(".menu-boton")];
         return {
           ancho: e.width, alto: e.height, enSuLugar: n.right <= a.left && a.right <= e.left && e.right <= menu.left,
           enElRenglonDelNombre: e.top < n.bottom && e.bottom > n.top, derecha: menu.right,
@@ -197,13 +197,13 @@ test("en el celular, el engranaje cabe en el primer renglón y abre Ajustes con 
     await captura(pagina, "03-ajustes-en-el-celular");
     await laHojaCumple(pagina, "Ajustes en el celular");
 
-    // El sonido y las animaciones dicen lo mismo aquí que en la cabecera.
+    // El sonido y las animaciones dicen lo mismo aquí que en sus botones.
     const sonido = h.getByRole("switch", { name: C.sonido, exact: true });
     assert.equal(await sonido.getAttribute("aria-checked"), "true");
     await sonido.click();
     await h.getByText(C.sonidoApagado).waitFor();
     assert.equal(await sonido.getAttribute("aria-checked"), "false");
-    assert.equal(await pagina.locator(".site-header .sound-toggle").getAttribute("aria-pressed"), "false");
+    assert.equal(await pagina.locator(".barra .sound-toggle").getAttribute("aria-pressed"), "false");
     // Este celular pide menos movimiento: el sitio empezó en pausa.
     const animaciones = h.getByRole("switch", { name: C.animaciones });
     assert.equal(await animaciones.getAttribute("aria-checked"), "false");

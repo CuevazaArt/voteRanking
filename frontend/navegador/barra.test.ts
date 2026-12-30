@@ -11,6 +11,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { CODIGOS, DICCIONARIOS } from "../lib/i18n/index.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -110,7 +111,7 @@ async function cabe(p: Page, contexto: string) {
   assert.ok(caja.x >= -0.5 && caja.x + caja.width <= width + 0.5, `${contexto}: se sale de lado ${JSON.stringify(caja)}`);
   assert.ok(Math.abs(caja.y + caja.height - height) <= 1, `${contexto}: no está al pie ${JSON.stringify(caja)}`);
   assert.ok(caja.height <= 80, `${contexto}: mide ${caja.height} px de alto`);
-  for (const parte of await barra(p).locator("button, a").all()) {
+  for (const parte of await barra(p).locator("button, a").filter({ visible: true }).all()) {
     const c = (await parte.boundingBox())!;
     assert.ok(c.height >= 43.5 && c.width >= 43.5, `${contexto}: un botón de ${c.width} por ${c.height} px`);
   }
@@ -246,10 +247,10 @@ test("en el celular, de la primera visita al siguiente tema, sin salir de la pá
     await cabe(pagina, "su voto está con otro");
 
     // Su página: lo votado, lo que falta y un botón que vota en el siguiente sin salir.
-    await barra(pagina).locator(".barra-tu").tap();
+    await pagina.locator(".trove-del-celular").tap();
     await pagina.waitForURL(/\/es\/trove$/);
     await pagina.locator(".my-ranking").first().waitFor();
-    assert.equal(await barra(pagina).locator(".barra-tu").getAttribute("aria-current"), "page");
+    assert.equal(await pagina.locator(".trove-del-celular").getAttribute("aria-current"), "page");
     await quieta(pagina);
     await captura(pagina, "19-trove");
     await cabe(pagina, "Trove");
@@ -257,6 +258,67 @@ test("en el celular, de la primera visita al siguiente tema, sin salir de la pá
     await hoja(pagina).locator(".elegir-candidato button").first().tap();
     await hoja(pagina).locator("ul.choices button").first().tap();
     await pagina.waitForFunction(() => document.querySelectorAll(".my-ranking").length === 2, null, { timeout: 15_000 });
+    assert.deepEqual(errores, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("en el celular Trove va arriba y el volumen abajo; en pantallas anchas, como siempre", async () => {
+  const { contexto, pagina, errores, ir } = await visita(CELULAR);
+  const abajo = pagina.locator(".barra-sonido .sound-toggle"), arriba = pagina.locator(".ambiente .sound-toggle");
+  const trove = pagina.locator(".trove-del-celular");
+  try {
+    for (const idioma of CODIGOS) {
+      const t = DICCIONARIOS[idioma];
+      await ir(`/${idioma}/fans`);
+      for (const width of [390, 360, 320]) {
+        const donde = `${idioma} a ${width} px`;
+        await pagina.setViewportSize({ width, height: 780 });
+        await quieta(pagina);
+        // Se ve uno de cada uno, en su lugar nuevo. La pausa se queda arriba.
+        assert.deepEqual([await trove.isVisible(), await pagina.locator(".barra-tu").isVisible()], [true, false], donde);
+        assert.deepEqual([await abajo.isVisible(), await arriba.isVisible()], [true, false], donde);
+        assert.ok(await pagina.locator(".site-header .motion-toggle").isVisible(), donde);
+        const mide = await pagina.evaluate(() => {
+          const cajas = [".brand", ".motion-toggle", ".trove-del-celular", ".ajustes-en-el-celular", ".menu-boton"]
+            .map((s) => document.querySelector(`.site-header ${s}`)!.getBoundingClientRect());
+          return {
+            enOrden: cajas.every((c, i) => !i || cajas[i - 1].right <= c.left + 0.5), chicos: cajas.slice(1).filter((c) => c.width < 43.5 || c.height < 43.5).length,
+            unRenglon: cajas.every((c) => c.top < cajas[0].bottom && c.bottom > cajas[0].top), derecha: cajas.at(-1)!.right,
+            alto: document.querySelector<HTMLElement>(".site-header")!.offsetHeight,
+          };
+        });
+        assert.ok(mide.enOrden && mide.unRenglon && !mide.chicos && mide.derecha <= width - 8 && mide.alto <= 64, `${donde}: ${JSON.stringify(mide)}`);
+        assert.equal((await trove.innerText()).trim(), "Trove");
+        assert.equal((await abajo.innerText()).trim(), t.cabecera.sonido);
+        await cabe(pagina, donde);
+        // Contesta arriba de la barra, sin salirse ni tapar el voto ni el Jury Room.
+        const antes = await abajo.getAttribute("aria-pressed");
+        await abajo.tap();
+        const aviso = pagina.locator(".barra-sonido .ambiente-aviso span");
+        await aviso.waitFor();
+        assert.equal(await aviso.innerText(), antes === "true" ? t.cabecera.sonidoApagado : t.cabecera.sonidoEncendido);
+        assert.deepEqual([await abajo.getAttribute("aria-pressed"), await arriba.getAttribute("aria-pressed")], Array(2).fill(antes === "true" ? "false" : "true"), "los dos dicen lo mismo");
+        await quieta(pagina);
+        const [a, b] = [(await aviso.boundingBox())!, (await barra(pagina).boundingBox())!];
+        assert.ok(a.x >= 0 && a.x + a.width <= width && a.y + a.height <= b.y, `${donde}: ${JSON.stringify([a, b])}`);
+        await captura(pagina, `cambio-${idioma}-${width}`);
+        await pagina.locator(".site-header .motion-toggle").tap();
+        const pausa = (await pagina.locator(".ambiente .ambiente-aviso span").boundingBox())!;
+        assert.ok(pausa.x >= 0 && pausa.x + pausa.width <= width, `${donde}: ${JSON.stringify(pausa)}`);
+      }
+    }
+    await sinFallas(pagina, ".site-header", "la cabecera con Trove");
+    // Trove no pierde nada al subir: el avatar, su cofre y el nombre con el que se oye.
+    assert.deepEqual([await trove.locator(".avatar").count(), await trove.locator(".barra-cofre .cofre").count()], [1, 1]);
+    assert.match((await trove.getAttribute("aria-label"))!, /^Trove/);
+    for (const width of [719, 720, 1280]) {
+      await pagina.setViewportSize({ width, height: 780 });
+      await quieta(pagina);
+      const ancha = width >= 720;
+      assert.deepEqual([await trove.isVisible(), await abajo.isVisible(), await pagina.locator(".barra-tu").isVisible(), await arriba.isVisible()], [!ancha, !ancha, ancha, ancha], `${width} px`);
+    }
     assert.deepEqual(errores, []);
   } finally {
     await contexto.close();

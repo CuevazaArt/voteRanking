@@ -139,7 +139,7 @@ test("en la computadora, Trove tiene su botón en la cabecera y dice cuando ya s
 });
 
 for (const dentro of [false, true]) {
-  test(`el botón cabe en la cabecera de los seis idiomas ${dentro ? "con la cuenta abierta" : "sin entrar"}, y en el celular no sale`, async () => {
+  test(`el botón cabe en la cabecera de los seis idiomas ${dentro ? "con la cuenta abierta" : "sin entrar"}, y en el celular va con su avatar`, async () => {
     const { contexto, pagina } = await visita("/en", ESCRITORIO, { dentro, vacio: true });
     try {
       for (const idioma of CODIGOS) {
@@ -161,8 +161,8 @@ for (const dentro of [false, true]) {
           assert.equal(mide.con, mide.sin, `${idioma} a ${width}: la cabecera creció`);
         }
         await pagina.setViewportSize({ width: 390, height: 780 });
-        assert.equal(await pagina.locator(".trove-link").isVisible(), false, `${idioma}: la cabecera del celular no cambia`);
-        assert.equal(await pagina.locator(".barra-tu").innerText(), "Trove");
+        assert.equal(await pagina.locator(".trove-link").isVisible(), false, `${idioma}: el de la computadora no sale`);
+        assert.equal(await pagina.locator(".site-header .trove-del-celular").innerText(), "Trove");
       }
     } finally {
       await contexto.close();
@@ -171,7 +171,7 @@ for (const dentro of [false, true]) {
 }
 
 for (const ancho of [360, 320]) {
-  test(`en el celular (${ancho} px): el signo en la barra, lo que le contestaron y lo que dijo`, async () => {
+  test(`en el celular (${ancho} px): lo que le contestaron y lo que dijo`, async () => {
     const { contexto, pagina, errores, pedidos } = await visita("/es/trove/comments", celular(ancho));
     try {
       // Lo suyo sale del tema y del hilo que empezó, de lo más nuevo a lo más viejo.
@@ -189,7 +189,7 @@ for (const ancho of [360, 320]) {
       await pagina.locator(".barra-punto").waitFor();
       await captura(pagina, `3-comentarios-${ancho}`);
       await cumple(pagina, `los comentarios a ${ancho} px`);
-      for (const parte of await pagina.locator(".barra-tu, .mi-pagina a, .mi-dicho a, section.card button").all()) {
+      for (const parte of await pagina.locator(".trove-del-celular, .mi-pagina a, .mi-dicho a, section.card button").all()) {
         const c = (await parte.boundingBox())!;
         assert.ok(c.height >= 43.5, `${await parte.innerText()}: ${c.height} px`);
       }

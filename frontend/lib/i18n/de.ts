@@ -378,7 +378,7 @@ export const DE: Textos = {
       titulo: "Probier die Party aus",
       texto:
         "So sieht eine bestätigte Stimme aus, und so klingt sie. Den Ton schaltest du "
-        + "mit dem Knopf in der Kopfzeile ein und aus. Sind die Animationen pausiert, fällt kein Konfetti.",
+        + "mit dem Lautsprecher-Knopf ein und aus. Sind die Animationen pausiert, fällt kein Konfetti.",
       celebrar: "Eine Stimme feiern",
       celebrarFuerte: "Eine starke Stimme feiern",
     },
@@ -4050,7 +4050,7 @@ export const DE: Textos = {
     titulo: "Die Partys zum Ausprobieren",
     entrada: "Alle Partys der Seite, damit du jede sehen kannst, bevor ihr Moment kommt. Hier wird nicht abgestimmt, und die Stimmenzahlen sind Beispiele.",
     pausa: "Animationen sind in diesem Browser pausiert: Die Meilenstein-Partys zeigen ein Standbild, die anderen laufen nicht. Der Knopf für Animationen ist oben auf der Seite.",
-    sonido: "Der Ton ist aus. Du schaltest ihn mit dem Knopf oben auf der Seite ein.",
+    sonido: "Der Ton ist aus. Du schaltest ihn mit dem Lautsprecher-Knopf ein.",
     voto: {
       titulo: "Wenn du abstimmst",
       entrada: "Sie laufen über der ganzen Seite. Ein Tippen oder die Escape-Taste beendet sie.",
