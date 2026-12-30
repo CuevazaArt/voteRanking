@@ -922,6 +922,12 @@ export const JA: Textos = {
     /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
     otraVez: "Xamanをもう一度開く",
     noSalio: "Xamanにリクエストが表示されませんでしたか？ここからもう一度開いてください。同じリクエストなので、二重に署名されることはありません。",
+    otroNavegador: {
+      titulo: "別のブラウザーで開いています",
+      que: "始めたのは別のブラウザーです。Xamanで署名した場合は、そちらに残っています。元のブラウザーに戻ると、アカウントと投票を確認できます。",
+      consejo: "Xamanはスマートフォンの標準ブラウザーに戻ります。最初からそこでvoteRankingを開けば、これは起こりません。",
+      cerrar: "わかりました",
+    },
     qrAlt: "Xamanと接続するためのQRコード",
     qrPie: "パソコンの場合：Xamanで読み取ってください。",
     hoja: {

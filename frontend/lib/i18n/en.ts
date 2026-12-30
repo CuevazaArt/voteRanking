@@ -952,6 +952,13 @@ export const EN: Textos = {
     /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
     otraVez: "Open Xaman again",
     noSalio: "Didn't the request show up in Xaman? Open it again from here. It's the same request, so nothing gets signed twice.",
+    /** Al volver de Xaman en un navegador que no es donde se empezó (components/OtroNavegador.tsx). */
+    otroNavegador: {
+      titulo: "You're in a different browser",
+      que: "You started in another one. If you signed in Xaman, it's there: go back to it and you'll see your account and your vote.",
+      consejo: "Xaman returns to your phone's default browser. Open voteRanking there from the start and this won't happen.",
+      cerrar: "Got it",
+    },
     qrAlt: "QR code to connect with Xaman",
     qrPie: "On a computer: scan it with Xaman.",
     /** La hoja de conectar en una computadora (components/HojaDeConexion.tsx). */
