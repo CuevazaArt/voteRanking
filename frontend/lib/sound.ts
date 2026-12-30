@@ -352,8 +352,16 @@ function party(name: SoundName, notes: () => Note[], patience = PARTY_PATIENCE) 
 let context: AudioContext | null = null;
 let touched = false;
 
+/**
+ * Hasta cuándo se espera el clic de un toque en el botón que apaga el sonido. Entre que se levanta
+ * el dedo y llega el clic, el navegador ya da permiso de sonar: si justo ahí el teatro pedía su
+ * música, a quien acababa de pedir silencio le sonaba.
+ */
+let choosing = 0;
+const CHOICE_MS = 400;
+
 /** ¿La persona ya tocó la página? Antes de eso el navegador no deja sonar nada. */
-const wasTouched = () => navigator.userActivation?.hasBeenActive ?? touched;
+const wasTouched = () => performance.now() >= choosing && (navigator.userActivation?.hasBeenActive ?? touched);
 
 /** Con el ícono en la pantalla de inicio, el navegador deja sonar sin toque (docs/EN_EL_CELULAR.md). */
 function fromItsIcon(): boolean {
@@ -493,8 +501,9 @@ function revive() {
 export function wakeOnTouch(): () => void {
   const wake = (e: Event) => {
     touched = true;
-    if (!soundEnabled()) return;
-    if (e.target instanceof Element && e.target.closest(CALLADO)) return;
+    const mute = e.target instanceof Element && e.target.closest(CALLADO);
+    choosing = mute && e.type !== "click" ? performance.now() + CHOICE_MS : 0;
+    if (!soundEnabled() || mute) return;
     if (!soundAwake()) siteAudio();
     else if (stuck()) revive();
   };

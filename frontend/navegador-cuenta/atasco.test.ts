@@ -612,7 +612,7 @@ test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la barra,
     const caja = (await barra.boundingBox())!;
     assert.ok(caja.x >= 0 && caja.x + caja.width <= 390 && caja.y + caja.height <= 844.5, `la barra se sale: ${JSON.stringify(caja)}`);
     assert.ok(caja.height <= 90, `la barra tapa ${caja.height} px`);
-    for (const boton of await barra.locator("a, button").all()) assert.ok((await boton.boundingBox())!.height >= 43.5);
+    for (const boton of await barra.locator("a, button").filter({ visible: true }).all()) assert.ok((await boton.boundingBox())!.height >= 43.5);
     await pagina.screenshot({ path: `${CAPTURAS}recorrido-3-barra.png` });
 
     await contexto.setOffline(true);

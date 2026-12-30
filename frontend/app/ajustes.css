@@ -116,9 +116,11 @@ dialog.sheet:has(.ajustes-pie) { scroll-padding-bottom: 124px; }
   .ajustes-en-la-computadora { display: none; }
   .site-header .ajustes-en-el-celular { order: 1; }
 }
+/* Con Trove en la cabecera, los cuatro botones se juntan un poco para que el nombre conserve su dibujo. */
+@media (max-width: 389px) { .site-header { column-gap: 4px; } }
 /* En un celular angosto, el nombre suelta su dibujo para que todo siga en un renglón. */
 @media (max-width: 359px) {
-  .site-header { column-gap: 5px; }
+  .site-header { padding-inline: 12px; }
   .site-header .brand { font-size: 1.05rem; }
   .site-header .brand-mark { display: none; }
 }

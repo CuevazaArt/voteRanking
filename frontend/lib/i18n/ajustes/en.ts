@@ -26,7 +26,7 @@ export const AJUSTES_EN: typeof AJUSTES_ES = {
   letrero: {
     nombre: "Theater sound", espera: "Tap to hear it", suena: "The music is on", bajar: "Softer", apagar: "Off",
     bajo: "Playing softer now. Change it in Settings.",
-    apagado: "Sound off. Turn it on with the speaker up top.",
+    apagado: "Sound off. Turn it on with the speaker button.",
   },
   animaciones: "Everything that moves. Off, the site stays still.",
   cuenta: {

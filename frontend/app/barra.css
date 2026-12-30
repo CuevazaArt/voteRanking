@@ -40,18 +40,39 @@ body { padding-bottom: var(--barra); }
 .barra-sello, .barra-cara { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
 .barra-sello { position: relative; background: var(--bg-3); border: 1px dashed var(--line-campo); }
 .barra-sello svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-/* Trove: el avatar con su cofre y, debajo, el nombre. Crece si la persona agranda la letra. */
-.barra-tu {
+/* Trove: el avatar con su cofre y, debajo, el nombre. Crece si la persona agranda la letra.
+   En el celular va en la cabecera y su lugar en la barra es del volumen, pintado igual
+   (decisión del 30 de diciembre de 2026). */
+.barra-tu, .trove-del-celular, .barra-altavoz {
   flex: none; display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 46px; padding: 0 2px;
   color: var(--text); text-decoration: none; border-radius: 14px;
 }
-.barra-tu[aria-current] { box-shadow: inset 0 0 0 2px var(--gold); }
+.barra-tu[aria-current], .trove-del-celular[aria-current] { box-shadow: inset 0 0 0 2px var(--gold); }
 .barra-tu-cara { position: relative; display: grid; }
 .barra-tu-nombre { font-size: 0.75rem; font-weight: 700; line-height: 1.15; }
 .barra-cofre {
   position: absolute; right: -2px; bottom: -3px; display: grid; place-items: center; width: 18px; height: 18px;
   color: var(--tinta); background: var(--gold); border-radius: 50%; box-shadow: 0 0 0 2px var(--bg-2);
 }
+
+.trove-del-celular { order: 1; gap: 2px; min-height: 44px; }
+.trove-del-celular .barra-tu-nombre { line-height: 1.1; }
+.trove-del-celular .avatar { border-radius: 50%; box-shadow: 0 0 0 1.5px var(--gold); }
+.trove-del-celular .barra-cofre { right: -7px; width: 16px; height: 16px; }
+.trove-del-celular .cofre { width: 12px; height: 12px; }
+.barra-sonido { position: relative; flex: none; display: grid; }
+.barra-altavoz { position: relative; height: 100%; min-height: 0; margin: 0; background: none; border: 0; box-shadow: none; line-height: 1.15; }
+.barra-altavoz:hover { filter: none; }
+.barra-altavoz:active { transform: scale(0.94); box-shadow: none; }
+.barra-altavoz .ambiente-icono { width: 34px; height: 34px; padding: 6px; color: var(--muted); background: var(--panel-2); border: 1px solid var(--line); border-radius: 50%; }
+/* El letrero del teatro está a la vista: el aro enseña dónde se cambia el sonido. */
+body:has(.teatro-letrero) .barra-altavoz .ambiente-icono { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.barra-altavoz.sound-toggle[data-llama]::after { inset: 0; border-radius: 14px; }
+/* Lo que contesta sale arriba de la barra. */
+.barra-sonido .ambiente-aviso { top: auto; bottom: calc(100% + 16px); }
+.barra-sonido .ambiente-aviso span { transform-origin: bottom right; }
+@media (max-width: 719px) { .barra-tu { display: none; } }
+@media (min-width: 720px) { .trove-del-celular, .barra-sonido { display: none; } }
 
 /* El cofre de Trove (components/Cofre.tsx). La tapa gira sobre su esquina: se
    levanta al pasar por su botón y se queda abierta dentro de Trove. */
@@ -60,7 +81,7 @@ body { padding-bottom: var(--barra); }
 .trove-link:is(:hover, :focus-visible, [aria-current]) .cofre-tapa, .mi-pagina-trove .cofre-tapa { transform: rotate(-16deg); }
 
 /* Su botón en la cabecera, solo donde cabe sin sumarle un renglón en ningún
-   idioma: en ventanas más angostas y en el celular lo lleva la barra. */
+   idioma: en ventanas más angostas lo lleva la barra, y en el celular va con su avatar. */
 .trove-link { display: none; }
 @media (min-width: 900px) {
   .trove-link {
@@ -140,6 +161,7 @@ button.destello:not(.secondary, .barra-voto, .barra-jurado) .chispa { fill: var(
   .barra-voto[data-ev="libre"], .destello { outline: 2px solid Highlight; outline-offset: -3px; }
   .destello::after { display: none; }
   .barra-punto, .barra-cofre { border: 1px solid CanvasText; }
+  .barra-altavoz[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
 }
 
 @keyframes barra-pulso { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.22); opacity: 0; } }

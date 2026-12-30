@@ -134,7 +134,8 @@ async function en(
 }
 
 const apuntes = (p: Page) => p.evaluate(() => (window as unknown as { apuntes: Apuntes }).apuntes);
-const boton = (p: Page) => p.locator(".sound-toggle");
+/** El altavoz que se ve: arriba en la computadora, en la barra en el celular. */
+const boton = (p: Page) => p.locator(".sound-toggle:visible");
 const enFuncion = (p: Page) => p.locator('.teatro[data-estado="funcion"]').waitFor();
 const conNotas = (p: Page) => p.waitForFunction(() => (window as unknown as { apuntes: Apuntes }).apuntes.notas.length > 0);
 const elegido = (p: Page) => p.evaluate(() => localStorage.getItem("vr-sound"));
@@ -147,13 +148,13 @@ for (const [equipo, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
     assert.deepEqual([(await apuntes(p)).contextos, (await apuntes(p)).notas.length], [0, 0]);
     assert.equal(await boton(p).getAttribute("aria-pressed"), "true");
     assert.equal(await boton(p).getAttribute("title"), "Sound is on. It starts with your first tap or key");
-    assert.equal(await p.locator(".sound-toggle[data-espera]").count(), 1);
+    assert.equal(await p.locator(".sound-toggle[data-espera]:visible").count(), 1);
 
     // Un toque en cualquier parte, donde no hay nada que apretar.
     if (equipo === "celular") await p.locator("#titulo").tap();
     else await p.locator("#titulo").click();
     await conNotas(p);
-    await p.locator(".sound-toggle:not([data-espera])").waitFor();
+    await p.locator(".sound-toggle:not([data-espera]):visible").waitFor();
     assert.equal(await boton(p).getAttribute("title"), "Turn the sound off");
     const { contextos, notas } = await apuntes(p);
     assert.equal(contextos, 1, "un solo contexto para todo el sitio");
@@ -267,7 +268,7 @@ test("al irse a otra pestaña la música se calla", () => en("/en/theater", ESCR
 test("con menos movimiento no hay función ni música: el primer toque solo hace su propio sonido", () => en("/en/theater", { ...ESCRITORIO, reducedMotion: "reduce" }, null, async (p) => {
   await p.waitForTimeout(800);
   await p.locator("#titulo").click();
-  await p.locator(".sound-toggle:not([data-espera])").waitFor();
+  await p.locator(".sound-toggle:not([data-espera]):visible").waitFor();
   assert.equal((await apuntes(p)).notas.length, 0);
   // Los sonidos cortos también empiezan encendidos: abrir el menú de idioma suena, y es corto.
   await p.locator("header details summary").first().click();
@@ -308,10 +309,10 @@ const enDecibeles = (x: number) => `${Math.round(20 * Math.log10(x || 1e-6))} dB
 const POR_PAGINA = 24;
 for (const ruta of ["/en", "/en/guide/wallet", "/en/help", "/en/trove", "/en/jury-room", "/en/search", "/en/galaxy", "/en/identity"]) {
   test(`en el celular, todo lo que se toca en ${ruta} contesta`, () => en(ruta, { ...CELULAR, reducedMotion: "reduce" }, null, async (p) => {
-    await p.locator(".sound-toggle").waitFor();
+    await p.locator(".sound-toggle:visible").waitFor();
     await p.waitForTimeout(400);
     await p.touchscreen.tap(2, 400);
-    await p.locator(".sound-toggle:not([data-espera])").waitFor();
+    await p.locator(".sound-toggle:not([data-espera]):visible").waitFor();
     // Se oye el toque, pero la página no hace nada con él: aquí solo importa si contesta.
     await p.evaluate(() => document.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }, true));
     const total = await p.evaluate((sel) => {
@@ -351,7 +352,7 @@ test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fies
   // Lo primero que se toca en la página, que además despierta el audio: el botón de Ajustes.
   const unToque = () => mide(p, () => p.locator(".ajustes-boton:visible").first().click());
   const primero = await unToque();
-  await p.locator(".sound-toggle:not([data-espera])").waitFor();
+  await p.locator(".sound-toggle:not([data-espera]):visible").waitFor();
   await p.keyboard.press("Escape");
   await p.locator("dialog[open]").waitFor({ state: "detached" });
   await calmado(p);
@@ -393,7 +394,7 @@ test("lo que no salió se dice con su sonido, además del aviso escrito: una vez
   const mandar = p.locator(".contact-form button[type=submit]");
   await mandar.waitFor();
   await p.touchscreen.tap(2, 400);
-  await p.locator(".sound-toggle:not([data-espera])").waitFor();
+  await p.locator(".sound-toggle:not([data-espera]):visible").waitFor();
   await p.waitForTimeout(400);
   const antes = await cuantas(p);
   const { pico } = await mide(p, () => mandar.tap(), 900);
@@ -424,7 +425,7 @@ test("el voto que se confirma con la persona en Xaman: la fanfarria y el papel s
   const gratis = p.locator(".fiestas-voto button").nth(1);
   await gratis.waitFor();
   await p.locator("#titulo").tap();
-  await p.locator(".sound-toggle:not([data-espera])").waitFor();
+  await p.locator(".sound-toggle:not([data-espera]):visible").waitFor();
   const seVe = (como: string) => p.evaluate((v) => {
     Object.defineProperty(document, "visibilityState", { value: v, configurable: true });
     Object.defineProperty(document, "hidden", { value: v === "hidden", configurable: true });

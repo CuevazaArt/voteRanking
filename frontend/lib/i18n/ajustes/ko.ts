@@ -26,7 +26,7 @@ export const AJUSTES_KO: typeof AJUSTES_ES = {
   letrero: {
     nombre: "극장 소리", espera: "탭하면 소리가 나요", suena: "음악이 나오고 있어요", bajar: "작게", apagar: "끄기",
     bajo: "소리를 줄였어요. 설정에서 바꿀 수 있어요.",
-    apagado: "소리를 껐어요. 위쪽 스피커로 켤 수 있어요.",
+    apagado: "소리를 껐어요. 스피커 버튼으로 켤 수 있어요.",
   },
   animaciones: "움직이는 모든 것이에요. 끄면 사이트가 멈춰 있어요.",
   cuenta: {

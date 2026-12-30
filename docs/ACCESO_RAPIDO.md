@@ -18,7 +18,9 @@ Request of December 24, 2026: that Missions sit inside My votes, and that the tw
 | The Missions address | It leads to its tab, permanently |
 | The guide after voting | Comment, share, next topic |
 
-The mobile header did not change with the bar or with Trove (decision of December 15, 2026: leave it as it was). Since December 28 it is one row with a menu ([PUERTAS.md](PUERTAS.md)).
+Since December 28, 2026 the mobile header is one row with a menu ([PUERTAS.md](PUERTAS.md)).
+
+**On a phone, Trove and the sound trade places** (decision of December 30, 2026: Trove matters more). Below 720 px Trove goes up to the header, next to the gear, and the sound button takes its place at the end of the bar, drawn the same way: its sign and its name. The header still scrolls away with the page; keeping it fixed was offered and turned down. Both places are in the page and the styles show only one, so nothing jumps on arrival (`TroveConAvatar` in `components/EnlaceATrove.tsx`, `AltavozDeLaBarra` in `components/Ambiente.tsx`). From 720 px up nothing changed.
 
 ## The vote half
 
@@ -72,8 +74,8 @@ It was born as "My votes". The name was chosen on December 24, 2026, after seein
 
 **Its sign is a chest** (`components/Cofre.tsx`), with the same stroke as the drawings in the bar. The lid lifts when the pointer passes over its button and stays open inside Trove. It is reached from:
 
-- the bar, on a phone and on a computer: the avatar with the small chest and the name below;
-- the header, only from 900 px wide, where it fits without adding a row in any language: a button with the chest and the name (the request was that this section be in the app's header);
+- the avatar with the small chest, the dot of new challenge answers and the name below: in the header on a phone, in the bar from 720 px up;
+- the header's own button, only from 900 px wide, where it fits without adding a row in any language: a button with the chest and the name (the request was that this section be in the app's header);
 - the account sheet, the footer, the topic's table, the vote sheet and the help page.
 
 At the top of the page go the avatar, the name and the nickname. Below, four tabs each with its own address, two by two on a phone:

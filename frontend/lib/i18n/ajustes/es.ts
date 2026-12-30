@@ -36,7 +36,7 @@ export const AJUSTES_ES = {
   letrero: {
     nombre: "El sonido del teatro", espera: "Toca para oír", suena: "Suena la música", bajar: "Bajar", apagar: "Apagar",
     bajo: "Ahora suena más bajo. Lo cambias en Ajustes.",
-    apagado: "Sonido apagado. Lo enciendes en el altavoz de arriba.",
+    apagado: "Sonido apagado. Lo enciendes con el botón del altavoz.",
   },
   animaciones: "Todo lo que se mueve. Apagadas, el sitio se queda quieto.",
   cuenta: {

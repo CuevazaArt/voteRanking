@@ -11,18 +11,16 @@ import { pedirNombres } from "@/lib/enSuIdioma";
 import { ESTADO_DE_ESPERA, esperaDe } from "@/lib/fases";
 import { avanzarGuia, cortarGuia, PASOS, ponerSiguiente, useGuia, verGuia } from "@/lib/guiaDelVoto";
 import { abrirHoja, cerrarHoja, hayMesa, useHojaDeLaBarra } from "@/lib/hojaDeLaBarra";
-import { SALA, TROVE } from "@/lib/rutas";
+import { SALA } from "@/lib/rutas";
 import { cue, guideStep } from "@/lib/sound";
 import { sentir } from "@/lib/tactoDelVoto";
 import { renombrarUltimo, temaCorto, useUltimo, type Ultimo } from "@/lib/ultimo";
 import { soltarVoto, useEnLinea, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
-import AvatarConFoto from "./AvatarConFoto";
+import { AltavozDeLaBarra } from "./Ambiente";
 import Chispa from "./Chispa";
-import Cofre from "./Cofre";
-import { useEnTrove } from "./EnlaceATrove";
+import { TroveConAvatar } from "./EnlaceATrove";
 import { Cara, useNombre } from "./Identidad";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
-import { useMisRetos } from "./useMisRetos";
 import { useTeContestaron } from "./useTeContestaron";
 import { traerVoto, useAdelantarVoto } from "./useAdelantarVoto";
 import { useMiVotoEn, usePedirVotados } from "./useVotados";
@@ -35,6 +33,9 @@ import { useWallet } from "./WalletProvider";
 // al alcance desde casi cualquier parte de la aplicación.
 //
 //   [ tu voto, con lo último que tocaste ] [ el Jury Room ] [ Trove, con tu avatar ]
+//
+// En el celular, el último lugar es del volumen y Trove va en la cabecera (decisión
+// del 30 de diciembre de 2026).
 //
 // Aquí también vive lo que antes salía en dos tiras: en qué va un voto firmado y
 // quién te contestó. Las hojas que abre no viajan con la página: llegan al
@@ -99,7 +100,6 @@ export default function BarraRapida() {
   const tira = todos.voto.hoja.recorrido;
   const idioma = useIdioma();
   const pagina = usePathname();
-  const enTrove = useEnTrove();
   const wallet = useWallet();
   const montada = useMontada();
   const u = useUltimo();
@@ -129,7 +129,6 @@ export default function BarraRapida() {
   const comentarios = useComentarios(u?.topic ?? null, pagina);
   const defensas = useDefensas(u?.topic ?? null, pagina);
   const { respuestas, entendido } = useTeContestaron();
-  const { nuevas: retosNuevos } = useMisRetos();
   const voz = useMemo(() => vozQueToca({
     respuestas, candidato, comentarios: comentarios?.hidden ? [] : comentarios?.comments, defensas: Object.values(defensas),
   }), [respuestas, candidato, comentarios, defensas]);
@@ -341,14 +340,9 @@ export default function BarraRapida() {
       <nav ref={barra} className="barra" aria-label={t.etiqueta}>
         <div className="barra-dentro">
           {montada && !traduciendo ? <>{mitadDelVoto()}{mitadDelJurado()}</> : <><span className="barra-voto" /><span className="barra-jurado" /></>}
-          <Enlace href={TROVE} className="barra-tu" aria-label={retosNuevos ? `${todos.trove.abrir}. ${todos.social.mios.nuevas(retosNuevos)}` : todos.trove.abrir} aria-current={enTrove}>
-            <span className="barra-tu-cara">
-              <AvatarConFoto address={wallet.address} foto={wallet.member?.photo?.url} size={34} />
-              <span className="barra-cofre"><Cofre size={14} /></span>
-              {retosNuevos > 0 && <span className="punto-de-reto" aria-hidden="true" />}
-            </span>
-            <span className="barra-tu-nombre">{todos.trove.nombre}</span>
-          </Enlace>
+          {/* Uno u otro, según el ancho: en el celular Trove va arriba y aquí queda el volumen. */}
+          <TroveConAvatar className="barra-tu" size={34} />
+          <AltavozDeLaBarra />
         </div>
         <p role="status" className="sr-only">{montada ? dicho : ""}</p>
       </nav>

@@ -115,7 +115,7 @@ const hoja = () => caja.querySelector<HTMLDialogElement>("dialog[aria-labelledby
 /** La mitad del voto de la barra, mientras sigue un voto firmado con la hoja cerrada. */
 const barra = () => caja.querySelector<HTMLButtonElement>(".barra-voto:is([data-ev=camino], [data-ev=contado], [data-ev=problema])");
 /** Lo que la barra dice en voz alta. */
-const dice = () => caja.querySelector(".barra [role=status]")!.textContent!;
+const dice = () => caja.querySelector(".barra > [role=status]")!.textContent!;
 /** La hoja que abre la barra, con el recorrido completo. */
 const recorrido = () => [...caja.querySelectorAll<HTMLDialogElement>("dialog.sheet")].find((d) => d.querySelector("h2")?.textContent === "Your vote")!;
 const abrirRecorrido = () => act(async () => { barra()!.click(); await respiro(150); });

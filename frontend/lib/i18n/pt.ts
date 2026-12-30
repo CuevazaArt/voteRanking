@@ -365,7 +365,7 @@ export const PT: Textos = {
     fiesta: {
       titulo: "Experimente a festa",
       texto:
-        "É assim que um voto confirmado aparece e soa. Ligue ou desligue o som no botão do cabeçalho. "
+        "É assim que um voto confirmado aparece e soa. Ligue ou desligue o som no botão do alto-falante. "
         + "Com as animações em pausa, não cai confete.",
       celebrar: "Comemorar um voto",
       celebrarFuerte: "Comemorar um voto forte",
@@ -3994,7 +3994,7 @@ export const PT: Textos = {
     titulo: "As festas, em teste",
     entrada: "Todas as festas do site, para ver cada uma antes de chegar a hora. Aqui nada vota, e os números de votos são exemplos.",
     pausa: "As animações estão pausadas neste navegador: as festas por marcos mostram um quadro parado e as outras não aparecem. O botão de animações fica no cabeçalho.",
-    sonido: "O som está desligado: ligue com o botão do cabeçalho.",
+    sonido: "O som está desligado: ligue com o botão do alto-falante.",
     voto: {
       titulo: "Quando você vota",
       entrada: "Aparecem por cima da página inteira. Um toque ou a tecla Escape encerra.",

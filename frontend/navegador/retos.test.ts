@@ -364,10 +364,10 @@ test("quien ya contestó ve si coincidieron, y puede quitar su respuesta", async
 test("a quien retó le avisa el botón de Trove, y su lista dice quién contestó", async () => {
   const { contexto, pagina, errores, mandados } = await visita("/es/fans", celular(), { retos: misRetosDePrueba() });
   try {
-    await pagina.locator(".barra .punto-de-reto").waitFor();
-    assert.match((await pagina.locator(".barra-tu").getAttribute("aria-label"))!, /^Trove.*2/);
-    await captura(pagina, "11-aviso-en-la-barra");
-    await pagina.locator(".barra-tu").click();
+    await pagina.locator(".trove-del-celular .punto-de-reto").waitFor();
+    assert.match((await pagina.locator(".trove-del-celular").getAttribute("aria-label"))!, /^Trove.*2/);
+    await captura(pagina, "11-aviso-en-la-cabecera");
+    await pagina.locator(".trove-del-celular").click();
     await pagina.waitForURL(/\/es\/trove$/);
     const aviso = pagina.locator(".aviso-de-retos");
     await aviso.waitFor();
