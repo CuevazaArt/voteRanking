@@ -279,6 +279,31 @@ test("Xaman abre otra pestaña al volver: esa entra y enseña el voto, sin pedir
   }
 });
 
+test("Xaman regresa a la misma pestaña con la respuesta en camino: la página nueva recoge la sesión", async () => {
+  const { m, contexto, pagina } = await visita({ pidio: true });
+  try {
+    await abrirHoja(pagina);
+    await hoja(pagina).getByRole("button", { name: T.unaFirma.yaTengo }).click();
+    await hoja(pagina).getByRole("link", { name: /Xaman/ }).first().waitFor();
+    // El servidor abre la sesión y su respuesta nunca llega: la página ya se estaba yendo.
+    let perdidas = 0;
+    await contexto.route("**/api/forum/sign-in/wallet/check", async (ruta) => {
+      if (!m.solicitudes[0].firmada || perdidas) return ruta.fallback();
+      perdidas += 1;
+      return ruta.abort();
+    });
+    m.solicitudes[0].firmada = true;
+    await pagina.waitForRequest("**/api/forum/sign-in/wallet/check");
+    await pagina.goto(`${SITIO}/en/topic/most-powerful?back=xaman`);
+    await pagina.locator(".wallet-chip").getByText("Violet Axolotl").first().waitFor({ state: "attached" });
+    assert.equal(perdidas, 1);
+    assert.equal(m.solicitudes.length, 1, "pidió otra firma");
+    assert.equal(await pagina.locator(".otro-navegador").count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("en la computadora sale el código para escanear, y quien ya tiene cuenta puede entrar primero", async () => {
   const { contexto, pagina } = await visita({ celular: false });
   try {

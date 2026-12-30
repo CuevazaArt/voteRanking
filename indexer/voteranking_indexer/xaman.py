@@ -37,6 +37,7 @@ import json
 import logging
 import re
 import secrets
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Literal
@@ -68,6 +69,8 @@ SETTLE_LOOKS = 10
 SETTLE_AMONG = 100
 # Cuántos segundos se recuerda la temporada que corre en un tema, para el sello del arte (arte.py).
 SEASON_KEPT = 600
+# Cuánto se puede volver a pedir la sesión recién abierta (`_open`): lo mismo que vive el número.
+SESSION_KEPT = auth.CHALLENGE_TTL
 # El voto gratis paga el mínimo de la red; más que eso es un voto pagado.
 FREE_DROPS = 1
 MAX_DROPS = 1_000_000_000  # 1000 XRP, el tope del apoyo en la web
@@ -128,6 +131,9 @@ class WalletRequests:
         # Para qué wallets la solicitud dice quién puede firmarla. El mismo interruptor de siempre (Social, profiles.py).
         self.only_connected = only_connected
         self._seasons: dict[str, tuple[float, int | None]] = {}
+        # La sesión recién abierta de cada entrada, por si su respuesta no llegó al teléfono (`_open`).
+        self._opened: dict[tuple[str, str], tuple[datetime, dict]] = {}
+        self._opening = [threading.Lock() for _ in range(32)]
         # El sorteo de piezas únicas (draws.py). Lo pone api.py; sin él no se piden entradas.
         self.draws: Any | None = None
         # Todo lo que se le pide a Xaman pasa por aquí: recuerda cómo va cada solicitud.
@@ -330,7 +336,7 @@ class WalletRequests:
             raise ForumError(401, "bad_receipt", "Xaman didn't say which account signed")
         proof = hashlib.sha256(f"xaman:{uuid}".encode()).hexdigest()
         try:
-            session = self.forum.open_signed(nonce, address, proof, now, voting=age)
+            session = self._open(nonce, uuid, address, proof, now, age)
         except ForumError as exc:
             # Si además votó, su voto ya va en camino aunque la sesión no se abra: se
             # dicen las dos cosas. Lo pasajero se vuelve a preguntar.
@@ -339,6 +345,26 @@ class WalletRequests:
             return {**state, "address": address, "refused": {"error": exc.code, "detail": exc.message}}
         push = (seen.get("application") or {}).get("issued_user_token")
         return {**state, **session, "push": push if isinstance(push, str) and UUID.fullmatch(push) else None}
+
+    def _open(self, nonce: str, uuid: str, address: str, proof: str, now: datetime | None, age: str | None) -> dict:
+        """Abre la sesión una sola vez, y la vuelve a entregar a quien tiene el número.
+
+        En el celular Xaman regresa a la misma pestaña que esperaba la firma: la página se
+        recarga con la respuesta en camino, y la sesión se perdía sin que nadie la usara. La
+        página nueva pregunta con el mismo número y recibe la misma sesión, nunca otra. Vive
+        solo en memoria y un rato; si la persona salió, ya no se entrega. Decisión del 30 de
+        diciembre de 2026 (docs/FIRMA_EN_XAMAN.md, sección 4)."""
+        at, key = now or datetime.now(timezone.utc), (nonce, uuid)
+        # Las dos páginas pueden preguntar a la vez: la segunda espera a que la primera termine de abrir.
+        with self._opening[hash(nonce) % len(self._opening)]:
+            kept = self._opened.get(key)
+            if kept and at < kept[0] and (member := self.forum.session(kept[1]["token"], at)) is not None:
+                return {**kept[1], "member": self.forum.me(member, at)}
+            session = self.forum.open_signed(nonce, address, proof, now, voting=age)
+            for old in [k for k, (until, _) in list(self._opened.items()) if until <= at]:
+                self._opened.pop(old, None)
+            self._opened[key] = (at + SESSION_KEPT, session)
+            return session
 
     def settle_votes(self, tx_hashes: list[str]) -> list[str]:
         """Votos que el lector acaba de leer de wallets sin cuenta: si alguno se firmó para
