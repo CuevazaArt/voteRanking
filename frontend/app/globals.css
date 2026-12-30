@@ -991,17 +991,25 @@ button.secondary, .button-link.secondary {
 .arena-place { grid-area: place; font-weight: 800; font-size: 1.15rem; }
 .arena-name { grid-area: name; font-weight: 700; overflow-wrap: anywhere; }
 .arena-mine {
-  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px;
+  /* Baja entera al renglón de abajo si no cabe. Con la letra agrandada puede partirse: por eso no es un óvalo. */
+  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; overflow-wrap: break-word;
   background: var(--gold); color: var(--tinta); font-size: 0.75rem; font-weight: 800; vertical-align: middle;
 }
+.arena-mine.mia { margin: 0 4px 0 0; }
 .arena-votes { grid-area: votes; color: var(--muted); font-size: 0.9rem; }
 .arena-bar { grid-area: bar; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
 .arena-bar span { display: block; height: 100%; background: var(--accent, var(--link)); border-radius: 999px; transform-origin: left; }
 .arena-list button { grid-area: button; }
-/* En un celular angosto el nombre se queda con todo el renglón y Votar va debajo. */
+/* En un celular angosto el lugar va encima del dibujo, el nombre se queda con el resto del renglón y Votar va debajo. */
 @media (max-width: 359px) {
-  .arena-list li { grid-template-areas: "place img name name" "place img votes votes" "bar bar bar bar" "button button button button"; }
+  .arena-list li { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "place name name" "img name name" "img votes votes" "bar bar bar" "button button button"; }
+  .arena-place { text-align: center; }
   .arena-list button { margin-top: 8px; }
+}
+/* En los demás celulares el nombre y sus etiquetas toman todo el renglón, y Votar va junto a los votos: con Votar
+   al lado, "Programming languages" se partía a media palabra y "Tu voto · 2 Empujones tuyos", en cinco renglones. */
+@media (min-width: 360px) and (max-width: 519px) {
+  .arena-list li { row-gap: 8px; grid-template-areas: "place img name name" "place img votes button" "bar bar bar bar"; }
 }
 
 /* ---- Portada: el ranking general (docs/PORTADA.md) ---- */
@@ -1011,12 +1019,8 @@ button.secondary, .button-link.secondary {
 .grand > h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin: 4px 0 6px; }
 .grand::before { height: 6px; background-size: 200% 100%; }
 .grand-summary { margin: 0 0 12px; color: var(--muted); }
-/* En un celular la mesa va dentro de su puerta y queda angosta: con Votar al lado, "Programming languages" se
-   partía a media palabra. El nombre y su tema toman todo el renglón, y Votar va junto a los votos. */
-@media (min-width: 360px) and (max-width: 519px) {
-  .grand { padding: 16px 12px; }
-  .grand .arena-list:not(.con-reporte, [data-sin-votos]) li { grid-template-areas: "place img name name" "place img votes button" "bar bar bar bar"; }
-}
+/* En un celular la mesa va dentro de su puerta y queda angosta. */
+@media (min-width: 360px) and (max-width: 519px) { .grand { padding: 16px 12px; } }
 .grand-total { display: inline-block; margin-left: 4px; color: var(--text); font-weight: 700; }
 .grand .arena-list li[data-leader] {
   border-color: var(--gold);
@@ -1345,6 +1349,8 @@ a.red:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4
 .report-note a { display: inline-flex; align-items: center; min-height: 44px; }
 .arena-list .report-flag { grid-area: report; justify-self: end; margin-top: 0; }
 .arena-list.con-reporte li { grid-template-areas: "place img name button" "place img votes report" "bar bar bar bar"; }
+@media (max-width: 519px) { .arena-list.con-reporte li { grid-template-areas: "place img name name" "place img votes button" "bar bar bar report"; } }
+@media (max-width: 359px) { .arena-list.con-reporte li { grid-template-areas: "place name name" "img name name" "img votes report" "bar bar bar" "button button button"; } }
 @media (min-width: 820px) {
   .arena-list.con-reporte li {
     grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(60px, 1fr) auto auto auto;

@@ -96,8 +96,8 @@ after(async () => { await navegador?.close(); sitio?.kill(); lector?.close(); })
 
 type Voto = { candidate: string; cast_at: number; can_move_at: number };
 /** `voto`: el suyo en el tema que abre; "falla": el servidor no contesta por él. `hasta`: no contesta antes de eso. */
-async function visita({ voto = null, dentro = true, oculto = false, idioma = "en", ancho = 390, hasta }: {
-  voto?: Voto | null | "falla"; dentro?: boolean; oculto?: boolean; idioma?: string; ancho?: number; hasta?: Promise<void>;
+async function visita({ voto = null, dentro = true, oculto = false, idioma = "en", ancho = 390, hasta, empujones = 0, reporte = false }: {
+  voto?: Voto | null | "falla"; dentro?: boolean; oculto?: boolean; idioma?: string; ancho?: number; hasta?: Promise<void>; empujones?: number; reporte?: boolean;
 }) {
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce", viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
@@ -113,13 +113,13 @@ async function visita({ voto = null, dentro = true, oculto = false, idioma = "en
       votes_hidden: oculto, tastes: [], language: idioma,
     } : null;
     if (camino === "me") {
-      return ruta.fulfill({ json: { member, account: { single_signature: true, pay_permit: true, owner_votes: true, max_tastes: 3, server_requests: true, vote_sign_in: true } } });
+      return ruta.fulfill({ json: { member, quick_report: reporte, account: { single_signature: true, pay_permit: true, owner_votes: true, max_tastes: 3, server_requests: true, vote_sign_in: true } } });
     }
     if (camino === `account/votes/${ABRE.slug}` && voto !== "falla") {
       await hasta;
       return ruta.fulfill({ json: {
-        votes: voto ? 1 : 0, paid_votes: 0, max_paid_votes: 10, next_cost_drops: voto ? 1000 : 0, season: 1, hidden: oculto, free_vote: voto,
-        by_candidate: voto ? [{ candidate: voto.candidate, votes: 1, free: true }] : [],
+        votes: voto ? 1 + empujones : 0, paid_votes: empujones, max_paid_votes: 10, next_cost_drops: voto ? 1000 : 0, season: 1, hidden: oculto, free_vote: voto,
+        by_candidate: voto ? [{ candidate: voto.candidate, votes: 1 + empujones, free: true }] : [],
       } });
     }
     return ruta.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
@@ -190,6 +190,36 @@ test("cabe en un celular angosto y se puede leer en los seis idiomas", async () 
       assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${idioma}: la portada se sale de lado`);
       const r = await new AxeBuilder({ page: pagina }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).include(".elige-favorito").analyze();
       assert.deepEqual(r.violations.map((v) => v.id), [], idioma);
+    } finally {
+      await contexto.close();
+    }
+  }
+});
+
+// La mesa de un tema de verdad: la de muestra no lleva el botón de reportar.
+test("en la mesa de un celular, con o sin el botón de reportar, nada de su fila se encima ni se sale", async () => {
+  for (const reporte of [false, true]) for (const ancho of [390, 360, 320]) {
+    const caso = `${ancho} px${reporte ? ", con reporte" : ""}`;
+    const { contexto, pagina } = await visita({ voto: hace(8), empujones: 10, reporte, ancho });
+    try {
+      await pagina.goto(`${SITIO}/en/topic/${ABRE.slug}`, { waitUntil: "networkidle" });
+      const suya = pagina.locator(".arena-list > li[data-mine]");
+      await suya.locator(".arena-mine").first().waitFor();
+      assert.equal(await suya.locator(".report-flag").count(), reporte ? 1 : 0, caso);
+      const mal = await suya.evaluate((li) => {
+        const fila = li.getBoundingClientRect();
+        const cajas = [".arena-place", ".arena-name", ".arena-votes", "[data-toque]", ".report-flag"].flatMap((s) => {
+          const e = li.querySelector(s);
+          return e ? [{ s, r: e.getBoundingClientRect() }] : [];
+        });
+        const encima = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        return [
+          ...cajas.filter((a) => a.r.left < fila.left || a.r.right > fila.right).map((a) => `${a.s} se sale`),
+          ...cajas.flatMap((a, i) => cajas.slice(i + 1).filter((b) => encima(a.r, b.r)).map((b) => `${a.s} con ${b.s}`)),
+        ];
+      });
+      assert.deepEqual(mal, [], caso);
+      await suya.screenshot({ path: `${CAPTURAS}mesa-${ancho}${reporte ? "-reporte" : ""}.png` });
     } finally {
       await contexto.close();
     }
