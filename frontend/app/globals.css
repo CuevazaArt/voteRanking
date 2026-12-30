@@ -874,6 +874,8 @@ body:has(.account-espera) main .xaman-espera { display: none; }
 .edad-para-votar { display: grid; gap: 8px; justify-items: center; text-align: center; }
 .edad-para-votar .note, .edad-para-votar .sheet-error { margin: 0; }
 .edad-para-votar h3, .primera-vez h3 { margin: 0; font-size: 1.1rem; }
+/* La línea de ambiente junto a la pregunta de la edad. */
+.edad-mundo { margin: 0; font-style: italic; color: var(--muted); }
 /* ¿Ya votaste aquí? (components/PrimeraVez.tsx) */
 .primera-vez { display: grid; gap: 10px; }
 .primera-vez .note { margin: 0; }

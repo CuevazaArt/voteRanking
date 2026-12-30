@@ -42,6 +42,7 @@ export default function EdadParaVotar({ alContestar, alVolver, titulo, fallo = "
   return (
     <form className="edad-para-votar" onSubmit={contestar} noValidate>
       {titulo && <h3>{titulo}</h3>}
+      <p className="edad-mundo">{t.mundo}</p>
       <label htmlFor={`${id}-edad`}>{t.campo}</label>
       <input id={`${id}-edad`} ref={campo} className="age-field" type="text" inputMode="numeric" autoComplete="off" maxLength={3}
              value={texto} aria-describedby={`${id}-nota${problema ? ` ${id}-problema` : ""}`} aria-invalid={problema ? true : undefined}

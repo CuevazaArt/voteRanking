@@ -130,7 +130,7 @@ avatarSvg(wallet)                        // for share images
 
 ## 6. Age
 
-- It is asked with an empty field: "How old are you, in years?". No text says which answer lets someone through.
+- It is asked with an empty field: "How old are you, in years?". No text says which answer lets someone through. Beside it goes one line of atmosphere, the same in the three places where it is asked: "It's a complex world, and every age sees it differently." It is ordinary text before the field, not part of its label or its note.
 - **Once per season, and it goes with the wallet** (decided on December 30, 2026). The first time, when the account is opened. In each later season, before the first vote (`components/EdadDeTemporada.tsx`), not on arrival. Signing out, changing browsers or phones does not bring it back: the server knows when that wallet answered (`age_set_at`) and which season is running (`catalog.season_now`), and says so only to its owner (`age_due`).
 - Until they answer in the new season, their earlier range still holds, so nothing they had stops working.
 - **Nobody gets younger.** An answer below the earlier one is not saved (`age_lower`): it is almost always a mistyped number, and the page asks to check it. If the wrong one was the earlier answer, the person says so there and it is corrected under the usual rule, 30 days after answering. Someone who turned 18 between seasons does not wait those 30 days.

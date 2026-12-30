@@ -1111,6 +1111,8 @@ export const ES = {
     },
     edad: {
       titulo: "Una pregunta para terminar tu cuenta",
+      /** Una línea de ambiente junto a la pregunta: no dice qué contestar ni para qué sirve (30 de diciembre de 2026). */
+      mundo: "El mundo es complejo, y cada edad lo mira distinto.",
       campo: "¿Cuántos años tienes?",
       nota: "Solo guardamos un rango de edad, nunca tu edad exacta. Queda con tu wallet y lo preguntamos una vez por temporada.",
       temporada: "Nueva temporada: una pregunta antes de votar",

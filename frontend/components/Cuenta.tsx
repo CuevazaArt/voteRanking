@@ -630,6 +630,7 @@ function PreguntaDeEdad() {
       ) : falta && (
         <form className="sheet-body" onSubmit={(e) => void contestar(e)} noValidate>
           <h2 id={`${id}-titulo`}>{t.titulo}</h2>
+          <p className="edad-mundo">{t.mundo}</p>
           <label htmlFor={`${id}-edad`}>{t.campo}</label>
           <input id={`${id}-edad`} ref={campo} className="age-field" type="text" inputMode="numeric" autoComplete="off"
                  maxLength={3} value={texto} aria-describedby={`${id}-nota${problema ? ` ${id}-problema` : ""}`}

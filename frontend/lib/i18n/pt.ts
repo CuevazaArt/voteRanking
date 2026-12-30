@@ -1055,6 +1055,7 @@ export const PT: Textos = {
     },
     edad: {
       titulo: "Uma pergunta para terminar sua conta",
+      mundo: "O mundo é complexo, e cada idade o vê de um jeito.",
       campo: "Quantos anos você tem?",
       nota: "Só guardamos uma faixa de idade, nunca sua idade exata. Ela fica ligada à sua carteira, e perguntamos uma vez por temporada.",
       temporada: "Nova temporada: uma pergunta antes de votar",

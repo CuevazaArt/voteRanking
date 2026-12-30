@@ -1087,6 +1087,7 @@ export const DE: Textos = {
     },
     edad: {
       titulo: "Eine Frage, dann ist dein Konto fertig",
+      mundo: "Die Welt ist kompliziert, und jedes Alter sieht sie anders.",
       campo: "Wie alt bist du, in Jahren?",
       nota: "Wir speichern nur eine Altersgruppe, nie dein genaues Alter. Sie bleibt mit deiner Wallet verknüpft, und wir fragen einmal pro Saison.",
       temporada: "Neue Saison: eine Frage vor deiner Stimme",

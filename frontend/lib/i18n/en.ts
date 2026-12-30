@@ -1080,6 +1080,8 @@ export const EN: Textos = {
     },
     edad: {
       titulo: "One question to finish your account",
+      /** Una línea de ambiente junto a la pregunta: no dice qué contestar ni para qué sirve (30 de diciembre de 2026). */
+      mundo: "It's a complex world, and every age sees it differently.",
       campo: "How old are you, in years?",
       nota: "We only keep an age range, never your exact age. It stays with your wallet, and we ask once each season.",
       temporada: "New season: one question before you vote",

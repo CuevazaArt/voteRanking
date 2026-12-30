@@ -392,6 +392,10 @@ for (const [idioma, t] of Object.entries({ en: EN, es: ES, ja: JA, ko: KO, pt: P
     try {
       await abrirHoja(pagina, t.voto.mesa.votar);
       await hoja(pagina).getByRole("heading", { name: edad.temporada }).waitFor();
+      // La línea de ambiente se lee antes, y no entra en el nombre ni en la nota del campo.
+      await hoja(pagina).getByText(edad.mundo).waitFor();
+      const campo = hoja(pagina).getByRole("textbox", { name: edad.campo, exact: true });
+      assert.ok(!(await campo.evaluate((c) => document.getElementById(c.getAttribute("aria-describedby")!.split(" ")[0])!.textContent!)).includes(edad.mundo));
       await hoja(pagina).getByRole("textbox").fill("12");
       await hoja(pagina).getByRole("button", { name: edad.seguir }).click();
       await hoja(pagina).getByText(t.foro.errores.age_lower).waitFor();
