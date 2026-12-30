@@ -2,6 +2,7 @@
 import { useEffect, useId, useState } from "react";
 import { CLEAN_COUNT, MOTIVOS, type MiEstado, type Motivo } from "@/lib/cleanCount";
 import { forumApi } from "@/lib/forumApi";
+import { say } from "@/lib/sound";
 import EsperaDeXaman from "./EsperaDeXaman";
 import Hoja from "./Hoja";
 import { Enlace, useDecir, useTextos } from "./Idioma";
@@ -58,6 +59,7 @@ function HojaDeSenal({ topic, titulo, onClose }: { topic: string; titulo: string
     try {
       await forumApi("clean-signals", { method: "POST", body: { topic, kind: motivo } });
       setFase("enviada");
+      say("chico");
     } catch (err) {
       setProblema(decir(err));
       setFase("elige");

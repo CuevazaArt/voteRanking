@@ -7,6 +7,7 @@ import {
 import { enlaceDeTransaccion } from "@/lib/explorador";
 import { celebrateSupport } from "@/lib/celebrate";
 import { Cancelada, conTope } from "@/lib/espera";
+import { dicha } from "@/lib/lenguaje";
 import { WalletProblem, type SignPrompt } from "@/lib/wallets";
 import AbrirXaman from "./AbrirXaman";
 import EnlaceAfuera from "./EnlaceAfuera";
@@ -117,7 +118,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
           { signal, pays: true },
         );
         if (!result.signed) {
-          if (live()) { setStep("choose"); setError(result.open ? todos.wallet.errores.sigue_abierta : t.firma.cancelada); }
+          if (live()) { setStep("choose"); setError(result.open ? dicha(todos.wallet.errores.sigue_abierta, "toca") : dicha(t.firma.cancelada, "vuelta")); }
           return;
         }
         txid = result.txid;
@@ -130,7 +131,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
       celebrateSupport(fuerzaDelApoyo(unidades, forma_));
     } catch (err) {
       if (err instanceof WalletProblem && err.code === "reconectar") void wallet.resync();
-      if (live()) { setStep("choose"); setError(err instanceof Cancelada ? t.firma.cancelada : decir(err, t.firma.fallo)); }
+      if (live()) { setStep("choose"); setError(err instanceof Cancelada ? dicha(t.firma.cancelada, "vuelta") : decir(err, t.firma.fallo)); }
     }
   }
 

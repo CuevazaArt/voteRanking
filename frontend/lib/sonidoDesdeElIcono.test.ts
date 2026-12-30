@@ -22,7 +22,7 @@ test("la fiesta suena sin toque desde el ícono; en una pestaña nueva espera el
   p.desdeSuIcono(true);
   Object.defineProperty(navigator, "userActivation", { value: { hasBeenActive: false }, configurable: true });
   // Desde el ícono, un toque de la interfaz o la música todavía esperan; la fiesta no.
-  s.cue("rise");
+  s.cue("switch");
   assert.equal(p.contextos.length, 1);
   s.fanfare(1);
   assert.equal(p.contextos.length, 2);

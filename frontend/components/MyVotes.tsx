@@ -167,7 +167,7 @@ export default function MyVotes() {
   if (estado.fase === "falla") {
     return (
       <>
-        <p className="sheet-error" role="alert">{t.sinLector}</p>
+        <p className="sheet-error" role="alert" data-suena="error">{t.sinLector}</p>
         {/* Sin este botón, la única salida era recargar la página. */}
         <p className="my-actions"><button type="button" onClick={() => setPulso((n) => n + 1)}>{todos.acceso.elegir.otraVez}</button></p>
       </>

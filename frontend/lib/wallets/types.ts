@@ -28,6 +28,8 @@ export type SignResult = {
   txid?: string;
   /** El pago firmado, si la wallet lo entrega: dice hasta cuándo puede entrar. */
   hex?: string;
+  /** A la solicitud se le acabó el tiempo sin una firma: nadie la rechazó. */
+  expired?: boolean;
   /** Se canceló aquí, pero la persona ya la tenía abierta en su wallet y todavía puede firmarla. */
   open?: boolean;
   /** Se quería retomar una solicitud y ya no había ninguna: otra pestaña la terminó. */

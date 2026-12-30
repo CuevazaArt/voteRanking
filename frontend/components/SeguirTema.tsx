@@ -5,7 +5,7 @@ import { forumApi } from "@/lib/forumApi";
 import { alCambiarElVoto } from "@/lib/hojaDeLaBarra";
 import { MISIONES } from "@/lib/rutas";
 import { faseDe, renglones, type AlSeguir, type Renglon, type Semana, type TemaSeguido } from "@/lib/seguir";
-import { cue } from "@/lib/sound";
+import { cue, say } from "@/lib/sound";
 import { Fecha } from "./Fecha";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import Rico from "./Rico";
@@ -61,7 +61,7 @@ export default function SeguirTema({ topic }: { topic: string }) {
   const { seguir, guardando, problema } = useSeguir(topic, (hecho) => {
     setTema(hecho);
     setCrecio(hecho.grew);
-    if (hecho.grew.length) cue("rise");
+    if (hecho.grew.length) say("chico");
     // El botón se va: el foco se queda en lo que salió en su lugar.
     requestAnimationFrame(() => titulo.current?.focus());
   });

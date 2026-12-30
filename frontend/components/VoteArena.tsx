@@ -9,7 +9,6 @@ import { clearPractice } from "@/lib/practice";
 import { confirmar } from "@/lib/confirmar";
 import { carreraConVotos, rivalidad } from "@/lib/rivalidad";
 import { unir, type Sugerencia } from "@/lib/siguiente";
-import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import { faltaParaMover, formatXrp, misEmpujones, myVotes, waitText } from "@/lib/vote";
 import { anotarToque } from "@/lib/ultimo";
@@ -134,14 +133,6 @@ export default function VoteArena({
     onShownRef.current?.(shown, targetRef.current !== null);
     // shownKey resume `shown`: solo se avisa cuando cambian votos o lugares.
   }, [shownKey]);
-
-  // Si el orden cambia, suena (solo si la persona encendió los sonidos de la interfaz).
-  const order = shown.map((r) => r.candidate).join("|");
-  const lastOrder = useRef(order);
-  useEffect(() => {
-    if (order !== lastOrder.current) cue("rise");
-    lastOrder.current = order;
-  }, [order]);
 
   // Si la página se recargó con un voto a medio firmar, su hoja se abre sola y lo retoma.
   const retomado = useRef(false);

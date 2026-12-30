@@ -3,8 +3,8 @@
 // audio nace, se duerme o despierta. El reloj lo mueve la prueba.
 export type Salida = { valor: number; cambios: { a: number; cuando: number }[]; suelta: boolean };
 
-export function ponerAudio() {
-  let ahora = 0;
+/** El audio solo, sin su página: para ponerlo en la de pagina.ts. `reloj`: la hora, en milisegundos. */
+export function audioDeMentira(reloj: () => number) {
   const contextos: Contexto[] = [];
   /** Las notas que se pidieron, con la hora y el volumen de la salida por la que van. */
   const notas: { cuando: number; sale: Nodo | null }[] = [];
@@ -36,9 +36,9 @@ export function ponerAudio() {
     private marca = 0; private desde = 0;
     private esperan: (() => void)[] = [];
     constructor() { contextos.push(this); }
-    get currentTime() { return this.state === "running" && !this.parado ? this.marca + (ahora - this.desde) / 1000 : this.marca; }
+    get currentTime() { return this.state === "running" && !this.parado ? this.marca + (reloj() - this.desde) / 1000 : this.marca; }
     private cambia(a: string) {
-      this.marca = this.currentTime; this.desde = ahora;
+      this.marca = this.currentTime; this.desde = reloj();
       if (this.state === a) return;
       this.state = a;
       this.onstatechange?.();
@@ -59,7 +59,12 @@ export function ponerAudio() {
     createDynamicsCompressor() { return new Nodo(); }
     createBuffer() { return { getChannelData: () => new Float32Array(10) }; }
   }
+  return { Contexto, contextos, notas };
+}
 
+export function ponerAudio() {
+  let ahora = 0;
+  const { Contexto, contextos, notas } = audioDeMentira(() => ahora);
   const guardado = new Map<string, string>();
   /** Algo que se toca: `que` son los selectores que cumple. */
   class Elemento {

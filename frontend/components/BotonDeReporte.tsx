@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { claveDe, cuerpoDelReporte, type Reportable } from "@/lib/reporte";
 import { forumApi } from "@/lib/forumApi";
+import { say } from "@/lib/sound";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import Rico from "./Rico";
 import { useWallet } from "./WalletProvider";
@@ -35,6 +36,7 @@ export default function BotonDeReporte({ que, sobre, conNota = false }: {
       await forumApi("quick-reports", { method: "POST", body: cuerpoDelReporte(que, location.pathname, idioma) });
       mandados.add(clave);
       setEstado("enviado");
+      say("chico");
     } catch {
       setEstado("listo");
     }

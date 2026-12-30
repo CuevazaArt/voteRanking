@@ -12,6 +12,8 @@ import {
 import { CLAVE_DE_LA_WALLET, SIN_CUENTA } from "@/lib/wallets/servidor";
 import { anotar } from "@/lib/fases";
 import { cortarGuia } from "@/lib/guiaDelVoto";
+import { dicha, familiaDe } from "@/lib/lenguaje";
+import { say } from "@/lib/sound";
 import { olvidarUltimo } from "@/lib/ultimo";
 import { olvidarRecorrido } from "@/lib/votoEnCurso";
 import { useDecir, useTextos } from "./Idioma";
@@ -448,6 +450,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         if (vigente()) {
           setError(decir(err, sinConectar));
+          say(familiaDe(err));
           anotar("aprobar", `ended ${err instanceof WalletProblem || err instanceof ForumProblem ? err.code : "error"}`);
         }
         return null;
@@ -458,7 +461,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     let reloj: ReturnType<typeof setTimeout> | undefined;
     const fuera = new Promise<string | null>((listo) => {
       soltar.current = (direccion) => { intento.current += 1; listo(direccion); };
-      reloj = setTimeout(() => { setError(decir(new WalletProblem("tarda_conectar"))); anotar("aprobar", "no answer in time"); listo(null); }, TOPE_DE_CONEXION);
+      reloj = setTimeout(() => {
+        const problema = new WalletProblem("tarda_conectar");
+        setError(decir(problema)); say(familiaDe(problema)); anotar("aprobar", "no answer in time"); listo(null);
+      }, TOPE_DE_CONEXION);
     });
     const suelta = soltar.current;
     const direccion = await Promise.race([firma, fuera]);
@@ -467,13 +473,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       soltar.current = null;
       setBusy(false);
       setPrompt(null);
+      if (direccion) say("chico");
     }
     return direccion;
   }, [connector, chain, rules, unaFirma, porServidor, yo, abrir, decir, sinConectar, sinCuenta]);
 
   const cancelConnect = useCallback(() => {
     connector.cancelSignIn?.();
-    if (soltar.current) anotar("aprobar", "canceled by the fan");
+    if (soltar.current) { anotar("aprobar", "canceled by the fan"); say("vuelta"); }
     setError("");
     setBusy(false);
     soltar.current?.(null);
@@ -490,7 +497,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         setMember(null);
       } catch {
         // Sin conexión la sesión sigue abierta en este navegador: se dice.
-        setError(sinSalir);
+        setError(dicha(sinSalir, "error"));
         return;
       }
     }
@@ -498,6 +505,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     olvidarRecorrido();
     await connector.disconnect().catch(() => {});
     setAccount(null);
+    say("vuelta");
   }, [connector, member, sinSalir]);
 
   const noAccount = useCallback(async () => {

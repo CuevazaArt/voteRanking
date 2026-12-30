@@ -3,7 +3,9 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Cancelada } from "@/lib/espera";
 import { enlaceDeTransaccion } from "@/lib/explorador";
 import { ForumProblem, forumApi } from "@/lib/forumApi";
+import { anotarFrase, dicha } from "@/lib/lenguaje";
 import { rutaDelSorteo, walletCorta, type Acta, type MisSorteos, type Sorteo, type Sorteos } from "@/lib/sorteo";
+import { say } from "@/lib/sound";
 import { WalletProblem, type SignPrompt } from "@/lib/wallets";
 import AbrirXaman from "./AbrirXaman";
 import EnlaceAfuera from "./EnlaceAfuera";
@@ -72,8 +74,9 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
     try {
       const firma = await wallet.connector.enterDraw(wallet.chain, id, (p) => { if (vivo.current) setPrompt(p); }, { signal });
       if (!vivo.current) return;
-      if (!firma.signed) return setError(firma.open ? todos.wallet.errores.sigue_abierta : t.firma.cancelada);
+      if (!firma.signed) return setError(firma.open ? dicha(todos.wallet.errores.sigue_abierta, "toca") : dicha(t.firma.cancelada, "vuelta"));
       setFirmadas((antes) => new Set(antes).add(id));
+      say("camino");
       setFirmando(null);
       // La entrada ya va en camino: se mira hasta que el lector la vea en la red.
       for (let i = 0; i < MIRADAS.veces && vivo.current; i++) {
@@ -85,8 +88,8 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
       if (!vivo.current) return;
       if (err instanceof WalletProblem && err.code === "reconectar") void wallet.resync();
       const codigo = err instanceof ForumProblem ? err.code : "";
-      setError(err instanceof Cancelada ? t.firma.cancelada
-        : codigo in t.errores ? t.errores[codigo as keyof typeof t.errores] : decir(err, t.firma.fallo));
+      setError(err instanceof Cancelada ? dicha(t.firma.cancelada, "vuelta")
+        : codigo in t.errores ? anotarFrase(t.errores[codigo as keyof typeof t.errores], err) : decir(err, t.firma.fallo));
       void leer();
     } finally {
       if (vivo.current) { setFirmando((antes) => (antes === id ? null : antes)); setPrompt(null); }
@@ -119,7 +122,7 @@ export default function SorteosAbiertos({ sorteos }: { sorteos: Sorteos }) {
         {mio.fase === "cargando" && <p className="note" aria-live="polite">{t.cargando}</p>}
         {mio.fase === "falla" && (
           <>
-            <p className="sheet-error" role="alert">{t.sinLector}</p>
+            <p className="sheet-error" role="alert" data-suena="error">{t.sinLector}</p>
             <p className="my-actions">
               <button type="button" className="secondary" onClick={() => { setMio({ fase: "cargando" }); void leer(); }}>{todos.acceso.elegir.otraVez}</button>
             </p>

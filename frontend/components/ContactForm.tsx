@@ -5,7 +5,8 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useIdioma, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
-import { celebrateSigned } from "@/lib/celebrate";
+import { celebrateSent } from "@/lib/celebrate";
+import { anotarFrase } from "@/lib/lenguaje";
 import {
   AVISO_DE_SEGURIDAD, BORRADOR_VACIO, boletoVencido, campoDelCodigo, cuerpoDelEnvio, detalleQueFalta,
   esperaDelBoleto, fechaDelRecibo, LIMITES, MOTIVOS, revisar, type Boleto, type Borrador, type Campo, type Recibo,
@@ -49,7 +50,7 @@ export default function ContactForm() {
   const decir = useCallback((err: unknown): string => {
     const errores: Record<string, string> = t.errores;
     const code = err instanceof ForumProblem ? err.code : "error";
-    return Object.hasOwn(errores, code) ? errores[code] : errores.error;
+    return anotarFrase(Object.hasOwn(errores, code) ? errores[code] : errores.error, err);
   }, [t]);
 
   // El boleto se pide al abrir el formulario: el servidor no lo acepta antes
@@ -119,7 +120,7 @@ export default function ContactForm() {
       setCopiado(false);
       setRecibo({ ...dado, correo: cuerpoDelEnvio(borrador, "", idioma).email });
       // La fiesta es un adorno: si el navegador no la deja sonar, el folio ya está en pantalla.
-      try { celebrateSigned(1); } catch { /* sin fiesta */ }
+      try { celebrateSent(); } catch { /* sin fiesta */ }
     } catch (err) {
       if (!vivo.current) return;
       const code = err instanceof ForumProblem ? err.code : "";

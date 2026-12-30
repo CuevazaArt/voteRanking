@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { ESTADOS, type Estado } from "@/lib/fases";
+import type { Familia } from "@/lib/lenguaje";
 import { sentir } from "@/lib/tactoDelVoto";
 import { useTextos } from "./Idioma";
 
@@ -138,10 +139,12 @@ const Sello = () => (
 
 /**
  * `chica`: sin letreros, para los botones de conectar.
- * `conFiesta`: la hoja del voto ya vibra al firmar y al confirmarse
- * (lib/celebrate.ts); aquí no se repite.
+ * `conFiesta`: la hoja del voto ya vibra y suena al firmar y al confirmarse
+ * (lib/celebrate.ts); aquí no se repite. `causa`: de qué familia es una falla (lib/lenguaje.ts).
  */
-export default function EscenaDelVoto({ estado, chica = false, conFiesta = false }: { estado: Estado; chica?: boolean; conFiesta?: boolean }) {
+export default function EscenaDelVoto({ estado, chica = false, conFiesta = false, causa = null }: {
+  estado: Estado; chica?: boolean; conFiesta?: boolean; causa?: Familia | null;
+}) {
   const t = useTextos().voto.hoja.recorrido.lugares;
   const dibujo = useRef<SVGSVGElement>(null);
   const { n, desde } = ESTADOS[estado];
@@ -153,7 +156,7 @@ export default function EscenaDelVoto({ estado, chica = false, conFiesta = false
     svg.dataset.e = String(n);
     // Solo la primera vez: después, el estado anterior ya está pintado.
   }, []);
-  useEffect(() => sentir(estado, conFiesta), [estado, conFiesta]);
+  useEffect(() => sentir(estado, conFiesta, causa), [estado, conFiesta, causa]);
   return (
     <svg ref={dibujo} className={chica ? "escena-voto chica" : "escena-voto"} viewBox={chica ? "0 12 320 76" : "0 0 320 110"} data-e={n}
          aria-hidden="true" focusable="false">

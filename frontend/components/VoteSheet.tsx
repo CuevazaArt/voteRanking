@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { fetchConfig } from "@/lib/api";
-import { celebrateConfirmed, celebrateSigned, haptic, prepareParty } from "@/lib/celebrate";
+import { celebrateConfirmed, celebrateSigned, haptic, olvidarFiesta, prepareParty } from "@/lib/celebrate";
 import { anotar, apuntarAsunto, ESTADO_DE_ESPERA, ESTADOS, esperaDe, otroVoto, vigilarLector, type Estado } from "@/lib/fases";
 import { avisarHoja, seguirVoto, sumarAlVoto, terminarVoto, useEnLinea, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
 import { ELECCION_SIN_WALLET, elegir, olvidarEleccion } from "@/lib/eleccion";
@@ -13,7 +13,8 @@ import { colorEn } from "@/lib/palette";
 import { rivalidad, tablaConfirmada } from "@/lib/rivalidad";
 import { placeShown } from "@/lib/places";
 import { destino, type Sugerencia } from "@/lib/siguiente";
-import { cue } from "@/lib/sound";
+import { familiaDe, familiaDeLaFrase, type Familia } from "@/lib/lenguaje";
+import { say } from "@/lib/sound";
 import { ForumProblem } from "@/lib/forumApi";
 import type { RankingRow } from "@/lib/types";
 import {
@@ -61,7 +62,8 @@ export type ConfirmRequest = { candidate: string; move: boolean; amount: number;
   alLeer?: (leido?: number | null) => void };
 
 /** Lo que se le dice sobre los botones: por qué volvió a ellos. */
-type Aviso = { estado: Estado; texto: string } | null;
+/** `familia`: con qué suena una falla (lib/lenguaje.ts). */
+type Aviso = { estado: Estado; texto: string; familia?: Familia } | null;
 
 type Props = {
   row: RankingRow | null; // null: la hoja está cerrada
@@ -241,7 +243,7 @@ export default function VoteSheet({
     if (!candidate || !sinWallet || !esSuya) return;
     if (elegir({ galaxy, topic, season, candidate, name, title, lang: idioma })) {
       setRecienElegido(true);
-      cue("rise");
+      say("toca"); // guardada, pero todavía no cuenta: falta su firma
       haptic([15]);
     }
     // El nombre y el título acompañan al candidato: se guarda al abrir la hoja o al saberse que no hay wallet.
@@ -356,7 +358,9 @@ export default function VoteSheet({
         anotar("firmar", result.open ? "canceled here, still open in the wallet" : "canceled or expired");
         if (live()) {
           setStep("choose");
-          setAviso(result.open ? { estado: "falla", texto: todos.wallet.errores.sigue_abierta } : { estado: "cancelado", texto: t.errores.cancelada });
+          setAviso(result.open ? { estado: "te_toca", texto: todos.wallet.errores.sigue_abierta }
+            : result.expired ? { estado: "falla", texto: todos.wallet.errores.tarda_firma, familia: "fallo" }
+              : { estado: "cancelado", texto: t.errores.cancelada });
         }
         return;
       }
@@ -382,6 +386,7 @@ export default function VoteSheet({
         },
       });
       if (outcome) wallet.connector.voteSettled?.();
+      if (outcome === NO_ENTRO || !outcome?.accepted) olvidarFiesta();
       if (outcome === NO_ENTRO) {
         // La red no lo tomó a tiempo y ya no puede entrar: se puede votar otra vez.
         medir("vote_failed", paso("late"));
@@ -415,7 +420,7 @@ export default function VoteSheet({
       anotar("pedir", `failed ${err instanceof WalletProblem ? err.code : err instanceof Cancelada ? "canceled" : "error"}`);
       if (live()) {
         setStep("choose");
-        setAviso(err instanceof Cancelada ? { estado: "cancelado", texto: t.errores.cancelada } : { estado: "falla", texto: decir(err, t.errores.firma) });
+        setAviso(err instanceof Cancelada ? { estado: "cancelado", texto: t.errores.cancelada } : { estado: "falla", texto: decir(err, t.errores.firma), familia: familiaDe(err) });
       }
     }
   }
@@ -571,7 +576,7 @@ export default function VoteSheet({
           )}
 
           {/* Uno solo para toda la hoja: así la papeleta viaja de un estado al otro. */}
-          {escena && <EscenaDelVoto estado={escena} conFiesta />}
+          {escena && <EscenaDelVoto estado={escena} conFiesta causa={aviso ? aviso.familia : familiaDeLaFrase(wallet.error)} />}
           <div role="status" aria-live="polite" className="sheet-status">
             {step === "sign" && (practice ? (
               <p>{t.firma.practica}</p>

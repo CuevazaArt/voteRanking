@@ -15,7 +15,7 @@ test("del silencio del navegador al primer toque", async () => {
   const deja_de_oir = wakeOnTouch();
 
   // Antes del toque no se pide audio: sería una queja en la consola.
-  fanfare(1); cue("rise");
+  fanfare(1); cue("switch");
   assert.equal(siteAudio(), null);
   assert.deepEqual([contextos.length, notas.length, soundAwake()], [0, 0, false]);
   p.pasan(60_000);

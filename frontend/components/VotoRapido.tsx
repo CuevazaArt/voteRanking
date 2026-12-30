@@ -59,7 +59,7 @@ export default function VotoRapido({ hoja }: { hoja: HojaDelVoto }) {
       {mesa === null && <p className="waiting" role="status">{t.cargando}</p>}
       {mesa === "falla" && (
         <>
-          <p className="sheet-error" role="alert">{t.falla}</p>
+          <p className="sheet-error" role="alert" data-suena="error">{t.falla}</p>
           <div className="sheet-actions">
             <button type="button" onClick={() => setIntento((n) => n + 1)}>{t.otraVez}</button>
             <Enlace href={rutaDelTema(topic)} className="button-link secondary" onClick={cerrar}>{t.abrir}</Enlace>
@@ -160,7 +160,7 @@ export function ElegirTema({ hoja }: { hoja: HojaDeLaBarra }) {
       {temas === null && <p className="waiting" role="status">{t.cargando}</p>}
       {temas === "falla" && (
         <>
-          <p className="sheet-error" role="alert">{t.falla}</p>
+          <p className="sheet-error" role="alert" data-suena="error">{t.falla}</p>
           <div className="sheet-actions">
             <button type="button" onClick={() => { setTemas(null); setIntento((n) => n + 1); }}>{todos.acceso.elegir.otraVez}</button>
           </div>

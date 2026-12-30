@@ -4,7 +4,7 @@ import { haptic } from "@/lib/celebrate";
 import { displayName } from "@/lib/explorer";
 import { rutaDelTema, rutaDelVotoPreparado } from "@/lib/rutas";
 import { alPintar, enfocarElPrimero } from "@/lib/foco";
-import { cue } from "@/lib/sound";
+import { say } from "@/lib/sound";
 import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
@@ -33,7 +33,7 @@ export function OfrecerPractica({ topic, candidate, nombre, nombreDe, alGuardar 
       ) : (
         <>
           <button type="button" className="secondary" disabled={guardando}
-                  onClick={() => void guardar(topic, candidate).then((listo) => { if (listo) { cue("rise"); haptic([15]); alGuardar(); } })}>
+                  onClick={() => void guardar(topic, candidate).then((listo) => { if (listo) { say("chico"); haptic([15]); alGuardar(); } })}>
             {guardando ? t.guardando : t.boton(nombre)}
           </button>
           <p className="note">{t.nota}</p>

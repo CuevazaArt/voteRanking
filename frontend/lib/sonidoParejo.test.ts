@@ -13,7 +13,7 @@ const CASILLA = ['input[type="checkbox"]'];
 /** Las notas que pidió `haz`. */
 const pide = (haz: () => void) => { const antes = notas.length; haz(); return notas.length - antes; };
 const TECLA = 3; // cada tecla de marimba: la nota, su armónico y el golpe
-const suena = { tap: TECLA, switch: 2 * TECLA, rise: 4 * TECLA };
+const suena = { tap: TECLA, switch: 2 * TECLA, chico: 4 * TECLA };
 
 test("todo lo que se toca contesta, una sola vez, sin que nadie se lo pida", async () => {
   s.wakeOnTouch();
@@ -35,10 +35,10 @@ test("todo lo que se toca contesta, una sola vez, sin que nadie se lo pida", asy
   assert.equal(toque(BOTON, () => s.cue("tap")), suena.tap);
   // Si dice otra cosa, suena esa, y la del toque se corta.
   const antes = notas.length;
-  assert.equal(toque(BOTON, () => s.cue("rise")), suena.tap + suena.rise);
+  assert.equal(toque(BOTON, () => s.say("chico")), suena.tap + suena.chico);
   const delToque = salidaDe(antes);
   assert.equal(delToque.gain.cambios.at(-1)?.a, 0, "la tecla del toque se calla");
-  assert.notEqual(salidaDe(notas.length - 1).gain.cambios.at(-1)?.a, 0, "la que sube, no");
+  assert.notEqual(salidaDe(notas.length - 1).gain.cambios.at(-1)?.a, 0, "lo que dice, no");
   // Y si ya había sonado algo, como la pieza que cae al soltarla, el clic que manda el navegador no suma otra.
   p.pasan(1000);
   s.ribbonDrop(3, 10);
@@ -97,7 +97,7 @@ test("si al volver el audio está dormido, se despierta solo y la fanfarria espe
 test("mientras el audio despierta no se amontona nada: de cada clase, lo último", async () => {
   p.pasan(1000);
   contextos[0].duerme();
-  s.cue("rise"); s.cue("tap"); s.cue("switch");
+  s.cue("switch"); s.cue("tap"); s.cue("switch");
   p.pasan(100);
   assert.equal(pide(() => contextos[0].permite()), suena.switch);
 });
@@ -112,7 +112,7 @@ test("apagar calla lo que iba sonando y olvida lo que esperaba", async () => {
   assert.notEqual(deLaFiesta, deLosToques);
   s.setSoundEnabled(false);
   for (const salida of [deLosToques, deLaFiesta]) assert.equal(salida.gain.cambios.at(-1)?.a, 0);
-  assert.equal(pide(() => { p.toca(BOTON); s.fanfare(1); s.cue("rise"); s.ribbonDrop(0, 5); }), 0);
+  assert.equal(pide(() => { p.toca(BOTON); s.fanfare(1); s.say("error"); s.cue("switch"); s.ribbonDrop(0, 5); }), 0);
   p.esconde();
   s.setSoundEnabled(true);
   s.fanfare(1);
@@ -123,10 +123,11 @@ test("apagar calla lo que iba sonando y olvida lo que esperaba", async () => {
   assert.ok(pide(() => s.switchSound(true)) > 0);
   p.pasan(1000);
   assert.equal(pide(() => p.toca(BOTON)), suena.tap);
-  // El ajuste de los toques apaga los toques y nada más.
+  // El ajuste de los toques apaga los toques y nada más: en qué terminó algo se sigue diciendo.
   s.setUiSoundEnabled(false);
   p.pasan(1000);
-  assert.equal(pide(() => { p.toca(BOTON); s.cue("rise"); }), 0);
+  assert.equal(pide(() => { p.toca(BOTON); s.cue("switch"); }), 0);
+  assert.equal(pide(() => s.say("chico")), suena.chico);
   assert.ok(pide(() => s.fanfare(1)) > 0);
   s.setUiSoundEnabled(true);
 });

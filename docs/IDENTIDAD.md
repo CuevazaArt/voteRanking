@@ -53,12 +53,13 @@ Everything is synthesized in the browser (`frontend/lib/sound.ts`), with no audi
 - **Claps:** three bursts of noise almost together, like several hands.
 - **Rattle:** high, short noise.
 
-All the music is in **G major** and the marimba sings in **parallel thirds**. The meter is 6/8; votes with weight roll in hemiola (three beats where the meter expected two).
+All the music is in **G major** and the marimba sings in **parallel thirds**. Only one sound has a note from outside, and it clashes on purpose: the one for something that stopped working. The meter is 6/8; votes with weight roll in hemiola (three beats where the meter expected two).
 
 | Moment | What sounds |
 | --- | --- |
-| Tapping, changing view, someone goes up or down | One to four short keys, softer than the party. Every tap on the site answers ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)) |
-| Vote signed | Two keys that go up and leave the phrase open |
+| Tapping, changing view | One or two short keys, softer than the party. Every tap on the site answers ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)) |
+| How something ended: saved, left, failed, broken, or your turn | A short melody for each one ([The language of sound](SONIDO_Y_ANIMACION.md#the-language-of-sound)) |
+| Vote signed | The first two thirds of the fanfare, which leave the phrase open |
 | Vote confirmed | Thirds that go up and a clap. The fanfare closes the phrase |
 | Vote with more weight | It goes higher, rolls with the rattle and closes with a chord. Those with a lot of weight roll twice as much |
 | Countdown of a topic that says goodbye | One beat per second in the last ten; the last one, higher and with a clap |
@@ -74,7 +75,7 @@ When all the rankings of a topic are archived, the topic leaves the general rank
 - **The farewell card** stays 24 hours under the general ranking: "See you soon", with the place and the votes it left with (`components/Despedidas.tsx`).
 - The timings and the rules are in `lib/despedida.ts`, with tests; the texts, in the dictionaries of `lib/i18n/` ([IDIOMAS.md](IDIOMAS.md)). The farewell can also be seen and heard at `/identity`.
 
-The tests (`sound.test.ts`) watch that everything is in G major, that nothing clips, that the fanfare grows with the vote's weight and that the farewell goes down and slows.
+The tests (`sound.test.ts`) watch that everything but that note is in G major, that no two families have the same melody, that nothing clips, that the fanfare grows with the vote's weight and that the farewell goes down and slows.
 
 ## The project's own images
 
