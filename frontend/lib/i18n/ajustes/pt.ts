@@ -21,7 +21,13 @@ export const AJUSTES_PT: typeof AJUSTES_ES = {
     otroAparato: "Isto é para o seu celular: abra o voteRanking nele e toque na engrenagem.",
   },
   sonido: "A música e os efeitos da festa.",
+  volumen: { titulo: "Volume baixo", que: "A música, a festa e os toques soam mais baixo." },
   toques: { titulo: "Som ao tocar", que: "Uma nota curta de marimba em botões e links.", primero: "Primeiro, ligue o som." },
+  letrero: {
+    nombre: "O som do teatro", espera: "Toque para ouvir", suena: "Música tocando", bajar: "Diminuir", apagar: "Desligar",
+    bajo: "Agora está mais baixo. Mude em Ajustes.",
+    apagado: "Som desligado. Ligue no alto-falante lá em cima.",
+  },
   animaciones: "Tudo o que se move. Desligadas, o site fica parado.",
   cuenta: {
     titulo: "Sua conta",

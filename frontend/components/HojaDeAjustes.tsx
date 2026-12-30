@@ -4,7 +4,7 @@ import { pausarAnimaciones } from "@/lib/animaciones";
 import { cerrarAjustes, guardarYSalir } from "@/lib/instalar";
 import { useAnimacionesEnPausa } from "@/lib/motion";
 import {
-  cue, onSoundChange, setUiSoundEnabled, SOUND_DEFAULTS, soundEnabled, switchSound, uiSoundEnabled,
+  cue, lowVolume, onSoundChange, setLowVolume, setUiSoundEnabled, SOUND_DEFAULTS, soundEnabled, switchSound, uiSoundEnabled,
 } from "@/lib/sound";
 import Hoja from "./Hoja";
 import { useTextos } from "./Idioma";
@@ -40,12 +40,13 @@ export default function HojaDeAjustes({ onClose }: { onClose(): void }) {
   const { address } = useWallet();
   const [sonido, setSonido] = useState(SOUND_DEFAULTS.sound);
   const [toques, setToques] = useState(SOUND_DEFAULTS.ui);
+  const [bajo, setBajo] = useState(false);
   const pausa = useAnimacionesEnPausa() === true;
   // Lo que sigue a la ruta (?vista=barras, #topics): se conserva al cambiar de idioma.
   const [cola, setCola] = useState("");
 
   useEffect(() => {
-    const mira = () => { setSonido(soundEnabled()); setToques(uiSoundEnabled()); };
+    const mira = () => { setSonido(soundEnabled()); setToques(uiSoundEnabled()); setBajo(lowVolume()); };
     mira();
     setCola(window.location.search + window.location.hash);
     return onSoundChange(mira);
@@ -67,6 +68,11 @@ export default function HojaDeAjustes({ onClose }: { onClose(): void }) {
           <Interruptor
             titulo={c.sonido} que={t.sonido} prendido={sonido} fallo={todos.foro.errores.error} callado
             guardar={async (on) => { switchSound(on); return on ? c.sonidoEncendido : c.sonidoApagado; }}
+          />
+          <Interruptor
+            titulo={t.volumen.titulo} que={t.volumen.que} prendido={sonido && bajo} fallo={todos.foro.errores.error}
+            impedido={sonido ? undefined : t.toques.primero}
+            guardar={async (on) => { setLowVolume(on); return ""; }}
           />
           {/* Vivía solo en la prueba de la fiesta de la portada, detrás de una puerta cerrada: ahí quedaba apagado sin que nadie supiera por qué. */}
           <Interruptor

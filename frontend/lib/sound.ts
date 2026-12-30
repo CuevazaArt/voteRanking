@@ -15,7 +15,7 @@
 // y sonaja en sol mayor. Si un día hay sonidos grabados, se registran con
 // `loadSample` y suenan en lugar de los sintetizados, sin cambiar a quien los usa.
 import { alVerse, oculta } from "./alVerse.ts";
-import { cueOf } from "./toques.ts";
+import { CALLADO, cueOf } from "./toques.ts";
 
 export type Cue = "tap" | "switch" | "rise" | "fall";
 /** Los sonidos que pueden venir de un archivo: los dos tiempos del voto, los de la interfaz, la despedida y las gracias. */
@@ -42,6 +42,7 @@ export interface Note {
 
 const SOUND_KEY = "vr-sound";
 const UI_KEY = "vr-sound-ui";
+const LOW_KEY = "vr-sound-low";
 const CHANGE_EVENT = "vr-sound-change";
 const MUTED_EVENT = "vr-sound-muted";
 const AWAKE_EVENT = "vr-sound-awake";
@@ -250,13 +251,24 @@ export function setSoundEnabled(on: boolean) {
   write(SOUND_KEY, on);
   if (!on) hush();
 }
+/** Volumen bajo: la música, la fiesta y los toques, los tres a la vez. */
+export const lowVolume = () => read(LOW_KEY, false);
+export const setLowVolume = (on: boolean) => write(LOW_KEY, on);
+/** ¿La persona ya dijo cómo quiere el sonido? A ella ya no hay que enseñarle dónde se cambia. */
+export function soundTouched(): boolean {
+  try {
+    return [SOUND_KEY, LOW_KEY].some((key) => localStorage.getItem(key) !== null);
+  } catch {
+    return false;
+  }
+}
 export const uiSoundEnabled = () => read(UI_KEY, SOUND_DEFAULTS.ui);
 export const setUiSoundEnabled = (on: boolean) => write(UI_KEY, on);
 
-/** Avisa cuando cambia cualquiera de los dos ajustes, también desde otra pestaña. */
+/** Avisa cuando cambia cualquiera de los ajustes, también desde otra pestaña. */
 export function onSoundChange(listener: () => void): () => void {
   const onStorage = (e: StorageEvent) => {
-    if (e.key === SOUND_KEY || e.key === UI_KEY) listener();
+    if (e.key === SOUND_KEY || e.key === UI_KEY || e.key === LOW_KEY) listener();
   };
   window.addEventListener(CHANGE_EVENT, listener);
   window.addEventListener("storage", onStorage);
@@ -435,15 +447,15 @@ function revive() {
 /**
  * Despierta el audio con el primer toque o la primera tecla, estén donde
  * estén, y lo mantiene despierto: al volver de otra aplicación, de otra pestaña
- * o de una llamada lo vuelve a despertar, sin esperar a que haga falta. El botón
- * de sonido no cuenta: quien lo toca primero quiere apagarlo, y no debe oír
+ * o de una llamada lo vuelve a despertar, sin esperar a que haga falta. Los
+ * botones que apagan el sonido no cuentan: quien los toca primero no debe oír
  * nada antes de lograrlo.
  */
 export function wakeOnTouch(): () => void {
   const wake = (e: Event) => {
     touched = true;
     if (!soundEnabled()) return;
-    if (e.target instanceof Element && e.target.closest(".sound-toggle")) return;
+    if (e.target instanceof Element && e.target.closest(CALLADO)) return;
     if (!soundAwake()) siteAudio();
     else if (stuck()) revive();
   };
@@ -454,8 +466,11 @@ export function wakeOnTouch(): () => void {
   for (const name of events) window.addEventListener(name, wake, true);
   for (const name of ["pageshow", "focus"]) window.addEventListener(name, back);
   for (const name of ["visibilitychange", "resume"]) document.addEventListener(name, back);
-  // Apagarlo en otra pestaña también calla lo que aquí iba sonando.
-  const leave = onSoundChange(() => { if (!soundEnabled()) hush(); });
+  // Apagarlo o bajarle en otra pestaña también vale para lo que aquí va sonando.
+  const leave = onSoundChange(() => {
+    if (!soundEnabled()) hush();
+    if (mix) mix.out.gain.setTargetAtTime(volume(), mix.ctx.currentTime, 0.03);
+  });
   return () => {
     for (const name of events) window.removeEventListener(name, wake, true);
     for (const name of ["pageshow", "focus"]) window.removeEventListener(name, back);
@@ -524,9 +539,12 @@ export function answerTouches(): () => void {
 /**
  * Los toques salen por `taps`, lo demás por `effects` y la música por `music`:
  * así la fiesta puede bajar la música, y apagar lo calla todo. `end`: a dónde
- * llega cada salida.
+ * llega la fiesta. Al final, todo pasa por `out`, que lleva el volumen.
  */
-let mix: { ctx: AudioContext; taps: GainNode; effects: GainNode; music: GainNode; end: AudioNode } | null = null;
+let mix: { ctx: AudioContext; out: GainNode; taps: GainNode; effects: GainNode; music: GainNode; end: AudioNode } | null = null;
+/** El volumen bajo: se oye como a la mitad (-10 dB), y un toque todavía alcanza a oírse. */
+const LOW = 0.3;
+const volume = () => (lowVolume() ? LOW : 1);
 let noise: AudioBuffer | null = null;
 
 /**
@@ -540,14 +558,17 @@ function mixer(ctx: AudioContext) {
     const compressor = ctx.createDynamicsCompressor();
     compressor.threshold.value = -14;
     compressor.ratio.value = 4;
-    compressor.connect(ctx.destination);
+    const out = ctx.createGain();
+    out.gain.value = volume();
+    out.connect(ctx.destination);
+    compressor.connect(out);
     const effects = ctx.createGain();
     effects.connect(compressor);
     const taps = ctx.createGain();
-    taps.connect(ctx.destination);
+    taps.connect(out);
     const music = ctx.createGain();
-    music.connect(ctx.destination);
-    mix = { ctx, taps, effects, music, end: compressor };
+    music.connect(out);
+    mix = { ctx, out, taps, effects, music, end: compressor };
   }
   return mix;
 }
@@ -572,13 +593,13 @@ function hush() {
   waiting = waiting.filter((w) => w.kind === "music");
   touch = null;
   if (!mix) return;
-  const { ctx, taps, effects, end } = mix;
+  const { ctx, out, taps, effects, end } = mix;
   for (const old of [taps, effects]) {
     old.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
     setTimeout(() => old.disconnect(), 300);
   }
   mix.taps = ctx.createGain();
-  mix.taps.connect(ctx.destination);
+  mix.taps.connect(out);
   mix.effects = ctx.createGain();
   mix.effects.connect(end);
 }

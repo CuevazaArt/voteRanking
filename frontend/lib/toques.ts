@@ -14,8 +14,8 @@ export const SE_TOCA =
 /** Lo que se queda puesto o quitado después de tocarlo. */
 export const SE_QUEDA =
   'select, input[type="checkbox"], input[type="radio"], [role="switch"], [role="tab"], [aria-pressed], .tab:not([aria-current])';
-/** Lo que se queda callado: el botón de sonido, que contesta él mismo, y lo que lo pida. */
-const CALLADO = ".sound-toggle, [data-sin-sonido]";
+/** Lo que se queda callado: el botón de sonido, que contesta él mismo, y lo que lo pida (lo que apaga el sonido). */
+export const CALLADO = ".sound-toggle, [data-sin-sonido]";
 const IMPEDIDO = ':disabled, [aria-disabled="true"]';
 
 type Tocado = Pick<Element, "closest" | "matches">;
