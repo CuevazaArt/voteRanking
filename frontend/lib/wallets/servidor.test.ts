@@ -13,6 +13,8 @@ const s = {
   /** El servidor contesta con lo que recuerda, y solo mira en Xaman si la página dice que algo
    * se movió o si Xaman le avisó (docs/AVISOS_DE_XAMAN.md). */
   deMemoria: false, miradas: 0,
+  /** Con VR_SOLO_LA_CONECTADA, el servidor dice qué cuenta puede firmar. */
+  soloLaConectada: false,
 };
 /** ¿El servidor ya sabe que se firmó? */
 const sabe = (v: Vida, moved: unknown) => {
@@ -53,7 +55,7 @@ const p = ponerPagina(async (url, init) => {
     }
     case "wallet-requests":
       if (!s.sesion) return falla([401, "login_required"]);
-      return nueva({ que: body });
+      return { ...nueva({ que: body }), ...(s.soloLaConectada ? { only: s.sesion } : {}) };
     case "wallet-requests/check": return s.sesion ? estado(sabe(mia(), body.moved)) : falla([401, "login_required"]);
     case "wallet-requests/cancel":
       if (!s.sesion) return falla([401, "login_required"]);
@@ -119,7 +121,7 @@ after(async () => {
 
 beforeEach(async () => {
   await soltarTodo();
-  Object.assign(s, { sesion: null, solicitudes: [], falla: {}, quien: ANA, prendido: true, tarda: null, deMemoria: false, miradas: 0 });
+  Object.assign(s, { sesion: null, solicitudes: [], falla: {}, quien: ANA, prendido: true, tarda: null, deMemoria: false, miradas: 0, soloLaConectada: false });
   almacen.clear();
   celular = true;
   await cargar();
@@ -325,6 +327,20 @@ test("un voto dice qué quiere, no a quién se le paga, y avisa a su teléfono",
   assert.equal(r.txid, "AB12");
   assert.deepEqual(dichos, ["vista", "tesSUCCESS"]);
   assert.deepEqual(p.ventanas, []);
+});
+
+test("si solo puede firmar la wallet conectada, la página lo sabe, también al retomar", async () => {
+  await entrar();
+  s.soloLaConectada = true;
+  const avisos: { solo?: string }[] = [];
+  const pedir = (corte: AbortSignal) => w.connector.signVote(
+    { chain: chain(), projectAccount: "rOtro", galaxy: "flavors", topic: "best-fruit", candidate: "mango", amount: 1 },
+    (x) => avisos.push(x), { signal: corte }).catch(() => {});
+  const c = new AbortController();
+  sueltos.push(c);
+  await act(async () => { void pedir(c.signal); await respiro(30); void pedir(c.signal); await respiro(30); });
+  assert.deepEqual(avisos.map((a) => a.solo), [ANA, ANA]);
+  assert.equal(s.solicitudes.length, 2, "retomar no pide otra");
 });
 
 test("volver a pedir el mismo voto retoma la solicitud: nunca hay dos", async () => {

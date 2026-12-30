@@ -216,7 +216,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
         ) : (
           <>
             <p>{prompt.pushed ? t.firma.enviada : t.firma.abre}</p>
-            <AbrirXaman link={prompt.link} texto={t.firma.abrir} />
+            <AbrirXaman link={prompt.link} texto={t.firma.abrir} solo={prompt.solo} />
             {prompt.qr && (
               <figure className="qr">
                 <img src={prompt.qr} width={220} height={220} alt={t.firma.qr} />

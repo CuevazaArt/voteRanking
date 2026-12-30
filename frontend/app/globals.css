@@ -1175,7 +1175,7 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 @media not all and (pointer: coarse) { .firma-vuelta { display: none; } }
 /* La salida si Xaman abrió sin la solicitud (components/AbrirXaman.tsx). Vacía no ocupa lugar, y sigue
    en la página para que el lector de pantalla oiga cuando se llena. */
-.abrir-otra-vez { flex-basis: 100%; }
+.abrir-otra-vez, .solo-esa { flex-basis: 100%; }
 .abrir-otra-vez:empty { position: absolute; }
 /* Mientras se espera a Xaman (components/EsperaDeXaman.tsx). */
 .xaman-espera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.95rem; }
