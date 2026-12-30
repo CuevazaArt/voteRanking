@@ -846,7 +846,10 @@ function duelo(ctx, M, tema, c, R, t, P, tiempoQuieto, op) {
     ctx.textAlign = lado;
     ctx.fillStyle = V.papel;
     letra(ctx, tamNombre, 800);
-    ctx.fillText(quien.nombre, x, yNombre);
+    // Cada nombre cabe en su mitad: uno largo va en dos renglones, o en un celular se enciman.
+    const lineas = renglones(ctx, quien.nombre, ancho / 2 - 36 * M.u);
+    if (lineas.length > 1) letra(ctx, tamNombre * 0.86, 800);
+    lineas.forEach((s, k) => ctx.fillText(s, x, yNombre - (lineas.length - 1 - k) * tamNombre * 0.9));
     ctx.globalAlpha = cuentan;
     ctx.fillStyle = quien.color;
     letra(ctx, tamCuenta, 800);

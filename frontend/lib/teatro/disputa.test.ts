@@ -275,3 +275,30 @@ test("la fiesta mediana (Sale la marimba) se dibuja sin romperse y sus notas sue
   assert.ok(notas.length > 40);
   assert.ok(notas.every((n) => n.at >= 10 && n.gain > 0 && n.length > 0 && ["marimba", "palma", "sonaja"].includes(n.voice)));
 });
+
+test("en un celular, los nombres del duelo no se enciman: uno largo va en dos renglones", () => {
+  /** Un lienzo que solo apunta lo que se escribe; mide cada letra como la letra apretada de los títulos. */
+  const escribe = (uno: string, otro: string) => {
+    const dicho: { texto: string; desde: number; hasta: number; y: number }[] = [];
+    const estado: Record<string, unknown> = { font: "10px x", textAlign: "left" };
+    const mide = (texto: string) => texto.length * Number(/(\d+)px/.exec(String(estado.font))![1]) * 0.42;
+    const ctx = new Proxy(estado, {
+      get: (e, k: string) => k in e ? e[k]
+        : k === "measureText" ? (texto: string) => ({ width: mide(texto) })
+        : k === "fillText" ? (texto: string, x: number, y: number) => {
+          const desde = e.textAlign === "right" ? x - mide(texto) : x;
+          dicho.push({ texto, desde, hasta: desde + mide(texto), y });
+        }
+        : /^create.*Gradient$/.test(k) ? () => ({ addColorStop() {} }) : () => {},
+    });
+    const serie = [0, 1, 1, 2, 2, 3, 3, 3];
+    Teatro.dibuja(ctx, 1, 358, 240, { calidad: "ligera", contienda: contienda(candidato(uno, serie), candidato(otro, serie.map((n) => Math.max(0, n - 1)))) });
+    return dicho.filter((d) => `${uno} ${otro}`.includes(d.texto) && d.texto.length > 1);
+  };
+  const largos = escribe("Proof of work", "Validator-list consensus");
+  assert.deepEqual(largos.map((d) => d.texto), ["Proof of work", "Validator-list", "consensus"]);
+  for (const a of largos) for (const b of largos) {
+    if (a !== b && Math.abs(a.y - b.y) < 16) assert.ok(a.hasta < b.desde || b.hasta < a.desde, `«${a.texto}» y «${b.texto}» se enciman`);
+  }
+  assert.deepEqual(escribe("Mango", "Watermelon").map((d) => d.texto), ["Mango", "Watermelon"]);
+});
