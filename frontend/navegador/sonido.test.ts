@@ -285,7 +285,7 @@ for (const ruta of ["/en", "/en/guide/wallet", "/en/help", "/en/trove", "/en/jur
 }
 
 test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fiesta", () => en("/en/identity", { ...ESCRITORIO, reducedMotion: "reduce" }, null, async (p) => {
-  await p.locator("#titulo").click();
+  await p.locator("h1").first().click();
   await p.locator(".sound-toggle:not([data-espera])").waitFor();
   const silencio = await mide(p, async () => {}, 300);
   assert.ok(silencio.pico < 0.001, `sin tocar nada hay señal: ${silencio.pico}`);
