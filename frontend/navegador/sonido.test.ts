@@ -225,7 +225,7 @@ test("el letrero sale en las dos primeras visitas, una vez en cada una; con el t
   }
   await p.waitForTimeout(400);
   assert.equal(await letrero(p).count(), 0, "a la tercera ya no");
-  // Con el teclado: elegir y, cuando el letrero se va, seguir en el teatro.
+  // Con el teclado: elegir y, cuando el letrero se va, seguir donde estaba: en el altavoz.
   await p.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
   await p.reload();
   await letrero(p).getByRole("button", { name: EN.ajustes.letrero.bajar }).focus();
@@ -233,7 +233,7 @@ test("el letrero sale en las dos primeras visitas, una vez en cada una; con el t
   await letrero(p).getByText(EN.ajustes.letrero.bajo).waitFor();
   assert.ok(await letrero(p).locator("p").evaluate((e) => document.activeElement === e), "el foco, en lo que contesta");
   await letrero(p).waitFor({ state: "detached" });
-  await p.waitForFunction(() => Boolean(document.activeElement?.closest(".teatro-escenario")));
+  await p.waitForFunction(() => Boolean(document.activeElement?.closest(".ambiente, .teatro-escenario")));
   assert.equal(await p.evaluate(() => localStorage.getItem("vr-sound-low")), "on");
 }));
 

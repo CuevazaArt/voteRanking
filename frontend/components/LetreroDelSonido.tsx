@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { tocaLetrero, vioElLetrero } from "@/lib/letrero";
 import { onSoundAwake, onSoundChange, setLowVolume, setSoundEnabled, soundAwake } from "@/lib/sound";
 import { useTextos } from "./Idioma";
@@ -10,9 +11,11 @@ const SUENA_MS = 8000;
 /** Lo que se queda lo que contesta a la elección. */
 const DICHO_MS = 4500;
 
-// El letrero del sonido (docs/SONIDO_Y_ANIMACION.md). Sale debajo del escenario,
-// en el lugar donde lo escrito todavía espera para no adelantar quién gana: no
-// tapa la función ni nada que se toque.
+// El letrero del sonido (docs/SONIDO_Y_ANIMACION.md). Cuelga del altavoz de la
+// cabecera, sobre la guirnalda: en un celular es lo único que se ve al llegar, y
+// enseña dónde se cambia. Con la cabecera fuera de la vista sale debajo del
+// escenario, donde lo escrito todavía espera para no adelantar quién gana. En
+// ninguno de los dos tapa la función ni nada que se toque.
 //  - Antes del primer toque dice cómo oír la música. Nunca que ya suena: ningún
 //    navegador la deja. Se va cuando sale el marcador, que trae lo escrito.
 //  - Con el primer toque dice que ya suena, y deja bajarla o apagarla.
@@ -20,7 +23,7 @@ const DICHO_MS = 4500;
 export default function LetreroDelSonido({ momento, alSalir }: {
   /** En qué va la función, o null si no hay función o ya salió la cinta. */
   momento: "duelo" | "marcador" | null;
-  /** Se fue con el foco adentro: hay que darle otro lugar. */
+  /** Se fue de abajo del escenario con el foco adentro: hay que darle otro lugar. */
   alSalir(): void;
 }) {
   const t = useTextos().ajustes.letrero;
@@ -29,15 +32,24 @@ export default function LetreroDelSonido({ momento, alSalir }: {
   const dicho = useRef<HTMLParagraphElement>(null);
   /** La elección salió de aquí: el aviso del cambio no lo quita. */
   const mia = useRef(false);
+  /** El altavoz de la cabecera, mientras se ve. */
+  const [altavoz, setAltavoz] = useState<Element | null>(null);
+  const aLaVista = useRef(false);
   const hayFuncion = momento !== null;
   const quita = () => {
-    if (caja.current?.contains(document.activeElement)) alSalir();
+    if (caja.current?.contains(document.activeElement)) {
+      const boton = caja.current.closest(".ambiente")?.querySelector("button");
+      if (boton) boton.focus({ preventScroll: true });
+      else alSalir();
+    }
     setEstado(null);
   };
 
   useEffect(() => {
     if (!hayFuncion || !tocaLetrero()) return;
     const suena = soundAwake();
+    const cabecera = document.querySelector(".ambiente");
+    setAltavoz(cabecera && cabecera.getBoundingClientRect().bottom > 0 ? cabecera : null);
     setEstado(suena ? "suena" : "espera");
     // Una sola vez: si el audio se duerme y vuelve a despertar, no hay nada nuevo que decir.
     const dejaDeEsperar = suena ? () => {} : onSoundAwake(() => {
@@ -57,8 +69,8 @@ export default function LetreroDelSonido({ momento, alSalir }: {
     let reloj: ReturnType<typeof setTimeout>;
     const seVa = () => {
       const c = caja.current;
-      // Quien está por elegir no se queda sin botones.
-      if (estado === "suena" && c && (c.matches(":focus-within") || (matchMedia("(hover: hover)").matches && c.matches(":hover")))) {
+      // Quien está por elegir no se queda sin botones, y quien no lo ha visto, sin letrero.
+      if (estado === "suena" && c && (!aLaVista.current || c.matches(":focus-within") || (matchMedia("(hover: hover)").matches && c.matches(":hover")))) {
         reloj = setTimeout(seVa, 1500);
         return;
       }
@@ -70,11 +82,21 @@ export default function LetreroDelSonido({ momento, alSalir }: {
 
   const seVe = estado !== null;
   useEffect(() => {
-    if (!seVe || !caja.current) return;
-    const mira = new IntersectionObserver(([e]) => { if (e.isIntersecting) { mira.disconnect(); vioElLetrero(); } }, { threshold: 0.9 });
-    mira.observe(caja.current);
+    const cabecera = document.querySelector(".ambiente");
+    if (!seVe || !cabecera) return;
+    const mira = new IntersectionObserver(([e]) => {
+      // Mudarlo con el foco adentro lo soltaría.
+      if (!caja.current?.contains(document.activeElement)) setAltavoz(e.isIntersecting ? cabecera : null);
+    });
+    mira.observe(cabecera);
     return () => mira.disconnect();
   }, [seVe]);
+  useEffect(() => {
+    if (!seVe || !caja.current) return;
+    const mira = new IntersectionObserver(([e]) => { aLaVista.current = e.isIntersecting; if (e.isIntersecting) vioElLetrero(); }, { threshold: 0.9 });
+    mira.observe(caja.current);
+    return () => { aLaVista.current = false; mira.disconnect(); };
+  }, [seVe, altavoz]);
 
   if (!estado) return null;
 
@@ -89,7 +111,7 @@ export default function LetreroDelSonido({ momento, alSalir }: {
     setEstado(como);
   }
 
-  return (
+  const letrero = (
     <div className="teatro-letrero" role="group" aria-label={t.nombre} data-estado={estado} ref={caja}>
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
            strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -106,4 +128,5 @@ export default function LetreroDelSonido({ momento, alSalir }: {
       )}
     </div>
   );
+  return altavoz ? createPortal(letrero, altavoz) : letrero;
 }

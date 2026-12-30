@@ -535,9 +535,9 @@ test("el letrero del sonido: en los seis idiomas cabe, no tapa nada que se toque
   /** Lo que el letrero tapa: nada de esto puede quedar debajo. */
   const tapa = (p: Page) => letrero(p).evaluate((l) => {
     const c = l.getBoundingClientRect();
-    const debajo = [...document.querySelectorAll(".teatro canvas, .teatro button, .teatro a, .teatro summary")].filter((e) => {
+    const debajo = [...document.querySelectorAll("h1 > *, .teatro canvas, button, a, summary, input")].filter((e) => {
       const r = e.getBoundingClientRect();
-      return !l.contains(e) && r.width > 0 && r.right > c.left + 1 && r.left < c.right - 1 && r.bottom > c.top + 1 && r.top < c.bottom - 1;
+      return !l.contains(e) && !e.closest(".barra, .skip") && r.width > 0 && r.right > c.left + 1 && r.left < c.right - 1 && r.bottom > c.top + 1 && r.top < c.bottom - 1;
     }).map((e) => `${e.tagName} ${e.textContent}`);
     return { debajo, sobra: c.left < 0 || c.right > innerWidth || [...l.children].some((e) => { const r = e.getBoundingClientRect(); return r.left < c.left || r.right > c.right; }) };
   });
@@ -548,14 +548,21 @@ test("el letrero del sonido: en los seis idiomas cabe, no tapa nada que se toque
     assert.equal(await letrero(p).getAttribute("data-estado"), "espera");
     assert.equal(await letrero(p).locator("p").innerText(), t.espera);
     await p.waitForTimeout(500);
-    if (idioma === "es") await capturaDeTodo(p, "letrero-al-cargar-es");
-    await letrero(p).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    // Al llegar, sin deslizar nada, ya se ve: cuelga del altavoz.
+    assert.equal(await p.evaluate(() => scrollY), 0);
+    assert.equal(await p.locator(".ambiente > .teatro-letrero").count(), 1);
     await seVeLibre(p, `${idioma}, antes del toque`);
     await capturaDeTodo(p, `letrero-1-${idioma}`);
     if (idioma === "en") {
       const { violations } = await new AxeBuilder({ page: p }).include(".teatro-letrero").withTags(ETIQUETAS).analyze();
       assert.deepEqual(violations.map((v) => v.id), []);
     }
+    // Con la cabecera fuera de la vista, sale debajo del escenario.
+    await p.locator(".teatro-escenario").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await p.locator(".teatro-escenario > .teatro-letrero").waitFor();
+    await p.waitForTimeout(400);
+    await seVeLibre(p, `${idioma}, debajo del escenario`);
+    if (idioma === "es") await capturaDeTodo(p, "letrero-escenario-es");
     // Un toque donde no hay nada: la música entra y el letrero lo dice.
     await p.locator("#teatro-titulo").tap();
     await p.locator('.teatro-letrero[data-estado="suena"]').waitFor();
@@ -576,10 +583,12 @@ test("el letrero del sonido: en los seis idiomas cabe, no tapa nada que se toque
   // En lo más angosto y en computadora también cabe.
   await Promise.all(([["320", { ...CELULAR, viewport: { width: 320, height: 720 } }, "de"], ["computadora", ESCRITORIO, "en"]] as const).map(([nombre, como, idioma]) => conPortada(como, idioma, async (p) => {
     await letrero(p).waitFor({ timeout: 25_000 });
-    await letrero(p).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
     await p.waitForTimeout(500);
     await seVeLibre(p, nombre);
     await capturaDeTodo(p, `letrero-${nombre}`);
+    await p.locator(".teatro-escenario").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await p.waitForTimeout(500);
+    await seVeLibre(p, `${nombre}, con el escenario a la vista`);
     // Quien no toca nada: el letrero le deja su lugar a lo escrito.
     await p.locator('.teatro[data-momento="marcador"]').waitFor({ timeout: 30_000 });
     await letrero(p).waitFor({ state: "detached" });
