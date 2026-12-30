@@ -6,6 +6,7 @@ from __future__ import annotations
 import io
 import json
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError
 
@@ -139,8 +140,39 @@ def test_the_signature_opens_the_session_once(requests, x):
     done = requests.check_sign_in(asked["nonce"], asked["uuid"], NOW + timedelta(minutes=1))
     assert done["member"]["address"] == ANA and done["push"] == PUSH
     assert requests.forum.session(done["token"], NOW)["address"] == ANA
-    # La otra pestaña llega segunda: no abre otra sesión.
-    assert fails(requests.check_sign_in, asked["nonce"], asked["uuid"], NOW + timedelta(minutes=1)) == "bad_challenge"
+    # La otra pestaña llega segunda: recibe la misma, no abre otra.
+    again = requests.check_sign_in(asked["nonce"], asked["uuid"], NOW + timedelta(minutes=1))
+    assert again["token"] == done["token"] and again["member"].items() >= done["member"].items()
+
+
+def sessions(forum) -> int:
+    with forum.pool.connection() as conn:
+        return conn.execute("SELECT count(*) AS n FROM forum_sessions").fetchone()["n"]
+
+
+def test_a_session_whose_answer_was_lost_is_handed_over_again(requests, x, forum):
+    """En el celular Xaman regresa a la misma pestaña: la página se recarga con la respuesta en camino."""
+    asked = requests.start_sign_in(now=NOW)
+    ids = asked["nonce"], asked["uuid"]
+    x.sign(asked["uuid"])
+    lost = requests.check_sign_in(*ids, NOW)["token"]
+    back = requests.check_sign_in(*ids, NOW + timedelta(seconds=2))
+    assert back["token"] == lost and sessions(forum) == 1
+    # Solo quien tiene el número, y solo un rato.
+    assert fails(requests.check_sign_in, "0" * 32, asked["uuid"], NOW) == "no_request"
+    assert fails(requests.check_sign_in, *ids, NOW + timedelta(minutes=10)) == "bad_challenge"
+    # Quien ya salió no vuelve a entrar con la firma de antes.
+    forum.logout(lost, NOW + timedelta(seconds=3))
+    assert fails(requests.check_sign_in, *ids, NOW + timedelta(seconds=4)) == "bad_challenge"
+    assert sessions(forum) == 1
+
+
+def test_two_pages_asking_at_once_get_the_same_session(requests, x, forum):
+    asked = requests.start_sign_in(now=NOW)
+    x.sign(asked["uuid"])
+    with ThreadPoolExecutor(6) as many:
+        tokens = list(many.map(lambda _: requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)["token"], range(6)))
+    assert len(set(tokens)) == 1 and sessions(forum) == 1
 
 
 def test_only_the_browser_that_asked_can_collect_the_session(requests, x):
@@ -225,10 +257,13 @@ def test_one_signature_votes_and_opens_the_account(requests, x, somewhere):
     assert done["response"]["txid"] == "F" * 64 and done["push"] == PUSH
     ana = requests.forum.session(done["token"], NOW)
     assert ana["address"] == ANA and ana["age_range"] == "adult" and ana["age_set_at"] == NOW + timedelta(minutes=1)
-    # La otra pestaña llega segunda: no abre otra sesión, pero sí sabe del voto.
+    # La otra pestaña llega segunda: recibe la misma sesión, y sabe del voto.
     second = requests.check_sign_in(*ids, NOW + timedelta(minutes=1))
-    assert "token" not in second and second["refused"]["error"] == "bad_challenge"
-    assert second["address"] == ANA and second["response"]["txid"] == "F" * 64
+    assert second["token"] == done["token"] and second["member"].items() >= done["member"].items()
+    assert second["response"]["txid"] == "F" * 64
+    # Pasado el rato ya no se entrega, pero el voto se sigue diciendo.
+    later = requests.check_sign_in(*ids, NOW + timedelta(minutes=12))
+    assert "token" not in later and later["refused"]["error"] == "bad_challenge" and later["address"] == ANA
 
 
 def test_the_age_is_asked_first_and_only_the_range_is_kept(requests, x, somewhere):

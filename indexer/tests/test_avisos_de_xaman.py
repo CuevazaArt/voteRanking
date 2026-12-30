@@ -411,10 +411,13 @@ def test_a_notice_does_not_open_a_session(requests, xaman, clock):
     tell(requests.api, asked["uuid"])
     clock.now += 3
     assert fails(requests.check_sign_in, "otro-numero", asked["uuid"], NOW) == "no_request"
-    assert requests.check_sign_in(*ids, NOW)["member"]["address"] == ANA
+    opened = requests.check_sign_in(*ids, NOW)
+    assert opened["member"]["address"] == ANA
     tell(requests.api, asked["uuid"])
     clock.now += 3
-    assert fails(requests.check_sign_in, *ids, NOW) == "bad_challenge"
+    assert requests.check_sign_in(*ids, NOW)["token"] == opened["token"]
+    with requests.forum.pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM forum_sessions").fetchone()["n"] == 1
 
 
 def test_nobody_sees_the_signature_of_someone_else(requests, xaman, clock):
