@@ -929,6 +929,13 @@ export const KO: Textos = {
     /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
     otraVez: "Xaman 다시 열기",
     noSalio: "Xaman에 요청이 나타나지 않았나요? 여기에서 다시 여세요. 같은 요청이라 두 번 서명되지 않아요.",
+    soloEsa: "여기에 연결한 계정({cuenta})으로만 서명할 수 있어요. Xaman에 그 계정이 없다고 나오면 여기서 로그아웃하고, Xaman에서 쓰는 계정으로 다시 연결하세요.",
+    otroNavegador: {
+      titulo: "다른 브라우저로 열렸어요",
+      que: "처음에 시작한 곳은 다른 브라우저예요. Xaman에서 서명했다면 그곳에 남아 있어요. 그 브라우저로 돌아가면 계정과 투표가 보여요.",
+      consejo: "Xaman은 휴대폰의 기본 브라우저로 돌아와요. 처음부터 그곳에서 voteRanking을 열면 이런 일이 없어요.",
+      cerrar: "알겠어요",
+    },
     qrAlt: "Xaman 연결용 QR 코드",
     qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
     hoja: {

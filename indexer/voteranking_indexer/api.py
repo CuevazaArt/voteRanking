@@ -504,7 +504,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     if wallet_requests is None:
         wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret, translations=translations,
                                          vote_sign_in=settings.vote_sign_in, art=VoteArt(settings.vote_art),
-                                         qr=VoteQr(settings.vote_qr))
+                                         qr=VoteQr(settings.vote_qr), only_connected=Social(settings.only_connected))
     if measure is None:
         measure = Measure(store.pool, secret=settings.contact_key())
     if sanctions is None:

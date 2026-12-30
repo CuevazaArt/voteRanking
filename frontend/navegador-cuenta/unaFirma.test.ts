@@ -12,9 +12,11 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { DE } from "../lib/i18n/de.ts";
 import { EN } from "../lib/i18n/en.ts";
 import { ES, type Textos } from "../lib/i18n/es.ts";
+import { DICCIONARIOS } from "../lib/i18n/index.ts";
 import { JA } from "../lib/i18n/ja.ts";
 import { KO } from "../lib/i18n/ko.ts";
 import { PT } from "../lib/i18n/pt.ts";
+import { walletLabel } from "../lib/vote.ts";
 import { abrirMenu } from "../navegador/menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -53,16 +55,17 @@ before(async () => {
 after(async () => { await navegador?.close(); servidor?.kill(); });
 
 type Solicitud = { candidato: string; edad: number; firmada: boolean; usada: boolean; cancelada: boolean };
-type Mundo = { dentro: boolean; solicitudes: Solicitud[]; contado: boolean; llamadas: string[]; veredicto: object | null; cerrada: boolean };
+type Mundo = { dentro: boolean; solicitudes: Solicitud[]; contado: boolean; llamadas: string[]; veredicto: object | null; cerrada: boolean; solo: boolean };
 
 /** `reservado`: si un voto contó lo lee solo su dueño, por el puente (docs/CLEAN_COUNT.md). `lenta`: la página se ve y su programa no llega hasta `soltar()`. `sinContestar`: no ha dicho nada de la medición. */
-async function visita({ celular = true, idioma = "en", lenta = false, sinContestar = false, reservado = false } = {}) {
-  const m: Mundo = { dentro: false, solicitudes: [], contado: false, llamadas: [], veredicto: null, cerrada: false };
+async function visita({ celular = true, idioma = "en", lenta = false, sinContestar = false, reservado = false, dentro = false, solo = false, ancho = 390, llega = "", pidio = false } = {}) {
+  const m: Mundo = { dentro, solo, solicitudes: [], contado: false, llamadas: [], veredicto: null, cerrada: false };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
-    ...(celular ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
+    ...(celular ? { viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
   });
   if (!sinContestar) await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
+  if (pidio) await contexto.addInitScript(() => localStorage.setItem("vr-pidio", String(Date.now() - 60_000)));
   let soltar = () => {};
   if (lenta) {
     const llega = new Promise<void>((listo) => { soltar = listo; });
@@ -109,6 +112,13 @@ async function visita({ celular = true, idioma = "en", lenta = false, sinContest
         const uuid = `00000000-0000-4000-8000-00000000000${n}`;
         return dar({ uuid, nonce: `n${n}`, link: `https://xumm.app/sign/${uuid}`, qr: "https://xumm.app/codigo.svg", pushed: false });
       }
+      // Quien ya conectó: el servidor pide el pago y, encendido, dice qué cuenta puede firmarlo.
+      case "wallet-requests": {
+        m.solicitudes.push({ candidato: cuerpo.candidate, edad: 0, firmada: false, usada: false, cancelada: false });
+        const uuid = `00000000-0000-4000-8000-00000000000${m.solicitudes.length}`;
+        return dar({ uuid, link: `https://xumm.app/sign/${uuid}`, qr: "https://xumm.app/codigo.svg", pushed: false, ...(m.solo ? { only: ANA } : {}) });
+      }
+      case "wallet-requests/check": return dar({ meta: { signed: false, resolved: false, cancelled: false, expired: false, app_opened: false }, response: {} });
       case "account/language": return dar({ member: miembro() });
       case "account/votes/most-powerful": {
         const v = m.contado ? m.solicitudes[0] : null;
@@ -146,7 +156,7 @@ async function visita({ celular = true, idioma = "en", lenta = false, sinContest
   const cerrar = contexto.close.bind(contexto);
   contexto.close = async (opciones) => { await contexto.unrouteAll({ behavior: "ignoreErrors" }); await cerrar(opciones); };
   const pagina = await contexto.newPage();
-  await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful`, { waitUntil: lenta ? "commit" : "networkidle" });
+  await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful${llega}`, { waitUntil: lenta ? "commit" : "networkidle" });
   return { m, contexto, pagina, soltar };
 }
 
@@ -282,6 +292,66 @@ test("en la computadora sale el código para escanear, y quien ya tiene cuenta p
     await pagina.screenshot({ path: `${CAPTURAS}una-firma-computadora.png` });
   } finally {
     await contexto.close();
+  }
+});
+
+// Decisión del 30 de diciembre de 2026 (docs/FIRMA_EN_XAMAN.md, sección 7).
+for (const idioma of ["en", "es", "ja", "ko", "pt", "de"] as const) {
+  test(`junto al botón de Xaman dice qué cuenta puede firmar, solo si la solicitud lo pide (${idioma})`, async () => {
+    const t = DICCIONARIOS[idioma];
+    for (const solo of [true, false]) {
+      const { contexto, pagina } = await visita({ idioma, dentro: true, solo });
+      try {
+        await abrirHoja(pagina, t.voto.mesa.votar);
+        await hoja(pagina).locator(".choices button").first().click();
+        await hoja(pagina).getByRole("link", { name: t.voto.hoja.firma.abrir }).waitFor();
+        const nota = hoja(pagina).locator(".solo-esa");
+        assert.equal(await nota.count(), solo ? 1 : 0);
+        if (!solo) continue;
+        assert.equal(await nota.innerText(), t.wallet.soloEsa.replace("{cuenta}", walletLabel(ANA)));
+        await cumple(pagina, idioma);
+        await nota.scrollIntoViewIfNeeded();
+        await pagina.screenshot({ path: `${CAPTURAS}solo-la-conectada-${idioma}.png` });
+      } finally {
+        await contexto.close();
+      }
+    }
+  });
+}
+
+// Visto en un celular el 30 de diciembre de 2026: se volvía a votar porque Xaman regresó en otro navegador.
+for (const [idioma, t] of Object.entries({ en: EN, es: ES, ja: JA, ko: KO, pt: PT, de: DE })) {
+  test(`si Xaman regresa en otro navegador, se dice arriba y no se pierde nada (${idioma})`, async () => {
+    const { contexto, pagina } = await visita({ idioma, ancho: 320, llega: "?back=xaman#comments" });
+    try {
+      const aviso = pagina.locator(".otro-navegador");
+      await aviso.getByText(t.wallet.otroNavegador.que).waitFor();
+      assert.equal(new URL(pagina.url()).search, "", "la marca se quedó en la dirección");
+      const r = await new AxeBuilder({ page: pagina }).withTags(ETIQUETAS).include(".otro-navegador").analyze();
+      assert.deepEqual(r.violations.map((v) => v.id), []);
+      assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "se sale a lo ancho");
+      await aviso.scrollIntoViewIfNeeded();
+      await pagina.screenshot({ path: `${CAPTURAS}otro-navegador-${idioma}.png` });
+      const cerrar = aviso.getByRole("button", { name: t.wallet.otroNavegador.cerrar });
+      assert.ok((await cerrar.boundingBox())!.height >= 43.5);
+      await cerrar.click();
+      assert.equal(await aviso.count(), 0);
+    } finally {
+      await contexto.close();
+    }
+  });
+}
+
+test("de vuelta en el mismo navegador, o con la sesión también aquí, ese aviso no sale", async () => {
+  for (const mundo of [{ pidio: true }, { dentro: true }, { llega: "" }]) {
+    const { contexto, pagina } = await visita({ llega: "?back=xaman", ...mundo });
+    try {
+      await pagina.waitForTimeout(400);
+      assert.equal(await pagina.locator(".otro-navegador").count(), 0, JSON.stringify(mundo));
+      assert.equal(new URL(pagina.url()).search, "");
+    } finally {
+      await contexto.close();
+    }
   }
 });
 

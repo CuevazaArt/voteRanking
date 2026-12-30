@@ -46,6 +46,8 @@ type Creada = {
   entrada?: string;
   /** Solo lo manda nuestro servidor: la forma del QR hacia la web que lleva el voto (docs/QR_DEL_VOTO.md). */
   vote_qr?: string;
+  /** La única cuenta que puede firmarla, si nuestro servidor la pidió así. */
+  only?: string;
 } | null;
 type Detalle = {
   meta?: { signed?: boolean; resolved?: boolean; cancelled?: boolean; expired?: boolean; app_opened?: boolean };
@@ -401,7 +403,8 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
 
     const apunte = (c: Creada): EnCamino | null => (c?.uuid && c.next?.always ? {
       uuid: c.uuid, cuenta: que.cuenta, tx, desde: Date.now(), voto: que.voto, monto: que.monto ?? 0,
-      aviso: { link: c.next.always, qr: c.refs?.qr_png, pushed: Boolean(c.pushed), ...(formaDelQr(c.vote_qr) ? { qrDelVoto: formaDelQr(c.vote_qr)! } : {}) },
+      aviso: { link: c.next.always, qr: c.refs?.qr_png, pushed: Boolean(c.pushed), ...(formaDelQr(c.vote_qr) ? { qrDelVoto: formaDelQr(c.vote_qr)! } : {}),
+        ...(c.only ? { solo: c.only } : {}) },
       ...(c.entrada ? { entrada: c.entrada } : {}),
     } : null);
     const creando = p.create({
