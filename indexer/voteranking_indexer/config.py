@@ -130,6 +130,9 @@ class Settings:
     # llevan el arte con un QR hacia la web, en bits, en una nota aparte. Vacío: apagado.
     # Una lista de wallets separadas por comas: solo ellas. "1": todos.
     vote_qr: str = ""
+    # Que en Xaman solo pueda firmar la wallet conectada aquí (xaman.py, docs/FIRMA_EN_XAMAN.md,
+    # sección 7). Vacío: apagado. Una lista de wallets: solo para ellas. "1": todas.
+    only_connected: str = ""
     # El sorteo de piezas únicas (draws.py, docs/SORTEO.md). APAGADO hasta que el
     # fundador lo encienda con VR_SORTEO=1: sin eso no se anuncia ningún sorteo, no
     # se lee ninguna entrada y la web no lo enseña.
@@ -258,6 +261,7 @@ class Settings:
             vote_sign_in=os.environ.get("VR_VOTAR_AL_ENTRAR", "").strip().lower() not in {"0", "false", "no"},
             vote_art=os.environ.get("VR_ARTE_DEL_VOTO", "").strip(),
             vote_qr=os.environ.get("VR_QR_DEL_VOTO", "").strip(),
+            only_connected=os.environ.get("VR_SOLO_LA_CONECTADA", "").strip(),
             draws=os.environ.get("VR_SORTEO", "").strip().lower() in {"1", "true", "si", "sí"},
             draws_site_only=os.environ.get("VR_SORTEO_SOLO_DEL_SITIO", "").strip().lower() not in {"0", "false", "no"},
             records_seed=os.environ.get("VR_ACTAS_SEMILLA", "").strip(),

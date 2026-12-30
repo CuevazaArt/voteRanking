@@ -930,6 +930,7 @@ export const KO: Textos = {
     /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
     otraVez: "Xaman 다시 열기",
     noSalio: "Xaman에 요청이 나타나지 않았나요? 여기에서 다시 여세요. 같은 요청이라 두 번 서명되지 않아요.",
+    soloEsa: "여기에 연결한 계정({cuenta})으로만 서명할 수 있어요. Xaman에 그 계정이 없다고 나오면 여기서 로그아웃하고, Xaman에서 쓰는 계정으로 다시 연결하세요.",
     qrAlt: "Xaman 연결용 QR 코드",
     qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
     hoja: {

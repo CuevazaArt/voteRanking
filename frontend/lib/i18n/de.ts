@@ -964,6 +964,7 @@ export const DE: Textos = {
     /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
     otraVez: "Xaman noch einmal öffnen",
     noSalio: "Wurde die Anfrage in Xaman nicht angezeigt? Öffne sie hier noch einmal. Es ist dieselbe Anfrage, also wird nichts doppelt signiert.",
+    soloEsa: "Nur {cuenta}, das hier verbundene Konto, kann das unterschreiben. Wenn Xaman sagt, dass es dieses Konto nicht hat, tippe hier auf „Abmelden“ und verbinde dann das Konto, das du dort nutzt.",
     qrAlt: "QR-Code zum Verbinden mit Xaman",
     qrPie: "Am Computer: Scann ihn mit Xaman.",
     hoja: {

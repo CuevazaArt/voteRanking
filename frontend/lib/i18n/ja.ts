@@ -922,6 +922,7 @@ export const JA: Textos = {
     /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
     otraVez: "Xamanをもう一度開く",
     noSalio: "Xamanにリクエストが表示されませんでしたか？ここからもう一度開いてください。同じリクエストなので、二重に署名されることはありません。",
+    soloEsa: "署名できるのは、ここで接続したアカウント（{cuenta}）だけです。Xamanにそのアカウントがないと表示されたら、ここでログアウトして、Xamanで使っているアカウントで接続し直してください。",
     qrAlt: "Xamanと接続するためのQRコード",
     qrPie: "パソコンの場合：Xamanで読み取ってください。",
     hoja: {

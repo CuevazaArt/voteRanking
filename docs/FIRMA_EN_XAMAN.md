@@ -83,3 +83,36 @@ The second of loading in the normal case is Xaman fetching the request and, sinc
 **Still to be verified** with a real phone whose Xaman was ended by Android, because the tests use a fake Xaman.
 
 Sources (read on December 29, 2026): https://github.com/WietseWind/Xaman-App/issues/728, https://github.com/WietseWind/Xaman-App/pull/736 and https://help.xaman.app/app/current-version/current-release
+
+## 7. Only the connected account signs (December 30, 2026)
+
+**Switched off.** Without `VR_SOLO_LA_CONECTADA` in the reader, requests go out as before and the site says nothing new.
+
+**What happened.** In Xaman the person picks the account that signs. Whoever had another account open signed with that one, and the vote belonged to an account that was not the one connected here. The site says so afterwards ("You signed with another account in Xaman"), but the vote is already cast.
+
+**What was decided.** Only the connected account can sign. The request tells Xaman who may sign it (`options.signers`, with that one address), and Xaman enforces it.
+
+| Request | Does it carry it? |
+| --- | --- |
+| Free vote, moving the vote, Boost, support and entry to the Piece Draw, with the wallet connected | Yes. The server builds them all in one place (`WalletRequests.create`, `xaman.py`) |
+| Connecting the wallet | No: until it is signed, nobody knows which account it will be |
+| Voting and signing in with one signature | No, for the same reason. The account that signs is the one that gets connected |
+| The fingerprint of a list | No: the project account signs it, not the admin's |
+| Requests made from the browser, if the server did not ask for signatures | No. The published site does not use them |
+
+**What the person sees in Xaman**, read in its public code and not yet seen on a phone:
+
+- With another account open, Xaman offers only the connected one. There is nothing to switch.
+- If Xaman does not have that account, or has it as read-only, it does not let them sign: "This request can only be signed by (the address). This accounts are not present with signing access."
+
+**What the site says.** Next to the button that opens Xaman: "Only (the account), the account you connected here, can sign this. If Xaman says it doesn't have it, sign out here and connect with the one you use there." (`components/AbrirXaman.tsx`). It appears only when the request carries it. The notice after signing with another account stays, in case Xaman ever lets one through.
+
+**How to switch it on**
+
+1. On the server, `VR_SOLO_LA_CONECTADA=<your wallet>`: only the requests of that wallet carry it. With several wallets, separate them with commas.
+2. On a real phone with two accounts in Xaman: open the other one, vote here and see that Xaman offers only the connected one.
+3. `VR_SOLO_LA_CONECTADA=1` extends it to everyone. Empty, it is switched off on restart.
+
+**Still to be verified** with a real Xaman: all of the above. The tests use a fake one.
+
+Sources (read on December 30, 2026): https://raw.githubusercontent.com/XRPL-Labs/Xaman-App/main/src/screens/Modal/ReviewTransaction/Steps/Preflight/PreflightStep.tsx, https://github.com/WietseWind/Xaman-App/issues/504 and the request types of `xumm-sdk`. Xaman's guide for grouped transactions writes the option as `signer`, with a single address: https://docs.xaman.dev/concepts/special-transaction-types/batch-multiple-inner-signers
