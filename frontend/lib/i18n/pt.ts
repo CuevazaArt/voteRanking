@@ -369,7 +369,6 @@ export const PT: Textos = {
         + "Com as animações em pausa, não cai confete.",
       celebrar: "Comemorar um voto",
       celebrarFuerte: "Comemorar um voto forte",
-      sonidosDeInterfaz: "Sons da interface",
     },
 
     ejemplo:

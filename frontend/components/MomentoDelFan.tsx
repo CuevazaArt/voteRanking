@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { motion } from "motion/react";
+import { alVerse } from "@/lib/alVerse";
 import { celebrate } from "@/lib/celebrate";
 import type { Escritura } from "@/lib/escritura";
 import type { Comentario } from "@/lib/comentarios";
@@ -96,8 +97,12 @@ export function useMomento({ abierta, activo, fuerza, galaxy, topic, fiestaAcabo
     if (!activo) { setFase("espera"); setPremio(null); ponFrase(""); return; }
     if (quieto) { setFase("premio"); return; }
     const { avatar, premio: alPremio } = tiemposDelMomento(fuerza, breve.current);
-    const citas = [setTimeout(() => setFase((f) => (f === "espera" ? "entra" : f)), avatar * 1000), setTimeout(() => setFase("premio"), alPremio * 1000)];
-    return () => citas.forEach(clearTimeout);
+    // El mismo reloj que la fiesta: si el voto se confirma con la persona en Xaman, empieza cuando vuelve.
+    let citas: ReturnType<typeof setTimeout>[] = [];
+    const olvida = alVerse(() => {
+      citas = [setTimeout(() => setFase((f) => (f === "espera" ? "entra" : f)), avatar * 1000), setTimeout(() => setFase("premio"), alPremio * 1000)];
+    });
+    return () => { olvida(); citas.forEach(clearTimeout); };
   }, [activo, quieto, fuerza]);
   // Si la fiesta terminó antes (la cortaron, o no hubo), nada se queda esperando.
   useEffect(() => { if (activo && fiestaAcabo) setFase("premio"); }, [activo, fiestaAcabo]);

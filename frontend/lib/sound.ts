@@ -6,11 +6,16 @@
 //  - "vr-sound-ui": sonidos cortos de la interfaz. Solo suenan si además está
 //    encendido el sonido del sitio.
 // Con qué empieza quien no ha elegido lo dice SOUND_DEFAULTS. El navegador no
-// deja sonar nada hasta el primer toque: lo que quiso sonar antes se pierde,
-// no se guarda para después.
+// deja sonar nada hasta el primer toque: lo que quiso sonar mucho antes se
+// pierde, no se guarda para después.
+// Ningún botón tiene que pedir su sonido: `answerTouches` contesta a todo lo que
+// se toca, en un solo lugar (lib/toques.ts dice con qué). Un componente solo
+// llama a `cue` cuando quiere decir algo más que "te oí".
 // La voz es la de la identidad "Verbena" (docs/IDENTIDAD.md): marimba, palmas
 // y sonaja en sol mayor. Si un día hay sonidos grabados, se registran con
 // `loadSample` y suenan en lugar de los sintetizados, sin cambiar a quien los usa.
+import { alVerse, oculta } from "./alVerse.ts";
+import { cueOf } from "./toques.ts";
 
 export type Cue = "tap" | "switch" | "rise" | "fall";
 /** Los sonidos que pueden venir de un archivo: los dos tiempos del voto, los de la interfaz, la despedida y las gracias. */
@@ -102,17 +107,20 @@ export function signedNotes(): Note[] {
   return [marimba(SI4, 0, 0.14, 0.2), marimba(RE5, 0.1, 0.16, 0.32)];
 }
 
-/** Notas de cada sonido corto de la interfaz. */
+/**
+ * Notas de cada sonido corto de la interfaz. Son teclas cortas: con menos
+ * volumen o menos largo que esto, en la bocina de un celular no se oyen.
+ */
 export function cueNotes(cue: Cue): Note[] {
   switch (cue) {
     case "tap":
-      return [marimba(SOL5, 0, 0.08, 0.12)];
+      return [marimba(SOL5, 0, 0.17, 0.2)];
     case "switch":
-      return [marimba(SI4, 0, 0.07, 0.12), marimba(RE5, 0.06, 0.07, 0.16)];
+      return [marimba(SI4, 0, 0.14, 0.18), marimba(RE5, 0.06, 0.15, 0.24)];
     case "rise":
-      return [RE5, MI5, FA5, SOL5].map((freq, i) => marimba(freq, i * 0.07, 0.08, 0.18));
+      return [RE5, MI5, FA5, SOL5].map((freq, i) => marimba(freq, i * 0.07, 0.14, 0.22));
     case "fall":
-      return [MI5, SI4].map((freq, i) => marimba(freq, i * 0.08, 0.06, 0.18));
+      return [MI5, SI4].map((freq, i) => marimba(freq, i * 0.08, 0.13, 0.24));
   }
 }
 
@@ -124,7 +132,7 @@ export function cueNotes(cue: Cue): Note[] {
  */
 export function guideNotes(paso: number): Note[] {
   const [low, high] = TERCERAS[Math.max(0, Math.min(2, Math.floor(paso))) + 2];
-  return [marimba(low, 0, 0.07, 0.22), marimba(high, 0.11, 0.08, 0.5)];
+  return [marimba(low, 0, 0.12, 0.26), marimba(high, 0.11, 0.13, 0.5)];
 }
 
 /**
@@ -237,7 +245,11 @@ function write(key: string, on: boolean) {
 }
 
 export const soundEnabled = () => read(SOUND_KEY, SOUND_DEFAULTS.sound);
-export const setSoundEnabled = (on: boolean) => write(SOUND_KEY, on);
+/** Enciende o apaga todo el sonido. Al apagar se calla también lo que ya iba sonando. */
+export function setSoundEnabled(on: boolean) {
+  write(SOUND_KEY, on);
+  if (!on) hush();
+}
 export const uiSoundEnabled = () => read(UI_KEY, SOUND_DEFAULTS.ui);
 export const setUiSoundEnabled = (on: boolean) => write(UI_KEY, on);
 
@@ -279,8 +291,8 @@ let hinted = false;
  * Toca el sonido si está encendido. Si no, y la persona todavía no ha elegido,
  * avisa una sola vez por visita que la fiesta se quedó callada.
  */
-function party(name: SoundName, notes: () => Note[]) {
-  if (soundEnabled()) return sound(name, notes);
+function party(name: SoundName, notes: () => Note[], patience = PARTY_PATIENCE) {
+  if (soundEnabled()) return sound(name, notes, { kind: "party", patience });
   if (hinted || typeof window === "undefined" || soundChosen()) return;
   hinted = true;
   window.dispatchEvent(new Event(MUTED_EVENT));
@@ -292,23 +304,40 @@ let touched = false;
 /** ¿La persona ya tocó la página? Antes de eso el navegador no deja sonar nada. */
 const wasTouched = () => navigator.userActivation?.hasBeenActive ?? touched;
 
+/** Con el ícono en la pantalla de inicio, el navegador deja sonar sin toque (docs/EN_EL_CELULAR.md). */
+function fromItsIcon(): boolean {
+  try {
+    return window.matchMedia("(display-mode: standalone)").matches;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * El único contexto de audio de la página, también para la música del teatro y
  * de las fiestas. Nace con el primer toque y no antes: pedirlo sin toque solo
- * deja una queja en la consola. Sin toque todavía, null.
+ * deja una queja en la consola. Sin toque todavía, null. La fiesta (`forParty`)
+ * no espera el toque si la página corre desde su ícono: ahí vuelve Xaman, a una
+ * página recién abierta que nadie ha tocado.
  */
-export function siteAudio(): AudioContext | null {
+export function siteAudio(forParty = false): AudioContext | null {
   if (typeof window === "undefined") return null;
+  if (context?.state === "closed") context = null;
   if (!context) {
-    if (!wasTouched()) return null;
+    if (!wasTouched() && !(forParty && fromItsIcon())) return null;
     const Ctx = window.AudioContext
       ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return null;
-    context = new Ctx();
-    context.onstatechange = () => { if (soundAwake()) window.dispatchEvent(new Event(AWAKE_EVENT)); };
+    const mine = new Ctx();
+    context = mine;
+    mine.onstatechange = () => {
+      if (context !== mine || !soundAwake()) return;
+      window.dispatchEvent(new Event(AWAKE_EVENT));
+      playWaiting();
+    };
   }
   // También despierta tras una llamada o al volver de otra aplicación.
-  if (!soundAwake() && context.state !== "closed") void context.resume().catch(() => undefined);
+  if (!soundAwake()) void context.resume().then(playWaiting, () => undefined);
   return context;
 }
 
@@ -322,48 +351,217 @@ export function onSoundAwake(listener: () => void): () => void {
 }
 
 /**
- * Toca algo cuando el navegador lo deje. Si tarda más que `patience`
- * milisegundos, ya no viene a cuento y se pierde: así nada se acumula para
- * sonar de golpe con el primer toque.
+ * De qué es un sonido. Mientras el audio despierta, de cada clase espera solo lo
+ * último: así nada se acumula para sonar de golpe. La música lleva su propia
+ * cuenta (components/Teatro.tsx).
  */
-export function withAudio(plays: (ctx: AudioContext) => void, patience = 400) {
-  const ctx = siteAudio();
-  if (!ctx) return;
-  if (soundAwake()) return plays(ctx);
-  const asked = performance.now();
-  ctx.resume().then(() => { if (performance.now() - asked <= patience) plays(ctx); }, () => undefined);
+type Kind = "touch" | "party" | "thunder" | "music";
+/** Milisegundos que un sonido corto espera a que el audio despierte: más tarde ya no contesta a nada. */
+const TOUCH_PATIENCE = 700;
+/** Lo que espera la fiesta: mientras el papel sigue cayendo, la fanfarria viene a cuento. */
+const PARTY_PATIENCE = 5000;
+/** La firma es un destello: después, lo que sigue es la confirmación. */
+const SIGNED_PATIENCE = 1500;
+
+type Plays = (ctx: AudioContext, late: number) => void;
+let waiting: { kind: Kind; plays: Plays; asked: number; patience: number }[] = [];
+
+/**
+ * Toca algo cuando el navegador lo deje. Si tarda más que `patience`
+ * milisegundos, ya no viene a cuento y se pierde. A quien toca se le dice con
+ * cuántos segundos de retraso va.
+ */
+export function withAudio(plays: Plays, patience = TOUCH_PATIENCE, kind: Kind = "music") {
+  const ctx = siteAudio(kind === "party");
+  if (ctx && soundAwake()) return plays(ctx, 0);
+  // Sin toque todavía, solo la fiesta espera: la persona puede tocar mientras cae el papel.
+  if (!ctx && (kind !== "party" || typeof window === "undefined")) return;
+  if (kind !== "music") waiting = waiting.filter((w) => w.kind !== kind);
+  waiting.push({ kind, plays, asked: performance.now(), patience });
+}
+
+/** El audio ya despertó: suena lo que esperaba, si todavía viene a cuento. */
+function playWaiting() {
+  if (!context || !soundAwake()) return;
+  const now = performance.now();
+  const ready = waiting;
+  waiting = [];
+  for (const { plays, asked, patience } of ready) if (now - asked <= patience) plays(context, (now - asked) / 1000);
+}
+
+// ---- Que siga despierto ----
+
+/** Dónde iba el reloj del audio la última vez que se miró. */
+let lastLook: { ctx: AudioContext; clock: number; at: number } | null = null;
+
+/**
+ * ¿Dice que suena pero su reloj no camina? Pasa al volver de otra aplicación:
+ * en iPhone es un defecto conocido (WebKit 263627) y desde fuera se ve como una
+ * página que se quedó muda hasta recargarla.
+ */
+function stuck(): boolean {
+  if (!context || !soundAwake()) return false;
+  const before = lastLook;
+  lastLook = { ctx: context, clock: context.currentTime, at: performance.now() };
+  return before?.ctx === context && before.clock === lastLook.clock && lastLook.at - before.at >= CLOCK_MS;
+}
+/** Con este rato basta para ver si el reloj del audio camina. */
+const CLOCK_MS = 400;
+
+let nursing: ReturnType<typeof setTimeout> | null = null;
+
+/** Despierta el audio si se durmió, y si se quedó pasmado lo sacude; si ni así, pone uno nuevo. */
+function revive() {
+  if (!context || !soundEnabled() || oculta() || nursing) return;
+  siteAudio();
+  stuck();
+  nursing = setTimeout(() => {
+    nursing = null;
+    if (!stuck() || !context) return;
+    const ctx = context;
+    ctx.suspend().catch(() => undefined);
+    ctx.resume().catch(() => undefined);
+    nursing = setTimeout(() => {
+      nursing = null;
+      if (context !== ctx || !stuck()) return;
+      context = null;
+      ctx.close().catch(() => undefined);
+      siteAudio();
+    }, CLOCK_MS + 100);
+  }, CLOCK_MS + 100);
 }
 
 /**
  * Despierta el audio con el primer toque o la primera tecla, estén donde
- * estén. El botón de sonido no cuenta: quien lo toca primero quiere apagarlo,
- * y no debe oír nada antes de lograrlo.
+ * estén, y lo mantiene despierto: al volver de otra aplicación, de otra pestaña
+ * o de una llamada lo vuelve a despertar, sin esperar a que haga falta. El botón
+ * de sonido no cuenta: quien lo toca primero quiere apagarlo, y no debe oír
+ * nada antes de lograrlo.
  */
 export function wakeOnTouch(): () => void {
   const wake = (e: Event) => {
     touched = true;
-    if (soundAwake() || !soundEnabled()) return;
+    if (!soundEnabled()) return;
     if (e.target instanceof Element && e.target.closest(".sound-toggle")) return;
-    siteAudio();
+    if (!soundAwake()) siteAudio();
+    else if (stuck()) revive();
   };
   const events = ["pointerup", "click", "keydown"] as const;
+  const back = () => revive();
+  // Quien tocó la página antes de que terminara de cargar ya dio permiso.
+  if (soundEnabled() && wasTouched()) siteAudio();
   for (const name of events) window.addEventListener(name, wake, true);
-  return () => { for (const name of events) window.removeEventListener(name, wake, true); };
+  for (const name of ["pageshow", "focus"]) window.addEventListener(name, back);
+  for (const name of ["visibilitychange", "resume"]) document.addEventListener(name, back);
+  // Apagarlo en otra pestaña también calla lo que aquí iba sonando.
+  const leave = onSoundChange(() => { if (!soundEnabled()) hush(); });
+  return () => {
+    for (const name of events) window.removeEventListener(name, wake, true);
+    for (const name of ["pageshow", "focus"]) window.removeEventListener(name, back);
+    for (const name of ["visibilitychange", "resume"]) document.removeEventListener(name, back);
+    leave();
+  };
 }
 
-let master: AudioNode | null = null;
+// ---- Un toque, un sonido ----
+
+/** El último toque que la página contestó. `take`: por dónde sale su sonido, para poder cortarlo. */
+let touch: { event: Event; at: number; name: Cue; take: GainNode | null } | null = null;
+/** Cuándo empezó el último sonido corto o de la fiesta. */
+let lastSound = -Infinity;
+/** Dos avisos del navegador en menos de esto son el mismo toque: una casilla y su letrero, por ejemplo. */
+const SAME_TOUCH_MS = 80;
+/** Mover el dedo o el ratón más que esto es arrastrar. */
+const DRAG_PX = 12;
+
+const inTheSameTouch = () => touch !== null && (window.event === touch.event || performance.now() - touch.at < SAME_TOUCH_MS);
+
+/** Lo que el toque quiso decir es otra cosa: su sonido se corta y suena la que viene. */
+function cutTouch() {
+  if (!touch || !inTheSameTouch()) return;
+  if (context && touch.take) touch.take.gain.setTargetAtTime(0, context.currentTime, 0.004);
+  waiting = waiting.filter((w) => w.kind !== "touch");
+  touch.take = null;
+}
+
+/**
+ * Contesta con un sonido a todo lo que se toca: botones, enlaces, casillas,
+ * interruptores y menús. Está en un solo lugar para que ninguno se quede mudo.
+ * Si el componente dice algo más (una fanfarria, algo que sube), suena eso y no
+ * los dos.
+ */
+export function answerTouches(): () => void {
+  let down = { x: 0, y: 0 };
+  const press = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
+  const answer = (e: Event) => {
+    // Lo que toca la propia página (`boton.click()`) no es un toque de nadie.
+    if (!e.isTrusted || !(e.target instanceof Element) || !soundEnabled() || !uiSoundEnabled()) return;
+    const name = cueOf(e.target, e.type);
+    if (!name) return;
+    // `detail` es 0 con el teclado, que no trae lugar.
+    if (e.type === "click" && (e as MouseEvent).detail > 0
+      && Math.hypot((e as MouseEvent).clientX - down.x, (e as MouseEvent).clientY - down.y) > DRAG_PX) return;
+    const at = performance.now();
+    if (at - lastSound < SAME_TOUCH_MS) return;
+    const mine: typeof touch = { event: e, at, name, take: null };
+    touch = null;
+    sound(name, () => cueNotes(name), { kind: "touch", patience: TOUCH_PATIENCE, onTake: (take) => { mine.take = take; } });
+    touch = mine;
+  };
+  window.addEventListener("pointerdown", press, true);
+  window.addEventListener("click", answer, true);
+  window.addEventListener("change", answer, true);
+  return () => {
+    window.removeEventListener("pointerdown", press, true);
+    window.removeEventListener("click", answer, true);
+    window.removeEventListener("change", answer, true);
+  };
+}
+
+// ---- Por dónde sale ----
+
+/** Los sonidos salen por `effects` y la música por `music`: así la fiesta puede bajar la música, y apagar lo calla todo. */
+let mix: { ctx: AudioContext; effects: GainNode; music: GainNode; end: AudioNode } | null = null;
 let noise: AudioBuffer | null = null;
 
 /** Todo pasa por un compresor suave: muchas notas juntas no saturan. */
-function output(ctx: AudioContext): AudioNode {
-  if (!master) {
+function mixer(ctx: AudioContext) {
+  if (mix?.ctx !== ctx) {
     const compressor = ctx.createDynamicsCompressor();
     compressor.threshold.value = -14;
     compressor.ratio.value = 4;
     compressor.connect(ctx.destination);
-    master = compressor;
+    const effects = ctx.createGain();
+    effects.connect(compressor);
+    const music = ctx.createGain();
+    music.connect(ctx.destination);
+    mix = { ctx, effects, music, end: compressor };
   }
-  return master;
+  return mix;
+}
+
+/** Por dónde sale la música del teatro y de las fiestas. Quien la toca trae su propio compresor. */
+export const musicOutput = (ctx: AudioContext): AudioNode => mixer(ctx).music;
+
+/** La música baja mientras suena la fiesta, y vuelve: la fanfarria no se encima con ella. */
+function duck(ctx: AudioContext, seconds: number) {
+  const { gain } = mixer(ctx).music;
+  const now = ctx.currentTime;
+  gain.cancelScheduledValues(now);
+  gain.setTargetAtTime(0.25, now, 0.05);
+  gain.setTargetAtTime(1, now + seconds, 0.35);
+}
+
+/** Calla lo que ya iba sonando y olvida lo que esperaba. La música se calla sola, en quien la toca. */
+function hush() {
+  waiting = waiting.filter((w) => w.kind === "music");
+  touch = null;
+  if (!mix) return;
+  const { ctx, effects, end } = mix;
+  effects.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+  setTimeout(() => effects.disconnect(), 300);
+  mix.effects = ctx.createGain();
+  mix.effects.connect(end);
 }
 
 /** Un segundo de ruido blanco, para el golpe de la baqueta, las palmas y la sonaja. */
@@ -405,10 +603,48 @@ function burst(
   source.start(t, Math.random() * 0.5, length + 0.02);
 }
 
-const play = (notes: Note[]) => withAudio((ctx) => schedule(ctx, notes));
+type How = {
+  kind: Kind;
+  patience: number;
+  /** Recibe por dónde sale este sonido, para cortarlo si hace falta. */
+  onTake?: (take: GainNode) => void;
+};
+const SHORT: How = { kind: "touch", patience: TOUCH_PATIENCE };
 
-function schedule(ctx: AudioContext, notes: Note[]) {
-  const out = output(ctx);
+const lasts = (notes: Note[]) => Math.max(0, ...notes.map((n) => n.at + n.length));
+
+/** Toca unas notas. Los truenos van con el dibujo: si el audio despertó tarde, se saltan los que ya se vieron. */
+function play(notes: Note[], how: How = SHORT) {
+  begin(how, lasts(notes), (ctx, out, late) => schedule(ctx, out, how.kind !== "thunder" || !late ? notes
+    : notes.filter((n) => n.at >= late).map((n) => ({ ...n, at: n.at - late }))));
+}
+
+/** Lo que espera a que la página se vuelva a ver: cómo olvidarlo. */
+const held: Partial<Record<Kind, () => void>> = {};
+
+/** Todo sonido corto o de la fiesta empieza aquí: corta el del toque que lo pidió y, si es la fiesta, baja la música. */
+function begin(how: How, seconds: number, plays: (ctx: AudioContext, out: AudioNode, late: number) => void) {
+  const { kind, patience, onTake } = how;
+  // Con la persona en otra aplicación, espera a que vuelva: solo lo último de cada clase.
+  if (oculta()) {
+    held[kind]?.();
+    held[kind] = alVerse(() => { if (soundEnabled()) begin(how, seconds, plays); });
+    return;
+  }
+  if (kind !== "thunder") {
+    cutTouch();
+    lastSound = performance.now();
+  }
+  withAudio((ctx, late) => {
+    const take = ctx.createGain();
+    take.connect(mixer(ctx).effects);
+    onTake?.(take);
+    if (kind === "party") duck(ctx, seconds);
+    plays(ctx, take, late);
+  }, patience, kind);
+}
+
+function schedule(ctx: AudioContext, out: AudioNode, notes: Note[]) {
   const now = ctx.currentTime;
   for (const note of notes) {
     const t = now + note.at;
@@ -450,22 +686,22 @@ export async function loadSample(name: SoundName, url: string): Promise<boolean>
   }
 }
 
-function sound(name: SoundName, notes: () => Note[]) {
+function sound(name: SoundName, notes: () => Note[], how: How = SHORT) {
   const sample = samples.get(name);
-  if (!sample) return play(notes());
-  withAudio((ctx) => {
+  if (!sample) return play(notes(), how);
+  begin(how, sample.duration, (ctx, out) => {
     const source = ctx.createBufferSource();
     const gain = ctx.createGain();
     source.buffer = sample;
     gain.gain.value = 0.7;
-    source.connect(gain).connect(output(ctx));
+    source.connect(gain).connect(out);
     source.start();
   });
 }
 
 /** El sonido de la firma (primer tiempo del voto), si el sonido está encendido. */
 export function signedSound() {
-  party("signed", signedNotes);
+  party("signed", signedNotes, SIGNED_PATIENCE);
 }
 
 /** La fanfarria de un voto confirmado, si el sonido está encendido. */
@@ -475,12 +711,17 @@ export function fanfare(power: number) {
 
 /** Los truenos de los cohetes, si el sonido está encendido. No avisa: la fanfarria ya lo hizo. */
 export function thunder(times: readonly number[]) {
-  if (soundEnabled()) play(thunderNotes(times));
+  if (soundEnabled()) play(thunderNotes(times), { kind: "thunder", patience: Infinity });
 }
 
-/** Un sonido corto de la interfaz, si los dos ajustes están encendidos. */
+/**
+ * Un sonido corto de la interfaz, si los dos ajustes están encendidos. El del
+ * toque ya lo puso `answerTouches`: pedirlo otra vez en el mismo toque no lo repite.
+ */
 export function cue(name: Cue) {
-  if (soundEnabled() && uiSoundEnabled()) sound(name, () => cueNotes(name));
+  if (!soundEnabled() || !uiSoundEnabled()) return;
+  if (inTheSameTouch() && (name === "tap" || name === touch?.name)) return;
+  sound(name, () => cueNotes(name));
 }
 
 /** La guía señala un paso (0, 1 o 2): es un sonido de la interfaz, con sus dos ajustes. */
@@ -505,12 +746,12 @@ export function thanks(power = 1) {
 
 /** Una pieza de la cinta cae en su lugar, si el sonido está encendido. */
 export function ribbonDrop(place: number, total: number) {
-  party("ribbon", () => ribbonDropNotes(place, total));
+  if (soundEnabled()) sound("ribbon", () => ribbonDropNotes(place, total));
 }
 
 /** Una pieza pasa por encima de un lugar mientras la arrastran: su nota, apenas. */
 export function ribbonPass(place: number, total: number) {
-  if (soundEnabled()) play([marimba(ribbonFreq(place, total), 0, 0.045, 0.12)]);
+  if (soundEnabled()) play([marimba(ribbonFreq(place, total), 0, 0.09, 0.16)]);
 }
 
 /**
@@ -529,5 +770,5 @@ export function switchSound(on: boolean) {
  * tonada de un Treasure (docs/SORTEO.md), que también nace de su botón.
  */
 export function audition(notes: Note[]) {
-  play(notes);
+  play(notes, { kind: "party", patience: PARTY_PATIENCE });
 }

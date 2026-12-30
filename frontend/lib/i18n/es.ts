@@ -396,7 +396,6 @@ export const ES = {
         + "la cabecera. Con las animaciones en pausa no cae confeti.",
       celebrar: "Celebrar un voto",
       celebrarFuerte: "Celebrar un voto fuerte",
-      sonidosDeInterfaz: "Sonidos de la interfaz",
     },
 
     ejemplo:
