@@ -311,6 +311,8 @@ test("el amigo abre el reto, vota como siempre y solo entonces decide si manda s
   const { contexto, pagina, errores, mandados } = await visita(`/es${RETO}`, celular());
   try {
     await captura(pagina, "08-el-amigo-abre-el-reto");
+    assert.equal(await pagina.locator(".reto-quien p").innerText(), T.enlace.voto("Violet Axolotl"));
+    assert.equal(await pagina.locator('meta[property="og:description"]').getAttribute("content"), T.enlace.descripcion("Merlin", retoDePrueba({}).title));
     await cumple(pagina, "el enlace del reto");
     await pagina.getByRole("link", { name: T.enlace.contigo("Merlin") }).click();
     await pagina.waitForURL(/\/es\/topic\/most-powerful/);

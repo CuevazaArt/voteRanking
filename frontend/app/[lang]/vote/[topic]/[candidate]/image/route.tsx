@@ -22,6 +22,8 @@ export async function GET(request: Request, { params }: { params: Params }) {
   const t = textos(lang).compartido;
   const ask = fraseDeLaImagen(new URL(request.url).searchParams.get("ask"));
   const frase = ask === null ? undefined : textos(lang).social.nombres.retos[ask];
+  // En un reto dice que era su voto al lanzarlo: después lo puede mover, y la imagen ya se mandó.
+  const etiqueta = ask === null ? t.votePor : textos(lang).social.enlace.enImagen;
   const propia = imagenDe(candidate);
   // El dibujo se pide a la vez que los datos: así no suma espera.
   const [info, rows, dibujo] = await Promise.all([
@@ -36,13 +38,13 @@ export async function GET(request: Request, { params }: { params: Params }) {
   const pie = row.votes > 0 ? t.pieDeImagen(row.rank, row.votes) : undefined;
   const letras = await cargarLetras([
     { texto: [nombre, "voteRanking", sitioALaVista(), pie ?? "", frase ?? ""].join(""), peso: 800 },
-    { texto: `${t.votePor}${titulo}`, peso: 500 },
+    { texto: `${etiqueta}${titulo}`, peso: 500 },
   ]);
 
   return new ImageResponse(
     (
       <TarjetaDeVoto
-        etiqueta={t.votePor} nombre={nombre} tamano={tamanoDeNombre(nombre, Boolean(dibujo))}
+        etiqueta={etiqueta} nombre={nombre} tamano={tamanoDeNombre(nombre, Boolean(dibujo))}
         titulo={titulo} color={colorFor(candidate)} dibujo={dibujo} pie={pie} frase={frase}
       />
     ),
