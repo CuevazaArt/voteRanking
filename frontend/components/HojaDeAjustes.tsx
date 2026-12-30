@@ -3,7 +3,9 @@ import { useEffect, useId, useState } from "react";
 import { pausarAnimaciones } from "@/lib/animaciones";
 import { cerrarAjustes, guardarYSalir } from "@/lib/instalar";
 import { useAnimacionesEnPausa } from "@/lib/motion";
-import { cue, onSoundChange, SOUND_DEFAULTS, soundEnabled, switchSound } from "@/lib/sound";
+import {
+  cue, onSoundChange, setUiSoundEnabled, SOUND_DEFAULTS, soundEnabled, switchSound, uiSoundEnabled,
+} from "@/lib/sound";
 import Hoja from "./Hoja";
 import { useTextos } from "./Idioma";
 import Interruptor from "./Interruptor";
@@ -37,14 +39,16 @@ export default function HojaDeAjustes({ onClose }: { onClose(): void }) {
   const id = useId();
   const { address } = useWallet();
   const [sonido, setSonido] = useState(SOUND_DEFAULTS.sound);
+  const [toques, setToques] = useState(SOUND_DEFAULTS.ui);
   const pausa = useAnimacionesEnPausa() === true;
   // Lo que sigue a la ruta (?vista=barras, #topics): se conserva al cambiar de idioma.
   const [cola, setCola] = useState("");
 
   useEffect(() => {
-    setSonido(soundEnabled());
+    const mira = () => { setSonido(soundEnabled()); setToques(uiSoundEnabled()); };
+    mira();
     setCola(window.location.search + window.location.hash);
-    return onSoundChange(() => setSonido(soundEnabled()));
+    return onSoundChange(mira);
   }, []);
 
   return (
@@ -61,8 +65,14 @@ export default function HojaDeAjustes({ onClose }: { onClose(): void }) {
 
         <section className="ajustes-ambiente" aria-label={c.ambiente}>
           <Interruptor
-            titulo={c.sonido} que={t.sonido} prendido={sonido} fallo={todos.foro.errores.error}
+            titulo={c.sonido} que={t.sonido} prendido={sonido} fallo={todos.foro.errores.error} callado
             guardar={async (on) => { switchSound(on); return on ? c.sonidoEncendido : c.sonidoApagado; }}
+          />
+          {/* Vivía solo en la prueba de la fiesta de la portada, detrás de una puerta cerrada: ahí quedaba apagado sin que nadie supiera por qué. */}
+          <Interruptor
+            titulo={t.toques.titulo} que={t.toques.que} prendido={sonido && toques} fallo={todos.foro.errores.error}
+            impedido={sonido ? undefined : t.toques.primero}
+            guardar={async (on) => { setUiSoundEnabled(on); if (on) cue("switch"); return ""; }}
           />
           <Interruptor
             titulo={c.animaciones} que={t.animaciones} prendido={!pausa} fallo={todos.foro.errores.error}

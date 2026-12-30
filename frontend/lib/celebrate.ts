@@ -10,6 +10,8 @@
 // falta. Con las animaciones en pausa (por el botón de la cabecera o por
 // "reducir movimiento" del sistema) no se anima nada: quedan el sonido, si
 // está encendido, y el sello fijo que muestra la página.
+// Con la persona en Xaman la página no se ve: la fiesta espera a que vuelva.
+import { alVerse, oculta } from "./alVerse";
 import { animacionesEnPausa } from "./animaciones";
 import type { FinDeFiesta } from "./fiesta/funcion";
 import type { Guion } from "./fiesta/voto";
@@ -40,9 +42,13 @@ export function prepareParty() {
  * Saca una fiesta. La promesa se cumple cuando termina: ahí es donde entrarán
  * el avatar, el premio y Your Ribbon (docs/VOTO_Y_FIESTA.md, sección 8).
  */
-async function party(elige: (g: Guiones) => Guion, vibra: number[]): Promise<FinDeFiesta> {
+async function party(suena: () => void, elige: (g: Guiones) => Guion, vibra: number[]): Promise<FinDeFiesta> {
+  const espero = oculta();
+  if (espero && !(await alRegreso())) return "quieta";
+  suena();
   if (animacionesEnPausa()) return "quieta";
-  haptic(vibra);
+  // Si hubo que esperar, al volver ya vibra el estado del voto (lib/tactoDelVoto.ts).
+  if (!espero) haptic(vibra);
   try {
     const [{ ponEnEscena }, guiones] = await Promise.all([import("./fiesta/funcion"), import("./fiesta/voto")]);
     const guion = elige(guiones);
@@ -55,10 +61,26 @@ async function party(elige: (g: Guiones) => Guion, vibra: number[]): Promise<Fin
   }
 }
 
+/** La fiesta que espera a que la persona vuelva. Solo la última: quien firma y vuelve ya confirmado ve la grande. */
+let enEspera: ((sale: boolean) => void) | null = null;
+
+/** Espera a que la página se vea. Dice si a esta fiesta todavía le toca, o si otra más nueva tomó su lugar. */
+function alRegreso(): Promise<boolean> {
+  enEspera?.(false);
+  return new Promise((listo) => {
+    const contesta = (sale: boolean) => {
+      olvida();
+      if (enEspera === contesta) enEspera = null;
+      listo(sale);
+    };
+    enEspera = contesta;
+    const olvida = alVerse(() => contesta(true));
+  });
+}
+
 /** Primer tiempo: el voto quedó firmado y va en camino. Corto y ligero. */
 export function celebrateSigned(power = 1) {
-  signedSound();
-  return party((g) => g.guionDeFirma(power), [20]);
+  return party(signedSound, (g) => g.guionDeFirma(power), [20]);
 }
 
 /**
@@ -67,8 +89,8 @@ export function celebrateSigned(power = 1) {
  * votó varias veces hoy (lib/momento.ts).
  */
 export function celebrateConfirmed(power = 1, breve = false) {
-  fanfare(power + 1);
   return party(
+    () => fanfare(power + 1),
     (g) => (breve ? g.aligera(g.guionDelVoto(power), 0.5) : g.guionDelVoto(power)),
     power >= 3 ? [30, 50, 30, 50, 90] : [30, 50, 60],
   );
@@ -81,8 +103,7 @@ export function celebrateConfirmed(power = 1, breve = false) {
  */
 export function celebrateSupport(power = 1) {
   const fuerza = Math.max(1, Math.min(5, Math.floor(power)));
-  thanks(fuerza);
-  return party((g) => g.guionDelApoyo(fuerza), fuerza >= 3 ? [25, 40, 25, 40, 70] : [25, 40, 50]);
+  return party(() => thanks(fuerza), (g) => g.guionDelApoyo(fuerza), fuerza >= 3 ? [25, 40, 25, 40, 70] : [25, 40, 50]);
 }
 
 /**
@@ -91,14 +112,12 @@ export function celebrateSupport(power = 1) {
  * despacio, sin estallar, mientras la marimba baja la escala.
  */
 export function celebrateFarewell() {
-  farewell();
-  return party((g) => g.guionDeDespedida(), [40]);
+  return party(farewell, (g) => g.guionDeDespedida(), [40]);
 }
 
 /** La temporada cerró mientras la persona miraba la cuenta regresiva. */
 export function celebrateSeasonClose() {
-  fanfare(6);
-  return party((g) => g.guionDelCierre(), [40, 60, 40, 60, 120]);
+  return party(() => fanfare(6), (g) => g.guionDelCierre(), [40, 60, 40, 60, 120]);
 }
 
 /** Celebra un voto de una sola vez (la prueba de la portada). */

@@ -368,7 +368,6 @@ export const KO: Textos = {
         + "애니메이션을 일시정지하면 색종이가 떨어지지 않아요.",
       celebrar: "한 표 축하하기",
       celebrarFuerte: "더 큰 한 표 축하하기",
-      sonidosDeInterfaz: "인터페이스 소리",
     },
 
     ejemplo:

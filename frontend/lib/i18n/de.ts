@@ -381,7 +381,6 @@ export const DE: Textos = {
         + "mit dem Knopf in der Kopfzeile ein und aus. Sind die Animationen pausiert, fällt kein Konfetti.",
       celebrar: "Eine Stimme feiern",
       celebrarFuerte: "Eine starke Stimme feiern",
-      sonidosDeInterfaz: "Töne der Oberfläche",
     },
 
     ejemplo:

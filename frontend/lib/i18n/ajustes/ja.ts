@@ -21,6 +21,7 @@ export const AJUSTES_JA: typeof AJUSTES_ES = {
     otroAparato: "これはスマートフォン向けです。スマートフォンで voteRanking を開き、歯車をタップしてください。",
   },
   sonido: "お祭りの音楽と効果音です。",
+  toques: { titulo: "タップ音", que: "ボタンやリンクに触れると、マリンバの音が短く鳴ります。", primero: "先にサウンドをオンにしてください。" },
   animaciones: "動くものすべてです。オフにすると、サイトは動かなくなります。",
   cuenta: {
     titulo: "アカウント",

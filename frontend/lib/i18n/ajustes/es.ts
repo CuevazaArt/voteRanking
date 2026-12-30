@@ -28,6 +28,8 @@ export const AJUSTES_ES = {
   },
   /** Lo que ya estaba en la cabecera, reunido: cada interruptor dice qué cambia. */
   sonido: "La música y los efectos de la fiesta.",
+  /** El sonido de cada toque. Con el sonido del sitio apagado no se puede encender: `primero` lo dice. */
+  toques: { titulo: "Sonido al tocar", que: "Una nota corta de marimba en botones y enlaces.", primero: "Primero enciende el sonido." },
   animaciones: "Todo lo que se mueve. Apagadas, el sitio se queda quieto.",
   cuenta: {
     titulo: "Tu cuenta",

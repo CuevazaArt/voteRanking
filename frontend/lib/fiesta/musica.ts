@@ -3,7 +3,7 @@
 // cascabel y subida), todo sintetizado con Web Audio. Nada sube el volumen:
 // un compresor le pone tope a la suma.
 
-import { siteAudio } from "../sound.ts";
+import { musicOutput, siteAudio } from "../sound.ts";
 
 export type Nota = { voz: string; freq: number; at: number; gan: number; dur: number; hasta?: number };
 
@@ -13,14 +13,14 @@ let banda: Banda | null = null;
 function abre(): Banda | null {
   const ctx = siteAudio();
   if (!ctx) return null;
-  if (!banda) {
+  if (banda?.ctx !== ctx) {
     const tope = ctx.createDynamicsCompressor();
     tope.threshold.value = -14;
     tope.ratio.value = 4;
     const salida = ctx.createGain();
     salida.gain.value = 0.8;
     salida.connect(tope);
-    tope.connect(ctx.destination);
+    tope.connect(musicOutput(ctx));
     const ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const datos = ruido.getChannelData(0);
     for (let i = 0; i < datos.length; i++) datos[i] = Math.random() * 2 - 1;
