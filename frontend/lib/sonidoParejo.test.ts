@@ -51,6 +51,14 @@ function salidaDe(i: number) {
   return n;
 }
 
+test("la primera nota se pide con ventaja: pedida para «ahora» llega tarde y pierde su golpe", () => {
+  p.pasan(1000);
+  const antes = notas.length;
+  p.toca(BOTON);
+  const ventaja = notas[antes].cuando - contextos[0].currentTime;
+  assert.ok(ventaja >= 0.02 && ventaja <= 0.05, `${ventaja} s: ni tarde ni que se note la espera`);
+});
+
 test("arrastrar no es tocar, el teclado sí, y lo que toca la propia página no", () => {
   p.pasan(1000);
   assert.equal(pide(() => p.toca(BOTON, undefined, { clientX: 60, clientY: 5 })), 0);

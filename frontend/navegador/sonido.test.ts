@@ -310,7 +310,10 @@ test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fies
   await calmado(p);
   const toque = await mide(p, () => p.locator(".ajustes-boton:visible").first().click());
   console.log(`medida (un toque): pico ${enDecibeles(toque.pico)}, cuerpo ${toque.dB} dB`);
-  assert.ok(toque.pico > 0.05, `el toque casi no sale: ${enDecibeles(toque.pico)}`);
+  assert.ok(toque.pico > 0.12, `el toque casi no sale: ${enDecibeles(toque.pico)}`);
+  // El primero de la página sale igual que los demás: ninguno pierde su golpe por llegar tarde.
+  const primero = medidas["Tapping a button"].pico;
+  assert.ok(primero > toque.pico * 0.7, `el primer toque sale más bajo: ${enDecibeles(primero)} contra ${enDecibeles(toque.pico)}`);
 }));
 
 test("apagar calla lo que va sonando, y encender contesta en el momento", () => en("/en/parties", ESCRITORIO, null, async (p) => {

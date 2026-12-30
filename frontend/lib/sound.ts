@@ -644,8 +644,17 @@ function begin(how: How, seconds: number, plays: (ctx: AudioContext, out: AudioN
   }, patience, kind);
 }
 
+/**
+ * Segundos de ventaja que se le dan al audio. Para cuando la nota le llega, "ahora"
+ * ya pasó: la bocina va por pedazos y el celular puede estar ocupado. Sin ventaja se
+ * pierde el golpe de la primera nota, que es casi todo lo que se oye de un toque, y
+ * unas veces suena y otras no. Tan poco no se nota al tocar.
+ */
+const AHEAD = 0.03;
+
 function schedule(ctx: AudioContext, out: AudioNode, notes: Note[]) {
-  const now = ctx.currentTime;
+  noiseBuffer(ctx); // hacerlo toma un rato la primera vez: antes de ver la hora
+  const now = ctx.currentTime + AHEAD;
   for (const note of notes) {
     const t = now + note.at;
     if (note.voice === "marimba") {
