@@ -14,7 +14,7 @@ export const PT: TextosLegales = {
       + "aconselhamento jurídico. Ele precisa ser revisado por um advogado da jurisdição onde o projeto operar antes "
       + "de ser publicado como definitivo, então pode mudar.",
     traduccion: "Este texto foi traduzido do espanhol, e a tradução também é um rascunho.",
-    fecha: "Rascunho de 22 de dezembro de 2026.",
+    fecha: "Rascunho de 30 de dezembro de 2026.",
   },
 
   soporte: {
@@ -41,7 +41,7 @@ export const PT: TextosLegales = {
         puntos: [
           "Instale o Xaman no seu celular e crie uma conta nova, só para brincar. Ative o {b:Developer mode} e mude para {b:XRPL Testnet}.",
           "Consiga XRP de teste pelo próprio Xaman ou na {grifo:torneira oficial}. É grátis e não vale dinheiro.",
-          "Abra um tema no voteRanking, toque em {b:Votar} ao lado do seu favorito e depois em {b:Votar com o Xaman}. Perguntamos sua idade uma única vez. Depois, "
+          "Abra um tema no voteRanking, toque em {b:Votar} ao lado do seu favorito e depois em {b:É minha primeira vez}. Perguntamos sua idade uma vez por temporada. Depois, "
           + "no computador, você escaneia um QR code; no celular, o Xaman abre a partir da página.",
           "Confira no Xaman se aparece {b:XRPL Testnet} e deslize para assinar. O voto é confirmado alguns segundos depois.",
         ],
@@ -151,6 +151,7 @@ export const PT: TextosLegales = {
           "As transações na XRPL são {b:públicas e irreversíveis}. Revise cada pagamento antes de assiná-lo.",
           "A reserva de XRP que a XRPL bloqueia ao ativar uma conta é exigida pela rede, não pelo voteRanking.",
           "Enquanto o projeto operar na {b:Testnet}, os votos usam XRP de teste sem valor.",
+          "{b:Sua idade}: antes do seu primeiro voto de cada temporada, perguntamos quantos anos você tem e guardamos só uma faixa: de 13 a 17, ou 18 ou mais. Ela fica ligada à sua carteira como parte privada do seu perfil de fã. O site não a mostra a mais ninguém.",
         ],
       },
       {
@@ -375,7 +376,7 @@ export const PT: TextosLegales = {
 
   privacidad: {
     titulo: "Aviso de privacidade",
-    fecha: "Rascunho de 24 de dezembro de 2026.",
+    fecha: "Rascunho de 30 de dezembro de 2026.",
     descripcion:
       "O que o voteRanking guarda hoje sobre você, o que todo mundo pode ver, quem mais lida com isso e como apagar. "
       + "Versão provisória.",
@@ -411,13 +412,13 @@ export const PT: TextosLegales = {
       {
         titulo: "3. O que a sua conta guarda",
         parrafos: [
-          "Você precisa ter pelo menos 13 anos para ter uma conta e pelo menos 18 para pagar por este site. Perguntamos sua idade uma vez e confiamos na sua resposta.",
+          "Você precisa ter pelo menos 13 anos para ter uma conta e pelo menos 18 para pagar por este site. Perguntamos sua idade uma vez por temporada e confiamos na sua resposta.",
           "No site, só você vê seus temas, suas fitas e suas missões. As pessoas que administram o voteRanking podem ler o banco de dados.",
           "Aqui, uma impressão é um código calculado a partir de outro dado, não algo do seu corpo.",
         ],
         puntos: [
           "{b:Sua conta}: o endereço da sua carteira, seu apelido, seu idioma, o dia em que você a abriu e a última vez que entrou.",
-          "{b:Sua faixa de idade}: de 13 a 17, ou 18 ou mais. Nunca sua idade exata nem sua data de nascimento. O site não a mostra a mais ninguém. "
+          "{b:Sua faixa de idade}: de 13 a 17, ou 18 ou mais. Nunca sua idade exata nem sua data de nascimento. Ela fica ligada à sua carteira como parte privada do seu perfil de fã, e o site não a mostra a mais ninguém. "
           + "Se você disser que tem menos de 13, não abrimos a conta nem guardamos sua resposta.",
           "{b:Seus temas}, até três, se você escolher algum.",
           "{b:Suas fitas e suas missões}: a ordem que você dá a um ranking, e as etapas e os selos que ganhou. Uma fita não é um voto.",
@@ -460,7 +461,7 @@ export const PT: TextosLegales = {
         parrafos: [],
         puntos: [
           "{b:Até dois cookies}: um mantém sua sessão aberta, e o outro lembra por um ano o idioma que você escolheu. Nenhum segue você em outros sites.",
-          "{b:Notas que ficam neste navegador}: seus ajustes de som e aparência, os favoritos que você escolhe sem carteira, o que já viu "
+          "{b:Notas que ficam neste navegador}: seus ajustes de som e aparência, os favoritos que você escolhe sem carteira, o que já viu, se uma carteira foi conectada aqui "
           + "e sua resposta sobre a medição. Se você conectar a Xaman, o comprovante de entrada dela também fica aqui.",
           "{b:O que você escreve na Sala do júri antes de publicar}: o texto, o título e o favorito que você escolheu, por até 7 dias. Só recebemos quando você publica, e tudo é apagado ao publicar ou descartar.",
           "{b:Um pagamento que espera sua assinatura}: o endereço da sua carteira, o valor, a hora, o link da Xaman e, se for um voto, o ranking e o candidato. "

@@ -845,9 +845,11 @@ export const PT: Textos = {
       unaFirma: {
         que: "Você assina uma só vez no Xaman: a mesma assinatura dá seu voto e abre sua conta.",
         sinContar: "Ainda não conta. Com uma assinatura no Xaman, passa a valer.",
-        votar: "Votar com o Xaman",
-        yaTengo: "Já tenho conta",
-        yaTengoNota: "Se você já votou neste tema, conecte primeiro sua carteira para ver seu voto ou movê-lo.",
+        pregunta: "Você já votou aqui antes?",
+        votar: "É minha primeira vez",
+        yaTengo: "Já votei aqui",
+        yaTengoNota: "Conecte primeiro sua carteira. Você vê seu voto antes de assinar outra coisa.",
+        yaConecto: "Uma carteira já foi conectada neste navegador.",
         porQueAhora: "Perguntamos antes de você assinar porque seu voto sai logo em seguida.",
         volver: "Voltar",
         yaUsado: "Esta carteira já tinha usado seu voto neste tema, então este não contou. Seu voto anterior continua onde estava.",
@@ -1048,7 +1050,9 @@ export const PT: Textos = {
     edad: {
       titulo: "Uma pergunta para terminar sua conta",
       campo: "Quantos anos você tem?",
-      nota: "Só guardamos uma faixa de idade, nunca sua idade exata.",
+      nota: "Só guardamos uma faixa de idade, nunca sua idade exata. Ela fica ligada à sua carteira, e perguntamos uma vez por temporada.",
+      temporada: "Nova temporada: uma pergunta antes de votar",
+      corregir: "Minha última resposta estava errada",
       seguir: "Continuar",
       ahoraNo: "Agora não, sair",
       numero: "Escreva sua idade em anos, com números.",
@@ -1267,6 +1271,7 @@ export const PT: Textos = {
       wrong_wallet: "Sua sessão é de outra carteira. Saia e conecte esta.",
       bad_age: "Escreva sua idade em anos, com números.",
       age_set: "Você já respondeu a isso. Dá para mudar 30 dias depois da resposta.",
+      age_lower: "Não bate com a última resposta desta carteira. Confira o número.",
       age_required: "Para fazer isso, termine sua conta primeiro: falta sua idade.",
       pay_age: "Os pagamentos não estão disponíveis nesta conta. Seu voto vale do mesmo jeito.",
       too_many_tastes: "Você pode escolher até três gostos.",
@@ -2200,7 +2205,7 @@ export const PT: Textos = {
       titulo: "Seu primeiro voto",
       lista: [
         "No voteRanking, abra um tema e toque em {b:Votar} ao lado do seu favorito.",
-        "Toque em {b:Votar com o Xaman} e escreva sua idade. Só guardamos uma faixa.",
+        "Toque em {b:É minha primeira vez} e escreva sua idade. Só guardamos uma faixa.",
         "No computador você verá um código QR: escaneie com o Xaman. No celular, toque em {b:Abrir o Xaman para assinar}. Essa única assinatura dá seu voto, que não tem preço, e abre sua conta.",
         "O Xaman mostra o que você vai assinar. Confira duas coisas: que diga {b:XRPL Testnet} e que o valor seja "
         + "minúsculo (0.000001 XRP no seu voto). "

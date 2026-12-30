@@ -179,6 +179,8 @@ class SignatureRequest(BaseModel):
 
 class Age(BaseModel):
     years: int
+    # La pregunta de cada temporada, antes de votar: no acepta menos de lo que ya se dijo.
+    season: bool = False
 
 
 class Nickname(BaseModel):
@@ -990,7 +992,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/jury-room/account/age")
     def set_age(body: Age, authorization: str | None = Auth) -> dict:
-        member = forum.set_age(viewer(authorization), body.years)
+        member = forum.set_age(viewer(authorization), body.years, season=body.season)
         if member is None:  # la cuenta se cerró: sus imágenes se van con ella
             images.sweep()
         return {"member": member}

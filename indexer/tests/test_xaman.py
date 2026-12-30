@@ -255,6 +255,18 @@ def test_voting_in_does_not_change_an_age_already_given(requests, x, somewhere):
     assert done["member"]["age"] == "teen" and "first_time" not in done
 
 
+def test_voting_in_answers_the_question_of_a_new_season(requests, x, somewhere, pool):
+    """Quien vota con una sola firma ya contestó: al entrar no se le pregunta otra vez."""
+    for who, before, years, kept, due in ((LEO, 15, 40, "adult", False), (ANA, 40, 15, "adult", True)):
+        enter(requests, x, who, years=before)
+        with pool.connection() as conn:  # contestó en una temporada que ya cerró
+            conn.execute("UPDATE forum_members SET age_set_at = %s WHERE address = %s", (NOW - timedelta(days=200), who))
+        asked = ask_vote(requests, somewhere, years=years)
+        x.sign(asked["uuid"], who)
+        done = requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)["member"]
+        assert (done["age"], done["age_due"]) == (kept, due), who
+
+
 def test_the_team_votes_but_does_not_get_a_session_this_way(requests, x, somewhere, pool):
     """Un enlace para votar se aprueba con menos cuidado que uno para entrar, y su sesión modera."""
     enter(requests, x, LEO)

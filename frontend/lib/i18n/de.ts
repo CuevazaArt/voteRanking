@@ -875,9 +875,11 @@ export const DE: Textos = {
       unaFirma: {
         que: "Du signierst einmal in Xaman: Dieselbe Signatur gibt deine Stimme ab und eröffnet dein Konto.",
         sinContar: "Zählt noch nicht. Mit einer Signatur in Xaman zählt es.",
-        votar: "Mit Xaman abstimmen",
-        yaTengo: "Ich habe schon ein Konto",
-        yaTengoNota: "Wenn du bei diesem Thema schon abgestimmt hast, verbinde zuerst deine Wallet, um deine Stimme zu sehen oder zu verschieben.",
+        pregunta: "Hast du hier schon einmal abgestimmt?",
+        votar: "Das ist mein erstes Mal",
+        yaTengo: "Ich habe schon abgestimmt",
+        yaTengoNota: "Verbinde zuerst deine Wallet. Du siehst deine Stimme, bevor du etwas anderes signierst.",
+        yaConecto: "In diesem Browser war schon einmal eine Wallet verbunden.",
         porQueAhora: "Wir fragen vor dem Signieren, weil deine Stimme gleich danach rausgeht.",
         volver: "Zurück",
         yaUsado: "Diese Wallet hatte ihre Stimme bei diesem Thema schon vergeben, deshalb hat diese nicht gezählt. Deine frühere Stimme bleibt, wo sie war.",
@@ -1080,7 +1082,9 @@ export const DE: Textos = {
     edad: {
       titulo: "Eine Frage, dann ist dein Konto fertig",
       campo: "Wie alt bist du, in Jahren?",
-      nota: "Wir speichern nur eine Altersgruppe, nie dein genaues Alter.",
+      nota: "Wir speichern nur eine Altersgruppe, nie dein genaues Alter. Sie bleibt mit deiner Wallet verknüpft, und wir fragen einmal pro Saison.",
+      temporada: "Neue Saison: eine Frage vor deiner Stimme",
+      corregir: "Meine letzte Antwort war falsch",
       seguir: "Weiter",
       ahoraNo: "Jetzt nicht, abmelden",
       numero: "Schreib dein Alter in Jahren, mit Ziffern.",
@@ -1300,6 +1304,7 @@ export const DE: Textos = {
       wrong_wallet: "Du bist mit einer anderen Wallet verbunden. Melde dich ab und verbinde diese.",
       bad_age: "Schreib dein Alter in Jahren, mit Ziffern.",
       age_set: "Das hast du schon beantwortet. Ändern kannst du es 30 Tage nach deiner Antwort.",
+      age_lower: "Das passt nicht zur letzten Antwort dieser Wallet. Prüf die Zahl.",
       age_required: "Mach dafür zuerst dein Konto fertig: Dein Alter fehlt noch.",
       pay_age: "Zahlungen sind für dieses Konto nicht verfügbar. Deine Stimme zählt genauso.",
       too_many_tastes: "Du kannst bis zu drei Interessen wählen.",
@@ -2239,7 +2244,7 @@ export const DE: Textos = {
       titulo: "Deine erste Stimme",
       lista: [
         "Öffne auf voteRanking ein Thema und tippe neben deinem Favoriten auf {b:Abstimmen}.",
-        "Tippe auf {b:Mit Xaman abstimmen} und schreib dein Alter. Wir speichern nur eine Altersgruppe.",
+        "Tippe auf {b:Das ist mein erstes Mal} und schreib dein Alter. Wir speichern nur eine Altersgruppe.",
         "Am Computer siehst du einen QR-Code: Scann ihn mit Xaman. Am Handy tippst du auf {b:Xaman öffnen und signieren}. Diese eine Signatur gibt deine Stimme ab, die keinen Preis hat, und eröffnet dein Konto.",
         "Xaman zeigt dir, was du signierst. Prüf zwei Dinge: dass dort {b:XRPL Testnet} steht und dass der Betrag "
         + "winzig ist (0.000001 XRP bei deiner Stimme). "

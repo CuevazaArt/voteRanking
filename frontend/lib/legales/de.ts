@@ -14,7 +14,7 @@ export const DE: TextosLegales = {
       + "stellt keine Rechtsberatung dar. Eine Anwältin oder ein Anwalt in der Rechtsordnung, in der das Projekt "
       + "betrieben wird, muss ihn prüfen, bevor er als endgültig veröffentlicht wird; er kann sich also noch ändern.",
     traduccion: "Dieser Text wurde aus dem Spanischen übersetzt, und auch die Übersetzung ist ein Entwurf.",
-    fecha: "Entwurf vom 22. Dezember 2026.",
+    fecha: "Entwurf vom 30. Dezember 2026.",
   },
 
   soporte: {
@@ -41,7 +41,7 @@ export const DE: TextosLegales = {
         puntos: [
           "Installier Xaman auf deinem Handy und leg ein neues Konto an, nur zum Spielen. Schalte den {b:Developer mode} ein und wechsle zu {b:XRPL Testnet}.",
           "Hol dir Test-XRP über Xaman oder beim {grifo:offiziellen Faucet}. Das ist kostenlos und kein Geld wert.",
-          "Öffne ein Thema auf voteRanking, tipp neben deinem Favoriten auf {b:Abstimmen} und dann auf {b:Mit Xaman abstimmen}. Du wirst einmal nach deinem Alter gefragt. "
+          "Öffne ein Thema auf voteRanking, tipp neben deinem Favoriten auf {b:Abstimmen} und dann auf {b:Das ist mein erstes Mal}. Du wirst einmal pro Saison nach deinem Alter gefragt. "
           + "Danach scannst du am Computer einen QR-Code; am Handy öffnet sich Xaman direkt von der Seite aus.",
           "Prüf in Xaman, dass dort {b:XRPL Testnet} steht, und wisch zum Signieren. Ein paar Sekunden später ist die Stimme bestätigt.",
         ],
@@ -151,6 +151,7 @@ export const DE: TextosLegales = {
           "Transaktionen auf XRPL sind {b:öffentlich und unumkehrbar}. Prüf jede Zahlung, bevor du sie signierst.",
           "Die XRP-Reserve, die XRPL bei der Aktivierung eines Kontos sperrt, verlangt das Netzwerk, nicht voteRanking.",
           "Solange das Projekt im {b:Testnet} betrieben wird, verwenden die Stimmen Test-XRP ohne Wert.",
+          "{b:Dein Alter}: Vor deiner ersten Stimme in jeder Saison fragen wir, wie alt du bist, und speichern nur eine Gruppe: 13 bis 17 oder ab 18. Sie bleibt als privater Teil deines Fan-Profils mit deiner Wallet verknüpft. Die Seite zeigt sie sonst niemandem.",
         ],
       },
       {
@@ -375,7 +376,7 @@ export const DE: TextosLegales = {
 
   privacidad: {
     titulo: "Datenschutzhinweise",
-    fecha: "Entwurf vom 24. Dezember 2026.",
+    fecha: "Entwurf vom 30. Dezember 2026.",
     descripcion:
       "Was voteRanking heute über dich speichert, was alle sehen können, wer sonst damit arbeitet und wie du es löschst. "
       + "Vorläufige Fassung.",
@@ -411,13 +412,13 @@ export const DE: TextosLegales = {
       {
         titulo: "3. Was dein Konto speichert",
         parrafos: [
-          "Für ein Konto musst du mindestens 13 sein, zum Bezahlen über diese Seite mindestens 18. Wir fragen einmal nach deinem Alter und vertrauen deiner Antwort.",
+          "Für ein Konto musst du mindestens 13 sein, zum Bezahlen über diese Seite mindestens 18. Wir fragen einmal pro Saison nach deinem Alter und vertrauen deiner Antwort.",
           "Auf der Seite siehst nur du deine Themen, deine Bänder und deine Missionen. Die Menschen, die voteRanking betreiben, können die Datenbank lesen.",
           "Mit Fingerabdruck meinen wir hier einen Code, der aus anderen Daten berechnet wird, nichts von deinem Körper.",
         ],
         puntos: [
           "{b:Dein Konto}: deine Wallet-Adresse, dein Spitzname, deine Sprache, der Tag, an dem du es eröffnet hast, und deine letzte Anmeldung.",
-          "{b:Deine Altersgruppe}: 13 bis 17 oder ab 18. Nie dein genaues Alter oder dein Geburtsdatum. Die Seite zeigt sie sonst niemandem. "
+          "{b:Deine Altersgruppe}: 13 bis 17 oder ab 18. Nie dein genaues Alter oder dein Geburtsdatum. Sie bleibt als privater Teil deines Fan-Profils mit deiner Wallet verknüpft, und die Seite zeigt sie sonst niemandem. "
           + "Wenn du sagst, dass du unter 13 bist, eröffnen wir kein Konto und speichern deine Antwort nicht.",
           "{b:Deine Themen}, bis zu drei, falls du welche auswählst.",
           "{b:Deine Bänder und deine Missionen}: die Reihenfolge, die du einem Ranking gibst, und die Stufen, Stempel und Siegel, die du verdient hast. Ein Band ist keine Stimme.",
@@ -460,7 +461,7 @@ export const DE: TextosLegales = {
         parrafos: [],
         puntos: [
           "{b:Bis zu zwei Cookies}: Einer hält deine Sitzung offen, der andere merkt sich ein Jahr lang die Sprache, die du gewählt hast. Keiner folgt dir auf andere Seiten.",
-          "{b:Notizen, die in diesem Browser bleiben}: deine Einstellungen für Ton und Aussehen, die Favoriten, die du ohne Wallet auswählst, was du schon gesehen hast, "
+          "{b:Notizen, die in diesem Browser bleiben}: deine Einstellungen für Ton und Aussehen, die Favoriten, die du ohne Wallet auswählst, was du schon gesehen hast, ob hier eine Wallet verbunden war, "
           + "und deine Antwort zur Messung. Wenn du Xaman verbindest, bleibt auch der Anmeldebeleg von Xaman hier.",
           "{b:Was du im Jury-Raum schreibst, bevor du es veröffentlichst}: der Text, der Titel und der gewählte Favorit, bis zu 7 Tage lang. Wir erhalten es erst, wenn du es veröffentlichst, und beim Veröffentlichen oder Verwerfen wird es gelöscht.",
           "{b:Eine Zahlung, die auf deine Signatur wartet}: deine Wallet-Adresse, der Betrag, die Uhrzeit, der Xaman-Link und bei einer Stimme das Ranking und der Kandidat. "

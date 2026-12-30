@@ -207,6 +207,54 @@ def test_the_answer_can_be_corrected_after_a_while(forum):
     assert forum.set_age(member, 18, NOW + timedelta(days=31))["age"] == "adult"
 
 
+NEXT_SEASON = datetime(2027, 3, 2, 12, 0, tzinfo=timezone.utc)
+
+
+def test_the_age_is_asked_once_in_each_season_and_stays_with_the_wallet(forum):
+    member = enter(forum, years=30)
+    assert forum.me(member, NOW + timedelta(days=60))["age_due"] is False
+    # Salir y volver a entrar en la misma temporada no la pide otra vez: va con la wallet.
+    again = enter(forum, now=NOW + timedelta(days=9))
+    assert (again["age_range"], forum.me(again, NOW + timedelta(days=9))["age_due"]) == ("adult", False)
+    later = enter(forum, now=NEXT_SEASON)
+    due = forum.me(later, NEXT_SEASON)
+    assert (due["age"], due["age_due"]) == ("adult", True)  # mientras tanto vale lo que ya había dicho
+    assert forum.payment_permit(later, ANA) == {"ok": True}
+    told = forum.set_age(later, 31, NEXT_SEASON, season=True)
+    assert (told["age"], told["age_due"]) == ("adult", False)
+    assert forum.me(enter(forum, now=NEXT_SEASON + timedelta(days=50)), NEXT_SEASON + timedelta(days=50))["age_due"] is False
+
+
+def test_signing_in_says_whether_the_season_question_is_due(forum):
+    enter(forum, years=30)
+    started = forum.start_sign_in(NEXT_SEASON)
+    out = forum.finish_sign_in(started["nonce"], f"ok:{ANA}:{started['nonce']}", NEXT_SEASON)
+    assert out["member"]["age_due"] is True
+
+
+def test_nobody_gets_younger_from_one_season_to_the_next(forum):
+    enter(forum, years=30)
+    later = enter(forum, now=NEXT_SEASON)
+    for years in (16, 8):
+        assert fails(forum.set_age, later, years, NEXT_SEASON, season=True) == "age_lower"
+    assert forum.session(later["token"], NEXT_SEASON)["age_range"] == "adult"  # un número mal escrito no borra la cuenta
+    enter(forum, LEO, years=15)
+    teen = enter(forum, LEO, now=NEXT_SEASON)
+    assert fails(forum.set_age, teen, 12, NEXT_SEASON, season=True) == "age_lower"
+    # Si la equivocada era la de antes, se corrige como siempre: a los 30 días de contestarla.
+    assert forum.set_age(later, 16, NEXT_SEASON)["age"] == "teen"
+
+
+def test_a_birthday_between_seasons_does_not_wait_thirty_days(forum):
+    enter(forum, years=17, now=datetime(2027, 2, 20, tzinfo=timezone.utc))
+    later = enter(forum, now=NEXT_SEASON)
+    assert forum.set_age(later, 18, NEXT_SEASON, season=True)["age"] == "adult"
+
+
+def test_the_season_question_never_reaches_who_has_no_answer_yet(forum):
+    assert forum.me(enter(forum), NOW)["age_due"] is False
+
+
 def test_without_an_age_the_account_can_read_but_not_write(forum):
     assert fails(forum.create_thread, enter(forum), "discussion", "Hello there", "First post", now=NOW) == "age_required"
     assert forum.create_thread(enter(forum, LEO, years=13), "discussion", "Hello there", "First post", now=NOW)

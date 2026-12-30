@@ -321,6 +321,21 @@ def add_candidate(conn: Connection, topic: int, node: str,
     )
 
 
+def season_now(conn: Connection, now: datetime) -> dict:
+    """La temporada que corre: la que comparten más temas abiertos. Si ninguno
+    tiene fecha de cierre, la del calendario (paradigma.py)."""
+    row = conn.execute(
+        "SELECT s.number, s.starts_at, s.ends_at FROM seasons s JOIN topics t ON t.id = s.topic_id "
+        "WHERE s.starts_at <= %(now)s AND s.ends_at > %(now)s AND (t.archived_at IS NULL OR t.archived_at > %(now)s) "
+        "GROUP BY s.number, s.starts_at, s.ends_at ORDER BY count(*) DESC, s.ends_at LIMIT 1", {"now": now}).fetchone()
+    if row is not None:
+        return row
+    starts, number = paradigma._parse(paradigma.FIRST_SEASON_STARTS_AT), 1
+    while (ends := paradigma.add_months(starts, paradigma.SEASON_MONTHS)) <= now:
+        starts, number = ends, number + 1
+    return {"number": number, "starts_at": starts, "ends_at": ends}
+
+
 def add_season(conn: Connection, topic: int, number: int,
                starts_at: str | datetime, ends_at: str | datetime | None = None) -> int:
     """Crea una temporada. Si ya existe, solo se le puede poner fecha de fin."""

@@ -5,6 +5,7 @@ import { celebrateConfirmed, celebrateSigned, haptic, prepareParty } from "@/lib
 import { anotar, apuntarAsunto, ESTADO_DE_ESPERA, ESTADOS, esperaDe, otroVoto, vigilarLector, type Estado } from "@/lib/fases";
 import { avisarHoja, seguirVoto, sumarAlVoto, terminarVoto, useEnLinea, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
 import { ELECCION_SIN_WALLET, elegir, olvidarEleccion } from "@/lib/eleccion";
+import { tocaLaEdad } from "@/lib/cuenta";
 import { Cancelada, conTope } from "@/lib/espera";
 import { displayName, duration, pretty } from "@/lib/explorer";
 import { despertarGuia, empezarGuia, useGuia } from "@/lib/guiaDelVoto";
@@ -26,6 +27,7 @@ import AbrirXaman from "./AbrirXaman";
 import CintaTrasVotar from "./CintaTrasVotar";
 import { EscenaDelFan, PremioDelFan, useMomento } from "./MomentoDelFan";
 import CierreDeTemporada from "./CierreDeTemporada";
+import EdadDeTemporada from "./EdadDeTemporada";
 import EdadParaVotar from "./EdadParaVotar";
 import CompartirYForo from "./CompartirYForo";
 import EstadoDelVoto from "./EstadoDelVoto";
@@ -37,6 +39,7 @@ import { Invitacion } from "./PiezasDeCleanCount";
 import PostuladoImagen from "./PostuladoImagen";
 import { AnuncioDePractica, OfrecerPractica, PracticaGuardada } from "./Practica";
 import Precarga from "./Precarga";
+import PrimeraVez from "./PrimeraVez";
 import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
@@ -249,6 +252,14 @@ export default function VoteSheet({
   };
   // Mover antes de tiempo no es una opción: cuándo se podrá lo dice el estado, arriba.
   const choices = row ? voteChoices(status, row.candidate, now).filter((c) => c.action !== "move" || c.available) : [];
+
+  const temporada = choices.length > 0 && tocaLaEdad(wallet.member); // falta la pregunta de esta temporada
+  const preguntaba = useRef(false);
+  useEffect(() => {
+    // Al contestar, la pregunta se va con el foco: pasa a lo que ya se puede hacer.
+    if (preguntaba.current && !temporada) dialog.current?.querySelector<HTMLElement>(".choices button")?.focus();
+    preguntaba.current = temporada;
+  }, [temporada]);
 
   /** Un voto que quedó a medio firmar (la página se recargó) sigue donde iba. */
   function retomar(): boolean {
@@ -688,25 +699,18 @@ export default function VoteSheet({
                                alContestar={(anos) => void cast({ action: "free", costDrops: 0 }, false, anos)} />
               ) : (
                 <>
-                  <p>
-                    {t.conectar.gratis}{" "}
-                    {practice ? t.conectar.practica : wallet.votesIn ? t.unaFirma.que : t.conectar.xaman}
-                  </p>
-                  {wallet.votesIn && (
-                    <button ref={votarAsi} type="button" disabled={wallet.busy}
-                            // La solicitud que ya contestó su edad sigue donde iba.
-                            onClick={() => { setAceptada(true); setAviso(null); if (!retomar()) setConEdad(true); }}>
-                      {t.unaFirma.votar}
+                  <p>{t.conectar.gratis}{!wallet.votesIn && ` ${practice ? t.conectar.practica : t.conectar.xaman}`}</p>
+                  {wallet.votesIn ? (
+                    <PrimeraVez votarAsi={votarAsi} alConectar={() => { setAceptada(true); conectar(); }}
+                                // La solicitud que ya contestó su edad sigue donde iba.
+                                alVotar={() => { setAceptada(true); setAviso(null); if (!retomar()) setConEdad(true); }} />
+                  ) : (
+                    <button type="button" onClick={() => { setAceptada(true); conectar(); }} disabled={wallet.busy} {...acercarse}>
+                      {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica : t.conectar.conectarXaman}
                     </button>
                   )}
-                  <button type="button" className={wallet.votesIn ? "secondary" : undefined} onClick={() => { setAceptada(true); conectar(); }}
-                          disabled={wallet.busy} {...acercarse}>
-                    {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica
-                      : wallet.votesIn ? t.unaFirma.yaTengo : t.conectar.conectarXaman}
-                  </button>
                   <EsperaDeXaman sinDibujo />
                   <AnuncioDePractica conectar={() => { setAceptada(true); conectar(); }} />
-                  {wallet.votesIn && <p className="note">{t.unaFirma.yaTengoNota}</p>}
                 </>
               )}
               {sinWallet && esSuya && <p className="note">{t.conectar.guardado}</p>}
@@ -731,7 +735,12 @@ export default function VoteSheet({
           {/* Sin saber si ya usó su voto no se ofrece nada: podría pagar creyendo que es el primero. */}
           {step === "choose" && wallet.account && !statusReady && <p className="waiting" role="status">{t.estado.cargando}</p>}
 
-          {step === "choose" && wallet.account && !status.hidden && statusReady && (
+          {step === "choose" && wallet.account && !status.hidden && statusReady && temporada && (
+            <EdadDeTemporada alCerrar={() => dialog.current?.close()}
+                             sinCuenta={() => setAviso({ estado: "cancelado", texto: todos.cuenta.edad.sinCuenta.texto })} />
+          )}
+
+          {step === "choose" && wallet.account && !status.hidden && statusReady && !temporada && (
             <ul className="choices">
               {!practice && !statusKnown && (
                 <li className="note">{t.opciones.sinLector}</li>

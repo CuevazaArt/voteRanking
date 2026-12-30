@@ -25,7 +25,7 @@ from datetime import datetime
 from psycopg import Connection
 from psycopg_pool import ConnectionPool
 
-from . import paradigma
+from .catalog import season_now
 from .engine import GROUP_ONE_VOTE, SANCTIONED
 from .forum import ForumError, _iso, _now
 
@@ -37,21 +37,6 @@ _PROVEN = ("clean_case_wallets cw JOIN clean_cases c ON c.id = cw.case_id AND cw
            "JOIN wallet_sanctions s ON s.chain = c.chain AND s.address = cw.address AND s.banned_at IS NOT NULL ")
 # Lo que se corrigió se lee hasta el cierre, y por lo menos los mismos días que estuvo publicado.
 _STILL_SHOWN = "GREATEST(c.expires_at, k.at + (k.at - c.published_at)) > %(now)s"
-
-
-def season_now(conn: Connection, now: datetime) -> dict:
-    """La temporada que corre: la que comparten más temas abiertos. Si ninguno
-    tiene fecha de cierre, la del calendario (paradigma.py)."""
-    row = conn.execute(
-        "SELECT s.number, s.starts_at, s.ends_at FROM seasons s JOIN topics t ON t.id = s.topic_id "
-        "WHERE s.starts_at <= %(now)s AND s.ends_at > %(now)s AND (t.archived_at IS NULL OR t.archived_at > %(now)s) "
-        "GROUP BY s.number, s.starts_at, s.ends_at ORDER BY count(*) DESC, s.ends_at LIMIT 1", {"now": now}).fetchone()
-    if row is not None:
-        return row
-    starts, number = paradigma._parse(paradigma.FIRST_SEASON_STARTS_AT), 1
-    while (ends := paradigma.add_months(starts, paradigma.SEASON_MONTHS)) <= now:
-        starts, number = ends, number + 1
-    return {"number": number, "starts_at": starts, "ends_at": ends}
 
 
 class CleanCases:

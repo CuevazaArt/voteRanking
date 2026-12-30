@@ -29,6 +29,8 @@ export type Member = {
   nickname?: string | null;
   nickname_custom?: boolean;
   age?: "teen" | "adult" | null;
+  /** La contestó en otra temporada: se pregunta antes de su próximo voto (docs/CUENTA.md, sección 6). */
+  age_due?: boolean;
   /** Solo la propia persona: si el sitio calla de quién son sus votos (docs/VOTO_OCULTO.md). */
   votes_hidden?: boolean;
   /** Solo la propia persona: si quiso salir en el ranking de fans (docs/RANKING_DE_FANS.md). */
@@ -282,7 +284,7 @@ export const FORUM_CODES = [
   "grouping_topic", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
   "archived", "comments_hidden", "agent_wallet", "banned", "forum_banned", "under_review",
   "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "xaman_unavailable", "no_request", "bad_amount", "wrong_network", "wrong_wallet",
-  "bad_age", "age_set", "age_required", "pay_age",
+  "bad_age", "age_set", "age_lower", "age_required", "pay_age",
   "too_many_tastes", "bad_taste",
   "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",
   "ribbon_changed", "votes_hidden", "no_vote_here", "week_full", "social_age", "profile_closed", "no_vote", "own_challenge",
