@@ -29,6 +29,7 @@ import InvitacionAlJurado from "./InvitacionAlJurado";
 import LecturaDelVoto from "./LecturaDelVoto";
 import PorVotar from "./PorVotar";
 import PostuladoImagen from "./PostuladoImagen";
+import EtiquetaDeMiVoto from "./EtiquetaDeMiVoto";
 import Rico from "./Rico";
 import { AvanceDeLaSemana, SeguirDesdeTrove } from "./SeguirTema";
 import { FraseDeRivalidad } from "./Rivalidad";
@@ -318,9 +319,7 @@ function Ranking({ r, movidos, cadena, conArte, semana, alSeguir }: {
             <span className="my-img"><PostuladoImagen slug={c.candidate} size={48} /></span>
             <span className="my-name">
               {nombreDe(c.candidate)}
-              <span className="arena-mine">
-                {[c.gratis && mesa.tuVotoGratis, c.empujones > 0 && mesa.empujonesTuyos(c.empujones)].filter(Boolean).join(todos.comun.punto)}
-              </span>
+              <EtiquetaDeMiVoto voto={Boolean(c.gratis)} empujones={c.empujones} />
             </span>
             <span className="my-place">{c.total <= 0 ? todos.comun.sinVotos : c.empatado ? t.empatado(c.lugar, c.total) : t.candidato(c.lugar, c.total)}</span>
             {c.rivalidad && (
