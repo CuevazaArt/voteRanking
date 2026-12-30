@@ -191,6 +191,52 @@ test("si lo primero que se toca es el botón de sonido, se apaga sin que suene n
   assert.equal(await elegido(p), "on");
 }));
 
+const letrero = (p: Page) => p.locator(".teatro-letrero");
+
+test("el letrero: apagar desde ahí, como primer toque, no deja oír nada y se recuerda", () => en("/en/theater", CELULAR, null, async (p) => {
+  await letrero(p).waitFor({ timeout: 20_000 });
+  assert.equal(await letrero(p).locator("p").innerText(), EN.ajustes.letrero.espera);
+  await letrero(p).getByRole("button", { name: EN.ajustes.letrero.apagar }).tap();
+  await letrero(p).getByText(EN.ajustes.letrero.apagado).waitFor();
+  await p.waitForTimeout(600);
+  assert.deepEqual([(await apuntes(p)).contextos, (await apuntes(p)).notas.length], [0, 0]);
+  assert.equal(await elegido(p), "off");
+  assert.equal(await boton(p).getAttribute("aria-pressed"), "false");
+  await letrero(p).waitFor({ state: "detached" });
+  // Otra visita: sigue apagado y ya no hay nada que preguntar.
+  await p.evaluate(() => sessionStorage.clear());
+  await p.reload();
+  await enFuncion(p);
+  await p.waitForTimeout(400);
+  assert.equal(await letrero(p).count(), 0);
+}));
+
+test("el letrero sale en las dos primeras visitas, una vez en cada una; con el teclado, el foco no se pierde", () => en("/en/theater", ESCRITORIO, null, async (p) => {
+  for (let visita = 1; visita <= 3; visita++) {
+    if (visita > 1) { await p.evaluate(() => sessionStorage.clear()); await p.reload(); }
+    await enFuncion(p);
+    if (visita === 3) break;
+    await letrero(p).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await p.waitForFunction((n) => localStorage.getItem("vr-letrero-sonido") === String(n), visita);
+    await p.reload();
+    await enFuncion(p);
+    await p.waitForTimeout(400);
+    assert.equal(await letrero(p).count(), 0, "en la misma visita no se repite");
+  }
+  await p.waitForTimeout(400);
+  assert.equal(await letrero(p).count(), 0, "a la tercera ya no");
+  // Con el teclado: elegir y, cuando el letrero se va, seguir en el teatro.
+  await p.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
+  await p.reload();
+  await letrero(p).getByRole("button", { name: EN.ajustes.letrero.bajar }).focus();
+  await p.keyboard.press("Enter");
+  await letrero(p).getByText(EN.ajustes.letrero.bajo).waitFor();
+  assert.ok(await letrero(p).locator("p").evaluate((e) => document.activeElement === e), "el foco, en lo que contesta");
+  await letrero(p).waitFor({ state: "detached" });
+  await p.waitForFunction(() => Boolean(document.activeElement?.closest(".teatro-escenario")));
+  assert.equal(await p.evaluate(() => localStorage.getItem("vr-sound-low")), "on");
+}));
+
 test("quien ya lo había apagado sigue en silencio", () => en("/en/theater", ESCRITORIO, "off", async (p) => {
   await enFuncion(p);
   assert.equal(await boton(p).getAttribute("aria-pressed"), "false");
@@ -326,6 +372,15 @@ test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fies
     assert.ok(m.pico > 0.12, `${cual} casi no sale: ${enDecibeles(m.pico)}`);
   }
   assert.ok(primero.pico > otro.pico * 0.7, `el primer toque sale más bajo: ${enDecibeles(primero.pico)} contra ${enDecibeles(otro.pico)}`);
+  // Con el volumen bajo, el mismo toque sale unos 10 dB menos, y todavía se oye.
+  const hoja = p.locator("dialog[open]");
+  await hoja.getByRole("switch", { name: EN.ajustes.volumen.titulo }).click();
+  await p.keyboard.press("Escape");
+  await hoja.waitFor({ state: "detached" });
+  await calmado(p);
+  const bajito = await unToque();
+  console.log(`medida (volumen bajo): pico ${enDecibeles(bajito.pico)}, cuerpo ${bajito.dB} dB`);
+  assert.ok(bajito.pico > otro.pico * 0.22 && bajito.pico < otro.pico * 0.4, `${enDecibeles(bajito.pico)} contra ${enDecibeles(otro.pico)}`);
 }));
 
 test("apagar calla lo que va sonando, y encender contesta en el momento", () => en("/en/parties", ESCRITORIO, null, async (p) => {

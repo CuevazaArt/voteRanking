@@ -45,6 +45,13 @@ async function captura(p: Page, nombre: string) {
   await p.locator(".teatro").screenshot({ path: `${CAPTURAS}/${nombre}.png` });
 }
 
+/** La pantalla entera, como la ve la persona. */
+async function capturaDeTodo(p: Page, nombre: string) {
+  if (!CAPTURAS) return;
+  mkdirSync(CAPTURAS, { recursive: true });
+  await p.screenshot({ path: `${CAPTURAS}/${nombre}.png` });
+}
+
 const BEBIDAS = { galaxy: "dev-craft", topic: "programmers-drink", title: "What is the programmer's official drink?" };
 /** Los votos de cada quien al cierre de cada uno de los últimos ocho días. */
 const EN_LA_SEMANA: [string, string, number[]][] = [
@@ -519,6 +526,64 @@ test("la cinta del teatro cabe en los seis idiomas en un celular angosto", async
   } finally {
     await contexto.close();
   }
+});
+
+test("el letrero del sonido: en los seis idiomas cabe, no tapa nada que se toque ni la función, y no promete que ya suena", async () => {
+  const letrero = (p: Page) => p.locator(".teatro-letrero");
+  /** Lo que el letrero tapa: nada de esto puede quedar debajo. */
+  const tapa = (p: Page) => letrero(p).evaluate((l) => {
+    const c = l.getBoundingClientRect();
+    const debajo = [...document.querySelectorAll(".teatro canvas, .teatro button, .teatro a, .teatro summary")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return !l.contains(e) && r.width > 0 && r.right > c.left + 1 && r.left < c.right - 1 && r.bottom > c.top + 1 && r.top < c.bottom - 1;
+    }).map((e) => `${e.tagName} ${e.textContent}`);
+    return { debajo, sobra: c.left < 0 || c.right > innerWidth || [...l.children].some((e) => { const r = e.getBoundingClientRect(); return r.left < c.left || r.right > c.right; }) };
+  });
+  const seVeLibre = async (p: Page, como: string) => assert.deepEqual(await tapa(p), { debajo: [], sobra: false }, como);
+  await Promise.all((["en", "es", "de", "pt", "ja", "ko"] as const).map((idioma) => conPortada(CELULAR, idioma, async (p) => {
+    const t = DICCIONARIOS[idioma].ajustes.letrero;
+    await letrero(p).waitFor({ timeout: 25_000 });
+    assert.equal(await letrero(p).getAttribute("data-estado"), "espera");
+    assert.equal(await letrero(p).locator("p").innerText(), t.espera);
+    await p.waitForTimeout(500);
+    if (idioma === "es") await capturaDeTodo(p, "letrero-al-cargar-es");
+    await letrero(p).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await seVeLibre(p, `${idioma}, antes del toque`);
+    await capturaDeTodo(p, `letrero-1-${idioma}`);
+    if (idioma === "en") {
+      const { violations } = await new AxeBuilder({ page: p }).include(".teatro-letrero").withTags(ETIQUETAS).analyze();
+      assert.deepEqual(violations.map((v) => v.id), []);
+    }
+    // Un toque donde no hay nada: la música entra y el letrero lo dice.
+    await p.locator("#teatro-titulo").tap();
+    await p.locator('.teatro-letrero[data-estado="suena"]').waitFor();
+    assert.equal(await letrero(p).locator("p").innerText(), t.suena);
+    await seVeLibre(p, `${idioma}, sonando`);
+    if (idioma === "es") await capturaDeTodo(p, "letrero-2-es");
+    // Las dos elecciones, una en cada mitad de los idiomas: contesta y dice dónde se cambia.
+    const como = ["en", "de", "ja"].includes(idioma) ? "bajo" : "apagado";
+    await letrero(p).getByRole("button", { name: como === "bajo" ? t.bajar : t.apagar, exact: true }).tap();
+    await p.locator(`.teatro-letrero[data-estado="${como}"]`).waitFor();
+    assert.equal(await letrero(p).locator("p").innerText(), t[como]);
+    assert.equal(await letrero(p).locator("button").count(), 0);
+    await seVeLibre(p, `${idioma}, elegido`);
+    if (idioma === "es" || idioma === "en") await capturaDeTodo(p, `letrero-3-${idioma}`);
+    assert.deepEqual(await p.evaluate(() => [localStorage.getItem("vr-sound"), localStorage.getItem("vr-sound-low")]), como === "bajo" ? [null, "on"] : ["off", null]);
+    await letrero(p).waitFor({ state: "detached", timeout: 10_000 });
+  })));
+  // En lo más angosto y en computadora también cabe.
+  await Promise.all(([["320", { ...CELULAR, viewport: { width: 320, height: 720 } }, "de"], ["computadora", ESCRITORIO, "en"]] as const).map(([nombre, como, idioma]) => conPortada(como, idioma, async (p) => {
+    await letrero(p).waitFor({ timeout: 25_000 });
+    await letrero(p).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await p.waitForTimeout(500);
+    await seVeLibre(p, nombre);
+    await capturaDeTodo(p, `letrero-${nombre}`);
+    // Quien no toca nada: el letrero le deja su lugar a lo escrito.
+    await p.locator('.teatro[data-momento="marcador"]').waitFor({ timeout: 30_000 });
+    await letrero(p).waitFor({ state: "detached" });
+    await p.waitForTimeout(700);
+    assert.equal(await seVe(p, ".teatro-resultado"), 1);
+  })));
 });
 
 test("con uno, con ninguno, con dos empatados y con tres: siempre hay función, y dice la verdad", async () => {

@@ -21,7 +21,13 @@ export const AJUSTES_KO: typeof AJUSTES_ES = {
     otroAparato: "이 기능은 휴대폰용이에요. 휴대폰에서 voteRanking을 열고 톱니바퀴를 탭하세요.",
   },
   sonido: "파티의 음악과 효과음이에요.",
+  volumen: { titulo: "작은 소리", que: "음악과 파티, 터치 소리가 더 작게 나요." },
   toques: { titulo: "터치 소리", que: "버튼과 링크를 누르면 마림바 소리가 짧게 나요.", primero: "먼저 소리를 켜 주세요." },
+  letrero: {
+    nombre: "극장 소리", espera: "탭하면 소리가 나요", suena: "음악이 나오고 있어요", bajar: "작게", apagar: "끄기",
+    bajo: "소리를 줄였어요. 설정에서 바꿀 수 있어요.",
+    apagado: "소리를 껐어요. 위쪽 스피커로 켤 수 있어요.",
+  },
   animaciones: "움직이는 모든 것이에요. 끄면 사이트가 멈춰 있어요.",
   cuenta: {
     titulo: "내 계정",

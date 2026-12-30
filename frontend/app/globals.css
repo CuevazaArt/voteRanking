@@ -2232,6 +2232,21 @@ html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-datos { opacity:
   margin: 12px 0; font-size: 1.15rem; font-weight: 700; max-width: 60ch;
 }
 .teatro-resultado, .teatro-datos { transition: opacity 0.5s var(--ease); }
+/* El letrero del sonido (components/LetreroDelSonido.tsx): sale donde lo escrito todavía
+   espera, sin mover nada. Mientras está, lo escrito sigue esperando. */
+.teatro-letrero {
+  position: absolute; top: calc(100% + 6px); left: 16px; z-index: 3; max-width: calc(100% - 32px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 6px 4px 14px;
+  background: var(--panel-2); border: 1px solid var(--gold); border-radius: 26px;
+  animation: letrero-sale 0.35s var(--ease);
+}
+.teatro-letrero svg { flex: none; color: var(--turquesa); }
+.teatro-letrero p { margin: 0; padding: 4px 6px 4px 0; font-weight: 700; line-height: 1.25; }
+.teatro-letrero p:focus { outline: none; }
+.teatro-letrero button { min-height: 44px; padding: 6px 14px; font-size: 0.95rem; }
+.teatro-letrero:is([data-estado="bajo"], [data-estado="apagado"]) { flex-wrap: nowrap; min-height: 54px; }
+.teatro:has(.teatro-letrero) .teatro-resultado { opacity: 0; }
+@keyframes letrero-sale { from { opacity: 0; translate: 0 -6px; } }
 .teatro-acciones { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }
 .teatro-acciones .voto-b { background: var(--turquesa); box-shadow: 0 4px 0 #127a6e; }
 .teatro-acciones .voto-b:active { box-shadow: 0 1px 0 #127a6e; }

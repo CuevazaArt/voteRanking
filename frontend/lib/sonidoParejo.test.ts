@@ -47,7 +47,7 @@ test("todo lo que se toca contesta, una sola vez, sin que nadie se lo pida", asy
 /** Por dónde sale una nota: la toma del toque o, si es de la fiesta, la salida de la fiesta. */
 function salidaDe(i: number) {
   let n = notas[i].sale!;
-  while (n.va?.va?.va) n = n.va; // toma -> toques -> bocina, sin compresor; fiesta -> compresor -> bocina
+  while (n.va?.va?.va?.va) n = n.va; // toma -> toques -> volumen -> bocina, sin compresor; fiesta -> compresor -> volumen -> bocina
   return n;
 }
 

@@ -13,6 +13,7 @@ import { calidadGuardada, CALIDADES, CLAVE_DE_CALIDAD } from "@/lib/fiesta/calid
 import CompartirYForo from "./CompartirYForo";
 import EligeFavorito from "./EligeFavorito";
 import { Enlace, useTextos } from "./Idioma";
+import LetreroDelSonido from "./LetreroDelSonido";
 import TuLado from "./TuLado";
 import type { Musica } from "./CintaDelTeatro";
 import type { Pulso } from "@/lib/fiesta/ajustes";
@@ -637,6 +638,7 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
             <span aria-hidden="true">▶</span> {etiquetaJugar}
           </button>
         </div>
+        <LetreroDelSonido momento={enFuncion && vista.que === "duelo" ? momento : null} alSalir={() => llevaElFoco(() => saltarRef.current)} />
       </div>
       <p className="teatro-resultado">{frases.join(p.entreFrases)}</p>
       {!muestra && (
