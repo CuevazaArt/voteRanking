@@ -19,6 +19,7 @@ from voteranking_indexer.forum import Forum, ForumError
 from voteranking_indexer.gracias import support_memo
 from voteranking_indexer.idiomas import SITE_LANGS
 from voteranking_indexer.memo import VoteMemo, parse_memos
+from voteranking_indexer.profiles import Social
 from voteranking_indexer.traduccion import Translations, load_entries
 from voteranking_indexer.xaman import WalletRequests, XamanApi, XamanDown
 
@@ -114,7 +115,7 @@ def test_sign_in_is_free_short_and_says_where_it_is_from(requests, x):
     body = x.made[asked["uuid"]]["body"]
     assert body["txjson"] == {"TransactionType": "SignIn"}
     assert body["options"] == {"force_network": "TESTNET", "expire": 5, "return_url": {
-        "app": f"https://{SITE}/es/t/flavors", "web": f"https://{SITE}/es/t/flavors"}}
+        "app": f"https://{SITE}/es/t/flavors?back=xaman", "web": f"https://{SITE}/es/t/flavors?back=xaman"}}
     assert SITE in body["custom_meta"]["instruction"]
     assert asked["link"].startswith("https://xumm.app/sign/") and asked["qr"]
     # El número que abre la sesión no viaja en nada que se le mande a la persona o a Xaman.
@@ -209,7 +210,7 @@ def test_one_signature_votes_and_opens_the_account(requests, x, somewhere):
         "TransactionType": "Payment", "Destination": PROJECT, "Amount": "1", "LastLedgerSequence": 100}
     assert parse_memos(tx["Memos"]) == VoteMemo(somewhere["topic"], somewhere["candidate"])
     assert body["options"] == {"force_network": "TESTNET", "expire": 5, "return_url": {
-        "app": f"https://{SITE}/es/topic/x", "web": f"https://{SITE}/es/topic/x"}}
+        "app": f"https://{SITE}/es/topic/x?back=xaman", "web": f"https://{SITE}/es/topic/x?back=xaman"}}
     # Lo que se lee dice las dos cosas, y de qué sitio es.
     said = body["custom_meta"]["instruction"]
     assert somewhere["name"] in said and "con la misma firma entras" in said and SITE in said
@@ -356,9 +357,66 @@ def test_a_vote_can_only_go_to_the_project(requests, x):
     assert parse_memos(body["txjson"]["Memos"]) == VoteMemo("flavors", "vanilla")
     assert body["user_token"] == PUSH and asked["pushed"] is True
     assert body["options"]["force_network"] == "TESTNET" and body["options"]["expire"] == 10
-    assert body["options"]["return_url"]["web"] == f"https://{SITE}/en/t/flavors"
+    assert body["options"]["return_url"]["web"] == f"https://{SITE}/en/t/flavors?back=xaman"
     moved = requests.create(ana, "vote", topic="flavors", candidate="vanilla", move=True, amount=1)
     assert parse_memos(x.made[moved["uuid"]]["body"]["txjson"]["Memos"]).move is True
+
+
+# ================= Solo firma la wallet conectada (docs/FIRMA_EN_XAMAN.md, sección 7) =================
+
+def _signers(x, asked) -> list[str] | None:
+    return x.made[asked["uuid"]]["body"]["options"].get("signers")
+
+
+def _ask_all(requests, member) -> list[dict]:
+    """Todo lo que paga una wallet conectada: votar, mover, un Empujón y apoyar."""
+    return [requests.create(member, "vote", topic="flavors", candidate="vanilla", amount=1),
+            requests.create(member, "vote", topic="flavors", candidate="vanilla", amount=1, move=True),
+            requests.create(member, "vote", topic="flavors", candidate="vanilla", amount=2000),
+            requests.create(member, "support", amount=1_000_000)]
+
+
+def test_only_the_connected_wallet_can_sign_what_it_pays(forum, x):
+    requests = WalletRequests(forum, x, secret="el-secreto", only_connected=Social("1"))
+    ana = enter(requests, x)
+    for asked in _ask_all(requests, ana):
+        assert _signers(x, asked) == [ANA] and asked["only"] == ANA
+    # La wallet sale de la sesión y no del navegador: la de otra persona nunca se cuela.
+    leo = enter(requests, x, LEO)
+    assert _signers(x, _ask_all(requests, leo)[0]) == [LEO]
+
+
+def test_it_can_be_tried_with_one_wallet_first(forum, x):
+    requests = WalletRequests(forum, x, secret="el-secreto", only_connected=Social(f" {ANA} "))
+    ana, leo = enter(requests, x), enter(requests, x, LEO)
+    assert all(_signers(x, asked) == [ANA] for asked in _ask_all(requests, ana))
+    assert all(_signers(x, asked) is None and "only" not in asked for asked in _ask_all(requests, leo))
+
+
+def test_switched_off_every_request_goes_as_before(forum, x):
+    for switch in (None, Social("")):
+        requests = WalletRequests(forum, x, secret="el-secreto", only_connected=switch)
+        assert all(_signers(x, asked) is None and "only" not in asked for asked in _ask_all(requests, enter(requests, x)))
+
+
+def test_who_has_not_connected_yet_can_sign_with_any_account(forum, x, somewhere):
+    requests = WalletRequests(forum, x, secret="el-secreto", only_connected=Social("1"))
+    assert _signers(x, requests.start_sign_in(now=NOW)) is None
+    assert _signers(x, requests.start_vote_sign_in(somewhere["topic"], somewhere["candidate"], 30, now=NOW)) is None
+
+
+def test_the_list_is_signed_by_the_project_and_not_by_the_admin(forum, x, monkeypatch):
+    requests = WalletRequests(forum, x, secret="el-secreto", only_connected=Social("1"))
+    monkeypatch.setattr(forum, "list_memo", lambda *_: {"Memo": {}})
+    asked = requests.create(enter(requests, x, ADMIN), "fingerprint", topic="flavors", number=1)
+    assert x.made[asked["uuid"]]["body"]["txjson"]["Account"] == PROJECT and _signers(x, asked) is None
+
+
+def test_the_switch_comes_from_the_environment(monkeypatch):
+    monkeypatch.delenv("VR_SOLO_LA_CONECTADA", raising=False)
+    assert Settings.from_env().only_connected == ""
+    monkeypatch.setenv("VR_SOLO_LA_CONECTADA", f" {ANA} ")
+    assert Settings.from_env().only_connected == ANA
 
 
 def test_xaman_says_who_the_vote_is_for_and_what_it_costs(requests, x, pool, magos):
@@ -539,7 +597,7 @@ def test_through_the_api(forum, x):
     web = TestClient(app)
     assert web.get("/jury-room/me").json()["account"]["server_requests"] is True
     asked = web.post("/jury-room/sign-in/wallet", json={"back": "/es"}, headers={"X-VR-Sitio": SITE}).json()
-    assert x.made[asked["uuid"]]["body"]["options"]["return_url"]["app"] == f"https://{SITE}/es"
+    assert x.made[asked["uuid"]]["body"]["options"]["return_url"]["app"] == f"https://{SITE}/es?back=xaman"
     ids = {"nonce": asked["nonce"], "uuid": asked["uuid"]}
     assert web.post("/jury-room/sign-in/wallet/check", json=ids).json()["meta"]["signed"] is False
     x.sign(asked["uuid"])
@@ -566,7 +624,7 @@ def test_voting_in_through_the_api(forum, x, somewhere):
     assert web.post("/jury-room/sign-in/vote", json={**ask, "years": 9}).json() == {"member": None}
     assert web.post("/jury-room/sign-in/vote", json={**ask, "years": None}).status_code == 422
     asked = web.post("/jury-room/sign-in/vote", json=ask, headers={"X-VR-Sitio": SITE}).json()
-    assert x.made[asked["uuid"]]["body"]["options"]["return_url"]["app"] == f"https://{SITE}/es"
+    assert x.made[asked["uuid"]]["body"]["options"]["return_url"]["app"] == f"https://{SITE}/es?back=xaman"
     x.sign(asked["uuid"])
     ids = {"nonce": asked["nonce"], "uuid": asked["uuid"]}
     assert "token" not in web.post("/jury-room/sign-in/wallet/check", json={**ids, "look_only": True}).json()

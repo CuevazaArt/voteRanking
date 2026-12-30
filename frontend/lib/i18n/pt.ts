@@ -931,6 +931,13 @@ export const PT: Textos = {
     /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
     otraVez: "Abrir o Xaman de novo",
     noSalio: "O pedido não apareceu no Xaman? Abra de novo por aqui. É o mesmo pedido, então nada é assinado duas vezes.",
+    soloEsa: "Só {cuenta}, a conta que você conectou aqui, pode assinar. Se o Xaman disser que não tem essa conta, saia aqui e conecte com a que você usa lá.",
+    otroNavegador: {
+      titulo: "Você está em outro navegador",
+      que: "Você começou em outro. Se já assinou no Xaman, ficou lá: volte para ele e você verá sua conta e seu voto.",
+      consejo: "O Xaman volta no navegador padrão do seu celular. Abra o voteRanking nele desde o início e isso não vai acontecer.",
+      cerrar: "Entendi",
+    },
     qrAlt: "QR code para conectar com o Xaman",
     qrPie: "No computador: escaneie com o Xaman.",
     hoja: {

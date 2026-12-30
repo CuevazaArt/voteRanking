@@ -642,7 +642,7 @@ export default function VoteSheet({
             <div className="sheet-status sheet-firma">
               {prompt && (
                 <>
-                  <AbrirXaman link={prompt.link} texto={t.firma.abrir} vista={abierta}
+                  <AbrirXaman link={prompt.link} texto={t.firma.abrir} vista={abierta} solo={prompt.solo}
                               alTocar={() => anotar("firmar", "tapped the button that opens the wallet")} />
                   <p className="note firma-vuelta">{t.firma.vuelta}</p>
                   {prompt.qr && (

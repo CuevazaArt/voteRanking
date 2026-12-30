@@ -17,7 +17,8 @@ export type VoteRequest = {
 // wallet (en el celular), un código QR (en la computadora) y si además se
 // mandó un aviso al teléfono.
 // `qrDelVoto`: con qué forma del QR hacia la web va este voto, si lo lleva (docs/QR_DEL_VOTO.md). Hoy siempre es "bits".
-export type SignPrompt = { link: string; qr?: string; pushed: boolean; qrDelVoto?: "letters" | "bits" };
+// `solo`: la única cuenta que Xaman deja firmar, si la solicitud lo dice (docs/FIRMA_EN_XAMAN.md, sección 7).
+export type SignPrompt = { link: string; qr?: string; pushed: boolean; qrDelVoto?: "letters" | "bits"; solo?: string };
 
 /** A dónde va un voto. Queda apuntado con su solicitud para poder retomarla. */
 export type VoteTarget = { galaxy: string; topic: string; candidate: string; move: boolean };
