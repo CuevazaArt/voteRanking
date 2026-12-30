@@ -28,4 +28,10 @@ test("la fiesta suena sin toque desde el ícono; en una pestaña nueva espera el
   assert.equal(p.contextos.length, 2);
   p.contextos[1].permite();
   assert.ok(p.notas.length > una);
+  // Con el audio recién nacido, la fanfarria espera a que el compresor se suelte; un toque no pasa por él y sale ya.
+  assert.ok(p.notas[una].cuando >= 0.2, `la fanfarria, a los ${p.notas[una].cuando} s`);
+  p.pasan(100);
+  const antes = p.notas.length;
+  p.toca(["button"]);
+  assert.ok(p.notas[antes].cuando < 0.15, `el toque, a los ${p.notas[antes].cuando} s`);
 });

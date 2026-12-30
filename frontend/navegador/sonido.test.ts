@@ -57,7 +57,7 @@ after(async () => {
 type Apuntes = {
   contextos: number; notas: { pedida: number; para: number }[]; bajadas: number;
   /** Lo más fuerte que ha salido hacia la bocina desde que se puso en cero, y la energía de ese rato. */
-  pico: number; energia: number;
+  pico: number; energia: number; desde: number;
 };
 
 // Playwright mira la página como si la persona la hubiera tocado (cada
@@ -78,22 +78,29 @@ async function en(
     if (!deVerdad) Object.defineProperty(Navigator.prototype, "userActivation", { value: undefined });
     localStorage.setItem("vr_medicion", "no");
     if (typeof valor === "string" && !localStorage.getItem("vr-sound")) localStorage.setItem("vr-sound", valor);
-    const apuntes: Apuntes = { contextos: 0, notas: [], bajadas: 0, pico: 0, energia: 0 };
+    const apuntes: Apuntes = { contextos: 0, notas: [], bajadas: 0, pico: 0, energia: 0, desde: 0 };
     Object.assign(window, { apuntes });
     // Un medidor en todo lo que se conecta a la bocina: lo que se mide es lo que se oiría.
     const conecta = AudioNode.prototype.connect as (this: AudioNode, a: AudioNode | AudioParam, ...que: number[]) => AudioNode;
     AudioNode.prototype.connect = function (this: AudioNode, a: AudioNode | AudioParam, ...que: number[]) {
       if (a === this.context.destination) {
         const medidor = this.context.createAnalyser();
-        medidor.fftSize = 2048;
-        const onda = new Float32Array(2048);
+        // Guarda dos tercios de segundo: si la página está ocupada y tarda en mirar, no se le va un toque.
+        medidor.fftSize = 32768;
+        const onda = new Float32Array(32768);
+        const ritmo = this.context.sampleRate;
         conecta.call(this, medidor);
         setInterval(() => {
           medidor.getFloatTimeDomainData(onda);
+          // Solo lo que salió desde que se puso en cero.
+          const viejo = Math.max(0, onda.length - Math.floor((performance.now() - apuntes.desde) / 1000 * ritmo));
           let suma = 0;
-          for (const x of onda) { apuntes.pico = Math.max(apuntes.pico, Math.abs(x)); suma += x * x; }
-          apuntes.energia = Math.max(apuntes.energia, suma / onda.length);
-        }, 15);
+          for (let i = viejo; i < onda.length; i++) {
+            apuntes.pico = Math.max(apuntes.pico, Math.abs(onda[i]));
+            suma += onda[i] ** 2 - (i - viejo >= 2048 ? onda[i - 2048] ** 2 : 0);
+            if (i - viejo >= 2047) apuntes.energia = Math.max(apuntes.energia, suma / 2048);
+          }
+        }, 60);
       }
       return conecta.call(this, a, ...que);
     } as typeof AudioNode.prototype.connect;
@@ -233,7 +240,7 @@ test("con las reglas de verdad del navegador: callado hasta un toque real", () =
 const cuantas = async (p: Page) => (await apuntes(p)).notas.length;
 /** Mide lo que sale hacia la bocina mientras pasa `ms`. */
 async function mide(p: Page, haz: () => Promise<unknown>, ms = 700) {
-  await p.evaluate(() => Object.assign((window as unknown as { apuntes: Apuntes }).apuntes, { pico: 0, energia: 0 }));
+  await p.evaluate(() => Object.assign((window as unknown as { apuntes: Apuntes }).apuntes, { pico: 0, energia: 0, desde: performance.now() }));
   await haz();
   await p.waitForTimeout(ms);
   const { pico, energia } = await apuntes(p);
@@ -289,8 +296,13 @@ for (const ruta of ["/en", "/en/guide/wallet", "/en/help", "/en/trove", "/en/jur
 }
 
 test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fiesta", () => en("/en/identity", { ...ESCRITORIO, reducedMotion: "reduce" }, null, async (p) => {
-  await p.locator("h1").first().click();
+  // Lo primero que se toca en la página, que además despierta el audio: el botón de Ajustes.
+  const unToque = () => mide(p, () => p.locator(".ajustes-boton:visible").first().click());
+  const primero = await unToque();
   await p.locator(".sound-toggle:not([data-espera])").waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator("dialog[open]").waitFor({ state: "detached" });
+  await calmado(p);
   const silencio = await mide(p, async () => {}, 300);
   assert.ok(silencio.pico < 0.001, `sin tocar nada hay señal: ${silencio.pico}`);
   const botones = p.locator(".id-sonidos button");
@@ -306,14 +318,14 @@ test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fies
     assert.ok(m.pico > 0.05, `${nombre} casi no sale: ${enDecibeles(m.pico)}`);
     assert.ok(m.pico <= 1, `${nombre} satura`);
   }
-  // Un toque cualquiera: el del botón de Ajustes.
+  // El primer toque de la página sale tan fuerte como los que siguen.
   await calmado(p);
-  const toque = await mide(p, () => p.locator(".ajustes-boton:visible").first().click());
-  console.log(`medida (un toque): pico ${enDecibeles(toque.pico)}, cuerpo ${toque.dB} dB`);
-  assert.ok(toque.pico > 0.12, `el toque casi no sale: ${enDecibeles(toque.pico)}`);
-  // El primero de la página sale igual que los demás: ninguno pierde su golpe por llegar tarde.
-  const primero = medidas["Tapping a button"].pico;
-  assert.ok(primero > toque.pico * 0.7, `el primer toque sale más bajo: ${enDecibeles(primero)} contra ${enDecibeles(toque.pico)}`);
+  const otro = await unToque();
+  for (const [cual, m] of [["el primer toque", primero], ["otro toque", otro]] as const) {
+    console.log(`medida (${cual}): pico ${enDecibeles(m.pico)}, cuerpo ${m.dB} dB`);
+    assert.ok(m.pico > 0.12, `${cual} casi no sale: ${enDecibeles(m.pico)}`);
+  }
+  assert.ok(primero.pico > otro.pico * 0.7, `el primer toque sale más bajo: ${enDecibeles(primero.pico)} contra ${enDecibeles(otro.pico)}`);
 }));
 
 test("apagar calla lo que va sonando, y encender contesta en el momento", () => en("/en/parties", ESCRITORIO, null, async (p) => {

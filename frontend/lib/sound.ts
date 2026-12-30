@@ -330,6 +330,7 @@ export function siteAudio(forParty = false): AudioContext | null {
     if (!Ctx) return null;
     const mine = new Ctx();
     context = mine;
+    mixer(mine); // desde ya: cuando llegue la fiesta, el compresor ya se soltó
     mine.onstatechange = () => {
       if (context !== mine || !soundAwake()) return;
       window.dispatchEvent(new Event(AWAKE_EVENT));
@@ -520,11 +521,22 @@ export function answerTouches(): () => void {
 
 // ---- Por dónde sale ----
 
-/** Los sonidos salen por `effects` y la música por `music`: así la fiesta puede bajar la música, y apagar lo calla todo. */
-let mix: { ctx: AudioContext; effects: GainNode; music: GainNode; end: AudioNode } | null = null;
+/**
+ * Los toques salen por `taps`, lo demás por `effects` y la música por `music`:
+ * así la fiesta puede bajar la música, y apagar lo calla todo. `end`: a dónde
+ * llega cada salida.
+ */
+let mix: { ctx: AudioContext; taps: GainNode; effects: GainNode; music: GainNode; end: AudioNode } | null = null;
+/** Lo que el compresor le sube a un sonido suave: los toques no pasan por él y salen igual de fuertes. */
+const MAKEUP = 1.5;
 let noise: AudioBuffer | null = null;
 
-/** Todo pasa por un compresor suave: muchas notas juntas no saturan. */
+/**
+ * La fiesta pasa por un compresor suave: muchas notas juntas no saturan. Pero
+ * un compresor recién hecho nace apretado y tarda un rato en soltarse: lo primero
+ * que sonaba en cada página salía 12 dB más bajo. Por eso los toques no pasan por
+ * él, y la fiesta espera a que se suelte (`LOOSE`).
+ */
 function mixer(ctx: AudioContext) {
   if (mix?.ctx !== ctx) {
     const compressor = ctx.createDynamicsCompressor();
@@ -533,12 +545,18 @@ function mixer(ctx: AudioContext) {
     compressor.connect(ctx.destination);
     const effects = ctx.createGain();
     effects.connect(compressor);
+    const taps = ctx.createGain();
+    taps.gain.value = MAKEUP;
+    taps.connect(ctx.destination);
     const music = ctx.createGain();
     music.connect(ctx.destination);
-    mix = { ctx, effects, music, end: compressor };
+    mix = { ctx, taps, effects, music, end: compressor };
   }
   return mix;
 }
+
+/** Segundos del reloj del audio en que un compresor recién hecho ya se soltó. */
+const LOOSE = 0.2;
 
 /** Por dónde sale la música del teatro y de las fiestas. Quien la toca trae su propio compresor. */
 export const musicOutput = (ctx: AudioContext): AudioNode => mixer(ctx).music;
@@ -557,9 +575,14 @@ function hush() {
   waiting = waiting.filter((w) => w.kind === "music");
   touch = null;
   if (!mix) return;
-  const { ctx, effects, end } = mix;
-  effects.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
-  setTimeout(() => effects.disconnect(), 300);
+  const { ctx, taps, effects, end } = mix;
+  for (const old of [taps, effects]) {
+    old.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+    setTimeout(() => old.disconnect(), 300);
+  }
+  mix.taps = ctx.createGain();
+  mix.taps.gain.value = MAKEUP;
+  mix.taps.connect(ctx.destination);
   mix.effects = ctx.createGain();
   mix.effects.connect(end);
 }
@@ -616,7 +639,7 @@ const lasts = (notes: Note[]) => Math.max(0, ...notes.map((n) => n.at + n.length
 /** Toca unas notas. Los truenos van con el dibujo: si el audio despertó tarde, se saltan los que ya se vieron. */
 function play(notes: Note[], how: How = SHORT) {
   begin(how, lasts(notes), (ctx, out, late) => schedule(ctx, out, how.kind !== "thunder" || !late ? notes
-    : notes.filter((n) => n.at >= late).map((n) => ({ ...n, at: n.at - late }))));
+    : notes.filter((n) => n.at >= late).map((n) => ({ ...n, at: n.at - late })), how.kind === "touch" ? 0 : LOOSE));
 }
 
 /** Lo que espera a que la página se vuelva a ver: cómo olvidarlo. */
@@ -637,7 +660,7 @@ function begin(how: How, seconds: number, plays: (ctx: AudioContext, out: AudioN
   }
   withAudio((ctx, late) => {
     const take = ctx.createGain();
-    take.connect(mixer(ctx).effects);
+    take.connect(kind === "touch" ? mixer(ctx).taps : mixer(ctx).effects);
     onTake?.(take);
     if (kind === "party") duck(ctx, seconds);
     plays(ctx, take, late);
@@ -652,9 +675,9 @@ function begin(how: How, seconds: number, plays: (ctx: AudioContext, out: AudioN
  */
 const AHEAD = 0.03;
 
-function schedule(ctx: AudioContext, out: AudioNode, notes: Note[]) {
+function schedule(ctx: AudioContext, out: AudioNode, notes: Note[], from = 0) {
   noiseBuffer(ctx); // hacerlo toma un rato la primera vez: antes de ver la hora
-  const now = ctx.currentTime + AHEAD;
+  const now = Math.max(from, ctx.currentTime + AHEAD);
   for (const note of notes) {
     const t = now + note.at;
     if (note.voice === "marimba") {

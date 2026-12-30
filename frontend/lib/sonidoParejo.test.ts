@@ -44,10 +44,10 @@ test("todo lo que se toca contesta, una sola vez, sin que nadie se lo pida", asy
   s.ribbonDrop(3, 10);
   assert.equal(pide(() => p.toca(BOTON)), 0);
 });
-/** Por dónde sale una nota: de su volumen propio al del sonido entero. */
+/** Por dónde sale una nota: la toma del toque o, si es de la fiesta, la salida de la fiesta. */
 function salidaDe(i: number) {
   let n = notas[i].sale!;
-  while (n.va?.va?.va?.va) n = n.va; // toma -> efectos -> compresor -> bocina
+  while (n.va?.va?.va) n = n.va; // toma -> toques -> bocina, sin compresor; fiesta -> compresor -> bocina
   return n;
 }
 
@@ -104,10 +104,14 @@ test("mientras el audio despierta no se amontona nada: de cada clase, lo último
 
 test("apagar calla lo que iba sonando y olvida lo que esperaba", async () => {
   p.pasan(1000);
+  p.toca(BOTON);
+  const deLosToques = salidaDe(notas.length - 1).va!;
+  p.pasan(1000);
   s.fanfare(5);
-  const nota = salidaDe(notas.length - 1);
+  const deLaFiesta = salidaDe(notas.length - 1);
+  assert.notEqual(deLaFiesta, deLosToques);
   s.setSoundEnabled(false);
-  assert.equal(nota.va?.gain.cambios.at(-1)?.a, 0);
+  for (const salida of [deLosToques, deLaFiesta]) assert.equal(salida.gain.cambios.at(-1)?.a, 0);
   assert.equal(pide(() => { p.toca(BOTON); s.fanfare(1); s.cue("rise"); s.ribbonDrop(0, 5); }), 0);
   p.esconde();
   s.setSoundEnabled(true);
