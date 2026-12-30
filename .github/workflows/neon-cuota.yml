@@ -1,6 +1,6 @@
 # Aviso de cuota de Neon (revisión de ataques, hallazgo A3, 19 de diciembre de 2026).
-# Cada día lee cuántas horas de cómputo lleva la base en el mes. Si pasa la
-# mitad de la cuota, o al ritmo actual se acabaría antes de fin de mes,
+# Cada día lee cuántas horas de cómputo y cuánto tráfico lleva la base en el mes. Si pasa
+# la mitad de una de las dos cuotas, o al ritmo actual se acabaría antes de fin de mes,
 # abre un issue (uno a la vez). Necesita los secretos NEON_API_KEY y
 # NEON_PROJECT_ID (primero en Bitwarden); sin ellos no hace nada.
 name: Cuota de Neon

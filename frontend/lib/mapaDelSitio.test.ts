@@ -25,8 +25,22 @@ test("las páginas del mapa existen y ninguna pide quedar fuera de los buscadore
   }
 });
 
-test("todo se puede leer menos el puente del foro", () => {
-  assert.deepEqual(permisosDeLectura(SITIO), {
-    rules: { userAgent: "*", allow: "/", disallow: "/api/" }, sitemap: "https://example.test/sitemap.xml",
-  });
+/** ¿Puede un robot leer esta dirección? Como lo entienden los buscadores: gana la regla más larga. */
+const puedeLeer = (direccion: string, prohibidas: string[]) => !prohibidas.some((regla) =>
+  new RegExp(`^${regla.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*")}`).test(direccion));
+
+test("se puede leer todo menos el puente del foro y las vistas repetidas del mapa, la búsqueda y el histórico", () => {
+  const { rules, sitemap } = permisosDeLectura(SITIO);
+  assert.equal(sitemap, "https://example.test/sitemap.xml");
+  const [todos, tarjetas] = rules as { userAgent: string | string[]; allow: string; disallow: string | string[] }[];
+  assert.equal(todos!.userAgent, "*");
+  assert.equal(todos!.allow, "/");
+  const no = todos!.disallow as string[];
+  for (const d of ["/api/names", "/en/galaxy?at=node:12", "/ja/galaxy?at=random", "/en/search?q=Nature", "/de/archive?page=2"]) assert.ok(!puedeLeer(d, no), d);
+  // Todo lo que el mapa del sitio ofrece se puede leer, y también los votos preparados.
+  for (const { url } of mapaDelSitio(SITIO, ["best-fruit"])) assert.ok(puedeLeer(new URL(url).pathname, no), url);
+  for (const d of ["/en/vote/best-fruit/banana", "/en/topic/best-fruit?vote=banana", "/en/galaxy", "/en/search"]) assert.ok(puedeLeer(d, no), d);
+  // Quien arma la tarjeta de un enlace compartido puede abrir la vista que alguien compartió.
+  assert.ok(tarjetas!.userAgent.includes("Twitterbot"));
+  assert.ok(puedeLeer("/en/galaxy?at=node:12", [tarjetas!.disallow].flat()));
 });

@@ -255,7 +255,13 @@ That is why:
 
 - The read progress lives in memory and is saved only when votes arrive or, if none arrive, once an hour (`VR_CURSOR_SAVE_SECONDS`).
 - `/health`, which the server checks every few seconds, does not touch the database.
-- The database wakes up with each vote and with each visit to the site. With an alpha's traffic it fits within the limit; it is worth watching the usage during the first month.
+- The database wakes up with each vote and with each visit to the site. A daily check reads the hours and the data sent out this month, and warns when either goes past half its limit or is on its way to run out (`herramientas/neon/cuota.py`).
+
+**What changed on December 30, 2026.** Since December 27 the database had not slept: about once a minute someone opened a view of The Galaxy without an account, day and night, most likely robots following its links (about 2,270 addresses in the six languages). Each of those visits also read far more than it needed. Three fixes, and none changes what a fan sees:
+
+- **One question, one read.** The site asks again for what has expired, with a mark of its own in the address (`vuelta`, `frontend/lib/alDia.ts`). The reader took it for a different question and went back to the database. It now ignores that mark, and if the same question arrives twice at once, the second waits for the first (`cache.py`).
+- **What only changes when someone writes is kept until someone writes.** The translated catalog, about 100 KB for each language, was read again every minute. It and the map (`/network`) now stay in memory until a write discards them, with one hour as the limit in case someone edits the database by hand. Votes still show right away.
+- **Robots are asked to skip the repeated views** of the map, the search and the archive ([AGENTES.md](AGENTES.md), section 2).
 
 ## 7. Rebuilding everything
 

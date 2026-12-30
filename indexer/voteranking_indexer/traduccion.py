@@ -44,7 +44,10 @@ FIELDS = frozenset({"title", "description", "name", "galaxy_name", "dimension_na
 
 # Un mensaje del foro mide como mucho 5000 caracteres (forum.py).
 MAX_CHARS = 5000
-CACHE_SECONDS = 60.0
+# Lo que vale en memoria el catálogo traducido. Solo cambia con una escritura, que lo descarta
+# (`forget`, `catalog_changed`) o al arrancar; la hora es el tope por si alguien lo toca directamente
+# en la base. Con un minuto, cada idioma con visitas bajaba sus 100 KB sesenta veces por hora.
+CACHE_SECONDS = 3600.0
 
 
 def fingerprint(text: str) -> str:
@@ -123,6 +126,8 @@ class Translations:
         self._print = DailyPrint(secret or "voteranking-traduccion", "traducir")
         self._clock = clock
         self._cache: dict[str, tuple[float, dict[str, tuple[str, str]]]] = {}
+        # Sube con cada cambio: lo que se empezó a leer antes de él no se guarda.
+        self._changes = 0
 
     @property
     def enabled(self) -> bool:
@@ -131,8 +136,8 @@ class Translations:
     # ================= Catálogo =================
 
     def catalog_table(self, lang: str) -> dict[str, tuple[str, str]]:
-        """{huella: (texto, estado)} del catálogo en un idioma. Se guarda un minuto en memoria."""
-        now = self._clock()
+        """{huella: (texto, estado)} del catálogo en un idioma. Se guarda en memoria hasta que cambie."""
+        now, changes = self._clock(), self._changes
         hit = self._cache.get(lang)
         if hit and hit[0] > now:
             return hit[1]
@@ -142,21 +147,33 @@ class Translations:
                 (lang,),
             ).fetchall()
         table = {r["source_hash"]: (r["text"], r["status"]) for r in rows}
-        self._cache[lang] = (now + CACHE_SECONDS, table)
+        self._keep(lang, now, changes, table)
         return table
 
     def catalog_langs(self) -> dict[str, str]:
-        """{huella: idioma} de cada texto del catálogo. Se guarda un minuto en memoria."""
-        now = self._clock()
+        """{huella: idioma} de cada texto del catálogo. Se guarda en memoria hasta que alguien escriba."""
+        now, changes = self._clock(), self._changes
         hit = self._cache.get("_langs")
         if hit and hit[0] > now:
             return hit[1]
         langs = {fingerprint(t["text"]): t["lang"] for t in self.catalog_texts()}
-        self._cache["_langs"] = (now + CACHE_SECONDS, langs)
+        self._keep("_langs", now, changes, langs)
         return langs
 
+    def _keep(self, key: str, now: float, changes: int, value: dict) -> None:
+        if changes == self._changes:
+            self._cache[key] = (now + CACHE_SECONDS, value)
+
     def forget(self) -> None:
+        """Cambió una traducción."""
+        self._changes += 1
         self._cache.clear()
+
+    def catalog_changed(self) -> None:
+        """Alguien escribió en el sitio: puede haber un texto nuevo, y hay que saber en qué idioma está.
+        Las traducciones guardadas siguen valiendo."""
+        self._changes += 1
+        self._cache.pop("_langs", None)
 
     def localize(self, data: Any, lang: str | None) -> Any:
         """Una copia de `data` con los textos del catálogo en `lang`.

@@ -181,15 +181,48 @@ def test_localize_marks_machine_and_reviewed(pool, tr, forum, magos):
     assert tr.localize(data, "es")[0]["i18n"] == {"title": "revisada"}
 
 
-def test_catalog_table_is_cached_for_a_minute(pool, tr, clock, magos):
+def test_catalog_table_is_cached_until_it_changes(pool, tr, clock, magos):
     assert tr.localize({"title": TITLE}, "es")["title"] == TITLE
     with pool.connection() as conn:  # alguien escribe directo en la base
         conn.execute("INSERT INTO translations (source_hash, lang, scope, source_lang, source_text, text, origin, "
                      "status) VALUES (%s, 'es', 'catalog', 'en', %s, 'Magos', 'machine', 'draft')",
                      (fingerprint(TITLE), TITLE))
     assert tr.localize({"title": TITLE}, "es")["title"] == TITLE
-    clock.t += 61
+    clock.t += 61  # un minuto después no se vuelve a bajar entera (30 de diciembre de 2026)
+    assert tr.localize({"title": TITLE}, "es")["title"] == TITLE
+    tr.catalog_changed()  # alguien escribió en el sitio: eso no cambia una traducción
+    assert tr.localize({"title": TITLE}, "es")["title"] == TITLE
+    clock.t += 3600  # el tope, por si alguien la cambia directo en la base
     assert tr.localize({"title": TITLE}, "es")["title"] == "Magos"
+    # Al cambiar una traducción desde el lector se ve enseguida.
+    with pool.connection() as conn:
+        conn.execute("UPDATE translations SET text = 'Hechiceros' WHERE source_hash = %s", (fingerprint(TITLE),))
+    tr.forget()
+    assert tr.localize({"title": TITLE}, "es")["title"] == "Hechiceros"
+
+
+def test_a_new_catalog_text_says_its_language_right_away(pool, tr, magos):
+    assert "Un tema nuevo" not in str(tr.localize({"title": "Un tema nuevo"}, "de").get("lang_of"))
+    with pool.connection() as conn:
+        conn.execute("UPDATE topics SET description = 'Un tema nuevo', lang = 'es' WHERE slug = %s", (magos[1],))
+    assert "lang_of" not in tr.localize({"title": "Un tema nuevo"}, "de")
+    tr.catalog_changed()
+    assert tr.localize({"title": "Un tema nuevo"}, "de")["lang_of"] == {"title": "es"}
+
+
+def test_what_was_being_read_when_it_changed_is_not_kept(pool, tr, magos):
+    """Un cambio que llega a media lectura: la tabla vieja se entrega una vez y no se guarda."""
+    real = tr.pool
+
+    class Slow:
+        def connection(self):
+            tr.forget()
+            return real.connection()
+
+    tr.pool = Slow()
+    tr.catalog_table("es")
+    tr.pool = real
+    assert "es" not in tr._cache
 
 
 def test_search_finds_english_topic_by_its_translation(tr, magos):
