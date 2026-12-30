@@ -117,13 +117,16 @@ class WalletRequests:
     """Pide firmas a nombre de voteRanking y dice en qué van."""
 
     def __init__(self, forum: Forum, api: Any | None, *, secret: str = "", translations: Translations | None = None,
-                 vote_sign_in: bool = True, art: VoteArt | None = None, qr: VoteQr | None = None) -> None:
+                 vote_sign_in: bool = True, art: VoteArt | None = None, qr: VoteQr | None = None,
+                 only_connected: Any | None = None) -> None:
         self.forum = forum
         self.translations = translations
         # El arte de cada voto (arte.py). Sin él, o apagado, el voto va con su sola nota.
         self.art = art
         # El QR del voto (qr_del_voto.py): los votos de sus wallets llevan el arte y, en otra nota, un QR en bits.
         self.qr = qr
+        # Para qué wallets la solicitud dice quién puede firmarla. El mismo interruptor de siempre (Social, profiles.py).
+        self.only_connected = only_connected
         self._seasons: dict[str, tuple[float, int | None]] = {}
         # El sorteo de piezas únicas (draws.py). Lo pone api.py; sin él no se piden entradas.
         self.draws: Any | None = None
@@ -167,8 +170,12 @@ class WalletRequests:
         return self.api
 
     def _create(self, txjson: dict, identifier: str, *, minutes: int, host: str | None, path: str | None,
-                push: str | None = None, instruction: str | None = None) -> dict:
+                push: str | None = None, instruction: str | None = None, signer: str | None = None) -> dict:
         options: dict = {"force_network": self.network, "expire": minutes}
+        if signer:
+            # Xaman solo ofrece esa cuenta, aunque la persona tenga otra abierta, y si no la tiene lo dice
+            # y no deja firmar (docs/FIRMA_EN_XAMAN.md, sección 7).
+            options["signers"] = [signer]
         back = self._return_to(host, path)
         if back:
             # Las dos iguales a propósito: Xaman abre una u otra, nunca las dos.
@@ -423,10 +430,13 @@ class WalletRequests:
             else:
                 tx = {"TransactionType": "Payment", "Destination": project, "Amount": str(amount), "Memos": [support_memo()]}
                 reading = firma.reading("support", drops=amount, lang=lang)
+        # Los pagos los firma la wallet conectada. El acta de una lista no: esa la firma la cuenta del proyecto.
+        only = address if kind != "fingerprint" and self.only_connected is not None and self.only_connected.wants(address) else None
         made = self._create(tx, self._own(address), minutes=PAYMENT_MINUTES, host=host, path=path, push=push,
-                            instruction=reading)
+                            instruction=reading, signer=only)
         # `vote_qr`: con qué forma del QR va este voto. La web lo usa para medir cada forma (docs/QR_DEL_VOTO.md).
-        return {**made, "vote_qr": form} if form else made
+        # `only`: la única cuenta que puede firmarla. La web lo dice junto al botón que abre Xaman.
+        return {**made, **({"vote_qr": form} if form else {}), **({"only": only} if only else {})}
 
     def _vote_payment_and_qr(self, topic: str, candidate: str, amount: int, move: bool = False, *, address: str = "",
                              now: datetime | None = None) -> tuple[dict, str | None]:

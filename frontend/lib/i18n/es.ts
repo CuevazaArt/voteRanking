@@ -983,6 +983,8 @@ export const ES = {
     /** Al volver al sitio sin que Xaman mostrara la solicitud (components/AbrirXaman.tsx). */
     otraVez: "Abrir Xaman otra vez",
     noSalio: "¿No salió la solicitud en Xaman? Ábrela otra vez desde aquí. Es la misma, así que nada se firma dos veces.",
+    /** Junto al botón que abre Xaman, cuando la solicitud dice quién puede firmarla. `{cuenta}` llega como pieza. */
+    soloEsa: "Solo {cuenta}, la cuenta que conectaste aquí, puede firmarla. Si Xaman dice que no la tiene, sal aquí y conecta con la que usas allá.",
     /** Al volver de Xaman en un navegador que no es donde se empezó (components/OtroNavegador.tsx). */
     otroNavegador: {
       titulo: "Estás en otro navegador",

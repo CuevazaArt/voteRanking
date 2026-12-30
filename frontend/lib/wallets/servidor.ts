@@ -76,7 +76,7 @@ function apuntarEntrada(e: Entrada | null): void {
 
 // ---- Hablar con nuestro servidor ----
 
-type Creada = { uuid: string; link: string; qr: string | null; pushed: boolean; vote_qr?: string | null };
+type Creada = { uuid: string; link: string; qr: string | null; pushed: boolean; vote_qr?: string | null; only?: string | null };
 /** `refused`: se firmó, y era también un voto, pero la sesión no se abrió. */
 type Sesion = { member?: Member; push?: string | null; first_time?: boolean; address?: string; refused?: { error: string; detail: string } };
 function mandar<T>(ruta: string, body: unknown): Promise<T> {
@@ -84,7 +84,7 @@ function mandar<T>(ruta: string, body: unknown): Promise<T> {
 }
 const comoXaman = (c: Creada) => ({
   uuid: c.uuid, pushed: c.pushed, next: { always: c.link }, refs: { qr_png: c.qr ?? undefined },
-  ...(c.vote_qr ? { vote_qr: c.vote_qr } : {}),
+  ...(c.vote_qr ? { vote_qr: c.vote_qr } : {}), ...(c.only ? { only: c.only } : {}),
 });
 /** En qué idioma lo lee la persona dentro de Xaman: el de la página. */
 const idioma = () => document.documentElement.lang || null;
