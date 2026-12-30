@@ -1,12 +1,12 @@
 # The art of each vote
 
-> Written on December 25, 2026. **Switched off by default.** Switching it on for everyone changes what is written on the network with each vote: it is a pending decision.
+> Written on December 25, 2026. **On the site it is on for everyone since December 29, 2026:** every vote made on the site carries its art together with the QR, through the QR's switch ([QR_DEL_VOTO.md](QR_DEL_VOTO.md), section 4). **In the code it comes switched off by default.** This can change at any time.
 
 Each vote is an XRPL payment with a note (memo) that says who it is for. All the notes of a payment together can weigh up to 1,024 bytes, and the vote's note uses fewer than 100. On December 25 the request was to use that space, which is already paid for: it is the project's policy to use its resources up to their limit. The art must be about the vote's topic and fill the available space with quality.
 
 What was done: each vote carries a **second note**, plain text only, with the candidate drawn with the letters of its name.
 
-> On top of this, also switched off, goes the same art with a QR pointing to the site in a separate note ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)).
+> On top of this goes the same art with a QR pointing to the site in a separate note, which is how votes go today ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)).
 
 ```
          I voted for Octopus
@@ -48,7 +48,7 @@ That text weighs 891 bytes. With the vote's note, the payment carries 977 of the
 2. **The vote never fails because of the art.** If the piece does not exist, does not fit, is not ASCII or something breaks while building it, the vote is requested without it (`arte.py`, `WalletRequests._art`). The season for the seal is remembered for ten minutes: the art does not add a query to each vote. Building the note takes about 7 millionths of a second.
 3. **Only our own pieces.** They come from the site's own drawings and from the catalog texts, made in advance (`herramientas/arte`). Never free text from fans.
 4. **Testnet only**, like everything else for now.
-5. **Switched off until someone switches it on** (section 5).
+5. **Switched off by default** in the code (section 5). On the site it goes with the QR.
 
 ## 2. Why it is text 38 characters wide
 
@@ -94,9 +94,11 @@ With the reader's variable `VR_ARTE_DEL_VOTO`, on the server:
 
 | Value | What happens |
 | --- | --- |
-| empty or not set | Switched off: votes go as they have until today. |
+| empty or not set | The default. No vote carries art because of this switch. |
 | one or more wallets, separated by commas | Only the votes of those wallets carry art. This is useful to see it on a phone before opening it. |
 | `1` | All votes carry art. |
+
+**On the site, today, the art goes on through the other switch:** `VR_QR_DEL_VOTO` is `1`, so every vote carries the art with its QR whatever the value of this one ([QR_DEL_VOTO.md](QR_DEL_VOTO.md), section 4). If a vote's QR piece cannot go, this switch decides whether it still carries the art on its own.
 
 It is not in the server's configuration file on purpose: every change to that file applies its values again. There is art only when the server requests the signatures (`VR_XAMAN_API_SECRET`, [CUENTA.md](CUENTA.md)); on the old path, in which the browser builds the payment, votes go without art.
 

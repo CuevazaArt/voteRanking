@@ -1,6 +1,6 @@
 # Practice votes
 
-**Switched off.** Without `VR_PRACTICA` in the reader, the site shows nothing about practice, the three routes return 404 and nothing is requested or stored.
+**On the site it is on for everyone since December 29, 2026. In the code it comes switched off by default.** Without `VR_PRACTICA` in the reader, the site shows nothing about practice, the three routes return 404 and nothing is requested or stored.
 
 > Decided on December 28, 2026: practice votes are tied to the fan's wallet and follow it from one device to another, instead of living in one browser. These rules can change at any time.
 

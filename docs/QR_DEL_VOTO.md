@@ -1,6 +1,6 @@
 # The QR code inside each vote
 
-> Written on December 26, 2026 as a trial of two forms. **On December 28 one was chosen: the QR in bits.** It is still **switched off by default, and Testnet only**. It sits on top of the [art of each vote](ARTE_DEL_VOTO.md). Switching it on and opening it to more wallets are decisions for whoever administers the project.
+> Written on December 26, 2026 as a trial of two forms. **On December 28 one was chosen: the QR in bits.** **On the site it is on for everyone since December 29, 2026.** In the code it comes **switched off by default**, and it is Testnet only. It sits on top of the [art of each vote](ARTE_DEL_VOTO.md). Switching it on or off is a decision for whoever administers the project, and it can change at any time.
 
 On December 26 the request was for a QR pointing to the project's site inside each vote, wherever it fits, so that the links to the network can be seen at a glance. There were two ways to write it, and it was decided to try both for a while, measure them and keep the one that worked best. For the painted QR the marigold background was chosen.
 
@@ -49,7 +49,7 @@ The rules of the art stay the same, and there is one more:
 3. **Only our own pieces**, made in advance. Nothing written by fans.
 4. **Testnet only.**
 5. **The QR can only lead to voteranking.app.** On startup, the reader reads the QR from the file (`qr_del_voto.read_url`) and, if it does not say `HTTPS://VOTERANKING.APP/...`, it is not used. When it reads a vote from the chain for Trove, it only returns a QR identical to ours: Trove never paints a QR that leads anywhere else, even if someone writes one in their own payment.
-6. **Switched off until someone switches it on** (section 4).
+6. **Switched off by default** in the code (section 4). On the site it is on for everyone.
 
 ## 3. How much fits and how much it fills
 
@@ -67,13 +67,13 @@ The notes of a payment cannot exceed 1,024 bytes in total ([ARTE_DEL_VOTO.md](AR
 
 ## 4. How it is switched on
 
-With the reader's variable `VR_QR_DEL_VOTO`, on the server. It is not in the server's configuration file, the same as the art's variable. **Who gets it did not change** when the form was chosen: today it is only one test wallet, and opening it to everyone else is another decision.
+With the reader's variable `VR_QR_DEL_VOTO`, on the server. It is not in the server's configuration file, the same as the art's variable. **On the site its value is `1` since December 29, 2026:** every vote made on the site carries the QR. Until that day only one test wallet did.
 
 | Value | What happens |
 | --- | --- |
-| empty or not set | Switched off: nothing changes. |
+| empty or not set | The default. Switched off: nothing changes. |
 | one or more wallets, separated by commas | The votes of those wallets carry the art with its QR in bits. |
-| `1` | All votes carry it. |
+| `1` | All votes carry it. This is how the site runs today. |
 
 - **There is no need to switch on the art as well.** A wallet with QR carries its art even if `VR_ARTE_DEL_VOTO` is empty. If both variables name the wallet, the QR wins.
 - Like the art, it only goes when the server requests the signatures (`VR_XAMAN_API_SECRET`).
@@ -158,7 +158,6 @@ With `herramientas/arte/arma_qr.py` (its [README](../herramientas/arte/README.md
 
 ## 10. What was not done, and what is still to be decided
 
-- **Opening it to more wallets or to everyone.** Today it is only one test wallet.
 - **The vote card with its QR.** That is where others would see it. It is not built.
 - **The names** `voteRanking/qr/v1` and the address `/B` were created for the trial. On Testnet nothing stays forever: the network is reset and erases it. What is written on Mainnet does stay, and a QR written there makes it necessary to keep alive the address it leads to. Before Mainnet it is worth deciding whether the QR leads to `/B` or to another address.
 
