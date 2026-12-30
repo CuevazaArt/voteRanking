@@ -40,6 +40,7 @@ The texts are in `nombres`, in each file of `frontend/lib/i18n/social/`. They do
 | Address | A random code. Neither the nickname nor the wallet |
 | Challenges | With a notice for the challenger, and 30 days of life |
 | Hidden votes | The fan can challenge, after being told beforehand what will be seen |
+| Moved vote | The challenge keeps the vote the fan had when they made it, and says so: on the page, in the preview of the link, in the image and in the notice before creating it (decided on December 30, 2026). It is not updated: the friend would read a different challenge from the one they were sent. After moving the vote, "Challenge a friend" makes another link with the new one |
 | Later | Corners, activity, following and duel night wait for about 50 active fans per week. They are not built |
 
 ## What was decided while building
