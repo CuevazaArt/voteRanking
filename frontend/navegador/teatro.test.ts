@@ -164,6 +164,8 @@ after(async () => {
 
 async function conPortada(opciones: BrowserContextOptions, idioma: string, prueba: (p: Page) => Promise<void>, disfraz?: string) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
+  // Cada `evaluate` de Playwright cuenta como un toque; sin esto, el sitio creería que ya lo tocaron (navegador/sonido.test.ts).
+  await contexto.addInitScript(() => Object.defineProperty(Navigator.prototype, "userActivation", { value: undefined }));
   if (disfraz) await contexto.addInitScript((id) => localStorage.setItem("vr-disfraz", id), disfraz);
   const p = await contexto.newPage();
   const errores: string[] = [];
