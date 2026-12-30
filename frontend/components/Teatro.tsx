@@ -260,6 +260,9 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
   const ponMomento = useCallback((nuevo: typeof momento) => {
     if (momentoRef.current === nuevo) return;
     momentoRef.current = nuevo;
+    // Ya, en este mismo cuadro: React lo pone uno después, y «Estás con…» quedaba un instante sobre el marcador.
+    const teatro = lienzo.current?.closest<HTMLElement>(".teatro");
+    if (teatro) teatro.dataset.momento = nuevo;
     setMomento(nuevo);
     if (nuevo === "marcador") setRevelado(true);
   }, []);

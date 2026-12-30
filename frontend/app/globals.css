@@ -2142,7 +2142,6 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
     #1a1430;
 }
 .teatro[data-vista="cinta"] .teatro-escenario canvas { position: absolute; inset: 0; height: 100%; visibility: hidden; }
-.teatro[data-vista="cinta"] .teatro-tulado { display: none; }
 .teatro[data-vista="cinta"] .teatro-botones { position: relative; right: auto; bottom: auto; padding: 0 16px 16px; justify-content: flex-start; }
 /* La marimba y la cinta son una escena (docs/CINTA.md, sección 6): el lienzo queda
    detrás, con la guirnalda, el barrio y la marimba chica arriba a la derecha, y la

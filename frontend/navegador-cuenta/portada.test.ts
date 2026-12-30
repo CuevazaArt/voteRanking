@@ -96,11 +96,11 @@ after(async () => { await navegador?.close(); sitio?.kill(); lector?.close(); })
 
 type Voto = { candidate: string; cast_at: number; can_move_at: number };
 /** `voto`: el suyo en el tema que abre; "falla": el servidor no contesta por él. `hasta`: no contesta antes de eso. */
-async function visita({ voto = null, dentro = true, oculto = false, idioma = "en", ancho = 390, hasta, empujones = 0, reporte = false }: {
-  voto?: Voto | null | "falla"; dentro?: boolean; oculto?: boolean; idioma?: string; ancho?: number; hasta?: Promise<void>; empujones?: number; reporte?: boolean;
+async function visita({ voto = null, dentro = true, oculto = false, idioma = "en", ancho = 390, conFuncion = false, hasta, empujones = 0, reporte = false }: {
+  voto?: Voto | null | "falla"; dentro?: boolean; oculto?: boolean; idioma?: string; ancho?: number; conFuncion?: boolean; hasta?: Promise<void>; empujones?: number; reporte?: boolean;
 }) {
   const contexto = await navegador!.newContext({
-    locale: idioma, reducedMotion: "reduce", viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+    locale: idioma, reducedMotion: conFuncion ? "no-preference" : "reduce", viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
   });
   await contexto.addInitScript((quien) => {
     localStorage.setItem("vr_medicion", "no");
@@ -225,3 +225,53 @@ test("en la mesa de un celular, con o sin el botón de reportar, nada de su fila
     }
   }
 });
+
+/** Apunta lo que el lienzo escribe debajo del letrero, cuadro por cuadro. */
+const VIGILA = () => {
+  const visto = { textos: 0, tapados: [] as string[] };
+  Object.assign(window, { visto });
+  const escribe = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (this: CanvasRenderingContext2D, texto: string, x: number, y: number, ...cabe: number[]) {
+    escribe.call(this, texto, x, y, ...cabe as []);
+    const letrero = document.querySelector<HTMLElement>(".teatro-tulado");
+    if (!this.canvas.isConnected || !this.canvas.closest(".teatro-escenario") || !letrero?.offsetWidth || this.globalAlpha < 0.1) return;
+    const m = this.measureText(texto), t = this.getTransform(), c = this.canvas.getBoundingClientRect(), l = letrero.getBoundingClientRect();
+    const [ex, ey] = [c.width / this.canvas.width, c.height / this.canvas.height];
+    const de = [[x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent], [x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent]].map(([a, b]) => t.transformPoint(new DOMPoint(a, b)));
+    const [izq, der] = [c.left + Math.min(de[0].x, de[1].x) * ex, c.left + Math.max(de[0].x, de[1].x) * ex];
+    const [arr, aba] = [c.top + Math.min(de[0].y, de[1].y) * ey, c.top + Math.max(de[0].y, de[1].y) * ey];
+    visto.textos++;
+    if (der > l.left + 1 && izq < l.right - 1 && aba > l.top + 1 && arr < l.bottom - 1) visto.tapados.push(texto);
+  };
+};
+
+for (const ancho of [390, 360, 320, 1280]) {
+  test(`a ${ancho} px, «Estás con…» cabe junto a «Saltar» en los seis idiomas y no tapa nada de lo escrito en la función`, async () => {
+    for (const idioma of CODIGOS) {
+      const { contexto, pagina } = await visita({ voto: hace(5), idioma, ancho, conFuncion: true });
+      try {
+        await pagina.addInitScript(VIGILA);
+        await pagina.goto(`${SITIO}/${idioma}`, { waitUntil: "load" });
+        await pagina.locator(".teatro-escenario").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+        const letrero = pagina.locator(".teatro-tulado");
+        await letrero.waitFor({ timeout: 20_000 });
+        assert.equal(await letrero.locator("span").textContent(), DICCIONARIOS[idioma].teatro.tuLado(nombre(SUYO)));
+        const mide = await pagina.evaluate(() => {
+          const [l, s, e] = [".teatro-tulado", ".teatro-saltar", ".teatro-escenario"].map((q) => document.querySelector(q)!.getBoundingClientRect());
+          return { junto: l.right <= s.left, dentro: l.left >= e.left && l.bottom <= e.bottom && l.top >= e.top };
+        });
+        assert.deepEqual(mide, { junto: true, dentro: true }, idioma);
+        await pagina.locator(".teatro-escenario").screenshot({ path: `${CAPTURAS}tu-lado-${idioma}-${ancho}.png` });
+        // La función entera, con un idioma por ancho: lo que escribe el lienzo son los nombres del catálogo, iguales en los seis.
+        if (idioma !== (ancho === 320 ? "de" : "es")) continue;
+        // Se va antes de que el marcador escriba en esa esquina.
+        await letrero.waitFor({ state: "hidden", timeout: 40_000 });
+        const visto = await pagina.evaluate(() => (window as unknown as { visto: { textos: number; tapados: string[] } }).visto);
+        assert.ok(visto.textos > 0, `${idioma}: no se vio escribir al lienzo`);
+        assert.deepEqual([...new Set(visto.tapados)], [], idioma);
+      } finally {
+        await contexto.close();
+      }
+    }
+  });
+}

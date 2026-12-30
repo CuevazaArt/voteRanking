@@ -6,8 +6,8 @@ import { useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
 
 // En el teatro (docs/MOMENTO_DEL_FAN.md, punto 20): si la persona ya votó
-// en este tema, su avatar sale sobre el escenario y dice con quién
-// está. Lo ve solo ella: `estado` es el suyo, con su sesión si la tiene, y lo
+// en este tema, su avatar sale en una esquina del escenario durante la función y
+// dice con quién está, sin tapar nada de lo escrito (app/arte.css). Lo ve solo ella: `estado` es el suyo, con su sesión si la tiene, y lo
 // pide el teatro una vez para la tira de candidatos y para esto.
 export default function TuLado({ disputa, estado }: { disputa: Disputa; estado: WalletStatus | null }) {
   const t = useTextos().teatro;
