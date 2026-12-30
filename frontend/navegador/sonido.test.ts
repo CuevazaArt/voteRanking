@@ -239,6 +239,10 @@ async function mide(p: Page, haz: () => Promise<unknown>, ms = 700) {
   const { pico, energia } = await apuntes(p);
   return { pico, dB: Math.round(10 * Math.log10(energia || 1e-9)) };
 }
+/** Espera a que se apague la cola de lo que sonó antes: si no, se mide la suma de los dos. */
+async function calmado(p: Page) {
+  for (let i = 0; i < 25; i++) if ((await mide(p, async () => {}, 160)).pico < 0.002) return;
+}
 const enDecibeles = (x: number) => `${Math.round(20 * Math.log10(x || 1e-6))} dB`;
 
 /** Cuántas cosas se tocan en cada página, repartidas de arriba a abajo. */
@@ -293,6 +297,7 @@ test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fies
   const medidas: Record<string, { pico: number; dB: number }> = {};
   for (let i = 0; i < await botones.count(); i++) {
     const nombre = (await botones.nth(i).textContent())!.trim();
+    await calmado(p);
     medidas[nombre] = await mide(p, () => botones.nth(i).click(), 1100);
   }
   for (const [nombre, m] of Object.entries(medidas)) console.log(`medida ${nombre}: pico ${enDecibeles(m.pico)}, cuerpo ${m.dB} dB`);
@@ -302,6 +307,7 @@ test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fies
     assert.ok(m.pico <= 1, `${nombre} satura`);
   }
   // Un toque cualquiera: el del botón de Ajustes.
+  await calmado(p);
   const toque = await mide(p, () => p.locator(".ajustes-boton:visible").first().click());
   console.log(`medida (un toque): pico ${enDecibeles(toque.pico)}, cuerpo ${toque.dB} dB`);
   assert.ok(toque.pico > 0.05, `el toque casi no sale: ${enDecibeles(toque.pico)}`);
@@ -361,7 +367,8 @@ test("Ajustes: el sonido al tocar está a la vista y manda solo sobre los toques
   // Con el sonido apagado no hay nada que encender aquí: lo dice.
   await hoja.getByRole("switch", { name: EN.cabecera.sonido, exact: true }).tap();
   antes = await cuantas(p);
-  await toques.tap();
+  // `force`: está marcado como apagado, pero se deja tocar para decir por qué.
+  await toques.tap({ force: true });
   await hoja.getByText(EN.ajustes.toques.primero).waitFor();
   assert.equal(await cuantas(p), antes);
 }));
