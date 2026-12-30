@@ -47,6 +47,7 @@ import Indicativos from "@/components/Indicativos";
 import InvitacionAInstalar from "@/components/Instalar";
 import Marca from "@/components/Marca";
 import { MedicionProvider } from "@/components/Medicion";
+import OtroNavegador from "@/components/OtroNavegador";
 import Menu from "@/components/Menu";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
@@ -176,7 +177,7 @@ export default async function RootLayout({ children, params }: Props) {
           <BotonDeAjustes className="ajustes-en-el-celular" />
           <Ajustes />
         </header>
-        <main id="contenido" tabIndex={-1}><MedicionProvider><MotionRoot>{children}</MotionRoot></MedicionProvider></main>
+        <main id="contenido" tabIndex={-1}><OtroNavegador /><MedicionProvider><MotionRoot>{children}</MotionRoot></MedicionProvider></main>
         <footer className="footer">
           <Indicativos t={t.indicativos} />
           <p>

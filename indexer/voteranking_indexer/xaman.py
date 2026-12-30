@@ -72,6 +72,9 @@ SEASON_KEPT = 600
 FREE_DROPS = 1
 MAX_DROPS = 1_000_000_000  # 1000 XRP, el tope del apoyo en la web
 
+# Con qué vuelve la dirección de regreso. La web la quita al llegar (lib/wallets/otroNavegador.ts).
+FROM_XAMAN = "back=xaman"
+
 _PATH = re.compile(r"/(?!/)[A-Za-z0-9/_.~%-]{0,300}")
 
 Kind = Literal["vote", "support", "fingerprint", "draw"]
@@ -193,7 +196,9 @@ class WalletRequests:
         host = (host or "").strip().lower()
         if not path or host not in self.forum.sites or not _PATH.fullmatch(path):
             return None
-        return f"https://{host}{path}"
+        # La marca no abre nada: solo deja que la página note que Xaman la abrió en otro
+        # navegador, donde no está la sesión (docs/FIRMA_EN_XAMAN.md, regla 5).
+        return f"https://{host}{path}?{FROM_XAMAN}"
 
     def notice(self, timestamp: str, signature: str, body: bytes) -> bool:
         """Un aviso de Xaman. False si no es suyo. No abre ni cuenta nada (xaman_watch.py)."""
