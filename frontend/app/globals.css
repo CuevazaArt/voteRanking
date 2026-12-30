@@ -854,6 +854,9 @@ body:has(.account-espera) main .xaman-espera { display: none; }
 @media (max-width: 719px) {
   .account-error { position: fixed; z-index: 40; inset: auto 12px 12px; width: auto; max-width: none; }
 }
+/* Xaman regresó en otro navegador (components/OtroNavegador.tsx). */
+.otro-navegador { display: grid; gap: 8px; justify-items: start; margin: 12px 0 18px; padding: 14px 16px; background: var(--panel-2); border: 2px solid var(--gold); border-radius: var(--radius); }
+.otro-navegador p { margin: 0; }
 /* Lo que falló al conectar o al salir se puede quitar. */
 .account-fallo { display: flex; align-items: center; gap: 8px; }
 .account-fallo > :first-child { flex: 1; }
