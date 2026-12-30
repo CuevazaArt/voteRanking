@@ -184,6 +184,10 @@ a:hover { text-decoration-thickness: 2px; }
   .menu-hoja .solo-en-el-menu { display: block; padding-top: 8px; border-top: 1px solid var(--line); font-size: 0.95rem; }
   .menu-hoja .header-tools { gap: 8px; }
   .menu-hoja .wallet-slot, .menu-hoja .wallet-chip { flex: 1 1 100%; justify-content: center; }
+  /* La cuenta y, a su lado, salir. */
+  .menu-hoja .wallet-slot { gap: 8px; min-width: 0; }
+  .menu-hoja .account-chip { flex: 1 1 0; min-width: 0; justify-content: flex-start; }
+  .menu-hoja .account-salir { flex: none; }
   /* La lista de idiomas empuja lo de abajo en vez de taparlo: la hoja ya se desliza sola. */
   .menu-hoja .idioma[open] { flex: 1 1 100%; }
   .site-header .menu-hoja .idioma-lista { position: static; margin-top: 8px; }
@@ -861,7 +865,8 @@ body:has(.account-espera) main .xaman-espera { display: none; }
 .account-sheet h3 { margin: 0 0 6px; font-size: 1.05rem; }
 .account-head { display: flex; align-items: center; gap: 14px; }
 .account-head h2 { overflow-wrap: anywhere; }
-.account-head .account-state { font-size: 0.95rem; }
+.account-head .account-state { display: flex; font-size: 0.95rem; }
+.account-head .account-salir { margin-top: 8px; }
 .account-again { display: grid; gap: 10px; justify-items: start; border-left: 4px solid var(--gold); padding-left: 12px; }
 .account-nick { display: grid; gap: 6px; }
 .account-nick label, .age-sheet label, .edad-para-votar label { font-weight: 700; }

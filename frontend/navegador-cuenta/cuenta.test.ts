@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { decirQueNo, decirQueSi, laPregunta } from "../navegador/confirmar.ts";
 import { abrirMenu } from "../navegador/menu.ts";
@@ -504,6 +504,48 @@ test("salir y volver a conectar no abre sola la hoja de la cuenta", async () => 
     await abrirMenu(pagina);
     await chip(pagina).getByText("Connected").waitFor();
     assert.equal(await pagina.locator("dialog[open]").count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});
+
+// Pedido del 30 de diciembre de 2026: salir es un control básico y tiene que estar a la mano.
+test("en el celular se sale desde el menú, junto a la cuenta, y en la hoja está arriba", async () => {
+  const { pagina, mundo, contexto } = await visita({}, true);
+  try {
+    await llegar(pagina);
+    await abrirCuenta(pagina);
+    await abrirMenu(pagina);
+    if (CAPTURAS) await pagina.screenshot({ path: `${CAPTURAS}salir-menu.png` });
+    await chip(pagina).click();
+    // Sin deslizar la hoja, y lejos de borrar la cuenta.
+    const arriba = await hoja(pagina).getByRole("button", { name: "Sign out" }).boundingBox();
+    const borrar = await hoja(pagina).getByRole("button", { name: "Delete my account" }).boundingBox();
+    assert.ok(arriba && arriba.height >= 44 && arriba.y + arriba.height < 400, JSON.stringify(arriba));
+    assert.ok(borrar && borrar.y - arriba.y > 400, "salir quedó junto a borrar la cuenta");
+    await hoja(pagina).getByRole("button", { name: "Close" }).click();
+    await abrirMenu(pagina);
+    const salir = pagina.locator(".menu-hoja").getByRole("button", { name: "Sign out" });
+    assert.ok((await salir.boundingBox())!.height >= 44);
+    // También cabe en el celular más angosto.
+    await pagina.setViewportSize({ width: 320, height: 700 });
+    const [suya, menu] = await Promise.all([salir.boundingBox(), pagina.locator(".menu-hoja").boundingBox()]);
+    assert.ok(suya!.x + suya!.width <= menu!.x + menu!.width - 10, JSON.stringify({ suya, menu }));
+    if (CAPTURAS) await pagina.screenshot({ path: `${CAPTURAS}salir-menu-320.png` });
+    // Sin conexión la sesión sigue abierta: se dice, y el menú no tapa el aviso.
+    const sinRed = (r: Route) => r.abort();
+    await pagina.route("**/api/forum/sign-out", sinRed);
+    await salir.click();
+    await pagina.locator(".account-fallo").getByRole("alert").waitFor();
+    assert.equal(await pagina.locator(".menu-hoja:popover-open").count(), 0);
+    await pagina.unroute("**/api/forum/sign-out", sinRed);
+    await pagina.locator(".account-quitar").click();
+    await abrirMenu(pagina);
+    await salir.click();
+    await conectar(pagina).waitFor();
+    await pagina.waitForFunction(() => document.activeElement?.textContent === "Connect wallet");
+    assert.equal(mundo.sesion, null);
+    assert.equal(await salir.count(), 0);
   } finally {
     await contexto.close();
   }

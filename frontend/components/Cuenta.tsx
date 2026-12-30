@@ -68,6 +68,13 @@ export function AccountChip() {
     if (!document.querySelector("dialog[open]")) enfocarElPrimero(root.current?.querySelector("button"), elBotonDelMenu());
   }, [address]);
 
+  // El menú abierto taparía el aviso de lo que falló al salir.
+  useEffect(() => {
+    if (!error || abierta) return;
+    used.current = false;
+    cerrarMenu();
+  }, [error, abierta]);
+
   // Un aviso de lo que falló aquí no acompaña a la persona a la página siguiente.
   const ruta = usePathname();
   const vista = useRef(ruta);
@@ -125,6 +132,9 @@ export function AccountChip() {
           </span>
         </button>
       )}
+      {/* En el celular, salir está a un toque del menú (decisión del 30 de diciembre de 2026). El foco
+          pasa al botón de conectar, que ocupa su lugar. */}
+      {address && enElMenu && <Salir alSalir={() => { used.current = true; }} />}
       {enElMenu ? montada && createPortal(avisos, document.body) : avisos}
       {montada && createPortal(
         <>
@@ -135,6 +145,19 @@ export function AccountChip() {
           <PreguntaDeEdad />
         </>, document.body)}
     </span>
+  );
+}
+
+/** "Sign out". Vive arriba en la hoja de la cuenta y, en el celular, también junto a la cuenta en el menú. */
+function Salir({ alSalir, nota }: { alSalir?(): void; nota?: string }) {
+  const { disconnect } = useWallet();
+  const t = useTextos().cuenta;
+  const [saliendo, setSaliendo] = useState(false);
+  return (
+    <button type="button" className="secondary account-salir" disabled={saliendo} aria-describedby={nota}
+            onClick={() => { alSalir?.(); setSaliendo(true); void disconnect().finally(() => setSaliendo(false)); }}>
+      {saliendo ? t.saliendo : t.salir}
+    </button>
   );
 }
 
@@ -169,13 +192,12 @@ function useHoja(abierta: boolean): RefObject<HTMLDialogElement | null> {
 function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }: {
   abierta: boolean; address: string; nombre: string; estado: string; puedeVotar: boolean; onClose(): void;
 }) {
-  const { member, social, rules, connector, state, busy, error, connect, disconnect } = useWallet();
+  const { member, social, rules, connector, state, busy, error, connect } = useWallet();
   const todos = useTextos();
   const t = todos.cuenta;
   const acercarse = useAlAcercarse();
   const hoja = useHoja(abierta);
   const id = useId();
-  const [saliendo, setSaliendo] = useState(false);
   const [copiada, setCopiada] = useState<"" | "si" | "no">("");
   useEffect(() => { if (abierta) setCopiada(""); }, [abierta]);
 
@@ -201,8 +223,11 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
             <div>
               <h2 id={`${id}-titulo`}>{nombre}</h2>
               <p className="account-state" data-estado={state}><span className="account-dot" aria-hidden="true" />{estado}</p>
+              <Salir nota={`${id}-salir`} />
             </div>
           </div>
+          <p id={`${id}-salir`} className="note">{t.salirNota}</p>
+          {error && <p className="sheet-error" role="alert">{error}</p>}
 
           {!puedeVotar && (
             <div className="account-again">
@@ -239,14 +264,11 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
             <p className="note">{connector.practice ? todos.voto.hoja.conectar.practica : t.direccion.publica}</p>
           </section>
 
-          {error && <p className="sheet-error" role="alert">{error}</p>}
           <div className="sheet-actions">
             <Enlace href={TROVE} className="button-link" aria-label={todos.trove.abrir} onClick={() => hoja.current?.close()}>
               <Cofre size={22} />{todos.trove.nombre}
             </Enlace>
-            <button type="button" className="secondary" disabled={saliendo} onClick={() => { setSaliendo(true); void disconnect().finally(() => setSaliendo(false)); }}>{saliendo ? t.saliendo : t.salir}</button>
           </div>
-          <p className="note">{t.salirNota}</p>
           {member && !member.practice && rules?.max_tastes && <BorrarCuenta />}
         </div>
       )}
