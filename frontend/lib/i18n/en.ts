@@ -863,9 +863,12 @@ export const EN: Textos = {
       unaFirma: {
         que: "Sign once in Xaman: the same signature casts your vote and opens your account.",
         sinContar: "Not counted yet. One signature in Xaman makes it count.",
-        votar: "Vote with Xaman",
-        yaTengo: "I already have an account",
-        yaTengoNota: "If you've already voted in this topic, connect your wallet first to see your vote or move it.",
+        /** Se pregunta antes de abrir Xaman: quien ya votó conecta primero y ve su voto (30 de diciembre de 2026). */
+        pregunta: "Have you voted here before?",
+        votar: "It's my first time",
+        yaTengo: "I've voted here before",
+        yaTengoNota: "Connect your wallet first. You'll see your vote before you sign anything else.",
+        yaConecto: "A wallet was connected in this browser before.",
         porQueAhora: "We ask before you sign, because your vote leaves right after.",
         volver: "Back",
         yaUsado: "This wallet had already used its vote in this topic, so this one didn't count. Your earlier vote stays where it was.",
@@ -1077,8 +1080,12 @@ export const EN: Textos = {
     },
     edad: {
       titulo: "One question to finish your account",
+      /** Una línea de ambiente junto a la pregunta: no dice qué contestar ni para qué sirve (30 de diciembre de 2026). */
+      mundo: "It's a complex world, and every age sees it differently.",
       campo: "How old are you, in years?",
-      nota: "We only keep an age range, never your exact age.",
+      nota: "We only keep an age range, never your exact age. It stays with your wallet, and we ask once each season.",
+      temporada: "New season: one question before you vote",
+      corregir: "My last answer was wrong",
       seguir: "Continue",
       ahoraNo: "Not now, sign out",
       numero: "Write your age in years, using numbers.",
@@ -1296,6 +1303,7 @@ export const EN: Textos = {
       wrong_wallet: "You're connected with another wallet. Sign out and connect this one.",
       bad_age: "Write your age in years, using numbers.",
       age_set: "You already answered this. You can change it 30 days after answering.",
+      age_lower: "That doesn't match this wallet's last answer. Check the number.",
       age_required: "To do this, finish your account first: we're missing your age.",
       pay_age: "Payments aren't available for this account. Your vote counts all the same.",
       too_many_tastes: "You can choose up to three interests.",
@@ -2228,7 +2236,7 @@ export const EN: Textos = {
       titulo: "Your first vote",
       lista: [
         "On voteRanking, open a topic and tap {b:Vote} next to your favorite.",
-        "Tap {b:Vote with Xaman} and write your age. We only keep an age range.",
+        "Tap {b:It's my first time} and write your age. We only keep an age range.",
         "On a computer you'll see a QR code: scan it with Xaman. On your phone, tap {b:Open Xaman to sign}. That one signature casts your vote, which has no price, and opens your account.",
         "Xaman shows you what you're about to sign. Check two things: that it says {b:XRPL Testnet} and that the amount is "
         + "tiny (0.000001 XRP for your vote). "

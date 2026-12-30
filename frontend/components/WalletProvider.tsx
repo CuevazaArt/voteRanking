@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { borrarBorradores } from "@/lib/borradores";
 import { getChain, type ChainInfo } from "@/lib/chains";
-import { alcanza, CLAVE_DEL_COMPROBANTE, deDondeLeer, esDeOtraWallet, estadoDeCuenta, type EstadoDeCuenta, type ReglasDeCuenta, type Reto } from "@/lib/cuenta";
+import { alcanza, anotarQueConecto, CLAVE_DEL_COMPROBANTE, deDondeLeer, esDeOtraWallet, estadoDeCuenta, type EstadoDeCuenta, type ReglasDeCuenta, type Reto } from "@/lib/cuenta";
 import type { Member } from "@/lib/forum";
 import { forumApi, ForumProblem } from "@/lib/forumApi";
 import { alVolver, conTope } from "@/lib/espera";
@@ -220,6 +220,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }
   }, [connector]);
   const refresh = useCallback(async () => { await yo(); }, [yo]);
+
+  const conectada = Boolean(member && !member.practice);
+  useEffect(() => { if (conectada) anotarQueConecto(); }, [conectada]);
 
   /** La sesión de esta wallet que otra pestaña abrió, o está abriendo. La dice el
    * servidor: el comprobante que haya en el navegador no basta. */
@@ -504,6 +507,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       // Sin almacenamiento, el servidor vuelve a preguntar la próxima vez.
     }
     olvidarLoSuyo();
+    anotarQueConecto(false);
     olvidarRecorrido();
     setMember(null); // el servidor ya cerró la sesión
     await connector.disconnect().catch(() => {});
@@ -520,6 +524,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       // Sin almacenamiento no había nada que borrar.
     }
     olvidarLoSuyo();
+    anotarQueConecto(false);
     olvidarRecorrido();
     setMember(null); // el servidor ya cerró las sesiones
     await connector.disconnect().catch(() => {});

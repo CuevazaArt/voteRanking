@@ -252,6 +252,8 @@ class Forum:
         self.project_account = project_account
         self.rules = rules or ForumRules()
         self.vote_rules = vote_rules
+        # La temporada que corre y cuándo se leyó (_age_due).
+        self._season: tuple[dict | None, datetime] = (None, datetime.min.replace(tzinfo=timezone.utc))
         # Lee una transacción de la cadena por su hash (para comprobar huellas).
         self.fetch_tx = fetch_tx
         # Lee una cuenta de la cadena (para saber si su llave maestra sigue activa).
@@ -377,18 +379,44 @@ class Forum:
                 "WHERE m.chain = %s AND m.address = %s) AS first", (self.chain, address)).fetchone()["first"]
             out = self._open_session(conn, address, "receipt", now)
             if voting is not None:
-                if self._answer_age(conn, address, voting, now):
-                    out["member"]["age"], first = voting, True
+                answered = self._answer_age(conn, address, voting, now)
+                if answered is not None:
+                    out["member"]["age"], out["member"]["age_due"] = voting, False
+                    first = first or answered
                 if first:
                     out["first_time"] = True
         self._account_opened(address)
         return out
 
-    def _answer_age(self, conn: Connection, address: str, age: str, now: datetime) -> bool:
-        """El rango de edad que se contestó al votar, solo si la cuenta no tenía uno."""
-        return conn.execute(
-            "UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE chain = %s AND address = %s AND age_range IS NULL",
-            (age, now, self.chain, address)).rowcount > 0
+    def _answer_age(self, conn: Connection, address: str, age: str, now: datetime) -> bool | None:
+        """El rango de edad que se contestó al votar. Vale si la cuenta no tenía uno (True), o si el
+        suyo es de otra temporada y este no lo contradice (False). Si no vale, None: manda el que tenía."""
+        row = conn.execute("SELECT age_range, age_set_at FROM forum_members WHERE chain = %s AND address = %s FOR UPDATE",
+                           (self.chain, address)).fetchone()
+        before = row and row["age_range"]
+        if row is None or (before is not None and (
+                account.age_goes_down(before, age) or not self._age_due(row, now, conn))):
+            return None
+        conn.execute("UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE chain = %s AND address = %s",
+                     (age, now, self.chain, address))
+        return before is None
+
+    def _age_due(self, member: dict, now: datetime, conn: Connection | None = None) -> bool:
+        """¿Contestó su edad en otra temporada? Se pregunta una vez en cada una (docs/CUENTA.md, sección 6).
+        Mientras no contesta vale lo que había dicho. A la wallet de práctica no se le pregunta."""
+        since = member.get("age_set_at")
+        if member.get("age_range") is None or since is None or member.get("method") == "practice":
+            return False
+        season, read_at = self._season
+        # La temporada cambia cada tres meses: se lee cada diez minutos, no en cada visita.
+        if season is None or not (read_at <= now < read_at + timedelta(minutes=10) and season["starts_at"] <= now < season["ends_at"]):
+            if conn is None:
+                with self.pool.connection() as own:
+                    season = catalog.season_now(own, now)
+            else:
+                season = catalog.season_now(conn, now)
+            self._season = (season, now)
+        return since < season["starts_at"]
 
     def open_voted(self, address: str, age: str, now: datetime | None = None) -> bool:
         """Abre la cuenta de quien firmó para votar y entrar y no volvió al navegador
@@ -497,7 +525,7 @@ class Forum:
             "role = CASE WHEN EXCLUDED.role = 'admin' THEN 'admin' "
             "            WHEN forum_members.role = 'admin' THEN 'fan' ELSE forum_members.role END "
             "RETURNING id, address, role, muted_until, nickname, nickname_custom, age_range, votes_hidden, "
-            f"language, {_TASTES.format(m='forum_members')}",
+            f"age_set_at, language, {_TASTES.format(m='forum_members')}",
             (self.chain, address, role, now, now, now if signed else None),
         ).fetchone()
         if member["nickname"] is None:
@@ -514,7 +542,8 @@ class Forum:
             "VALUES (%s, %s, %s, %s, %s)",
             (digest, member["id"], now, expires, method),
         )
-        return {"token": token, "expires_at": _iso(expires), "member": self._own_out(member, method)}
+        return {"token": token, "expires_at": _iso(expires), "member": {
+            **self._own_out(member, method), "age_due": self._age_due({**member, "method": method}, now, conn)}}
 
     @staticmethod
     def _member_out(row: dict, method: str | None = None) -> dict:
@@ -582,8 +611,9 @@ class Forum:
             conn.execute("UPDATE forum_sessions SET revoked_at = %s WHERE token_hash = %s AND revoked_at IS NULL",
                          (_now(now), auth.token_hash(token)))
 
-    def me(self, member: dict) -> dict:
+    def me(self, member: dict, now: datetime | None = None) -> dict:
         out = self._own_out(member, member.get("method"))
+        out["age_due"] = self._age_due(member, _now(now))
         # La escalera de alcance (migración 0018): qué le toca a esta wallet.
         out["review_required"] = member.get("review_required_at") is not None
         out["forum_banned"] = member.get("forum_banned_at") is not None
@@ -605,21 +635,30 @@ class Forum:
                 # Cuántos gustos caben; con esto la web sabe que puede ofrecerlos.
                 "max_tastes": account.MAX_TASTES}
 
-    def set_age(self, member: dict | None, years: int, now: datetime | None = None) -> dict | None:
+    def set_age(self, member: dict | None, years: int, now: datetime | None = None, *, season: bool = False) -> dict | None:
         """Guarda el rango de edad, nunca la edad. Con menos de 13 no hay cuenta:
-        se cierra la sesión y no queda anotado por qué. Devuelve None en ese caso."""
+        se cierra la sesión y no queda anotado por qué. Devuelve None en ese caso.
+
+        Con `season` es la pregunta de cada temporada: una respuesta menor que la que ya
+        había no se guarda y se avisa, porque casi siempre es un número mal escrito. Sin
+        `season` es la corrección de siempre, a los 30 días de la última respuesta."""
         now = _now(now)
         member = self._require(member)
         if not 1 <= years <= account.MAX_AGE:
             raise ForumError(422, "bad_age", "Write your age in years, using numbers")
         current, since = member.get("age_range"), member.get("age_set_at")
         chosen = account.age_range(years)
-        if current is not None and chosen != current and now < since + account.AGE_AGAIN:
+        if season and account.age_goes_down(current, chosen):
+            raise ForumError(409, "age_lower", "This wallet answered an older age before. Check the number.")
+        due = self._age_due(member, now)
+        # Quien cumplió años de una temporada a otra lo dice sin esperar.
+        birthday = due and not account.age_goes_down(current, chosen)
+        if current is not None and chosen != current and not birthday and now < since + account.AGE_AGAIN:
             raise ForumError(409, "age_set", "You already answered this. You can change it 30 days after answering.")
         if chosen is None:
             self._close_account(member, now)
             return None
-        if chosen != current:
+        if chosen != current or due:
             with self.pool.connection() as conn:
                 conn.execute("UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE id = %s",
                              (chosen, now, member["id"]))
@@ -627,7 +666,7 @@ class Forum:
                     self._forget_social(conn, member["id"], close=True)
             if current is None:  # sus votos pagados directos esperaban esta respuesta (engine.py, regla 10)
                 self._account_opened(member["address"])
-        return self.me({**member, "age_range": chosen, "age_set_at": now})
+        return self.me({**member, "age_range": chosen, "age_set_at": now if chosen != current or due else since}, now)
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
         """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, cintas, votos de práctica,

@@ -10,11 +10,11 @@ const LEO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
 type Vida = { quien?: string; que: Record<string, unknown>; nonce?: string; voto?: boolean; usada?: boolean; firmada?: boolean; vista?: boolean; cancelada?: boolean };
 const s = {
   sesion: null as string | null, solicitudes: [] as Vida[], falla: {} as Record<string, [number, string]>,
-  orden: [] as string[], votaAlEntrar: true, equipo: false, quien: ANA,
+  orden: [] as string[], toca: false, edades: [] as Record<string, unknown>[], votaAlEntrar: true, equipo: false, quien: ANA,
   /** Lo que el lector dice del pago: todavía nada, contado, o por qué no. */
   lector: "nada" as "nada" | "contado" | "underpaid" | "no_account",
 };
-const miembro = () => s.sesion && { address: s.sesion, role: "fan", age: "adult", tastes: [], language: null };
+const miembro = () => s.sesion && { address: s.sesion, role: "fan", age: "adult", age_due: s.toca, tastes: [], language: null };
 const falla = ([status, error]: [number, string]) => Response.json({ error, detail: "" }, { status });
 const estado = (v: Vida) => ({
   meta: { signed: Boolean(v.firmada), resolved: Boolean(v.firmada), cancelled: Boolean(v.cancelada), expired: false, app_opened: Boolean(v.vista) },
@@ -61,6 +61,11 @@ const p = ponerPagina(async (url, init) => {
     case "wallet-requests": return s.sesion ? nueva({ que: body }) : falla([401, "login_required"]);
     case "wallet-requests/check": return s.sesion && !mia().nonce ? estado(mia()) : falla([404, "no_request"]);
     case "wallet-requests/cancel": return falla([404, "no_request"]);
+    case "account/age":
+      s.edades.push(body);
+      if (body.season && body.years < 18) return falla([409, "age_lower"]);
+      s.toca = false;
+      return { member: miembro() };
     case "account/language": return { member: miembro() };
     case "account/votes/best-fruit": {
       const v = s.lector === "contado";
@@ -162,7 +167,7 @@ const apunte = () => JSON.parse(almacen.getItem("vr-solicitud:voto") ?? "null") 
 after(() => act(async () => { raiz?.unmount(); }));
 beforeEach(async () => {
   await act(async () => { raiz?.unmount(); raiz = null; await respiro(60); });
-  Object.assign(s, { sesion: null, solicitudes: [], falla: {}, orden: [], votaAlEntrar: true, equipo: false, quien: ANA, lector: "nada" });
+  Object.assign(s, { sesion: null, solicitudes: [], falla: {}, orden: [], toca: false, edades: [], votaAlEntrar: true, equipo: false, quien: ANA, lector: "nada" });
   almacen.clear();
   olvidarRecorrido();
   borrarNotas();
@@ -174,7 +179,9 @@ test("de tocar Votar a la fiesta con una sola firma: vota y queda dentro", async
   await abrir();
   assert.match(dice(), /the same signature casts your vote and opens your account/);
   assert.match(dice(), /One signature in Xaman makes it count/);
-  assert.ok(boton(T.unaFirma.yaTengo), "quien ya tiene cuenta puede entrar primero");
+  const pregunta = hoja().querySelector(".primera-vez")!;
+  assert.equal(pregunta.querySelector("h3")!.textContent, T.unaFirma.pregunta);
+  assert.deepEqual([...pregunta.querySelectorAll("button")].map((b) => b.textContent), [T.unaFirma.votar, T.unaFirma.yaTengo]);
   await tocar(T.unaFirma.votar);
   const campo = hoja().querySelector<HTMLInputElement>(".age-field")!;
   assert.equal(p.window.document.activeElement, campo, "el foco va a la pregunta");
@@ -220,6 +227,47 @@ test("con menos de 13 no se pide ninguna firma, no hay voto y no se dice por qu�
   assert.ok(dice().includes(EN.cuenta.edad.sinCuenta.texto));
   await act(async () => { assert.equal(await w.connect(), null); });
   assert.equal(w.error, EN.cuenta.errores.pausa);
+});
+
+test("quien ya votó aquí conecta primero: ve su voto y no se le pide otro pago", async () => {
+  await abrir();
+  await tocar(T.unaFirma.yaTengo, 60);
+  assert.equal(s.solicitudes.length, 1);
+  assert.equal((s.solicitudes[0].que as { candidate?: string }).candidate, undefined, "se pidió un voto en vez de solo entrar");
+  s.lector = "contado"; // su voto de antes, por este mismo candidato
+  s.solicitudes[0].firmada = true;
+  await espera(200);
+  assert.equal(w.account, ANA);
+  assert.match(dice(), /You've already used your vote here: it's with mango/);
+  assert.ok(!boton(T.opciones.gratis("mango")), "ofrece repetir el mismo voto");
+  assert.equal(s.solicitudes.length, 1);
+  assert.equal(hoja().querySelector(".age-field"), null, "su edad ya va con la wallet");
+  // Sale y vuelve: este navegador recuerda que ya se conectó una, no cuál.
+  await act(async () => { await w.disconnect(); await respiro(80); });
+  assert.equal(almacen.getItem("vr-ya-conecto"), "1");
+  assert.ok(!Object.values(almacen).some((v) => String(v).includes(ANA)), "quedó su dirección en el navegador");
+});
+
+test("en otra temporada se pregunta la edad una vez, antes de votar, y nadie se quita años sin decirlo", async () => {
+  s.sesion = ANA;
+  s.toca = true;
+  await cargar(150);
+  await abrir();
+  assert.match(dice(), new RegExp(EN.cuenta.edad.temporada));
+  assert.ok(!boton(T.opciones.gratis("mango")), "se puede votar sin contestar");
+  await contestar("16");
+  assert.ok(dice().includes(EN.foro.errores.age_lower));
+  assert.ok(boton(EN.cuenta.edad.corregir), "no se puede decir que la equivocada era la de antes");
+  await escribir("31");
+  assert.equal(boton(EN.cuenta.edad.corregir), undefined);
+  await contestar("31");
+  assert.deepEqual(s.edades, [{ years: 16, season: true }, { years: 31, season: true }]);
+  assert.equal(hoja().querySelector(".age-field"), null);
+  assert.ok(boton(T.opciones.gratis("mango")));
+  assert.equal(p.window.document.activeElement?.textContent, T.opciones.gratis("mango"), "el foco se perdió");
+  await cargar(150);
+  await abrir();
+  assert.equal(hoja().querySelector(".age-field"), null, "la volvió a preguntar en la misma temporada");
 });
 
 test("la edad se pide con números, y volver no deja nada a medias", async () => {

@@ -13,7 +13,7 @@ export const EN: TextosLegales = {
       + "A lawyer in the jurisdiction where the project operates must review it before it is published as final, "
       + "so it may change.",
     traduccion: "This text was translated from Spanish, and the translation is a draft too.",
-    fecha: "Draft of December 22, 2026.",
+    fecha: "Draft of December 30, 2026.",
   },
 
   soporte: {
@@ -38,7 +38,7 @@ export const EN: TextosLegales = {
         puntos: [
           "Install Xaman on your phone and create a new account, just for playing. Turn on {b:Developer mode} and switch to {b:XRPL Testnet}.",
           "Get test XRP from Xaman or from the {grifo:official faucet}. It's free and has no money value.",
-          "Open a topic on voteRanking, tap {b:Vote} next to your favorite, then {b:Vote with Xaman}. You're asked your age once. Then, "
+          "Open a topic on voteRanking, tap {b:Vote} next to your favorite, then {b:It's my first time}. You're asked your age once each season. Then, "
           + "on a computer you scan a QR code; on a phone, Xaman opens from the page.",
           "Check that Xaman says {b:XRPL Testnet}, then slide to sign. Your vote is confirmed a few seconds later.",
         ],
@@ -146,6 +146,7 @@ export const EN: TextosLegales = {
           "Transactions on the XRPL are {b:public and irreversible}. Check every payment before you sign it.",
           "The XRP reserve that the XRPL locks when an account is activated is required by the network, not by voteRanking.",
           "While the project operates on the {b:Testnet}, votes use test XRP with no value.",
+          "{b:Your age}: before your first vote of each season we ask how old you are, and we keep only a range: 13 to 17, or 18 and over. It stays linked to your wallet as a private part of your fan profile. The site doesn't show it to anyone else.",
         ],
       },
       {
@@ -370,7 +371,7 @@ export const EN: TextosLegales = {
 
   privacidad: {
     titulo: "Privacy notice",
-    fecha: "Draft of December 24, 2026.",
+    fecha: "Draft of December 30, 2026.",
     descripcion:
       "What voteRanking keeps about you today, what everyone can see, who else handles it, and how to delete it. "
       + "Provisional version.",
@@ -406,13 +407,13 @@ export const EN: TextosLegales = {
       {
         titulo: "3. What your account keeps",
         parrafos: [
-          "You need to be at least 13 to have an account, and at least 18 to pay from this site. We ask your age once and trust your answer.",
+          "You need to be at least 13 to have an account, and at least 18 to pay from this site. We ask your age once each season and trust your answer.",
           "On the site, only you see your topics, your ribbons, and your missions. The people who run voteRanking can read the database.",
           "By fingerprint we mean a code worked out from other data, not anything from your body.",
         ],
         puntos: [
           "{b:Your account}: your wallet address, your nickname, your language, the day you opened it, and the last time you signed in.",
-          "{b:Your age range}: 13 to 17, or 18 and over. Never your exact age or your date of birth. The site doesn't show it to anyone else. "
+          "{b:Your age range}: 13 to 17, or 18 and over. Never your exact age or your date of birth. It stays linked to your wallet as a private part of your fan profile, and the site doesn't show it to anyone else. "
           + "If you say you're under 13, we don't open an account or keep your answer.",
           "{b:Your topics}, up to three, if you choose any.",
           "{b:Your ribbons and your missions}: the order you give a ranking, and the stages and seals you've earned. A ribbon isn't a vote.",
@@ -455,7 +456,7 @@ export const EN: TextosLegales = {
         parrafos: [],
         puntos: [
           "{b:Up to two cookies}: one keeps your session open, and the other remembers the language you chose for a year. Neither follows you to other sites.",
-          "{b:Notes that stay in this browser}: your sound and appearance settings, the favorites you pick without a wallet, what you've already seen, "
+          "{b:Notes that stay in this browser}: your sound and appearance settings, the favorites you pick without a wallet, what you've already seen, whether a wallet was connected here, "
           + "and your answer about measurement. If you connect Xaman, its sign-in receipt stays here too.",
           "{b:What you write in the Jury Room before you post it}: the text, the title and the favorite you picked, for up to 7 days. We don't receive it until you post it, and it's erased when you post or discard it.",
           "{b:A payment waiting for your signature}: your wallet address, the amount, the time, the Xaman link and, for a vote, the ranking and the candidate. "

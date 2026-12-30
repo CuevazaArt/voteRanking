@@ -85,6 +85,32 @@ export function faltaLaEdad(member: Member | null): boolean {
   return Boolean(member) && !member!.practice && member!.age === null;
 }
 
+/** ¿Toca la pregunta de esta temporada? La respuesta va con la wallet: el servidor sabe cuándo la dio. */
+export function tocaLaEdad(member: Pick<Member, "age" | "age_due" | "practice"> | null): boolean {
+  return Boolean(member?.age && member.age_due) && !member!.practice;
+}
+
+// ---- ¿Aquí ya se conectó una wallet? ----
+
+/** Se queda al salir: así, quien vuelve encuentra primero "ya voté aquí" (components/PrimeraVez.tsx).
+ * No dice qué wallet era. */
+export const CLAVE_DE_QUE_CONECTO = "vr-ya-conecto";
+export function anotarQueConecto(si = true): void {
+  try {
+    if (si) localStorage.setItem(CLAVE_DE_QUE_CONECTO, "1");
+    else localStorage.removeItem(CLAVE_DE_QUE_CONECTO);
+  } catch {
+    // Sin almacenamiento, la pregunta sale en el orden de quien llega por primera vez.
+  }
+}
+export function yaSeConecto(): boolean {
+  try {
+    return localStorage.getItem(CLAVE_DE_QUE_CONECTO) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export type Edad = { ok: true; anos: number } | { ok: false };
 
 /** Lee la edad que escribió la persona: un número entero, sin adivinar nada más.

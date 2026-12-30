@@ -156,6 +156,12 @@ def assign_nickname(conn: Connection, member_id: int, now: datetime) -> str:
     raise RuntimeError("No quedó ningún apodo libre")  # 40 choques seguidos: no pasa
 
 
+def age_goes_down(before: str | None, after: str | None) -> bool:
+    """¿Lo que contesta ahora es menos de lo que ya había dicho? Nadie cumple años al revés."""
+    order = (None, *AGE_RANGES)
+    return before is not None and order.index(after) < order.index(before)
+
+
 def age_range(years: int) -> str | None:
     """El rango que se guarda, o None si no alcanza para tener cuenta."""
     if years < ACCOUNT_MIN_AGE:
