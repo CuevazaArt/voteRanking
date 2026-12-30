@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { pausarAnimaciones } from "@/lib/animaciones";
 import { useAnimacionesEnPausa } from "@/lib/motion";
 import {
-  onSoundAwake, onSoundChange, onSoundMuted, SOUND_DEFAULTS, soundAwake, soundEnabled, switchSound, wakeOnTouch,
+  answerTouches, onSoundAwake, onSoundChange, onSoundMuted, SOUND_DEFAULTS, soundAwake, soundEnabled, switchSound, wakeOnTouch,
 } from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
@@ -32,12 +32,15 @@ export default function Ambiente() {
     setDespierto(soundAwake());
     const dejarDeEsperar = onSoundAwake(() => setDespierto(true));
     const dejarElToque = wakeOnTouch();
+    // Está en todas las páginas: desde aquí contesta todo lo que se toca en el sitio.
+    const dejarDeContestar = answerTouches();
     const dejarDeAvisar = onSoundMuted(() => setLlama((n) => n + 1));
     return () => {
       dejarDeOir();
       dejarDeAvisar();
       dejarDeEsperar();
       dejarElToque();
+      dejarDeContestar();
       if (reloj.current) clearTimeout(reloj.current);
     };
   }, []);

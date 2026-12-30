@@ -383,7 +383,6 @@ export const EN: Textos = {
         + "in the header. With animations paused, no confetti falls.",
       celebrar: "Celebrate a vote",
       celebrarFuerte: "Celebrate a big vote",
-      sonidosDeInterfaz: "Interface sounds",
     },
 
     ejemplo:

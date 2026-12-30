@@ -57,7 +57,7 @@ All the music is in **G major** and the marimba sings in **parallel thirds**. Th
 
 | Moment | What sounds |
 | --- | --- |
-| Tapping, changing view, someone goes up or down | One to four keys, very soft. Off until the person switches them on |
+| Tapping, changing view, someone goes up or down | One to four short keys, softer than the party. Every tap on the site answers ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)) |
 | Vote signed | Two keys that go up and leave the phrase open |
 | Vote confirmed | Thirds that go up and a clap. The fanfare closes the phrase |
 | Vote with more weight | It goes higher, rolls with the rattle and closes with a chord. Those with a lot of weight roll twice as much |

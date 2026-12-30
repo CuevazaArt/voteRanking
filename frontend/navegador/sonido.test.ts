@@ -1,7 +1,9 @@
 // La música y los sonidos empiezan encendidos (docs/SONIDO_Y_ANIMACION.md), en
 // un navegador de verdad: qué suena al abrir, qué con el primer toque y que
 // apagar sea un solo toque. No se puede oír aquí: se apunta cada nota que la
-// página le pide al navegador y a qué hora la quiere.
+// página le pide al navegador y a qué hora la quiere, y se mide la señal que
+// llega a la bocina. También que todo lo que se toca conteste y que la fiesta
+// espere a quien está en Xaman.
 //
 // Usa el teatro de prueba (/theater): es el mismo de la portada y siempre tiene
 // función, sin necesitar un lector. Esa página abre solo para el admin
@@ -11,6 +13,8 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { EN } from "../lib/i18n/en.ts";
+import { SE_TOCA } from "../lib/toques.ts";
 import { entrarComoAdmin } from "./admin.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -50,7 +54,11 @@ after(async () => {
   servidor?.kill();
 });
 
-type Apuntes = { contextos: number; notas: { pedida: number; para: number }[]; bajadas: number };
+type Apuntes = {
+  contextos: number; notas: { pedida: number; para: number }[]; bajadas: number;
+  /** Lo más fuerte que ha salido hacia la bocina desde que se puso en cero, y la energía de ese rato. */
+  pico: number; energia: number; desde: number;
+};
 
 // Playwright mira la página como si la persona la hubiera tocado (cada
 // `evaluate` cuenta como un gesto). Por eso aquí se le quita al navegador su
@@ -70,8 +78,32 @@ async function en(
     if (!deVerdad) Object.defineProperty(Navigator.prototype, "userActivation", { value: undefined });
     localStorage.setItem("vr_medicion", "no");
     if (typeof valor === "string" && !localStorage.getItem("vr-sound")) localStorage.setItem("vr-sound", valor);
-    const apuntes: Apuntes = { contextos: 0, notas: [], bajadas: 0 };
+    const apuntes: Apuntes = { contextos: 0, notas: [], bajadas: 0, pico: 0, energia: 0, desde: 0 };
     Object.assign(window, { apuntes });
+    // Un medidor en todo lo que se conecta a la bocina: lo que se mide es lo que se oiría.
+    const conecta = AudioNode.prototype.connect as (this: AudioNode, a: AudioNode | AudioParam, ...que: number[]) => AudioNode;
+    AudioNode.prototype.connect = function (this: AudioNode, a: AudioNode | AudioParam, ...que: number[]) {
+      if (a === this.context.destination) {
+        const medidor = this.context.createAnalyser();
+        // Guarda dos tercios de segundo: si la página está ocupada y tarda en mirar, no se le va un toque.
+        medidor.fftSize = 32768;
+        const onda = new Float32Array(32768);
+        const ritmo = this.context.sampleRate;
+        conecta.call(this, medidor);
+        setInterval(() => {
+          medidor.getFloatTimeDomainData(onda);
+          // Solo lo que salió desde que se puso en cero.
+          const viejo = Math.max(0, onda.length - Math.floor((performance.now() - apuntes.desde) / 1000 * ritmo));
+          let suma = 0;
+          for (let i = viejo; i < onda.length; i++) {
+            apuntes.pico = Math.max(apuntes.pico, Math.abs(onda[i]));
+            suma += onda[i] ** 2 - (i - viejo >= 2048 ? onda[i - 2048] ** 2 : 0);
+            if (i - viejo >= 2047) apuntes.energia = Math.max(apuntes.energia, suma / 2048);
+          }
+        }, 60);
+      }
+      return conecta.call(this, a, ...que);
+    } as typeof AudioNode.prototype.connect;
     const Original = window.AudioContext;
     window.AudioContext = class extends Original { constructor() { super(); apuntes.contextos++; } };
     for (const clase of [OscillatorNode, AudioBufferSourceNode]) {
@@ -202,3 +234,156 @@ test("con las reglas de verdad del navegador: callado hasta un toque real", () =
   assert.deepEqual([contextos, estado], [1, "suena"]);
   assert.ok(notas > 40, `${notas} notas`);
 }, true));
+
+// ---- Todo lo que se toca contesta ----
+
+const cuantas = async (p: Page) => (await apuntes(p)).notas.length;
+/** Mide lo que sale hacia la bocina mientras pasa `ms`. */
+async function mide(p: Page, haz: () => Promise<unknown>, ms = 700) {
+  await p.evaluate(() => Object.assign((window as unknown as { apuntes: Apuntes }).apuntes, { pico: 0, energia: 0, desde: performance.now() }));
+  await haz();
+  await p.waitForTimeout(ms);
+  const { pico, energia } = await apuntes(p);
+  return { pico, dB: Math.round(10 * Math.log10(energia || 1e-9)) };
+}
+/** Espera a que se apague la cola de lo que sonó antes: si no, se mide la suma de los dos. */
+async function calmado(p: Page) {
+  for (let i = 0; i < 25; i++) if ((await mide(p, async () => {}, 160)).pico < 0.002) return;
+}
+const enDecibeles = (x: number) => `${Math.round(20 * Math.log10(x || 1e-6))} dB`;
+
+/** Cuántas cosas se tocan en cada página, repartidas de arriba a abajo. */
+const POR_PAGINA = 24;
+for (const ruta of ["/en", "/en/guide/wallet", "/en/help", "/en/trove", "/en/jury-room", "/en/search", "/en/galaxy", "/en/identity"]) {
+  test(`en el celular, todo lo que se toca en ${ruta} contesta`, () => en(ruta, { ...CELULAR, reducedMotion: "reduce" }, null, async (p) => {
+    await p.locator(".sound-toggle").waitFor();
+    await p.waitForTimeout(400);
+    await p.touchscreen.tap(2, 400);
+    await p.locator(".sound-toggle:not([data-espera])").waitFor();
+    // Se oye el toque, pero la página no hace nada con él: aquí solo importa si contesta.
+    await p.evaluate(() => document.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }, true));
+    const total = await p.evaluate((sel) => {
+      const seVe = (el: Element) => (el as HTMLElement).checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().width > 8;
+      const todos = [...document.querySelectorAll(sel)].filter((el) => seVe(el)
+        && !el.matches(':disabled, [aria-disabled="true"], .sound-toggle, select, input'));
+      Object.assign(window, { todos });
+      return todos.length;
+    }, SE_TOCA);
+    assert.ok(total > 5, `${total} cosas que se tocan`);
+    const mudos: string[] = [];
+    let tocados = 0;
+    for (let i = 0; i < Math.min(POR_PAGINA, total); i++) {
+      const lugar = await p.evaluate((cual) => {
+        const el = (window as unknown as { todos: HTMLElement[] }).todos[cual];
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const [cx, cy] = [x + width / 2, y + height / 2];
+        const arriba = document.elementFromPoint(cx, cy);
+        return arriba && el.contains(arriba) ? { cx, cy, que: `${el.tagName.toLowerCase()} "${el.textContent!.trim().slice(0, 40)}"` } : null;
+      }, Math.floor((i * total) / Math.min(POR_PAGINA, total)));
+      if (!lugar) continue; // la barra de abajo lo tapa, o el enlace se parte en dos renglones
+      const antes = await cuantas(p);
+      await p.waitForTimeout(90);
+      await p.touchscreen.tap(lugar.cx, lugar.cy);
+      await p.waitForTimeout(30);
+      tocados++;
+      if (await cuantas(p) === antes) mudos.push(lugar.que);
+    }
+    console.log(`toques ${ruta}: ${total} en la página, ${tocados} tocados, ${mudos.length} mudos`);
+    assert.ok(tocados > 5, `solo ${tocados} tocados`);
+    assert.deepEqual(mudos, []);
+  }));
+}
+
+test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fiesta", () => en("/en/identity", { ...ESCRITORIO, reducedMotion: "reduce" }, null, async (p) => {
+  // Lo primero que se toca en la página, que además despierta el audio: el botón de Ajustes.
+  const unToque = () => mide(p, () => p.locator(".ajustes-boton:visible").first().click());
+  const primero = await unToque();
+  await p.locator(".sound-toggle:not([data-espera])").waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator("dialog[open]").waitFor({ state: "detached" });
+  await calmado(p);
+  const silencio = await mide(p, async () => {}, 300);
+  assert.ok(silencio.pico < 0.001, `sin tocar nada hay señal: ${silencio.pico}`);
+  const botones = p.locator(".id-sonidos button");
+  const medidas: Record<string, { pico: number; dB: number }> = {};
+  for (let i = 0; i < await botones.count(); i++) {
+    const nombre = (await botones.nth(i).textContent())!.trim();
+    await calmado(p);
+    medidas[nombre] = await mide(p, () => botones.nth(i).click(), 1100);
+  }
+  for (const [nombre, m] of Object.entries(medidas)) console.log(`medida ${nombre}: pico ${enDecibeles(m.pico)}, cuerpo ${m.dB} dB`);
+  assert.equal(Object.keys(medidas).length, 12);
+  for (const [nombre, m] of Object.entries(medidas)) {
+    assert.ok(m.pico > 0.05, `${nombre} casi no sale: ${enDecibeles(m.pico)}`);
+    assert.ok(m.pico <= 1, `${nombre} satura`);
+  }
+  // El primer toque de la página sale tan fuerte como los que siguen.
+  await calmado(p);
+  const otro = await unToque();
+  for (const [cual, m] of [["el primer toque", primero], ["otro toque", otro]] as const) {
+    console.log(`medida (${cual}): pico ${enDecibeles(m.pico)}, cuerpo ${m.dB} dB`);
+    assert.ok(m.pico > 0.12, `${cual} casi no sale: ${enDecibeles(m.pico)}`);
+  }
+  assert.ok(primero.pico > otro.pico * 0.7, `el primer toque sale más bajo: ${enDecibeles(primero.pico)} contra ${enDecibeles(otro.pico)}`);
+}));
+
+test("apagar calla lo que va sonando, y encender contesta en el momento", () => en("/en/parties", ESCRITORIO, null, async (p) => {
+  const boton1 = p.locator(".fiestas-voto button");
+  await boton1.first().waitFor();
+  const { dB } = await mide(p, () => boton1.nth(3).click(), 900);
+  assert.ok(dB > -50, `la fiesta más grande va sonando: ${dB} dB`);
+  await boton(p).click();
+  await p.waitForTimeout(400);
+  const callada = await mide(p, async () => {}, 900);
+  assert.ok(callada.pico < 0.002, `apagado sigue saliendo ${enDecibeles(callada.pico)}`);
+  const saludo = await mide(p, () => boton(p).click(), 700);
+  assert.ok(saludo.pico > 0.05);
+}));
+
+test("el voto que se confirma con la persona en Xaman: la fanfarria y el papel salen al volver", () => en("/en/parties", CELULAR, null, async (p) => {
+  const gratis = p.locator(".fiestas-voto button").nth(1);
+  await gratis.waitFor();
+  await p.locator("#titulo").tap();
+  await p.locator(".sound-toggle:not([data-espera])").waitFor();
+  const seVe = (como: string) => p.evaluate((v) => {
+    Object.defineProperty(document, "visibilityState", { value: v, configurable: true });
+    Object.defineProperty(document, "hidden", { value: v === "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, como);
+  await p.waitForTimeout(300);
+  const antes = await cuantas(p);
+  await seVe("hidden");
+  await gratis.tap();
+  await p.waitForTimeout(1500);
+  assert.equal(await cuantas(p), antes, "nada suena mientras no está");
+  assert.equal(await p.locator(".fiesta-encima").count(), 0, "ni cae papel");
+  const alVolver = await mide(p, () => seVe("visible"), 1000);
+  assert.ok(await cuantas(p) > antes + 15, "la fanfarria entera");
+  assert.ok(alVolver.pico > 0.05);
+  assert.equal(await p.locator(".fiesta-encima").count(), 1);
+}));
+
+test("Ajustes: el sonido al tocar está a la vista y manda solo sobre los toques", () => en("/en/help", { ...CELULAR, reducedMotion: "reduce" }, null, async (p) => {
+  await p.locator(".ajustes-boton:visible").first().tap();
+  const hoja = p.locator("dialog[open]");
+  const toques = hoja.getByRole("switch", { name: EN.ajustes.toques.titulo });
+  assert.equal(await toques.getAttribute("aria-checked"), "true");
+  await toques.tap();
+  assert.equal(await toques.getAttribute("aria-checked"), "false");
+  await p.waitForTimeout(300);
+  let antes = await cuantas(p);
+  await hoja.getByRole("switch", { name: EN.cabecera.animaciones }).tap();
+  await p.waitForTimeout(200);
+  assert.equal(await cuantas(p), antes);
+  await toques.tap();
+  await p.waitForTimeout(200);
+  assert.ok(await cuantas(p) > antes, "al encenderlo se oye");
+  // Con el sonido apagado no hay nada que encender aquí: lo dice.
+  await hoja.getByRole("switch", { name: EN.cabecera.sonido, exact: true }).tap();
+  antes = await cuantas(p);
+  // `force`: está marcado como apagado, pero se deja tocar para decir por qué.
+  await toques.tap({ force: true });
+  await hoja.getByText(EN.ajustes.toques.primero).waitFor();
+  assert.equal(await cuantas(p), antes);
+}));

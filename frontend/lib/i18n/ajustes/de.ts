@@ -21,6 +21,7 @@ export const AJUSTES_DE: typeof AJUSTES_ES = {
     otroAparato: "Das hier ist fürs Handy: Öffne voteRanking dort und tippe auf das Zahnrad.",
   },
   sonido: "Die Musik und die Effekte der Party.",
+  toques: { titulo: "Töne beim Tippen", que: "Ein kurzer Marimbaton bei Schaltflächen und Links.", primero: "Schalte zuerst den Ton ein." },
   animaciones: "Alles, was sich bewegt. Ausgeschaltet bleibt die Seite ruhig.",
   cuenta: {
     titulo: "Dein Konto",

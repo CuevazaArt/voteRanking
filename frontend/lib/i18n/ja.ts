@@ -366,7 +366,6 @@ export const JA: Textos = {
         + "アニメーションを一時停止していると、紙吹雪は降りません。",
       celebrar: "1票をお祝いする",
       celebrarFuerte: "重みのある1票をお祝いする",
-      sonidosDeInterfaz: "画面の操作音",
     },
 
     ejemplo:

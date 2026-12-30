@@ -5,9 +5,10 @@ import { celebrate } from "@/lib/celebrate";
 import { cue, onSoundChange, setUiSoundEnabled, SOUND_DEFAULTS, uiSoundEnabled } from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
-// Prueba de la celebración y el ajuste de los sonidos de la interfaz.
+// Prueba de la celebración y el ajuste del sonido al tocar, el mismo que vive en Ajustes (components/HojaDeAjustes.tsx).
 export default function CelebrationDemo() {
-  const t = useTextos().portada.fiesta;
+  const todos = useTextos();
+  const t = todos.portada.fiesta;
   const [ui, setUi] = useState(SOUND_DEFAULTS.ui);
   useEffect(() => {
     setUi(uiSoundEnabled());
@@ -27,7 +28,7 @@ export default function CelebrationDemo() {
           checked={ui}
           onChange={(e) => { setUiSoundEnabled(e.target.checked); if (e.target.checked) cue("switch"); }}
         />
-        {t.sonidosDeInterfaz}
+        {todos.ajustes.toques.titulo}
       </label>
     </div>
   );

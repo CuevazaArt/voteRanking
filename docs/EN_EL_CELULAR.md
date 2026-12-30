@@ -71,7 +71,7 @@ It opens a sheet like the vote sheet (`components/HojaDeAjustes.tsx`), which arr
 | Part | What it does |
 | --- | --- |
 | voteRanking on your home screen | What section 2 describes. It goes first. |
-| Sound and Animations | Two switches. They say and do the same as the two buttons in the header (`docs/SONIDO_Y_ANIMACION.md`). |
+| Sound, Tap sounds and Animations | Three switches. Sound and Animations say and do the same as the two buttons in the header (`docs/SONIDO_Y_ANIMACION.md`). Tap sounds switches off only the key that answers each tap; with the sound off it says so and does not move. |
 | Language | The same list as the language button (`ListaDeIdiomas`, `components/SelectorDeIdioma.tsx`), in two columns. |
 | Your account | Only with the account open: a button that opens the account sheet, the usual one (`docs/CUENTA.md`). |
 | Save and close | The button at the foot, always in view. It closes the sheet and the gear confirms it. |

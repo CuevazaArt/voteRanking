@@ -950,17 +950,18 @@ function partitura(P, climaxElegido) {
 }
 
 /**
- * Toca las notas en un AudioContext que ya puede sonar. Devuelve una función
- * que calla todo (para "Saltar").
+ * Toca las notas en un AudioContext que ya puede sonar. `sale`: por dónde, si no
+ * es directo a la bocina (en el sitio, la salida de la música: lib/sound.ts).
+ * Devuelve una función que calla todo (para "Saltar").
  */
-function tocar(audio, notas) {
+function tocar(audio, notas, sale = audio.destination) {
   const salida = audio.createGain();
   salida.gain.value = 1;
   const compresor = audio.createDynamicsCompressor();
   compresor.threshold.value = -14;
   compresor.ratio.value = 4;
   salida.connect(compresor);
-  compresor.connect(audio.destination);
+  compresor.connect(sale);
   const ruido = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
   const datos = ruido.getChannelData(0);
   for (let i = 0; i < datos.length; i++) datos[i] = Math.random() * 2 - 1;

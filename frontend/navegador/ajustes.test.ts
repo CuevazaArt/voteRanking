@@ -198,7 +198,7 @@ test("en el celular, el engranaje cabe en el primer renglón y abre Ajustes con 
     await laHojaCumple(pagina, "Ajustes en el celular");
 
     // El sonido y las animaciones dicen lo mismo aquí que en la cabecera.
-    const sonido = h.getByRole("switch", { name: C.sonido });
+    const sonido = h.getByRole("switch", { name: C.sonido, exact: true });
     assert.equal(await sonido.getAttribute("aria-checked"), "true");
     await sonido.click();
     await h.getByText(C.sonidoApagado).waitFor();
@@ -456,7 +456,7 @@ test("«Guardar y salir» está siempre a la vista, cierra la hoja, lo confirma 
 
     // Cada ajuste se guarda al tocarlo; el botón es la salida.
     await h.evaluate((d) => d.scrollTo(0, 0));
-    const sonido = h.getByRole("switch", { name: C.sonido });
+    const sonido = h.getByRole("switch", { name: C.sonido, exact: true });
     await sonido.click();
     await h.getByText(C.sonidoApagado).waitFor();
     await captura(pagina, "11-guardar-y-salir");
@@ -483,7 +483,7 @@ test("«Guardar y salir» está siempre a la vista, cierra la hoja, lo confirma 
     // Al volver a cargar, lo elegido sigue: el sonido quedó apagado.
     await pagina.reload({ waitUntil: "networkidle" });
     await abrirAjustes(pagina);
-    assert.equal(await hoja(pagina).getByRole("switch", { name: C.sonido }).getAttribute("aria-checked"), "false");
+    assert.equal(await hoja(pagina).getByRole("switch", { name: C.sonido, exact: true }).getAttribute("aria-checked"), "false");
     // Y abrir otra vez la hoja quita la palomita si todavía estaba.
     await hoja(pagina).getByRole("button", { name: T.guardar.boton }).click();
     await palomita.waitFor();

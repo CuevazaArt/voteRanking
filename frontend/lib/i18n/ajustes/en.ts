@@ -21,6 +21,7 @@ export const AJUSTES_EN: typeof AJUSTES_ES = {
     otroAparato: "This one is for your phone: open voteRanking there and tap the gear.",
   },
   sonido: "The music and the party's sound effects.",
+  toques: { titulo: "Tap sounds", que: "A short marimba note on buttons and links.", primero: "Turn the sound on first." },
   animaciones: "Everything that moves. Off, the site stays still.",
   cuenta: {
     titulo: "Your account",

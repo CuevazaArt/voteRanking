@@ -5,7 +5,7 @@ import { animacionesEnPausa, alCambiarAnimaciones } from "@/lib/animaciones";
 import { disfrazPuesto } from "@/lib/disfraces";
 import { caidas, saleLaCinta, type Melodia } from "@/lib/teatro/compas";
 import {
-  onSoundAwake, onSoundChange, onSoundMuted, setSoundEnabled, SOUND_DEFAULTS, soundEnabled, withAudio,
+  musicOutput, onSoundAwake, onSoundChange, onSoundMuted, setSoundEnabled, SOUND_DEFAULTS, soundEnabled, withAudio,
 } from "@/lib/sound";
 import { AJUSTES_DEL_TEATRO, type Calidad, type Disputa } from "@/lib/teatro/disputa";
 import { traeEmblemas, type Emblemas } from "@/lib/teatro/emblemas";
@@ -90,7 +90,7 @@ function tocaPista(audio: AudioContext, inicio: number, alClimax: number, siFall
   let fuente: AudioBufferSourceNode | null = null;
   const volumen = audio.createGain();
   volumen.gain.value = PISTA.volumen;
-  volumen.connect(audio.destination);
+  volumen.connect(musicOutput(audio));
   const ogg = typeof Audio !== "undefined" && new Audio().canPlayType('audio/ogg; codecs="vorbis"') !== "";
   fetch(`/music/${PISTA.nombre}.${ogg ? "ogg" : "mp3"}`)
     .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
@@ -350,11 +350,11 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
         let notas = (m.escena.partitura(plan, { notas: () => [] }) as Nota[]).filter((n) => n.at < alClimax - 0.01);
         if (r.remate && m.remate && m.notasDelRemate) notas = notas.concat(m.notasDelRemate(m.remate.P, plan.fin + FUNDIDO));
         const inicio = a.currentTime + 0.03 - va;
-        const callables: (() => void)[] = [m.T.tocar(a, desdeAqui(notas, va))];
+        const callables: (() => void)[] = [m.T.tocar(a, desdeAqui(notas, va), musicOutput(a))];
         // Si la pieza no llega a tiempo, el clímax suena con la marimba de siempre desde donde va.
         const siFalla = (pasados: number) => {
           const quedan = desdeAqui(m.climax.notas(plan), pasados);
-          if (quedan.length) callables.push(m.T.tocar(a, quedan));
+          if (quedan.length) callables.push(m.T.tocar(a, quedan, musicOutput(a)));
         };
         if (va < alClimax) callables.push(tocaPista(a, inicio, alClimax, siFalla));
         else siFalla(va);
