@@ -15,6 +15,7 @@ import EligeFavorito from "./EligeFavorito";
 import { Enlace, useTextos } from "./Idioma";
 import LetreroDelSonido from "./LetreroDelSonido";
 import TuLado from "./TuLado";
+import { useMiVotoEn } from "./useVotados";
 import type { Musica } from "./CintaDelTeatro";
 import type { Pulso } from "@/lib/fiesta/ajustes";
 import type { Motor as MotorDeFiesta } from "@/lib/fiesta/motor";
@@ -142,6 +143,8 @@ function guardar(clave: string, valor: string, donde: "local" | "sesion") {
 export default function Teatro({ disputa, muestra = false, grande = false }: { disputa: Disputa; muestra?: boolean; grande?: boolean }) {
   const t = useTextos();
   const p = t.teatro;
+  // Su voto en este tema: lo leen la tira de candidatos y el escenario, con una sola pregunta al servidor.
+  const miVoto = useMiVotoEn(muestra ? undefined : disputa.galaxy, muestra ? undefined : disputa.topic);
   const duelo = disputa.escena === "duelo";
   const lienzo = useRef<HTMLCanvasElement>(null);
   const otraRef = useRef<HTMLButtonElement>(null);
@@ -618,10 +621,10 @@ export default function Teatro({ disputa, muestra = false, grande = false }: { d
       <p className="eyebrow">{muestra ? p.muestra : p.ceja(disputa.votos)}</p>
       <h2 id="teatro-titulo">{disputa.contienda.topic}</h2>
       <p className="teatro-quienes">{duelo ? p.titulo(disputa.lider.nombre, disputa.retador.nombre) : p.candidatos(disputa.tabla.length)}</p>
-      {!muestra && <EligeFavorito topic={disputa.topic} candidatos={disputa.tabla} />}
+      {!muestra && <EligeFavorito topic={disputa.topic} candidatos={disputa.tabla} estado={miVoto} />}
       <div className="teatro-escenario">
         <canvas ref={lienzo} aria-hidden="true" />
-        {!muestra && <TuLado disputa={disputa} />}
+        {!muestra && <TuLado disputa={disputa} estado={miVoto} />}
         <button type="button" className="teatro-saltar" ref={saltarRef} hidden={!enFuncion} onClick={salta}>
           {p.saltar}
         </button>

@@ -2,8 +2,10 @@
 import { abrirHoja } from "@/lib/hojaDeLaBarra";
 import { rutaDelVotoPreparado } from "@/lib/rutas";
 import { cue } from "@/lib/sound";
+import { faltaParaMover, waitText, type WalletStatus } from "@/lib/vote";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
+import Rico from "./Rico";
 
 // La tira de candidatos del teatro (docs/PORTADA.md, sección 0): lo primero que
 // se puede tocar en la portada. Cada uno abre la hoja de votar con él ya
@@ -12,13 +14,27 @@ import PostuladoImagen from "./PostuladoImagen";
 //
 // Van por nombre y no por votos: así no adelantan quién va ganando ni le dan
 // ventaja a quien ya va arriba.
-export default function EligeFavorito({ topic, candidatos }: { topic: string; candidatos: readonly { id: string; nombre: string }[] }) {
-  const t = useTextos().teatro;
+//
+// A quien ya votó en este tema no se le invita a votar otra vez: se le dice con
+// quién está su voto (30 de diciembre de 2026). `estado` llega después de la
+// página, y solo a su dueño; sin sesión o sin saberlo, sale la invitación.
+export default function EligeFavorito({ topic, candidatos, estado }: {
+  topic: string; candidatos: readonly { id: string; nombre: string }[]; estado: WalletStatus | null;
+}) {
+  const todos = useTextos();
+  const t = todos.teatro;
   const idioma = useIdioma();
   const orden = [...candidatos].sort((a, b) => a.nombre.localeCompare(b.nombre, idioma, { ignorePunctuation: true }));
+  const voto = estado?.hidden ? null : estado?.free_vote;
+  const suyo = voto && candidatos.find((c) => c.id === voto.candidate);
+  const falta = voto ? faltaParaMover(voto, Date.now() / 1000) : 0;
   return (
     <div className="elige-favorito">
-      <p className="elige-dice" id="elige-favorito"><strong>{t.elige}</strong> <span>{t.eligeNota}</span></p>
+      <p className="elige-dice" id="elige-favorito">
+        {suyo
+          ? <Rico frase={todos.voto.mesa.gratisCon(falta === 0, waitText(falta, todos.tiempo))} con={{ nombre: <strong>{suyo.nombre}</strong> }} />
+          : <><strong>{t.elige}</strong> <span>{t.eligeNota}</span></>}
+      </p>
       <ul aria-labelledby="elige-favorito">
         {orden.map((c) => (
           <li key={c.id}>
