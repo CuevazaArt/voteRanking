@@ -2229,22 +2229,21 @@ html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-datos { opacity:
 .guide-con-teatro { max-width: 1100px; }
 .guide-con-teatro > :not(.teatro) { max-width: 68ch; }
 .teatro-resultado {
-  margin: 12px 0; font-size: 1.15rem; font-weight: 700; max-width: 60ch;
+  margin: 12px 0; font-size: 1.15rem; font-weight: 700; max-width: 60ch; min-height: 3em; /* dos renglones: ahí cabe el letrero del sonido */
 }
 .teatro-resultado, .teatro-datos { transition: opacity 0.5s var(--ease); }
 /* El letrero del sonido (components/LetreroDelSonido.tsx): sale donde lo escrito todavía
    espera, sin mover nada. Mientras está, lo escrito sigue esperando. */
 .teatro-letrero {
-  position: absolute; top: calc(100% + 6px); left: 16px; z-index: 3; max-width: calc(100% - 32px);
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 6px 4px 14px;
+  position: absolute; top: calc(100% + 4px); left: 16px; z-index: 3; width: max-content; max-width: calc(100% - 32px);
+  display: flex; align-items: center; gap: 6px; min-height: 54px; padding: 4px 6px 4px 12px;
   background: var(--panel-2); border: 1px solid var(--gold); border-radius: 26px;
   animation: letrero-sale 0.35s var(--ease);
 }
 .teatro-letrero svg { flex: none; color: var(--turquesa); }
-.teatro-letrero p { margin: 0; padding: 4px 6px 4px 0; font-weight: 700; line-height: 1.25; }
+.teatro-letrero p { flex: 1 1 auto; min-width: 0; margin: 0; padding-right: 6px; font-size: 0.98rem; font-weight: 700; line-height: 1.2; }
 .teatro-letrero p:focus { outline: none; }
-.teatro-letrero button { min-height: 44px; padding: 6px 14px; font-size: 0.95rem; }
-.teatro-letrero:is([data-estado="bajo"], [data-estado="apagado"]) { flex-wrap: nowrap; min-height: 54px; }
+.teatro-letrero button { flex: none; min-height: 44px; padding: 6px 11px; font-size: 0.92rem; }
 .teatro:has(.teatro-letrero) .teatro-resultado { opacity: 0; }
 @keyframes letrero-sale { from { opacity: 0; translate: 0 -6px; } }
 .teatro-acciones { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }

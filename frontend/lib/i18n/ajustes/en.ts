@@ -24,7 +24,7 @@ export const AJUSTES_EN: typeof AJUSTES_ES = {
   volumen: { titulo: "Low volume", que: "The music, the party and the taps play softer." },
   toques: { titulo: "Tap sounds", que: "A short marimba note on buttons and links.", primero: "Turn the sound on first." },
   letrero: {
-    nombre: "Theater sound", espera: "Tap to hear it", suena: "The music is on", bajar: "Softer", apagar: "Turn off",
+    nombre: "Theater sound", espera: "Tap to hear it", suena: "The music is on", bajar: "Softer", apagar: "Off",
     bajo: "Playing softer now. Change it in Settings.",
     apagado: "Sound off. Turn it on with the speaker up top.",
   },
