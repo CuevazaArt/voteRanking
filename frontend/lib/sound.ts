@@ -527,8 +527,6 @@ export function answerTouches(): () => void {
  * llega cada salida.
  */
 let mix: { ctx: AudioContext; taps: GainNode; effects: GainNode; music: GainNode; end: AudioNode } | null = null;
-/** Lo que el compresor le sube a un sonido suave: los toques no pasan por él y salen igual de fuertes. */
-const MAKEUP = 1.5;
 let noise: AudioBuffer | null = null;
 
 /**
@@ -546,7 +544,6 @@ function mixer(ctx: AudioContext) {
     const effects = ctx.createGain();
     effects.connect(compressor);
     const taps = ctx.createGain();
-    taps.gain.value = MAKEUP;
     taps.connect(ctx.destination);
     const music = ctx.createGain();
     music.connect(ctx.destination);
@@ -581,7 +578,6 @@ function hush() {
     setTimeout(() => old.disconnect(), 300);
   }
   mix.taps = ctx.createGain();
-  mix.taps.gain.value = MAKEUP;
   mix.taps.connect(ctx.destination);
   mix.effects = ctx.createGain();
   mix.effects.connect(end);
