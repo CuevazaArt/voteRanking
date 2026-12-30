@@ -144,7 +144,7 @@ function LoQueDije({ yo }: { yo: string }) {
   if (estado.fase === "falla") {
     return (
       <>
-        <p className="sheet-error" role="alert">{t.falla}</p>
+        <p className="sheet-error" role="alert" data-suena="error">{t.falla}</p>
         <p className="my-actions">
           <button type="button" onClick={() => { setEstado({ fase: "cargando" }); setIntento((n) => n + 1); }}>{todos.acceso.elegir.otraVez}</button>
         </p>
@@ -183,7 +183,7 @@ function LoQueDije({ yo }: { yo: string }) {
       <p ref={aviso} tabIndex={-1} role="status" className="note">
         {buscando ? t.buscando : busqueda.mios.length === 0 ? (hayMas ? t.noAqui : t.vacio) : hayMas ? "" : t.todos}
       </p>
-      {problema && <p className="sheet-error" role="alert">{t.falla}</p>}
+      {problema && <p className="sheet-error" role="alert" data-suena="error">{t.falla}</p>}
       <p className="my-actions">
         {hayMas && <button type="button" className="secondary" disabled={buscando} onClick={() => void seguir()}>{t.buscar}</button>}
         <Enlace href={SALA}>{t.ir}</Enlace>

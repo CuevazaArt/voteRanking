@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { ANA, ponerPagina, respiro } from "../pruebas/pagina.ts";
 
 const LEO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
-type Vida = { quien?: string; que: Record<string, unknown>; nonce?: string; voto?: boolean; usada?: boolean; firmada?: boolean; vista?: boolean; cancelada?: boolean };
+type Vida = { quien?: string; que: Record<string, unknown>; nonce?: string; voto?: boolean; usada?: boolean; firmada?: boolean; vista?: boolean; cancelada?: boolean; vencida?: boolean };
 const s = {
   sesion: null as string | null, solicitudes: [] as Vida[], falla: {} as Record<string, [number, string]>,
   orden: [] as string[], toca: false, edades: [] as Record<string, unknown>[], votaAlEntrar: true, equipo: false, quien: ANA,
@@ -17,7 +17,7 @@ const s = {
 const miembro = () => s.sesion && { address: s.sesion, role: "fan", age: "adult", age_due: s.toca, tastes: [], language: null };
 const falla = ([status, error]: [number, string]) => Response.json({ error, detail: "" }, { status });
 const estado = (v: Vida) => ({
-  meta: { signed: Boolean(v.firmada), resolved: Boolean(v.firmada), cancelled: Boolean(v.cancelada), expired: false, app_opened: Boolean(v.vista) },
+  meta: { signed: Boolean(v.firmada), resolved: Boolean(v.firmada), cancelled: Boolean(v.cancelada), expired: Boolean(v.vencida), app_opened: Boolean(v.vista) },
   response: { txid: v.firmada ? "AB12" : null, hex: null, dispatched_result: v.firmada ? "tesSUCCESS" : null, dispatched_to: null },
 });
 const p = ponerPagina(async (url, init) => {
@@ -82,6 +82,7 @@ const p = ponerPagina(async (url, init) => {
 class Observador { observe() {} unobserve() {} disconnect() {} }
 Object.assign(globalThis, {
   WebSocket: class { close() {} }, IntersectionObserver: Observador, ResizeObserver: Observador, CustomEvent: p.window.CustomEvent,
+  MutationObserver: p.window.MutationObserver,
 });
 p.window.Element.prototype.scrollIntoView = () => {};
 p.window.matchMedia = ((q: string) => ({ matches: q.includes("coarse") || q.includes("reduce"), addEventListener() {}, removeEventListener() {} })) as never;
@@ -100,7 +101,12 @@ const { AppRouterContext } = await import("next/dist/shared/lib/app-router-conte
 const { EN } = await import("../i18n/en.ts");
 const { notasDelVoto, borrarNotas } = await import("../fases.ts");
 const { avisarHoja, olvidarRecorrido } = await import("../votoEnCurso.ts");
+const { ponerOido } = await import("../pruebas/oido.ts");
+const { answerAlerts } = await import("../avisos.ts");
 const { act, createElement: h } = React;
+/** Lo que se oye por el camino: el lenguaje sonoro (docs/SONIDO_Y_ANIMACION.md) dice lo mismo que la hoja. */
+const oido = ponerOido(p.window);
+answerAlerts();
 Object.assign(TOPES, { cada: 40, red: 20 });
 Object.assign(VUELTA, { cada: 20, luego: 20 });
 Object.assign(RITMO, { pronto: 15 });
@@ -173,6 +179,7 @@ beforeEach(async () => {
   borrarNotas();
   await cargar();
   p.ventanas.length = 0;
+  oido.oyo();
 });
 
 test("de tocar Votar a la fiesta con una sola firma: vota y queda dentro", async () => {
@@ -187,6 +194,8 @@ test("de tocar Votar a la fiesta con una sola firma: vota y queda dentro", async
   assert.equal(p.window.document.activeElement, campo, "el foco va a la pregunta");
   assert.equal(hoja().querySelector(`label[for="${campo.id}"]`)!.textContent, EN.cuenta.edad.campo);
   assert.equal(s.solicitudes.length, 0, "no se pide nada antes de saber la edad");
+  assert.deepEqual(oido.oyo(), ["toca"]);
+  await respiro(700); // dos avisos iguales y seguidos son uno: aquí la persona se toma su tiempo
   await contestar("30");
   assert.deepEqual(s.solicitudes.map((v) => v.que), [{ topic: "best-fruit", candidate: "mango", years: 30, back: "/en", lang: "en" }]);
   const enlace = hoja().querySelector<HTMLAnchorElement>("a.button-link")!;
@@ -201,10 +210,12 @@ test("de tocar Votar a la fiesta con una sola firma: vota y queda dentro", async
   assert.match(dice(), /Signed!/, "el voto sigue su camino en la misma hoja");
   assert.ok(boton(T.cerrar), "la espera se puede cerrar con un botón, no solo con la ✕");
   assert.equal(caja.querySelector(".age-sheet[open]"), null, "la edad no se vuelve a preguntar");
+  assert.deepEqual(oido.oyo(), ["toca", "camino"], "le toca firmar, y va: firmar todavía no suena a éxito");
   assert.doesNotMatch(dice(), new RegExp(T.titulo.confirmado), "todavía no lo cuenta nadie");
   s.lector = "contado";
   await espera(250);
   assert.match(dice(), new RegExp(T.titulo.confirmado));
+  assert.deepEqual(oido.oyo(), ["exito"], "la fanfarria, cuando el lector lo contó y una sola vez");
   assert.equal(s.solicitudes.length, 1, "se pidió otra firma");
   assert.deepEqual(p.ventanas, []);
   assert.ok(s.orden.includes("account/language"), "la cuenta nueva guarda el idioma del sitio");
@@ -277,6 +288,7 @@ test("la edad se pide con números, y volver no deja nada a medias", async () =>
   assert.equal(hoja().querySelector("[role=alert].sheet-error")!.textContent, EN.cuenta.edad.numero);
   assert.equal(hoja().querySelector(".age-field")!.getAttribute("aria-invalid"), "true");
   assert.equal(s.solicitudes.length, 0);
+  assert.deepEqual(oido.oyo(), ["toca", "fallo"], "te toca, y eso no es una edad");
   await tocar(T.unaFirma.volver);
   assert.equal(p.window.document.activeElement, boton(T.unaFirma.votar), "el foco vuelve al botón");
 });
@@ -287,6 +299,7 @@ test("cancelar la quita de Xaman, y se puede volver a intentar", async () => {
   assert.equal(s.solicitudes[0].cancelada, true);
   assert.equal(apunte(), null);
   assert.match(dice(), /No vote was sent/);
+  assert.equal(oido.oyo().at(-1), "vuelta", "lo dejó a propósito: ni fallo ni error");
   assert.equal(w.account, null);
   await tocar(T.unaFirma.votar);
   await contestar("30");
@@ -328,6 +341,7 @@ test("si ya estaba abierta en Xaman no se pide otra: se sigue con esa, sin pregu
   s.solicitudes[0].vista = true;
   await tocar(T.firma.cancelar, 100);
   assert.match(dice(), /still open in Xaman/);
+  assert.equal(oido.oyo().at(-1), "toca", "falta algo suyo, en Xaman");
   await tocar(T.unaFirma.votar, 100);
   assert.equal(hoja().querySelector(".age-field"), null);
   assert.equal(s.solicitudes.length, 1);
@@ -404,6 +418,7 @@ test("una wallet que ya había votado aquí: se dice claro, y queda dentro para 
   s.lector = "underpaid";
   await espera(300);
   assert.ok(dice().includes(T.unaFirma.yaUsado));
+  assert.deepEqual(oido.oyo().slice(-2), ["camino", "fallo"], "se firmó y no contó: nunca suena a éxito");
   assert.doesNotMatch(dice(), new RegExp(T.titulo.confirmado));
   assert.equal(w.account, ANA);
 });
@@ -437,6 +452,7 @@ test("si el servidor no contesta al pedirla, se dice y no queda nada en camino",
   s.falla["sign-in/vote"] = [503, "xaman_unavailable"];
   await pedir();
   assert.ok(dice().includes(EN.foro.errores.xaman_unavailable));
+  assert.equal(oido.oyo().at(-1), "error");
   assert.equal(apunte(), null);
   s.falla = {};
   // Y si falla un momento mientras se espera, se sigue preguntando.
@@ -474,6 +490,19 @@ test("quien entra aparte con una a medias no acaba con dos pagos del mismo voto"
   });
   assert.equal(r.txid, "AB12");
   assert.equal(s.solicitudes[0].usada, undefined, "ya estaba dentro: por ese voto solo se pregunta");
+});
+
+test("a la solicitud se le acabó el tiempo: se dice así, no que la persona la canceló", async () => {
+  await pedir();
+  s.solicitudes[0].vencida = true;
+  await espera(150);
+  assert.ok(dice().includes(EN.wallet.errores.tarda_firma), dice());
+  assert.equal(oido.oyo().at(-1), "fallo");
+  assert.equal(apunte(), null);
+  // Se puede volver a intentar.
+  await tocar(T.unaFirma.votar);
+  await contestar("30");
+  assert.equal(s.solicitudes.length, 2);
 });
 
 test("una respuesta que no se entiende no suelta el voto: se sigue preguntando y no se pide otro pago", async () => {

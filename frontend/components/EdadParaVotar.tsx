@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { leerEdad } from "@/lib/cuenta";
 import { anotar } from "@/lib/fases";
+import { say } from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
 /**
@@ -24,7 +25,7 @@ export default function EdadParaVotar({ alContestar, alVolver, titulo, fallo = "
   const [texto, setTexto] = useState("");
   const [mal, setProblema] = useState("");
   const problema = mal || fallo;
-  useEffect(() => { anotar("edad", "asked"); campo.current?.focus(); }, []);
+  useEffect(() => { anotar("edad", "asked"); say("toca"); campo.current?.focus(); }, []);
 
   function contestar(e: FormEvent) {
     e.preventDefault();

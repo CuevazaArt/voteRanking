@@ -19,6 +19,7 @@ import { pretty } from "@/lib/explorer";
 import { checkLength, LIMITS, type Candidato, type ThreadKind, type ThreadSummary } from "@/lib/forum";
 import { medir } from "@/components/Medicion";
 import { rutaDelHilo, rutaDelTema } from "@/lib/rutas";
+import { say } from "@/lib/sound";
 
 // Los comentarios de cada tema salen con una sola tarjeta, que lleva a su página (docs/COMENTARIOS.md).
 const FILTERS: (ThreadKind | "")[] = ["", "discussion", "comments", "proposal", "topic_proposal"];
@@ -266,6 +267,7 @@ function NewThread({ onCreated, sobre, clave }: { onCreated: () => void; sobre?:
     });
     borrador.limpiar();
     medir("forum_post");
+    say("chico");
     setProblem((await arte.subir(thread.posts[0].id)).problema ?? "");
     onCreated();
     return thread.id;

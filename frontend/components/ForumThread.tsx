@@ -30,6 +30,7 @@ import { medir } from "@/components/Medicion";
 import { useWallet } from "@/components/WalletProvider";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 import { rutaDelTema } from "@/lib/rutas";
+import { say } from "@/lib/sound";
 
 const SIN_NUEVOS: ReadonlySet<number> = new Set();
 
@@ -373,6 +374,7 @@ export function ReportForm({ kind, targetId, onClose }: { kind: "post" | "thread
       const r = await forumApi<{ already: boolean; hidden: boolean }>("reports", {
         method: "POST", body: { target_kind: kind, target_id: targetId, reason, note },
       });
+      say("chico");
       onClose(r.already ? t.ya : r.hidden ? t.ocultado : t.gracias);
     } catch (err) {
       setProblem(decir(err));
@@ -519,6 +521,7 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
       });
       borrador.limpiar();
       medir("forum_post");
+      say("chico");
       setProblem((await arte.subir(nuevo.id)).problema ?? "");
       onSent(nuevo.id);
     } catch (err) {

@@ -69,8 +69,8 @@ export type Estado =
   /** `red`: lo que contestó la red al recibir el pago, si Xaman ya lo sabe.
    * `servidor`: a cuál se lo mandó. */
   | { estado: "firmada"; txid?: string; hex?: string; red?: string; servidor?: string }
-  /** Rechazada, cancelada o vencida: ya nadie la puede firmar. */
-  | { estado: "cerrada" }
+  /** Rechazada, cancelada o vencida: ya nadie la puede firmar. `vencida`: se le acabó el tiempo sin que nadie la rechazara. */
+  | { estado: "cerrada"; vencida?: true }
   /** `vista`: la persona la abrió en su Xaman. */
   | { estado: "abierta"; vista?: true }
   /** Xaman no contestó, y por qué si se sabe: va en los detalles que la persona puede copiar. */
@@ -95,7 +95,8 @@ export function leerEstado(d: Detalle): Estado {
       ...(red ? { red } : {}), ...(red && servidor ? { servidor } : {}),
     };
   }
-  if (d.meta.cancelled || d.meta.expired || d.meta.resolved) return { estado: "cerrada" };
+  if (d.meta.cancelled || d.meta.resolved) return { estado: "cerrada" };
+  if (d.meta.expired) return { estado: "cerrada", vencida: true };
   return { estado: "abierta", ...(d.meta.app_opened ? { vista: true } : {}) };
 }
 
@@ -459,7 +460,7 @@ function esperar(p: Payloads, e: EnCamino, ranura: Ranura | undefined, { alAbrir
         if (!fin && alEnviar) void preguntarPorLaRed(p, e.uuid, s, alEnviar);
         terminar({ signed: true, txid: s.txid, hex: s.hex });
       }
-      else if (s.estado === "cerrada") terminar({ signed: false });
+      else if (s.estado === "cerrada") terminar({ signed: false, ...(s.vencida && !corte?.aborted ? { expired: true } : {}) });
       else {
         if (s.estado === "abierta" && s.vista) alVista();
         return false;

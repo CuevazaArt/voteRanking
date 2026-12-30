@@ -86,6 +86,7 @@ The sample was approved on December 24, 2026 and it went in that way, without ch
 - **The text says things.** The drawing always goes next to the text of the state, and the screen reader does not hear it.
 - **With animations paused** the still pose of each state remains, which is understood on its own, and it does not vibrate.
 - **It vibrates only once on entering a state** (`lib/tactoDelVoto.ts`), even if the sheet and the bar say the same thing one after the other. In the sheet, states 6 and 9 vibrate with the party, which already did so.
+- **It also sounds, with the same rule and at the same moment.** Each state has its family in [the language of sound](SONIDO_Y_ANIMACION.md#the-language-of-sound). State 12 sounds as a failure or as an error depending on its cause. A request that ran out of time is a failure, and the text says so instead of saying that it was canceled.
 - **While the fan is in Xaman the page cannot vibrate.** The haptic tap waits for the fan, who on coming back feels the one of the state they find.
 - Safari on iPhone does not let pages vibrate: there the drawing and the text remain.
 

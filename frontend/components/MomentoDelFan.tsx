@@ -17,7 +17,7 @@ import {
   CLAVE_DE_VOTOS_DE_HOY, LARGO_DE_LA_FRASE, otroVotoDeHoy, tiemposDelMomento, VOTOS_PARA_LA_BREVE, type Fase,
 } from "@/lib/momento";
 import { useReducedMotion } from "@/lib/motion";
-import { audition, soundEnabled } from "@/lib/sound";
+import { audition, say, soundEnabled } from "@/lib/sound";
 import Avatar from "./Avatar";
 import AvatarConFoto from "./AvatarConFoto";
 import { ElegirEscritura } from "./ComoSeEscribio";
@@ -292,6 +292,7 @@ function Frase({ topic, candidate, nombre, oculto, alPublicar, alSalir }: {
       const nuevo = await forumApi<Comentario>(`topics/${encodeURIComponent(topic)}/comments`, { method: "POST", body: { body: texto.trim(), lang: idiomaDelTexto(texto, elegido, idioma), backs: candidate, ...(escritura && { written: escritura }) } });
       medir("comment_post");
       setPublicada(nuevo.id);
+      say("chico");
       alPublicar(texto.trim());
       setEstado("");
     } catch (err) {

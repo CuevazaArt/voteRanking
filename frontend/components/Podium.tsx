@@ -1,10 +1,8 @@
 "use client";
-import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import AnimatedNumber from "./AnimatedNumber";
 import PostuladoImagen from "./PostuladoImagen";
-import { cue } from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
 export interface PodiumPlace {
@@ -21,16 +19,9 @@ export interface PodiumPlace {
 }
 
 // El podio grande de la página de tema. Cuando cambia el orden (por ejemplo
-// al pasar de Hoy a Histórico) los lugares se acomodan con un resorte, y quien
-// sube suena, si la persona encendió los sonidos de la interfaz.
+// al pasar de Hoy a Histórico) los lugares se acomodan con un resorte.
 export default function Podium({ places }: { places: PodiumPlace[] }) {
   const t = useTextos();
-  const before = useRef<string>(places.map((p) => p.candidate).join("|"));
-  useEffect(() => {
-    const now = places.map((p) => p.candidate).join("|");
-    if (now !== before.current) cue("rise");
-    before.current = now;
-  }, [places]);
   return (
     <LayoutGroup>
       <ol className="podium-big" aria-label={t.topic.podio}>

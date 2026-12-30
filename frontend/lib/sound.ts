@@ -9,17 +9,18 @@
 // deja sonar nada hasta el primer toque: lo que quiso sonar mucho antes se
 // pierde, no se guarda para después.
 // Ningún botón tiene que pedir su sonido: `answerTouches` contesta a todo lo que
-// se toca, en un solo lugar (lib/toques.ts dice con qué). Un componente solo
-// llama a `cue` cuando quiere decir algo más que "te oí".
+// se toca, en un solo lugar (lib/toques.ts dice con qué). En qué terminó lo que
+// alguien hizo lo dice `say`, con la familia que le toca (lib/lenguaje.ts).
 // La voz es la de la identidad "Verbena" (docs/IDENTIDAD.md): marimba, palmas
 // y sonaja en sol mayor. Si un día hay sonidos grabados, se registran con
 // `loadSample` y suenan en lugar de los sintetizados, sin cambiar a quien los usa.
 import { alVerse, oculta } from "./alVerse.ts";
+import type { Familia } from "./lenguaje.ts";
 import { CALLADO, cueOf } from "./toques.ts";
 
-export type Cue = "tap" | "switch" | "rise" | "fall";
-/** Los sonidos que pueden venir de un archivo: los dos tiempos del voto, los de la interfaz, la despedida y las gracias. */
-export type SoundName = "signed" | "confirmed" | Cue | "tick" | "farewell" | "thanks" | "on" | "ribbon";
+export type Cue = "tap" | "switch";
+/** Los sonidos que pueden venir de un archivo: los dos tiempos del voto, los toques, el lenguaje sonoro, la despedida y las gracias. */
+export type SoundName = "signed" | "confirmed" | Cue | Exclude<Familia, "camino" | "exito"> | "tick" | "farewell" | "thanks" | "on" | "ribbon";
 
 /**
  * Las voces de la identidad "Verbena" (docs/IDENTIDAD.md): una marimba de
@@ -103,9 +104,48 @@ export function thunderNotes(times: readonly number[]): Note[] {
   ]);
 }
 
-/** Primer tiempo del voto, al firmar: dos notas que suben y dejan la frase abierta. */
+/** Primer tiempo del voto, al firmar: la fanfarria empieza y queda abierta. La cierra el ledger, cuando el voto cuenta. */
 export function signedNotes(): Note[] {
-  return [marimba(SI4, 0, 0.14, 0.2), marimba(RE5, 0.1, 0.16, 0.32)];
+  const [[sol, si], [si2, re]] = TERCERAS;
+  return [marimba(sol, 0, 0.13, 0.3), marimba(si, 0, 0.1, 0.3), marimba(si2, CORCHEA, 0.14, 0.5), marimba(re, CORCHEA, 0.11, 0.5)];
+}
+
+/** La única nota fuera de la escala en todo el sitio: choca con el mi, y solo la usa el error. */
+const FA_NATURAL5 = 698.46;
+
+/**
+ * Las notas de cada familia del lenguaje sonoro (lib/lenguaje.ts). La bocina de
+ * un celular casi no da los graves: lo que baja lleva también la misma nota una octava arriba.
+ */
+export function familyNotes(family: Familia): Note[] {
+  switch (family) {
+    // Dos golpes iguales y uno que sube: se queda preguntando.
+    case "toca":
+      return [marimba(RE5, 0, 0.14, 0.16), marimba(RE5, 0.13, 0.14, 0.16), marimba(LA5, 0.26, 0.14, 0.4)];
+    case "camino":
+      return signedNotes();
+    // La última nota de "camino", otra vez y despacio.
+    case "sigue":
+      return [marimba(RE5, 0, 0.1, 0.24), marimba(RE5, 0.34, 0.08, 0.3)];
+    // La frase cierra en la nota de casa.
+    case "chico":
+      return [RE5, MI5, FA5, SOL5].map((freq, i) => marimba(freq, i * 0.07, 0.14, 0.22));
+    case "exito":
+      return fanfareNotes(2);
+    // Baja a la nota de casa y descansa.
+    case "vuelta":
+      return [marimba(SI4, 0, 0.11, 0.24), marimba(SI5, 0, 0.066, 0.19), marimba(SOL4, 0.13, 0.12, 0.5), marimba(SOL5, 0.13, 0.09, 0.4)];
+    // El espejo de "toca": dos golpes iguales y uno que baja, sin llegar a casa.
+    case "fallo":
+      return [marimba(MI5, 0, 0.16, 0.16), marimba(MI5, 0.12, 0.16, 0.16), marimba(DO5, 0.24, 0.19, 0.45), marimba(DO5 / 2, 0.24, 0.1, 0.4)];
+    // Dos notas vecinas que chocan, dos veces, y algo que se cae.
+    case "error":
+      return [
+        ...[0, 0.2].flatMap((at) => [MI5 / 2, FA_NATURAL5 / 2, MI5, FA_NATURAL5]
+          .map((freq, i) => marimba(freq, at, (i < 2 ? 0.1 : 0.12) - (at ? (i < 2 ? 0.01 : 0.02) : 0), at ? 0.26 : 0.2))),
+        sonaja(0.4, 0.09), sonaja(0.47, 0.065), sonaja(0.52, 0.045),
+      ];
+  }
 }
 
 /**
@@ -118,10 +158,6 @@ export function cueNotes(cue: Cue): Note[] {
       return [marimba(SOL5, 0, 0.17, 0.2)];
     case "switch":
       return [marimba(SI4, 0, 0.14, 0.18), marimba(RE5, 0.06, 0.15, 0.24)];
-    case "rise":
-      return [RE5, MI5, FA5, SOL5].map((freq, i) => marimba(freq, i * 0.07, 0.14, 0.22));
-    case "fall":
-      return [MI5, SI4].map((freq, i) => marimba(freq, i * 0.08, 0.13, 0.24));
   }
 }
 
@@ -304,7 +340,10 @@ let hinted = false;
  * avisa una sola vez por visita que la fiesta se quedó callada.
  */
 function party(name: SoundName, notes: () => Note[], patience = PARTY_PATIENCE) {
-  if (soundEnabled()) return sound(name, notes, { kind: "party", patience });
+  if (soundEnabled()) {
+    fresh(name === "signed" ? "camino" : "exito");
+    return sound(name, notes, { kind: "party", patience });
+  }
   if (hinted || typeof window === "undefined" || soundChosen()) return;
   hinted = true;
   window.dispatchEvent(new Event(MUTED_EVENT));
@@ -368,7 +407,7 @@ export function onSoundAwake(listener: () => void): () => void {
  * último: así nada se acumula para sonar de golpe. La música lleva su propia
  * cuenta (components/Teatro.tsx).
  */
-type Kind = "touch" | "party" | "thunder" | "music";
+type Kind = "touch" | "say" | "party" | "thunder" | "music";
 /** Milisegundos que un sonido corto espera a que el audio despierte: más tarde ya no contesta a nada. */
 const TOUCH_PATIENCE = 700;
 /** Lo que espera la fiesta: mientras el papel sigue cayendo, la fanfarria viene a cuento. */
@@ -650,13 +689,15 @@ type How = {
   onTake?: (take: GainNode) => void;
 };
 const SHORT: How = { kind: "touch", patience: TOUCH_PATIENCE };
+/** Lo corto no pasa por el compresor de la fiesta. */
+const isShort = (kind: Kind) => kind === "touch" || kind === "say";
 
 const lasts = (notes: Note[]) => Math.max(0, ...notes.map((n) => n.at + n.length));
 
 /** Toca unas notas. Los truenos van con el dibujo: si el audio despertó tarde, se saltan los que ya se vieron. */
 function play(notes: Note[], how: How = SHORT) {
   begin(how, lasts(notes), (ctx, out, late) => schedule(ctx, out, how.kind !== "thunder" || !late ? notes
-    : notes.filter((n) => n.at >= late).map((n) => ({ ...n, at: n.at - late })), how.kind === "touch" ? 0 : LOOSE));
+    : notes.filter((n) => n.at >= late).map((n) => ({ ...n, at: n.at - late })), isShort(how.kind) ? 0 : LOOSE));
 }
 
 /** Lo que espera a que la página se vuelva a ver: cómo olvidarlo. */
@@ -668,6 +709,7 @@ function begin(how: How, seconds: number, plays: (ctx: AudioContext, out: AudioN
   // Con la persona en otra aplicación, espera a que vuelva: solo lo último de cada clase.
   if (oculta()) {
     held[kind]?.();
+    if (kind === "party") held.say?.();
     held[kind] = alVerse(() => { if (soundEnabled()) begin(how, seconds, plays); });
     return;
   }
@@ -677,9 +719,9 @@ function begin(how: How, seconds: number, plays: (ctx: AudioContext, out: AudioN
   }
   withAudio((ctx, late) => {
     const take = ctx.createGain();
-    take.connect(kind === "touch" ? mixer(ctx).taps : mixer(ctx).effects);
+    take.connect(isShort(kind) ? mixer(ctx).taps : mixer(ctx).effects);
     onTake?.(take);
-    if (kind === "party") duck(ctx, seconds);
+    if (kind === "party" || kind === "say") duck(ctx, seconds);
     plays(ctx, take, late);
   }, patience, kind);
 }
@@ -771,6 +813,42 @@ export function cue(name: Cue) {
   if (!soundEnabled() || !uiSoundEnabled()) return;
   if (inTheSameTouch() && (name === "tap" || name === touch?.name)) return;
   sound(name, () => cueNotes(name));
+}
+
+/** La misma noticia en menos de esto es una sola: el dibujo del voto y su aviso, por ejemplo. */
+const SAME_NEWS_MS = 700;
+/** Al volver de Xaman el audio tarda en despertar, y lo que pasó allá todavía viene a cuento. */
+const SAY_PATIENCE = 2500;
+let saidAt = -Infinity;
+let said: Familia | null = null;
+let saying: GainNode | null = null;
+
+/** ¿Es una noticia nueva? Y la apunta. */
+function fresh(family: Familia): boolean {
+  const now = performance.now();
+  if (family === said && now - saidAt < SAME_NEWS_MS) return false;
+  [said, saidAt] = [family, now];
+  return true;
+}
+
+/**
+ * Dice con sonido lo que acaba de pasar (lib/lenguaje.ts), si el sonido está
+ * encendido. "Sonido al tocar" no lo apaga: no contesta a un toque, cuenta en qué
+ * terminó. Lo nuevo corta lo que se venía diciendo. Con la página oculta espera
+ * a que la persona vuelva, y entonces suena solo lo último.
+ */
+export function say(family: Familia) {
+  held.say?.();
+  if (oculta()) {
+    held.party?.();
+    held.say = alVerse(() => say(family));
+    return;
+  }
+  if (!soundEnabled() || !fresh(family)) return;
+  if (family === "camino") return party("signed", signedNotes, SIGNED_PATIENCE);
+  if (family === "exito") return party("confirmed", () => fanfareNotes(2));
+  if (saying && context) saying.gain.setTargetAtTime(0, context.currentTime, 0.015);
+  sound(family, () => familyNotes(family), { kind: "say", patience: SAY_PATIENCE, onTake: (take) => { saying = take; } });
 }
 
 /** La guía señala un paso (0, 1 o 2): es un sonido de la interfaz, con sus dos ajustes. */

@@ -18,6 +18,7 @@ import {
 } from "@/lib/forum";
 import type { SignPrompt } from "@/lib/wallets";
 import { rutaDelHilo } from "@/lib/rutas";
+import { say } from "@/lib/sound";
 
 // El ciclo de vida de un tema: la cinta de la ronda (postular, curar,
 // lista final), las postulaciones con sus apoyos y, para el equipo, la
@@ -265,6 +266,7 @@ function Propose({ path, sobre, onDone }: { path: string; sobre: { galaxy: strin
     setName("");
     setWhy("");
     setEscritura(undefined);
+    say("chico");
     onDone();
     return created.thread_id;
   }

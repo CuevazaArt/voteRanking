@@ -175,7 +175,6 @@ export default function BarraRapida() {
   const contado = enCurso?.final === "exito" && enCurso.topic === u?.topic ? enCurso.id : null;
   useEffect(() => {
     if (contado === null) return;
-    cue("rise");
     let reloj: ReturnType<typeof setTimeout> | undefined;
     // Cuenta solo mientras la página se ve: quien está en Xaman no se lo pierde.
     const mira = () => {

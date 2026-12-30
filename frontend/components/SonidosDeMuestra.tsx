@@ -1,7 +1,7 @@
 "use client";
 import { celebrate, celebrateFarewell, celebrateSupport } from "@/lib/celebrate";
 import {
-  audition, countdownNotes, cueNotes, fanfareNotes, farewellNotes, signedNotes, thanksNotes, type Note,
+  audition, countdownNotes, cueNotes, familyNotes, fanfareNotes, farewellNotes, thanksNotes, type Note,
 } from "@/lib/sound";
 import type { Textos } from "@/lib/i18n/es";
 import { useTextos } from "./Idioma";
@@ -11,12 +11,16 @@ type Clave = keyof Textos["identidad"]["sonidos"]["nombres"];
 const SONIDOS: { clave: Clave; notas: () => Note[] }[] = [
   { clave: "tocar", notas: () => cueNotes("tap") },
   { clave: "cambiar", notas: () => cueNotes("switch") },
-  { clave: "sube", notas: () => cueNotes("rise") },
-  { clave: "baja", notas: () => cueNotes("fall") },
-  { clave: "firmado", notas: signedNotes },
-  { clave: "confirmado", notas: () => fanfareNotes(2) },
+  { clave: "chico", notas: () => familyNotes("chico") },
+  { clave: "toca", notas: () => familyNotes("toca") },
+  { clave: "firmado", notas: () => familyNotes("camino") },
+  { clave: "sigue", notas: () => familyNotes("sigue") },
+  { clave: "confirmado", notas: () => familyNotes("exito") },
   { clave: "masPeso", notas: () => fanfareNotes(4) },
   { clave: "muchoPeso", notas: () => fanfareNotes(6) },
+  { clave: "vuelta", notas: () => familyNotes("vuelta") },
+  { clave: "fallo", notas: () => familyNotes("fallo") },
+  { clave: "error", notas: () => familyNotes("error") },
   { clave: "cuentaAtras", notas: () => countdownNotes() },
   { clave: "ultimoPaso", notas: () => countdownNotes(true) },
   { clave: "despedida", notas: farewellNotes },

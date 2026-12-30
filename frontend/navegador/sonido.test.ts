@@ -14,6 +14,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { EN } from "../lib/i18n/en.ts";
+import { familyNotes } from "../lib/sound.ts";
 import { SE_TOCA } from "../lib/toques.ts";
 import { entrarComoAdmin } from "./admin.ts";
 
@@ -359,7 +360,7 @@ test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fies
     medidas[nombre] = await mide(p, () => botones.nth(i).click(), 1100);
   }
   for (const [nombre, m] of Object.entries(medidas)) console.log(`medida ${nombre}: pico ${enDecibeles(m.pico)}, cuerpo ${m.dB} dB`);
-  assert.equal(Object.keys(medidas).length, 12);
+  assert.equal(Object.keys(medidas).length, 16);
   for (const [nombre, m] of Object.entries(medidas)) {
     assert.ok(m.pico > 0.05, `${nombre} casi no sale: ${enDecibeles(m.pico)}`);
     assert.ok(m.pico <= 1, `${nombre} satura`);
@@ -381,6 +382,24 @@ test("cada sonido llega a la bocina, y el del toque no se pierde junto a la fies
   const bajito = await unToque();
   console.log(`medida (volumen bajo): pico ${enDecibeles(bajito.pico)}, cuerpo ${bajito.dB} dB`);
   assert.ok(bajito.pico > otro.pico * 0.22 && bajito.pico < otro.pico * 0.4, `${enDecibeles(bajito.pico)} contra ${enDecibeles(otro.pico)}`);
+}));
+
+test("lo que no salió se dice con su sonido, además del aviso escrito: una vez, y no por escribir", () => en("/en/contact", { ...CELULAR, reducedMotion: "reduce" }, null, async (p) => {
+  const mandar = p.locator(".contact-form button[type=submit]");
+  await mandar.waitFor();
+  await p.touchscreen.tap(2, 400);
+  await p.locator(".sound-toggle:not([data-espera])").waitFor();
+  await p.waitForTimeout(400);
+  const antes = await cuantas(p);
+  const { pico } = await mide(p, () => mandar.tap(), 900);
+  await p.locator('.contact [role="alert"]').first().waitFor();
+  // Primero la tecla del toque, y luego las del fallo: su ritmo es suyo.
+  const horas = (await apuntes(p)).notas.slice(antes).map((n) => n.para);
+  const ritmo = (de: number[]) => [...new Set(de.map((h) => Math.round((h - Math.min(...de)) * 100)))];
+  const golpes = familyNotes("fallo").map((n) => n.at);
+  assert.deepEqual(ritmo(horas.slice(-3 * golpes.length)), ritmo(golpes), horas.join(" "));
+  assert.equal(horas.length, 3 + 3 * golpes.length, "la tecla del toque y el fallo, nada más");
+  assert.ok(pico > 0.05, `casi no sale: ${enDecibeles(pico)}`);
 }));
 
 test("apagar calla lo que va sonando, y encender contesta en el momento", () => en("/en/parties", ESCRITORIO, null, async (p) => {
