@@ -73,6 +73,7 @@ async function visita({ celular = false, idioma = "en", otras = true as boolean 
         joey: {
           on: () => () => {},
           request: ({ method, params }: { method: string; params: unknown }) => new Promise((si, no) => {
+            if (method === "getNetwork") return si({ chain: "xrpl:1", networkId: 1, name: "Testnet" });
             pedidas.push({ method, params });
             aprobar = (ok) => (ok ? si(method === "connect" ? { accounts: [{ address: ANA }], chain: "xrpl:1" } : { tx_blob: HEX }) : no({ code: 4001 }));
           }),

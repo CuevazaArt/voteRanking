@@ -67,6 +67,8 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
     if (err instanceof NoFirmo) return err.motivo === "cancelada" ? new WalletProblem("cancelada") : problema(err.motivo satisfies Exclude<Motivo, "cancelada">);
     return err instanceof ForumProblem && DEL_SERVIDOR.has(err.code) ? problema(err.code as Codigo) : err;
   };
+  /** En otra red no se le pide ninguna firma. */
+  const soloEnTestnet = async () => { if (!(await firmante.enTestnet())) throw problema("otra_red"); };
   const mia = () => {
     const r = otraRecordada();
     return r?.id === id ? r.address : null;
@@ -91,6 +93,7 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
         avanzar("cuenta");
         alAbrir?.();
         const cuenta = await espera(firmante.conectar());
+        await espera(soloEnTestnet());
         const reto = await espera(mandar<{ nonce: string; memo: XrplMemo }>("sign-in/challenge", { address: cuenta, other_wallet: true }));
         avanzar("firma");
         const firmado = await espera(firmante.firmar(signInTransaction(cuenta, reto.memo), cuenta, false));
@@ -129,6 +132,7 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
       const cuenta = mia();
       if (!cuenta) throw problema("sin_permiso");
       try {
+        await conTope(soloEnTestnet(), 10_000, () => problema("falla"), signal);
         const dado = await conTope(mandar<Entregado>("signed-votes", { topic, candidate, move: Boolean(move), amount }), 30_000, () => problema("falla"), signal);
         if (dado.before) {
           const { txid, hex, ...antes } = dado.before;

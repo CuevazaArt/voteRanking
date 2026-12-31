@@ -223,6 +223,21 @@ def test_notes_must_come_back_whole(votes, node):
     assert node.sent == []
 
 
+def test_a_signed_vote_can_never_be_valid_on_mainnet(votes, node):
+    """Testnet y Mainnet no usan NetworkID: el mismo pago firmado se podría copiar de una a otra.
+    Lo impide su último ledger, que en Mainnet ya pasó."""
+    asked = ask(votes)
+    assert "NetworkID" not in asked["tx"]
+    assert asked["tx"]["LastLedgerSequence"] == node.ledger + 100 < module.MAINNET_IS_PAST
+    mainnet = FakeNode()
+    mainnet.sequences, mainnet.ledger = dict(node.sequences), module.MAINNET_IS_PAST  # misma cuenta y misma secuencia
+    assert mainnet.submit(signed(asked["tx"]))["engine_result"] == "tefMAX_LEDGER"
+    node.ledger = module.MAINNET_IS_PAST - 100  # si Testnet llegara hasta ahí, no se entrega nada
+    assert fails(ask, votes) == "chain_unavailable"
+    node.ledger -= 1
+    assert "tx" in ask(votes)
+
+
 def test_a_flag_that_changes_nothing_is_fine(votes):
     for flags in (0, 0x80000000):
         asked = ask(votes, LEO)
@@ -378,9 +393,10 @@ def test_off_unless_it_is_switched_on(forum, node, reader, monkeypatch):
     assert fails(ask, trial, LEO) == "wallets_off" and fails(trial.check, LEO.classic_address) == "wallets_off"
     assert service(forum, node, reader).offered is True
     assert service(forum, None, reader).offered is False
-    # Fuera de las redes de prueba, nunca (receipts.py).
-    monkeypatch.setattr(forum, "chain", "xrpl-mainnet")
-    assert service(forum, node, reader).offered is False
+    # Solo en Testnet, que es donde se le pide a la wallet que firme.
+    for chain in ("xrpl-mainnet", "xrpl-devnet"):
+        monkeypatch.setattr(forum, "chain", chain)
+        assert service(forum, node, reader).offered is False
 
 
 def test_the_switch_comes_from_the_environment(monkeypatch):

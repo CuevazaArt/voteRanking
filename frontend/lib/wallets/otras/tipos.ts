@@ -34,6 +34,9 @@ export type Firmante = {
   esta(): boolean;
   /** Pide que comparta su cuenta. Devuelve la dirección. */
   conectar(): Promise<string>;
+  /** ¿La wallet está ahora en la red de prueba de XRPL? Se pregunta antes de pedirle cada firma: un
+   * pago de Testnet no dice de qué red es (docs/OTHER_WALLETS.md, "Only on Testnet"). No abre nada. */
+  enTestnet(): Promise<boolean>;
   /** Firma sin mandar nada a la red, y devuelve lo firmado en hexadecimal. `completa`: la
    * transacción ya trae todo, y la wallet no debe agregarle nada. */
   firmar(tx: Transaccion, cuenta: string, completa: boolean): Promise<string>;

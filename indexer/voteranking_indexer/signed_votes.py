@@ -18,6 +18,9 @@ acepta cada secuencia de una cuenta una sola vez. Dos firmas del mismo pago nunc
 las dos, aunque el servidor se reinicie en medio. Además, mientras un voto de esa cuenta
 en ese tema va en camino, no se entrega otro: se dice cuál es (`before`).
 
+Solo en Testnet: el nodo es de prueba (config.py), y el último ledger que lleva cada pago ya
+pasó en Mainnet, así que ahí nunca puede entrar (MAINNET_IS_PAST).
+
 APAGADO sin VR_OTRAS_WALLETS. Con una lista de wallets, solo ellas; con "1", todas.
 Ver docs/OTHER_WALLETS.md.
 """
@@ -48,6 +51,12 @@ MAX_FEE_DROPS = 1_000
 FEE_KEPT = 30
 # Cuánto se recuerda un voto mandado, en segundos: más de lo que puede tardar en entrar.
 SENT_KEPT = 15 * 60
+# Un pago de Testnet no puede decir de qué red es: XRPL prohíbe NetworkID en las redes con
+# número hasta 1024, y Testnet es la 1. Lo que lo ata a ella es su último ledger. Mainnet va
+# mucho más adelante, así que ahí ese pago ya venció. Mainnet pasó de este ledger hace tiempo
+# (es el del ejemplo de `server_info` en la documentación de XRPL). Si Testnet llegara a
+# acercarse, no se entrega ningún pago más.
+MAINNET_IS_PAST = 82_521_701
 # Lo que una wallet puede agregar sin cambiar nada del pago: ninguna bandera, o la de
 # siempre, que hoy no hace nada (auth.py).
 _HARMLESS_FLAGS = (0, auth.FULLY_CANONICAL)
@@ -143,7 +152,8 @@ class SignedVotes:
         # Sin secreto, un sello que dura lo que el servidor encendido: después de un reinicio
         # el pago a medio firmar se pide otra vez, y no se pagó nada.
         self._key = hashlib.sha256(b"voteranking-signed-votes:" + (secret.encode() or secrets.token_bytes(32))).digest()
-        self.enabled = bool(who.enabled and node is not None and forum.project_account and requests.network)
+        # La página le pide a la wallet que firme en Testnet: en otra red de prueba no se ofrece.
+        self.enabled = bool(who.enabled and node is not None and forum.project_account and requests.network == "TESTNET")
         self._sent: dict[tuple[str, str], Sent] = {}
         self._sending = [threading.Lock() for _ in range(32)]
 
@@ -198,8 +208,11 @@ class SignedVotes:
         if account is None:
             raise ForumError(409, "no_test_xrp", "This wallet has no test XRP yet. Nothing was sent.")
         # El plazo relativo de Xaman ("100") no lo entiende nadie más: va el ledger de verdad.
-        tx = {**tx, "Account": address, "Fee": str(fee), "Sequence": account["sequence"],
-              "LastLedgerSequence": account["ledger"] + LEDGERS_TO_ENTER}
+        last = account["ledger"] + LEDGERS_TO_ENTER
+        if last >= MAINNET_IS_PAST:
+            log.error("El ledger %s de la red de prueba ya podría valer en Mainnet: no se entrega ningún pago", last)
+            raise ForumError(503, "chain_unavailable", "XRPL isn't answering right now. Nothing was sent. Try again in a moment.")
+        tx = {**tx, "Account": address, "Fee": str(fee), "Sequence": account["sequence"], "LastLedgerSequence": last}
         return {"tx": tx, "seal": self._seal(tx), "network": self.requests.network, **({"vote_qr": form} if form else {})}
 
     def _voter(self, member: dict | None) -> str:

@@ -20,7 +20,7 @@ const MOTIVOS: Record<number, Motivo> = {
   4001: "cancelada", 4100: "sin_permiso", 4300: "bloqueada", 4900: "no_esta", 4901: "otra_red", 4902: "otra_red", [-32005]: "espera",
 };
 
-async function pedir<T>(metodo: string, params: Record<string, unknown>): Promise<T> {
+async function pedir<T>(metodo: string, params?: Record<string, unknown>): Promise<T> {
   const joey = proveedor();
   if (!joey) throw new NoFirmo("no_esta");
   try {
@@ -42,17 +42,20 @@ export const joey: Firmante = {
   esta: () => proveedor() !== null,
 
   async conectar() {
-    const { accounts, chain } = await pedir<{ accounts?: (string | { address?: string })[]; chain?: string | null }>("connect", {
+    const { accounts } = await pedir<{ accounts?: (string | { address?: string })[] }>("connect", {
       name: "voteRanking", icon: new URL("/icons/icon-192.png", location.origin).href,
     });
     const primera = accounts?.[0];
     const direccion = typeof primera === "string" ? primera : primera?.address;
     if (!direccion) throw new NoFirmo("sin_cuenta");
-    // Se dice antes de pedir la primera firma: en otra red no la daría.
-    if (chain && chain !== TESTNET) throw new NoFirmo("otra_red");
     return direccion;
   },
 
+  async enTestnet() {
+    return (await pedir<{ chain?: unknown } | null>("getNetwork"))?.chain === TESTNET;
+  },
+
+  // Con `chain`, además, la extensión se niega si la persona cambia de red en ese momento.
   async firmar(tx: Transaccion, cuenta, completa) {
     const { tx_blob } = await pedir<{ tx_blob?: unknown }>("signTransaction", {
       tx_json: tx, account: cuenta, chain: TESTNET, autofill: !completa,

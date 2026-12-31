@@ -30,9 +30,25 @@ The page never sends a payment. The notes, the art and the QR of the vote are bu
 
 The seal is an HMAC of the exact bytes of the payment. When it comes back signed, the server removes the signature and computes the seal again. If one drop, one letter of a note, the destination, the account, the sequence, the fee or the last ledger is different, the seal doesn't match and **nothing is sent**. The only thing a wallet may add is the harmless flag that says the signature is in its canonical form.
 
-It also checks that the signature is valid, that it was made with the master key of the account, and that the account is the one connected here. The node is always a test network: `ensure_test_network` refuses any other.
+It also checks that the signature is valid, that it was made with the master key of the account, and that the account is the one connected here.
 
 Nothing is stored in the database, so there is no migration.
+
+### Only on Testnet
+
+With Xaman, each request says its network and Xaman enforces it (`force_network`). A bare signed payment can't say it: XRPL forbids the `NetworkID` field on networks whose number is 1024 or less, and Testnet is number 1. So the same signed bytes could be copied to another network where that account exists with the same sequence number. This is what prevents it:
+
+| Where | What prevents it |
+| --- | --- |
+| In the wallet | Before each signature, the page asks the wallet which network it is on. If it isn't Testnet, nothing is requested and the site says to switch. The request also names Testnet, so Joey refuses if the person switches at that moment |
+| On our server | It is only offered with Testnet, and it only sends to a test node (`ensure_test_network`). A payment without its last ledger, or with a `NetworkID`, doesn't match the seal and is refused |
+| Mainnet (0) | The payment expires at a Testnet ledger that Mainnet passed long ago, so it can never enter there. If Testnet ever got near that number (`MAINNET_IS_PAST`), the server would stop handing out payments |
+| Xahau (21337) and every network above 1024 | They require `NetworkID`, and our payment doesn't have it |
+| Devnet (2) | It could enter if the account existed there with the same sequence. It is test money, and the reader doesn't read that network |
+
+If all of that failed, the payment moves 0.000001 XRP plus the fee.
+
+**If one day there is a QR of our own for other wallets, it must carry the network.** Today there is none: the page talks to the extension directly.
 
 ### Never twice
 
@@ -46,7 +62,7 @@ If there is any doubt about whether the network took a payment, the server treat
 
 ## 3. What each wallet has to do
 
-A wallet is one small file that knows how to say four things (`Firmante`, in `frontend/lib/wallets/otras/tipos.ts`): whether it is installed, where to get it, share the account, and sign without sending. Everything else is the same for all of them (`conector.ts`, `VentanaDeWallets.tsx`).
+A wallet is one small file that knows how to say five things (`Firmante`, in `frontend/lib/wallets/otras/tipos.ts`): whether it is installed, where to get it, share the account, whether it is on Testnet, and sign without sending. A wallet that can't say which network it is on can't be added. Everything else is the same for all of them (`conector.ts`, `VentanaDeWallets.tsx`).
 
 **Joey** (`joey.ts`) is spoken to through the object its extension puts on the page, with the method names and error codes of its public documentation. No package of theirs is installed.
 
@@ -76,4 +92,4 @@ An account needs test XRP before it can connect this way. If it has none, the si
 
 The tests use a fake extension that answers like the documentation says. With the real one, still to be seen: how it shows the notes of the vote, whether it keeps the payment exactly as handed out, and what it says when it is locked or on another network. If it changed anything, the vote would not be sent and the server log would say which fields came back.
 
-Source (read on December 30, 2026): https://joeywallet.xyz/docs
+Sources (read on December 30, 2026): https://joeywallet.xyz/docs/browser-extension/api-reference, https://joeywallet.xyz/docs/browser-extension/errors, https://xrpl.org/docs/references/protocol/transactions/common-fields (`NetworkID` and what a copied transaction needs to be valid on another network) and https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/server_info (a Mainnet ledger number)

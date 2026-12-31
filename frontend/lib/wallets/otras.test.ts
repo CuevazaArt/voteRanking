@@ -25,6 +25,7 @@ const extension = {
   on: () => () => {},
   async request({ method, params }: { method: string; params: Record<string, unknown> }) {
     joey.llamadas.push({ metodo: method, params });
+    if (method === "getNetwork") return { chain: joey.red, networkId: Number(joey.red.slice(5)), name: "" };
     await joey.pausa;
     if (joey.falla[method]) throw joey.falla[method];
     return method === "connect" ? { accounts: joey.cuentas, chain: joey.red } : { tx_blob: HEX, hash: "x", tx_json: {} };
@@ -127,7 +128,9 @@ const tocar = async (de: Element, nombre: string | RegExp, ms = 80) => {
   await act(async () => { b.click(); await respiro(ms); });
 };
 const conectar = () => act(async () => { void w.connect(); await respiro(80); });
-const metodos = () => joey.llamadas.map((l) => l.metodo);
+/** Lo que la persona ve en su wallet: preguntarle en qué red está no abre nada. */
+const pedidas = () => joey.llamadas.filter((l) => l.metodo !== "getNetwork");
+const metodos = () => pedidas().map((l) => l.metodo);
 const entrar = async () => { await abrirSitio(); await conectar(); await tocar(ventana()!, /^Joey/, 150); assert.equal(w.account, ANA); };
 const abrirHoja = (c: string | null) => act(async () => { elegir(c); await respiro(80); });
 
@@ -227,7 +230,7 @@ test("conecta con dos aprobaciones: compartir la cuenta y firmar el reto, sin ma
   assert.equal(w.member?.address, ANA);
   assert.deepEqual([w.otra?.id, w.otra?.label, w.connector.label], ["joey", "Joey", "Joey"]);
   assert.deepEqual(metodos(), ["connect", "signTransaction"]);
-  assert.deepEqual(joey.llamadas[1].params, {
+  assert.deepEqual(pedidas()[1].params, {
     tx_json: { TransactionType: "AccountSet", Account: ANA, Memos: [{ Memo: { MemoType: "AA", MemoData: "BB" } }] }, account: ANA, chain: "xrpl:1", autofill: true,
   });
   assert.deepEqual(s.cuerpos["sign-in/challenge"], [{ address: ANA, other_wallet: true }]);
@@ -318,7 +321,8 @@ test("vota: el servidor arma el pago, la wallet lo firma igual y el servidor lo 
   await act(async () => { ya(); await respiro(200); });
   assert.deepEqual(s.cuerpos["signed-votes"], [{ topic: "best-fruit", candidate: "mango", move: false, amount: 1 }]);
   // El pago va tal cual, y la wallet no le agrega nada.
-  assert.deepEqual(joey.llamadas, [{ metodo: "signTransaction", params: { tx_json: PAGO, account: ANA, chain: "xrpl:1", autofill: false } }]);
+  assert.deepEqual(joey.llamadas[0], { metodo: "getNetwork", params: undefined }); // antes de pedir nada
+  assert.deepEqual(pedidas(), [{ metodo: "signTransaction", params: { tx_json: PAGO, account: ANA, chain: "xrpl:1", autofill: false } }]);
   assert.deepEqual(s.cuerpos["signed-votes/send"], [{ seal: "sello", signed_blob: HEX }]);
   assert.deepEqual(confirmado.map((c) => [c.txid, c.limite]), [["TX1", 5100]]);
   assert.match(hoja().textContent!, /Vote confirmed/);
@@ -337,6 +341,22 @@ test("si no la firma, no se manda nada y puede votar otra vez", async () => {
   assert.equal(confirmado.length, 1);
   await abrirHoja(null);
 });
+
+for (const red of ["xrpl:0", "xrpl:2", "xrpl:21337", ""]) {
+  test(`si la wallet está en otra red (${red || "no dice cuál"}), no se le pide la firma del voto`, async () => {
+    await entrar();
+    joey.llamadas = [];
+    joey.red = red;
+    await abrirHoja("mango");
+    await tocar(hoja(), /^Give my vote/, 120);
+    assert.match(hoja().textContent!, /Joey is on another network\. Switch it to XRPL Testnet and try again\./);
+    assert.deepEqual([pedidas(), s.orden.includes("signed-votes")], [[], false]);
+    joey.red = "xrpl:1";
+    await tocar(hoja(), /^Give my vote/, 200);
+    assert.equal(confirmado.length, 1);
+    await abrirHoja(null);
+  });
+}
 
 test("cancelada aquí, lo que firme después no se manda", async () => {
   await entrar();
@@ -395,7 +415,7 @@ test("con un voto suyo en camino no se pide otra firma: se espera a ese", async 
   s.antes = { before: { txid: "TX0", hex: HEX, dispatched_result: "tesSUCCESS", topic: "best-fruit", candidate: "avocado", move: false, amount: 1 } };
   await abrirHoja("mango");
   await tocar(hoja(), /^Give my vote/, 150);
-  assert.deepEqual([joey.llamadas, s.orden.includes("signed-votes/send")], [[], false]);
+  assert.deepEqual([pedidas(), s.orden.includes("signed-votes/send")], [[], false]);
   assert.deepEqual(confirmado.map((c) => [c.txid, c.limite]), [["TX0", 5100]]);
   await abrirHoja(null);
 });
