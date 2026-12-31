@@ -1,0 +1,38 @@
+/* La ventana para elegir wallet (components/VentanaDeWallets.tsx, docs/OTHER_WALLETS.md).
+   Viaja con ella: quien no la abre no la descarga. */
+.wallets-sheet .sheet-body { gap: 14px; }
+.wallets-grupo { display: grid; gap: 8px; }
+.wallets-grupo h3 { margin: 0; font-size: 1rem; color: var(--muted); }
+.wallets-grupo ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wallets-una {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: center;
+  width: 100%; min-height: 76px; padding: 12px 16px; text-align: start; font-weight: 400;
+  color: var(--text); background: var(--panel-2); border: 2px solid var(--line-campo); border-radius: var(--radius); box-shadow: none;
+}
+button.wallets-una:hover { background: var(--bg-3); border-color: var(--gold); }
+.wallets-una[data-falta] { background: none; border-style: dashed; }
+.wallets-dibujo {
+  grid-row: 1 / span 2; box-sizing: border-box; width: 48px; height: 48px; padding: 9px; border-radius: 14px;
+  color: var(--tinta); background: var(--gold);
+}
+.wallets-grupo:has([id$="-computadora"]) .wallets-dibujo { background: var(--turquesa); }
+.wallets-nombre {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.3rem; line-height: 1.2;
+}
+.wallets-lista {
+  padding: 2px 10px; border-radius: 999px; font-family: var(--font-cuerpo); font-stretch: 100%; font-size: 0.8rem; font-weight: 700;
+  color: var(--tinta); background: var(--lima);
+}
+.wallets-que { color: var(--muted); font-size: 0.95rem; }
+.wallets-falta { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.wallets-falta > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.wallets-falta .link-button { min-height: 44px; font-size: inherit; }
+/* En una pantalla ancha es una ventana al centro, no una hoja que sube. */
+@media (min-width: 720px) {
+  dialog.wallets-sheet { margin: auto; max-width: 520px; border-bottom: 1px solid var(--line); border-radius: 22px; }
+  .wallets-sheet .sheet-body { padding: 24px 28px 28px; }
+}
+/* Con esta ventana abierta, los avisos de la conexión que quedan detrás sobran. */
+body:has(.wallets-sheet[open]) :is(.xaman-espera, .account-espera) { display: none; }
+@media (forced-colors: active) { .wallets-una, .wallets-lista { border-color: CanvasText; } }

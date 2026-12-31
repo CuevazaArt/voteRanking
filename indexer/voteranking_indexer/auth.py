@@ -61,7 +61,7 @@ _ALLOWED_FIELDS = {
     "TransactionType", "Account", "Fee", "Sequence", "LastLedgerSequence", "SigningPubKey",
     "TxnSignature", "Memos", "Flags", "NetworkID", "SourceTag", "TicketSequence",
 }
-_FULLY_CANONICAL = 0x80000000  # bandera vieja e inofensiva que algunas wallets ponen
+FULLY_CANONICAL = 0x80000000  # bandera vieja e inofensiva que algunas wallets ponen
 # Comisión máxima que se acepta en el reto, en drops. El reto no se envía,
 # pero si el blob firmado se filtrara y alguien lo enviara, cobraría esta
 # comisión a la wallet. La normal es de 10 a 12 drops; el tope deja margen
@@ -131,14 +131,34 @@ def _memo_text(tx: dict, memo_type: str) -> str | None:
     return None
 
 
+def check_signature(tx: dict) -> None:
+    """La firma vale para esa transacción y la hizo la llave maestra de su cuenta.
+    Lanza AuthError si no. La usan el reto de entrar y el voto que firma otra wallet
+    (signed_votes.py)."""
+    from xrpl.core.binarycodec import encode_for_signing
+    from xrpl.core.keypairs import derive_classic_address, is_valid_message
+
+    unsigned = {field: value for field, value in tx.items() if field != "TxnSignature"}
+    signature, public_key = tx.get("TxnSignature"), tx.get("SigningPubKey") or ""
+    if not signature or not public_key:
+        raise AuthError("The signature is missing (was it signed with multisign?)")
+    try:
+        valid = is_valid_message(bytes.fromhex(encode_for_signing(unsigned)), bytes.fromhex(signature), public_key)
+    except Exception:
+        valid = False
+    if not valid:
+        raise AuthError("The signature isn't valid")
+    if derive_classic_address(public_key) != tx.get("Account"):
+        raise AuthError("For now you can only sign in with the wallet's master key")
+
+
 def read_signed_challenge(signed_blob: str, chain: str = "xrpl-testnet",
                           memo_type: str = CHALLENGE_MEMO_TYPE) -> tuple[str, str]:
     """Revisa la transacción firmada. Devuelve (wallet, texto del memo).
 
     Lanza AuthError si la firma no vale o la transacción podría cambiar algo.
     """
-    from xrpl.core.binarycodec import decode, encode_for_signing
-    from xrpl.core.keypairs import derive_classic_address, is_valid_message
+    from xrpl.core.binarycodec import decode
 
     try:
         tx = decode(signed_blob.strip())
@@ -151,7 +171,7 @@ def read_signed_challenge(signed_blob: str, chain: str = "xrpl-testnet",
         raise AuthError("The signature carries account changes; for safety it isn't accepted")
     if "NetworkID" in tx and tx["NetworkID"] != NETWORK_IDS.get(chain):
         raise AuthError("The signature is for another network")
-    if int(tx.get("Flags", 0)) & ~_FULLY_CANONICAL:
+    if int(tx.get("Flags", 0)) & ~FULLY_CANONICAL:
         raise AuthError("The signature carries account changes; for safety it isn't accepted")
     try:
         fee = int(tx.get("Fee", "0"))
@@ -159,18 +179,7 @@ def read_signed_challenge(signed_blob: str, chain: str = "xrpl-testnet",
         fee = -1
     if fee < 0 or fee > MAX_CHALLENGE_FEE_DROPS:
         raise AuthError("The signature carries an unusual fee; for safety it isn't accepted")
-    signature = tx.pop("TxnSignature", None)
-    public_key = tx.get("SigningPubKey") or ""
-    if not signature or not public_key:
-        raise AuthError("The signature is missing (was it signed with multisign?)")
-    try:
-        valid = is_valid_message(bytes.fromhex(encode_for_signing(tx)), bytes.fromhex(signature), public_key)
-    except Exception:
-        valid = False
-    if not valid:
-        raise AuthError("The signature isn't valid")
-    if derive_classic_address(public_key) != tx.get("Account"):
-        raise AuthError("For now you can only sign in with the wallet's master key")
+    check_signature(tx)
     text = _memo_text(tx, memo_type)
     if text is None:
         raise AuthError("The signature doesn't carry the sign-in challenge")

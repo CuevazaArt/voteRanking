@@ -1,19 +1,22 @@
 import type { ChainFamily } from "@/lib/chains";
+import { conOtras, type WalletDelSitio } from "./cualWallet";
 import { practica } from "./practica";
 import { conServidor, xamanDelServidor } from "./servidor";
-import type { WalletConnector } from "./types";
 import { xaman, XAMAN_READY } from "./xaman";
 
 // Una wallet por familia de cadenas. Para sumar, por ejemplo, la familia
-// Ethereum, se agrega aquí su conector (ver docs/MULTICADENA.md).
-export const WALLETS: Record<ChainFamily, WalletConnector> = {
-  xrpl: conServidor(xaman, xamanDelServidor),
+// Ethereum, se agrega aquí su conector (ver docs/MULTICADENA.md). La de XRPL es Xaman,
+// salvo que la persona elija otra (cualWallet.ts, docs/OTHER_WALLETS.md).
+export const WALLETS: Record<ChainFamily, WalletDelSitio> = {
+  xrpl: conOtras(conServidor(xaman, xamanDelServidor)),
 };
+
+const DE_PRACTICA = conOtras(practica);
 
 /** La wallet con la que se vota: la de la cadena, o la de práctica si aún no
  * hay clave de Xaman configurada (NEXT_PUBLIC_XAMAN_API_KEY). */
-export function activeWallet(family: ChainFamily): WalletConnector {
-  if (family === "xrpl" && !XAMAN_READY) return practica;
+export function activeWallet(family: ChainFamily): WalletDelSitio {
+  if (family === "xrpl" && !XAMAN_READY) return DE_PRACTICA;
   return WALLETS[family];
 }
 

@@ -141,9 +141,10 @@ const Sello = () => (
  * `chica`: sin letreros, para los botones de conectar.
  * `conFiesta`: la hoja del voto ya vibra y suena al firmar y al confirmarse
  * (lib/celebrate.ts); aquí no se repite. `causa`: de qué familia es una falla (lib/lenguaje.ts).
+ * `wallet`: el letrero de en medio, si la que firma no es Xaman.
  */
-export default function EscenaDelVoto({ estado, chica = false, conFiesta = false, causa = null }: {
-  estado: Estado; chica?: boolean; conFiesta?: boolean; causa?: Familia | null;
+export default function EscenaDelVoto({ estado, chica = false, conFiesta = false, causa = null, wallet = "Xaman" }: {
+  estado: Estado; chica?: boolean; conFiesta?: boolean; causa?: Familia | null; wallet?: string;
 }) {
   const t = useTextos().voto.hoja.recorrido.lugares;
   const dibujo = useRef<SVGSVGElement>(null);
@@ -175,7 +176,7 @@ export default function EscenaDelVoto({ estado, chica = false, conFiesta = false
       {!chica && (
         <>
           <text className="ev-cap ev-c-casa" x="44" y="101">{t.pagina}</text>
-          <text className="ev-cap ev-c-tel" x="160" y="101">Xaman</text>
+          <text className="ev-cap ev-c-tel" x="160" y="101">{wallet}</text>
           <text className="ev-cap ev-c-cad" x="270" y="101">{t.cadena}</text>
         </>
       )}

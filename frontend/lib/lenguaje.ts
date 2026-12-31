@@ -45,8 +45,10 @@ export function familiaDelCodigo(codigo: string): Familia {
 
 /** La familia de lo que se lanzó. Lo que no trae código nadie lo esperaba: algo se rompió. */
 export function familiaDe(err: unknown): Familia {
-  const e = (typeof err === "object" && err !== null ? err : {}) as { name?: unknown; code?: unknown; origen?: unknown };
+  const e = (typeof err === "object" && err !== null ? err : {}) as { name?: unknown; code?: unknown; origen?: unknown; familia?: unknown };
   if (e.name === "Cancelada") return "vuelta";
+  // Lo que falló con una wallet que no es Xaman ya trae la suya (lib/wallets/otras/conector.ts).
+  if (e.origen === "otra" && FAMILIAS.includes(e.familia as Familia)) return e.familia as Familia;
   return typeof e.code === "string" && (e.origen === "foro" || e.origen === "wallet") ? familiaDelCodigo(e.code) : "error";
 }
 

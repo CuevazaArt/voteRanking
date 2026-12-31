@@ -1,5 +1,6 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { borrarBorradores } from "@/lib/borradores";
 import { getChain, type ChainInfo } from "@/lib/chains";
 import { alcanza, anotarQueConecto, CLAVE_DEL_COMPROBANTE, deDondeLeer, esDeOtraWallet, estadoDeCuenta, type EstadoDeCuenta, type ReglasDeCuenta, type Reto } from "@/lib/cuenta";
@@ -9,15 +10,22 @@ import { alVolver, conTope } from "@/lib/espera";
 import {
   activeWallet, WalletProblem, type SignedIn, type SignExtras, type SignPrompt, type VotedIn, type VoteRequest, type WalletConnector,
 } from "@/lib/wallets";
+import { CLAVE_DE_OTRA_WALLET, otraRecordada, recordarOtra, seOfrecenOtras, type WalletDelSitio } from "@/lib/wallets/cualWallet";
 import { CLAVE_DE_LA_WALLET, SIN_CUENTA } from "@/lib/wallets/servidor";
+import type { TextosDeWallets } from "@/lib/i18n/wallets/es";
 import { anotar } from "@/lib/fases";
 import { cortarGuia } from "@/lib/guiaDelVoto";
 import { dicha, familiaDe } from "@/lib/lenguaje";
 import { say } from "@/lib/sound";
 import { olvidarUltimo } from "@/lib/ultimo";
 import { olvidarRecorrido } from "@/lib/votoEnCurso";
-import { useDecir, useTextos } from "./Idioma";
+import { useDecir, useIdioma, useTextos } from "./Idioma";
 import { medir } from "./Medicion";
+
+// La ventana para elegir wallet y las que no son Xaman: solo se descargan al hacer falta (docs/OTHER_WALLETS.md).
+const VentanaDeWallets = dynamic(() => import("./VentanaDeWallets"), { ssr: false });
+const cargarOtra = async (...cual: Parameters<typeof import("@/lib/wallets/otras").conectorDe>) =>
+  (await import("@/lib/wallets/otras")).conectorDe(...cual);
 
 // La cuenta del fan, compartida por toda la página (docs/CUENTA.md). Una sola
 // firma conecta la wallet y abre la sesión; mirar y buscar nunca la piden.
@@ -49,6 +57,12 @@ type Wallet = {
    * pregunta antes: después de firmar, el voto ya va en camino. `noAccount`: con esa edad
    * no se abre cuenta, y no se pidió nada. */
   voteIn(req: VoteRequest, years: number | null, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<VotedIn & { noAccount?: boolean }>;
+  /** La wallet que se usa si no es Xaman, con lo que se dice de ella; null si es Xaman. */
+  otra: { id: string; label: string; t: TextosDeWallets } | null;
+  /** ¿Se puede elegir otra wallet aquí? (docs/OTHER_WALLETS.md) */
+  hayOtras: boolean;
+  /** Como `connect`, pero siempre con la ventana para elegir, también en el celular. */
+  elegirWallet(): Promise<string | null>;
   /** Deja de esperar a Xaman: el botón de conectar vuelve a servir. */
   cancelConnect(): void;
   /** Quita el aviso de lo que falló al conectar o al salir. */
@@ -105,7 +119,7 @@ export type PasoAlConectar = "preparando" | "wallet" | "abriendo";
 
 const WalletContext = createContext<Wallet | null>(null);
 
-type Yo = { member: Member | null; account?: ReglasDeCuenta; quick_report?: boolean; assistant?: boolean; draws?: boolean; clean_count?: boolean; social?: boolean; league?: boolean; practice_votes?: boolean };
+type Yo = { member: Member | null; account?: ReglasDeCuenta; quick_report?: boolean; assistant?: boolean; draws?: boolean; clean_count?: boolean; social?: boolean; league?: boolean; practice_votes?: boolean; other_wallets?: boolean | "trial" };
 
 /** Hasta cuándo este navegador no ofrece abrir cuenta. No dice por qué. */
 const PAUSA = "vr-cuenta-pausa";
@@ -149,6 +163,13 @@ function olvidarLoSuyo() {
   olvidarUltimo();
 }
 
+/** En la computadora se elige; en el celular se va directo a Xaman, como siempre. */
+const EN_COMPUTADORA = "(min-width: 720px) and (pointer: fine)";
+const enComputadora = () => typeof window !== "undefined" && window.matchMedia(EN_COMPUTADORA).matches;
+
+/** ¿Este navegador recuerda una wallet distinta de la que usa esta página? */
+const desfasada = (connector: WalletDelSitio) => (otraRecordada()?.id ?? null) !== (connector.otra()?.id ?? null);
+
 // Con estos avisos la wallet tampoco queda conectada: hay que arreglar algo antes.
 const NO_ENTRA = new Set(["wrong_network", "no_account", "bad_receipt", "old_receipt", "bad_challenge", "banned"]);
 
@@ -160,6 +181,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const sinCuenta = textos.cuenta.errores.pausa;
   const sinSalir = textos.cuenta.errores.salir;
   const decir = useDecir();
+  const idioma = useIdioma();
   const [account, setAccount] = useState<string | null>(null);
   const [member, ponerMember] = useState<Member | null>(null);
   const [rules, setRules] = useState<ReglasDeCuenta | null>(null);
@@ -174,6 +196,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [cleanCount, setCleanCount] = useState(false);
   const [league, setLeague] = useState(false);
   const [practica, setPractica] = useState(false);
+  const [hayOtras, setHayOtras] = useState(false);
+  const [ventana, setVentana] = useState(false); // la de elegir wallet
+  const eleccion = useRef<((id: string | null) => void) | null>(null);
+  // `connector` es siempre el mismo objeto: cuál wallet hay detrás se sabe por aquí.
+  const suya = useSyncExternalStore(connector.alCambiar, connector.otra, () => null) as (WalletConnector & { textos: TextosDeWallets }) | null;
+  const otra = useMemo(() => suya && { id: suya.id, label: suya.label, t: suya.textos }, [suya]);
   const [busy, setBusy] = useState(false);
   const [paso, setPaso] = useState<PasoAlConectar | null>(null);
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
@@ -186,7 +214,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const soltar = useRef<((direccion: string | null) => void) | null>(null);
   const unaFirma = Boolean(rules?.single_signature && connector.signInOnce);
   const porServidor = Boolean(rules?.server_requests && connector.viaServidor);
-  const votesIn = Boolean(porServidor && rules?.vote_sign_in && connector.signInVoting && !account && !member);
+  // Mientras conecta con otra wallet, la hoja de atrás no cambia: al cancelar todo sigue donde estaba.
+  const votesIn = Boolean(porServidor && rules?.vote_sign_in && (connector.signInVoting || otra) && !account && !member);
 
   // Lo que se sabe de la sesión cambia al entrar, al salir y al contestar la edad.
   // Una pregunta que salió antes de ese cambio puede llegar después: ya no vale.
@@ -210,6 +239,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setCleanCount(data.clean_count === true);
       setLeague(data.league === true);
       setPractica(data.practice_votes === true);
+      setHayOtras(!connector.practice && seOfrecenOtras(data.other_wallets));
       setAvailable(true);
       setSinSaber(false);
       return data;
@@ -222,6 +252,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }
   }, [connector]);
   const refresh = useCallback(async () => { await yo(); }, [yo]);
+
+  /** Usa la wallet que recuerda este navegador: otra pestaña pudo cambiarla. */
+  const ponerseAlDia = useCallback(async () => {
+    if (soltar.current || !desfasada(connector)) return; // a medio conectar todavía no se recuerda
+    const id = otraRecordada()?.id;
+    const nueva = id ? await cargarOtra(id, idioma).catch(() => null) : null;
+    if (!soltar.current && (otraRecordada()?.id ?? undefined) === id) connector.usar(nueva);
+  }, [connector, idioma]);
 
   const conectada = Boolean(member && !member.practice);
   useEffect(() => { if (conectada) anotarQueConecto(); }, [conectada]);
@@ -277,8 +315,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     (async () => {
+      if (desfasada(connector)) await ponerseAlDia();
       const data = await yo();
       if (!alive || (!data && llegada > 0)) return;
+      // Se apagó la entrada con otras wallets: su sesión sigue, y para votar se conecta de nuevo.
+      if (data && !data.other_wallets && connector.otra()) return connector.forget?.();
       const una = Boolean(data?.account?.single_signature && connector.signInOnce);
       try {
         const vuelta = await connector.resume?.();
@@ -335,6 +376,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     mirando.current ??= (async () => {
       const conAviso = avisada.current;
       avisada.current = false;
+      if (desfasada(connector)) await ponerseAlDia();
       const found = await connector.restore!(chain).catch(() => null);
       if (!found) {
         // Otra pestaña salió o está firmando de nuevo, o la firma venció.
@@ -362,7 +404,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (avisada.current) void resync();
     });
     return mirando.current;
-  }, [connector, chain, unaFirma, yo]);
+  }, [connector, chain, unaFirma, yo, ponerseAlDia]);
 
   useEffect(() => {
     if (connector.practice) return;
@@ -370,7 +412,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const dejar = alVolver(mira, busy ? CADA_MIRADA : 0);
     const cambio = (e: StorageEvent) => {
       if (e.key === ABIERTA) avisada.current = true;
-      if (e.key === null || e.key === CLAVE_DEL_COMPROBANTE || e.key === CLAVE_DE_LA_WALLET || e.key === ABIERTA) mira();
+      if (e.key === null || e.key === CLAVE_DEL_COMPROBANTE || e.key === CLAVE_DE_LA_WALLET || e.key === CLAVE_DE_OTRA_WALLET || e.key === ABIERTA) mira();
     };
     window.addEventListener("storage", cambio);
     return () => { dejar(); window.removeEventListener("storage", cambio); };
@@ -394,11 +436,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     pidiendo.current.then((r) => { reto.current = r; }).catch(() => {});
   }, [connector, unaFirma, porServidor, account, member]);
 
-  const connect = useCallback(async () => {
-    if (enPausa()) {
-      setError(sinCuenta);
-      return null;
-    }
+  /** Conecta con la wallet que hay ahora detrás de `connector`. */
+  const conectar = useCallback(async () => {
     const este = ++intento.current;
     const vigente = () => intento.current === este;
     setBusy(true);
@@ -476,7 +515,50 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (direccion) say("chico");
     }
     return direccion;
-  }, [connector, chain, rules, unaFirma, porServidor, yo, abrir, decir, sinConectar, sinCuenta]);
+  }, [connector, chain, rules, unaFirma, porServidor, yo, abrir, decir, sinConectar]);
+
+  const elegirWallet = useCallback(async () => {
+    if (enPausa()) {
+      setError(sinCuenta);
+      return null;
+    }
+    setError("");
+    setVentana(true);
+    try {
+      // Con una que no es Xaman la ventana se queda abierta: ahí se ve en qué va y, si algo falla, se elige otra vez.
+      for (;;) {
+        eleccion.current?.(null);
+        const id = await new Promise<string | null>((listo) => { eleccion.current = listo; });
+        eleccion.current = null;
+        if (id === null) return null;
+        if (id === "xaman") {
+          connector.usar(null);
+          recordarOtra(null);
+          setVentana(false);
+          return await conectar();
+        }
+        const nueva = await cargarOtra(id, idioma).catch(() => null);
+        if (!nueva) {
+          setError(decir(new ForumProblem("offline")));
+          continue;
+        }
+        connector.usar(nueva);
+        const direccion = await conectar();
+        if (direccion) return direccion;
+        connector.usar(null);
+      }
+    } finally {
+      setVentana(false);
+    }
+  }, [connector, conectar, decir, idioma, sinCuenta]);
+
+  const connect = useCallback(async () => {
+    if (enPausa()) {
+      setError(sinCuenta);
+      return null;
+    }
+    return hayOtras && enComputadora() ? elegirWallet() : conectar();
+  }, [conectar, elegirWallet, hayOtras, sinCuenta]);
 
   const cancelConnect = useCallback(() => {
     connector.cancelSignIn?.();
@@ -579,14 +661,19 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const practiceAhead = practica && ready && !address && !connector.practice;
   const value = useMemo(
     () => ({
-      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, chain, connector, connect, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
+      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, chain, connector, connect, otra, hayOtras, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
       member, setMember, rules, available, setAvailable, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount,
       accountDeleted,
     }),
-    [account, address, state, busy, paso, prompt, error, chain, connector, connect, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
+    [account, address, state, busy, paso, prompt, error, chain, connector, connect, otra, hayOtras, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
      member, rules, available, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
-  return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
+  return (
+    <WalletContext.Provider value={value}>
+      {children}
+      {ventana && <VentanaDeWallets alElegir={(id) => eleccion.current?.(id)} />}
+    </WalletContext.Provider>
+  );
 }
 
 export function useWallet(): Wallet {

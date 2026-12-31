@@ -205,7 +205,9 @@ export default function VoteSheet({
   if (wallet.busy) conectando.current = true;
   // La espera que empezó en esta hoja termina con ella: cerrarla la dejaba sin verse y sin cómo cancelarla.
   const [desdeAqui, setDesdeAqui] = useState(false);
-  const conectar = () => { setDesdeAqui(true); void wallet.connect().finally(() => setDesdeAqui(false)); };
+  const conectar = (como: () => Promise<string | null> = wallet.connect) => { setDesdeAqui(true); void como().finally(() => setDesdeAqui(false)); };
+  // Con una wallet que firma en esta página no hay enlace, ni código, ni a dónde volver (docs/OTHER_WALLETS.md).
+  const propia = wallet.otra;
   const esperando = step === "sign" || (desdeAqui && wallet.busy);
   useEffect(() => {
     if (!connected) return;
@@ -420,7 +422,8 @@ export default function VoteSheet({
       anotar("pedir", `failed ${err instanceof WalletProblem ? err.code : err instanceof Cancelada ? "canceled" : "error"}`);
       if (live()) {
         setStep("choose");
-        setAviso(err instanceof Cancelada ? { estado: "cancelado", texto: t.errores.cancelada } : { estado: "falla", texto: decir(err, t.errores.firma), familia: familiaDe(err) });
+        setAviso(err instanceof Cancelada ? { estado: "cancelado", texto: t.errores.cancelada }
+          : { estado: "falla", texto: decir(err, t.errores.firma), familia: familiaDe(err), red: (err as { red?: string }).red });
       }
     }
   }
@@ -444,7 +447,7 @@ export default function VoteSheet({
   function estadoDeLaHoja(): Estado | null {
     switch (step) {
       case "practiced": return null;
-      case "sign": return !prompt || volvio ? "cargando" : abierta ? "abierto" : "te_toca";
+      case "sign": return prompt?.aqui ? "te_toca" : !prompt || volvio ? "cargando" : abierta ? "abierto" : "te_toca";
       case "signed": return ESTADO_DE_ESPERA[esperaDe(enCurso?.camino ?? {}, enLinea)];
       case "earlier": case "late": return "tarda";
       case "rejected": return "no_conto";
@@ -576,12 +579,16 @@ export default function VoteSheet({
           )}
 
           {/* Uno solo para toda la hoja: así la papeleta viaja de un estado al otro. */}
-          {escena && <EscenaDelVoto estado={escena} conFiesta causa={aviso ? aviso.familia : familiaDeLaFrase(wallet.error)} />}
+          {escena && <EscenaDelVoto estado={escena} conFiesta wallet={propia?.label} causa={aviso ? aviso.familia : familiaDeLaFrase(wallet.error)} />}
           <div role="status" aria-live="polite" className="sheet-status">
             {step === "sign" && (practice ? (
               <p>{t.firma.practica}</p>
             ) : !prompt ? (
-              <EstadoDelRecorrido estado="cargando" texto={t.recorrido.preparando} />
+              <EstadoDelRecorrido estado="cargando" texto={propia?.t.voto.preparando ?? t.recorrido.preparando} />
+            ) : prompt.aqui && propia ? (
+              <EstadoDelRecorrido estado="te_toca" texto={propia.t.voto.teToca(propia.label)}>
+                <p>{propia.t.voto.que(propia.label)}</p>
+              </EstadoDelRecorrido>
             ) : volvio ? <EstadoDelRecorrido estado="cargando" texto={t.recorrido.volviste} />
               : abierta ? <EstadoDelRecorrido estado="abierto" texto={t.recorrido.abierto} />
                 : (
@@ -656,7 +663,7 @@ export default function VoteSheet({
               dentro, el lector de pantalla los repetía cada vez que cambiaba el estado. */}
           {step === "sign" && !practice && (
             <div className="sheet-status sheet-firma">
-              {prompt && (
+              {prompt && !prompt.aqui && (
                 <>
                   <AbrirXaman link={prompt.link} texto={t.firma.abrir} vista={abierta} solo={prompt.solo}
                               alTocar={() => anotar("firmar", "tapped the button that opens the wallet")} />
@@ -671,7 +678,7 @@ export default function VoteSheet({
               )}
               <button type="button" className="secondary" disabled={cancelando}
                       onClick={() => { setCancelando(true); corte.current?.abort(); }}>
-                {cancelando ? todos.wallet.cancelando : t.firma.cancelar}
+                {cancelando ? todos.wallet.cancelando : propia?.t.voto.cancelar ?? t.firma.cancelar}
               </button>
             </div>
           )}
@@ -708,6 +715,7 @@ export default function VoteSheet({
                   <p>{t.conectar.gratis}{!wallet.votesIn && ` ${practice ? t.conectar.practica : t.conectar.xaman}`}</p>
                   {wallet.votesIn ? (
                     <PrimeraVez votarAsi={votarAsi} alConectar={() => { setAceptada(true); conectar(); }}
+                                alElegirOtra={() => { setAceptada(true); conectar(wallet.elegirWallet); }}
                                 // La solicitud que ya contestó su edad sigue donde iba.
                                 alVotar={() => { setAceptada(true); setAviso(null); if (!retomar()) setConEdad(true); }} />
                   ) : (
