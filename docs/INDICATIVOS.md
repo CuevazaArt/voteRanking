@@ -8,7 +8,7 @@ Request of December 15, 2026: to indicate that the project lives on XRP Ledger a
 
 | Indicator | Text | Written status | Logo |
 | --- | --- | --- | --- |
-| XRP Ledger | "Runs on XRP Ledger" | "On the test network (Testnet)" | No. It carries an emblem of its own with the letters XRP, provisional |
+| XRP Ledger | "Runs on XRP Ledger" | "On the test network (Testnet)" | Official symbol, white version |
 | Xaman, with signing connected | "Votes are signed with Xaman" | "On the test network (Testnet)" | No, text only |
 | Xaman, with no key configured | "Signing with Xaman" | "Coming soon" | No, text only |
 | XRPL EVM Sidechain | "XRPL EVM Sidechain" | "Coming soon" | Official symbol, white version |
@@ -27,11 +27,30 @@ The tests in `frontend/lib/indicativos.test.ts` watch over all four.
 ## Where each thing comes from
 
 - **XRPL EVM Sidechain.** The file `frontend/public/brands/xrpl-evm-simbolo.svg` is `logo_vector_mini.svg` from the brand kit linked at https://www.xrplevm.org/brand-kit, downloaded on December 15, 2026 and copied without changes (the test compares its SHA-256 fingerprint). The guide on that page says that the logo exists in white or in black, in two variants (symbol and full lockup), and asks to respect the space that the files come with, not to crop it, not to create variations and not to use other colors. The symbol is used with the name written next to it because the full lockup, at the size of the footer, leaves the word "Sidechain" too small to read.
-- **XRP.** Ripple wrote in 2018 that no entity has legal rights over the XRP symbol and offered a kit to download it (https://ripple.com/insights/growing-support-xrp-symbol/). **The symbol is not on the site yet**: the kit's file could not be downloaded from the environment where this change was prepared. To add it, that file is needed, exactly as it is; it is not redrawn.
-- **Provisional XRP emblem.** While the symbol is missing, XRP Ledger carries an emblem of its own (request of December 15, 2026: a placeholder made here): the cut-paper sheet of the identity (`IDENTIDAD.md`), in turquoise, with the letters "XRP". It is a voteRanking drawing, not the XRP symbol or an imitation of its outline, and the strip's notice says so. It is drawn in `frontend/components/Indicativos.tsx` and is marked as provisional in `EMBLEMA_XRP` (`frontend/lib/indicativos.ts`). When the official file is available: copy it to `frontend/public/brands/` untouched, give `logo` to XRP Ledger and remove `EMBLEMA_XRP` with its note.
-- **XRP Ledger and Xaman.** Their names go as text. No published policy on the use of the XRP Ledger logo was found; Xaman publishes its logos, but no written usage rules.
+- **XRP Ledger.** The file `frontend/public/brands/xrpl-symbol-white.svg` is `XRP Ledger - Symbol - White.svg` from the XRPL Brand Kit linked in the footer of https://xrpl.org, downloaded on December 30, 2026 and copied without changes (the test compares its SHA-256 fingerprint). It replaces the provisional emblem with the letters "XRP" that voteRanking had drawn on December 15. What the kit's guide ("XRP Brand Design System", 2026, sections 2.1 to 2.4) says:
+  - the X symbol stands for both the XRP Ledger and XRP, so there is no separate symbol for the currency;
+  - it must not be manipulated or recreated;
+  - it goes in black or in white: white on dark backgrounds, which is the whole site;
+  - it is at least 20 px high, with a clear space of a quarter of its height on every side.
+
+  The guide does not say who may use the symbol. That is why the notice of "no sponsorship" stays, and why the symbol goes only where it names the network.
+- **Xaman.** Its name goes as text: it publishes its logos, but no written usage rules.
 
 All of this is a good-faith reading of what each project publishes. **A lawyer confirms it before Mainnet**, together with the rest of the legal framework (`docs/legal/`).
+
+## Where the XRP Ledger symbol goes
+
+Decision of December 30, 2026: three places, always next to the written name, to help people recognize the network they will see in their wallet and in the explorer.
+
+| Place | Height | File |
+| --- | --- | --- |
+| The strip in the footer | 28 px | `components/Indicativos.tsx` |
+| The word "XRPL" in the wallet guide | 30 px | `components/Diagramas.tsx` (`IconoDePalabra`) |
+| "See your vote on the ledger", when the vote is confirmed | 20 px | `components/VotoEnLaCadena.tsx` |
+
+- They all use `components/SimboloDeXrpl.tsx`. The heights are in `LUGARES_DE_XRPL` (`lib/indicativos.ts`) and the clear space in `app/globals.css`; the test checks both against the guide.
+- The image has an empty alternative text in the six languages, because the name is written next to it and a screen reader would say it twice.
+- It doesn't go on the Support page (next to a payment it would look like an endorsement), in the header, in the images for sharing, or on each row of a list of votes.
 
 ## How to add or change an indicator
 

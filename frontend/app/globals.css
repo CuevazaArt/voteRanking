@@ -769,10 +769,11 @@ th { font-weight: 700; color: var(--muted); }
 }
 /* El símbolo trae su propio espacio libre alrededor: se respeta, sin recortes. */
 .indicativo-logo { flex: none; width: auto; height: 44px; }
-/* El emblema propio (papel picado con letras): se mece un poco al pasar por encima. */
-.indicativo-emblema { flex: none; width: 44px; height: 44px; transition: transform 0.3s var(--ease); }
-.indicativo-emblema text { font-family: var(--font-titulo); font-stretch: 75%; }
-.indicativo:hover .indicativo-emblema, .indicativo:focus-visible .indicativo-emblema { transform: rotate(-6deg); }
+/* El símbolo de XRP Ledger viene sin espacio alrededor, y su guía pide a cada lado un cuarto de su
+   alto (components/SimboloDeXrpl.tsx). Lo que ya separa cada lugar (gap, relleno) cuenta. */
+.simbolo-xrpl { flex: none; }
+.simbolo-xrpl[data-lugar="pie"] { margin: 7px 5px; }
+.simbolo-xrpl[data-lugar="guia"] { margin: 3px 0; }
 .indicativos-aviso { margin: 0; max-width: 70ch; }
 @keyframes pulso-indicativo {
   0%, 100% { transform: scale(1); }
@@ -1388,6 +1389,11 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 /* ---- Enlaces de la cadena y de Xaman (lib/explorador.ts) ---- */
 .voto-en-cadena { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .voto-en-cadena a, .check-count a, .xaman-enlaces a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+/* Con el símbolo de la red a la izquierda. La flecha va en el relleno de la derecha: si el texto se
+   parte en dos renglones, sigue a la última palabra y nunca queda sola. */
+.voto-en-cadena a.con-simbolo { display: block; position: relative; padding: 10px 0.85em 10px 31px; }
+.con-simbolo::after { margin-inline-end: -0.85em; }
+.con-simbolo .simbolo-xrpl { position: absolute; left: 0; top: 12px; }
 .voto-en-cadena .note, .xaman-enlaces .note { margin: 0; }
 /* El arte que lleva escrito cada voto (docs/ARTE_DEL_VOTO.md): texto de ancho fijo, como en la wallet.
    A 38 letras de ancho, el tamaño de letra baja con la pantalla para que quepa sin moverse de lado. */

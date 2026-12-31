@@ -211,11 +211,6 @@ export const ES = {
     aviso:
       "Los nombres y logotipos son de sus respectivos proyectos y aparecen solo para decir "
       + "dónde funciona voteRanking. No hay patrocinio, alianza ni afiliación con ellos.",
-    /** El emblema de papel picado que acompaña a XRP Ledger mientras no esté el símbolo de XRP. */
-    emblemaXrp: {
-      alt: "Emblema de voteRanking con las letras XRP",
-      nota: "El emblema con las letras XRP es un dibujo propio de voteRanking, no el símbolo de XRP.",
-    },
   },
 
   noEncontrado: {

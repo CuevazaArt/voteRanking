@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Textos } from "@/lib/i18n/es";
 import PostuladoImagen from "./PostuladoImagen";
+import SimboloDeXrpl from "./SimboloDeXrpl";
 
 // Los dos dibujos explicativos para quien no es técnico (docs/BIENVENIDA.md):
 //   - EscenaDelVoto: qué pasa cuando alguien vota (portada).
@@ -135,7 +136,7 @@ export function DiagramaDeWallet({ t, nombres }: { t: Textos["guia"]["diagrama"]
 // clave secreta, firmar y grifo.
 const ICONOS_DE_PALABRAS: ReactNode[] = [
   <path key="0" d="M5 13h9v8H5zM18 13h9v8h-9zM14 17h4" />,
-  <path key="1" d="M9 6h14v20H9zM13 12h6M13 17h6M13 22h3" />,
+  null, // XRPL: su símbolo oficial, que es una imagen (SimboloDeXrpl)
   <path key="2" d="M13 6h6M14 6v7l-6 11a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-11V6M11 21h10" />,
   <path key="3" d="M5 10h20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5zM5 15h22M21 19.5h2" />,
   <path key="4" d="M16 15a4.5 4.5 0 1 0 0-9a4.5 4.5 0 0 0 0 9zM7 26a9 9 0 0 1 18 0z" />,
@@ -144,8 +145,9 @@ const ICONOS_DE_PALABRAS: ReactNode[] = [
   <path key="7" d="M6 12h12a5 5 0 0 1 5 5v2M12 12V7M8 7h8M23 23v2" />,
 ];
 
-/** El dibujo de la palabra número `i` de la guía; decorativo. */
+/** El dibujo de la palabra número `i` de la guía; decorativo. El de XRPL es su símbolo oficial (docs/INDICATIVOS.md). */
 export function IconoDePalabra({ i }: { i: number }) {
+  if (i === 1) return <SimboloDeXrpl lugar="guia" />;
   return (
     <svg className="palabra-icono" viewBox="0 0 32 32" aria-hidden="true" focusable="false" data-color={i % 5}>
       <circle cx="16" cy="16" r="16" className="fondo" />

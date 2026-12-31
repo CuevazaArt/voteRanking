@@ -422,6 +422,29 @@ test("la hoja no se contradice: si la tabla de la página ya no va con el lugar 
   }
 });
 
+test("el voto confirmado enlaza su pago en el ledger, con el símbolo oficial de XRP Ledger al lado", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    m.solicitudes[0].txid = "A".repeat(64); // un número de pago como los de la red: sin él no hay enlace
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    // Su nombre no cambia para quien usa lector de pantalla: el símbolo no se anuncia.
+    const enlace = hoja(pagina).getByRole("link", { name: "See your vote on the ledger (opens in a new tab)" });
+    await enlace.scrollIntoViewIfNeeded();
+    const simbolo = enlace.locator("img.simbolo-xrpl");
+    await simbolo.evaluate((i: HTMLImageElement) => i.decode());
+    assert.deepEqual(await simbolo.evaluate((i: HTMLImageElement) => [i.width, i.height, i.alt]), [23, 20, ""]);
+    assert.ok((await enlace.boundingBox())!.height >= 43.5, "se toca con comodidad");
+    await sinFallas(pagina, "dialog.sheet[open] .voto-en-cadena", "el enlace al ledger");
+    await pagina.screenshot({ path: `${CAPTURAS}voto-en-el-ledger.png` });
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("volver con el voto ya contado y Xaman sin contestar: se confirma, sin un aviso de error", async () => {
   const { m, contexto, pagina } = await visita({ dentro: true });
   try {
