@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { TextosDeWallets } from "@/lib/i18n/wallets/es";
 import { FIRMANTES, textosDeWallets } from "@/lib/wallets/otras";
 import { enQueVa } from "@/lib/wallets/otras/conector";
@@ -75,6 +75,12 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
     titulo.current?.focus(); // al abrir, y cuando cambia lo que se está viendo
   }, [lista, conectando]);
 
+  // Antes de salir del documento: si no se cierra, el navegador no devuelve el foco (como en Hoja.tsx).
+  useLayoutEffect(() => {
+    const d = hoja.current;
+    return () => { if (d?.open) d.close(); };
+  }, [lista]);
+
   const salir = useCallback(() => {
     if (conectando) cancelConnect();
     else alElegir(null);
@@ -129,6 +135,8 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
   return (
     <dialog ref={hoja} className="sheet wallets-sheet" aria-labelledby={`${id}-titulo`}
             onCancel={(e) => { e.preventDefault(); salir(); }}
+            // Al segundo Escape seguido el navegador la cierra sin preguntar.
+            onClose={(e) => { if (e.target === hoja.current) salir(); }}
             onClick={(e) => { if (e.target === hoja.current && !conectando) salir(); }}>
       <div className="sheet-body">
         <button type="button" className="sheet-close" onClick={salir}>

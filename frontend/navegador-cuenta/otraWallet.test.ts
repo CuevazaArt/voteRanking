@@ -57,7 +57,7 @@ after(async () => { await navegador?.close(); servidor?.kill(); });
 type Mundo = { dentro: boolean; contado: boolean; candidato: string; llamadas: string[]; codigo: string[]; dicho: Promise<unknown>[] };
 
 /** `otras`: lo que contesta el servidor. `instalada`: la extensión está en este navegador. */
-async function visita({ celular = false, idioma = "en", otras = true as boolean | "trial" | undefined, instalada = true, llega = "", ancho = 390 } = {}) {
+async function visita({ celular = false, idioma = "en", otras = true as boolean | "trial", instalada = true, llega = "", ancho = 390 } = {}) {
   const m: Mundo = { dentro: false, contado: false, candidato: "", llamadas: [], codigo: [], dicho: [] };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
@@ -155,14 +155,14 @@ const VENTANA = "dialog.wallets-sheet[open]";
 const HOJA = "dialog.sheet[open][aria-labelledby=voto-titulo]";
 
 test("apagado, o en prueba sin la puerta, conectar va directo a Xaman y no se descarga nada nuevo", async () => {
-  for (const otras of [undefined, "trial"] as const) {
-    const { contexto, pagina, m, descargo } = await visita({ otras });
+  for (const otras of [false, "trial"] as const) {
+    const { contexto, pagina, descargo } = await visita({ otras });
     try {
       await abrirHoja(pagina);
       assert.equal(await hoja(pagina).getByText(/another wallet/i).count(), 0);
+      const pidio = pagina.waitForRequest("**/api/forum/sign-in/wallet");
       await hoja(pagina).getByRole("button", { name: EN.voto.hoja.unaFirma.yaTengo }).click();
-      await pagina.waitForTimeout(500);
-      assert.ok(m.llamadas.includes("sign-in/wallet"));
+      await pidio;
       assert.equal(await ventana(pagina).count(), 0);
       assert.equal(await descargo(), false, String(otras));
       assert.equal(await pagina.getByText(/joey/i).count(), 0);
@@ -228,6 +228,9 @@ test("con el teclado: Escape cancela y cierra, y el foco vuelve a donde estaba",
     await pagina.keyboard.press("Enter");
     await ventana(pagina).getByRole("button", { name: /Joey/ }).click();
     await ventana(pagina).getByText(WALLETS_EN.conectar.cuenta("Joey")).waitFor();
+    // El primero cancela y deja elegir otra vez. El segundo cierra, y el navegador ya no avisa antes.
+    await pagina.keyboard.press("Escape");
+    await ventana(pagina).getByRole("heading", { name: WALLETS_EN.ventana.titulo }).waitFor();
     await pagina.keyboard.press("Escape");
     await ventana(pagina).waitFor({ state: "detached" });
     assert.equal(await otra.evaluate((b) => b === document.activeElement), true, "el foco se perdió");

@@ -306,6 +306,21 @@ test("cancelar aquí a media entrada no deja pasar la firma que llega después",
   await tocar(ventana()!, /Close/);
 });
 
+test("si el navegador cierra la ventana sin preguntar, no se queda esperando", async () => {
+  await abrirSitio();
+  await conectar();
+  joey.pausa = new Promise(() => {});
+  await tocar(ventana()!, /^Joey/);
+  const cierra = () => act(async () => { ventana()!.close(); await respiro(60); });
+  await cierra();
+  assert.match(ventana()!.textContent!, /Connect your wallet/); // canceló, y se puede elegir otra vez
+  assert.equal(ventana()!.open, true);
+  await cierra();
+  assert.deepEqual([ventana(), w.busy, w.otra], [null, false, null]);
+  joey.pausa = null;
+  await entrar();
+});
+
 // ================= Votar =================
 
 test("vota: el servidor arma el pago, la wallet lo firma igual y el servidor lo manda", async () => {
