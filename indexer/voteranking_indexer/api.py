@@ -56,6 +56,7 @@ from .store import MY_VOTES_MAX, Store
 from .traduccion import Translations
 from .arte import VoteArt
 from .qr_del_voto import VoteQr, read_art_and_qr
+from .signed_votes import SignedVotes
 from .xaman import WalletRequests
 from .xaman_watch import MAX_NOTICE
 
@@ -72,6 +73,7 @@ QUIET_WRITES = ("/xaman/notice",  # un aviso de Xaman no cuenta nada (xaman_watc
                 "/jury-room/sign-in/challenge", "/jury-room/sign-out",  # abrir y cerrar la sesión no cambia lo que otros leen
                 "/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
+                "/jury-room/signed-votes",  # tampoco mandarlo firmado: cuenta cuando el lector lo lee (signed_votes.py)
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
                 "/jury-room/account/follows",  # qué temas sigue un fan solo lo ve él (follows.py); el toque que se guarda descarta el caché en su ruta
                 "/jury-room/account/practice",  # la práctica no cuenta y solo la ve su dueño (practice.py)
@@ -85,6 +87,8 @@ Written = Literal["ai_assisted", "own_words"] | None
 
 class Address(BaseModel):
     address: str = Field(max_length=64)
+    # Quien entra con una wallet que no es Xaman: se comprueba que esté abierto para ella (signed_votes.py).
+    other_wallet: bool = False
 
 
 class SignedChallenge(BaseModel):
@@ -175,6 +179,19 @@ class SignatureAsk(BaseModel):
 class SignatureRequest(BaseModel):
     uuid: str = Field(max_length=36)
     moved: bool = False
+
+
+class VoteToSign(BaseModel):
+    """El voto que va a firmar una wallet que no es Xaman (signed_votes.py)."""
+    topic: str = Field(max_length=64)
+    candidate: str = Field(max_length=64)
+    move: bool = False
+    amount: int
+
+
+class SignedVote(BaseModel):
+    seal: str = Field(max_length=64)
+    signed_blob: str = Field(max_length=8000)
 
 
 class Age(BaseModel):
@@ -475,7 +492,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                translations: Translations | None = None, measure: Measure | None = None,
                sanctions: Sanctions | None = None, images: Images | None = None,
                quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None,
-               wallet_requests: WalletRequests | None = None,
+               wallet_requests: WalletRequests | None = None, signed_votes: SignedVotes | None = None,
                vote_awaited: Callable[[], None] | None = None, draws: Draws | None = None,
                panel: AiPanel | None = None, league: League | None = None,
                contact_notice: ContactNotice | None = None) -> FastAPI:
@@ -507,6 +524,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret, translations=translations,
                                          vote_sign_in=settings.vote_sign_in, art=VoteArt(settings.vote_art),
                                          qr=VoteQr(settings.vote_qr), only_connected=Social(settings.only_connected))
+    if signed_votes is None:
+        # Votar con otras wallets. Apagado sin VR_OTRAS_WALLETS (docs/OTHER_WALLETS.md).
+        signed_votes = SignedVotes(forum, wallet_requests, settings.xrpl_node(), who=Social(settings.other_wallets),
+                                   secret=settings.xaman_api_secret, verdict=store.vote_verdict, read_up_to=store.last_block)
     if measure is None:
         measure = Measure(store.pool, secret=settings.contact_key())
     if sanctions is None:
@@ -929,6 +950,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/jury-room/sign-in/challenge")
     def challenge(body: Address, site: str | None = Site) -> dict:
+        if body.other_wallet:
+            signed_votes.check(body.address)
         return forum.challenge(body.address, host=site)
 
     @app.post("/jury-room/sign-in")
@@ -976,6 +999,15 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/jury-room/wallet-requests/cancel")
     def cancel_signature(body: SignatureRequest, authorization: str | None = Auth) -> dict:
         return wallet_requests.cancel(viewer(authorization), body.uuid)
+
+    # Los votos que firma otra wallet: aquí se entregan armados y aquí vuelven firmados (signed_votes.py).
+    @app.post("/jury-room/signed-votes")
+    def ask_signed_vote(body: VoteToSign, authorization: str | None = Auth) -> dict:
+        return signed_votes.ask(viewer(authorization), topic=body.topic, candidate=body.candidate, move=body.move, amount=body.amount)
+
+    @app.post("/jury-room/signed-votes/send")
+    def send_signed_vote(body: SignedVote, authorization: str | None = Auth) -> dict:
+        return signed_votes.send(viewer(authorization), seal=body.seal, signed_blob=body.signed_blob)
 
     @app.post("/xaman/notice")
     async def xaman_notice(request: Request) -> JSONResponse:
@@ -1331,7 +1363,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
               # Con una lista de wallets, solo a ellas se les ofrece (docs/RETOS_Y_PERFIL.md).
               "social": profiles.social.wants(member and member["address"]),
               "practice_votes": practice_votes.wants(member and member["address"]),
-              "clean_count": clean_cases.enabled, "league": league.enabled}
+              "clean_count": clean_cases.enabled, "league": league.enabled,
+              # Si se puede entrar con otra wallet: se sabe antes de que nadie entre. Apagado no se dice nada.
+              **({"other_wallets": signed_votes.offered} if signed_votes.offered else {})}
         if member is None:
             return {"member": None, "account": rules, **on}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
