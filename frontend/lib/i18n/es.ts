@@ -807,8 +807,12 @@ export const ES = {
           tarda: "Está tardando más de lo normal. Seguimos revisando, así que no firmes otra vez.",
           atrasado: "Nuestro contador de votos va atrasado. Tu voto ya está firmado, así que no firmes otra vez.",
           sin_internet: "No tienes internet. Revisaremos tu voto en cuanto vuelvas.",
+          sin_fondos: "XRPL dice que a esta wallet no le alcanza el XRP de prueba para este voto.",
         },
-        notas: { escribiendo: "Ahora le toca a XRPL. Suele tardar unos segundos.", en_fila: "Puede tardar unos 5 minutos. Si no entra, no se cobra nada y puedes votar otra vez." },
+        notas: { escribiendo: "Ahora le toca a XRPL. Suele tardar unos segundos.", en_fila: "Puede tardar unos 5 minutos. Si no entra, no se cobra nada y puedes votar otra vez.",
+                 sin_fondos: "El XRP de prueba es gratis. No firmes otra vez todavía: en unos 5 minutos lo sabremos con certeza y podrás votar otra vez." },
+        /** El enlace a los pasos de la guía, cuando fue eso lo que faltó. */
+        conseguirXrp: "Cómo conseguir XRP de prueba gratis",
         puedesCerrar: "Puedes cerrar esta hoja. La barra de abajo te dirá cómo termina.",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "Tu elección queda guardada mientras contestas.",
@@ -819,6 +823,7 @@ export const ES = {
           camino: (n: string) => `Tu voto por ${n}`,
           exito: (n: string) => `¡Tu voto por ${n} ya cuenta!`,
           no_entro: (n: string) => `Tu voto por ${n} no entró en el ledger. No se cobró nada y puedes votar otra vez.`,
+          sin_fondos: (n: string) => `Tu voto por ${n} no entró en el ledger: a esta wallet no le alcanza el XRP de prueba. Consíguelo gratis y vota otra vez.`,
           no_conto: (n: string) => `Tu pago por ${n} no contó como voto.`,
           sin_saber: (n: string) => `Tu voto por ${n} está firmado, pero todavía no entra al conteo.`,
           ver: "Ver el ranking",

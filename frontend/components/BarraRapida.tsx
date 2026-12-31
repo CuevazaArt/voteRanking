@@ -8,7 +8,7 @@ import { extracto } from "@/lib/comentarios";
 import { alCambiarEleccion, elecciones } from "@/lib/eleccion";
 import { displayName, pretty } from "@/lib/explorer";
 import { pedirNombres } from "@/lib/enSuIdioma";
-import { ESTADO_DE_ESPERA, esperaDe } from "@/lib/fases";
+import { ESTADO_DE_ESPERA, esperaDe, sinFondos } from "@/lib/fases";
 import { avanzarGuia, cortarGuia, PASOS, ponerSiguiente, useGuia, verGuia } from "@/lib/guiaDelVoto";
 import { abrirHoja, cerrarHoja, hayMesa, useHojaDeLaBarra } from "@/lib/hojaDeLaBarra";
 import { SALA } from "@/lib/rutas";
@@ -324,7 +324,7 @@ export default function BarraRapida() {
   const pasoDicho = !toca || !guia ? "" : toca === "comentar" ? t.jurado.diPorQue(guia.voto.name)
     : toca === "compartir" ? t.sigue.compartelo : t.sigue.siguiente(temaCorto(guia.siguiente!.title));
   const dicho = [
-    enCurso && (enCurso.final ? tira.tira[enCurso.final](enCurso.nombre)
+    enCurso && (enCurso.final ? tira.tira[enCurso.final === "no_entro" && sinFondos(enCurso.camino.red) ? "sin_fondos" : enCurso.final](enCurso.nombre)
       : `${tira.tira.camino(enCurso.nombre)}. ${tira.espera[esperaDe(enCurso.camino, enLinea)]}`),
     aviso,
     pasoDicho && `${t.siguientePaso}: ${pasoDicho}`,

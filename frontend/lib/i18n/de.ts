@@ -785,8 +785,12 @@ export const DE: Textos = {
           tarda: "Es dauert länger als sonst. Wir prüfen weiter, also signiere nicht noch einmal.",
           atrasado: "Unser Stimmenzähler hängt hinterher. Deine Stimme ist signiert, also signiere nicht noch einmal.",
           sin_internet: "Du bist offline. Wir prüfen deine Stimme, sobald du wieder da bist.",
+          sin_fondos: "XRPL meldet, dass diese Wallet nicht genug Test-XRP für diese Stimme hat.",
         },
-        notas: { escribiendo: "Jetzt ist XRPL dran. Meist dauert es ein paar Sekunden.", en_fila: "Das kann etwa 5 Minuten dauern. Kommt sie nicht an, wird nichts abgebucht und du kannst noch einmal abstimmen." },
+        notas: { escribiendo: "Jetzt ist XRPL dran. Meist dauert es ein paar Sekunden.", en_fila: "Das kann etwa 5 Minuten dauern. Kommt sie nicht an, wird nichts abgebucht und du kannst noch einmal abstimmen.",
+                 sin_fondos: "Test-XRP ist kostenlos. Signiere noch nicht erneut: In etwa 5 Minuten wissen wir es sicher, dann kannst du noch einmal abstimmen." },
+        /** El enlace a los pasos de la guía, cuando fue eso lo que faltó. */
+        conseguirXrp: "So bekommst du kostenlose Test-XRP",
         puedesCerrar: "Du kannst dieses Fenster schließen. Die Leiste unten sagt dir, wie es ausgeht.",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "Deine Auswahl bleibt gespeichert, während du antwortest.",
@@ -797,6 +801,7 @@ export const DE: Textos = {
           camino: (n: string) => `Deine Stimme für ${n}`,
           exito: (n: string) => `Deine Stimme für ${n} zählt!`,
           no_entro: (n: string) => `Deine Stimme für ${n} ist nicht im Ledger angekommen. Es wurde nichts abgebucht und du kannst noch einmal abstimmen.`,
+          sin_fondos: (n: string) => `Deine Stimme für ${n} ist nicht im Ledger angekommen: Diese Wallet hat nicht genug Test-XRP. Hol dir kostenlos welche und stimm noch einmal ab.`,
           no_conto: (n: string) => `Deine Zahlung für ${n} zählte nicht als Stimme.`,
           sin_saber: (n: string) => `Deine Stimme für ${n} ist signiert, aber noch nicht mitgezählt.`,
           ver: "Zum Ranking",

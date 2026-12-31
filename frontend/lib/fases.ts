@@ -56,12 +56,19 @@ export type Camino = {
   /** El lector no avanza: no es la red la que tarda. */
   atrasado?: boolean;
 };
-export type Espera = "escribiendo" | "en_fila" | "tarda" | "atrasado" | "sin_internet";
+export type Espera = "escribiendo" | "en_fila" | "tarda" | "atrasado" | "sin_internet" | "sin_fondos";
+
+/** Con lo que XRPL contesta que a la wallet no le alcanza el XRP: no existe en esta red, o le falta
+ * para el pago o para su comisión. `telINSUF_FEE_P` no: esa la pide más alta la red cuando está llena.
+ * Le pasa a quien trae su cuenta de siempre y nunca pidió XRP de prueba (31 de diciembre de 2026). */
+const NO_ALCANZA = new Set(["terNO_ACCOUNT", "terINSUF_FEE_B", "tecINSUFF_FEE", "tecUNFUNDED_PAYMENT", "tecUNFUNDED"]);
+export const sinFondos = (red?: string): boolean => NO_ALCANZA.has(red ?? "");
 
 /** Qué se dice mientras se espera. Nunca da el voto por perdido: eso solo lo sabe
  * el lector, cuando ya leyó hasta el último ledger del pago (lib/veredicto.ts). */
 export function esperaDe(c: Camino, enLinea: boolean): Espera {
   if (!enLinea) return "sin_internet";
+  if (sinFondos(c.red)) return "sin_fondos"; // explica la espera mejor que el contador
   if (c.atrasado) return "atrasado";
   if (c.red === "terQUEUED") return "en_fila";
   return c.tarda ? "tarda" : "escribiendo";
@@ -69,7 +76,7 @@ export function esperaDe(c: Camino, enLinea: boolean): Espera {
 
 /** El estado, y con él el dibujo, de cada espera. */
 export const ESTADO_DE_ESPERA: Record<Espera, Estado> = {
-  escribiendo: "escribiendo", en_fila: "en_fila", tarda: "tarda", atrasado: "tarda", sin_internet: "falla",
+  escribiendo: "escribiendo", en_fila: "en_fila", tarda: "tarda", atrasado: "tarda", sin_internet: "falla", sin_fondos: "tarda",
 };
 
 /** Cuánto puede estar quieto el lector antes de decirlo. Lee cada 5 segundos y la

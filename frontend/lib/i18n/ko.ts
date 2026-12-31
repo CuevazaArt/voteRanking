@@ -760,8 +760,12 @@ export const KO: Textos = {
           tarda: "평소보다 오래 걸리고 있어요. 계속 확인 중이니 다시 서명하지 마세요.",
           atrasado: "표 집계가 늦어지고 있어요. 서명은 끝났으니 다시 서명하지 마세요.",
           sin_internet: "오프라인이에요. 다시 연결되면 바로 표를 확인할게요.",
+          sin_fondos: "이 지갑에는 이 표에 필요한 테스트용 XRP가 부족하다고 XRPL이 알려 왔어요.",
         },
-        notas: { escribiendo: "이제 XRPL 차례예요. 보통 몇 초면 끝나요.", en_fila: "5분 정도 걸릴 수 있어요. 올라가지 못하면 빠져나가는 금액 없이 다시 투표할 수 있어요." },
+        notas: { escribiendo: "이제 XRPL 차례예요. 보통 몇 초면 끝나요.", en_fila: "5분 정도 걸릴 수 있어요. 올라가지 못하면 빠져나가는 금액 없이 다시 투표할 수 있어요.",
+                 sin_fondos: "테스트용 XRP는 무료예요. 아직 다시 서명하지 마세요. 5분쯤 지나면 확실히 알 수 있고, 그때 다시 투표할 수 있어요." },
+        /** El enlace a los pasos de la guía, cuando fue eso lo que faltó. */
+        conseguirXrp: "테스트용 XRP를 무료로 받는 방법",
         puedesCerrar: "이 창은 닫아도 돼요. 결과는 아래 바에서 알려 드릴게요.",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "답하는 동안 고른 후보는 저장되어 있어요.",
@@ -772,6 +776,7 @@ export const KO: Textos = {
           camino: (n: string) => `${n}에게 준 표`,
           exito: (n: string) => `${n}에게 준 표가 집계됐어요!`,
           no_entro: (n: string) => `${n}에게 준 표가 원장에 올라가지 못했어요. 빠져나간 금액은 없고 다시 투표할 수 있어요.`,
+          sin_fondos: (n: string) => `${n}에게 준 표가 원장에 올라가지 못했어요. 이 지갑의 테스트용 XRP가 부족해요. 무료로 받은 다음 다시 투표해 주세요.`,
           no_conto: (n: string) => `${n}에게 보낸 결제는 표로 집계되지 않았어요.`,
           sin_saber: (n: string) => `${n}에게 준 표는 서명됐지만 아직 집계에 반영되지 않았어요.`,
           ver: "랭킹 보기",

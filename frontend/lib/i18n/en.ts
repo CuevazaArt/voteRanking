@@ -780,8 +780,12 @@ export const EN: Textos = {
           tarda: "This is taking longer than usual. We're still checking, so don't sign again.",
           atrasado: "Our vote counter is running behind. Your vote is signed, so don't sign again.",
           sin_internet: "You're offline. We'll check your vote again as soon as you're back.",
+          sin_fondos: "XRPL says this wallet doesn't have enough test XRP for this vote.",
         },
-        notas: { escribiendo: "Now it's up to XRPL. It usually takes a few seconds.", en_fila: "It can take about 5 minutes. If it doesn't make it, nothing is charged and you can vote again." },
+        notas: { escribiendo: "Now it's up to XRPL. It usually takes a few seconds.", en_fila: "It can take about 5 minutes. If it doesn't make it, nothing is charged and you can vote again.",
+                 sin_fondos: "Test XRP is free. Don't sign again yet: in about 5 minutes we'll know for sure, and then you can vote again." },
+        /** El enlace a los pasos de la guía, cuando fue eso lo que faltó. */
+        conseguirXrp: "How to get free test XRP",
         puedesCerrar: "You can close this sheet. The bar at the bottom will tell you how it ends.",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "Your pick is saved while you answer.",
@@ -792,6 +796,7 @@ export const EN: Textos = {
           camino: (n: string) => `Your vote for ${n}`,
           exito: (n: string) => `Your vote for ${n} counts!`,
           no_entro: (n: string) => `Your vote for ${n} didn't make it onto the ledger. Nothing was charged, and you can vote again.`,
+          sin_fondos: (n: string) => `Your vote for ${n} didn't make it onto the ledger: this wallet doesn't have enough test XRP. Get some for free, then vote again.`,
           no_conto: (n: string) => `Your payment for ${n} didn't count as a vote.`,
           sin_saber: (n: string) => `Your vote for ${n} is signed, but it isn't in the count yet.`,
           ver: "See the ranking",

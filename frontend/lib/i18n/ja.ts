@@ -751,8 +751,12 @@ export const JA: Textos = {
           tarda: "いつもより時間がかかっています。確認を続けているので、もう一度署名しないでください。",
           atrasado: "票の集計が遅れています。署名は済んでいるので、もう一度署名しないでください。",
           sin_internet: "オフラインです。接続が戻りしだい、票をもう一度確認します。",
+          sin_fondos: "このウォレットには、投票に必要なテスト用XRPが足りないとXRPLが答えました。",
         },
-        notas: { escribiendo: "あとはXRPLの処理を待つだけです。通常は数秒で終わります。", en_fila: "5分ほどかかることがあります。記録されなかった場合は何も支払われず、もう一度投票できます。" },
+        notas: { escribiendo: "あとはXRPLの処理を待つだけです。通常は数秒で終わります。", en_fila: "5分ほどかかることがあります。記録されなかった場合は何も支払われず、もう一度投票できます。",
+                 sin_fondos: "テスト用XRPは無料です。まだもう一度署名しないでください。5分ほどで結果がはっきりし、もう一度投票できるようになります。" },
+        /** El enlace a los pasos de la guía, cuando fue eso lo que faltó. */
+        conseguirXrp: "テスト用XRPを無料でもらう方法",
         puedesCerrar: "このシートは閉じても大丈夫です。結果は下のバーに表示されます。",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "回答している間も、選んだ候補は保存されています。",
@@ -763,6 +767,7 @@ export const JA: Textos = {
           camino: (n: string) => `${n}への票`,
           exito: (n: string) => `${n}への票が数えられました！`,
           no_entro: (n: string) => `${n}への票は台帳に記録されませんでした。何も支払われていません。もう一度投票できます。`,
+          sin_fondos: (n: string) => `${n}への票は台帳に記録されませんでした。このウォレットのテスト用XRPが足りません。無料でもらってから、もう一度投票してください。`,
           no_conto: (n: string) => `${n}への支払いは票として数えられませんでした。`,
           sin_saber: (n: string) => `${n}への票は署名済みですが、まだ集計に入っていません。`,
           ver: "ランキングを見る",

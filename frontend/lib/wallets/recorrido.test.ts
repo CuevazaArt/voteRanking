@@ -271,6 +271,27 @@ test("falla: la red pone el pago en la fila, y se dice", async () => {
   await abrir(null);
 });
 
+test("falla: a la wallet no le alcanza el XRP de prueba, y se dice con el enlace a la guía", async () => {
+  let n = 0;
+  lector = () => ({ veredicto: null, leido: Math.min(499, ++n) });
+  await firmar("mango", { red: "tecUNFUNDED_PAYMENT" });
+  const enlace = () => [...hoja().querySelectorAll("a")].find((a) => a.getAttribute("href")?.endsWith("/guide/wallet#pasos-titulo"));
+  assert.deepEqual(estado(), ["tarda"], "no se da por perdido: eso solo lo sabe el lector");
+  assert.match(hoja().textContent!, /doesn't have enough test XRP.*Don't sign again yet/);
+  assert.equal(boton(hoja(), /^Give my vote/), undefined);
+  assert.equal(enlace()?.textContent, "How to get free test XRP");
+  assert.equal(enlace()!.closest("[role=status], [role=alert]"), null, "fuera de lo que se lee solo");
+
+  await termina({ veredicto: null, leido: 500 });
+  assert.deepEqual(estado(), ["no_entro"]);
+  const alerta = hoja().querySelector("[role=alert]")!.textContent!;
+  assert.match(alerta, /didn't make it onto the ledger: this wallet doesn't have enough test XRP/);
+  assert.doesNotMatch(alerta, /Nothing was charged/, "la red pudo cobrar su comisión");
+  assert.ok(enlace());
+  assert.ok(boton(hoja(), /^Give my vote/), "con XRP de prueba se vota otra vez");
+  await abrir(null);
+});
+
 test("falla: con la hoja cerrada, la barra sigue el voto y dice cómo terminó", async () => {
   let n = 0;
   lector = () => ({ veredicto: null, leido: Math.min(499, ++n) });

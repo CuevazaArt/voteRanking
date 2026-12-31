@@ -60,12 +60,16 @@ type Solicitud = {
   red?: string;
   /** Firmada, pero el lector todavía no la ve. */
   enCamino?: boolean;
+  /** El pago firmado, si la prueba necesita hasta qué ledger puede entrar. */
+  hex?: string;
 };
 type Mundo = { dentro: boolean; ventanas: URL[]; recibidos: string[]; solicitudes: Solicitud[]; votos: Solicitud[]
   /** El lugar que dice el lector para el voto. */
   lugar: number;
   /** Con qué cuenta quedó firmado el voto, si el lector lo dice. */
   cuenta?: string;
+  /** Hasta qué ledger dice el lector que ya leyó. */
+  leido?: number;
 };
 
 /** Un celular (o una computadora) con su Xaman y su servidor de mentira. */
@@ -122,7 +126,7 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
     return ruta.fulfill({ headers: CORS, json: visto ? {
       found: true, accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
       candidate: s.candidato, position: m.lugar, rank: m.lugar, candidate_votes: 9, ...(m.cuenta && { wallet: m.cuenta }),
-    } : { found: false } });
+    } : { found: false, ...(m.leido && { read_until: m.leido }) } });
   });
   // Los datos de muestra no traen la cuenta del proyecto, y sin ella no se vota.
   await contexto.route(`${SITIO}${RANKING}**`, async (ruta) => {
@@ -157,7 +161,7 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
       return dar({ result: { cancelled: s.cancelada, reason: s.cancelada ? "OK" : "ALREADY_RESOLVED" }, meta: { uuid } });
     }
     return dar({ meta: { uuid, signed: Boolean(s.txid), resolved: Boolean(s.txid), cancelled: s.cancelada, expired: false, app_opened: Boolean(s.vista) },
-      response: { txid: s.txid, dispatched_result: s.red ?? null } });
+      response: { txid: s.txid, hex: s.hex ?? null, dispatched_result: s.red ?? null } });
   });
   // El canal de avisos de Xaman calla: es lo que le pasa a una pestaña dormida.
   await contexto.routeWebSocket(/xumm\.app/, () => {});
@@ -639,6 +643,42 @@ test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la barra,
     // Se dice un rato, y la barra vuelve a lo suyo: tu voto está aquí.
     await barra.locator('.barra-voto[data-ev="aqui"]').waitFor({ timeout: 15_000 });
     assert.equal(m.solicitudes.length, 1, "un solo pago");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("si a la wallet no le alcanza el XRP de prueba, la hoja y la barra lo dicen y enlazan la guía", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    const estado = (que: string) => hoja(pagina).locator(`.recorrido[data-estado="${que}"]`);
+    await estado("te_toca").waitFor();
+    m.leido = 499;
+    Object.assign(m.solicitudes[0], { txid: "TX1", red: "tecUNFUNDED_PAYMENT", enCamino: true, hex: "1200002200000000240008BA51201B000001F4614000000000000001" });
+    await estado("tarda").getByText("doesn't have enough test XRP").waitFor();
+    const enlace = hoja(pagina).getByRole("link", { name: "How to get free test XRP" });
+    assert.equal(await enlace.getAttribute("href"), "/en/guide/wallet#pasos-titulo");
+    assert.ok((await enlace.boundingBox())!.height >= 43.5, "se toca con el dedo");
+    await sinFallas(pagina, "dialog.sheet[open]", "sin XRP de prueba");
+    await enlace.scrollIntoViewIfNeeded();
+    await pagina.screenshot({ path: `${CAPTURAS}sin-xrp-1-espera.png` });
+
+    // Con la hoja cerrada lo dice la barra, y al tocarla está el mismo enlace.
+    await pagina.keyboard.press("Escape");
+    const barra = pagina.getByRole("navigation", { name: "Quick access" });
+    await barra.getByRole("status").getByText("doesn't have enough test XRP").waitFor();
+    await barra.locator(".barra-voto").click();
+    await enlace.waitFor();
+    m.leido = 500; // el último ledger en que podía entrar ya pasó
+    await estado("no_entro").getByText("didn't make it onto the ledger: this wallet doesn't have enough test XRP").waitFor();
+    await sinFallas(pagina, "dialog.sheet[open]", "no entró por falta de XRP de prueba");
+    await pagina.screenshot({ path: `${CAPTURAS}sin-xrp-2-no-entro.png` });
+    await enlace.click();
+    await pagina.waitForURL(/\/en\/guide\/wallet#pasos-titulo$/);
+    await pagina.getByRole("heading", { name: "Create your wallet in six steps" }).waitFor();
   } finally {
     await contexto.close();
   }

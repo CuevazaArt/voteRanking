@@ -36,7 +36,7 @@ Each state has a number, which is also the number of its drawing and its vibrati
 | 5 | `conectado` | The fan has just signed in |
 | 6 | `escribiendo` | Signed: the network is receiving it |
 | 7 | `en_fila` | The network answered `terQUEUED`: there is a queue |
-| 8 | `tarda` | One minute passed, or the reader is not advancing |
+| 8 | `tarda` | One minute passed, the reader is not advancing, or the wallet does not have enough test XRP |
 | 9 | `exito` | The vote counts |
 | 10 | `cancelado` | The fan said no, or the request expired |
 | 11 | `no_entro` | The payment can no longer get in. Nothing was charged |
@@ -48,11 +48,12 @@ States 11, 12 and 13 interrupt the screen reader (`role="alert"`). The others wa
 ## 3. The rules
 
 1. **The site says who has the ball.** "Your turn" appears only when it really is the fan's turn.
-2. **A vote is given up as lost only when the reader knows it**, from the last ledger of the payment ([FIRMA_EN_XAMAN.md](FIRMA_EN_XAMAN.md)). Whatever Xaman or the network answers only changes the text of the wait.
-3. **While that is not known, the fan is asked not to sign again.**
-4. **The network and the reader are told apart.** If the reader has gone 30 seconds without advancing, the site says that the one running behind is our counter.
-5. **Closing the sheet does not leave the fan in the dark.** With the vote signed, the bottom bar follows it ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), also when the fan goes to another page of the site, and says how it ended. Tapping it opens the full journey. On reload, the sheet resumes the vote.
-6. **The times that are promised are the ones that are known:** a few seconds when it goes normally, about 5 minutes in the queue, which is how long the payment lives.
+2. **If the wallet cannot pay, the site says so.** When XRPL answers that the account does not exist on the Testnet or that its XRP is not enough (`terNO_ACCOUNT`, `terINSUF_FEE_B`, `tecINSUFF_FEE`, `tecUNFUNDED_PAYMENT`), the sheet and the bar say that test XRP is missing and link to the steps of the wallet guide. Before December 31, 2026 the sheet stayed on "Signed!" for about 5 minutes and then said, with no reason, that the vote had not made it. It keeps the drawing and the sound of `tarda`: rules 3 and 4 still hold.
+3. **A vote is given up as lost only when the reader knows it**, from the last ledger of the payment ([FIRMA_EN_XAMAN.md](FIRMA_EN_XAMAN.md)). Whatever Xaman or the network answers only changes the text of the wait.
+4. **While that is not known, the fan is asked not to sign again.**
+5. **The network and the reader are told apart.** If the reader has gone 30 seconds without advancing, the site says that the one running behind is our counter.
+6. **Closing the sheet does not leave the fan in the dark.** With the vote signed, the bottom bar follows it ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), also when the fan goes to another page of the site, and says how it ended. Tapping it opens the full journey. On reload, the sheet resumes the vote.
+7. **The times that are promised are the ones that are known:** a few seconds when it goes normally, about 5 minutes in the queue, which is how long the payment lives.
 
 ## 4. "Copy details"
 

@@ -22,6 +22,10 @@ test("mientras se espera, lo que se dice sale de lo que se sabe", () => {
   assert.equal(esperaDe({ tarda: true }, false), "sin_internet");
   // Un código raro de la red no es el final: ese lo da el lector.
   assert.equal(esperaDe({ red: "telINSUF_FEE_P" }, true), "escribiendo");
+  // A la wallet no le alcanza: es el motivo, aunque además tarde o el contador vaya atrasado.
+  for (const red of ["terNO_ACCOUNT", "terINSUF_FEE_B", "tecUNFUNDED_PAYMENT"]) assert.equal(esperaDe({ red, tarda: true, atrasado: true }, true), "sin_fondos", red);
+  assert.equal(esperaDe({ red: "tecUNFUNDED_PAYMENT" }, false), "sin_internet");
+  assert.equal(esperaDe({ red: "tecNO_DST_INSUF_XRP" }, true), "escribiendo", "a la que le falta es a la cuenta del proyecto");
   for (const [que, estado] of Object.entries(ESTADO_DE_ESPERA)) {
     assert.ok(ESTADOS[estado]);
     assert.ok(EN.voto.hoja.recorrido.espera[que as keyof typeof ESTADO_DE_ESPERA]);
