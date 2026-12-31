@@ -162,6 +162,18 @@ class SignedVotes:
         if not self.who.wants(address):
             raise ForumError(403, "wallets_off", "Only Xaman can connect here for now")
 
+    def welcome(self, address: str) -> None:
+        """Antes de pedirle la primera firma: que esté abierto para ella y que su cuenta ya
+        exista en la red de prueba. Sin XRP de prueba la wallet no puede ni armar la firma,
+        y solo diría que algo falló."""
+        self.check(address)
+        try:
+            found = self.node.account(address)
+        except Exception:
+            return  # al entrar se vuelve a mirar (forum.py)
+        if found is None:
+            raise ForumError(409, "no_test_xrp", "This wallet has no test XRP yet. Nothing was signed.")
+
     # ---- Entregar el pago ----
 
     def ask(self, member: dict | None, *, topic: str, candidate: str, move: bool = False, amount: int = FREE_DROPS, now=None) -> dict:

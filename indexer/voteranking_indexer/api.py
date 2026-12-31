@@ -951,7 +951,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/jury-room/sign-in/challenge")
     def challenge(body: Address, site: str | None = Site) -> dict:
         if body.other_wallet:
-            signed_votes.check(body.address)
+            signed_votes.welcome(body.address)
         return forum.challenge(body.address, host=site)
 
     @app.post("/jury-room/sign-in")

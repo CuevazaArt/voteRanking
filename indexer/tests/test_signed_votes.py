@@ -465,6 +465,15 @@ def test_switched_off_nothing_is_offered_and_xaman_goes_on(store, forum, node):
     assert client.post("/jury-room/sign-in/challenge", json={"address": ANA.classic_address}).status_code == 200
 
 
+def test_without_test_xrp_it_is_said_before_signing(store, forum, node):
+    client, asked = site(store, forum, node), {"address": ANA.classic_address, "other_wallet": True}
+    node.sequences.clear()
+    refused = client.post("/jury-room/sign-in/challenge", json=asked)
+    assert (refused.status_code, refused.json()["error"]) == (409, "no_test_xrp")
+    node.down = True  # si la red no contesta, se mira al entrar
+    assert client.post("/jury-room/sign-in/challenge", json=asked).status_code == 200
+
+
 def test_a_trial_is_only_for_its_wallets(store, forum, node):
     client = site(store, forum, node, who=ANA.classic_address)
     assert client.get("/jury-room/me").json()["other_wallets"] == "trial"
