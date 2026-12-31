@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { fetchConfig } from "@/lib/api";
 import { celebrateConfirmed, celebrateSigned, haptic, olvidarFiesta, prepareParty } from "@/lib/celebrate";
-import { anotar, apuntarAsunto, ESTADO_DE_ESPERA, ESTADOS, esperaDe, otroVoto, vigilarLector, type Estado } from "@/lib/fases";
+import { anotar, apuntarAsunto, ESTADO_DE_ESPERA, ESTADOS, esperaDe, otroVoto, sinFondos, vigilarLector, type Estado } from "@/lib/fases";
 import { avisarHoja, seguirVoto, sumarAlVoto, terminarVoto, useEnLinea, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
 import { ELECCION_SIN_WALLET, elegir, olvidarEleccion } from "@/lib/eleccion";
 import { tocaLaEdad } from "@/lib/cuenta";
@@ -41,7 +41,7 @@ import PostuladoImagen from "./PostuladoImagen";
 import { AnuncioDePractica, OfrecerPractica, PracticaGuardada } from "./Practica";
 import Precarga from "./Precarga";
 import PrimeraVez from "./PrimeraVez";
-import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
+import { CopiarDetalles, EnlaceAlXrpDePrueba, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
 import LoQueSigue from "./LoQueSigue";
@@ -63,7 +63,7 @@ export type ConfirmRequest = { candidate: string; move: boolean; amount: number;
 
 /** Lo que se le dice sobre los botones: por qué volvió a ellos. */
 /** `familia`: con qué suena una falla (lib/lenguaje.ts). */
-type Aviso = { estado: Estado; texto: string; familia?: Familia } | null;
+type Aviso = { estado: Estado; texto: string; familia?: Familia; red?: string } | null;
 
 type Props = {
   row: RankingRow | null; // null: la hoja está cerrada
@@ -392,7 +392,7 @@ export default function VoteSheet({
         medir("vote_failed", paso("late"));
         anotar("entrar", "expired without entering");
         terminar("no_entro");
-        if (live()) { setStep("choose"); setTx(undefined); setAviso({ estado: "no_entro", texto: t.errores.noEntro }); }
+        if (live()) { setStep("choose"); setTx(undefined); setAviso({ estado: "no_entro", red, texto: sinFondos(red) ? t.recorrido.tira.sin_fondos(name) : t.errores.noEntro }); }
         return;
       }
       const reservado = outcome?.reason === "private"; // llegó, y sin su sesión no se dice si contó
@@ -434,7 +434,7 @@ export default function VoteSheet({
 
   // Los detalles salen cuando algo no va como siempre: ahí es cuando sirven.
   const conDetalles = !practice && (step === "late" || step === "rejected"
-    || (step === "signed" && Boolean(enCurso?.camino.tarda || enCurso?.camino.atrasado || enCurso?.camino.red === "terQUEUED"))
+    || (step === "signed" && Boolean(enCurso?.camino.tarda || enCurso?.camino.atrasado || enCurso?.camino.red === "terQUEUED" || sinFondos(enCurso?.camino.red)))
     || (aviso ? ESTADOS[aviso.estado].interrumpe : Boolean(wallet.error && !wallet.account)));
 
   const falloAlConectar: Estado | null = wallet.error && !wallet.account
@@ -680,6 +680,7 @@ export default function VoteSheet({
             {aviso && ESTADOS[aviso.estado].interrumpe && <EstadoDelRecorrido estado={aviso.estado} texto={aviso.texto} />}
             {falloAlConectar && <EstadoDelRecorrido estado={falloAlConectar} texto={wallet.error} />}
           </div>
+          {!practice && <EnlaceAlXrpDePrueba red={step === "signed" ? enCurso?.camino.red : aviso?.red} />}
           {conDetalles && <CopiarDetalles />}
 
           {step === "done" && verdict && (

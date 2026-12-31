@@ -760,8 +760,12 @@ export const PT: Textos = {
           tarda: "Está demorando mais que o normal. Continuamos verificando, então não assine de novo.",
           atrasado: "Nosso contador de votos está atrasado. Seu voto já está assinado, então não assine de novo.",
           sin_internet: "Você está sem internet. Vamos verificar seu voto assim que você voltar.",
+          sin_fondos: "A XRPL diz que esta carteira não tem XRP de teste suficiente para este voto.",
         },
-        notas: { escribiendo: "Agora é com a XRPL. Costuma levar alguns segundos.", en_fila: "Pode levar uns 5 minutos. Se não entrar, nada é cobrado e você pode votar de novo." },
+        notas: { escribiendo: "Agora é com a XRPL. Costuma levar alguns segundos.", en_fila: "Pode levar uns 5 minutos. Se não entrar, nada é cobrado e você pode votar de novo.",
+                 sin_fondos: "O XRP de teste é grátis. Não assine de novo ainda: em uns 5 minutos teremos certeza e você poderá votar de novo." },
+        /** El enlace a los pasos de la guía, cuando fue eso lo que faltó. */
+        conseguirXrp: "Como conseguir XRP de teste grátis",
         puedesCerrar: "Pode fechar este painel. A barra de baixo vai dizer como termina.",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "Sua escolha fica salva enquanto você responde.",
@@ -772,6 +776,7 @@ export const PT: Textos = {
           camino: (n: string) => `Seu voto em ${n}`,
           exito: (n: string) => `Seu voto em ${n} já conta!`,
           no_entro: (n: string) => `Seu voto em ${n} não entrou no ledger. Nada foi cobrado e você pode votar de novo.`,
+          sin_fondos: (n: string) => `Seu voto em ${n} não entrou no ledger: esta carteira não tem XRP de teste suficiente. Consiga grátis e vote de novo.`,
           no_conto: (n: string) => `Seu pagamento para ${n} não contou como voto.`,
           sin_saber: (n: string) => `Seu voto em ${n} está assinado, mas ainda não entrou na contagem.`,
           ver: "Ver o ranking",
