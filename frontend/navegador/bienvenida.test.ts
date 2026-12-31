@@ -323,6 +323,31 @@ test("el voto ya no se llama free ni paid: Your vote y Boost", async () => {
   });
 });
 
+/** El símbolo oficial de XRP Ledger, junto a su nombre: cargó, con su proporción, y el texto no se le encima. */
+async function simboloDeXrpl(p: Page, caja: string, nombre: string) {
+  const img = p.locator(caja, { hasText: nombre }).first().locator("img.simbolo-xrpl");
+  await img.scrollIntoViewIfNeeded();
+  await img.evaluate((i: HTMLImageElement) => i.decode());
+  const { ancho, alto } = await img.evaluate((i) => { const r = i.getBoundingClientRect(); return { ancho: r.width, alto: r.height }; });
+  assert.ok(alto >= 20, `mide ${alto} px de alto`);
+  assert.ok(Math.abs(ancho / alto - 211 / 180) < 0.02, `deformado: ${ancho} x ${alto}`);
+}
+
+test("el pie dice sobre qué red funciona el sitio, con el símbolo oficial", async () => {
+  for (const [medida, opciones] of [["computadora", ESCRITORIO], ["celular", { ...CELULAR, viewport: { width: 360, height: 780 } }]] as const) {
+    for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
+      await conPagina(opciones, `/${idioma}/guide/wallet`, async (p) => {
+        await simboloDeXrpl(p, "footer .indicativo", "XRP Ledger");
+        assert.equal(await p.locator("footer .indicativo-emblema").count(), 0);
+        assert.ok(await desborde(p) <= 0, `${idioma}: el pie se sale de lado`);
+        if (idioma !== "en" && idioma !== "es") return;
+        assert.deepEqual(await fallasDeAxe(p, "footer"), []);
+        await captura(p, `14-pie-${medida}-${idioma}`, "footer .indicativos");
+      });
+    }
+  }
+});
+
 test("la guía empieza con el dibujo de la wallet y cumple WCAG 2.2 AA", async () => {
   await conPagina(ESCRITORIO, "/en/guide/wallet", async (p) => {
     const d = p.locator(".guide section.diagrama");
@@ -332,7 +357,9 @@ test("la guía empieza con el dibujo de la wallet y cumple WCAG 2.2 AA", async (
     assert.match(await d.locator(".diagrama-trampa").innerText(), /it's a trap/);
     // El dibujo va antes de las ocho palabras, que siguen escritas como texto.
     assert.equal(await p.locator(".guide .palabras dt").count(), 8);
-    assert.equal(await p.locator(".guide .palabras .palabra-icono").count(), 8);
+    // XRPL lleva su símbolo oficial; las otras siete, su dibujo (docs/INDICATIVOS.md).
+    assert.equal(await p.locator(".guide .palabras .palabra-icono").count(), 7);
+    await simboloDeXrpl(p, ".guide .palabras dt", "XRPL");
     // La nota de que la wallet sirve para más cosas sigue junto a los pasos.
     assert.match(await p.locator(".guide-aside").innerText(), /isn't only for voteRanking/);
     assert.deepEqual(await fallasDeAxe(p, ".guide"), []);
@@ -344,6 +371,8 @@ test("la guía empieza con el dibujo de la wallet y cumple WCAG 2.2 AA", async (
     assert.ok(await desborde(p) <= 0, "la guía se sale de la pantalla del celular");
     assert.deepEqual(await fallasDeAxe(p, ".guide section.diagrama"), []);
     await captura(p, "11-guia-dibujo-celular", ".guide section.diagrama");
+    await simboloDeXrpl(p, ".guide .palabras dt", "XRPL");
+    await captura(p, "13-guia-palabras-celular", ".guide section[aria-labelledby=palabras-titulo]");
   });
   await conPagina(CELULAR, "/ko/guide/wallet", async (p) => {
     assert.ok(await desborde(p) <= 0, "la guía en coreano se sale de la pantalla del celular");

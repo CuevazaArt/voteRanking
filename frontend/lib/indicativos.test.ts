@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { DICCIONARIOS, IDIOMAS } from "./i18n/index.ts";
 import { marcas, rellenar } from "./i18n/rico.ts";
-import { avisoDeIndicativos, EMBLEMA_XRP, indicativos, LOGO_XRPL_EVM, NOMBRES } from "./indicativos.ts";
+import { indicativos, LOGO_XRPL, LOGO_XRPL_EVM, LUGARES_DE_XRPL, NOMBRES } from "./indicativos.ts";
 import { contraste, VERBENA } from "./verbena.ts";
 
 const leer = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), "utf8");
@@ -103,50 +103,71 @@ for (const { codigo } of IDIOMAS) {
     }
   });
 
-  test(`${codigo}: el aviso dice de quién son los nombres y que el emblema es propio`, () => {
-    const aviso = avisoDeIndicativos(indicativos(false, t), t);
-    assert.ok(aviso.startsWith(t.aviso) && aviso.endsWith(t.emblemaXrp.nota));
-    for (const texto of [t.aviso, t.emblemaXrp.alt, t.emblemaXrp.nota]) assert.match(texto, /voteRanking/, texto);
-    for (const texto of [t.emblemaXrp.alt, t.emblemaXrp.nota]) assert.match(texto, /XRP/, texto);
+  test(`${codigo}: el aviso dice de quién son los nombres y ya no habla de un emblema propio`, () => {
+    assert.match(t.aviso, /voteRanking/);
+    for (const texto of fijos(t)) assert.doesNotMatch(texto, /emblem|エンブレム|엠블럼/i, texto);
   });
 }
 
 test("solo lleva logotipo quien tiene kit de marca que lo permite", () => {
   for (const conectado of [false, true]) {
     const conLogo = indicativos(conectado, ES).filter((i) => i.logo).map((i) => i.id);
-    assert.deepEqual(conLogo, ["xrpl-evm"]);
+    assert.deepEqual(conLogo, ["xrpl", "xrpl-evm"]);
   }
 });
 
-test("XRP Ledger lleva un emblema propio y provisional, no el símbolo de XRP", () => {
-  for (const conectado of [false, true]) {
-    const [xrpl, xaman, evm] = indicativos(conectado, ES);
-    assert.deepEqual(xrpl.emblema, { ...EMBLEMA_XRP, alt: ES.emblemaXrp.alt });
-    assert.equal(xrpl.logo, undefined);
-    assert.equal(xaman.emblema, undefined);
-    assert.equal(evm.emblema, undefined);
-  }
-  assert.equal(EMBLEMA_XRP.letras, "XRP");
-  assert.equal(EMBLEMA_XRP.provisional, true);
-  // Quien no ve el dibujo oye de quién es, y la franja lo dice a todos.
-  assert.match(ES.emblemaXrp.alt, /de voteRanking/);
-  assert.match(ES.emblemaXrp.nota, /dibujo propio de voteRanking, no el símbolo de XRP/);
-  // El emblema se dibuja con la hoja de la identidad y unas letras: ningún
-  // archivo de imagen hace de símbolo de XRP.
-  // (La carpeta redes/ guarda los logotipos de los botones de compartir: COMPARTIR.md.)
+test("el símbolo de XRP Ledger es el archivo oficial, sin tocar", () => {
+  const archivo = readFileSync(new URL(`../public${LOGO_XRPL.archivo}`, import.meta.url));
+  assert.equal(createHash("sha256").update(archivo).digest("hex"), LOGO_XRPL.sha256);
+
+  const svg = archivo.toString("utf8");
+  assert.match(svg, new RegExp(`viewBox="0 0 ${LOGO_XRPL.ancho} ${LOGO_XRPL.alto}"`));
+  // La guía lo da en blanco o en negro: este es el blanco, para la noche.
+  const colores = new Set([...svg.matchAll(/fill="([^"]+)"/g)].map((m) => m[1]));
+  assert.deepEqual([...colores].sort(), ["none", "white"]);
+  assert.doesNotMatch(svg, /<script|<image|<foreignObject|href=|\son[a-z]+=/i);
+  // En la carpeta de las marcas no hay más archivos que los dos oficiales.
+  // (La carpeta social/ guarda los logotipos de los botones de compartir: COMPARTIR.md.)
   const archivos = readdirSync(new URL("../public/brands/", import.meta.url), { withFileTypes: true })
-    .filter((e) => e.isFile()).map((e) => e.name);
-  assert.deepEqual(archivos, ["xrpl-evm-simbolo.svg"]);
-  assert.ok(!readdirSync(new URL("../public/brands/social/", import.meta.url)).some((a) => /xrp/i.test(a)));
-  const componente = leer("../components/Indicativos.tsx");
-  assert.match(componente, /d=\{HOJA \+ ROMBOS\}/);
-  assert.match(componente, /role="img" aria-label=\{emblema\.alt\}/);
+    .filter((e) => e.isFile()).map((e) => e.name).sort();
+  assert.deepEqual(archivos, ["xrpl-evm-simbolo.svg", "xrpl-symbol-white.svg"]);
 });
 
-test("el emblema propio se lee: tinta de noche sobre papel turquesa", () => {
-  assert.match(leer("../components/Indicativos.tsx"), /fill=\{VERBENA\.turquesa\}[\s\S]*fill=\{VERBENA\.noche\}/);
-  assert.ok(contraste(VERBENA.noche, VERBENA.turquesa) >= 7);
-  assert.ok(contraste(VERBENA.turquesa, VERBENA.noche2) >= 3);
+test("el símbolo de XRP Ledger mide y respira lo que pide su guía en cada lugar", () => {
+  const margen = (lugar: string) => {
+    const valor = css.match(new RegExp(`\\.simbolo-xrpl\\[data-lugar="${lugar}"\\]\\s*\\{\\s*margin:\\s*([^;}]+)`))?.[1];
+    assert.ok(valor, `falta el margen de ${lugar}`);
+    const [arriba, derecha = arriba] = valor.trim().split(/\s+/).map((v) => parseFloat(v));
+    return { arriba, derecha };
+  };
+  // En el pie y en la guía, el gap de su caja también lo separa del texto.
+  assert.match(estilos, /\.indicativo\s*\{[^}]*gap:\s*10px/);
+  assert.match(leer("../app/bienvenida.css"), /\.guide \.palabras dt \{[^}]*gap:\s*10px/);
+  // En el enlace del voto el símbolo va en el relleno de la izquierda.
+  const [, relleno] = css.match(/a\.con-simbolo\s*\{[^}]*padding:\s*10px 0\.85em 10px (\d+)px/) ?? [];
+  const ancho = Math.round((LUGARES_DE_XRPL.voto.alto * LOGO_XRPL.ancho) / LOGO_XRPL.alto);
+  const [, arriba] = css.match(/\.con-simbolo \.simbolo-xrpl\s*\{[^}]*top:\s*(\d+)px/) ?? [];
+  const aire = { pie: margen("pie").derecha + 10, guia: margen("guia").derecha + 10, voto: Number(relleno) - ancho };
+  for (const [lugar, { alto }] of Object.entries(LUGARES_DE_XRPL)) {
+    assert.ok(alto >= 20, `${lugar}: ${alto} px de alto, y la guía pide 20`);
+    assert.ok(aire[lugar as keyof typeof aire] >= alto / 4, `${lugar}: el texto queda demasiado cerca`);
+  }
+  // Y arriba y abajo, en la pastilla del pie y en el enlace.
+  assert.ok(margen("pie").arriba >= LUGARES_DE_XRPL.pie.alto / 4);
+  assert.ok(Number(arriba) >= LUGARES_DE_XRPL.voto.alto / 4);
+  // Ni filtros ni recortes ni otra proporción.
+  const reglas = [...css.matchAll(/\.simbolo-xrpl[^{,]*\{([^}]*)\}/g)].map((m) => m[1]).join(";");
+  assert.doesNotMatch(reglas, /filter|opacity|mask|clip|object-fit|transform|width|height/);
+});
+
+test("el símbolo de XRP Ledger va en tres lugares y no junto a un pago", () => {
+  const donde = readdirSync(new URL("../components/", import.meta.url)).filter((f) => f.endsWith(".tsx"))
+    .filter((f) => /<SimboloDeXrpl/.test(leer(`../components/${f}`))).sort();
+  assert.deepEqual(donde, ["Diagramas.tsx", "Indicativos.tsx", "VotoEnLaCadena.tsx"]);
+  // El nombre va escrito al lado: a quien usa lector de pantalla no se le repite.
+  assert.match(leer("../components/SimboloDeXrpl.tsx"), /alt=""/);
+  // En una lista de votos no se repite en cada renglón.
+  assert.match(leer("../components/VotoEnLaCadena.tsx"), /!sinAviso && <SimboloDeXrpl lugar="voto"/);
 });
 
 test("el símbolo de XRPL EVM es el archivo oficial, sin tocar", () => {

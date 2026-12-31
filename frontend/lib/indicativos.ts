@@ -30,13 +30,6 @@ export type LogoDeIndicativo = {
   sha256: string;
 };
 
-/** Un dibujo propio de voteRanking, de papel picado, con unas letras. No es el logotipo de nadie. */
-export type EmblemaDeIndicativo = {
-  letras: string;
-  /** true: está en lugar de un símbolo oficial que todavía no se pudo incluir. */
-  provisional: boolean;
-};
-
 export type Indicativo = {
   id: "xrpl" | "xaman" | "xrpl-evm";
   /** La frase del idioma, con la marca {nombre} donde va el nombre ("Funciona sobre {nombre}"). */
@@ -49,22 +42,33 @@ export type Indicativo = {
   href: string;
   /** El archivo oficial de la marca, sin tocar. */
   logo?: LogoDeIndicativo;
-  /** Un dibujo propio, cuando no hay archivo oficial que mostrar, y lo que oye de él quien usa lector de pantalla. */
-  emblema?: EmblemaDeIndicativo & { alt: string };
 };
 
 /**
- * PROVISIONAL (pedido del 15 de diciembre de 2026): un emblema propio
- * con las letras XRP, en el papel picado de la identidad Verbena. Está en
- * lugar del símbolo de XRP, cuyo kit no se pudo descargar al preparar este
- * cambio. No copia ni imita el trazo del símbolo: son solo las letras.
- * Cuando esté el archivo oficial, se quita este emblema y XRP Ledger pasa a
- * llevar `logo`, como XRPL EVM (ver docs/INDICATIVOS.md).
+ * El símbolo de XRP Ledger, versión blanca, tal como viene en su kit de marca
+ * ("XRP Ledger - Symbol - White.svg", del XRPL Brand Kit que enlaza el pie de
+ * xrpl.org, descargado el 30 de diciembre de 2026). Según su guía es el mismo
+ * signo para la red y para XRP. Se usa blanco sobre fondo oscuro y no se
+ * modifica ni se vuelve a dibujar.
  */
-export const EMBLEMA_XRP: EmblemaDeIndicativo = {
-  letras: "XRP",
-  provisional: true,
+export const LOGO_XRPL: LogoDeIndicativo = {
+  archivo: "/brands/xrpl-symbol-white.svg",
+  ancho: 211,
+  alto: 180,
+  sha256: "22b041ad0b656398916a62f720673964a58071c55b9281f8fe6a3727732d6b89",
 };
+
+/**
+ * Los tres lugares del símbolo de XRP Ledger (decisión del 30 de diciembre de
+ * 2026) y su alto en cada uno. La guía pide 20 px de alto o más, y a cada lado un
+ * espacio libre de un cuarto de ese alto. No va en Apoyar: junto a un pago
+ * parecería un respaldo.
+ */
+export const LUGARES_DE_XRPL = {
+  pie: { alto: 28 },
+  guia: { alto: 30 },
+  voto: { alto: 20 },
+} as const;
 
 /**
  * El símbolo de XRPL EVM Sidechain, versión blanca, tal como viene en su kit
@@ -93,7 +97,7 @@ export function indicativos(xamanConectado: boolean, t: TextosDeIndicativos): In
       estado: "activo",
       etiqueta: t.estados.prueba,
       href: "https://xrpl.org",
-      emblema: { ...EMBLEMA_XRP, alt: t.emblemaXrp.alt },
+      logo: LOGO_XRPL,
     },
     {
       id: "xaman",
@@ -114,9 +118,4 @@ export function indicativos(xamanConectado: boolean, t: TextosDeIndicativos): In
       logo: LOGO_XRPL_EVM,
     },
   ];
-}
-
-/** El aviso de la franja: de quién son los nombres y, si hay un emblema provisional, que es un dibujo propio. */
-export function avisoDeIndicativos(lista: Indicativo[], t: TextosDeIndicativos): string {
-  return lista.some((i) => i.emblema?.provisional) ? `${t.aviso} ${t.emblemaXrp.nota}` : t.aviso;
 }

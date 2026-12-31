@@ -194,10 +194,6 @@ export const JA: Textos = {
     aviso:
       "名称とロゴはそれぞれのプロジェクトのもので、voteRankingがどこで動いているかを示すためだけに"
       + "掲載しています。スポンサー、提携、所属の関係はありません。",
-    emblemaXrp: {
-      alt: "XRPの文字が入ったvoteRankingのエンブレム",
-      nota: "XRPの文字が入ったエンブレムはvoteRanking独自の絵で、XRPのシンボルではありません。",
-    },
   },
 
   noEncontrado: {
