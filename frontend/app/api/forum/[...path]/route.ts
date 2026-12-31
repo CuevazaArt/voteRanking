@@ -5,7 +5,7 @@
 // leer. El token nunca llega al navegador como texto.
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
-import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, entregaImagen, MAX_CUERPO, MAX_IMAGEN, recibeImagen } from "@/lib/puente";
+import { cabecerasDelPuente, conOtroIntento, cuerpoAnunciadoDemasiadoGrande, entregaImagen, MAX_CUERPO, MAX_IMAGEN, recibeImagen } from "@/lib/puente";
 import { rutaDelLector } from "@/lib/rutasDelJurado";
 
 const INDEXER = process.env.INDEXER_URL ?? process.env.NEXT_PUBLIC_INDEXER_URL ?? "";
@@ -76,7 +76,9 @@ async function relay(req: NextRequest, { params }: Ctx) {
 
   let upstream: Response;
   try {
-    upstream = await fetch(url, { method: req.method, headers, body, cache: "no-store", signal: AbortSignal.timeout(write ? TOPE.escribir : TOPE.leer) });
+    // Un solo tope para los dos intentos: la persona no espera más que antes.
+    const signal = AbortSignal.timeout(write ? TOPE.escribir : TOPE.leer);
+    upstream = await conOtroIntento(!write, () => fetch(url, { method: req.method, headers, body, cache: "no-store", signal }));
   } catch {
     // Salir siempre funciona en este navegador, aunque el servidor no conteste.
     if (joined === "sign-out") return signedOut(NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } }));

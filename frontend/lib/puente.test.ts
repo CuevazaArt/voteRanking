@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { test } from "node:test";
-import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, entregaImagen, MAX_CUERPO, MAX_IMAGEN, recibeImagen } from "./puente.ts";
+import { cabecerasDelPuente, conOtroIntento, cuerpoAnunciadoDemasiadoGrande, entregaImagen, MAX_CUERPO, MAX_IMAGEN, recibeImagen } from "./puente.ts";
 
 const cabeceras = (valores: Record<string, string>) => ({ get: (n: string) => valores[n.toLowerCase()] ?? null });
 
@@ -38,4 +40,41 @@ test("solo las rutas de imágenes aceptan un archivo grande", () => {
   assert.equal(entregaImagen("images/7"), false);
   assert.equal(cuerpoAnunciadoDemasiadoGrande(cabeceras({ "content-length": String(MAX_CUERPO + 1) }), MAX_IMAGEN), false);
   assert.equal(cuerpoAnunciadoDemasiadoGrande(cabeceras({ "content-length": String(MAX_IMAGEN + 1) }), MAX_IMAGEN), true);
+});
+
+test("una lectura se repite una vez si la conexión con el lector se cae; una escritura, nunca", async () => {
+  let llegaron = 0, caen = 1;
+  const lector = createServer((req, res) => {
+    llegaron++;
+    if (caen-- > 0) return void req.socket.destroy();
+    res.end("bien");
+  });
+  await new Promise<void>((listo) => { lector.listen(0, "127.0.0.1", listo); });
+  const url = `http://127.0.0.1:${(lector.address() as AddressInfo).port}/`;
+  const pedir = (leer: boolean) => {
+    llegaron = 0;
+    return conOtroIntento(leer, () => fetch(url, { method: leer ? "GET" : "POST" }).then((r) => r.text()));
+  };
+  try {
+    assert.equal(await pedir(true), "bien");
+    assert.equal(llegaron, 2);
+    caen = 2;
+    await assert.rejects(pedir(true));
+    assert.equal(llegaron, 2, "dos caídas seguidas: no insiste más");
+    caen = 1;
+    await assert.rejects(pedir(false));
+    assert.equal(llegaron, 1, "una escritura pudo haber llegado: no se repite");
+  } finally {
+    lector.closeAllConnections();
+    lector.close();
+  }
+});
+
+test("lo que tardó de más no se vuelve a pedir", async () => {
+  let veces = 0;
+  await assert.rejects(conOtroIntento(true, async () => {
+    veces++;
+    throw new DOMException("tarde", "TimeoutError");
+  }));
+  assert.equal(veces, 1);
 });

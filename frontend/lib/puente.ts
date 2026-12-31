@@ -44,3 +44,15 @@ export function cuerpoAnunciadoDemasiadoGrande(cabeceras: Cabeceras, tope = MAX_
   const largo = Number(cabeceras.get("content-length") ?? "");
   return Number.isFinite(largo) && largo > tope;
 }
+
+/** Pide al lector y, si es una lectura y la conexión se cayó, la pide otra vez, una sola. Una conexión
+ * guardada puede cerrarse justo cuando se vuelve a usar, y la persona veía un error o una imagen rota
+ * por eso. Una escritura nunca se repite: pudo haber llegado. Lo que tardó de más tampoco. */
+export async function conOtroIntento<T>(leer: boolean, pedir: () => Promise<T>): Promise<T> {
+  try {
+    return await pedir();
+  } catch (error) {
+    if (!leer || (error as Error | null)?.name === "TimeoutError") throw error;
+    return pedir();
+  }
+}
