@@ -31,6 +31,7 @@ registerHooks({
     if (/\.css$/.test(url)) return { format: "module", source: "", shortCircuit: true };
     if (!/\.tsx?$/.test(url) || url.includes("node_modules")) return sigue(url, contexto);
     const { outputText } = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), {
+      fileName: fileURLToPath(url), // un .ts no lleva JSX: `<T>(` ahí es un genérico
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, inlineSourceMap: true },
     });
     return { format: "module", source: outputText, shortCircuit: true };

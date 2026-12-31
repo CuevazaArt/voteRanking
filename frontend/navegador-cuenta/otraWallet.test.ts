@@ -1,0 +1,262 @@
+// Conectar y votar con una wallet que no es Xaman, en un navegador de verdad
+// (docs/OTHER_WALLETS.md): que apagado nadie descargue nada nuevo, que la ventana quepa y se
+// pueda usar en la computadora y en el celular, en los seis idiomas, y el voto de principio a
+// fin. La extensión, nuestro servidor y el lector los contesta la prueba.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { chromium, type Browser, type Page } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+import { DICCIONARIOS, IDIOMAS } from "../lib/i18n/index.ts";
+import { EN } from "../lib/i18n/en.ts";
+import { WALLETS_DE } from "../lib/i18n/wallets/de.ts";
+import { WALLETS_EN } from "../lib/i18n/wallets/en.ts";
+import { WALLETS_ES } from "../lib/i18n/wallets/es.ts";
+import { WALLETS_JA } from "../lib/i18n/wallets/ja.ts";
+import { WALLETS_KO } from "../lib/i18n/wallets/ko.ts";
+import { WALLETS_PT } from "../lib/i18n/wallets/pt.ts";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const CAPTURAS = fileURLToPath(new URL("../capturas/", import.meta.url));
+const PUERTO = 3223;
+const SITIO = `http://127.0.0.1:${PUERTO}`;
+const ANA = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh";
+const PROYECTO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
+const HEX = "1200002200000000240008BA51201B000013EC614000000000000001";
+const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
+const TEXTOS = { en: WALLETS_EN, es: WALLETS_ES, ja: WALLETS_JA, ko: WALLETS_KO, pt: WALLETS_PT, de: WALLETS_DE };
+
+let servidor: ChildProcess | null = null;
+let salida = "";
+let navegador: Browser | null = null;
+
+before(async () => {
+  mkdirSync(CAPTURAS, { recursive: true });
+  servidor = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+    cwd: RAIZ, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
+  });
+  servidor.stdout?.on("data", (d) => { salida += String(d); });
+  servidor.stderr?.on("data", (d) => { salida += String(d); });
+  const limite = Date.now() + 60_000;
+  for (;;) {
+    try {
+      if ((await fetch(`${SITIO}/en`, { redirect: "manual" })).status < 500) break;
+    } catch { /* todavía no escucha */ }
+    if (servidor.exitCode !== null || Date.now() > limite) throw new Error(`el sitio compilado no arrancó:\n${salida}`);
+    await new Promise((listo) => setTimeout(listo, 300));
+  }
+  navegador = await chromium.launch();
+});
+
+after(async () => { await navegador?.close(); servidor?.kill(); });
+
+type Mundo = { dentro: boolean; contado: boolean; candidato: string; llamadas: string[]; codigo: string[]; dicho: Promise<unknown>[] };
+
+/** `otras`: lo que contesta el servidor. `instalada`: la extensión está en este navegador. */
+async function visita({ celular = false, idioma = "en", otras = true as boolean | "trial" | undefined, instalada = true, llega = "", ancho = 390 } = {}) {
+  const m: Mundo = { dentro: false, contado: false, candidato: "", llamadas: [], codigo: [], dicho: [] };
+  const contexto = await navegador!.newContext({
+    locale: idioma, reducedMotion: "reduce",
+    ...(celular ? { viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
+  });
+  await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
+  // Una extensión de mentira: contesta cuando la prueba dice que la persona aprobó.
+  if (instalada) {
+    await contexto.addInitScript(({ ANA, HEX }) => {
+      const pedidas: { method: string; params: unknown }[] = [];
+      let aprobar: ((si: boolean) => void) | null = null;
+      Object.assign(window, {
+        joey: {
+          on: () => () => {},
+          request: ({ method, params }: { method: string; params: unknown }) => new Promise((si, no) => {
+            pedidas.push({ method, params });
+            aprobar = (ok) => (ok ? si(method === "connect" ? { accounts: [{ address: ANA }], chain: "xrpl:1" } : { tx_blob: HEX }) : no({ code: 4001 }));
+          }),
+        },
+        pedidas,
+        aprueba: (ok = true) => aprobar?.(ok),
+      });
+    }, { ANA, HEX });
+  }
+  const miembro = () => (m.dentro ? {
+    address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult", age_due: false,
+    votes_hidden: false, tastes: [], language: idioma,
+  } : null);
+  await contexto.route("**/api/forum/**", async (ruta) => {
+    const camino = new URL(ruta.request().url()).pathname.replace("/api/forum/", "");
+    m.llamadas.push(camino);
+    const dar = (json: object, status = 200) => ruta.fulfill({ status, json });
+    const cuerpo = ruta.request().postDataJSON() ?? {};
+    switch (camino) {
+      case "me":
+        return dar({ member: miembro(), account: { single_signature: true, pay_permit: true, owner_votes: true, max_tastes: 3, server_requests: true, vote_sign_in: true }, ...(otras ? { other_wallets: otras } : {}) });
+      case "sign-in/challenge": return dar({ nonce: "n1", memo: { Memo: { MemoType: "AA", MemoData: "BB" } } });
+      case "sign-in": m.dentro = true; return dar({ member: miembro() });
+      case "signed-votes":
+        m.candidato = cuerpo.candidate;
+        return dar({ tx: { TransactionType: "Payment", Account: ANA, Destination: PROYECTO, Amount: "1", LastLedgerSequence: 5100 }, seal: "sello", network: "TESTNET" });
+      case "signed-votes/send": m.contado = true; return dar({ txid: "TX1", hex: HEX, dispatched_result: "tesSUCCESS" });
+      case "account/language": return dar({ member: miembro() });
+      case "account/votes/most-powerful": return dar({ votes: 0, paid_votes: 0, max_paid_votes: 10, next_cost_drops: 0, season: 1, free_vote: null, by_candidate: [] });
+      case "account/payments/TX1": return dar({ found: true, ...veredicto() });
+      default: return dar({ error: "not_found", detail: "" }, 404);
+    }
+  });
+  const veredicto = () => ({
+    accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
+    candidate: m.candidato, position: 3, rank: 3, candidate_votes: 9,
+  });
+  await contexto.route("http://localhost:8000/**", (ruta) => (new URL(ruta.request().url()).pathname.startsWith("/votes/")
+    ? ruta.fulfill({ headers: CORS, json: m.contado ? { found: true, ...veredicto() } : { found: false } })
+    : ruta.fulfill({ status: 503, headers: CORS, json: {} })));
+  // Los datos de muestra no traen la cuenta del proyecto, y sin ella no se vota.
+  await contexto.route(`${SITIO}/${idioma}/topic/most-powerful**`, async (ruta) => {
+    const res = await ruta.fetch();
+    const texto = await res.text();
+    return ruta.fulfill({ response: res, body: texto.replaceAll('projectAccount\\":\\"\\"', `projectAccount\\":\\"${PROYECTO}\\"`).replaceAll('"projectAccount":""', `"projectAccount":"${PROYECTO}"`) });
+  });
+  await contexto.route("https://xumm.app/**", (ruta) => ruta.fulfill({ contentType: "text/html", body: "<title>Xaman</title>" }));
+  await contexto.routeWebSocket(/xumm\.app/, () => {});
+  contexto.on("response", (r) => {
+    if (r.url().includes("/_next/static/")) m.dicho.push(r.text().then((t) => m.codigo.push(t), () => {}));
+  });
+  const cerrar = contexto.close.bind(contexto);
+  contexto.close = async (opciones) => { await contexto.unrouteAll({ behavior: "ignoreErrors" }); await cerrar(opciones); };
+  const pagina = await contexto.newPage();
+  await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful${llega}`, { waitUntil: "networkidle" });
+  /** ¿Lo que descargó trae algo de otra wallet? */
+  const descargo = async () => { await Promise.all(m.dicho); return m.codigo.some((c) => /joey|wallets-sheet/i.test(c)); };
+  return { m, contexto, pagina, descargo };
+}
+
+const hoja = (p: Page) => p.locator("dialog.sheet[open][aria-labelledby=voto-titulo]");
+const ventana = (p: Page) => p.locator("dialog.wallets-sheet[open]");
+const abrirHoja = (p: Page, votar: string = EN.voto.mesa.votar) =>
+  p.locator('.arena button[aria-haspopup="dialog"]').filter({ hasText: votar }).first().click();
+const aprueba = (p: Page, si = true) => p.evaluate((ok) => (window as unknown as { aprueba(ok: boolean): void }).aprueba(ok), si);
+
+/** Accesible, nada se sale a lo ancho, y lo que se toca mide al menos 44 px. */
+async function cumple(p: Page, cual: string, donde: string) {
+  const r = await new AxeBuilder({ page: p }).withTags(ETIQUETAS).include(cual).analyze();
+  assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), [], donde);
+  const mal = await p.locator(cual).evaluate((d) => ({
+    sobra: Math.max(0, d.scrollWidth - d.clientWidth),
+    chicos: [...d.querySelectorAll("button:not(.link-button), input, a.wallets-una")]
+      .filter((e) => { const { height } = e.getBoundingClientRect(); return height > 0 && height < 43.5; }).map((e) => e.textContent),
+  }));
+  assert.deepEqual(mal, { sobra: 0, chicos: [] }, donde);
+}
+const VENTANA = "dialog.wallets-sheet[open]";
+const HOJA = "dialog.sheet[open][aria-labelledby=voto-titulo]";
+
+test("apagado, o en prueba sin la puerta, conectar va directo a Xaman y no se descarga nada nuevo", async () => {
+  for (const otras of [undefined, "trial"] as const) {
+    const { contexto, pagina, m, descargo } = await visita({ otras });
+    try {
+      await abrirHoja(pagina);
+      assert.equal(await hoja(pagina).getByText(/another wallet/i).count(), 0);
+      await hoja(pagina).getByRole("button", { name: EN.voto.hoja.unaFirma.yaTengo }).click();
+      await pagina.waitForTimeout(500);
+      assert.ok(m.llamadas.includes("sign-in/wallet"));
+      assert.equal(await ventana(pagina).count(), 0);
+      assert.equal(await descargo(), false, String(otras));
+      assert.equal(await pagina.getByText(/joey/i).count(), 0);
+    } finally {
+      await contexto.close();
+    }
+  }
+});
+
+test("encendido, quien no la abre tampoco descarga la ventana", async () => {
+  const { contexto, pagina, descargo } = await visita();
+  try {
+    assert.equal(await descargo(), false);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("en la computadora: la puerta de prueba, conectar con dos aprobaciones y votar", async () => {
+  const { contexto, pagina, m } = await visita({ otras: "trial", llega: "?wallets=try" });
+  try {
+    await pagina.locator(".wallet-chip button, button.wallet-chip").filter({ hasText: EN.wallet.conectar }).first().click();
+    await ventana(pagina).waitFor();
+    await cumple(pagina, VENTANA, "elegir");
+    await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-1-elegir.png` });
+    await ventana(pagina).getByRole("button", { name: /Joey/ }).click();
+    await ventana(pagina).getByText(WALLETS_EN.conectar.cuenta("Joey")).waitFor();
+    await cumple(pagina, VENTANA, "paso 1");
+    await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-2-compartir.png` });
+    await aprueba(pagina);
+    await ventana(pagina).getByText(WALLETS_EN.conectar.firma).waitFor();
+    await cumple(pagina, VENTANA, "paso 2");
+    await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-3-firmar.png` });
+    await aprueba(pagina);
+    await ventana(pagina).waitFor({ state: "detached" });
+    await pagina.locator(".wallet-chip").getByText("Violet Axolotl").first().waitFor({ state: "attached" });
+
+    await abrirHoja(pagina);
+    await hoja(pagina).locator(".choices button").first().click();
+    await hoja(pagina).getByRole("button", { name: WALLETS_EN.voto.cancelar }).waitFor();
+    await cumple(pagina, HOJA, "firmar el voto");
+    await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-4-voto.png` });
+    assert.equal(await hoja(pagina).locator("a[href*=xumm]").count(), 0);
+    await aprueba(pagina);
+    await hoja(pagina).getByRole("heading", { name: EN.voto.hoja.titulo.confirmado }).waitFor();
+    await cumple(pagina, HOJA, "confirmado");
+    await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-5-confirmado.png` });
+    const pedidas = await pagina.evaluate(() => (window as unknown as { pedidas: { method: string }[] }).pedidas.map((x) => x.method));
+    assert.deepEqual(pedidas, ["connect", "signTransaction", "signTransaction"]);
+    assert.equal(m.llamadas.filter((l) => l === "signed-votes/send").length, 1);
+    assert.ok(!m.llamadas.some((l) => l.startsWith("sign-in/wallet") || l.startsWith("wallet-requests")));
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("con el teclado: Escape cancela y cierra, y el foco vuelve a donde estaba", async () => {
+  const { contexto, pagina, m } = await visita();
+  try {
+    await abrirHoja(pagina);
+    const otra = hoja(pagina).getByRole("button", { name: WALLETS_EN.otras });
+    await otra.focus();
+    await pagina.keyboard.press("Enter");
+    await ventana(pagina).getByRole("button", { name: /Joey/ }).click();
+    await ventana(pagina).getByText(WALLETS_EN.conectar.cuenta("Joey")).waitFor();
+    await pagina.keyboard.press("Escape");
+    await ventana(pagina).waitFor({ state: "detached" });
+    assert.equal(await otra.evaluate((b) => b === document.activeElement), true, "el foco se perdió");
+    await aprueba(pagina);
+    await pagina.waitForTimeout(200);
+    assert.equal(m.dentro, false);
+  } finally {
+    await contexto.close();
+  }
+});
+
+for (const { codigo: idioma } of IDIOMAS) {
+  test(`la ventana cabe y se entiende, en el celular y en la computadora (${idioma})`, async () => {
+    const t = DICCIONARIOS[idioma];
+    const w = TEXTOS[idioma];
+    for (const [nombre, como] of [["celular", { celular: true, instalada: false, ancho: 320 }], ["computadora", { instalada: false }]] as const) {
+      const { contexto, pagina } = await visita({ idioma, ...como });
+      try {
+        await abrirHoja(pagina, t.voto.mesa.votar);
+        const otra = hoja(pagina).getByRole("button", { name: w.otras });
+        await otra.waitFor();
+        await cumple(pagina, HOJA, `${idioma} ${nombre}: la hoja`);
+        if (idioma === "en") await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-hoja-${nombre}.png` });
+        await otra.click();
+        await ventana(pagina).getByRole("heading", { name: w.ventana.titulo }).waitFor();
+        await cumple(pagina, VENTANA, `${idioma} ${nombre}: la ventana`);
+        await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-ventana-${nombre}-${idioma}.png` });
+      } finally {
+        await contexto.close();
+      }
+    }
+  });
+}

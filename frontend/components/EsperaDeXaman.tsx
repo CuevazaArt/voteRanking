@@ -17,7 +17,7 @@ import { useWallet } from "./WalletProvider";
  * celular lo abre directo, sin pasar por ninguna página, igual que al firmar un voto.
  */
 export default function EsperaDeXaman({ sinDibujo = false, vuelve }: { sinDibujo?: boolean; vuelve?: RefObject<HTMLElement | null> }) {
-  const { busy, step, prompt, connector, cancelConnect } = useWallet();
+  const { busy, step, prompt, connector, otra, cancelConnect } = useWallet();
   const t = useTextos().wallet;
   const caja = useRef<HTMLSpanElement>(null);
   const enlace = useRef<HTMLAnchorElement>(null);
@@ -25,7 +25,8 @@ export default function EsperaDeXaman({ sinDibujo = false, vuelve }: { sinDibujo
   // El foco va al botón que sigue: estaba en el de conectar, que ya no responde.
   useEffect(() => { if (link) enlace.current?.focus(); }, [link]);
   const estado = step === "wallet" ? "te_toca" : "conectando";
-  if (!busy || connector.practice) return null;
+  // Con otra wallet la espera se ve en su propia ventana (docs/OTHER_WALLETS.md).
+  if (!busy || connector.practice || otra) return null;
   const cancelar = () => {
     // Este botón desaparece: el foco pasa al de conectar, que vuelve a servir. En el celular
     // el de la cabecera se quedó en el menú cerrado, así que pasa al del menú.

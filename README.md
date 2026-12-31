@@ -45,6 +45,7 @@ The documents in `docs/` are in English, except the legal ones, which are still 
 | [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | How voting works on the site, practice mode and the vote celebration. |
 | [docs/FASES_DEL_VOTO.md](docs/FASES_DEL_VOTO.md) | The twelve phases of a vote, what the fan sees in each one and how they are checked. |
 | [docs/FIRMA_EN_XAMAN.md](docs/FIRMA_EN_XAMAN.md) | Waiting for Xaman without getting stuck: how the site waits for a signature made in another app and avoids paying twice. |
+| [docs/OTHER_WALLETS.md](docs/OTHER_WALLETS.md) | Off: voting with a wallet that isn't Xaman. How the server hands out the payment and checks it before sending, why it can't be paid twice, and how to try it. |
 | [docs/VOTO_OCULTO.md](docs/VOTO_OCULTO.md) | "Hidden on voteRanking": an account switch, off by default. The vote counts the same, but the site doesn't say whose it is. |
 | [docs/PORTADA.md](docs/PORTADA.md) | The home page: the Grand Ranking of categories, the calm state, the party and the trends carousel. |
 | [docs/BIENVENIDA.md](docs/BIENVENIDA.md) | The welcome section on the home page: why vote, how to get in, and its two drawings. |
