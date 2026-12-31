@@ -1,6 +1,6 @@
 # Challenges between fans and public profile
 
-**Switched off.** Without `VR_SOCIAL` in the reader, the site shows no button, the pages return 404 and nothing is requested or stored.
+**On the site they are on for everyone since December 29, 2026. In the code they come switched off by default.** Without `VR_SOCIAL` in the reader, the site shows no button, the pages return 404 and nothing is requested or stored.
 
 On December 27, 2026 it was chosen to build them together, without merging the PR.
 
@@ -119,7 +119,7 @@ The name of someone who opened their page is a link in the Jury Room, the commen
 2. Try it on a phone with Xaman: challenge, open the link from another account, vote and answer.
 3. `VR_SOCIAL=1` opens it to everyone. Empty, everything switches off on restart and what was stored stays where it was.
 
-Still missing before switching it on for everyone: native review of the Japanese, Korean, Portuguese and German, and the privacy notice naming this data. Nothing counts the active fans per week yet.
+Still missing: native review of the Japanese, Korean, Portuguese and German, and the privacy notice naming this data. Nothing counts the active fans per week yet.
 
 ## Tests
 

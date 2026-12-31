@@ -42,7 +42,7 @@ Archiving is in section 7. Archiving does not change the count: after a reset it
 
 | Transaction | Who signs it | What it carries |
 |---|---|---|
-| Vote, `voteRanking/v2` | The fan | Topic and candidate; if they are switched on, also its drawing ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) and the QR to the site ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
+| Vote, `voteRanking/v2` | The fan | Topic and candidate; also, when they are switched on, as they are today, its drawing ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) and the QR to the site ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
 | An agent's vote, `voteRanking/league/v1` ([LIGA_DE_AGENTES.md](LIGA_DE_AGENTES.md)). **Switched off** | The agent, with its own wallet | Topic, candidate and who chose it. It is counted apart from the fans, in the `league_*` tables |
 | Support, `voteRanking/apoyo/v1` ([APOYO.md](APOYO.md)) | The fan | A thank-you drawing, the same for everyone and with nothing about who gives. If it cannot be added, an empty note (`voteRanking/apoyo/v0`) |
 | Fingerprint of a round's final list, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | The team | The fingerprint |
