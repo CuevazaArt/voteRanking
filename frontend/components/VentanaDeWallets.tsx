@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSy
 import type { TextosDeWallets } from "@/lib/i18n/wallets/es";
 import { FIRMANTES, textosDeWallets } from "@/lib/wallets/otras";
 import { enQueVa } from "@/lib/wallets/otras/conector";
+import { alPintar, elBotonDelMenu, enfocarElPrimero } from "@/lib/foco";
 import EnlaceAfuera from "./EnlaceAfuera";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import Rico from "./Rico";
@@ -43,6 +44,8 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
   const id = useId();
   const hoja = useRef<HTMLDialogElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
+  /** El botón con que se abrió. */
+  const origen = useRef<HTMLElement | null>(null);
   const [t, setT] = useState<TextosDeWallets | null>(null);
   const [estan, setEstan] = useState<ReadonlySet<string>>(new Set());
 
@@ -71,15 +74,23 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
   const lista = t !== null;
   useEffect(() => {
     if (!lista || !hoja.current) return;
-    if (!hoja.current.open) hoja.current.showModal();
+    if (!hoja.current.open) {
+      origen.current ??= document.activeElement as HTMLElement | null;
+      hoja.current.showModal();
+    }
     titulo.current?.focus(); // al abrir, y cuando cambia lo que se está viendo
   }, [lista, conectando]);
 
-  // Antes de salir del documento: si no se cierra, el navegador no devuelve el foco (como en Hoja.tsx).
+  // Se cierra antes de salir del documento (como en Hoja.tsx), y el foco vuelve a donde estaba. El
+  // navegador no siempre puede: el botón que la abrió está apagado mientras se conecta.
   useLayoutEffect(() => {
     const d = hoja.current;
     return () => { if (d?.open) d.close(); };
   }, [lista]);
+  useEffect(() => () => alPintar(() => {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    enfocarElPrimero(origen.current, document.querySelector<HTMLElement>("dialog[open] h2"), document.querySelector<HTMLElement>(".wallet-chip"), elBotonDelMenu());
+  }), []);
 
   const salir = useCallback(() => {
     if (conectando) cancelConnect();

@@ -321,6 +321,32 @@ test("si el navegador cierra la ventana sin preguntar, no se queda esperando", a
   await entrar();
 });
 
+test("al cerrarla, el foco vuelve al botón con que se abrió, aunque estuviera apagado", async () => {
+  await abrirSitio();
+  await abrirHoja("mango");
+  const otra = [...hoja().querySelectorAll("button")].find((b) => b.textContent === "Use another wallet")!;
+  otra.focus();
+  await tocar(hoja(), "Use another wallet");
+  joey.pausa = new Promise(() => {});
+  await tocar(ventana()!, /^Joey/);
+  assert.equal(otra.disabled, true);
+  await act(async () => { ventana()!.close(); await respiro(60); }); // cancela
+  await act(async () => { ventana()!.close(); await respiro(60); }); // y cierra
+  assert.equal(ventana(), null);
+  await espera(80);
+  const enfocado = () => `${p.window.document.activeElement!.tagName} ${p.window.document.activeElement!.textContent!.slice(0, 40)}`;
+  assert.equal(enfocado(), "BUTTON Use another wallet");
+  assert.equal(otra.isConnected, true, "la hoja de atrás cambió mientras tanto");
+  // Si entró, ese botón ya no está: el foco se queda en la hoja que sigue abierta.
+  joey.pausa = null;
+  await tocar(hoja(), "Use another wallet");
+  await tocar(ventana()!, /^Joey/, 250);
+  assert.equal(w.account, ANA);
+  await espera(80);
+  assert.equal(enfocado(), "H2 Vote for mango");
+  await abrirHoja(null);
+});
+
 // ================= Votar =================
 
 test("vota: el servidor arma el pago, la wallet lo firma igual y el servidor lo manda", async () => {

@@ -140,6 +140,13 @@ const abrirHoja = (p: Page, votar: string = EN.voto.mesa.votar) =>
   p.locator('.arena button[aria-haspopup="dialog"]').filter({ hasText: votar }).first().click();
 const aprueba = (p: Page, si = true) => p.evaluate((ok) => (window as unknown as { aprueba(ok: boolean): void }).aprueba(ok), si);
 
+/** El foco llega al botón que dice eso. Si no llega, falla diciendo dónde quedó. */
+async function enfocado(p: Page, texto: string) {
+  const donde = () => p.evaluate(() => { const e = document.activeElement; return `${e?.tagName} ${e?.textContent?.slice(0, 80)}`; });
+  await p.waitForFunction((t) => document.activeElement?.tagName === "BUTTON" && document.activeElement.textContent?.includes(t), texto, { timeout: 3_000 })
+    .catch(async () => assert.fail(`el foco quedó en ${await donde()}`));
+}
+
 /** Accesible, nada se sale a lo ancho, y lo que se toca mide al menos 44 px. */
 async function cumple(p: Page, cual: string, donde: string) {
   const r = await new AxeBuilder({ page: p }).withTags(ETIQUETAS).include(cual).analyze();
@@ -198,7 +205,7 @@ test("en la computadora: la puerta de prueba, conectar con dos aprobaciones y vo
     await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-3-firmar.png` });
     await aprueba(pagina);
     await ventana(pagina).waitFor({ state: "detached" });
-    await pagina.locator(".wallet-chip").getByText("Violet Axolotl").first().waitFor({ state: "attached" });
+    await enfocado(pagina, "Violet Axolotl");
 
     await abrirHoja(pagina);
     await hoja(pagina).locator(".choices button").first().click();
@@ -233,7 +240,7 @@ test("con el teclado: Escape cancela y cierra, y el foco vuelve a donde estaba",
     await ventana(pagina).getByRole("heading", { name: WALLETS_EN.ventana.titulo }).waitFor();
     await pagina.keyboard.press("Escape");
     await ventana(pagina).waitFor({ state: "detached" });
-    assert.equal(await otra.evaluate((b) => b === document.activeElement), true, "el foco se perdió");
+    await enfocado(pagina, WALLETS_EN.otras);
     await aprueba(pagina);
     await pagina.waitForTimeout(200);
     assert.equal(m.dentro, false);

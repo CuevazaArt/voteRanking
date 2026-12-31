@@ -214,7 +214,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const soltar = useRef<((direccion: string | null) => void) | null>(null);
   const unaFirma = Boolean(rules?.single_signature && connector.signInOnce);
   const porServidor = Boolean(rules?.server_requests && connector.viaServidor);
-  const votesIn = Boolean(porServidor && rules?.vote_sign_in && connector.signInVoting && !account && !member);
+  // Mientras conecta con otra wallet, la hoja de atrás no cambia: al cancelar todo sigue donde estaba.
+  const votesIn = Boolean(porServidor && rules?.vote_sign_in && (connector.signInVoting || otra) && !account && !member);
 
   // Lo que se sabe de la sesión cambia al entrar, al salir y al contestar la edad.
   // Una pregunta que salió antes de ese cambio puede llegar después: ya no vale.
