@@ -36,7 +36,7 @@ from .duels import Duels
 from .fans import By, Fans, Period
 from .forum import REPORT_REASONS, Forum, ForumError
 from .images import ImageRules, Images
-from .cache import ReadCache, cacheable
+from .cache import OneAtATime, ReadCache, cacheable, key_of
 from .league import League
 from .limits import (
     CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, RIBBONS_PER_WINDOW, SIGNATURE_CHECKS_PER_WINDOW,
@@ -581,6 +581,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     reads = RateLimiter(settings.reads_per_minute, READ_WINDOW_SECONDS)
     searches = RateLimiter(settings.searches_per_minute, READ_WINDOW_SECONDS)
     cache = ReadCache(settings.cache_seconds)
+    turns = OneAtATime()
     # Sube con cada escritura aceptada: el caché de lecturas se descarta.
     written = {"version": 0}
     app.state.read_cache = cache
@@ -606,18 +607,21 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         path = request.url.path
         if request.method != "GET" or not cacheable(path) or request.headers.get("authorization"):
             return await call_next(request)
-        key = f"{path}?{'&'.join(sorted(f'{k}={v}' for k, v in request.query_params.multi_items()))}"
-        version = store.version * 1_000_003 + written["version"]
-        hit = cache.get(key, version)
-        if hit is not None:
-            return Response(content=hit[0], media_type=hit[1], headers={"X-VR-Cache": "hit"})
-        response = await call_next(request)
-        if response.status_code != 200:
-            return response
-        body = b"".join([chunk async for chunk in response.body_iterator])
-        media = response.media_type or response.headers.get("content-type", "application/json")
-        cache.put(key, version, body, media)
-        return Response(content=body, status_code=200, media_type=media, headers={"X-VR-Cache": "miss"})
+        key = key_of(path, request.query_params.multi_items())
+        # La web pide dos veces lo que ya venció, una por su caché y otra para esta visita
+        # (frontend/lib/alDia.ts): la segunda espera a la primera y se lleva su respuesta.
+        async with turns.turn(key):
+            version = store.version * 1_000_003 + written["version"]
+            hit = cache.get(key, version)
+            if hit is not None:
+                return Response(content=hit[0], media_type=hit[1], headers={"X-VR-Cache": "hit"})
+            response = await call_next(request)
+            if response.status_code != 200:
+                return response
+            body = b"".join([chunk async for chunk in response.body_iterator])
+            media = response.media_type or response.headers.get("content-type", "application/json")
+            cache.put(key, version, body, media)
+            return Response(content=body, status_code=200, media_type=media, headers={"X-VR-Cache": "miss"})
 
     @app.middleware("http")
     async def guard_reads(request: Request, call_next):
@@ -644,6 +648,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         if request.method not in READ_METHODS and response.status_code < 400 \
                 and not request.url.path.startswith(QUIET_WRITES):
             written["version"] += 1
+            translations.catalog_changed()  # un texto nuevo del catálogo dice su idioma enseguida
         return response
 
     @app.middleware("http")

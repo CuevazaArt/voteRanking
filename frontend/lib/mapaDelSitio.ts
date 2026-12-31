@@ -24,8 +24,21 @@ export function mapaDelSitio(sitio: string, temas: readonly string[]): MetadataR
   });
 }
 
-/** Todo el sitio se puede leer; el puente del foro no es una página. */
+// Vistas de una página que ya se puede leer sin ellas: el mapa centrado en cada cosa (unas
+// 2,270 direcciones en los seis idiomas), una búsqueda y un filtro del histórico. Los robots
+// las recorrían a toda hora, cada una con su lectura de la base (30 de diciembre de 2026,
+// docs/AGENTES.md). La página sin preguntas, cada tema y cada voto se siguen leyendo.
+const VISTAS_REPETIDAS = ["/*/galaxy?", "/*/search?", "/*/archive?"];
+// Quien arma la tarjeta de un enlace compartido sí las abre: pide solo la que alguien compartió.
+const ARMAN_TARJETAS = [
+  "Twitterbot", "facebookexternalhit", "LinkedInBot", "Slackbot-LinkExpanding", "Discordbot", "TelegramBot", "WhatsApp", "Line", "redditbot",
+];
+
+/** Todo el sitio se puede leer; el puente del foro no es una página, y las vistas repetidas no hacen falta. */
 export const permisosDeLectura = (sitio: string): MetadataRoute.Robots => ({
-  rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+  rules: [
+    { userAgent: "*", allow: "/", disallow: ["/api/", ...VISTAS_REPETIDAS] },
+    { userAgent: ARMAN_TARJETAS, allow: "/", disallow: "/api/" },
+  ],
   sitemap: `${sinDiagonal(sitio)}/sitemap.xml`,
 });

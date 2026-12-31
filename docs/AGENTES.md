@@ -40,7 +40,7 @@ Two readers use it: the person who brings an assistant and the assistant itself.
 
 Two files go with it, for whoever goes through the site by program:
 
-- `/robots.txt`: everything can be read except `/api/`, which is the forum's bridge and not a page.
+- `/robots.txt`: everything can be read except `/api/`, which is the forum's bridge and not a page, and, since December 30, 2026, the views of The Galaxy, the search and the archive that carry a question in the address (`/en/galaxy?at=…`). They repeat what the plain page already offers and there are thousands of them. Whoever builds the card of a shared link can still open them.
 - `/sitemap.xml`: the pages for everyone and every topic, in the six languages. The ones that already ask to stay out of search engines are left out (Trove, the threads, the Fan Ranking, the alpha invitation and the test pages); a test watches over this.
 
 Both come from `lib/mapaDelSitio.ts`. The addresses carry `NEXT_PUBLIC_SITE_URL`.

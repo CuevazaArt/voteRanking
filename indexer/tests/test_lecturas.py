@@ -1,9 +1,13 @@
 """Freno de lecturas y caché corto (limits.py, cache.py; hallazgo A3 de la revisión de ataques)."""
 
+import asyncio
+import time
+
+import httpx
 from fastapi.testclient import TestClient
 
 from voteranking_indexer.api import create_app
-from voteranking_indexer.cache import ReadCache, cacheable
+from voteranking_indexer.cache import ReadCache, cacheable, key_of
 from voteranking_indexer.config import Settings
 from voteranking_indexer.forum import Forum
 
@@ -98,3 +102,56 @@ def test_a_write_forgets_the_cache(store, magos, pool):
                        json={"kind": "discussion", "title": "A thread", "body": "Hello"})
     assert said.status_code < 300, said.text
     assert client.get("/topics").headers["x-vr-cache"] == "miss"
+
+
+# ---- Lo que mantenía despierta la base (30 de diciembre de 2026, docs/DATOS_EN_RED.md, sección 6) ----
+
+def test_the_marks_of_the_site_do_not_make_another_question(store, magos):
+    """La web pide otra vez lo vencido con `vuelta` en la dirección (frontend/lib/alDia.ts): antes esa
+    segunda lectura no encontraba la guardada y volvía a la base."""
+    client = TestClient(create_app(store, _settings()))
+    assert client.get("/topics/most-powerful?v=2").headers["x-vr-cache"] == "miss"
+    for marked in ("?v=2&vuelta=118", "?vuelta=119&v=2", ""):
+        assert client.get(f"/topics/most-powerful{marked}").headers["x-vr-cache"] == "hit", marked
+    # El idioma y la vista sí cambian la respuesta.
+    assert client.get("/topics/most-powerful?v=2&vuelta=118&lang=es").headers["x-vr-cache"] == "miss"
+    # Y un voto se ve igual de pronto, también en la lectura marcada.
+    store.ingest("xrpl-testnet", [vote("A", "w1", "merlin", "2026-08-01 10:00")], None)
+    fresh = client.get("/topics/most-powerful?v=2&vuelta=120")
+    assert fresh.headers["x-vr-cache"] == "miss"
+    assert {r["candidate"]: r["votes"] for r in fresh.json()}["merlin"] == 1
+
+
+def test_two_visits_at_once_cost_one_read(store, magos, monkeypatch):
+    app = create_app(store, _settings())
+    reads, everyone = [], store.everyone
+
+    def slow():
+        reads.append(1)
+        time.sleep(0.2)
+        return everyone()
+
+    monkeypatch.setattr(store, "everyone", slow)
+
+    async def both():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://lector") as site:
+            return await asyncio.gather(site.get("/everyone?v=2"), site.get("/everyone?v=2&vuelta=7"), site.get("/everyone"))
+
+    answers = asyncio.run(both())
+    assert len(reads) == 1 and sorted(a.headers["x-vr-cache"] for a in answers) == ["hit", "hit", "miss"]
+    assert answers[0].json() == answers[1].json() == answers[2].json()
+
+
+def test_a_question_that_fails_does_not_block_the_next_one(store, magos):
+    client = TestClient(create_app(store, _settings()))
+    assert [client.get("/topics/nada/info").status_code for _ in range(2)] == [404, 404]
+
+
+def test_the_map_waits_for_a_change_not_for_a_minute():
+    clock = [0.0]
+    cache = ReadCache(ttl=60, clock=lambda: clock[0])
+    cache.put(key_of("/network", [("v", "2"), ("lang", "es")]), 1, b"mapa", "application/json")
+    cache.put(key_of("/trends", [("days", "7")]), 1, b"tendencias", "application/json")
+    clock[0] = 61
+    assert cache.get("/network?lang=es", 1) and cache.get("/trends?days=7", 1) is None
+    assert cache.get("/network?lang=es", 2) is None  # alguien escribió: se descarta
