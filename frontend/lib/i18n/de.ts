@@ -194,10 +194,6 @@ export const DE: Textos = {
     aviso:
       "Namen und Logos gehören den jeweiligen Projekten und stehen hier nur, um zu zeigen, "
       + "wo voteRanking läuft. Es gibt kein Sponsoring, keine Partnerschaft und keine Zugehörigkeit.",
-    emblemaXrp: {
-      alt: "voteRanking-Emblem mit den Buchstaben XRP",
-      nota: "Das Emblem mit den Buchstaben XRP ist eine eigene Zeichnung von voteRanking, nicht das XRP-Symbol.",
-    },
   },
 
   noEncontrado: {

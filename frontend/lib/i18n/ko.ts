@@ -191,10 +191,6 @@ export const KO: Textos = {
     aviso:
       "이름과 로고는 각 프로젝트의 것이며, voteRanking이 어디에서 돌아가는지 알리기 위해서만 실었어요. "
       + "후원, 제휴, 소속 관계는 없어요.",
-    emblemaXrp: {
-      alt: "XRP 글자가 들어간 voteRanking 엠블럼",
-      nota: "XRP 글자가 들어간 엠블럼은 voteRanking이 직접 그린 그림으로, XRP 심벌이 아니에요.",
-    },
   },
 
   noEncontrado: {
