@@ -24,6 +24,8 @@ Xaman creates the payment, shows it and sends it. The other wallets only sign wh
 | 3 | Server | `POST /jury-room/signed-votes/send` takes the signature off, checks the seal and the signature, and sends it to XRPL |
 | 4 | Reader | Counts it like any other vote. Nothing changes in the rules or in what is stored |
 
+The sequence number, the fee and the last ledger are read from the network each time a payment is built; none is written by hand. The fee is what the network asks for at that moment, with a ceiling of 0.001 XRP (`MAX_FEE_DROPS`): if the network gets more expensive than that, the vote waits instead of paying more.
+
 The page never sends a payment. The notes, the art and the QR of the vote are built in the same place as for Xaman (`WalletRequests`, `xaman.py`).
 
 ### Only what we handed out
@@ -54,7 +56,7 @@ If all of that failed, the payment moves 0.000001 XRP plus the fee.
 
 - **The sequence number is fixed.** XRPL accepts each sequence of an account once. Two signatures of the same payment can never both get in, even if the server restarts in the middle.
 - **One vote at a time per topic.** While a vote of that account in that topic is on its way, asking for another one answers which one it is, and the site waits for it instead of asking for a new signature.
-- **Sending again is safe.** If the connection drops after signing, the page hands over the same signed payment again. The server recognizes it and answers what happened the first time.
+- **Sending again is safe.** If the connection drops after signing, the page hands over the same signed payment again. The server recognizes it and answers what happened the first time; if it was restarted in between, the network says it already has it. The database also keeps one row per chain and transaction, so the reader can never count it twice.
 - **Canceling here is final.** If the fan cancels on the page and then signs in the wallet, that signature is not sent.
 - **It expires.** The payment may enter within 100 ledgers, about 5 minutes. After that it never can.
 

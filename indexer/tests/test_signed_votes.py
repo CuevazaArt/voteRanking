@@ -472,6 +472,28 @@ def test_sign_in_vote_and_send_through_the_api(store, forum, node):
     assert client.post("/jury-room/signed-votes", json={"topic": TOPIC, "candidate": MERLIN, "amount": 1}).status_code == 401
 
 
+def test_the_same_signed_payment_again_is_one_vote(store, forum, node, pool):
+    """Doble toque, reconexión y servidor reiniciado: una sola vez a la red, y un solo voto aunque el lector lo lea dos veces."""
+    client = site(store, forum, node)
+    ana = enter(client, ANA)
+    asked = client.post("/jury-room/signed-votes", json={"topic": TOPIC, "candidate": MERLIN, "amount": 1}, headers=ana).json()
+    body = {"seal": asked["seal"], "signed_blob": signed(asked["tx"])}
+    first = client.post("/jury-room/signed-votes/send", json=body, headers=ana).json()
+    assert client.post("/jury-room/signed-votes/send", json=body, headers=ana).json() == first
+    assert len(node.sent) == 1
+    read = parse_entry({"tx_json": decode(body["signed_blob"]), "hash": first["txid"], "validated": True, "ledger_index": 5_001,
+                        "close_time_iso": "2027-01-04T12:00:00Z",
+                        "meta": {"TransactionResult": "tesSUCCESS", "delivered_amount": "1"}}, PROJECT, "xrpl-testnet")
+    store.ingest("xrpl-testnet", [read], 5_001)
+    store.ingest("xrpl-testnet", [read], 5_002)
+    # Un servidor recién encendido no recuerda haberlo mandado: la red le dice que ya lo tiene.
+    again = site(store, forum, node).post("/jury-room/signed-votes/send", json=body, headers=ana)
+    assert again.status_code == 200 and again.json()["txid"] == first["txid"]
+    with pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM chain_votes WHERE tx_hash = %s", (first["txid"],)).fetchone()["n"] == 1
+        assert conn.execute("SELECT count(*) AS n FROM votes WHERE tx_hash = %s", (first["txid"],)).fetchone()["n"] == 1
+
+
 def test_switched_off_nothing_is_offered_and_xaman_goes_on(store, forum, node):
     client = site(store, forum, node, who="")
     assert "other_wallets" not in client.get("/jury-room/me").json()
