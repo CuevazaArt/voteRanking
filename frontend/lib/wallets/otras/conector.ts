@@ -23,9 +23,12 @@ export class ProblemaDeOtraWallet extends Error {
   readonly origen = "otra";
   code: Codigo;
   familia: Familia;
+  /** Lo que habría contestado la red, para que la hoja del voto ofrezca la guía si falta XRP de prueba. */
+  red?: string;
   constructor(code: Codigo, frase: string) {
     super(frase);
     this.code = code;
+    if (code === "no_test_xrp") this.red = "terNO_ACCOUNT";
     this.familia = code === "falla" || code === "sin_mandar" ? "error" : code === "bloqueada" || code === "otra_red" ? "toca" : "fallo";
   }
 }

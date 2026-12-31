@@ -27,6 +27,8 @@ registerHooks({
     return sigue(/^next\/\w+$/.test(que) ? `${que}.js` : que, contexto);
   },
   load(url, contexto, sigue) {
+    // La hoja de estilo de un componente no pinta nada en una prueba.
+    if (/\.css$/.test(url)) return { format: "module", source: "", shortCircuit: true };
     if (!/\.tsx?$/.test(url) || url.includes("node_modules")) return sigue(url, contexto);
     const { outputText } = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), {
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, inlineSourceMap: true },

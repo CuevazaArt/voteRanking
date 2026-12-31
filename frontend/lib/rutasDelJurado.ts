@@ -49,6 +49,8 @@ export const RUTAS_DEL_PUENTE = [
   "wallet-requests",
   "wallet-requests/check",
   "wallet-requests/cancel",
+  "signed-votes",
+  "signed-votes/send",
   "config",
   "duel",
   "profiles/:c",
