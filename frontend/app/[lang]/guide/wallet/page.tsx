@@ -102,6 +102,8 @@ export default async function WalletGuide({ params }: { params: Params }) {
           ))}
         </ol>
         <p className="note"><Rico frase={t.pasos.nota} con={PIEZAS} /></p>
+        <h3>{t.otras.titulo}</h3>
+        <p><Rico frase={t.otras.texto} con={PIEZAS} /></p>
       </section>
 
       <section className="card" aria-labelledby="primer-voto-titulo">

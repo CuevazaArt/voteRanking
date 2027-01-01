@@ -830,7 +830,7 @@ export const PT: Textos = {
         gratis: "Seu voto não tem preço. Só envia o pagamento mínimo da XRPL e uma taxa bem pequena.",
         practica:
           "Ainda não há conexão com o Xaman, então a votação é com uma carteira de treino: nada vai para o ledger.",
-        xaman: "Para votar, conecte sua carteira Xaman na Testnet.",
+        xaman: "Para votar, conecte sua carteira na Testnet.",
         conectando: "Conectando…",
         usarPractica: "Usar a carteira de treino",
         conectarXaman: "Conectar carteira",
@@ -1254,7 +1254,7 @@ export const PT: Textos = {
       offline: "Sem conexão. Confira sua internet e tente de novo.",
       bad_data: "Confira os dados: algo não está no formato esperado.",
       no_sign: "Esta carteira ainda não pode assinar para entrar na Sala do júri.",
-      practice_disabled: "A Sala do júri não aceita carteiras de treino. Para escrever, conecte uma carteira do Xaman. Ler continua aberto para todos.",
+      practice_disabled: "A Sala do júri não aceita carteiras de treino. Para escrever, conecte uma carteira da XRPL. Ler continua aberto para todos.",
       grouping_topic: "Este tema soma os votos das suas regiões: as rodadas são abertas no tema de cada região.",
       translation_off: "A tradução não está disponível agora.",
       translation_limit: "Você já pediu muitas traduções hoje. Tente de novo amanhã.",
@@ -2035,7 +2035,7 @@ export const PT: Textos = {
     tuyo: {
       titulo: "O que só você faz",
       lista: [
-        "Conectar sua carteira e aprovar cada voto no Xaman.",
+        "Conectar sua carteira e aprovar nela cada voto.",
         "Publicar na Sala do júri, com seu apelido.",
         "Decidir se usa um Empurrão.",
       ],
@@ -2053,7 +2053,7 @@ export const PT: Textos = {
       lista: [
         "O voteRanking nunca pede sua chave secreta nem seus números secretos. Se alguém pedir, é golpe, mesmo que diga que somos nós.",
         "Nenhuma das nossas ferramentas assina por você.",
-        "No Xaman, aprove só o que você pediu há pouco. Se um pedido aparecer do nada, recuse.",
+        "Na sua carteira, aprove só o que você pediu há pouco. Se um pedido aparecer do nada, recuse.",
         "Não dê sua chave secreta a um assistente nem deixe que ele aprove pagamentos por você.",
       ],
     },
@@ -2164,7 +2164,7 @@ export const PT: Textos = {
         {
           palabra: "Carteira (wallet)",
           explicacion:
-            "Sua carteira digital. Guarda seu XRP e deixa você assinar. O {b:Xaman} é um app de carteira grátis para o celular.",
+            "Sua carteira digital. Guarda seu XRP e deixa você assinar. O {b:Xaman} é um app de carteira grátis para o celular, e é o que este guia usa.",
         },
         {
           palabra: "Endereço",
@@ -2180,7 +2180,7 @@ export const PT: Textos = {
         {
           palabra: "Assinar",
           explicacion:
-            "Dizer “sim, fui eu” pelo celular. Cada voto é assinado no Xaman, e ninguém pode votar por você sem sua assinatura.",
+            "Dizer “sim, fui eu” pela sua carteira. Cada voto é assinado nela, e ninguém pode votar por você sem sua assinatura.",
         },
         {
           palabra: "Faucet",
@@ -2204,6 +2204,10 @@ export const PT: Textos = {
       nota:
         "Os nomes dos menus estão em inglês porque é assim que aparecem no Xaman. "
         + "Se algo não bater, siga a {ayuda:ajuda oficial do Xaman}.",
+    },
+    otras: {
+      titulo: "Já usa outra carteira da XRPL?",
+      texto: "Talvez você possa votar com ela. Toque em {b:Conectar carteira}: a janela mostra as que funcionam aqui. Use uma conta na Testnet, só para brincar, nunca uma que guarde XRP de verdade.",
     },
     mas: {
       titulo: "Bom saber",
@@ -2231,7 +2235,7 @@ export const PT: Textos = {
       lista: [
         "Sua chave secreta é só sua. Se alguém pedir, é golpe.",
         "O voteRanking nunca vê suas chaves: só seu endereço e os votos que você assina.",
-        "Assine só o que você entende. Se o Xaman mostrar outra rede ou outro valor, cancele.",
+        "Assine só o que você entende. Se sua carteira mostrar outra rede ou outro valor, cancele.",
       ],
     },
     dudas: {
@@ -2245,7 +2249,7 @@ export const PT: Textos = {
             + "em quem você vota: por isso qualquer pessoa pode ler os votos. Só contam os de carteiras com conta aqui.",
         },
         {
-          pregunta: "Se meu voto não tem preço, por que o Xaman diz que estou mandando XRP?",
+          pregunta: "Se meu voto não tem preço, por que minha carteira diz que estou mandando XRP?",
           respuesta:
             "Para ficar escrito no caderno, o voto precisa viajar como um pagamento com sua nota. "
             + "Seu voto manda o mínimo que a XRPL aceita, 0.000001 XRP de teste, mais uma taxa igualmente pequena.",
@@ -2271,7 +2275,7 @@ export const PT: Textos = {
         },
         {
           pregunta: "O que o voteRanking vê da minha carteira?",
-          respuesta: "Seu endereço público, os votos que você assina e o que você nos conta: seu apelido e uma faixa de idade. Nunca suas chaves: a assinatura acontece dentro do Xaman.",
+          respuesta: "Seu endereço público, os votos que você assina e o que você nos conta: seu apelido e uma faixa de idade. Nunca suas chaves: a assinatura acontece dentro da sua carteira.",
         },
       ],
     },
@@ -2854,7 +2858,7 @@ export const PT: Textos = {
     titulo: "Boas-vindas à alpha do voteRanking",
     descripcion: "Este é um convite para você testar o voteRanking cedo, enquanto ele ainda é uma alpha.",
     gracias: "Obrigado por vir! Você é um dos primeiros fãs aqui.",
-    pasos: ["Prepare o Xaman", "Toque no favorito", "Assine"],
+    pasos: ["Prepare sua carteira", "Toque no favorito", "Assine"],
     entrada: "Tudo roda na Testnet do XRPL: seus votos são registros de verdade, mas o XRP é dinheiro de teste sem valor.",
     probarTitulo: "O que testar",
     probar: [
@@ -3864,7 +3868,7 @@ export const PT: Textos = {
     cadaVoto: "Cada voto mexe na lista.",
     /** La tira de candidatos que abre la hoja de votar. */
     elige: "Toque no seu favorito para votar",
-    eligeNota: "Seu voto não tem preço. Você assina no celular, com a Xaman.",
+    eligeNota: "Seu voto não tem preço. Você assina com sua carteira.",
     /** Cuando el lector no contesta: no se enseña ningún voto. */
     sinDatos: {
       titulo: "Não conseguimos ler os votos agora",

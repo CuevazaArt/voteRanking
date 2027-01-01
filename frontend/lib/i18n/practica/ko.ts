@@ -9,7 +9,7 @@ export const PRACTICA_KO: typeof PRACTICA_ES = {
   titulo: "연습 표를 저장했어요",
   sello: "연습",
   quedo: (n: string) => `이 주제의 내 연습 표는 ${n}에게 있어요. 집계되지 않고 순위도 바뀌지 않아요.`,
-  deVerdad: "실제로 투표할 때는 여기서 Xaman이 서명을 요청하고, 표가 원장에 기록돼요.",
+  deVerdad: "실제로 투표할 때는 여기서 지갑이 서명을 요청하고, 표가 원장에 기록돼요.",
   votar: "실제로 투표하기",
   aqui: "여기서 내 연습 표는 {nombre}에게 있어요. 집계되지 않아요.",
   quitar: "내 연습 표 지우기",

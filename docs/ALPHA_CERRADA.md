@@ -68,7 +68,7 @@ They are still open and do not need to be settled to start, because on the Testn
 
 What each guest needs:
 
-1. The invitation link, `voteranking.app/en/alpha` (or in their language), and the wallet guide (/en/guide/wallet or in their language). The welcome opens by saying how to vote in three steps on one line, "Get Xaman ready, Tap a favorite, Sign it", above the theater; the first one leads to the wallet guide.
+1. The invitation link, `voteranking.app/en/alpha` (or in their language), and the wallet guide (/en/guide/wallet or in their language). The welcome opens by saying how to vote in three steps on one line, "Get a wallet, Tap a favorite, Sign it", above the theater; the first one leads to the wallet guide.
 2. Xaman on their phone with a Testnet account and test XRP from the faucet.
 3. A place to tell what they saw: for now, Contact with the reason "Something isn't working" (in Spanish, "Algo no funciona"), or the survey that is decided on.
 

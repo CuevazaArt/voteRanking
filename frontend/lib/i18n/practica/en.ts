@@ -9,7 +9,7 @@ export const PRACTICA_EN: typeof PRACTICA_ES = {
   titulo: "Practice vote saved",
   sello: "Practice",
   quedo: (n: string) => `Your practice vote in this topic is with ${n}. It doesn't count and doesn't move any place.`,
-  deVerdad: "When you vote for real, this is where Xaman asks you to sign and your vote is written on the ledger.",
+  deVerdad: "When you vote for real, this is where your wallet asks you to sign and your vote is written on the ledger.",
   votar: "Vote for real",
   aqui: "Your practice vote here is with {nombre}. It doesn't count.",
   quitar: "Remove my practice vote",
