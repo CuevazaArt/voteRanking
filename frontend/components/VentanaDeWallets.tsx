@@ -182,6 +182,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
                   : avance?.paso === "abriendo" ? t.conectar.abriendo : t.conectar.preparando}
               </span>
             </p>
+            {leToca && otra!.avisaDeRed && <p>{t.conectar.avisoDeRed(otra!.label)}</p>}
             {abrir ? <button type="button" ref={abridor} onClick={abrir}>{t.conectar.abrir(otra!.label)}</button> : (
               <p className="note">{t.conectar[NO_SALE[otra!.donde]](otra!.label)}</p>
             )}

@@ -40,6 +40,9 @@ export type Firmante = {
   donde: Donde;
   /** Todavía no sabe de XRPL: la primera vez le pide a la persona agregarlo. */
   complemento?: true;
+  /** Con la Testnet pone un aviso grande, "You are not on Mainnet", y no deja firmar sin marcar su
+   * casilla. Se dice antes, para que no asuste. */
+  avisaDeRed?: true;
   /** ¿Se puede usar en este navegador? No le pregunta nada a la wallet ni abre nada. */
   esta(): boolean;
   /** Pide que comparta su cuenta. Devuelve la dirección. */
@@ -56,4 +59,7 @@ export type Firmante = {
   sigueAbierta?(): boolean;
   /** Cierra lo que dejó abierto, cuando la persona cancela aquí. */
   soltar?(): void;
+  /** Quita de la wallet lo que la entrada le pidió y quedó sin contestar, cuando la persona cancela
+   * aquí. Solo al entrar: puede costar el permiso que ya dio. */
+  retirar?(): void;
 };

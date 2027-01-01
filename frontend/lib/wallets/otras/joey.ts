@@ -34,15 +34,20 @@ async function pedir<T>(metodo: string, params?: Record<string, unknown>): Promi
   }
 }
 
+/** Lo que se está retirando: la siguiente solicitud lo espera, un momento. */
+let retirando: Promise<unknown> = Promise.resolve();
+
 export const joey: Firmante = {
   id: "joey",
   label: "Joey",
   conseguir: "https://joeywallet.xyz/extension",
   donde: "extension",
+  avisaDeRed: true, // visto en la extensión el 1 de enero de 2027; su documentación no lo cuenta
 
   esta: () => proveedor() !== null,
 
   async conectar() {
+    await retirando;
     const { accounts } = await pedir<{ accounts?: (string | { address?: string })[] }>("connect", {
       name: "voteRanking", icon: new URL("/icons/icon-192.png", location.origin).href,
     });
@@ -63,5 +68,11 @@ export const joey: Firmante = {
     });
     if (typeof tx_blob !== "string" || !tx_blob) throw new NoFirmo("falla", "no signed transaction");
     return tx_blob;
+  },
+
+  // Su `disconnect` también retira lo que este sitio dejó esperando. Sin esto se le juntan
+  // solicitudes, y con cinco deja de recibir (-32005).
+  retirar() {
+    retirando = Promise.race([pedir("disconnect").catch(() => {}), new Promise((listo) => setTimeout(listo, 2_000))]);
   },
 };

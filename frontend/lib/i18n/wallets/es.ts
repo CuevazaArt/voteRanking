@@ -44,8 +44,10 @@ export const WALLETS_ES = {
     abriendo: "Listo. Abriendo tu cuenta…",
     /** El botón que abre la ventana de una wallet web. Sin un toque, el navegador la bloquea. */
     abrir: (w: string) => `Abrir ${w}`,
-    /** Si su ventana quedó detrás. */
-    noSale: (w: string) => `¿No ves la ventana? Toca el ícono de ${w} en tu navegador.`,
+    /** La wallet pone ese aviso en inglés y no deja firmar sin marcar su casilla. Aquí va solo lo que es cierto: a dónde lo mandamos nosotros. */
+    avisoDeRed: (w: string) => `Al firmar, aquí y en cada voto, ${w} te avisa «You are not on Mainnet», porque todo pasa en la Testnet. Esta firma solo te deja entrar: no mueve dinero y no la mandamos a ningún ledger. Revisa que no diga ningún pago, marca la casilla y firma.`,
+    /** La solicitud puede quedarse en su ícono sin abrir nada, por ejemplo con la wallet en el panel lateral. */
+    noSale: (w: string) => `La solicitud ya está en ${w}. Si no se abrió su ventana, toca su ícono en la barra del navegador: ahí te espera.`,
     noSaleVentana: (w: string) => `¿No ves la ventana de ${w}? Puede estar detrás de esta. Si no se abrió nada, permite las ventanas emergentes en este sitio.`,
     noSaleAparato: (w: string) => `Mira la pantalla de tu ${w}: tiene que estar desbloqueada y con su app de XRP abierta.`,
   },
@@ -57,6 +59,8 @@ export const WALLETS_ES = {
     abre: (w: string) => `Abre ${w} para ver tu voto y firmarlo. Nosotros lo mandamos a XRPL.`,
     teToca: (w: string) => `Te toca: firma en ${w}`,
     que: (w: string) => `${w} abrió una ventana con tu voto. Revisa que diga Testnet y firma. Nosotros lo mandamos a XRPL.`,
+    /** `monto` ya trae su moneda. */
+    avisoDeRed: (w: string, monto: string) => `${w} abrió una ventana con tu voto y te avisa «You are not on Mainnet», porque votas en la Testnet. Revisa que el pago sea de ${monto}, marca la casilla y firma. Nosotros solo lo mandamos a la Testnet.`,
     enElAparato: (w: string) => `Revisa tu voto en la pantalla de tu ${w} y apruébalo. Nosotros lo mandamos a XRPL Testnet.`,
     cancelar: "Cancelar este voto",
   },
@@ -65,7 +69,8 @@ export const WALLETS_ES = {
     bloqueada: (w: string) => `${w} está bloqueada. Ábrela con tu contraseña y vuelve a intentarlo.`,
     otra_red: (w: string) => `${w} está en otra red. Cámbiala a XRPL Testnet y vuelve a intentarlo.`,
     sin_permiso: (w: string) => `${w} ya no está conectada con este sitio. Sal de tu cuenta aquí y conéctala otra vez.`,
-    espera: (w: string) => `${w} dejó de recibir solicitudes por un momento. Espera un poco y vuelve a intentarlo.`,
+    /** Ya tiene demasiadas sin contestar, o la persona dijo que no varias veces seguidas. */
+    espera: (w: string) => `${w} no recibe más solicitudes por ahora. Toca su ícono en la barra del navegador: si hay una esperando, contéstala ahí y vuelve aquí. Si no hay ninguna, espera un par de minutos e inténtalo otra vez.`,
     sin_cuenta: (w: string) => `${w} no compartió ninguna cuenta.`,
     sin_ventana: (w: string) => `Tu navegador no dejó que ${w} abriera su ventana. Permite las ventanas emergentes en este sitio y vuelve a intentarlo.`,
     sin_aparato: (w: string) => `No vemos tu ${w}. Conéctala, desbloquéala y vuelve a intentarlo.`,

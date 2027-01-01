@@ -22,6 +22,10 @@ Xaman stays as it was, and it is still the first option on a phone.
 3. With another wallet, the window stays open and says which step they are on. The first time there are **two approvals** in the wallet: sharing the account, and signing to come in. The second one is free and is never sent to the ledger.
 4. After that, **each vote is one approval**, with no code to scan and no other app.
 
+While the wallet waits for an answer, the site says where the request is: with Joey open in the side panel, its window may not come up, and the request waits behind the icon in the browser's toolbar. If the fan cancels on the page while connecting, the site also withdraws what was left waiting in Joey. If Joey stops taking requests, the site says to answer the one that is waiting, or to wait a couple of minutes.
+
+On Testnet, **Joey shows a warning on every signature**, "You are not on Mainnet", with a box to tick before signing. It is right: a signature doesn't say which network it is for. The site tells the fan before they sign, and only says what we guarantee: signing to come in has no payment and we don't send it anywhere, and we only send the vote to Testnet. Why that vote can't enter Mainnet is in section 2.
+
 With **Xyra** and **GHOSTSIG** there is one more tap before each signature: **Open Xyra**. Browsers only let a page open a window right after a tap, and by the time the payment is ready the first tap is too old. GHOSTSIG keeps its window open for a moment after sharing the account, so signing to come in needs no extra tap if our server answers in time.
 
 Someone without a wallet can create one in Xyra's window right there, so the first step waits up to ten minutes. The account still needs test XRP before it can vote, and the site says so.
@@ -127,10 +131,12 @@ An account needs test XRP before it can connect this way. If it has none, the si
 
 ## 6. Still to be verified
 
-**No real wallet has been tried yet**, other than Xaman. The tests use fake ones that answer like their code or their documentation says. With each real one, still to be seen: how it shows the notes of the vote, whether it keeps the payment exactly as handed out, and what it says when it is locked or on another network. If it changed anything, the vote would not be sent and the server log would say which fields came back.
+**Joey voted for real on January 1, 2027**, on Testnet: it connected, signed the payment exactly as handed out, and the vote was counted. Still to be tried with it: canceling in the wallet, canceling on the page and being on another network.
+
+None of the other five has been tried. The tests use fake ones that answer like their code or their documentation says. With each real one, still to be seen: how it shows the notes of the vote, whether it keeps the payment exactly as handed out, and what it says when it is locked or on another network. If it changed anything, the vote would not be sent and the server log would say which fields came back.
 
 With Xyra and GHOSTSIG, also how the phone comes back to the site after signing, and whether their window can answer when the site was opened from its icon on the home screen. Before opening them to everyone, two facts that their own pages say today: Xyra's security audit is not done yet, and GHOSTSIG is beta software without an audit. Otsu isn't in any extension store: today it is installed by building its code.
 
 MetaMask, Otsu and GHOSTSIG add a `Flags` field with a zero, or may add it: the server already accepts it.
 
-Sources (read on January 1, 2027): the code of https://github.com/XRPL-Commons/xrpl-connect (1.1.0), https://github.com/RomThpt/otsu-wallet and https://github.com/Peersyst/xrpl-snap, the published packages `@xyrawallet/sdk` 0.3.2 and `@crossmarkio/sdk` 0.4.0, and the pages https://www.xyra.now/developers and https://ghostsig.dev. Read on December 30, 2026: https://joeywallet.xyz/docs/browser-extension/api-reference, https://joeywallet.xyz/docs/browser-extension/errors, https://xrpl.org/docs/references/protocol/transactions/common-fields (`NetworkID` and what a copied transaction needs to be valid on another network) and https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/server_info (a Mainnet ledger number)
+Sources (read on January 1, 2027): the code of https://github.com/XRPL-Commons/xrpl-connect (1.1.0), https://github.com/RomThpt/otsu-wallet and https://github.com/Peersyst/xrpl-snap, the published packages `@xyrawallet/sdk` 0.3.2 and `@crossmarkio/sdk` 0.4.0, and the pages https://www.xyra.now/developers and https://ghostsig.dev. Read on December 30, 2026: https://joeywallet.xyz/docs/browser-extension/api-reference, https://joeywallet.xyz/docs/browser-extension/errors, https://joeywallet.xyz/docs/browser-extension/permissions (its limits: five requests waiting per site, and a pause after many rejections), https://xrpl.org/docs/references/protocol/transactions/common-fields (`NetworkID` and what a copied transaction needs to be valid on another network) and https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/server_info (a Mainnet ledger number)
