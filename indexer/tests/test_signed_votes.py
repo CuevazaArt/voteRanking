@@ -22,9 +22,8 @@ from voteranking_indexer.chains.xrpl import parse_entry
 from voteranking_indexer.config import Settings
 from voteranking_indexer.forum import Forum, ForumError
 from voteranking_indexer.memo import VoteMemo, parse_memos
-from voteranking_indexer.profiles import Social
 from voteranking_indexer.qr_del_voto import VoteQr
-from voteranking_indexer.signed_votes import SignedVotes, XrplNode, tx_id
+from voteranking_indexer.signed_votes import WALLETS, Doors, SignedVotes, XrplNode, tx_id
 from voteranking_indexer.xaman import WalletRequests
 
 PROJECT = Wallet.create().classic_address
@@ -102,8 +101,8 @@ def forum(pool, magos):  # los temas de ejemplo, en la base
     return Forum(pool, project_account=PROJECT, sites=(SITE,))
 
 
-def service(forum, node, reader, who="1", secret="el-secreto", **extra) -> SignedVotes:
-    return SignedVotes(forum, WalletRequests(forum, None, secret=secret, **extra), node, who=Social(who), secret=secret,
+def service(forum, node, reader, open="joey", trial="", secret="el-secreto", **extra) -> SignedVotes:
+    return SignedVotes(forum, WalletRequests(forum, None, secret=secret, **extra), node, doors=Doors(open, trial), secret=secret,
                        verdict=lambda tx, chain: reader.verdicts.get(tx), read_up_to=lambda chain: reader.up_to)
 
 
@@ -118,12 +117,12 @@ def member(forum, wallet: Wallet = ANA) -> dict:
     return forum.session(token, NOW)
 
 
-def ask(votes, wallet: Wallet = ANA, **what) -> dict:
-    return votes.ask(member(votes.forum, wallet), **{"topic": TOPIC, "candidate": MERLIN, **what})
+def ask(votes, wallet: Wallet = ANA, used: str = "joey", **what) -> dict:
+    return votes.ask(member(votes.forum, wallet), wallet=used, **{"topic": TOPIC, "candidate": MERLIN, **what})
 
 
-def send(votes, asked: dict, blob: str, wallet: Wallet = ANA) -> dict:
-    return votes.send(member(votes.forum, wallet), seal=asked["seal"], signed_blob=blob)
+def send(votes, asked: dict, blob: str, wallet: Wallet = ANA, used: str = "joey") -> dict:
+    return votes.send(member(votes.forum, wallet), wallet=used, seal=asked["seal"], signed_blob=blob)
 
 
 def fails(call, *args, **kwargs) -> str:
@@ -170,14 +169,14 @@ def test_a_wallet_without_test_xrp_is_told(votes, node):
 
 
 def test_boosts_need_an_adult_and_votes_need_a_session(votes, forum):
-    assert fails(votes.ask, None, topic=TOPIC, candidate=MERLIN) == "login_required"
+    assert fails(votes.ask, None, wallet="joey", topic=TOPIC, candidate=MERLIN) == "login_required"
     ana = member(forum)
     with forum.pool.connection() as conn:
         conn.execute("UPDATE forum_members SET age_range = 'teen'")
     teen = {**ana, "age_range": "teen"}
-    assert votes.ask(teen, topic=TOPIC, candidate=MERLIN)["tx"]
-    assert fails(votes.ask, teen, topic=TOPIC, candidate=MERLIN, amount=2_000) == "pay_age"
-    assert fails(votes.ask, {**ana, "method": "practice"}, topic=TOPIC, candidate=MERLIN) == "signature_required"
+    assert votes.ask(teen, wallet="joey", topic=TOPIC, candidate=MERLIN)["tx"]
+    assert fails(votes.ask, teen, wallet="joey", topic=TOPIC, candidate=MERLIN, amount=2_000) == "pay_age"
+    assert fails(votes.ask, {**ana, "method": "practice"}, wallet="joey", topic=TOPIC, candidate=MERLIN) == "signature_required"
 
 
 # ================= Recibirlo firmado =================
@@ -273,7 +272,7 @@ def test_the_seal_is_for_that_payment_only(votes, forum, node, reader):
     first, second = ask(votes), ask(votes, candidate=FAUST)
     assert first["seal"] != second["seal"]
     for seal in (second["seal"], "", "é", "0" * 64):
-        assert fails(votes.send, member(forum), seal=seal, signed_blob=signed(first["tx"])) == "vote_changed"
+        assert fails(votes.send, member(forum), wallet="joey", seal=seal, signed_blob=signed(first["tx"])) == "vote_changed"
     # Con el mismo secreto, un servidor que se reinició lo sigue reconociendo; con otro, no.
     blob = signed(first["tx"])
     assert fails(send, service(forum, node, reader, secret="otro"), first, blob) == "vote_changed"
@@ -295,7 +294,7 @@ def test_two_pages_at_once_send_it_once(votes, node, forum):
     asked, ana = ask(votes), member(forum)
     blob = signed(asked["tx"])
     with ThreadPoolExecutor(8) as pool:
-        outs = list(pool.map(lambda _: votes.send(ana, seal=asked["seal"], signed_blob=blob), range(16)))
+        outs = list(pool.map(lambda _: votes.send(ana, wallet="joey", seal=asked["seal"], signed_blob=blob), range(16)))
     assert node.sent == [blob] and all(out == outs[0] for out in outs)
 
 
@@ -384,27 +383,65 @@ def test_what_may_still_go_in_is_on_its_way(votes, node, says):
 # ================= El interruptor =================
 
 def test_off_unless_it_is_switched_on(forum, node, reader, monkeypatch):
-    off = service(forum, node, reader, who="")
-    assert off.offered is False and fails(ask, off) == "wallets_off" and fails(off.check, ANA.classic_address) == "wallets_off"
+    off = service(forum, node, reader, open="")
+    assert off.offered is None and fails(ask, off) == "wallets_off" and fails(off.check, ANA.classic_address, "joey") == "wallets_off"
     asked = ask(service(forum, node, reader))
     assert fails(send, off, asked, signed(asked["tx"])) == "wallets_off"
-    trial = service(forum, node, reader, who=f" {ANA.classic_address} ")
-    assert trial.offered == "trial" and "tx" in ask(trial)
-    assert fails(ask, trial, LEO) == "wallets_off" and fails(trial.check, LEO.classic_address) == "wallets_off"
-    assert service(forum, node, reader).offered is True
-    assert service(forum, None, reader).offered is False
+    assert service(forum, node, reader).offered == {"open": ["joey"], "trial": False}
+    assert service(forum, None, reader).offered is None
     # Solo en Testnet, que es donde se le pide a la wallet que firme.
     for chain in ("xrpl-mainnet", "xrpl-devnet"):
         monkeypatch.setattr(forum, "chain", chain)
-        assert service(forum, node, reader).offered is False
+        assert service(forum, node, reader).offered is None
+
+
+def test_each_wallet_has_its_own_switch(forum, node, reader):
+    """Abrir una no abre las demás, y cerrarla no cierra las otras."""
+    votes = service(forum, node, reader, open=" Xyra, joey,")
+    assert votes.offered == {"open": ["joey", "xyra"], "trial": False}
+    for wallet in WALLETS:
+        if wallet in ("joey", "xyra"):
+            assert "tx" in ask(votes, used=wallet)
+        else:
+            assert fails(ask, votes, used=wallet) == "wallets_off"
+    asked = ask(votes, used="xyra")
+    closed = service(forum, node, reader, open="joey")
+    assert fails(send, closed, asked, signed(asked["tx"]), used="xyra") == "wallets_off"
+    assert "tx" in ask(closed, used="joey")
+    assert not node.sent
+    # Sin decir con cuál, o con una que no existe, no se entrega nada.
+    for wallet in ("", "xaman", "no-existe"):
+        assert fails(ask, votes, used=wallet) == "wallets_off"
+
+
+def test_the_trial_opens_every_wallet_to_its_accounts_only(forum, node, reader):
+    trial = service(forum, node, reader, open="joey", trial=f" {ANA.classic_address} ")
+    assert trial.offered == {"open": ["joey"], "trial": True}
+    for wallet in WALLETS:
+        assert "tx" in ask(trial, used=wallet)
+        if wallet != "joey":
+            assert fails(ask, trial, LEO, used=wallet) == "wallets_off" and fails(trial.check, LEO.classic_address, wallet) == "wallets_off"
+    assert "tx" in ask(trial, LEO)
+    assert fails(ask, trial, used="no-existe") == "wallets_off"
+    anyone = service(forum, node, reader, open="", trial="1")
+    assert anyone.offered == {"open": [], "trial": True} and "tx" in ask(anyone, LEO, used="ghostsig")
+
+
+def test_a_name_we_do_not_know_opens_nothing(forum, node, reader, caplog):
+    assert service(forum, node, reader, open="joy").offered is None
+    assert "joy" in caplog.text
 
 
 def test_the_switch_comes_from_the_environment(monkeypatch):
-    monkeypatch.delenv("VR_OTRAS_WALLETS", raising=False)
-    assert Settings.from_env().other_wallets == "" and Settings.from_env().xrpl_node() is None
+    for name in ("VR_WALLETS_ABIERTAS", "VR_OTRAS_WALLETS"):
+        monkeypatch.delenv(name, raising=False)
+    assert (Settings.from_env().open_wallets, Settings.from_env().other_wallets, Settings.from_env().xrpl_node()) == ("", "", None)
     monkeypatch.setenv("VR_OTRAS_WALLETS", f" {ANA.classic_address} ")
     assert Settings.from_env().other_wallets == ANA.classic_address
     assert isinstance(Settings.from_env().xrpl_node(), XrplNode)
+    monkeypatch.delenv("VR_OTRAS_WALLETS")
+    monkeypatch.setenv("VR_WALLETS_ABIERTAS", " joey ")
+    assert Settings.from_env().open_wallets == "joey" and isinstance(Settings.from_env().xrpl_node(), XrplNode)
 
 
 # ================= El nodo =================
@@ -441,15 +478,15 @@ def test_only_a_test_node():
 
 # ================= De punta a punta =================
 
-def site(store, forum, node, who="1") -> TestClient:
+def site(store, forum, node, open="joey", trial="") -> TestClient:
     settings = Settings(project_account=PROJECT, xrpl_url="https://s.altnet.rippletest.net:51234", cost_unit_drops=1000, poll_seconds=5)
     requests = WalletRequests(forum, None)
     return TestClient(create_app(store, forum=forum, settings=settings, wallet_requests=requests, signed_votes=SignedVotes(
-        forum, requests, node, who=Social(who), secret="s", verdict=store.vote_verdict, read_up_to=store.last_block)))
+        forum, requests, node, doors=Doors(open, trial), secret="s", verdict=store.vote_verdict, read_up_to=store.last_block)))
 
 
 def enter(client: TestClient, wallet: Wallet) -> dict:
-    asked = client.post("/jury-room/sign-in/challenge", json={"address": wallet.classic_address, "other_wallet": True},
+    asked = client.post("/jury-room/sign-in/challenge", json={"address": wallet.classic_address, "wallet": "joey"},
                         headers={"X-VR-Sitio": SITE})
     assert asked.status_code == 200, asked.text
     blob = signed({"TransactionType": "AccountSet", "Account": wallet.classic_address, "Fee": "12", "Sequence": 40,
@@ -461,23 +498,23 @@ def enter(client: TestClient, wallet: Wallet) -> dict:
 
 def test_sign_in_vote_and_send_through_the_api(store, forum, node):
     client = site(store, forum, node)
-    assert client.get("/jury-room/me").json()["other_wallets"] is True
+    assert client.get("/jury-room/me").json()["other_wallets"] == {"open": ["joey"], "trial": False}
     ana = enter(client, ANA)
-    asked = client.post("/jury-room/signed-votes", json={"topic": TOPIC, "candidate": MERLIN, "amount": 1}, headers=ana).json()
-    out = client.post("/jury-room/signed-votes/send", json={"seal": asked["seal"], "signed_blob": signed(asked["tx"])}, headers=ana)
+    asked = client.post("/jury-room/signed-votes", json={"wallet": "joey", "topic": TOPIC, "candidate": MERLIN, "amount": 1}, headers=ana).json()
+    out = client.post("/jury-room/signed-votes/send", json={"wallet": "joey", "seal": asked["seal"], "signed_blob": signed(asked["tx"])}, headers=ana)
     assert out.status_code == 200 and out.json()["dispatched_result"] == "tesSUCCESS" and len(node.sent) == 1
     changed = client.post("/jury-room/signed-votes/send", headers=ana,
-                          json={"seal": asked["seal"], "signed_blob": signed(asked["tx"], Amount="9")})
+                          json={"wallet": "joey", "seal": asked["seal"], "signed_blob": signed(asked["tx"], Amount="9")})
     assert (changed.status_code, changed.json()["error"]) == (422, "vote_changed")
-    assert client.post("/jury-room/signed-votes", json={"topic": TOPIC, "candidate": MERLIN, "amount": 1}).status_code == 401
+    assert client.post("/jury-room/signed-votes", json={"wallet": "joey", "topic": TOPIC, "candidate": MERLIN, "amount": 1}).status_code == 401
 
 
 def test_the_same_signed_payment_again_is_one_vote(store, forum, node, pool):
     """Doble toque, reconexión y servidor reiniciado: una sola vez a la red, y un solo voto aunque el lector lo lea dos veces."""
     client = site(store, forum, node)
     ana = enter(client, ANA)
-    asked = client.post("/jury-room/signed-votes", json={"topic": TOPIC, "candidate": MERLIN, "amount": 1}, headers=ana).json()
-    body = {"seal": asked["seal"], "signed_blob": signed(asked["tx"])}
+    asked = client.post("/jury-room/signed-votes", json={"wallet": "joey", "topic": TOPIC, "candidate": MERLIN, "amount": 1}, headers=ana).json()
+    body = {"wallet": "joey", "seal": asked["seal"], "signed_blob": signed(asked["tx"])}
     first = client.post("/jury-room/signed-votes/send", json=body, headers=ana).json()
     assert client.post("/jury-room/signed-votes/send", json=body, headers=ana).json() == first
     assert len(node.sent) == 1
@@ -495,16 +532,16 @@ def test_the_same_signed_payment_again_is_one_vote(store, forum, node, pool):
 
 
 def test_switched_off_nothing_is_offered_and_xaman_goes_on(store, forum, node):
-    client = site(store, forum, node, who="")
+    client = site(store, forum, node, open="")
     assert "other_wallets" not in client.get("/jury-room/me").json()
-    refused = client.post("/jury-room/sign-in/challenge", json={"address": ANA.classic_address, "other_wallet": True})
+    refused = client.post("/jury-room/sign-in/challenge", json={"address": ANA.classic_address, "wallet": "joey"})
     assert (refused.status_code, refused.json()["error"]) == (404, "wallets_off")
     # El reto de siempre no cambia.
     assert client.post("/jury-room/sign-in/challenge", json={"address": ANA.classic_address}).status_code == 200
 
 
 def test_without_test_xrp_it_is_said_before_signing(store, forum, node):
-    client, asked = site(store, forum, node), {"address": ANA.classic_address, "other_wallet": True}
+    client, asked = site(store, forum, node), {"address": ANA.classic_address, "wallet": "joey"}
     node.sequences.clear()
     refused = client.post("/jury-room/sign-in/challenge", json=asked)
     assert (refused.status_code, refused.json()["error"]) == (409, "no_test_xrp")
@@ -513,8 +550,8 @@ def test_without_test_xrp_it_is_said_before_signing(store, forum, node):
 
 
 def test_a_trial_is_only_for_its_wallets(store, forum, node):
-    client = site(store, forum, node, who=ANA.classic_address)
-    assert client.get("/jury-room/me").json()["other_wallets"] == "trial"
+    client = site(store, forum, node, open="", trial=ANA.classic_address)
+    assert client.get("/jury-room/me").json()["other_wallets"] == {"open": [], "trial": True}
     assert enter(client, ANA)
-    refused = client.post("/jury-room/sign-in/challenge", json={"address": LEO.classic_address, "other_wallet": True})
+    refused = client.post("/jury-room/sign-in/challenge", json={"address": LEO.classic_address, "wallet": "joey"})
     assert (refused.status_code, refused.json()["error"]) == (403, "wallets_off")

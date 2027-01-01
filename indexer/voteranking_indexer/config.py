@@ -133,8 +133,10 @@ class Settings:
     # Que en Xaman solo pueda firmar la wallet conectada aquí (xaman.py, docs/FIRMA_EN_XAMAN.md,
     # sección 7). Vacío: apagado. Una lista de wallets: solo para ellas. "1": todas.
     only_connected: str = ""
-    # Votar con una wallet que no es Xaman (signed_votes.py, docs/OTHER_WALLETS.md). Vacío: apagado,
-    # y la web no nombra ninguna. Una lista de wallets: solo ellas, para probarlo. "1": todas.
+    # Votar con una wallet que no es Xaman (signed_votes.py, docs/OTHER_WALLETS.md). Vacías las dos:
+    # apagado, y la web no nombra ninguna. `open_wallets`: los nombres de las que ya puede usar
+    # cualquiera, separados por comas. `other_wallets`: las cuentas que prueban las demás.
+    open_wallets: str = ""
     other_wallets: str = ""
     # El sorteo de piezas únicas (draws.py, docs/SORTEO.md). APAGADO hasta que el
     # fundador lo encienda con VR_SORTEO=1: sin eso no se anuncia ningún sorteo, no
@@ -265,6 +267,7 @@ class Settings:
             vote_art=os.environ.get("VR_ARTE_DEL_VOTO", "").strip(),
             vote_qr=os.environ.get("VR_QR_DEL_VOTO", "").strip(),
             only_connected=os.environ.get("VR_SOLO_LA_CONECTADA", "").strip(),
+            open_wallets=os.environ.get("VR_WALLETS_ABIERTAS", "").strip(),
             other_wallets=os.environ.get("VR_OTRAS_WALLETS", "").strip(),
             draws=os.environ.get("VR_SORTEO", "").strip().lower() in {"1", "true", "si", "sí"},
             draws_site_only=os.environ.get("VR_SORTEO_SOLO_DEL_SITIO", "").strip().lower() not in {"0", "false", "no"},
@@ -465,7 +468,7 @@ class Settings:
 
     def xrpl_node(self):
         """El nodo con el que se arma y se manda el voto que firma otra wallet, o None si está apagado."""
-        if not self.other_wallets:
+        if not (self.open_wallets or self.other_wallets):
             return None
         from .signed_votes import XrplNode
 
