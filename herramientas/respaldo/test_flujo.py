@@ -79,6 +79,32 @@ case "$origen" in
 esac
 """
 
+PG_DUMP = "/usr/lib/postgresql/18/bin/pg_dump"
+
+PG_DUMP_DE_MENTIRA = r"""#!/usr/bin/env bash
+# `pg_dump ...`: una copia inventada, o una falla a media copia.
+set -eu
+printf 'pg_dump %s\n' "$*" >> "$REGISTRO"
+if [ "$*" = "--version" ]; then echo "pg_dump (PostgreSQL) 18.de-mentira"; exit 0; fi
+printf 'copia de prueba'
+if [ "${FALLA:-}" = "volcar" ]; then exit 1; fi
+"""
+
+DOCKER_DE_MENTIRA = r"""#!/usr/bin/env bash
+# `docker pull` contesta solo en los sitios de $SITIOS; `docker run` corre el pg_dump de mentira.
+set -eu
+printf 'docker %s\n' "$*" >> "$REGISTRO"
+if [ "$1" = "pull" ]; then
+  case " ${SITIOS:-} " in
+    *" ${3%%/*} "*) echo "$3"; exit 0 ;;
+  esac
+  echo "Error response from daemon: error from registry: Data limit exceeded" >&2
+  exit 1
+fi
+shift 3
+exec "$@"
+"""
+
 
 def lineas_que_corren() -> list[str]:
     """El flujo sin sus comentarios: lo que GitHub lee de verdad."""
@@ -136,7 +162,7 @@ class LoQueDiceElFlujo(unittest.TestCase):
 
     def test_la_copia_nunca_toca_el_disco_sin_cifrar(self):
         guion = paso("Copiar y cifrar")
-        self.assertRegex(guion, r"pg_dump [^\n]*\n\s*\| gpg ")
+        self.assertRegex(guion, r'"\$\{volcar\[@\]\}" --format=custom [^\n]* "\$URL" \\\n\s*\| gpg ')
         self.assertIn("--symmetric --cipher-algo AES256", guion)
         self.assertEqual(re.findall(r"--output (\S+)", guion), ["voteranking.dump.gpg"])
         self.assertNotIn(">", guion.replace("3<<<", ""))
@@ -233,6 +259,82 @@ class RevisarLosSecretos(unittest.TestCase):
             for valor in {**COMPLETO, **cambios}.values():
                 if valor:
                     self.assertNotIn(valor, r.stdout + r.stderr)
+
+
+@unittest.skipUnless(shutil.which("bash") and shutil.which("gpg"), "hacen falta bash y gpg")
+class CopiarYCifrar(unittest.TestCase):
+    SITIOS = ["public.ecr.aws", "mirror.gcr.io", "docker.io"]
+
+    def copiar(self, instalado: bool, sitios: str = "", falla: str = ""):
+        """Corre el paso con un pg_dump y un docker de mentira, y un gpg de verdad."""
+        with tempfile.TemporaryDirectory() as tmp:
+            carpeta = Path(tmp)
+            programas = carpeta / "programas"
+            programas.mkdir()
+            for nombre, guion in (("pg_dump", PG_DUMP_DE_MENTIRA), ("docker", DOCKER_DE_MENTIRA)):
+                programa = programas / nombre
+                programa.write_text(guion, encoding="utf-8")
+                programa.chmod(programa.stat().st_mode | stat.S_IXUSR)
+            registro = carpeta / "llamadas.txt"
+            registro.touch()
+            guion = paso("Copiar y cifrar")
+            self.assertEqual(guion.count(PG_DUMP), 1)
+            guion = guion.replace(PG_DUMP, str(programas / "pg_dump") if instalado else str(carpeta / "no-esta"))
+            r = correr(
+                guion,
+                {"URL": COMPLETO["URL"], "FRASE": COMPLETO["FRASE"], "SITIOS": sitios, "FALLA": falla,
+                 "REGISTRO": str(registro), "PATH": f"{programas}{os.pathsep}{os.environ['PATH']}"},
+                carpeta,
+            )
+            copia = carpeta / "voteranking.dump.gpg"
+            abierta = None
+            if r.returncode == 0:
+                self.assertNotIn(b"copia de prueba", copia.read_bytes())
+                abierta = subprocess.run(
+                    ["gpg", "--batch", "--quiet", "--pinentry-mode", "loopback", "--passphrase", COMPLETO["FRASE"],
+                     "--decrypt", str(copia)],
+                    env={"PATH": os.environ["PATH"], "HOME": str(carpeta)}, capture_output=True, timeout=60,
+                ).stdout
+            return r, abierta, registro.read_text(encoding="utf-8").splitlines()
+
+    def descargas(self, llamadas: list[str]) -> list[str]:
+        return [linea.split()[-1].split("/")[0] for linea in llamadas if linea.startswith("docker pull")]
+
+    def test_con_el_programa_instalado_no_descarga_nada(self):
+        r, abierta, llamadas = self.copiar(instalado=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(abierta, b"copia de prueba")
+        self.assertFalse([linea for linea in llamadas if linea.startswith("docker")])
+        self.assertIn("--exclude-table-data=*.daily_salts", llamadas[-1])
+
+    def test_sin_el_programa_pide_la_imagen_a_un_sitio_tras_otro(self):
+        for cuantos, sitio in enumerate(self.SITIOS, start=1):
+            r, abierta, llamadas = self.copiar(instalado=False, sitios=sitio)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(abierta, b"copia de prueba")
+            self.assertEqual(self.descargas(llamadas), self.SITIOS[:cuantos])
+
+    def test_si_ningun_sitio_contesta_falla_y_lo_dice(self):
+        r, _, llamadas = self.copiar(instalado=False)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("::error::", r.stdout)
+        self.assertEqual(self.descargas(llamadas), self.SITIOS)
+
+    def test_si_la_copia_se_corta_falla(self):
+        for instalado in (True, False):
+            r, _, _ = self.copiar(instalado=instalado, sitios="docker.io", falla="volcar")
+            self.assertNotEqual(r.returncode, 0)
+
+    def test_el_registro_no_escribe_la_base_ni_la_frase(self):
+        for instalado in (True, False):
+            r, _, _ = self.copiar(instalado=instalado, sitios="docker.io")
+            for secreto in (COMPLETO["URL"], COMPLETO["FRASE"]):
+                self.assertNotIn(secreto, r.stdout + r.stderr)
+
+    @unittest.skipUnless(os.access(PG_DUMP, os.X_OK), "este equipo no trae PostgreSQL 18")
+    def test_el_programa_instalado_es_de_la_version_de_la_base(self):
+        version = subprocess.run([PG_DUMP, "--version"], capture_output=True, text=True, timeout=60).stdout
+        self.assertRegex(version, r"\b18\.")
 
 
 @unittest.skipUnless(shutil.which("bash"), "hace falta bash")
