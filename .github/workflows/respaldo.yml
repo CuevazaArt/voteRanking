@@ -87,9 +87,26 @@ jobs:
           set -euo pipefail
           # Sin las sales de la huella diaria (indexer/.../huella.py): se borran en dos
           # días para que nadie deshaga una huella, y una copia las guardaría 14.
-          # pg_dump de la misma versión mayor que la base (PostgreSQL 18), desde el espejo público de la imagen oficial.
-          docker run --rm -e URL public.ecr.aws/docker/library/postgres:18 \
-            sh -c 'pg_dump --format=custom --no-owner --no-privileges --exclude-table-data="*.daily_salts" "$URL"' \
+          # pg_dump de la misma versión mayor que la base (PostgreSQL 18). El runner ya lo
+          # trae instalado: no hay nada que descargar. Si un día no lo trae, sale de la
+          # imagen oficial, pedida a tres sitios: el espejo de Amazon tiene un tope de
+          # descarga que comparten todos y dejó sin copia el 31 de diciembre de 2026.
+          programa=/usr/lib/postgresql/18/bin/pg_dump
+          if [ -x "$programa" ]; then
+            volcar=("$programa")
+          else
+            imagen=""
+            for i in public.ecr.aws/docker/library/postgres:18 mirror.gcr.io/library/postgres:18 docker.io/library/postgres:18; do
+              if docker pull --quiet "$i"; then imagen="$i"; break; fi
+            done
+            if [ -z "$imagen" ]; then
+              echo "::error::Ningún sitio dejó descargar la imagen de PostgreSQL. No se guardó ninguna copia."
+              exit 1
+            fi
+            volcar=(docker run --rm "$imagen" pg_dump)
+          fi
+          "${volcar[@]}" --version
+          "${volcar[@]}" --format=custom --no-owner --no-privileges --exclude-table-data="*.daily_salts" "$URL" \
             | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 \
                   --output voteranking.dump.gpg 3<<<"$FRASE"
           ls -l voteranking.dump.gpg

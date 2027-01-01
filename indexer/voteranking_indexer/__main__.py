@@ -106,6 +106,14 @@ def start_draws(draws) -> None:
     threading.Thread(target=run_draws, args=(draws,), name="sorteo", daemon=True).start()
 
 
+def start_keeper(keeper) -> None:
+    """Echa a andar a quien mantiene lo público en memoria (public_memory.py), si está encendida."""
+    if not keeper.memory.on:
+        return
+    log.info("Lo público sale de la memoria. Tope: %d segundos", keeper.memory.seconds)
+    threading.Thread(target=keeper.run, name="memoria", daemon=True).start()
+
+
 def start_panel(panel) -> None:
     """Echa a andar la vuelta del panel de IA (ai_panel.py), si está encendido."""
     if panel is None or not panel.enabled:
@@ -223,7 +231,8 @@ def main() -> None:
         if command == "serve":
             # Quien espera su voto en la web adelanta la siguiente lectura.
             bell = Bell()
-        app = create_app(store, settings, vote_awaited=bell.ring if bell else None)
+        # Solo con el lector en este proceso se sabe aquí que llegó un voto (public_memory.py).
+        app = create_app(store, settings, vote_awaited=bell.ring if bell else None, remember=command == "serve")
         if bell:
             threading.Thread(
                 target=run_forever, args=(settings, store, bell, app.state.settle_votes), name="lector", daemon=True
@@ -232,6 +241,7 @@ def main() -> None:
             # La vuelta del sorteo va donde va el lector. Apagado, no arranca.
             start_draws(app.state.draws)
             start_panel(app.state.panel)
+            start_keeper(app.state.keeper)
         uvicorn.run(app, host="0.0.0.0", port=port())
     elif command == "migrate":
         open_store(settings)
