@@ -38,6 +38,7 @@ export const joey: Firmante = {
   id: "joey",
   label: "Joey",
   conseguir: "https://joeywallet.xyz/extension",
+  donde: "extension",
 
   esta: () => proveedor() !== null,
 

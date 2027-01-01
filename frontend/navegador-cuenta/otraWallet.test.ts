@@ -56,8 +56,22 @@ after(async () => { await navegador?.close(); servidor?.kill(); });
 
 type Mundo = { dentro: boolean; contado: boolean; candidato: string; llamadas: string[]; codigo: string[]; dicho: Promise<unknown>[] };
 
+const TODAS = { open: ["xyra", "ghostsig", "joey", "crossmark", "otsu", "metamask"], trial: false };
+const EN_PRUEBA = { open: [], trial: true };
+const SOLO_JOEY = { open: ["joey"], trial: false };
+
+/** La página de Xyra, de mentira: avisa que cargó y contesta cuando la persona aprueba. */
+const XYRA = `<!doctype html><html lang="en"><title>Xyra</title><h1>Xyra</h1><button id="si">Approve</button><button id="no">Reject</button><script>
+  const sitio = window.opener, entra = location.pathname === "/connect";
+  const manda = (que) => sitio.postMessage(que, "*");
+  window.addEventListener("message", (e) => { if (e.data?.type === "XYRA_SITE_HELLO") document.title = "Xyra lista"; });
+  manda({ type: "XYRA_WALLET_READY" });
+  si.onclick = () => manda(entra ? { type: "CONNECT_RESPONSE", address: "${ANA}", publicKey: "ED00", network: "xrpl-testnet" } : { type: "SIGN_RESPONSE", tx_blob: "${HEX}", hash: "x" });
+  no.onclick = () => manda(entra ? { type: "CONNECT_RESPONSE", address: "" } : { type: "SIGN_RESPONSE", tx_blob: "" });
+</script></html>`;
+
 /** `otras`: lo que contesta el servidor. `instalada`: la extensión está en este navegador. */
-async function visita({ celular = false, idioma = "en", otras = true as boolean | "trial", instalada = true, llega = "", ancho = 390 } = {}) {
+async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typeof TODAS | null, instalada = true, llega = "", ancho = 390 } = {}) {
   const m: Mundo = { dentro: false, contado: false, candidato: "", llamadas: [], codigo: [], dicho: [] };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
@@ -122,6 +136,7 @@ async function visita({ celular = false, idioma = "en", otras = true as boolean 
   });
   await contexto.route("https://xumm.app/**", (ruta) => ruta.fulfill({ contentType: "text/html", body: "<title>Xaman</title>" }));
   await contexto.routeWebSocket(/xumm\.app/, () => {});
+  await contexto.route("https://wallet.xyra.now/**", (ruta) => ruta.fulfill({ contentType: "text/html", body: XYRA }));
   contexto.on("response", (r) => {
     if (r.url().includes("/_next/static/")) m.dicho.push(r.text().then((t) => m.codigo.push(t), () => {}));
   });
@@ -130,7 +145,7 @@ async function visita({ celular = false, idioma = "en", otras = true as boolean 
   const pagina = await contexto.newPage();
   await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful${llega}`, { waitUntil: "networkidle" });
   /** ¿Lo que descargó trae algo de otra wallet? */
-  const descargo = async () => { await Promise.all(m.dicho); return m.codigo.some((c) => /joey|wallets-sheet/i.test(c)); };
+  const descargo = async () => { await Promise.all(m.dicho); return m.codigo.some((c) => /joey|wallet\.xyra|ghostsig\.dev|wallets-sheet/i.test(c)); };
   return { m, contexto, pagina, descargo };
 }
 
@@ -162,7 +177,7 @@ const VENTANA = "dialog.wallets-sheet[open]";
 const HOJA = "dialog.sheet[open][aria-labelledby=voto-titulo]";
 
 test("apagado, o en prueba sin la puerta, conectar va directo a Xaman y no se descarga nada nuevo", async () => {
-  for (const otras of [false, "trial"] as const) {
+  for (const otras of [null, EN_PRUEBA]) {
     const { contexto, pagina, descargo } = await visita({ otras });
     try {
       await abrirHoja(pagina);
@@ -171,8 +186,8 @@ test("apagado, o en prueba sin la puerta, conectar va directo a Xaman y no se de
       await hoja(pagina).getByRole("button", { name: EN.voto.hoja.unaFirma.yaTengo }).click();
       await pidio;
       assert.equal(await ventana(pagina).count(), 0);
-      assert.equal(await descargo(), false, String(otras));
-      assert.equal(await pagina.getByText(/joey/i).count(), 0);
+      assert.equal(await descargo(), false, JSON.stringify(otras));
+      assert.equal(await pagina.getByText(/joey|xyra/i).count(), 0);
     } finally {
       await contexto.close();
     }
@@ -189,7 +204,7 @@ test("encendido, quien no la abre tampoco descarga la ventana", async () => {
 });
 
 test("en la computadora: la puerta de prueba, conectar con dos aprobaciones y votar", async () => {
-  const { contexto, pagina, m } = await visita({ otras: "trial", llega: "?wallets=try" });
+  const { contexto, pagina, m } = await visita({ otras: EN_PRUEBA, llega: "?wallets=try" });
   try {
     await pagina.locator(".wallet-chip button, button.wallet-chip").filter({ hasText: EN.wallet.conectar }).first().click();
     await ventana(pagina).waitFor();
@@ -249,12 +264,65 @@ test("con el teclado: Escape cancela y cierra, y el foco vuelve a donde estaba",
   }
 });
 
+for (const celular of [true, false]) {
+  test(`sin instalar nada: conecta y vota con la ventana de la wallet (${celular ? "celular" : "computadora"})`, async () => {
+    const { contexto, pagina, m } = await visita({ celular, otras: TODAS, instalada: false });
+    /** Toca algo que abre la ventana de la wallet, y espera a que cargue. */
+    const abre = async (que: () => Promise<void>) => {
+      const [suya] = await Promise.all([contexto.waitForEvent("page"), que()]);
+      await suya.waitForFunction(() => document.title === "Xyra lista");
+      return suya;
+    };
+    const aqui = celular ? "celular" : "computadora";
+    try {
+      await abrirHoja(pagina);
+      await hoja(pagina).getByRole("button", { name: EN.voto.hoja.unaFirma.yaTengo }).click();
+      await ventana(pagina).waitFor();
+      await cumple(pagina, VENTANA, "elegir");
+      await pagina.screenshot({ path: `${CAPTURAS}wallet-web-1-elegir-${aqui}.png` });
+      const una = await abre(() => ventana(pagina).getByRole("button", { name: /Xyra/ }).click());
+      assert.equal(una.url(), "https://wallet.xyra.now/connect?network=xrpl-testnet");
+      await cumple(pagina, VENTANA, "paso 1");
+      await una.getByRole("button", { name: "Approve" }).click();
+      await enfocado(pagina, WALLETS_EN.conectar.abrir("Xyra"));
+      assert.equal(una.isClosed(), true);
+      await cumple(pagina, VENTANA, "paso 2");
+      await pagina.screenshot({ path: `${CAPTURAS}wallet-web-2-firmar-${aqui}.png` });
+      const dos = await abre(() => ventana(pagina).getByRole("button", { name: WALLETS_EN.conectar.abrir("Xyra") }).click());
+      await dos.getByRole("button", { name: "Approve" }).click();
+      await ventana(pagina).waitFor({ state: "detached" });
+
+      // La hoja del voto sigue abierta detrás: primero no la firma, y luego sí.
+      const votar = async (boton: string) => {
+        await hoja(pagina).locator(".choices button").first().click();
+        const abridor = hoja(pagina).getByRole("button", { name: WALLETS_EN.conectar.abrir("Xyra") });
+        await abridor.waitFor();
+        await cumple(pagina, HOJA, "el voto está listo");
+        await pagina.screenshot({ path: `${CAPTURAS}wallet-web-3-voto-${aqui}.png` });
+        const suya = await abre(() => abridor.click());
+        const pedida = JSON.parse(atob(new URL(suya.url()).searchParams.get("tx")!));
+        assert.deepEqual([pedida.Account, pedida.Amount, pedida.LastLedgerSequence], [ANA, "1", 5100]);
+        await suya.getByRole("button", { name: boton }).click();
+      };
+      await votar("Reject");
+      await hoja(pagina).getByText(EN.voto.hoja.errores.cancelada).waitFor();
+      assert.ok(!m.llamadas.includes("signed-votes/send"));
+      await votar("Approve");
+      await hoja(pagina).getByRole("heading", { name: EN.voto.hoja.titulo.confirmado }).waitFor();
+      assert.equal(m.llamadas.filter((l) => l === "signed-votes/send").length, 1);
+      assert.equal(contexto.pages().length, 1, "quedó abierta una ventana de la wallet");
+    } finally {
+      await contexto.close();
+    }
+  });
+}
+
 for (const { codigo: idioma } of IDIOMAS) {
   test(`la ventana cabe y se entiende, en el celular y en la computadora (${idioma})`, async () => {
     const t = DICCIONARIOS[idioma];
     const w = TEXTOS[idioma];
     for (const [nombre, como] of [["celular", { celular: true, instalada: false, ancho: 320 }], ["computadora", { instalada: false }]] as const) {
-      const { contexto, pagina } = await visita({ idioma, ...como });
+      const { contexto, pagina } = await visita({ idioma, otras: TODAS, ...como });
       try {
         await abrirHoja(pagina, t.voto.mesa.votar);
         const otra = hoja(pagina).getByRole("button", { name: w.otras });
@@ -263,6 +331,7 @@ for (const { codigo: idioma } of IDIOMAS) {
         if (idioma === "en") await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-hoja-${nombre}.png` });
         await otra.click();
         await ventana(pagina).getByRole("heading", { name: w.ventana.titulo }).waitFor();
+        if (nombre === "computadora") await ventana(pagina).locator(".wallets-faltan > summary").click(); // de dónde se baja cada una
         await cumple(pagina, VENTANA, `${idioma} ${nombre}: la ventana`);
         await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-ventana-${nombre}-${idioma}.png` });
       } finally {

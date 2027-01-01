@@ -17,6 +17,8 @@ import { NoFirmo, type Firmante, type Motivo, type Transaccion } from "./tipos.t
 export const TOPES = { conectar: 170_000, firma: 300_000, reintento: 2_000, reintentos: 15 };
 
 type Codigo = keyof TextosDeWallets["errores"];
+/** Lo que se arregla con algo que le toca hacer a la persona. */
+const PIDE_ALGO = new Set<Codigo>(["bloqueada", "otra_red", "sin_ventana", "sin_aparato", "app_cerrada"]);
 
 /** Lo que falló con otra wallet. Trae ya la frase para la persona, en su idioma. */
 export class ProblemaDeOtraWallet extends Error {
@@ -29,12 +31,13 @@ export class ProblemaDeOtraWallet extends Error {
     super(frase);
     this.code = code;
     if (code === "no_test_xrp") this.red = "terNO_ACCOUNT";
-    this.familia = code === "falla" || code === "sin_mandar" ? "error" : code === "bloqueada" || code === "otra_red" ? "toca" : "fallo";
+    this.familia = code === "falla" || code === "sin_mandar" ? "error" : PIDE_ALGO.has(code) ? "toca" : "fallo";
   }
 }
 
-/** Lo que la persona está haciendo en su wallet, para que la ventana lo diga. */
-export type Avance = null | "cuenta" | "firma" | "abriendo";
+/** Lo que la persona está haciendo en su wallet, para que la ventana lo diga. `abrir`: antes tiene
+ * que tocar un botón nuestro, que es lo que abre la ventana de su wallet. */
+export type Avance = { paso: "cuenta" | "firma" | "abriendo"; abrir?: () => void } | null;
 let avance: Avance = null;
 const mirones = new Set<() => void>();
 const avanzar = (a: Avance) => { avance = a; for (const m of [...mirones]) m(); };
@@ -69,6 +72,13 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
   };
   /** En otra red no se le pide ninguna firma. */
   const soloEnTestnet = async () => { if (!(await firmante.enTestnet())) throw problema("otra_red"); };
+  /** Si la wallet abre su propia ventana, espera a que la persona toque el botón que la abre: sin un
+   * toque justo antes, el navegador la bloquea. `ofrecer` enseña ese botón, o lo quita. */
+  const conSuVentana = async (ofrecer: (abrir?: () => void) => void, enEspera: <T>(p: Promise<T>) => Promise<T>) => {
+    if (firmante.donde === "ventana" && !firmante.sigueAbierta?.()) {
+      await enEspera(new Promise<void>((tocado) => ofrecer(() => { ofrecer(); tocado(); })));
+    } else ofrecer();
+  };
   const mia = () => {
     const r = otraRecordada();
     return r?.id === id ? r.address : null;
@@ -90,18 +100,19 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
       const vence = Date.now() + TOPES.conectar;
       const espera = <T>(promesa: Promise<T>) => conTope(promesa, Math.max(0, vence - Date.now()), () => problema("tarda"), signal);
       try {
-        avanzar("cuenta");
+        avanzar({ paso: "cuenta" });
         alAbrir?.();
         const cuenta = await espera(firmante.conectar());
         await espera(soloEnTestnet());
-        const reto = await espera(mandar<{ nonce: string; memo: XrplMemo }>("sign-in/challenge", { address: cuenta, other_wallet: true }));
-        avanzar("firma");
+        const reto = await espera(mandar<{ nonce: string; memo: XrplMemo }>("sign-in/challenge", { address: cuenta, wallet: id }));
+        await conSuVentana((abrir) => avanzar({ paso: "firma", abrir }), espera);
         const firmado = await espera(firmante.firmar(signInTransaction(cuenta, reto.memo), cuenta, false));
-        avanzar("abriendo");
+        avanzar({ paso: "abriendo" });
         const { member } = await espera(mandar<{ member: Member }>("sign-in", { nonce: reto.nonce, signed_blob: firmado }));
         recordarOtra({ id, address: member.address });
         return { address: member.address, member };
       } catch (err) {
+        if (!(err instanceof NoFirmo)) firmante.soltar?.();
         throw err instanceof Cancelada ? new WalletProblem("cancelada") : traducir(err);
       } finally {
         avanzar(null);
@@ -133,19 +144,23 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
       if (!cuenta) throw problema("sin_permiso");
       try {
         await conTope(soloEnTestnet(), 10_000, () => problema("falla"), signal);
-        const dado = await conTope(mandar<Entregado>("signed-votes", { topic, candidate, move: Boolean(move), amount }), 30_000, () => problema("falla"), signal);
+        const dado = await conTope(mandar<Entregado>("signed-votes", { wallet: id, topic, candidate, move: Boolean(move), amount }), 30_000, () => problema("falla"), signal);
         if (dado.before) {
           const { txid, hex, ...antes } = dado.before;
           return { signed: true, txid, hex, before: { target: { galaxy, topic: antes.topic, candidate: antes.candidate, move: antes.move }, amount: antes.amount } };
         }
-        alPedir?.({ link: "", pushed: false, aqui: true, qrDelVoto: dado.vote_qr });
+        // El plazo corre desde que se armó el pago, también mientras no toca el botón.
+        const vence = Date.now() + TOPES.firma;
+        const espera = <T>(promesa: Promise<T>) => conTope(promesa, Math.max(0, vence - Date.now()), () => problema("vote_expired"), signal);
+        await conSuVentana((abrir) => alPedir?.({ link: "", pushed: false, aqui: true, qrDelVoto: dado.vote_qr, ...(abrir ? { abrir } : {}) }), espera);
         opened?.();
         // Si la persona cancela aquí, lo que firme después en su wallet no se manda.
-        const firmado = await conTope(firmante.firmar(dado.tx, cuenta, true), TOPES.firma, () => problema("vote_expired"), signal);
+        const firmado = await espera(firmante.firmar(dado.tx, cuenta, true));
         const { txid, hex, dispatched_result } = await entregar(dado.seal, firmado);
         if (dispatched_result) dispatched?.(dispatched_result);
         return { signed: true, txid, hex };
       } catch (err) {
+        if (!(err instanceof NoFirmo)) firmante.soltar?.();
         if (err instanceof NoFirmo && err.motivo === "cancelada") return { signed: false };
         throw traducir(err);
       }
@@ -160,7 +175,7 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
   async function entregar(seal: string, signed_blob: string): Promise<Mandado> {
     for (let i = 0; ; i++) {
       try {
-        return await mandar<Mandado>("signed-votes/send", { seal, signed_blob });
+        return await mandar<Mandado>("signed-votes/send", { wallet: id, seal, signed_blob });
       } catch (err) {
         if (!(err instanceof ForumProblem) || !SE_REPITE.has(err.code)) throw err;
         if (i >= TOPES.reintentos) throw problema("sin_mandar");

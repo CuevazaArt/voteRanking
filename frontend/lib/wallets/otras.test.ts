@@ -14,7 +14,7 @@ const PAGO = { TransactionType: "Payment", Account: ANA, Destination: "rProyecto
 
 type Llamada = { metodo: string; params: Record<string, unknown> };
 const s = {
-  otras: true as unknown, sesion: null as string | null, orden: [] as string[], cuerpos: {} as Record<string, unknown[]>,
+  otras: { open: ["joey"] } as unknown, sesion: null as string | null, orden: [] as string[], cuerpos: {} as Record<string, unknown[]>,
   falla: {} as Record<string, [number, string][]>, antes: null as object | null,
 };
 const joey = {
@@ -31,6 +31,13 @@ const extension = {
     return method === "connect" ? { accounts: joey.cuentas, chain: joey.red } : { tx_blob: HEX, hash: "x", tx_json: {} };
   },
 };
+/** La ventana de una wallet web: lo que se abrió, lo que se le dijo y quién la cerró. */
+type Hija = { url: string; nombre: string; closed: boolean; recibio: unknown[]; close(): void; postMessage(que: unknown, para: string): void };
+const web = { hijas: [] as Hija[], deja: true };
+const dice = (hija: Hija, data: object, { origen = new URL(hija.url).origin, de = hija as unknown } = {}, ms = 60) => act(async () => {
+  p.window.dispatchEvent(Object.defineProperties(new p.window.Event("message"), { data: { value: data }, origin: { value: origen }, source: { value: de } }));
+  await respiro(ms);
+});
 const miembro = () => s.sesion && { address: s.sesion, role: "fan", age: "adult" };
 const p = ponerPagina(async (url, init) => {
   const ruta = url.pathname.replace("/api/forum/", "");
@@ -59,6 +66,12 @@ Object.assign(globalThis, { WebSocket: class { close() {} } });
 class Observador { observe() {} unobserve() {} disconnect() {} }
 Object.assign(globalThis, { IntersectionObserver: Observador, ResizeObserver: Observador });
 p.window.Element.prototype.scrollIntoView = () => {};
+p.window.open = ((url: string, nombre: string) => {
+  if (!web.deja) return null;
+  const hija: Hija = { url, nombre, closed: false, recibio: [], close() { this.closed = true; }, postMessage(que, para) { assert.equal(para, new URL(url).origin); this.recibio.push(que); } };
+  web.hijas.push(hija);
+  return hija;
+}) as never;
 const aparato = { computadora: true };
 p.window.matchMedia = ((que: string) => ({ matches: /min-width: 720px/.test(que) && aparato.computadora, addEventListener() {}, removeEventListener() {} })) as never;
 
@@ -71,11 +84,13 @@ const { AppRouterContext } = await import("next/dist/shared/lib/app-router-conte
 const { EN } = await import("../i18n/en.ts");
 const { WALLETS_EN } = await import("../i18n/wallets/en.ts");
 const { emptyStatus } = await import("../vote.ts");
-const { conOtras, seOfrecenOtras, CLAVE_DE_OTRA_WALLET } = await import("./cualWallet.ts");
+const { conOtras, lasQueSeOfrecen, CLAVE_DE_OTRA_WALLET } = await import("./cualWallet.ts");
 const { TOPES } = await import("./otras/conector.ts");
+const { RITMO } = await import("./otras/ventanaWeb.ts");
 const { familiaDe } = await import("../lenguaje.ts");
 const { act, createElement: h, useState } = React;
 Object.assign(TOPES, { reintento: 5, reintentos: 3 });
+RITMO.mirar = 20;
 
 const fila = (candidate: string, position: number) => ({ candidate, name: candidate, votes: 3, position, rank: position }) as never;
 const conto = { accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0, candidate: "mango", candidate_votes: 4, rank: 1 } as unknown as VoteVerdict;
@@ -110,8 +125,9 @@ const abrirSitio = async () => {
 after(cerrarSitio);
 beforeEach(async () => {
   await cerrarSitio();
-  Object.assign(s, { otras: true, sesion: null, orden: [], cuerpos: {}, falla: {}, antes: null });
+  Object.assign(s, { otras: { open: ["joey"], trial: false }, sesion: null, orden: [], cuerpos: {}, falla: {}, antes: null });
   Object.assign(joey, { llamadas: [], falla: {}, cuentas: [{ address: ANA }], red: "xrpl:1", pausa: null });
+  Object.assign(web, { hijas: [], deja: true });
   aparato.computadora = true;
   confirmado = [];
   p.window.localStorage.clear();
@@ -150,20 +166,20 @@ test("apagado, conectar va directo a Xaman y nada nombra ni descarga otra wallet
 });
 
 test("en prueba, solo la ve quien abrió la puerta", () => {
-  assert.equal(seOfrecenOtras("trial", ""), false);
-  assert.equal(seOfrecenOtras("trial", "?wallets=no"), false);
-  assert.equal(seOfrecenOtras("trial", "?a=1&wallets=try"), true);
-  assert.equal(seOfrecenOtras("trial", ""), true); // este navegador ya la abrió
-  assert.equal(seOfrecenOtras(undefined, "?wallets=try"), false); // apagado manda
-  assert.equal(seOfrecenOtras(false, ""), false);
-  assert.equal(seOfrecenOtras(true, ""), true);
+  const prueba = { open: ["joey"], trial: true };
+  assert.deepEqual(lasQueSeOfrecen(prueba, ""), ["joey"]); // las abiertas, a cualquiera
+  assert.deepEqual(lasQueSeOfrecen({ open: [], trial: true }, "?wallets=no"), []);
+  assert.equal(lasQueSeOfrecen(prueba, "?a=1&wallets=try"), "todas");
+  assert.equal(lasQueSeOfrecen({ open: [], trial: true }, ""), "todas"); // este navegador ya la abrió
+  // Apagado manda, y un servidor anterior no dice cuáles.
+  for (const dicho of [undefined, false, true, "trial", null, {}, { open: "joey" }, { open: [], trial: false }]) assert.deepEqual(lasQueSeOfrecen(dicho, "?wallets=try"), []);
 });
 
 test("lo que viaja con el sitio no trae la ventana, las otras wallets ni sus textos", () => {
   const leer = (ruta: string) => readFileSync(new URL(`../../${ruta}`, import.meta.url), "utf8");
   for (const ruta of ["components/WalletProvider.tsx", "components/VoteSheet.tsx", "components/PrimeraVez.tsx", "lib/wallets/index.ts", "lib/wallets/cualWallet.ts"]) {
     const codigo = leer(ruta);
-    assert.doesNotMatch(codigo, /joey/i, ruta);
+    assert.doesNotMatch(codigo, /joey|wallet\.xyra|ghostsig\.dev/i, ruta);
     for (const linea of codigo.split("\n").filter((l) => /^import (?!type)/.test(l))) {
       assert.doesNotMatch(linea, /otras|VentanaDeWallets|OtraWallet"|i18n\/wallets/, `${ruta}: ${linea}`);
     }
@@ -193,7 +209,7 @@ test("en el celular se va directo a Xaman, y la ventana dice dónde funciona la 
   await act(async () => { w.cancelConnect(); await respiro(20); });
   await abrirHoja("mango");
   await tocar(hoja(), "Use another wallet");
-  assert.match(ventana()!.textContent!, /On your phone.*Xaman.*On your computer.*Joey works here from a computer/s);
+  assert.match(ventana()!.textContent!, /On your phone.*Xaman.*From a computer you can also use Joey\./s);
   assert.equal([...ventana()!.querySelectorAll("button.wallets-una")].length, 1);
   await tocar(ventana()!, /Close/);
   assert.equal(ventana(), null);
@@ -233,7 +249,7 @@ test("conecta con dos aprobaciones: compartir la cuenta y firmar el reto, sin ma
   assert.deepEqual(pedidas()[1].params, {
     tx_json: { TransactionType: "AccountSet", Account: ANA, Memos: [{ Memo: { MemoType: "AA", MemoData: "BB" } }] }, account: ANA, chain: "xrpl:1", autofill: true,
   });
-  assert.deepEqual(s.cuerpos["sign-in/challenge"], [{ address: ANA, other_wallet: true }]);
+  assert.deepEqual(s.cuerpos["sign-in/challenge"], [{ address: ANA, wallet: "joey" }]);
   assert.deepEqual(s.cuerpos["sign-in"], [{ nonce: "n1", signed_blob: HEX }]);
   assert.ok(!s.orden.some((r) => r.startsWith("sign-in/wallet") || r.startsWith("sign-in/receipt")));
 });
@@ -360,11 +376,11 @@ test("vota: el servidor arma el pago, la wallet lo firma igual y el servidor lo 
   assert.doesNotMatch(hoja().querySelector(".sheet-status")!.textContent! + hoja().querySelector(".escena-voto")!.textContent!, /Xaman/);
   assert.equal(hoja().querySelector(".sheet-firma a, .sheet-firma img"), null); // ni enlace ni código
   await act(async () => { ya(); await respiro(200); });
-  assert.deepEqual(s.cuerpos["signed-votes"], [{ topic: "best-fruit", candidate: "mango", move: false, amount: 1 }]);
+  assert.deepEqual(s.cuerpos["signed-votes"], [{ wallet: "joey", topic: "best-fruit", candidate: "mango", move: false, amount: 1 }]);
   // El pago va tal cual, y la wallet no le agrega nada.
   assert.deepEqual(joey.llamadas[0], { metodo: "getNetwork", params: undefined }); // antes de pedir nada
   assert.deepEqual(pedidas(), [{ metodo: "signTransaction", params: { tx_json: PAGO, account: ANA, chain: "xrpl:1", autofill: false } }]);
-  assert.deepEqual(s.cuerpos["signed-votes/send"], [{ seal: "sello", signed_blob: HEX }]);
+  assert.deepEqual(s.cuerpos["signed-votes/send"], [{ wallet: "joey", seal: "sello", signed_blob: HEX }]);
   assert.deepEqual(confirmado.map((c) => [c.txid, c.limite]), [["TX1", 5100]]);
   assert.match(hoja().textContent!, /Vote confirmed/);
   await abrirHoja(null);
@@ -470,6 +486,357 @@ test("quien llega sin wallet puede elegir otra desde la hoja del voto y votar ah
   await tocar(hoja(), /^Give my vote/, 200);
   assert.equal(confirmado.length, 1);
   await abrirHoja(null);
+});
+
+// ================= Las que abren su propia ventana web =================
+
+const firmada = (params: string) => JSON.parse(atob(new URL(params).searchParams.get("tx")!));
+/** Lo que contesta cada una, con los mensajes de su propio cliente. */
+const WEB = {
+  Xyra: {
+    id: "xyra", pagina: "https://wallet.xyra.now",
+    saluda: async (h: Hija) => { await dice(h, { type: "XYRA_WALLET_READY" }); assert.deepEqual(h.recibio.at(-1), { type: "XYRA_SITE_HELLO" }); },
+    comparte: (h: Hija) => dice(h, { type: "CONNECT_RESPONSE", address: ANA, publicKey: "ED00", network: "xrpl-testnet" }, {}, 120),
+    firma: (h: Hija) => dice(h, { type: "SIGN_RESPONSE", tx_blob: HEX, hash: "x", submitted: false }, {}, 200),
+    rechaza: (h: Hija) => dice(h, { type: h.url.includes("/connect") ? "CONNECT_RESPONSE" : "SIGN_RESPONSE", address: "", tx_blob: "" }, {}, 120),
+    pedida: (h: Hija) => firmada(h.url),
+    red: (h: Hija) => new URL(h.url).searchParams.get("network") === "xrpl-testnet",
+  },
+  GHOSTSIG: {
+    id: "ghostsig", pagina: "https://ghostsig.dev",
+    saluda: async (h: Hija) => { await dice(h, { ghostsig: 1, type: "ready" }); },
+    comparte: (h: Hija) => dice(h, { ghostsig: 1, id: (h.recibio.at(-1) as { id: string }).id, type: "result", result: { address: ANA, publicKey: "00".repeat(32) } }, {}, 120),
+    firma: (h: Hija) => dice(h, { ghostsig: 1, id: (h.recibio.at(-1) as { id: string }).id, type: "result", result: { address: ANA, blob: HEX, hash: "x", signature: "y" } }, {}, 200),
+    rechaza: (h: Hija) => dice(h, { ghostsig: 1, id: (h.recibio.at(-1) as { id: string }).id, type: "error", error: { code: -4, message: "no" } }, {}, 120),
+    pedida: (h: Hija) => JSON.parse((h.recibio.at(-1) as { params: { payload: string } }).params.payload),
+    red: (h: Hija) => { const q = h.recibio.at(-1) as { chain: string; network: string; params: { submit?: boolean } }; return q.chain === "xrpl" && q.network === "testnet" && !q.params.submit; },
+  },
+};
+const RETO = { TransactionType: "AccountSet", Account: ANA, Memos: [{ Memo: { MemoType: "AA", MemoData: "BB" } }] };
+const ultima = () => web.hijas.at(-1)!;
+
+for (const [nombre, como] of Object.entries(WEB)) {
+  const elegirla = new RegExp(`^${nombre}`);
+  const entrarPorSuVentana = async () => {
+    s.otras = { open: [como.id], trial: false };
+    await abrirSitio();
+    await conectar();
+    await tocar(ventana()!, elegirla);
+    await como.saluda(ultima());
+    await como.comparte(ultima());
+    if (w.account) return;
+    const boton = [...ventana()!.querySelectorAll("button")].find((b) => b.textContent === `Open ${nombre}`);
+    if (boton) { await act(async () => { boton.click(); await respiro(40); }); await como.saluda(ultima()); }
+    await como.firma(ultima());
+    assert.equal(w.account, ANA);
+  };
+
+  test(`${nombre}: conecta sin instalar nada, en la computadora y en el celular`, async () => {
+    for (const computadora of [true, false]) {
+      p.window.localStorage.clear();
+      Object.assign(web, { hijas: [] });
+      Object.assign(s, { sesion: null, otras: { open: [como.id], trial: false }, cuerpos: {}, orden: [] });
+      w?.connector.usar?.(null);
+      aparato.computadora = computadora;
+      await abrirSitio();
+      await conectar();
+      assert.match(ventana()!.textContent!, new RegExp(`Nothing to install.*${nombre}.*own window`, "s"));
+      assert.doesNotMatch(ventana()!.textContent!, /On your computer|From a computer|Joey/);
+      await tocar(ventana()!, elegirla);
+      assert.equal(web.hijas.length, 1);
+      assert.equal(new URL(ultima().url).origin, como.pagina);
+      assert.match(ventana()!.textContent!, /Step 1 of 2.*Can't see the .* window\?/s);
+      await como.saluda(ultima());
+      assert.ok(como.red(ultima()), "no pidió la red de prueba");
+      await como.comparte(ultima());
+      assert.match(ventana()!.textContent!, /Step 2 of 2/);
+      if (nombre === "GHOSTSIG") assert.equal(web.hijas.length, 1, "su ventana seguía lista: no hacía falta otra");
+      else {
+        // Sin un toque el navegador bloquearía la segunda ventana: se espera al botón.
+        assert.deepEqual([web.hijas.length, ultima().closed], [1, true]);
+        assert.equal(p.window.document.activeElement?.textContent, "Open Xyra");
+        await tocar(ventana()!, "Open Xyra");
+        assert.equal(web.hijas.length, 2);
+        assert.notEqual(web.hijas[0].nombre, web.hijas[1].nombre);
+        await como.saluda(ultima());
+      }
+      assert.deepEqual(como.pedida(ultima()), RETO);
+      assert.ok(como.red(ultima()));
+      await como.firma(ultima());
+      assert.deepEqual([w.account, w.otra?.id, ventana(), ultima().closed], [ANA, como.id, null, true]);
+      assert.deepEqual(s.cuerpos["sign-in/challenge"], [{ address: ANA, wallet: como.id }]);
+      assert.deepEqual(s.cuerpos["sign-in"], [{ nonce: "n1", signed_blob: HEX }]);
+    }
+  });
+
+  test(`${nombre}: vota con un toque que abre su ventana, y el pago va tal cual`, async () => {
+    await entrarPorSuVentana();
+    await abrirSitio(); // al volver otro día sigue conectada, sin abrir nada
+    assert.equal(w.account, ANA);
+    web.hijas = [];
+    await abrirHoja("mango");
+    await tocar(hoja(), /^Give my vote/);
+    assert.deepEqual([web.hijas.length, s.cuerpos["signed-votes"].length], [0, 1]);
+    assert.match(hoja().textContent!, new RegExp(`Your vote is ready.*Open ${nombre} to see your vote`, "s"));
+    await tocar(hoja(), `Open ${nombre}`);
+    assert.equal(web.hijas.length, 1);
+    assert.match(hoja().textContent!, new RegExp(`Your turn: sign in ${nombre}`));
+    assert.equal([...hoja().querySelectorAll("button")].some((b) => b.textContent === `Open ${nombre}`), false);
+    await como.saluda(ultima());
+    assert.deepEqual(como.pedida(ultima()), PAGO);
+    assert.ok(como.red(ultima()));
+    await como.firma(ultima());
+    assert.deepEqual(s.cuerpos["signed-votes/send"], [{ wallet: como.id, seal: "sello", signed_blob: HEX }]);
+    assert.equal(ultima().closed, true);
+    assert.match(hoja().textContent!, /Vote confirmed/);
+    await abrirHoja(null);
+  });
+
+  test(`${nombre}: si dice que no, o cierra su ventana, no se manda nada y puede votar otra vez`, async () => {
+    await entrarPorSuVentana();
+    await abrirHoja("mango");
+    for (const no of [(h: Hija) => como.rechaza(h), async (h: Hija) => { h.close(); await espera(80); }]) {
+      await tocar(hoja(), /^Give my vote/);
+      await tocar(hoja(), `Open ${nombre}`);
+      await como.saluda(ultima());
+      await no(ultima());
+      assert.match(hoja().textContent!, new RegExp(EN.voto.hoja.errores.cancelada.slice(0, 20)));
+      assert.equal(ultima().closed, true);
+    }
+    assert.ok(!s.orden.includes("signed-votes/send"));
+    await abrirHoja(null);
+  });
+
+  test(`${nombre}: solo cuenta lo que dice su ventana, desde su página`, async () => {
+    await entrarPorSuVentana();
+    await abrirHoja("mango");
+    await tocar(hoja(), /^Give my vote/);
+    await tocar(hoja(), `Open ${nombre}`);
+    await como.saluda(ultima());
+    const id = (ultima().recibio.at(-1) as { id?: string })?.id;
+    const falso = nombre === "Xyra" ? { type: "SIGN_RESPONSE", tx_blob: "AB" } : { ghostsig: 1, id, type: "result", result: { address: ANA, blob: "AB" } };
+    await dice(ultima(), falso, { origen: "https://otra.example" });
+    await dice(ultima(), falso, { de: p.window });
+    if (id) await dice(ultima(), { ...falso, id: "otra-solicitud" });
+    assert.ok(!s.orden.includes("signed-votes/send"));
+    await como.firma(ultima());
+    assert.deepEqual(s.cuerpos["signed-votes/send"], [{ wallet: como.id, seal: "sello", signed_blob: HEX }]);
+    await abrirHoja(null);
+  });
+
+  test(`${nombre}: si el navegador no deja abrir su ventana, se dice qué hacer`, async () => {
+    s.otras = { open: [como.id], trial: false };
+    await abrirSitio();
+    await conectar();
+    web.deja = false;
+    await tocar(ventana()!, elegirla);
+    assert.match(ventana()!.querySelector("[role=alert]")!.textContent!, new RegExp(`didn't let ${nombre} open its window\\. Allow pop-ups`));
+    web.deja = true;
+    await tocar(ventana()!, elegirla);
+    assert.equal(web.hijas.length, 1);
+    // Cancelar aquí también cierra la suya.
+    await tocar(ventana()!, /^Cancel$/);
+    assert.equal(ultima().closed, true);
+    await tocar(ventana()!, /Close/);
+    assert.deepEqual([ventana(), w.account], [null, null]);
+  });
+}
+
+// ================= Las demás extensiones =================
+
+/** Una extensión de mentira: lo que se le pidió, en qué red está y lo que va a contestar mal. */
+const ext = { pedidas: [] as { que: string; con?: unknown }[], red: "testnet", no: "" };
+const anota = (que: string, con?: unknown) => { ext.pedidas.push({ que, ...(con === undefined ? {} : { con }) }); };
+const EXTENSIONES: Record<string, { id: string; poner(): () => void; firmadas(): unknown[]; codigoDeNo: string }> = {
+  Otsu: {
+    id: "otsu", codigoDeNo: "SIGNING_REJECTED",
+    poner() {
+      const contesta = async <T,>(que: string, con: unknown, bien: T) => { anota(que, con); if (ext.no && que === "signTransaction") throw new Error(ext.no); return bien; };
+      (globalThis as { xrpl?: unknown }).xrpl = {
+        isOtsu: true, connect: (c: unknown) => contesta("connect", c, { address: ANA }), getNetwork: () => contesta("getNetwork", undefined, { network: ext.red }),
+        signTransaction: (tx: unknown) => contesta("signTransaction", tx, { tx_blob: HEX, hash: "x" }),
+      };
+      return () => { delete (globalThis as { xrpl?: unknown }).xrpl; };
+    },
+    firmadas: () => ext.pedidas.filter((x) => x.que === "signTransaction").map((x) => x.con),
+  },
+  Crossmark: {
+    id: "crossmark", codigoDeNo: "rechazada",
+    poner() {
+      (globalThis as { xrpl?: unknown }).xrpl = { isCrossmark: true };
+      const antes = p.window.postMessage;
+      p.window.postMessage = ((que: { app: string; type: string; id: string; command: string; data?: { tx: { TransactionType: string } } }, para: string) => {
+        assert.deepEqual([que.app, que.type, para], ["crossmark", "request", p.window.location.origin]);
+        const entra = que.data?.tx.TransactionType === "SignIn";
+        anota(entra ? "signin" : que.command, que.data?.tx);
+        const data = que.command === "network" ? { network: { type: ext.red, label: "XRPL", protocol: "XRPL", wss: "wss://x" } }
+          : ext.no && !entra ? { meta: { isRejected: true } } : { address: ANA, publicKey: "ED00", txBlob: HEX, meta: { isRejected: false } };
+        const manda = (response: object, origin = p.window.location.origin) => p.window.dispatchEvent(Object.defineProperties(new p.window.Event("message"),
+          { data: { value: { response } }, origin: { value: origin }, source: { value: p.window } }));
+        setTimeout(() => {
+          manda({ type: "response", id: "de-otra", data: { txBlob: "AB", address: LEO } });
+          manda({ type: "response", id: que.id, data: { txBlob: "AB", address: LEO } }, "https://otra.example");
+          manda({ type: "response", id: que.id, data });
+        }, 0);
+      }) as never;
+      return () => { delete (globalThis as { xrpl?: unknown }).xrpl; p.window.postMessage = antes; };
+    },
+    firmadas: () => ext.pedidas.filter((x) => x.que === "sign").map((x) => x.con),
+  },
+  MetaMask: {
+    id: "metamask", codigoDeNo: "User rejected the request.",
+    poner() {
+      const provider = {
+        async request({ method, params }: { method: string; params: { request?: { method: string; params?: { chainId?: number } } } }) {
+          const que = params?.request?.method ?? method;
+          anota(que, params?.request ? params.request.params : params);
+          switch (que) {
+            case "xrpl_getActiveNetwork": return { chainId: ext.red === "testnet" ? 1 : 0, name: "" };
+            case "xrpl_changeNetwork": if (ext.no) throw { code: 4001, message: ext.no }; ext.red = "testnet"; return {};
+            case "xrpl_getAccount": return { account: ANA, publicKey: "02" };
+            case "xrpl_sign": if (ext.no) throw { code: 4001, message: ext.no }; return { tx_blob: HEX, hash: "x" };
+          }
+          return {};
+        },
+      };
+      const anuncia = () => {
+        for (const rdns of ["com.otra", "io.metamask"]) {
+          p.window.dispatchEvent(Object.assign(new p.window.Event("eip6963:announceProvider"), { detail: { info: { rdns }, provider: rdns === "io.metamask" ? provider : { request: async () => assert.fail("esa no es MetaMask") } } }));
+        }
+      };
+      p.window.addEventListener("eip6963:requestProvider", anuncia);
+      return () => p.window.removeEventListener("eip6963:requestProvider", anuncia);
+    },
+    firmadas: () => ext.pedidas.filter((x) => x.que === "xrpl_sign").map((x) => x.con),
+  },
+};
+
+for (const [nombre, como] of Object.entries(EXTENSIONES)) {
+  const con = (titulo: string, prueba: () => Promise<void>) => test(`${nombre}: ${titulo}`, async () => {
+    Object.assign(ext, { pedidas: [], red: "testnet", no: "" });
+    delete (globalThis as { joey?: unknown }).joey;
+    s.otras = { open: [como.id], trial: false };
+    const quitar = como.poner();
+    try { await prueba(); } finally { quitar(); }
+  });
+  const entrarConElla = async () => { await abrirSitio(); await conectar(); await tocar(ventana()!, new RegExp(`^${nombre}`), 200); assert.equal(w.account, ANA); };
+
+  con("conecta y vota, y el pago va tal cual", async () => {
+    await abrirSitio();
+    await conectar();
+    assert.match(ventana()!.textContent!, new RegExp(`On your computer.*${nombre} Installed`, "s"));
+    await tocar(ventana()!, new RegExp(`^${nombre}`), 200);
+    assert.deepEqual([w.account, w.otra?.id, ventana()], [ANA, como.id, null]);
+    assert.deepEqual(como.firmadas(), [RETO]);
+    await abrirHoja("mango");
+    await tocar(hoja(), /^Give my vote/, 250);
+    assert.deepEqual(como.firmadas(), [RETO, PAGO]);
+    assert.deepEqual(s.cuerpos["signed-votes/send"], [{ wallet: como.id, seal: "sello", signed_blob: HEX }]);
+    assert.match(hoja().textContent!, /Vote confirmed/);
+    await abrirHoja(null);
+  });
+
+  con("si dice que no, no se manda nada", async () => {
+    await entrarConElla();
+    ext.no = como.codigoDeNo;
+    await abrirHoja("mango");
+    await tocar(hoja(), /^Give my vote/, 200);
+    assert.match(hoja().textContent!, new RegExp(EN.voto.hoja.errores.cancelada.slice(0, 20)));
+    assert.ok(!s.orden.includes("signed-votes/send"));
+    await abrirHoja(null);
+  });
+
+  con("en otra red no se le pide la firma del voto", async () => {
+    await entrarConElla();
+    Object.assign(ext, { red: "mainnet", no: como.codigoDeNo, pedidas: [] });
+    await abrirHoja("mango");
+    await tocar(hoja(), /^Give my vote/, 200);
+    assert.match(hoja().textContent!, new RegExp(`${nombre} is on another network`));
+    assert.deepEqual([como.firmadas(), s.orden.includes("signed-votes")], [[], false]);
+    if (nombre === "MetaMask") { // su complemento no tiene dónde cambiarla: la cambia el sitio, si la persona dice que sí
+      ext.no = "";
+      await tocar(hoja(), /^Give my vote/, 250);
+      assert.deepEqual(como.firmadas(), [PAGO]);
+    }
+    await abrirHoja(null);
+  });
+}
+
+test("Otsu: solo se le pide mirar y firmar, y cada código se dice con su frase", async () => {
+  const quitar = EXTENSIONES.Otsu.poner();
+  delete (globalThis as { joey?: unknown }).joey;
+  s.otras = { open: ["otsu"], trial: false };
+  Object.assign(ext, { pedidas: [], red: "testnet", no: "VAULT_LOCKED" });
+  await abrirSitio();
+  await conectar();
+  await tocar(ventana()!, /^Otsu/, 200);
+  assert.deepEqual(ext.pedidas[0], { que: "connect", con: { scopes: ["read", "sign"] } });
+  assert.match(ventana()!.querySelector("[role=alert]")!.textContent!, /Otsu is locked/);
+  await tocar(ventana()!, /Close/);
+  quitar();
+});
+
+test("MetaMask: agrega su complemento con la versión que se revisó", async () => {
+  const quitar = EXTENSIONES.MetaMask.poner();
+  s.otras = { open: ["metamask"], trial: false };
+  Object.assign(ext, { pedidas: [], red: "mainnet", no: "" }); // su complemento empieza en la red real
+  await abrirSitio();
+  await conectar();
+  await tocar(ventana()!, /^MetaMask/, 200);
+  assert.deepEqual(ext.pedidas[0], { que: "wallet_requestSnaps", con: { "npm:xrpl-snap": { version: "^1.0.3" } } });
+  assert.deepEqual(ext.pedidas.map((x) => x.que).slice(1, 6), ["xrpl_getAccount", "xrpl_getActiveNetwork", "xrpl_changeNetwork", "xrpl_getActiveNetwork", "xrpl_sign"]);
+  assert.equal(w.account, ANA);
+  quitar();
+});
+
+test("Xyra en otra red no conecta", async () => {
+  s.otras = { open: ["xyra"], trial: false };
+  await abrirSitio();
+  await conectar();
+  await tocar(ventana()!, /^Xyra/);
+  await dice(ultima(), { type: "CONNECT_RESPONSE", address: ANA, publicKey: "ED00", network: "xrpl-mainnet" });
+  assert.match(ventana()!.querySelector("[role=alert]")!.textContent!, /Xyra is on another network/);
+  await tocar(ventana()!, /Close/);
+});
+
+test("en el celular, quien entra con Xaman va directo; quien entraba con otra elige", async () => {
+  aparato.computadora = false;
+  s.otras = { open: ["xyra", "joey"], trial: false };
+  await abrirSitio();
+  await conectar();
+  assert.match(ventana()!.textContent!, /On your phone.*Xaman.*Nothing to install.*Xyra.*From a computer you can also use Joey\./s);
+  await tocar(ventana()!, /^Xaman/);
+  assert.ok(s.orden.includes("sign-in/wallet"));
+  await act(async () => { w.cancelConnect(); await respiro(20); });
+  p.window.localStorage.setItem("vr-ya-conecto", "1"); // entró con Xaman y salió
+  await conectar();
+  assert.equal(ventana(), null);
+  await act(async () => { w.cancelConnect(); await respiro(20); });
+  p.window.localStorage.setItem("vr-uso-otra-wallet", "1"); // la última vez fue con otra
+  await conectar();
+  assert.ok(ventana());
+  await tocar(ventana()!, /Close/);
+});
+
+test("cada una se enciende sola: la ventana solo enseña las abiertas, y en la prueba todas", async () => {
+  s.otras = { open: ["ghostsig"], trial: true };
+  await abrirSitio();
+  await conectar();
+  assert.match(ventana()!.textContent!, /GHOSTSIG/);
+  assert.doesNotMatch(ventana()!.textContent!, /Xyra|Joey/);
+  await tocar(ventana()!, /Close/);
+  p.window.localStorage.setItem("vr-prueba-wallets", "1");
+  await abrirSitio();
+  await conectar();
+  assert.match(ventana()!.textContent!, /Xyra.*GHOSTSIG.*Joey/s);
+  await tocar(ventana()!, /Close/);
+});
+
+test("si se apagó la que usaba, las otras siguen y para votar se conecta de nuevo", async () => {
+  await entrar();
+  s.otras = { open: ["xyra"], trial: false };
+  await abrirSitio();
+  assert.deepEqual([w.account, w.member?.address, w.otra, w.hayOtras], [null, ANA, null, true]);
 });
 
 // ================= Las piezas =================
