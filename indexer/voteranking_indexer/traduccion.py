@@ -128,6 +128,9 @@ class Translations:
         self._cache: dict[str, tuple[float, dict[str, tuple[str, str]]]] = {}
         # Sube con cada cambio: lo que se empezó a leer antes de él no se guarda.
         self._changes = 0
+        # Cuántas traducciones del catálogo hay y cuál fue la última que cambió (`stay`).
+        self._stamp: tuple | None = None
+        self._lasts = CACHE_SECONDS
 
     @property
     def enabled(self) -> bool:
@@ -162,7 +165,7 @@ class Translations:
 
     def _keep(self, key: str, now: float, changes: int, value: dict) -> None:
         if changes == self._changes:
-            self._cache[key] = (now + CACHE_SECONDS, value)
+            self._cache[key] = (now + self._lasts, value)
 
     def forget(self) -> None:
         """Cambió una traducción."""
@@ -174,6 +177,25 @@ class Translations:
         Las traducciones guardadas siguen valiendo."""
         self._changes += 1
         self._cache.pop("_langs", None)
+
+    def stay(self) -> None:
+        """Una vez por hora, con la base despierta (public_memory.py): si nadie tocó las traducciones, las
+        que están en memoria valen otra vuelta, sin volver a bajarlas. Así no vencen con la base dormida."""
+        with self.pool.connection() as conn:
+            row = conn.execute("SELECT count(*) AS n, max(updated_at) AS at FROM translations WHERE scope = 'catalog'").fetchone()
+        stamp, same = (row["n"], row["at"]), self._stamp
+        self._stamp = stamp
+        if stamp != same:
+            self.forget()
+        # Los idiomas del catálogo no llevan fecha de cambio: se leen otra vez, que son pocos.
+        self._cache.pop("_langs", None)
+        self._lasts = CACHE_SECONDS * 1.25  # con margen sobre la vuelta de la hora
+        until = self._clock() + self._lasts
+        for lang, (_, table) in list(self._cache.items()):
+            self._cache[lang] = (until, table)
+        for lang in LANGS:
+            self.catalog_table(lang)
+        self.catalog_langs()
 
     def localize(self, data: Any, lang: str | None) -> Any:
         """Una copia de `data` con los textos del catálogo en `lang`.

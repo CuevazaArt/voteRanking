@@ -158,6 +158,9 @@ class Settings:
     reads_per_minute: int = 300
     searches_per_minute: int = 40
     cache_seconds: float = 60
+    # Lo público en la memoria del lector, para que la base duerma (public_memory.py). Es lo más que
+    # puede atrasarse lo que depende del reloj; un voto lo descarta al instante. Con 0 se apaga.
+    memory_seconds: float = 3600
     # Traducción a pedido (docs/TRADUCCION.md). Sin clave, el botón Traducir
     # del foro dice que no está disponible y no se gasta nada. La clave de la
     # API de Anthropic va primero a Bitwarden (vr-produccion) y de ahí a Render.
@@ -276,6 +279,7 @@ class Settings:
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
             cache_seconds=float(os.environ.get("VR_CACHE_SEGUNDOS", "60")),
+            memory_seconds=float(os.environ.get("VR_MEMORIA_SEGUNDOS", "3600")),
             translate_key=os.environ.get("VR_TRADUCIR_CLAVE", "").strip(),
             translate_model=os.environ.get("VR_TRADUCIR_MODELO", "claude-haiku-5-5").strip() or "claude-haiku-5-5",
             translate_per_day=int(os.environ.get("VR_TRADUCIR_POR_DIA", "40")),
