@@ -255,13 +255,41 @@ That is why:
 
 - The read progress lives in memory and is saved only when votes arrive or, if none arrive, once an hour (`VR_CURSOR_SAVE_SECONDS`).
 - `/health`, which the server checks every few seconds, does not touch the database.
-- The database wakes up with each vote and with each visit to the site. A daily check reads the hours and the data sent out this month, and warns when either goes past half its limit or is on its way to run out (`herramientas/neon/cuota.py`).
+- The database wakes up with each vote, with each thing someone writes, with each signed-in visit and once an hour. Visits without an account read from memory (below). A daily check reads the hours and the data sent out this month, and warns when either goes past half its limit or is on its way to run out (`herramientas/neon/cuota.py`).
 
 **What changed on December 30, 2026.** Since December 27 the database had not slept: about once a minute someone opened a view of The Galaxy without an account, day and night, most likely robots following its links (about 2,270 addresses in the six languages). Each of those visits also read far more than it needed. Three fixes, and none changes what a fan sees:
 
 - **One question, one read.** The site asks again for what has expired, with a mark of its own in the address (`vuelta`, `frontend/lib/alDia.ts`). The reader took it for a different question and went back to the database. It now ignores that mark, and if the same question arrives twice at once, the second waits for the first (`cache.py`).
 - **What only changes when someone writes is kept until someone writes.** The translated catalog, about 100 KB for each language, was read again every minute. It and the map (`/network`) now stay in memory until a write discards them, with one hour as the limit in case someone edits the database by hand. Votes still show right away.
 - **Robots are asked to skip the repeated views** of the map, the search and the archive ([AGENTES.md](AGENTES.md), section 2).
+
+### What is public is answered from memory
+
+Decided on January 1, 2027. The traffic was solved, but the hours were not: visits to public pages still woke the database every few minutes, and it spent about 80% of that day awake. At that pace the month's free hours would run out around the 21st.
+
+Now whatever anyone can read without signing in stays in the reader's memory, and the database sleeps until there is something new (`indexer/voteranking_indexer/public_memory.py`).
+
+| What happens | When it shows |
+|---|---|
+| A vote is counted | In the next read. Everything kept is discarded as soon as the vote is saved |
+| Someone writes: a comment, a topic, a translation, a moderation decision, a change to their public page | In the next read, for the same reason |
+| A date of the catalog arrives: a season starts or ends, a candidate joins or leaves, a round or a duel opens or closes | On time. The reader asks the database for the next date and keeps nothing beyond it |
+| Only the clock moves, as in the trends, which lose strength by the hour | Up to an hour late |
+| Someone edits the database by hand, or loads a catalog from another computer | Up to an hour late, or right away by restarting the reader |
+
+How it works:
+
+- **What is kept is what came out of the database, not translated.** The six languages of a page cost a single read.
+- **Reading ahead.** When things have been quiet for a minute and a half after a change, and once an hour when the progress is saved, the reader reads again what the pages ask for, while the database is still awake. Without this, the first visit to each page would wake it again. It is about 320 small reads, some 700 KB.
+- **Nothing that belongs to a person is kept.** A read that carries a session goes to the database, and so does the verdict of a payment.
+- **The home page** is read every minute while the Grand Ranking has votes from the last ten minutes, because it counts them for the party.
+- **A restart empties it.** Nothing is lost: it is a copy. The pages read from the database, as before, and for the first three minutes nothing is kept more than one minute, because while a new version is being published the previous one may still be receiving comments. After that it fills up by itself.
+- **It only works where the reader of the chain and the API are the same process** (`serve`). In another process nobody would say that a vote arrived, so there it stays off.
+- **To switch it off:** `VR_MEMORIA_SEGUNDOS=0`. The number is how late what depends on the clock may be; it is an hour.
+
+**What still wakes it:** a search nobody had made in the last day, and a page nobody had opened, such as a conversation or a past season, the first time. After that they are also read ahead. What is switched off today (the AI panel, the league of agents, the draw and Clean Count) is not kept: switching one on means looking at this again.
+
+**A new public read** goes through `public(...)` in `api.py`, and a new page's questions are added to `front_reads` there. A write that changes something public must not be in `QUIET_WRITES`. `tests/test_memoria_de_lo_publico.py` watches over this.
 
 ## 7. Rebuilding everything
 

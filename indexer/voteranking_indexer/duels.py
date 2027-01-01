@@ -56,6 +56,9 @@ class Duels:
     def __init__(self, pool: ConnectionPool, forum: Forum) -> None:
         self.pool = pool
         self.forum = forum
+        # Cuántos abrió este servidor. El duelo abre su conversación cuando alguien lo lee a su hora, y
+        # con ella cambian las listas del Jury Room (public_memory.py).
+        self.opened = 0
 
     # ================= Leer =================
 
@@ -66,7 +69,8 @@ class Duels:
             current = conn.execute(
                 self._ROW + "WHERE d.cancelled_at IS NULL AND d.opens_at <= %(now)s AND d.closes_at > %(now)s",
                 {"now": now}).fetchone()
-            if current is not None and current["thread_id"] is None:
+            opens = current is not None and current["thread_id"] is None
+            if opens:
                 current = self._open(conn, current, now)
             last = conn.execute(
                 self._ROW + "WHERE d.cancelled_at IS NULL AND d.closes_at <= %(now)s AND d.closes_at > %(since)s "
@@ -74,8 +78,11 @@ class Duels:
                 {"now": now, "since": now - SHOW_RESULT}).fetchone()
             if current is not None and current["hidden_at"] is not None:
                 current = None
-            return {"current": self._out(conn, current, now) if current else None,
-                    "last": self._out(conn, last, now) if last else None}
+            out = {"current": self._out(conn, current, now) if current else None,
+                   "last": self._out(conn, last, now) if last else None}
+        # Ya guardado, y solo si de verdad abrió: uno que no puede abrir se lee así cada vez.
+        self.opened += opens and out["current"] is not None
+        return out
 
     def of_thread(self, thread_id: int, now: datetime | None = None) -> dict | None:
         """El duelo del que es esta conversación, si es de uno."""

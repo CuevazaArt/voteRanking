@@ -37,6 +37,7 @@ from .fans import By, Fans, Period
 from .forum import REPORT_REASONS, Forum, ForumError
 from .images import ImageRules, Images
 from .cache import OneAtATime, ReadCache, cacheable, key_of
+from .public_memory import Keeper, PublicMemory
 from .league import League
 from .limits import (
     CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, RIBBONS_PER_WINDOW, SIGNATURE_CHECKS_PER_WINDOW,
@@ -53,7 +54,7 @@ from .proposal_assistant import ProposalAssistant
 from .quick_reports import QuickReports
 from .sanciones import Sanctions
 from .store import MY_VOTES_MAX, Store
-from .traduccion import Translations
+from .traduccion import Translations, clean_lang
 from .arte import VoteArt
 from .qr_del_voto import VoteQr, read_art_and_qr
 from .signed_votes import SignedVotes
@@ -77,7 +78,7 @@ QUIET_WRITES = ("/xaman/notice",  # un aviso de Xaman no cuenta nada (xaman_watc
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
                 "/jury-room/account/follows",  # qué temas sigue un fan solo lo ve él (follows.py); el toque que se guarda descarta el caché en su ruta
                 "/jury-room/account/practice",  # la práctica no cuenta y solo la ve su dueño (practice.py)
-                "/jury-room/account/profile", "/jury-room/account/challenges", "/jury-room/challenges/",  # no salen en ninguna lectura guardada (profiles.py)
+                "/jury-room/account/challenges", "/jury-room/challenges/",  # no salen en ninguna lectura guardada (challenges.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
@@ -495,9 +496,14 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                wallet_requests: WalletRequests | None = None, signed_votes: SignedVotes | None = None,
                vote_awaited: Callable[[], None] | None = None, draws: Draws | None = None,
                panel: AiPanel | None = None, league: League | None = None,
-               contact_notice: ContactNotice | None = None) -> FastAPI:
-    """`vote_awaited`: se llama cuando preguntan por un pago que el lector aún no ve."""
+               contact_notice: ContactNotice | None = None, remember: bool = False) -> FastAPI:
+    """`vote_awaited`: se llama cuando preguntan por un pago que el lector aún no ve.
+
+    `remember`: lo público se queda en memoria hasta que algo cambie (public_memory.py). Solo para quien
+    lee la cadena en este mismo proceso: si la leyera otro, aquí no se sabría que llegó un voto."""
     settings = settings or Settings.from_env()
+    # Sube con cada escritura aceptada: las lecturas guardadas se descartan.
+    written = {"version": 0}
     if store is None:
         from .db import open_pool
 
@@ -538,7 +544,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     store.only_owner = clean_cases.enabled
     clean_signals = CleanSignals(store.pool, forum, clean_cases)
     # Quien abre su cuenta con votos en espera los ve contar en ese momento (engine.py).
-    forum.on_account_opened = lambda address: store.open_account(address, forum.chain)
+    def account_opened(address: str) -> None:
+        try:
+            store.open_account(address, forum.chain)
+        finally:
+            written["version"] += 1  # su apodo ya se puede leer
+
+    forum.on_account_opened = account_opened
     missions = Missions(store.pool, forum.chain, same_person=forum._SAME_PERSON)
     if draws is None:
         # El sorteo de piezas únicas. Apagado sin VR_SORTEO=1 (docs/SORTEO.md): apagado no
@@ -603,8 +615,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     searches = RateLimiter(settings.searches_per_minute, READ_WINDOW_SECONDS)
     cache = ReadCache(settings.cache_seconds)
     turns = OneAtATime()
-    # Sube con cada escritura aceptada: el caché de lecturas se descarta.
-    written = {"version": 0}
+    # Lo público, de la memoria mientras nadie vote ni escriba: la base puede dormir (public_memory.py).
+    public = PublicMemory(store.pool, settings.memory_seconds if remember else 0,
+                          version=lambda: (store.version, written["version"], duels.opened),
+                          moving={store.home: lambda home: home.get("votes_last_10m", 0) > 0})
+    app.state.public_memory = public
     app.state.read_cache = cache
     app.state.settle_votes = wallet_requests.settle_votes
     # Quien arranca el servidor echa a andar la vuelta del sorteo con esto (__main__.py).
@@ -632,7 +647,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # La web pide dos veces lo que ya venció, una por su caché y otra para esta visita
         # (frontend/lib/alDia.ts): la segunda espera a la primera y se lleva su respuesta.
         async with turns.turn(key):
-            version = store.version * 1_000_003 + written["version"]
+            version = public.mark()
             hit = cache.get(key, version)
             if hit is not None:
                 return Response(content=hit[0], media_type=hit[1], headers={"X-VR-Cache": "hit"})
@@ -763,6 +778,37 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return await run_in_threadpool(
             lambda: images.upload(viewer(authorization), kind, bytes(data), **kwargs))
 
+    def anyones(read, *args, authorization: str | None = None, **options):
+        """Una lectura del Jury Room: sin sesión todos leen lo mismo, y sale de la memoria.
+        Con sesión va a la base, porque lleva lo de esa persona."""
+        if token(authorization) is None:
+            return public(read, *args, None, **options)
+        return read(*args, viewer(authorization), **options)
+
+    def front_reads():
+        """Lo que se lee por adelantado aunque nadie lo haya pedido: lo que enseñan la portada y cada tema."""
+        for read, args in (
+            (store.home, ()), (store.topics, ()), (store.everyone, ()), (store.network, ()),
+            (store.trends, (7, 6)), (store.trends, (7, 24)), (store.timeline, (200,)), (store.timeline, (1000,)),
+            (closed_votes, (None, None, None, 24, 0)), (fan_board, ("overall", "season")), (duels.board, ()),
+        ):
+            yield read, args, {}
+        listed = {"kind": None, "galaxy": None, "topic": None, "before_id": None, "sort": "active", "offset": 0,
+                  "comments": False, "waiting": False}
+        yield forum.threads, (None,), {**listed, "limit": 24, "comments": True}
+        for t in public(store.topics):
+            topic = t["topic"]
+            yield store.topic_info, (topic,), {}
+            yield store.ranking, (topic, "today", None), {}
+            yield store.history, (topic, None), {}
+            yield forum.comments, (topic, None), {"limit": 20, "before_id": None, "include": None}
+            yield forum.best_defenses, (topic,), {}
+            yield forum.cycle, (topic, None), {}
+            yield forum.threads, (None,), {**listed, "galaxy": t["galaxy"], "topic": topic, "limit": 3}
+
+    # Quien arranca el servidor echa a andar a quien la mantiene llena (__main__.py).
+    app.state.keeper = Keeper(public, front_reads, beats=lambda: store.beats, on_beat=translations.stay)
+
     def found(value):
         if value is None:
             raise HTTPException(404, "That topic doesn't exist")
@@ -789,17 +835,17 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.get("/topics")
     def topics(lang: str | None = None) -> list[dict]:
-        return tr.localize(store.topics(), lang)
+        return tr.localize(public(store.topics), lang)
 
     @app.get("/topics/{topic}")
     def ranking(topic: str, view: Literal["today", "alltime"] = "today",
                 season: int | None = None, lang: str | None = None) -> list[dict]:
         """`view=today`: la temporada que corre. `view=alltime`: el histórico."""
-        return tr.localize(found(store.ranking(topic, view, season)), lang)
+        return tr.localize(found(public(store.ranking, topic, view, season)), lang)
 
     @app.get("/topics/{topic}/info")
     def info(topic: str, lang: str | None = None) -> dict:
-        data = found(store.topic_info(topic))
+        data = found(public(store.topic_info, topic))
         try:
             # Solo si ya hay algo que enseñar; los favoritos se piden aparte, al abrirlo.
             if asked := panel.ready(topic):
@@ -815,7 +861,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.get("/topics/{topic}/history")
     def history(topic: str, season: int | None = None, lang: str | None = None) -> dict:
-        return tr.localize(found(store.history(topic, season)), lang)
+        return tr.localize(found(public(store.history, topic, season)), lang)
 
     @app.get("/topics/{topic}/wallet/{wallet}")
     def wallet(
@@ -891,7 +937,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def radar(topic: str, view: Literal["today", "alltime"] = "today",
               lang: str | None = None) -> dict:
         """Cada candidato en el ranking general y en sus dimensiones."""
-        return tr.localize(found(store.radar(topic, view)), lang)
+        return tr.localize(found(store.radar(topic, view, public)), lang)
 
     @app.get("/search")
     def search(q: str = "", limit: int = 20, lang: str | None = None, ids: str = "") -> dict:
@@ -903,9 +949,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         Con `lang`, también encuentra lo que coincide con la traducción (quien
         busca "monster" en inglés encuentra lo escrito en español)."""
         q, limit = q[:100], max(1, min(limit, 50))
-        found_ = store.search(q, limit, ids[:2000].split(",")[:60] if ids else ())
-        for source in tr.search_sources(q, lang):
-            more = store.search(source, limit)
+        found_ = public(store.search, q, limit, tuple(ids[:2000].split(",")[:60]) if ids else ())
+        for source in public(tr.search_sources, q, clean_lang(lang)):
+            more = public(store.search, source, limit)
             for key in ("topics", "candidates", "nodes"):
                 have = {repr(sorted(x.items())) for x in found_.get(key, [])}
                 found_[key] = found_.get(key, []) + [x for x in more.get(key, []) if repr(sorted(x.items())) not in have]
@@ -915,32 +961,35 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/trends")
     def trends(days: int = 7, limit: int = 6, lang: str | None = None) -> dict:
         """Lo más votado de los últimos días, con podio y quién sube."""
-        return tr.localize(store.trends(max(1, min(days, 90)), max(1, min(limit, 24))), lang)
+        return tr.localize(public(store.trends, max(1, min(days, 90)), max(1, min(limit, 24))), lang)
 
     @app.get("/home")
     def home(lang: str | None = None) -> dict:
         """La portada: el ranking general de temas y el pulso para la fiesta."""
-        return tr.localize(store.home(), lang)
+        return tr.localize(public(store.home), lang)
+
+    def closed_votes(*asked) -> dict:
+        return past_votes(store.pool, *asked)
 
     @app.get("/past-votes")
     def past(period: str | None = None, galaxy: str | None = None, topic: str | None = None,
              limit: int = 30, offset: int = 0, lang: str | None = None) -> dict:
         """Las votaciones que ya terminaron, con su orden final (docs/HISTORICO.md)."""
-        return tr.localize(past_votes(store.pool, period, (galaxy or "")[:64] or None,
-                                      (topic or "")[:64] or None, limit, offset), lang)
+        return tr.localize(public(closed_votes, period, (galaxy or "")[:64] or None,
+                                  (topic or "")[:64] or None, limit, offset), lang)
 
     @app.get("/timeline")
     def timeline(limit: int = 200, lang: str | None = None) -> list[dict]:
-        return tr.localize(store.timeline(max(1, min(limit, 1000))), lang)
+        return tr.localize(public(store.timeline, max(1, min(limit, 1000))), lang)
 
     @app.get("/everyone")
     def everyone(lang: str | None = None) -> dict:
         """Todos los candidatos con sus votos de hoy, por ranking: para mirarlos juntos."""
-        return tr.localize(store.everyone(), lang)
+        return tr.localize(public(store.everyone), lang)
 
     @app.get("/network")
     def network(lang: str | None = None) -> dict:
-        return tr.localize(store.network(), lang)
+        return tr.localize(public(store.network), lang)
 
     # ================= Foro =================
 
@@ -1085,7 +1134,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/jury-room/account/tastes")
     def taste_options(lang: str | None = None) -> dict:
         """Los temas del catálogo que se pueden elegir. Es la misma lista para todos."""
-        return {"options": tr.localize(forum.taste_options(), lang), "max": account.MAX_TASTES}
+        return {"options": tr.localize(public(forum.taste_options), lang), "max": account.MAX_TASTES}
 
     @app.post("/jury-room/account/tastes")
     def set_tastes(body: Tastes, authorization: str | None = Auth) -> dict:
@@ -1202,11 +1251,14 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/fans")
     def fan_ranking(by: By = "overall", period: Period = "season") -> dict:
         """Quienes quisieron salir, con su apodo y sus puntos. Nadie con los votos ocultos."""
+        return public(fan_board, by, period)
+
+    def fan_board(by: By, period: Period) -> dict:
         board = fans.board(by, period)
         listed = [r["address"] for r in board["rows"]]
         photos, pages = images.avatars(listed), profiles.codes(listed)
         return {**board, "rows": [{**r, "photo": photos.get(r["address"]),
-                                   # Su página pública, si la abrió: puede tardar en notarse lo que dura el caché.
+                                   # Su página pública, si la abrió.
                                    **({"profile": pages[r["address"]]} if r["address"] in pages else {})} for r in board["rows"]]}
 
     @app.get("/jury-room/account/fan-ranking")
@@ -1328,12 +1380,15 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/identities")
     def identities(wallets: str = "") -> dict:
         """El apodo de varias wallets, separadas por comas. Es público."""
-        people = forum.identities(wallets[:3000].split(","))
+        return {"identities": public(cards_of, tuple(dict.fromkeys(wallets[:3000].split(","))))}
+
+    def cards_of(wallets: tuple[str, ...]) -> dict:
+        people = forum.identities(list(wallets))
         for address, url in images.avatars(list(people)).items():
             people[address]["photo"] = url
         for address, code in profiles.codes(list(people)).items():
             people[address]["profile"] = code
-        return {"identities": people}
+        return people
 
     @app.post("/jury-room/sign-in/practice")
     def practice(body: Address) -> dict:
@@ -1377,27 +1432,27 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                 before: int | None = None, limit: int = 30, lang: str | None = None,
                 sort: str = "active", offset: int = 0, comments: bool = False, waiting: bool = False,
                 authorization: str | None = Auth) -> list[dict]:
-        return [with_topic(t, lang) for t in forum.threads(
-            viewer(authorization), kind, galaxy, topic, limit, before, sort=sort, offset=offset,
-            comments=comments, waiting=waiting)]
+        return [with_topic(t, lang) for t in anyones(
+            forum.threads, authorization=authorization, kind=kind, galaxy=galaxy, topic=topic, limit=limit,
+            before_id=before, sort=sort, offset=offset, comments=comments, waiting=waiting)]
 
     @app.get("/jury-room/threads/{thread_id}/card")
     def shared_thread(thread_id: int, lang: str | None = None) -> dict:
         """Lo que enseña el enlace de un hilo al compartirlo. Lo pide el servidor de la web."""
-        return with_topic(forum.shared_thread(thread_id), lang)
+        return with_topic(public(forum.shared_thread, thread_id), lang)
 
     @app.get("/jury-room/threads/{thread_id}")
     def thread(thread_id: int, lang: str | None = None, authorization: str | None = Auth) -> dict:
-        found_ = forum.thread(thread_id, viewer(authorization))
+        found_ = anyones(forum.thread, thread_id, authorization=authorization)
         with_images(found_["posts"], authorization)
-        duel = duels.of_thread(thread_id)
+        duel = public(duels.of_thread, thread_id)
         return {**with_topic(found_, lang), **({"duel": duel_out(duel, lang)} if duel else {})}
 
     # ---- El duelo de la semana (duels.py; docs/FORO_Y_CICLO.md, sección 12) ----
 
     @app.get("/jury-room/duel")
     def duel(lang: str | None = None) -> dict:
-        return {k: duel_out(v, lang) for k, v in duels.board().items()}
+        return {k: duel_out(v, lang) for k, v in public(duels.board).items()}
 
     @app.get("/jury-room/moderation/duels")
     def planned_duels(lang: str | None = None, authorization: str | None = Auth) -> list[dict]:
@@ -1643,7 +1698,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/jury-room/topics/{topic}/comments")
     def comments(topic: str, before: int | None = None, limit: int = 20, include: int | None = None,
                  lang: str | None = None, authorization: str | None = Auth) -> dict:
-        page = forum.comments(topic, viewer(authorization), limit, before, include)
+        page = anyones(forum.comments, topic, authorization=authorization, limit=limit, before_id=before, include=include)
         with_images(page["comments"], authorization)
         return with_topic(page, lang)
 
@@ -1655,18 +1710,18 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/jury-room/topics/{topic}/defenses")
     def best_defenses(topic: str) -> dict:
         """La mejor defensa de cada candidato, para ponerla junto a él."""
-        return {"defenses": forum.best_defenses(topic)}
+        return {"defenses": public(forum.best_defenses, topic)}
 
     @app.get("/jury-room/comments/{post_id}")
     def shared_comment(post_id: int, lang: str | None = None) -> dict:
         """Un comentario público, para su página de compartir y su imagen."""
-        return with_topic(forum.shared_comment(post_id), lang)
+        return with_topic(public(forum.shared_comment, post_id), lang)
 
     # ---- Ciclo de vida de un ranking ----
 
     @app.get("/jury-room/topics/{topic}/cycle")
     def cycle(topic: str, authorization: str | None = Auth) -> dict:
-        return forum.cycle(topic, viewer(authorization))
+        return anyones(forum.cycle, topic, authorization=authorization)
 
     @app.post("/jury-room/topics")
     def new_topic(body: NewTopic, authorization: str | None = Auth) -> dict:

@@ -25,7 +25,7 @@ import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Iterable
+from typing import Callable, Iterable
 
 from psycopg import Connection
 from psycopg.types.json import Jsonb
@@ -118,8 +118,11 @@ class Store:
         self.cursor_save_seconds = cursor_save_seconds
         self._lock = threading.Lock()
         # Sube cada vez que cambia lo calculado (un voto nuevo, un recálculo):
-        # el caché de lecturas (cache.py) descarta lo guardado antes.
+        # lo guardado en memoria (cache.py, public_memory.py) se descarta. Siempre sube con el
+        # cambio ya guardado: si subiera antes, quien lee en ese instante guardaría lo viejo como nuevo.
         self.version = 0
+        # Sube cada vez que se guarda el avance de la hora: la base está despierta (public_memory.py).
+        self.beats = 0
         # Con Clean Count, si un voto contó lo lee solo su dueño (create_app lo pone). Lo público
         # deja de decirlo: ni el veredicto, ni la wallet, ni la hora de cada voto que contó.
         self.only_owner = False
@@ -174,11 +177,11 @@ class Store:
         with self._lock, self.pool.connection() as conn:
             engine.lock(conn)
             self._exits.reload(conn)
-            self.version += 1
             counted, late = self._record(conn, vote)
             if late:
                 self._rebuild(conn)
-            return counted
+        self.version += 1
+        return counted
 
     def ingest(self, chain: str, votes: Iterable[ChainVote], cursor: int | None,
                read_at: datetime | None = None, copies: Iterable[ChainCopy] = (), from_start: bool = False,
@@ -221,7 +224,7 @@ class Store:
                         # Se releyó la cadena y algún voto había esperado su cuenta: va en otro
                         # orden que el de la cadena, y se recalcula para ponerlo en su lugar.
                         self._rebuild(conn)
-                    self._count_waiting(conn)
+                    waited = self._count_waiting(conn)
                     for copy in copies:
                         self._keep_copy(conn, copy)
                     for entry in draw_entries:
@@ -236,12 +239,15 @@ class Store:
                             (chain, cursor, from_start or chain in self._whole_copy),
                         )
                     self._exits.settle(conn, self._read_until())
-                    engine.close_due_seasons(conn, self._read_until())
+                    closed = engine.close_due_seasons(conn, self._read_until())
                 self._saved_at[chain] = now
-                self.version += 1  # votos, despedidas o temporadas cerradas: el caché se descarta
+                if votes or copies or draw_entries or leaving or waited is not None or closed:
+                    self.version += 1  # votos, despedidas o temporadas cerradas: lo guardado se descarta
+                # Guardar solo el avance de la hora no cambia nada de lo que se lee.
                 # La base ya está despierta: una vez por hora como mucho, se borra lo vencido.
                 if due:
                     housekeeping.sweep(self.pool)
+                    self.beats += 1  # después de borrar: lo que se lea ahora ya no lo trae
             if cursor is not None:
                 self._cursors[chain] = cursor
                 if from_start:
@@ -327,7 +333,9 @@ class Store:
     def rebuild(self) -> dict:
         """Recalcula todo lo calculado repasando la bitácora."""
         with self._lock, self.pool.connection() as conn:
-            return self._rebuild(conn)
+            summary = self._rebuild(conn)
+        self.version += 1
+        return summary
 
     def _read_league(self, conn: Connection, copies: list[ChainCopy], leaving: bool) -> None:
         """La liga nunca detiene la lectura de los votos de los fans: si su conteo falla, se
@@ -354,7 +362,6 @@ class Store:
         summary = engine.rebuild(conn, self.rules, self._read_until())
         self._league_behind = True
         self._read_league(conn, [], False)
-        self.version += 1
         self._exits = engine.Exits(conn)
         self._exits.settled_until = self._read_until()
         return summary
@@ -365,7 +372,9 @@ class Store:
             engine.lock(conn)
             self._exits.reload(conn)
             self._exits.settle(conn, as_of)
-            return engine.close_due_seasons(conn, as_of)
+            closed = engine.close_due_seasons(conn, as_of)
+        self.version += 1
+        return closed
 
     def forget_chain(self, chain: str | None = None, read_to: int | None = None,
                      network_block: int | None = None) -> int:
@@ -388,9 +397,9 @@ class Store:
             self._cursors.clear()
             self._whole_copy.clear()
             self._read_at.clear()
-            self.version += 1
             self._exits = engine.Exits(conn)
-            return archived
+        self.version += 1
+        return archived
 
     # ---- Consultas de la API ----
 
@@ -1358,26 +1367,28 @@ class Store:
             } for d in departed],
         }
 
-    def radar(self, topic: str, view: str = "today") -> dict | None:
+    def radar(self, topic: str, view: str = "today", kept: Callable = lambda read, *args: read(*args)) -> dict | None:
         """Cada candidato visto en el tema principal y en sus dimensiones.
 
         Un eje por tema de la familia (el principal primero). El valor es
         qué parte de los votos de ese tema tiene el candidato (0 a 100).
+
+        Sale entero de otras dos lecturas: con `kept` las toma de la memoria (public_memory.py).
         """
-        info = self.topic_info(topic)
+        info = kept(self.topic_info, topic)
         if info is None:
             return None
-        head = self.topic_info(info["main"]) if info["dimension"] and info["main"] else info
+        head = kept(self.topic_info, info["main"]) if info["dimension"] and info["main"] else info
         family = [head, *head["dimensions"]]
         axes, tables = [], []
         for member in family:
-            rows = self.ranking(member["topic"], view) or []
+            rows = kept(self.ranking, member["topic"], view, None) or []
             total = sum(r["votes"] for r in rows)
             axes.append({"topic": member["topic"], "title": member["title"],
                          "dimension": member["dimension"],
                          "label": member["dimension_name"] or "Main", "total": total})
             tables.append({r["candidate"]: r for r in rows})
-        own = self.ranking(topic, view) or []
+        own = kept(self.ranking, topic, view, None) or []
         candidates = []
         for row in own:
             cells = [t.get(row["candidate"]) for t in tables]

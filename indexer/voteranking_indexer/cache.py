@@ -18,6 +18,9 @@ Desde el 30 de diciembre de 2026 (docs/DATOS_EN_RED.md, sección 6):
 - La misma pregunta es una sola aunque la web le ponga su marca (`vuelta`, `v`), y si
   llega dos veces a la vez, la segunda espera la respuesta de la primera.
 - La red del catálogo (`/network`), que solo cambia si alguien escribe, vale una hora.
+
+Desde el 1 de enero de 2027, debajo de este caché está la memoria de lo público (public_memory.py),
+que es la que deja dormir a la base. Este sigue ahorrando el trabajo de traducir y armar la respuesta.
 """
 
 from __future__ import annotations
@@ -84,12 +87,12 @@ class ReadCache:
         self.ttl = ttl
         self.max_entries = max_entries
         self._clock = clock
-        self._items: OrderedDict[str, tuple[float, int, bytes, str]] = OrderedDict()
+        self._items: OrderedDict[str, tuple[float, object, bytes, str]] = OrderedDict()
         self._lock = Lock()
         self.hits = 0
         self.misses = 0
 
-    def get(self, key: str, version: int) -> tuple[bytes, str] | None:
+    def get(self, key: str, version: object) -> tuple[bytes, str] | None:
         if self.ttl <= 0:
             return None
         now = self._clock()
@@ -104,7 +107,7 @@ class ReadCache:
             self.hits += 1
             return item[2], item[3]
 
-    def put(self, key: str, version: int, body: bytes, media_type: str) -> None:
+    def put(self, key: str, version: object, body: bytes, media_type: str) -> None:
         if self.ttl <= 0:
             return
         path = key.partition("?")[0]
