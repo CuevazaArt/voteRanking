@@ -24,6 +24,8 @@ Xaman stays as it was, and it is still the first option on a phone.
 
 With **Xyra** and **GHOSTSIG** there is one more tap before each signature: **Open Xyra**. Browsers only let a page open a window right after a tap, and by the time the payment is ready the first tap is too old. GHOSTSIG keeps its window open for a moment after sharing the account, so signing to come in needs no extra tap if our server answers in time.
 
+Someone without a wallet can create one in Xyra's window right there, so the first step waits up to ten minutes. The account still needs test XRP before it can vote, and the site says so.
+
 On a phone, **Connect wallet** goes straight to Xaman for whoever already came in with it. If a wallet that works on phones is open, everyone else picks in the window first. The wallets that only work on a computer are named in one line.
 
 ## 2. How a vote travels
@@ -87,7 +89,7 @@ No package of theirs is installed: the page speaks to each one with the names an
 | Crossmark (`crossmark.ts`) | Messages inside the same page, as in `@crossmarkio/sdk` 0.4.0 | We ask which network it is on |
 | Otsu (`otsu.ts`) | The object its extension puts on the page. We ask for permission to look and sign, never to send | We ask which network it is on |
 | MetaMask (`metamask.ts`) | EIP-6963, and the Snap `npm:xrpl-snap` with its version fixed to `^1.0.3` | We ask its Snap. It starts on Mainnet and has no switch of its own, so the site requests the change and the person approves it |
-| Xyra (`xyra.ts`) | A window on `wallet.xyra.now` and messages between the two pages, as in `@xyrawallet/sdk` 0.3.2 | It keeps no network: each request names Testnet, and the answer repeats it when connecting |
+| Xyra (`xyra.ts`) | A window on `wallet.xyra.now` and messages between the two pages, as in `@xyrawallet/sdk` 0.3.2 and its manual. Each address carries a random number that its page repeats and ours answers, so it can show which site is asking even if the browser hides it | It keeps no network: each request names Testnet, and the answer repeats it when connecting |
 | GHOSTSIG (`ghostsig.ts`) | A window on `ghostsig.dev` and messages between the two pages, as in the client that `xrpl-connect` 1.1.0 publishes | It keeps no network: each request names Testnet |
 
 For the two that open a window (`ventanaWeb.ts`), only the messages of that window and that origin count, and the window gets a new name each time so that no other page can take it over. Canceling here also closes it.
@@ -127,6 +129,8 @@ An account needs test XRP before it can connect this way. If it has none, the si
 
 **No real wallet has been tried yet**, other than Xaman. The tests use fake ones that answer like their code or their documentation says. With each real one, still to be seen: how it shows the notes of the vote, whether it keeps the payment exactly as handed out, and what it says when it is locked or on another network. If it changed anything, the vote would not be sent and the server log would say which fields came back.
 
-With Xyra and GHOSTSIG, also how the phone comes back to the site after signing, and whether their window can answer when the site was opened from its icon on the home screen. MetaMask, Otsu and GHOSTSIG add a `Flags` field with a zero, or may add it: the server already accepts it.
+With Xyra and GHOSTSIG, also how the phone comes back to the site after signing, and whether their window can answer when the site was opened from its icon on the home screen. Before opening them to everyone, two facts that their own pages say today: Xyra's security audit is not done yet, and GHOSTSIG is beta software without an audit. Otsu isn't in any extension store: today it is installed by building its code.
 
-Sources (read on January 1, 2027): the code of https://github.com/XRPL-Commons/xrpl-connect (1.1.0), https://github.com/RomThpt/otsu-wallet and https://github.com/Peersyst/xrpl-snap, and the published packages `@xyrawallet/sdk` 0.3.2 and `@crossmarkio/sdk` 0.4.0. Read on December 30, 2026: https://joeywallet.xyz/docs/browser-extension/api-reference, https://joeywallet.xyz/docs/browser-extension/errors, https://xrpl.org/docs/references/protocol/transactions/common-fields (`NetworkID` and what a copied transaction needs to be valid on another network) and https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/server_info (a Mainnet ledger number)
+MetaMask, Otsu and GHOSTSIG add a `Flags` field with a zero, or may add it: the server already accepts it.
+
+Sources (read on January 1, 2027): the code of https://github.com/XRPL-Commons/xrpl-connect (1.1.0), https://github.com/RomThpt/otsu-wallet and https://github.com/Peersyst/xrpl-snap, the published packages `@xyrawallet/sdk` 0.3.2 and `@crossmarkio/sdk` 0.4.0, and the pages https://www.xyra.now/developers and https://ghostsig.dev. Read on December 30, 2026: https://joeywallet.xyz/docs/browser-extension/api-reference, https://joeywallet.xyz/docs/browser-extension/errors, https://xrpl.org/docs/references/protocol/transactions/common-fields (`NetworkID` and what a copied transaction needs to be valid on another network) and https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/server_info (a Mainnet ledger number)

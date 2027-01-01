@@ -65,7 +65,7 @@ const XYRA = `<!doctype html><html lang="en"><title>Xyra</title><h1>Xyra</h1><bu
   const sitio = window.opener, entra = location.pathname === "/connect";
   const manda = (que) => sitio.postMessage(que, "*");
   window.addEventListener("message", (e) => { if (e.data?.type === "XYRA_SITE_HELLO") document.title = "Xyra lista"; });
-  manda({ type: "XYRA_WALLET_READY" });
+  manda({ type: "XYRA_WALLET_READY", nonce: new URLSearchParams(location.search).get("hs") });
   si.onclick = () => manda(entra ? { type: "CONNECT_RESPONSE", address: "${ANA}", publicKey: "ED00", network: "xrpl-testnet" } : { type: "SIGN_RESPONSE", tx_blob: "${HEX}", hash: "x" });
   no.onclick = () => manda(entra ? { type: "CONNECT_RESPONSE", address: "" } : { type: "SIGN_RESPONSE", tx_blob: "" });
 </script></html>`;
@@ -281,7 +281,7 @@ for (const celular of [true, false]) {
       await cumple(pagina, VENTANA, "elegir");
       await pagina.screenshot({ path: `${CAPTURAS}wallet-web-1-elegir-${aqui}.png` });
       const una = await abre(() => ventana(pagina).getByRole("button", { name: /Xyra/ }).click());
-      assert.equal(una.url(), "https://wallet.xyra.now/connect?network=xrpl-testnet");
+      assert.match(una.url(), /^https:\/\/wallet\.xyra\.now\/connect\?network=xrpl-testnet&hs=[0-9a-f]{32}$/);
       await cumple(pagina, VENTANA, "paso 1");
       await una.getByRole("button", { name: "Approve" }).click();
       await enfocado(pagina, WALLETS_EN.conectar.abrir("Xyra"));

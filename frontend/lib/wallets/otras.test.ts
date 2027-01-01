@@ -495,7 +495,16 @@ const firmada = (params: string) => JSON.parse(atob(new URL(params).searchParams
 const WEB = {
   Xyra: {
     id: "xyra", pagina: "https://wallet.xyra.now",
-    saluda: async (h: Hija) => { await dice(h, { type: "XYRA_WALLET_READY" }); assert.deepEqual(h.recibio.at(-1), { type: "XYRA_SITE_HELLO" }); },
+    saluda: async (h: Hija) => {
+      const nonce = new URL(h.url).searchParams.get("hs")!;
+      assert.match(nonce, /^[0-9a-f]{32}$/);
+      await dice(h, { type: "XYRA_WALLET_READY", nonce: "0".repeat(32) });
+      assert.deepEqual(h.recibio, [], "contestó a un número que no es el suyo");
+      await dice(h, { type: "XYRA_WALLET_READY", nonce });
+      assert.deepEqual(h.recibio, [{ type: "XYRA_SITE_HELLO", nonce }]);
+      await dice(h, { type: "XYRA_WALLET_READY" }); // su página de antes no lo repetía
+      assert.deepEqual(h.recibio.at(-1), { type: "XYRA_SITE_HELLO" });
+    },
     comparte: (h: Hija) => dice(h, { type: "CONNECT_RESPONSE", address: ANA, publicKey: "ED00", network: "xrpl-testnet" }, {}, 120),
     firma: (h: Hija) => dice(h, { type: "SIGN_RESPONSE", tx_blob: HEX, hash: "x", submitted: false }, {}, 200),
     rechaza: (h: Hija) => dice(h, { type: h.url.includes("/connect") ? "CONNECT_RESPONSE" : "SIGN_RESPONSE", address: "", tx_blob: "" }, {}, 120),
@@ -641,6 +650,27 @@ for (const [nombre, como] of Object.entries(WEB)) {
     assert.deepEqual([ventana(), w.account], [null, null]);
   });
 }
+
+test("crear la wallet ahí mismo puede tardar: el tope corto corre desde que comparte la cuenta", async () => {
+  const { conectar: antes } = TOPES;
+  TOPES.conectar = 90;
+  try {
+    s.otras = { open: ["xyra"], trial: false };
+    await abrirSitio();
+    await conectar();
+    await tocar(ventana()!, /^Xyra/);
+    await WEB.Xyra.saluda(ultima());
+    await act(async () => { await espera(200); });
+    assert.match(ventana()!.textContent!, /Step 1 of 2/);
+    await dice(ultima(), { type: "CONNECT_RESPONSE", address: ANA, publicKey: "ED00", network: "xrpl-testnet" }, {}, 40);
+    assert.match(ventana()!.textContent!, /Step 2 of 2/);
+    await act(async () => { await espera(200); });
+    assert.match(ventana()!.querySelector("[role=alert]")!.textContent!, /Xyra didn't answer in time/);
+    await tocar(ventana()!, /Close/);
+  } finally {
+    TOPES.conectar = antes;
+  }
+});
 
 // ================= Las demás extensiones =================
 

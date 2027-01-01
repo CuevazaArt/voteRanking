@@ -13,8 +13,9 @@ import { otraRecordada, recordarOtra } from "../cualWallet.ts";
 import { WalletProblem, type SignResult, type WalletConnector } from "../types.ts";
 import { NoFirmo, type Firmante, type Motivo, type Transaccion } from "./tipos.ts";
 
-/** Los topes. `firma`: menos que el plazo del pago (100 ledgers, unos 6 minutos). */
-export const TOPES = { conectar: 170_000, firma: 300_000, reintento: 2_000, reintentos: 15 };
+/** Los topes. `cuenta` es largo porque ahí mismo se puede crear la wallet y apuntar su clave.
+ * `firma`: menos que el plazo del pago (100 ledgers, unos 6 minutos). */
+export const TOPES = { cuenta: 600_000, conectar: 170_000, firma: 300_000, reintento: 2_000, reintentos: 15 };
 
 type Codigo = keyof TextosDeWallets["errores"];
 /** Lo que se arregla con algo que le toca hacer a la persona. */
@@ -97,12 +98,13 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
     async signInOnce(_chain, _nonce, alAbrir) {
       entrando?.abort();
       const { signal } = (entrando = new AbortController());
-      const vence = Date.now() + TOPES.conectar;
+      let vence = Date.now() + TOPES.cuenta;
       const espera = <T>(promesa: Promise<T>) => conTope(promesa, Math.max(0, vence - Date.now()), () => problema("tarda"), signal);
       try {
         avanzar({ paso: "cuenta" });
         alAbrir?.();
         const cuenta = await espera(firmante.conectar());
+        vence = Date.now() + TOPES.conectar;
         await espera(soloEnTestnet());
         const reto = await espera(mandar<{ nonce: string; memo: XrplMemo }>("sign-in/challenge", { address: cuenta, wallet: id }));
         await conSuVentana((abrir) => avanzar({ paso: "firma", abrir }), espera);
