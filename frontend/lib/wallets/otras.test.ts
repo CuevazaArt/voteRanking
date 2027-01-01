@@ -19,14 +19,15 @@ const s = {
 };
 const joey = {
   llamadas: [] as Llamada[], falla: {} as Record<string, { code?: number; message?: string }>, cuentas: [{ address: ANA }] as unknown[], red: "xrpl:1",
-  pausa: null as Promise<void> | null,
+  pausa: null as Promise<void> | null, retira: (() => {}) as () => void,
 };
 const extension = {
   on: () => () => {},
   async request({ method, params }: { method: string; params: Record<string, unknown> }) {
     joey.llamadas.push({ metodo: method, params });
     if (method === "getNetwork") return { chain: joey.red, networkId: Number(joey.red.slice(5)), name: "" };
-    await joey.pausa;
+    if (method === "disconnect") return joey.retira(); // lo que esperaba respuesta se contesta como rechazado
+    if (joey.pausa) await Promise.race([joey.pausa, new Promise<never>((_, no) => { joey.retira = () => no({ code: 4001 }); })]);
     if (joey.falla[method]) throw joey.falla[method];
     return method === "connect" ? { accounts: joey.cuentas, chain: joey.red } : { tx_blob: HEX, hash: "x", tx_json: {} };
   },
@@ -239,7 +240,8 @@ test("conecta con dos aprobaciones: compartir la cuenta y firmar el reto, sin ma
   let ya!: () => void;
   joey.pausa = new Promise((r) => { ya = r; });
   await tocar(ventana()!, /^Joey/);
-  assert.match(ventana()!.textContent!, /Continue in Joey.*Step 1 of 2/s);
+  // Dice dónde está la solicitud, y el aviso de Joey antes de que salga.
+  assert.match(ventana()!.textContent!, /Continue in Joey.*Step 1 of 2.*warns you “You are not on Mainnet”.*moves no money, and we don't send it to any ledger.*already in Joey.*click its icon/s);
   await act(async () => { ya(); joey.pausa = null; await respiro(150); });
   assert.equal(ventana(), null);
   assert.equal(w.account, ANA);
@@ -289,7 +291,7 @@ for (const [que, prepara, dice, firmas] of [
   ["está en otra red", () => { joey.red = "xrpl:0"; }, "Joey is on another network. Switch it to XRPL Testnet and try again.", 0],
   ["cambió de red a media entrada", () => { joey.falla.signTransaction = { code: 4901 }; }, "Joey is on another network. Switch it to XRPL Testnet and try again.", 1],
   ["no compartió ninguna", () => { joey.cuentas = []; }, "Joey didn't share an account.", 0],
-  ["no recibe más solicitudes", () => { joey.falla.connect = { code: -32005 }; }, "Joey stopped taking requests for a moment. Wait a little and try again.", 0],
+  ["no recibe más solicitudes", () => { joey.falla.connect = { code: -32005 }; }, "Joey isn't taking more requests right now. Click its icon in your browser's toolbar: if one is waiting, answer it there and come back.", 0],
   ["falla sin decir por qué", () => { joey.falla.signTransaction = {}; }, "Joey couldn't sign. Nothing was sent. Try again.", 1],
   ["no tiene XRP de prueba", () => { s.falla["sign-in/challenge"] = [[409, "no_test_xrp"]]; }, WALLETS_EN.errores.no_test_xrp as string, 0],
   ["no está en la lista de la prueba", () => { s.falla["sign-in/challenge"] = [[403, "wallets_off"]]; }, WALLETS_EN.errores.wallets_off as string, 0],
@@ -319,6 +321,34 @@ test("cancelar aquí a media entrada no deja pasar la firma que llega después",
   assert.match(ventana()!.textContent!, /Connect your wallet/);
   await act(async () => { ya(); await respiro(60); });
   assert.deepEqual([w.account, s.orden.includes("sign-in"), s.sesion], [null, false, null]);
+  await tocar(ventana()!, /Close/);
+});
+
+for (const paso of ["compartir la cuenta", "firmar para entrar"]) {
+  test(`cancelar al ${paso} retira de la wallet lo que quedó sin contestar, y se puede empezar otra vez`, async () => {
+    await abrirSitio();
+    await conectar();
+    const primero = paso === "compartir la cuenta";
+    if (primero) joey.pausa = new Promise(() => {});
+    else Object.defineProperty(joey, "pausa", { configurable: true, get: () => (metodos().at(-1) === "signTransaction" ? new Promise(() => {}) : null) });
+    await tocar(ventana()!, /^Joey/, 150);
+    assert.match(ventana()!.textContent!, primero ? /Step 1 of 2/ : /Step 2 of 2.*Check that it shows no payment/s);
+    await tocar(ventana()!, /^Cancel$/);
+    Object.defineProperty(joey, "pausa", { configurable: true, writable: true, value: null });
+    assert.deepEqual(metodos(), primero ? ["connect", "disconnect"] : ["connect", "signTransaction", "disconnect"]);
+    await tocar(ventana()!, /^Joey/, 200);
+    assert.deepEqual([w.account, ventana()], [ANA, null]);
+  });
+}
+
+test("si no compartió nada o el servidor falla, no se le quita a la wallet el permiso que ya dio", async () => {
+  await abrirSitio();
+  await conectar();
+  s.falla["sign-in/challenge"] = [[409, "no_test_xrp"]];
+  await tocar(ventana()!, /^Joey/, 150);
+  joey.falla.signTransaction = { code: 4001 };
+  await tocar(ventana()!, /^Joey/, 150);
+  assert.ok(!metodos().includes("disconnect"));
   await tocar(ventana()!, /Close/);
 });
 
@@ -372,7 +402,7 @@ test("vota: el servidor arma el pago, la wallet lo firma igual y el servidor lo 
   let ya!: () => void;
   joey.pausa = new Promise((r) => { ya = r; });
   await tocar(hoja(), /^Give my vote/);
-  assert.match(hoja().textContent!, /Your turn: sign in Joey.*Check that it says Testnet.*Cancel this vote/s);
+  assert.match(hoja().textContent!, /Your turn: sign in Joey.*warns you “You are not on Mainnet”.*the payment is 0\.000001 XRP, tick the box.*only send it to the Testnet.*click its icon.*Cancel this vote/s);
   assert.doesNotMatch(hoja().querySelector(".sheet-status")!.textContent! + hoja().querySelector(".escena-voto")!.textContent!, /Xaman/);
   assert.equal(hoja().querySelector(".sheet-firma a, .sheet-firma img"), null); // ni enlace ni código
   await act(async () => { ya(); await respiro(200); });

@@ -26,9 +26,9 @@ const TEXTOS: Record<Idioma, () => Promise<TextosDeWallets>> = {
 export const textosDeWallets = (idioma: Idioma): Promise<TextosDeWallets> => TEXTOS[idioma]();
 
 /** Una wallet lista para usarse, con sus textos en ese idioma. Null si ya no se ofrece. */
-export async function conectorDe(id: string, idioma: Idioma): Promise<(WalletConnector & { textos: TextosDeWallets; donde: Donde }) | null> {
+export async function conectorDe(id: string, idioma: Idioma): Promise<(WalletConnector & { textos: TextosDeWallets; donde: Donde; avisaDeRed?: true }) | null> {
   const firmante = FIRMANTES.find((f) => f.id === id);
   if (!firmante) return null;
   const textos = await textosDeWallets(idioma);
-  return { ...crearConector(firmante, textos), textos, donde: firmante.donde };
+  return { ...crearConector(firmante, textos), textos, donde: firmante.donde, avisaDeRed: firmante.avisaDeRed };
 }

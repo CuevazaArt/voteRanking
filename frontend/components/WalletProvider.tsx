@@ -59,7 +59,7 @@ type Wallet = {
    * no se abre cuenta, y no se pidió nada. */
   voteIn(req: VoteRequest, years: number | null, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<VotedIn & { noAccount?: boolean }>;
   /** La wallet que se usa si no es Xaman, con lo que se dice de ella; null si es Xaman. */
-  otra: { id: string; label: string; donde: Donde; t: TextosDeWallets } | null;
+  otra: { id: string; label: string; donde: Donde; avisaDeRed?: true; t: TextosDeWallets } | null;
   /** ¿Se puede elegir otra wallet aquí? (docs/OTHER_WALLETS.md) */
   hayOtras: boolean;
   /** Cuáles, además de Xaman. */
@@ -205,8 +205,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [ventana, setVentana] = useState(false); // la de elegir wallet
   const eleccion = useRef<((id: string | null) => void) | null>(null);
   // `connector` es siempre el mismo objeto: cuál wallet hay detrás se sabe por aquí.
-  const suya = useSyncExternalStore(connector.alCambiar, connector.otra, () => null) as (WalletConnector & { textos: TextosDeWallets; donde: Donde }) | null;
-  const otra = useMemo(() => suya && { id: suya.id, label: suya.label, donde: suya.donde, t: suya.textos }, [suya]);
+  const suya = useSyncExternalStore(connector.alCambiar, connector.otra, () => null) as (WalletConnector & { textos: TextosDeWallets; donde: Donde; avisaDeRed?: true }) | null;
+  const otra = useMemo(() => suya && { id: suya.id, label: suya.label, donde: suya.donde, avisaDeRed: suya.avisaDeRed, t: suya.textos }, [suya]);
   const [busy, setBusy] = useState(false);
   const [paso, setPaso] = useState<PasoAlConectar | null>(null);
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);

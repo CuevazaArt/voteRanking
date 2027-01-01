@@ -587,7 +587,9 @@ export default function VoteSheet({
               <EstadoDelRecorrido estado="cargando" texto={propia?.t.voto.preparando ?? t.recorrido.preparando} />
             ) : prompt.aqui && propia ? (
               <EstadoDelRecorrido estado="te_toca" texto={prompt.abrir ? propia.t.voto.listo : propia.t.voto.teToca(propia.label)}>
-                <p>{(prompt.abrir ? propia.t.voto.abre : propia.donde === "usb" ? propia.t.voto.enElAparato : propia.t.voto.que)(propia.label)}</p>
+                <p>{propia.avisaDeRed ? propia.t.voto.avisoDeRed(propia.label, formatXrp(prompt.monto ?? 0))
+                  : (prompt.abrir ? propia.t.voto.abre : propia.donde === "usb" ? propia.t.voto.enElAparato : propia.t.voto.que)(propia.label)}</p>
+                {propia.donde === "extension" && <p className="note">{propia.t.conectar.noSale(propia.label)}</p>}
               </EstadoDelRecorrido>
             ) : volvio ? <EstadoDelRecorrido estado="cargando" texto={t.recorrido.volviste} />
               : abierta ? <EstadoDelRecorrido estado="abierto" texto={t.recorrido.abierto} />

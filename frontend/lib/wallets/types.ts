@@ -20,7 +20,8 @@ export type VoteRequest = {
 // `solo`: la única cuenta que Xaman deja firmar, si la solicitud lo dice (docs/FIRMA_EN_XAMAN.md, sección 7).
 // `aqui`: la wallet firma en esta misma página, y no hay enlace que tocar (docs/OTHER_WALLETS.md).
 // `abrir`: su ventana solo se abre justo después de un toque. Mientras venga, la página enseña el botón que la llama.
-export type SignPrompt = { link: string; qr?: string; pushed: boolean; qrDelVoto?: "letters" | "bits"; solo?: string; aqui?: boolean; abrir?: () => void };
+// `monto`: lo que dirá el pago en su wallet, en drops.
+export type SignPrompt = { link: string; qr?: string; pushed: boolean; qrDelVoto?: "letters" | "bits"; solo?: string; aqui?: boolean; abrir?: () => void; monto?: number };
 
 /** A dónde va un voto. Queda apuntado con su solicitud para poder retomarla. */
 export type VoteTarget = { galaxy: string; topic: string; candidate: string; move: boolean };

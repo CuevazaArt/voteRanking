@@ -19,7 +19,7 @@ export const TOPES = { cuenta: 600_000, conectar: 170_000, firma: 300_000, reint
 
 type Codigo = keyof TextosDeWallets["errores"];
 /** Lo que se arregla con algo que le toca hacer a la persona. */
-const PIDE_ALGO = new Set<Codigo>(["bloqueada", "otra_red", "sin_ventana", "sin_aparato", "app_cerrada"]);
+const PIDE_ALGO = new Set<Codigo>(["bloqueada", "otra_red", "espera", "sin_ventana", "sin_aparato", "app_cerrada"]);
 
 /** Lo que falló con otra wallet. Trae ya la frase para la persona, en su idioma. */
 export class ProblemaDeOtraWallet extends Error {
@@ -99,22 +99,29 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
       entrando?.abort();
       const { signal } = (entrando = new AbortController());
       let vence = Date.now() + TOPES.cuenta;
+      let enSuWallet = true; // tiene una solicitud nuestra sin contestar
       const espera = <T>(promesa: Promise<T>) => conTope(promesa, Math.max(0, vence - Date.now()), () => problema("tarda"), signal);
       try {
         avanzar({ paso: "cuenta" });
         alAbrir?.();
         const cuenta = await espera(firmante.conectar());
+        enSuWallet = false;
         vence = Date.now() + TOPES.conectar;
         await espera(soloEnTestnet());
         const reto = await espera(mandar<{ nonce: string; memo: XrplMemo }>("sign-in/challenge", { address: cuenta, wallet: id }));
         await conSuVentana((abrir) => avanzar({ paso: "firma", abrir }), espera);
+        enSuWallet = true;
         const firmado = await espera(firmante.firmar(signInTransaction(cuenta, reto.memo), cuenta, false));
+        enSuWallet = false;
         avanzar({ paso: "abriendo" });
         const { member } = await espera(mandar<{ member: Member }>("sign-in", { nonce: reto.nonce, signed_blob: firmado }));
         recordarOtra({ id, address: member.address });
         return { address: member.address, member };
       } catch (err) {
-        if (!(err instanceof NoFirmo)) firmante.soltar?.();
+        if (!(err instanceof NoFirmo)) {
+          firmante.soltar?.();
+          if (enSuWallet) firmante.retirar?.();
+        }
         throw err instanceof Cancelada ? new WalletProblem("cancelada") : traducir(err);
       } finally {
         avanzar(null);
@@ -154,7 +161,7 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
         // El plazo corre desde que se armó el pago, también mientras no toca el botón.
         const vence = Date.now() + TOPES.firma;
         const espera = <T>(promesa: Promise<T>) => conTope(promesa, Math.max(0, vence - Date.now()), () => problema("vote_expired"), signal);
-        await conSuVentana((abrir) => alPedir?.({ link: "", pushed: false, aqui: true, qrDelVoto: dado.vote_qr, ...(abrir ? { abrir } : {}) }), espera);
+        await conSuVentana((abrir) => alPedir?.({ link: "", pushed: false, aqui: true, qrDelVoto: dado.vote_qr, monto: Number(dado.tx.Amount), ...(abrir ? { abrir } : {}) }), espera);
         opened?.();
         // Si la persona cancela aquí, lo que firme después en su wallet no se manda.
         const firmado = await espera(firmante.firmar(dado.tx, cuenta, true));
