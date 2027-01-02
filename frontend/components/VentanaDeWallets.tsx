@@ -7,6 +7,7 @@ import { enQueVa } from "@/lib/wallets/otras/conector";
 import { faltaDesbloqueo } from "@/lib/wallets/otras/passkey";
 import type { Donde, Firmante } from "@/lib/wallets/otras/tipos";
 import { alPintar, elBotonDelMenu, enfocarElPrimero } from "@/lib/foco";
+import Direccion from "./Direccion";
 import EnlaceAfuera from "./EnlaceAfuera";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import Rico from "./Rico";
@@ -43,7 +44,7 @@ function Dibujo({ de }: { de: "celular" | Donde }) {
 }
 
 export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | null): void }) {
-  const { busy, error, otra, ofrecidas, cancelConnect } = useWallet();
+  const { busy, error, rechazada, otra, ofrecidas, cancelConnect } = useWallet();
   const general = useTextos();
   const idioma = useIdioma();
   const computadora = useSyncExternalStore(alCambiar, () => window.matchMedia(EN_COMPUTADORA).matches, () => false);
@@ -125,6 +126,8 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
   if (!t) return null;
   const v = t.ventana;
   const leToca = avance?.paso === "cuenta" || avance?.paso === "firma";
+
+  const deQuien = FIRMANTES.find((f) => f.id === rechazada?.id);
 
   const suyas = FIRMANTES.filter((f) => seOfrece(ofrecidas, f.id));
   const juntas = (cuales: readonly Firmante[], type: "conjunction" | "disjunction" = "conjunction") =>
@@ -217,12 +220,14 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
             <p>{v.que}</p>
             <div role="alert" className="sheet-status">
               {error && <p className="sheet-error">{error}</p>}
-              {error.startsWith(t.errores.no_test_xrp) && (
-                <Enlace href="/guide/wallet#pasos-titulo" className="button-link secondary" onClick={() => alElegir(null)}>
-                  {general.voto.hoja.recorrido.conseguirXrp}
-                </Enlace>
-              )}
+              {deQuien && <p>{(deQuien.complemento ? t.conectar.suCuenta : t.conectar.compartio)(deQuien.label)}</p>}
             </div>
+            {rechazada && <div><Direccion de={rechazada.address} /></div>}
+            {error === t.errores.no_test_xrp && (
+              <Enlace href="/guide/wallet#pasos-titulo" className="button-link secondary" onClick={() => alElegir(null)}>
+                {general.voto.hoja.recorrido.conseguirXrp}
+              </Enlace>
+            )}
             {computadora ? [sinInstalar, enComputadora, enCelular] : [enCelular, sinInstalar, enComputadora]}
             <p className="note">{v.prueba}</p>
           </>

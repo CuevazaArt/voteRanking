@@ -49,8 +49,10 @@ export const WALLETS_ES = {
     eligeAparato: (w: string) => `Paso 1 de 2: elige tu ${w} en la ventana que abre tu navegador.`,
     firma: "Paso 2 de 2: firma para entrar. No cuesta nada y no se manda nada a la red.",
     abriendo: "Listo. Abriendo tu cuenta…",
-    /** Después de decir que con esa cuenta no se puede: cuál llegó. `cuenta` ya viene abreviada. */
-    compartio: (w: string, cuenta: string) => `${w} compartió la cuenta ${cuenta}. Si querías otra, cámbiate a ella en ${w} y conéctala de nuevo.`,
+    /** Después de decir que con esa cuenta no se puede: cuál llegó. Debajo va la dirección entera, con su botón para copiarla. */
+    compartio: (w: string) => `${w} compartió esta cuenta. Si querías otra, cámbiate a ella en ${w} y conéctala de nuevo.`,
+    /** Lo mismo, con la que solo tiene una cuenta de XRPL y no la muestra en ninguna parte. */
+    suCuenta: (w: string) => `Esta es tu cuenta de XRPL en ${w}. Copia la dirección de aquí, porque ${w} no la muestra.`,
     /** El botón que abre la ventana de una wallet web. Sin un toque, el navegador la bloquea. */
     abrir: (w: string) => `Abrir ${w}`,
     /** La wallet pone ese aviso en inglés y no deja firmar sin marcar su casilla. Aquí va solo lo que es cierto: a dónde lo mandamos nosotros. */

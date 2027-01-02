@@ -39,7 +39,8 @@ export type Firmante = {
   /** Su página oficial para conseguirla. */
   conseguir: string;
   donde: Donde;
-  /** Todavía no sabe de XRPL: la primera vez le pide a la persona agregarlo. */
+  /** Todavía no sabe de XRPL: la primera vez le pide a la persona agregarlo. Su cuenta de XRPL es una
+   * sola, y la wallet no la muestra. */
   complemento?: true;
   /** Firma con una passkey: el aparato pide la huella, la cara o el PIN con que se desbloquea. */
   passkey?: true;

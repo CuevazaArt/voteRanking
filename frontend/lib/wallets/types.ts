@@ -81,6 +81,9 @@ export class WalletProblem extends Error {
   }
 }
 
+/** La cuenta que compartió una wallet que no es Xaman, cuando con ella no se pudo entrar. `id`: de qué wallet es. */
+export type Rechazada = { id: string; address: string };
+
 /** Lo que deja la firma única: la cuenta, y el comprobante que revisa el lector o la
  * sesión que él ya abrió. */
 export type SignedIn = { address: string } & ({ receipt: string; member?: undefined } | { member: Member });

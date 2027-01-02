@@ -2,6 +2,10 @@
 // agregar la primera vez (npm:xrpl-snap, de Peersyst). Se habla con ella por el camino normal de las
 // extensiones de Ethereum (EIP-6963), con los nombres del código de ese Snap, leído el 1 de enero de
 // 2027. No se instala ningún paquete.
+//
+// Su cuenta de XRPL es una sola, sacada de las palabras de MetaMask, y la persona no la ve en ninguna
+// parte: el Snap no tiene página propia y contesta la dirección sin enseñarla (1.0.3, leído el 2 de
+// enero). La primera vez está vacía, así que es el sitio quien se la da para que le mande XRP de prueba.
 import { NoFirmo, type Firmante } from "./tipos.ts";
 
 const SNAP = "npm:xrpl-snap";

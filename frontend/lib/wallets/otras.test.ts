@@ -303,10 +303,12 @@ for (const [que, prepara, dice, firmas] of [
     await tocar(ventana()!, /^Joey/, 120);
     const aviso = ventana()!.querySelector("[role=alert]")!.textContent!;
     assert.equal(aviso.startsWith(dice), true, aviso);
-    // Si el problema es de la cuenta, se dice cuál llegó: puede no ser la que la persona cree.
-    assert.equal(aviso.includes(`Joey shared the account ${ANA.slice(0, 6)}…${ANA.slice(-4)}. If you meant another one`), ["no tiene XRP de prueba", "no está en la lista de la prueba"].includes(que), aviso);
+    // Si el problema es de la cuenta, se enseña cuál llegó, entera: puede no ser la que la persona cree.
+    const deLaCuenta = ["no tiene XRP de prueba", "no está en la lista de la prueba"].includes(que);
+    assert.equal(aviso.includes("Joey shared this account. If you meant another one"), deLaCuenta, aviso);
+    assert.deepEqual([...ventana()!.querySelectorAll("code")].map((c) => c.textContent), deLaCuenta ? [ANA] : []);
     assert.equal(metodos().filter((m) => m === "signTransaction").length, firmas);
-    assert.equal(Boolean(ventana()!.querySelector("[role=alert] a[href$='/guide/wallet#pasos-titulo']")), que === "no tiene XRP de prueba");
+    assert.equal(Boolean(ventana()!.querySelector("a[href$='/guide/wallet#pasos-titulo']")), que === "no tiene XRP de prueba");
     assert.deepEqual([w.account, w.member, w.otra], [null, null, null]);
     Object.assign(joey, { falla: {}, red: "xrpl:1", cuentas: [ANA] }); // también puede darla como texto
     await tocar(ventana()!, /^Joey/, 150);
@@ -1022,6 +1024,47 @@ test("MetaMask: agrega su complemento con la versión que se revisó", async () 
   assert.deepEqual(ext.pedidas.map((x) => x.que).slice(1, 6), ["xrpl_getAccount", "xrpl_getActiveNetwork", "xrpl_changeNetwork", "xrpl_getActiveNetwork", "xrpl_sign"]);
   assert.equal(w.account, ANA);
   quitar();
+});
+
+test("una MetaMask nueva no tiene XRP de prueba ni dice su dirección: el sitio la enseña entera y la copia", async () => {
+  const quitar = EXTENSIONES.MetaMask.poner();
+  s.otras = { open: ["metamask", "joey"], trial: false };
+  s.falla["sign-in/challenge"] = [[409, "no_test_xrp"]];
+  Object.assign(ext, { pedidas: [], red: "mainnet", no: "" });
+  const copiado: string[] = [];
+  let deja = true;
+  Object.defineProperty(p.window.navigator, "clipboard", { configurable: true, value: { writeText: async (que: string) => { if (!deja) throw new Error("no"); copiado.push(que); } } });
+  try {
+    await abrirSitio();
+    await conectar();
+    await tocar(ventana()!, /^MetaMask/, 200);
+    const aviso = ventana()!.querySelector("[role=alert]")!.textContent!;
+    assert.ok(aviso.startsWith(WALLETS_EN.errores.no_test_xrp as string), aviso);
+    // Tiene una sola cuenta de XRPL: no se le dice que se cambie a otra.
+    assert.match(aviso, /This is your XRPL account in MetaMask\./);
+    assert.doesNotMatch(aviso, /switch to it/);
+    assert.ok(!ext.pedidas.some((x) => x.que === "xrpl_sign"));
+    const boton = [...ventana()!.querySelectorAll("button")].find((b) => b.textContent === "Copy address")!;
+    assert.equal(boton.closest("[role=alert]"), null);
+    await tocar(ventana()!, "Copy address");
+    assert.deepEqual([ventana()!.querySelector("code")!.textContent, copiado], [ANA, [ANA]]);
+    assert.ok(ventana()!.textContent!.includes("Copied"));
+    deja = false;
+    await tocar(ventana()!, "Copy address");
+    assert.match(ventana()!.textContent!, /Select it and copy it by hand/);
+    // La cuenta se va con su frase: no se queda junto a lo que falle después.
+    joey.falla.connect = { code: 4300 };
+    await tocar(ventana()!, /^Joey/, 120);
+    assert.match(ventana()!.querySelector("[role=alert]")!.textContent!, /^Joey is locked/);
+    assert.equal(ventana()!.querySelector("code"), null);
+    // Con XRP de prueba ya entra.
+    s.falla = {};
+    await tocar(ventana()!, /^MetaMask/, 200);
+    assert.deepEqual([w.account, ventana()], [ANA, null]);
+  } finally {
+    Reflect.deleteProperty(p.window.navigator, "clipboard");
+    quitar();
+  }
 });
 
 test("Xyra en otra red no conecta", async () => {

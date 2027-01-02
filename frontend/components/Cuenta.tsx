@@ -15,6 +15,7 @@ import { walletLabel } from "@/lib/vote";
 import { useVotoEnCurso } from "@/lib/votoEnCurso";
 import AvatarConFoto from "./AvatarConFoto";
 import Cofre from "./Cofre";
+import Direccion from "./Direccion";
 import { FotoDeCuenta } from "./Fotos";
 import EsperaDeXaman from "./EsperaDeXaman";
 import HojaDeConexion from "./HojaDeConexion";
@@ -199,17 +200,6 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
   const acercarse = useAlAcercarse();
   const hoja = useHoja(abierta);
   const id = useId();
-  const [copiada, setCopiada] = useState<"" | "si" | "no">("");
-  useEffect(() => { if (abierta) setCopiada(""); }, [abierta]);
-
-  async function copiar() {
-    try {
-      await navigator.clipboard.writeText(address);
-      setCopiada("si");
-    } catch {
-      setCopiada("no");
-    }
-  }
 
   return (
     <dialog ref={hoja} className="sheet account-sheet" aria-labelledby={`${id}-titulo`} onClose={onClose}
@@ -255,13 +245,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
 
           <section aria-labelledby={`${id}-wallet`}>
             <h3 id={`${id}-wallet`}>{t.direccion.titulo}</h3>
-            <p className="account-address"><code>{connector.practice ? walletLabel(address) : address}</code></p>
-            {!connector.practice && (
-              <p className="account-copy">
-                <button type="button" className="secondary" onClick={() => void copiar()}>{t.direccion.copiar}</button>
-                <span role="status">{copiada === "si" ? t.direccion.copiada : copiada === "no" ? t.direccion.sinCopiar : ""}</span>
-              </p>
-            )}
+            {connector.practice ? <p className="account-address"><code>{walletLabel(address)}</code></p> : <Direccion de={address} />}
             <p className="note">{connector.practice ? todos.voto.hoja.conectar.practica : t.direccion.publica}</p>
           </section>
 

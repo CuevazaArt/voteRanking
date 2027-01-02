@@ -54,7 +54,7 @@ before(async () => {
 
 after(async () => { await navegador?.close(); servidor?.kill(); });
 
-type Mundo = { dentro: boolean; contado: boolean; candidato: string; llamadas: string[]; codigo: string[]; dicho: Promise<unknown>[] };
+type Mundo = { sinXrp: boolean; dentro: boolean; contado: boolean; candidato: string; llamadas: string[]; codigo: string[]; dicho: Promise<unknown>[] };
 
 const TODAS = { open: ["xyra", "ghostsig", "joey", "crossmark", "otsu", "metamask"], trial: false };
 const EN_PRUEBA = { open: [], trial: true };
@@ -73,7 +73,7 @@ const XYRA = `<!doctype html><html lang="en"><title>Xyra</title><h1>Xyra</h1><bu
 /** `otras`: lo que contesta el servidor. `instalada`: la extensión está en este navegador. `desbloqueo`:
  * el equipo tiene activada la huella, la cara o un PIN. */
 async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typeof TODAS | null, instalada = true, desbloqueo = true, llega = "", ancho = 390 } = {}) {
-  const m: Mundo = { dentro: false, contado: false, candidato: "", llamadas: [], codigo: [], dicho: [] };
+  const m: Mundo = { sinXrp: false, dentro: false, contado: false, candidato: "", llamadas: [], codigo: [], dicho: [] };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
     ...(celular ? { viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
@@ -111,7 +111,7 @@ async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typ
     switch (camino) {
       case "me":
         return dar({ member: miembro(), account: { single_signature: true, pay_permit: true, owner_votes: true, max_tastes: 3, server_requests: true, vote_sign_in: true }, ...(otras ? { other_wallets: otras } : {}) });
-      case "sign-in/challenge": return dar({ nonce: "n1", memo: { Memo: { MemoType: "AA", MemoData: "BB" } } });
+      case "sign-in/challenge": return m.sinXrp ? dar({ error: "no_test_xrp", detail: "" }, 409) : dar({ nonce: "n1", memo: { Memo: { MemoType: "AA", MemoData: "BB" } } });
       case "sign-in": m.dentro = true; return dar({ member: miembro() });
       case "signed-votes":
         m.candidato = cuerpo.candidate;
@@ -324,7 +324,7 @@ for (const { codigo: idioma } of IDIOMAS) {
     const t = DICCIONARIOS[idioma];
     const w = TEXTOS[idioma];
     for (const [nombre, como] of [["celular", { celular: true, instalada: false, ancho: 320 }], ["computadora", { instalada: false, desbloqueo: false }]] as const) {
-      const { contexto, pagina } = await visita({ idioma, otras: TODAS, ...como });
+      const { contexto, pagina, m } = await visita({ idioma, otras: TODAS, ...como });
       try {
         await abrirHoja(pagina, t.voto.mesa.votar);
         const otra = hoja(pagina).getByRole("button", { name: w.otras });
@@ -340,6 +340,18 @@ for (const { codigo: idioma } of IDIOMAS) {
         else assert.equal(await aviso.count(), 0);
         await cumple(pagina, VENTANA, `${idioma} ${nombre}: la ventana`);
         await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-ventana-${nombre}-${idioma}.png` });
+        // Una cuenta sin XRP de prueba: su dirección sale entera, cabe y se copia.
+        m.sinXrp = true;
+        await contexto.grantPermissions(["clipboard-read", "clipboard-write"]);
+        const [suya] = await Promise.all([contexto.waitForEvent("page"), ventana(pagina).getByRole("button", { name: /Xyra/ }).click()]);
+        await suya.getByRole("button", { name: "Approve" }).click();
+        await ventana(pagina).getByText(w.conectar.compartio("Xyra")).waitFor();
+        assert.equal(await ventana(pagina).locator("code").textContent(), ANA);
+        await ventana(pagina).getByRole("button", { name: t.cuenta.direccion.copiar }).click();
+        await ventana(pagina).getByText(t.cuenta.direccion.copiada, { exact: true }).waitFor();
+        assert.equal(await pagina.evaluate(() => navigator.clipboard.readText()), ANA);
+        await cumple(pagina, VENTANA, `${idioma} ${nombre}: la cuenta sin XRP de prueba`);
+        await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-sin-xrp-${nombre}-${idioma}.png` });
       } finally {
         await contexto.close();
       }
