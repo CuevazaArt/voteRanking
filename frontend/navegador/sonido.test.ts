@@ -411,8 +411,12 @@ test("lo que no salió se dice con su sonido, además del aviso escrito: una vez
 test("apagar calla lo que va sonando, y encender contesta en el momento", () => en("/en/parties", ESCRITORIO, null, async (p) => {
   const boton1 = p.locator(".fiestas-voto button");
   await boton1.first().waitFor();
-  const { dB } = await mide(p, () => boton1.nth(3).click(), 900);
-  assert.ok(dB > -50, `la fiesta más grande va sonando: ${dB} dB`);
+  // Es el primer toque de la página: el audio apenas despierta, y la fiesta lo espera hasta cinco segundos
+  // (PARTY_PATIENCE, lib/sound.ts). Aquí se espera igual: en una máquina cargada tarda más de un segundo.
+  await mide(p, () => boton1.nth(3).click(), 0);
+  await p.waitForFunction(() => (window as unknown as { apuntes: Apuntes }).apuntes.energia > 1e-5, undefined, { timeout: 7_000 })
+    .catch(() => assert.fail("la fiesta más grande no llegó a sonar"));
+  await p.waitForTimeout(500);
   await boton(p).click();
   await p.waitForTimeout(400);
   const callada = await mide(p, async () => {}, 900);
