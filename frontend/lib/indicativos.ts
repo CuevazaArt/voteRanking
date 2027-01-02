@@ -9,8 +9,10 @@
 // 3. Son indicativos, no patrocinios: los nombres y logotipos son de sus
 //    proyectos. Un logotipo solo entra si su kit de marca lo permite, y entra
 //    con el archivo oficial sin tocar (sin recolorear, recortar ni atenuar).
+// Las demás wallets, cuando están abiertas, las suma MasWallets (docs/OTHER_WALLETS.md).
 
 import type { Textos } from "./i18n/es.ts";
+import { LOGO_XAMAN } from "./wallets/logos.ts";
 
 /** Los textos de los indicativos en un idioma: `textos(lang).indicativos` (docs/IDIOMAS.md). */
 export type TextosDeIndicativos = Textos["indicativos"];
@@ -106,6 +108,7 @@ export function indicativos(xamanConectado: boolean, t: TextosDeIndicativos): In
       estado: xamanConectado ? "activo" : "proximamente",
       etiqueta: xamanConectado ? t.estados.prueba : t.estados.proximamente,
       href: "https://xaman.app",
+      logo: { archivo: LOGO_XAMAN.archivo, ancho: 96, alto: 96, sha256: LOGO_XAMAN.sha256 },
     },
     {
       id: "xrpl-evm",

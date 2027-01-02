@@ -8,6 +8,7 @@ import CierreDeTemporada from "@/components/CierreDeTemporada";
 import DemoNotice from "@/components/DemoNotice";
 import Despedidas from "@/components/Despedidas";
 import { Enlace } from "@/components/Idioma";
+import MasWallets from "@/components/MasWallets";
 import ParadigmNote from "@/components/ParadigmNote";
 import PorGustos from "@/components/PorGustos";
 import PortadaAlDia from "@/components/PortadaAlDia";
@@ -101,6 +102,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       </section>
 
       <AlFrente temas={alFrente} t={t} />
+
+      {/* Después de lo que se vota: con qué wallets, si hay más que Xaman (docs/OTHER_WALLETS.md). */}
+      <MasWallets donde="portada" />
 
       {/* Lo demás espera detrás de una puerta con su nombre (docs/PUERTAS.md). */}
       <Puerta id={alFrente.length ? "more-topics" : "topics"} abierta={!alFrente.length}

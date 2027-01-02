@@ -10,10 +10,9 @@ import { alVolver, conTope } from "@/lib/espera";
 import {
   activeWallet, WalletProblem, type Rechazada, type SignedIn, type SignExtras, type SignPrompt, type VotedIn, type VoteRequest, type WalletConnector,
 } from "@/lib/wallets";
-import { CLAVE_DE_OTRA_WALLET, elegirXaman, hayParaElCelular, lasQueSeOfrecen, otraRecordada, seOfrece, usoOtra, type Ofrecidas, type WalletDelSitio } from "@/lib/wallets/cualWallet";
+import { CLAVE_DE_OTRA_WALLET, elegirXaman, ensaya, hayParaElCelular, lasQueSeAnuncian, lasQueSeOfrecen, otraRecordada, seOfrece, usoOtra, type Anunciadas, type LaQueFirmaAqui, type Ofrecidas, type WalletDelSitio } from "@/lib/wallets/cualWallet";
 import { CLAVE_DE_LA_WALLET, SIN_CUENTA } from "@/lib/wallets/servidor";
 import type { TextosDeWallets } from "@/lib/i18n/wallets/es";
-import type { Donde } from "@/lib/wallets/otras/tipos";
 import { anotar } from "@/lib/fases";
 import { cortarGuia } from "@/lib/guiaDelVoto";
 import { dicha, familiaDe } from "@/lib/lenguaje";
@@ -61,11 +60,13 @@ type Wallet = {
    * no se abre cuenta, y no se pidió nada. */
   voteIn(req: VoteRequest, years: number | null, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<VotedIn & { noAccount?: boolean }>;
   /** La wallet que se usa si no es Xaman, con lo que se dice de ella; null si es Xaman. */
-  otra: { id: string; label: string; donde: Donde; avisaDeRed?: true; t: TextosDeWallets } | null;
+  otra: (Omit<LaQueFirmaAqui, "textos"> & { id: string; label: string; t: TextosDeWallets }) | null;
   /** ¿Se puede elegir otra wallet aquí? (docs/OTHER_WALLETS.md) */
   hayOtras: boolean;
   /** Cuáles, además de Xaman. */
   ofrecidas: Ofrecidas;
+  /** Las que el sitio anuncia y las que están en mantenimiento, o null si no hay ninguna abierta a todos. */
+  anunciadas: Anunciadas | null;
   /** Como `connect`, pero siempre con la ventana para elegir, también en el celular. */
   elegirWallet(): Promise<string | null>;
   /** Deja de esperar a Xaman: el botón de conectar vuelve a servir. */
@@ -203,12 +204,13 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [league, setLeague] = useState(false);
   const [practica, setPractica] = useState(false);
   const [ofrecidas, setOfrecidas] = useState<Ofrecidas>([]);
+  const [anunciadas, setAnunciadas] = useState<Anunciadas | null>(null);
   const hayOtras = ofrecidas.length > 0;
   const [ventana, setVentana] = useState(false); // la de elegir wallet
   const eleccion = useRef<((id: string | null) => void) | null>(null);
   // `connector` es siempre el mismo objeto: cuál wallet hay detrás se sabe por aquí.
-  const suya = useSyncExternalStore(connector.alCambiar, connector.otra, () => null) as (WalletConnector & { textos: TextosDeWallets; donde: Donde; avisaDeRed?: true }) | null;
-  const otra = useMemo(() => suya && { id: suya.id, label: suya.label, donde: suya.donde, avisaDeRed: suya.avisaDeRed, t: suya.textos }, [suya]);
+  const suya = useSyncExternalStore(connector.alCambiar, connector.otra, () => null) as (WalletConnector & LaQueFirmaAqui) | null;
+  const otra = useMemo(() => suya && { id: suya.id, label: suya.label, donde: suya.donde, avisaDeRed: suya.avisaDeRed, seQueda: suya.seQueda, logo: suya.logo, t: suya.textos }, [suya]);
   const [busy, setBusy] = useState(false);
   const [paso, setPaso] = useState<PasoAlConectar | null>(null);
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
@@ -238,6 +240,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       do {
         antes = cambios.current;
         data = await forumApi<Yo>("me");
+        if (ensaya(data.other_wallets)) data.other_wallets = (await import("@/lib/wallets/otras/ensayo")).ENSAYO;
       } while (antes !== cambios.current);
       cambios.current += 1; // y otra pregunta más vieja que esta tampoco
       connector.viaServidor?.(data.account?.server_requests === true);
@@ -252,6 +255,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setPractica(data.practice_votes === true);
       const nuevas = connector.practice ? [] : lasQueSeOfrecen(data.other_wallets);
       setOfrecidas((antes) => (String(antes) === String(nuevas) ? antes : nuevas));
+      const dichas = connector.practice ? null : lasQueSeAnuncian(data.other_wallets);
+      setAnunciadas((antes) => (JSON.stringify(antes) === JSON.stringify(dichas) ? antes : dichas));
       setAvailable(true);
       setSinSaber(false);
       return data;
@@ -673,11 +678,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const practiceAhead = practica && ready && !address && !connector.practice;
   const value = useMemo(
     () => ({
-      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, rechazada, chain, connector, connect, otra, hayOtras, ofrecidas, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
+      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, rechazada, chain, connector, connect, otra, hayOtras, ofrecidas, anunciadas, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
       member, setMember, rules, available, setAvailable, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount,
       accountDeleted,
     }),
-    [account, address, state, busy, paso, prompt, error, rechazada, chain, connector, connect, otra, hayOtras, ofrecidas, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
+    [account, address, state, busy, paso, prompt, error, rechazada, chain, connector, connect, otra, hayOtras, ofrecidas, anunciadas, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
      member, rules, available, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
   return (

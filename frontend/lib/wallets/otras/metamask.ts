@@ -6,6 +6,7 @@
 // Su cuenta de XRPL es una sola, sacada de las palabras de MetaMask, y la persona no la ve en ninguna
 // parte: el Snap no tiene página propia y contesta la dirección sin enseñarla (1.0.3, leído el 2 de
 // enero). La primera vez está vacía, así que es el sitio quien se la da para que le mande XRP de prueba.
+import { iconoSeguro } from "./icono.ts";
 import { NoFirmo, type Firmante } from "./tipos.ts";
 
 const SNAP = "npm:xrpl-snap";
@@ -15,19 +16,20 @@ const TESTNET = 1;
 
 type Proveedor = { request(que: { method: string; params?: unknown }): Promise<unknown> };
 
-/** Varias extensiones pueden llamarse MetaMask; cada una dice aquí quién es. */
-function proveedor(): Proveedor | null {
+/** Varias extensiones pueden llamarse MetaMask; cada una dice aquí quién es, y entrega su ícono. */
+function presentada(): { provider: Proveedor; icon?: unknown } | null {
   if (typeof window === "undefined") return null;
-  let suyo: Proveedor | null = null;
+  let suyo: { provider: Proveedor; icon?: unknown } | null = null;
   const oir = (e: Event) => {
-    const { info, provider } = (e as CustomEvent<{ info?: { rdns?: string }; provider?: Proveedor }>).detail ?? {};
-    if (info?.rdns === "io.metamask" && typeof provider?.request === "function") suyo ??= provider;
+    const { info, provider } = (e as CustomEvent<{ info?: { rdns?: string; icon?: unknown }; provider?: Proveedor }>).detail ?? {};
+    if (info?.rdns === "io.metamask" && typeof provider?.request === "function") suyo ??= { provider, icon: info.icon };
   };
   window.addEventListener("eip6963:announceProvider", oir);
   window.dispatchEvent(new Event("eip6963:requestProvider"));
   window.removeEventListener("eip6963:announceProvider", oir);
   return suyo;
 }
+const proveedor = () => presentada()?.provider ?? null;
 
 async function pedir(method: string, params?: unknown): Promise<unknown> {
   const metamask = proveedor();
@@ -63,6 +65,7 @@ export const metamask: Firmante = {
   donde: "extension",
   complemento: true,
 
+  logo: () => iconoSeguro(presentada()?.icon),
   esta: () => proveedor() !== null,
 
   async conectar() {

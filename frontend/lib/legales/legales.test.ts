@@ -82,7 +82,7 @@ for (const { codigo } of IDIOMAS) {
   });
 
   test(`${codigo}: el aviso de versión provisional dice que es borrador`, () => {
-    assert.ok(t.aviso.titulo.trim() && t.aviso.texto.length > 60 && t.aviso.fecha.includes("2026"));
+    assert.ok(t.aviso.titulo.trim() && t.aviso.texto.length > 60 && t.aviso.fecha.includes("2027"));
     // En español no hace falta decir que es traducción; en los demás sí.
     if (codigo === "es") assert.equal(t.aviso.traduccion, "");
     else assert.ok(t.aviso.traduccion.length > 20, t.aviso.traduccion);
@@ -102,6 +102,22 @@ for (const codigo of CODIGOS) {
       assert.deepEqual([...new Set(cifras(suyo))], [...new Set(cifras(espanol))], s.titulo);
       for (const p of PROVEEDORES) assert.equal(suyo.includes(p), espanol.includes(p), `${p} en: ${s.titulo}`);
     });
+  });
+}
+
+// Lo que pidió el dueño del proyecto al abrir más wallets (2 de enero de 2027): que los términos digan que
+// son de otros, y que todo puede cambiar. Sin lista de wallets: así sigue siendo cierto con una más o una menos.
+for (const codigo of CODIGOS) {
+  test(`${codigo}: los términos dicen que las wallets son de terceros, sin nombrar cuáles están abiertas`, () => {
+    const secciones = LEGALES[codigo].terminos.secciones;
+    const i = ES.terminos.secciones.findIndex((s) => s.titulo === "3 bis. Wallets de terceros");
+    const wallets = textosFijos(secciones[i]).join(" ");
+    assert.match(wallets, /Xaman/);
+    assert.match(wallets, /Testnet/);
+    for (const texto of textosFijos(LEGALES[codigo])) assert.doesNotMatch(texto, /Xyra|Joey|Crossmark|MetaMask|GHOSTSIG|Otsu/, texto);
+    const siempre = { es: "en cualquier momento", en: "at any time", ja: "いつでも", ko: "언제든지", pt: "a qualquer momento", de: "jederzeit" }[codigo];
+    const cambios = secciones.find((s) => s.titulo.startsWith("9."))!;
+    for (const texto of [wallets, textosFijos(cambios).join(" ")]) assert.ok(texto.includes(siempre), texto);
   });
 }
 

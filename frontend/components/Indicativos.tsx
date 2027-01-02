@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import EnlaceAfuera from "@/components/EnlaceAfuera";
+import MasWallets from "@/components/MasWallets";
 import Rico from "@/components/Rico";
 import SimboloDeXrpl from "@/components/SimboloDeXrpl";
 import { indicativos, type TextosDeIndicativos } from "@/lib/indicativos";
@@ -17,13 +19,14 @@ export default function Indicativos({ t }: { t: TextosDeIndicativos }) {
       <h2 id="indicativos-titulo">{t.titulo}</h2>
       <ul>
         {lista.map((i) => (
-          <li key={i.id}>
+          <Fragment key={i.id}>
+          <li>
             <EnlaceAfuera sinFlecha className="indicativo" data-estado={i.estado} href={i.href}>
               {i.id === "xrpl" ? (
                 <SimboloDeXrpl lugar="pie" />
               ) : i.logo ? (
                 // El nombre va escrito al lado: la imagen no lo repite a quien usa lector de pantalla.
-                <img className="indicativo-logo" src={i.logo.archivo} width={i.logo.ancho} height={i.logo.alto} alt="" />
+                <img className="indicativo-logo" data-marca={i.id} src={i.logo.archivo} width={i.logo.ancho} height={i.logo.alto} alt="" />
               ) : (
                 <span className="indicativo-punto" aria-hidden="true" />
               )}
@@ -34,6 +37,9 @@ export default function Indicativos({ t }: { t: TextosDeIndicativos }) {
               </span>
             </EnlaceAfuera>
           </li>
+          {/* Junto a Xaman, las otras que ya están abiertas a todos. */}
+          {i.id === "xaman" && <MasWallets donde="pie" />}
+          </Fragment>
         ))}
       </ul>
       <p className="indicativos-aviso">{t.aviso}</p>

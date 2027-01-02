@@ -9,7 +9,7 @@ export const PRACTICA_JA: typeof PRACTICA_ES = {
   titulo: "練習の票を保存しました",
   sello: "練習",
   quedo: (n: string) => `このテーマの練習の票は${n}に入っています。票には数えられず、順位も動きません。`,
-  deVerdad: "本番の投票では、ここでXamanが署名を求め、票が台帳に書き込まれます。",
+  deVerdad: "本番の投票では、ここでウォレットが署名を求め、票が台帳に書き込まれます。",
   votar: "本番の投票をする",
   aqui: "ここでの練習の票は{nombre}に入っています。票には数えられません。",
   quitar: "練習の票を取り消す",

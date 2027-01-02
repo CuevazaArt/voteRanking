@@ -9,7 +9,7 @@ export const PRACTICA_PT: typeof PRACTICA_ES = {
   titulo: "Voto de treino salvo",
   sello: "Treino",
   quedo: (n: string) => `Seu voto de treino neste tema está com ${n}. Ele não conta e não muda nenhuma posição.`,
-  deVerdad: "Quando você vota de verdade, é aqui que o Xaman pede sua assinatura e o voto fica escrito no ledger.",
+  deVerdad: "Quando você vota de verdade, é aqui que sua carteira pede sua assinatura e o voto fica escrito no ledger.",
   votar: "Votar de verdade",
   aqui: "Seu voto de treino aqui está com {nombre}. Ele não conta.",
   quitar: "Tirar meu voto de treino",

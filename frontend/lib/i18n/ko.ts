@@ -828,7 +828,7 @@ export const KO: Textos = {
       conectar: {
         gratis: "내 한 표에는 가격이 없어요. XRPL 최소 금액과 아주 작은 수수료만 보내요.",
         practica: "아직 Xaman과 연결되지 않아서 연습용 지갑으로 투표해요. 원장에는 아무것도 올라가지 않아요.",
-        xaman: "투표하려면 Testnet에서 Xaman 지갑을 연결하세요.",
+        xaman: "투표하려면 Testnet에서 지갑을 연결하세요.",
         conectando: "연결 중…",
         usarPractica: "연습용 지갑 쓰기",
         conectarXaman: "지갑 연결하기",
@@ -981,6 +981,7 @@ export const KO: Textos = {
     abrir: "내 계정",
     cerrar: "닫기",
     estado: { dentro: "연결됨", practica: "연습", vencida: "다시 연결하기" },
+    conQue: "{wallet}(으)로 연결됨",
     vencida: "Xaman은 서명을 24시간 동안 기억해요. 투표하려면 한 번 더 서명해 주세요. 그동안에도 읽고 쓸 수 있어요.",
     salir: "로그아웃",
     saliendo: "로그아웃 중…",
@@ -1249,7 +1250,7 @@ export const KO: Textos = {
       offline: "연결이 끊겼어요. 인터넷을 확인하고 다시 시도해 주세요.",
       bad_data: "입력 내용을 확인해 주세요. 형식이 맞지 않는 항목이 있어요.",
       no_sign: "이 지갑은 아직 심사위원실 입장용 서명을 할 수 없어요.",
-      practice_disabled: "심사위원실은 연습용 지갑을 받지 않아요. 글을 쓰려면 Xaman 지갑을 연결하세요. 읽기는 누구나 할 수 있어요.",
+      practice_disabled: "심사위원실은 연습용 지갑을 받지 않아요. 글을 쓰려면 XRPL 지갑을 연결하세요. 읽기는 누구나 할 수 있어요.",
       grouping_topic: "이 주제는 각 지역의 표를 더해요. 라운드는 지역별 주제에서 열어요.",
       translation_off: "지금은 번역을 쓸 수 없어요.",
       translation_limit: "오늘은 번역을 많이 요청했어요. 내일 다시 시도해 주세요.",
@@ -2028,7 +2029,7 @@ export const KO: Textos = {
     tuyo: {
       titulo: "나만 하는 일",
       lista: [
-        "지갑을 연결하고, Xaman에서 표마다 승인하기.",
+        "지갑을 연결하고, 지갑에서 표마다 승인하기.",
         "심사위원실에 내 닉네임으로 글 올리기.",
         "밀어주기를 쓸지 정하기.",
       ],
@@ -2046,7 +2047,7 @@ export const KO: Textos = {
       lista: [
         "voteRanking은 비밀 키나 비밀 숫자를 절대 묻지 않아요. 누가 달라고 하면, 우리라고 해도 함정이에요.",
         "우리 도구는 나 대신 서명하지 않아요.",
-        "Xaman에서는 방금 내가 요청한 것만 승인하세요. 갑자기 요청이 오면 거절하세요.",
+        "지갑에서는 방금 내가 요청한 것만 승인하세요. 갑자기 요청이 오면 거절하세요.",
         "비서에게 비밀 키를 주지 말고, 결제 승인도 맡기지 마세요.",
       ],
     },
@@ -2156,7 +2157,7 @@ export const KO: Textos = {
         {
           palabra: "지갑",
           explicacion:
-            "나만의 디지털 지갑이에요. XRP를 보관하고 서명할 수 있게 해 줘요. {b:Xaman}은 휴대폰용 무료 지갑 앱이에요.",
+            "나만의 디지털 지갑이에요. XRP를 보관하고 서명할 수 있게 해 줘요. {b:Xaman}은 휴대폰용 무료 지갑 앱이고, 이 가이드에서도 써요.",
         },
         {
           palabra: "주소",
@@ -2172,7 +2173,7 @@ export const KO: Textos = {
         {
           palabra: "서명",
           explicacion:
-            "휴대폰으로 “네, 제가 한 거예요”라고 말하는 거예요. 모든 표는 Xaman에서 서명하고, 내 서명 없이는 아무도 나 대신 투표할 수 없어요.",
+            "지갑으로 “네, 제가 한 거예요”라고 말하는 거예요. 모든 표는 지갑에서 서명하고, 내 서명 없이는 아무도 나 대신 투표할 수 없어요.",
         },
         {
           palabra: "포셋(faucet)",
@@ -2223,7 +2224,7 @@ export const KO: Textos = {
       lista: [
         "비밀 키는 나만의 것이에요. 누가 달라고 하면 함정이에요.",
         "voteRanking은 내 키를 절대 보지 못해요. 보이는 건 주소와 내가 서명한 표뿐이에요.",
-        "이해한 것만 서명하세요. Xaman에 다른 네트워크나 다른 금액이 나오면 취소하세요.",
+        "이해한 것만 서명하세요. 지갑에 다른 네트워크나 다른 금액이 나오면 취소하세요.",
       ],
     },
     dudas: {
@@ -2237,7 +2238,7 @@ export const KO: Textos = {
             + "그래서 누구나 표를 읽을 수 있어요. 여기에 계정이 있는 지갑의 표만 세요.",
         },
         {
-          pregunta: "내 한 표에는 가격이 없다는데, 왜 Xaman에 XRP를 보낸다고 나오나요?",
+          pregunta: "내 한 표에는 가격이 없다는데, 왜 지갑에 XRP를 보낸다고 나오나요?",
           respuesta:
             "표가 공책에 적히려면 메모가 붙은 결제로 가야 하기 때문이에요. "
             + "내 한 표는 XRPL이 받는 가장 작은 금액인 0.000001 테스트용 XRP와, 그만큼 작은 수수료만 보내요.",
@@ -2263,7 +2264,7 @@ export const KO: Textos = {
         },
         {
           pregunta: "voteRanking은 내 지갑에서 무엇을 보나요?",
-          respuesta: "공개 주소와 서명한 표, 그리고 직접 알려 준 닉네임과 연령대만 봐요. 키는 절대 보지 않아요. 서명은 Xaman 안에서 이루어져요.",
+          respuesta: "공개 주소와 서명한 표, 그리고 직접 알려 준 닉네임과 연령대만 봐요. 키는 절대 보지 않아요. 서명은 지갑 안에서 이루어져요.",
         },
       ],
     },
@@ -2837,7 +2838,7 @@ export const KO: Textos = {
     titulo: "voteRanking 알파에 오신 것을 환영해요",
     descripcion: "아직 알파 단계인 voteRanking을 일찍 써 보시도록 초대합니다.",
     gracias: "와 주셔서 고마워요! 가장 먼저 와 주신 팬 중 한 분이에요.",
-    pasos: ["Xaman 준비하기", "최애 누르기", "서명하기"],
+    pasos: ["지갑 준비하기", "최애 누르기", "서명하기"],
     entrada: "모든 것이 XRPL Testnet에서 돌아가요. 투표는 진짜 기록이지만 XRP는 가치가 없는 테스트용 돈이에요.",
     probarTitulo: "써 볼 것",
     probar: [
@@ -3837,7 +3838,7 @@ export const KO: Textos = {
     cadaVoto: "한 표마다 순위가 움직여요.",
     /** La tira de candidatos que abre la hoja de votar. */
     elige: "최애를 눌러 투표하세요",
-    eligeNota: "내 한 표에는 가격이 없어요. 휴대폰의 Xaman으로 서명해요.",
+    eligeNota: "내 한 표에는 가격이 없어요. 내 지갑으로 서명해요.",
     /** Cuando el lector no contesta: no se enseña ningún voto. */
     sinDatos: {
       titulo: "지금은 투표 수를 읽을 수 없어요",

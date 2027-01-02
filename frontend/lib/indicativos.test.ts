@@ -7,6 +7,8 @@ import { DICCIONARIOS, IDIOMAS } from "./i18n/index.ts";
 import { marcas, rellenar } from "./i18n/rico.ts";
 import { indicativos, LOGO_XRPL, LOGO_XRPL_EVM, LUGARES_DE_XRPL, NOMBRES } from "./indicativos.ts";
 import { contraste, VERBENA } from "./verbena.ts";
+import { LOGO_XAMAN } from "./wallets/logos.ts";
+import { logoDe, LOGOS } from "./wallets/otras/logos.ts";
 
 const leer = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), "utf8");
 const css = leer("../app/globals.css");
@@ -109,10 +111,29 @@ for (const { codigo } of IDIOMAS) {
   });
 }
 
-test("solo lleva logotipo quien tiene kit de marca que lo permite", () => {
+test("solo lleva logotipo quien lo publica y deja usarlo", () => {
   for (const conectado of [false, true]) {
     const conLogo = indicativos(conectado, ES).filter((i) => i.logo).map((i) => i.id);
-    assert.deepEqual(conLogo, ["xrpl", "xrpl-evm"]);
+    assert.deepEqual(conLogo, ["xrpl", "xaman", "xrpl-evm"]);
+  }
+});
+
+test("los logos de las wallets son los que ellas publican, y no hay ninguno de más", () => {
+  const LOGOS_FIJOS = [LOGO_XAMAN, ...Object.values(LOGOS)];
+  for (const logo of LOGOS_FIJOS) {
+    const archivo = readFileSync(new URL(`../public${logo.archivo}`, import.meta.url));
+    assert.equal(createHash("sha256").update(archivo).digest("hex"), logo.sha256, logo.archivo);
+    assert.ok(archivo.length < 30_000, `${logo.archivo} pesa ${archivo.length} bytes`);
+  }
+  const carpeta = readdirSync(new URL("../public/brands/wallets/", import.meta.url)).map((f) => `/brands/wallets/${f}`).sort();
+  assert.deepEqual(carpeta, LOGOS_FIJOS.map((l) => l.archivo).sort());
+  // Las que piden permiso escrito no tienen archivo nuestro (docs/INDICATIVOS.md, "Wallets").
+  for (const id of ["joey", "metamask", "ghostsig", "otsu"]) assert.equal(logoDe(id), undefined, id);
+  assert.match(css, /\.wallet-logo \{ flex: none; \}/);
+  for (const hoja of ["../app/globals.css", "../components/anuncioDeWallets.css", "../components/ventanaDeWallets.css"]) {
+    for (const [, reglas] of leer(hoja).matchAll(/\.wallet-logo[^{,]*\{([^}]*)\}/g)) {
+      assert.doesNotMatch(reglas, /filter|opacity|mask|clip|object-fit|transform|border-radius|width|height/, hoja);
+    }
   }
 });
 

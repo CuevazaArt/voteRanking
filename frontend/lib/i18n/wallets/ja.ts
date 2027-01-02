@@ -22,6 +22,8 @@ export const WALLETS_JA: TextosDeWallets = {
     enTestnet: (cuales) => `接続する前に、${cuales}でTestnetを選んでください。`,
     soloComputadora: (cuales) => `パソコンからは${cuales}も使えます。`,
     otroNavegador: (w) => `${w}は、ここではChromeかEdgeで使えます。`,
+    mantenimiento: "メンテナンス中",
+    enPausa: "このウォレットとの接続を、こちら側で調整しています。今は別のものを選んでください。",
     prueba: "すべてXRPLのテストネットで、テスト用のお金を使って行われます。",
     cerrar: "閉じる",
     cancelar: "キャンセル",
@@ -51,6 +53,8 @@ export const WALLETS_JA: TextosDeWallets = {
     que: (w) => `${w}に投票の画面が開きました。Testnetと表示されていることを確かめて署名してください。XRPLへの送信はこちらで行います。`,
     avisoDeRed: (w, monto) => `${w}に投票の画面が開き、「You are not on Mainnet」という警告が出ます。投票はTestnetで行われるためです。支払いが${monto}であることを確かめ、チェックを入れて署名してください。送信先はTestnetだけです。`,
     enElAparato: (w) => `${w}の画面で投票の内容を確かめて承認してください。XRPL Testnetへの送信はこちらで行います。`,
+    sigueSola: (w) => `署名すると、このページは自動で先に進みます。この表示が出ている間は、${w}からまだ返事がありません。`,
+    seQueda: (w) => `署名すると、このページは自動で先に進みます。${w}は、あなたの署名である長いコードを表示したあと、ロゴの画面のまま止まることがあります。このページが先に進んでいれば、そのウィンドウは✕で閉じてかまいません。`,
     cancelar: "この投票をキャンセル",
   },
   errores: {

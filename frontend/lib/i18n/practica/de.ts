@@ -9,7 +9,7 @@ export const PRACTICA_DE: typeof PRACTICA_ES = {
   titulo: "Übungsstimme gespeichert",
   sello: "Übung",
   quedo: (n: string) => `Deine Übungsstimme in diesem Thema liegt bei ${n}. Sie zählt nicht und verschiebt keinen Platz.`,
-  deVerdad: "Wenn du wirklich abstimmst, bittet dich Xaman hier um deine Signatur, und deine Stimme wird ins Ledger geschrieben.",
+  deVerdad: "Wenn du wirklich abstimmst, bittet dich deine Wallet hier um deine Signatur, und deine Stimme wird ins Ledger geschrieben.",
   votar: "Wirklich abstimmen",
   aqui: "Deine Übungsstimme liegt hier bei {nombre}. Sie zählt nicht.",
   quitar: "Meine Übungsstimme entfernen",

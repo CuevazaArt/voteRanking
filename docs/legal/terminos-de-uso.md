@@ -24,6 +24,15 @@ voteRanking es una plataforma de clasificación y ordenación colectiva. Las com
 - La reserva de XRP que XRPL bloquea al activar una cuenta la exige la red, no voteRanking.
 - Mientras el proyecto opere en la **Testnet**, los votos usan XRP de prueba sin valor.
 
+## 3 bis. Wallets de terceros
+
+- Las wallets con las que puedes conectarte, incluida Xaman, las hacen otras empresas y equipos. voteRanking **no las controla, no las audita ni las garantiza**, y **no tiene afiliación, patrocinio ni aval** de quienes las hacen.
+- La ventana de conectar dice cuáles puedes usar hoy. Podemos agregar, poner en mantenimiento o quitar una wallet **en cualquier momento**. «En mantenimiento» se refiere a nuestra conexión con esa wallet, no a su servicio.
+- Tu contraseña, tu clave secreta, tu frase de recuperación, tus respaldos y lo que apruebas en tu wallet son **tu responsabilidad**. voteRanking **nunca** te los pedirá, uses la wallet que uses.
+- Cada wallet tiene sus propios términos y su propio aviso de privacidad. Léelos antes de usarla.
+- Usa una cuenta hecha solo para la Testnet. Antes de firmar, revisa en tu wallet la red y el monto.
+- Los nombres y logos de las wallets son de sus dueños. Aparecen solo para que reconozcas cada una, no como parte de los rankings.
+
 ## 4. Tu voto, Empujones y reglas
 
 - Cada wallet tiene un voto por ranking y por temporada, llamado «Tu voto». No tiene precio más allá del monto y la comisión mínimos de la propia red. Los votos adicionales, llamados «Empujones», cuestan drops según la tabla publicada.
@@ -67,7 +76,7 @@ En la máxima medida que permita la ley aplicable:
 
 ## 9. Cambios
 
-Estos términos pueden actualizarse. La versión vigente y su fecha estarán siempre publicadas en la plataforma.
+Estos términos pueden cambiar **en cualquier momento**. La versión vigente y su fecha estarán siempre publicadas en la plataforma.
 
 ## 10. Contacto y ley aplicable
 

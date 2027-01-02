@@ -480,7 +480,7 @@ def test_off_unless_it_is_switched_on(forum, node, reader, monkeypatch):
     assert off.offered is None and fails(ask, off) == "wallets_off" and fails(off.check, ANA.classic_address, "joey") == "wallets_off"
     asked = ask(service(forum, node, reader))
     assert fails(send, off, asked, signed(asked["tx"])) == "wallets_off"
-    assert service(forum, node, reader).offered == {"open": ["joey"], "trial": False}
+    assert service(forum, node, reader).offered == {"open": ["joey"], "paused": [], "trial": False}
     assert service(forum, None, reader).offered is None
     # Solo en Testnet, que es donde se le pide a la wallet que firme.
     for chain in ("xrpl-mainnet", "xrpl-devnet"):
@@ -491,7 +491,7 @@ def test_off_unless_it_is_switched_on(forum, node, reader, monkeypatch):
 def test_each_wallet_has_its_own_switch(forum, node, reader):
     """Abrir una no abre las demás, y cerrarla no cierra las otras."""
     votes = service(forum, node, reader, open=" Xyra, joey,")
-    assert votes.offered == {"open": ["joey", "xyra"], "trial": False}
+    assert votes.offered == {"open": ["joey", "xyra"], "paused": [], "trial": False}
     for wallet in WALLETS:
         if wallet in ("joey", "xyra"):
             assert "tx" in ask(votes, used=wallet)
@@ -509,7 +509,7 @@ def test_each_wallet_has_its_own_switch(forum, node, reader):
 
 def test_the_trial_opens_every_wallet_to_its_accounts_only(forum, node, reader):
     trial = service(forum, node, reader, open="joey", trial=f" {ANA.classic_address} ")
-    assert trial.offered == {"open": ["joey"], "trial": True}
+    assert trial.offered == {"open": ["joey"], "paused": [], "trial": True}
     for wallet in WALLETS:
         assert "tx" in ask(trial, used=wallet)
         if wallet != "joey":
@@ -517,12 +517,32 @@ def test_the_trial_opens_every_wallet_to_its_accounts_only(forum, node, reader):
     assert "tx" in ask(trial, LEO)
     assert fails(ask, trial, used="no-existe") == "wallets_off"
     anyone = service(forum, node, reader, open="", trial="1")
-    assert anyone.offered == {"open": [], "trial": True} and "tx" in ask(anyone, LEO, used="ghostsig")
+    assert anyone.offered == {"open": [], "paused": [], "trial": True} and "tx" in ask(anyone, LEO, used="ghostsig")
+
+
+def test_a_paused_wallet_is_shown_and_nobody_can_pick_it(forum, node, reader):
+    """En mantenimiento: la web la enseña, y el servidor no le entrega ni le recibe nada a nadie."""
+    open_to_all = service(forum, node, reader, open="ghostsig")
+    asked = ask(open_to_all, used="ghostsig")
+    votes = service(forum, node, reader, open="joey, GhostSig : Paused ,xyra")
+    assert votes.offered == {"open": ["joey", "xyra"], "paused": ["ghostsig"], "trial": False}
+    assert fails(votes.check, ANA.classic_address, "ghostsig") == "wallets_off"
+    assert fails(ask, votes, used="ghostsig") == "wallets_off"
+    assert fails(send, votes, asked, signed(asked["tx"]), used="ghostsig") == "wallets_off"
+    assert not node.sent
+    # Quien la prueba sigue pudiendo: así se sabe cuándo puede volver.
+    trial = service(forum, node, reader, open="joey,ghostsig:paused", trial=ANA.classic_address)
+    assert "tx" in ask(trial, used="ghostsig") and fails(ask, trial, LEO, used="ghostsig") == "wallets_off"
+    # Una en mantenimiento, sola, no enciende nada.
+    assert service(forum, node, reader, open="ghostsig:paused").offered is None
 
 
 def test_a_name_we_do_not_know_opens_nothing(forum, node, reader, caplog):
     assert service(forum, node, reader, open="joy").offered is None
     assert "joy" in caplog.text
+    # Tampoco un estado que no existe: ante la duda, cerrada.
+    assert service(forum, node, reader, open="joey:pausd").offered is None
+    assert "joey:pausd" in caplog.text
 
 
 def test_the_switch_comes_from_the_environment(monkeypatch):
@@ -591,7 +611,7 @@ def enter(client: TestClient, wallet: Wallet) -> dict:
 
 def test_sign_in_vote_and_send_through_the_api(store, forum, node):
     client = site(store, forum, node)
-    assert client.get("/jury-room/me").json()["other_wallets"] == {"open": ["joey"], "trial": False}
+    assert client.get("/jury-room/me").json()["other_wallets"] == {"open": ["joey"], "paused": [], "trial": False}
     ana = enter(client, ANA)
     asked = client.post("/jury-room/signed-votes", json={"wallet": "joey", "topic": TOPIC, "candidate": MERLIN, "amount": 1}, headers=ana).json()
     out = client.post("/jury-room/signed-votes/send", json={"wallet": "joey", "seal": asked["seal"], "signed_blob": signed(asked["tx"])}, headers=ana)
@@ -655,7 +675,7 @@ def test_without_test_xrp_it_is_said_before_signing(store, forum, node):
 
 def test_a_trial_is_only_for_its_wallets(store, forum, node):
     client = site(store, forum, node, open="", trial=ANA.classic_address)
-    assert client.get("/jury-room/me").json()["other_wallets"] == {"open": [], "trial": True}
+    assert client.get("/jury-room/me").json()["other_wallets"] == {"open": [], "paused": [], "trial": True}
     assert enter(client, ANA)
     refused = client.post("/jury-room/sign-in/challenge", json={"address": LEO.classic_address, "wallet": "joey"})
     assert (refused.status_code, refused.json()["error"]) == (403, "wallets_off")

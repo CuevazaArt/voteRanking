@@ -17,7 +17,7 @@ export const ES: TextosLegales = {
       + "consejo legal. Debe revisarlo un abogado de la jurisdicción donde opere el proyecto antes de "
       + "publicarse como definitivo, así que puede cambiar.",
     traduccion: "",
-    fecha: "Borrador del 30 de diciembre de 2026.",
+    fecha: "Borrador del 2 de enero de 2027.",
   },
 
   soporte: {
@@ -158,6 +158,18 @@ export const ES: TextosLegales = {
         ],
       },
       {
+        titulo: "3 bis. Wallets de terceros",
+        parrafos: [],
+        puntos: [
+          "Las wallets con las que puedes conectarte, incluida Xaman, las hacen otras empresas y equipos. voteRanking {b:no las controla, no las audita ni las garantiza}, y {b:no tiene afiliación, patrocinio ni aval} de quienes las hacen.",
+          "La ventana de conectar dice cuáles puedes usar hoy. Podemos agregar, poner en mantenimiento o quitar una wallet {b:en cualquier momento}. «En mantenimiento» se refiere a nuestra conexión con esa wallet, no a su servicio.",
+          "Tu contraseña, tu clave secreta, tu frase de recuperación, tus respaldos y lo que apruebas en tu wallet son {b:tu responsabilidad}. voteRanking {b:nunca} te los pedirá, uses la wallet que uses.",
+          "Cada wallet tiene sus propios términos y su propio aviso de privacidad. Léelos antes de usarla.",
+          "Usa una cuenta hecha solo para la Testnet. Antes de firmar, revisa en tu wallet la red y el monto.",
+          "Los nombres y logos de las wallets son de sus dueños. Aparecen solo para que reconozcas cada una, no como parte de los rankings.",
+        ],
+      },
+      {
         titulo: "4. Tu voto, Empujones y reglas",
         parrafos: [],
         puntos: [
@@ -224,7 +236,7 @@ export const ES: TextosLegales = {
       },
       {
         titulo: "9. Cambios",
-        parrafos: ["Estos términos pueden actualizarse. La versión vigente y su fecha estarán siempre publicadas en la plataforma."],
+        parrafos: ["Estos términos pueden cambiar {b:en cualquier momento}. La versión vigente y su fecha estarán siempre publicadas en la plataforma."],
         puntos: [],
       },
       {

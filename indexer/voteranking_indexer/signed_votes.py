@@ -82,16 +82,21 @@ _TX_PREFIX = bytes.fromhex("54584E00")
 class Doors:
     """Qué wallets están abiertas, y para quién. Cada una se abre y se cierra sola.
 
-    `everyone` (VR_WALLETS_ABIERTAS): los nombres de las que ya puede usar cualquiera.
+    `everyone` (VR_WALLETS_ABIERTAS): los nombres de las que ya puede usar cualquiera. Con `:paused`
+    detrás de un nombre, el sitio la enseña en mantenimiento y nadie la puede elegir.
     `trial` (VR_OTRAS_WALLETS): las cuentas que prueban todas las demás antes de abrirlas; "1", cualquiera
     que entre al sitio por la puerta de la prueba. A nadie más se le nombran."""
 
     def __init__(self, everyone: str = "", trial: str = "") -> None:
-        asked = {name.strip().lower() for name in everyone.split(",") if name.strip()}
-        unknown = asked.difference(WALLETS)
-        if unknown:
-            log.warning("VR_WALLETS_ABIERTAS nombra wallets que el sitio no conoce: %s", ", ".join(sorted(unknown)))
-        self.open = [name for name in WALLETS if name in asked]
+        asked: dict[str, str] = {}
+        for entry in filter(None, (part.strip().lower() for part in everyone.split(","))):
+            name, _, state = (piece.strip() for piece in entry.partition(":"))
+            asked[name] = state
+            if name not in WALLETS or state not in ("", "paused"):
+                # Lo que no se entiende no abre nada.
+                log.warning("VR_WALLETS_ABIERTAS dice algo que el sitio no conoce: %s", entry)
+        self.open = [name for name in WALLETS if asked.get(name) == ""]
+        self.paused = [name for name in WALLETS if asked.get(name) == "paused"]
         self.trial = Social(trial)
         self.enabled = bool(self.open) or self.trial.enabled
 
@@ -193,9 +198,11 @@ class SignedVotes:
 
     @property
     def offered(self) -> dict | None:
-        """Lo que la web necesita saber antes de que nadie entre: cuáles están abiertas, y si hay
-        una prueba (la web no la anuncia). None, apagado."""
-        return {"open": self.doors.open, "trial": self.doors.trial.enabled} if self.enabled else None
+        """Lo que la web necesita saber antes de que nadie entre: cuáles están abiertas, cuáles en
+        mantenimiento, y si hay una prueba (la web no la anuncia). None, apagado."""
+        if not self.enabled:
+            return None
+        return {"open": self.doors.open, "paused": self.doors.paused, "trial": self.doors.trial.enabled}
 
     def check(self, address: str | None, wallet: str) -> None:
         """¿Está abierta esa wallet para esta cuenta? Se pregunta antes de pedirle nada."""

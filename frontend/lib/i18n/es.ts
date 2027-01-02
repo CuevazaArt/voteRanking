@@ -877,7 +877,7 @@ export const ES = {
       conectar: {
         gratis: "Votar es gratis. Solo se manda el pago mínimo de XRPL y una pequeña comisión.",
         practica: "Todavía no hay conexión con Xaman, así que se vota con una wallet de práctica: nada va al ledger.",
-        xaman: "Para votar, conecta tu wallet Xaman en la Testnet.",
+        xaman: "Para votar, conecta tu wallet en la Testnet.",
         conectando: "Conectando…",
         usarPractica: "Usar la wallet de práctica",
         conectarXaman: "Conectar wallet",
@@ -1038,6 +1038,8 @@ export const ES = {
     abrir: "Tu cuenta",
     cerrar: "Cerrar",
     estado: { dentro: "Conectada", practica: "Práctica", vencida: "Conectar otra vez" },
+    /** En su hoja, con qué wallet: en {wallet} va el nombre, con su logo al lado. */
+    conQue: "Conectada con {wallet}",
     vencida: "Xaman recuerda tu firma por 24 horas. Firma una vez más para votar. Mientras, puedes seguir leyendo y escribiendo.",
     salir: "Salir",
     saliendo: "Saliendo…",
@@ -1311,7 +1313,7 @@ export const ES = {
       offline: "No hay conexión. Revisa tu internet e inténtalo otra vez.",
       bad_data: "Revisa los datos: algo no tiene el formato esperado.",
       no_sign: "Esta wallet todavía no puede firmar para entrar a la Sala del jurado.",
-      practice_disabled: "La Sala del jurado no acepta wallets de práctica. Para escribir, conecta una wallet de Xaman. Leer sigue abierto para todos.",
+      practice_disabled: "La Sala del jurado no acepta wallets de práctica. Para escribir, conecta una wallet de XRPL. Leer sigue abierto para todos.",
       grouping_topic: "Este tema suma los votos de sus regiones: las rondas se abren en el tema de cada región.",
       translation_off: "La traducción no está disponible por ahora.",
       translation_limit: "Ya pediste muchas traducciones hoy. Vuelve a intentarlo mañana.",
@@ -2098,7 +2100,7 @@ export const ES = {
     tuyo: {
       titulo: "Lo que solo haces tú",
       lista: [
-        "Conectar tu wallet y aprobar cada voto en Xaman.",
+        "Conectar tu wallet y aprobar ahí cada voto.",
         "Publicar en la Sala del jurado, con tu apodo.",
         "Decidir si usas un Empujón.",
       ],
@@ -2117,7 +2119,7 @@ export const ES = {
       lista: [
         "voteRanking nunca te pide tu clave secreta ni tus números secretos. Si alguien te los pide, es una trampa, aunque diga que somos nosotros.",
         "Ninguna de nuestras herramientas firma por ti.",
-        "En Xaman, aprueba solo lo que pediste hace un momento. Si te llega una solicitud de la nada, recházala.",
+        "En tu wallet, aprueba solo lo que pediste hace un momento. Si te llega una solicitud de la nada, recházala.",
         "No le des tu clave secreta a un asistente ni dejes que apruebe pagos por ti.",
       ],
     },
@@ -2232,7 +2234,7 @@ export const ES = {
         {
           palabra: "Wallet",
           explicacion:
-            "Tu cartera digital. Guarda tu XRP y te deja firmar. {b:Xaman} es una app gratis de wallet para el celular.",
+            "Tu cartera digital. Guarda tu XRP y te deja firmar. {b:Xaman} es una app gratis de wallet para el celular, y es la que usa esta guía.",
         },
         {
           palabra: "Dirección",
@@ -2248,7 +2250,7 @@ export const ES = {
         {
           palabra: "Firmar",
           explicacion:
-            "Decir «sí, fui yo» desde tu celular. Cada voto se firma en Xaman, y nadie puede votar por ti sin tu firma.",
+            "Decir «sí, fui yo» desde tu wallet. Cada voto se firma ahí, y nadie puede votar por ti sin tu firma.",
         },
         {
           palabra: "Grifo (faucet)",
@@ -2300,7 +2302,7 @@ export const ES = {
       lista: [
         "Tu clave secreta es solo tuya. Si alguien te la pide, es una trampa.",
         "voteRanking nunca ve tus claves: solo tu dirección y los votos que firmas.",
-        "Firma solo lo que entiendes. Si Xaman te muestra otra red u otro monto, cancela.",
+        "Firma solo lo que entiendes. Si tu wallet te muestra otra red u otro monto, cancela.",
       ],
     },
     dudas: {
@@ -2314,7 +2316,7 @@ export const ES = {
             + "por quién votas: por eso cualquiera puede leer los votos. Solo cuentan los de wallets con cuenta aquí.",
         },
         {
-          pregunta: "Si votar es gratis, ¿por qué Xaman dice que mando XRP?",
+          pregunta: "Si votar es gratis, ¿por qué mi wallet dice que mando XRP?",
           respuesta:
             "Para que el voto quede escrito en el cuaderno, tiene que viajar como un pago con su nota. "
             + "Tu voto manda lo mínimo que acepta XRPL, 0.000001 XRP de prueba, más una comisión igual de pequeña.",
@@ -2340,7 +2342,7 @@ export const ES = {
         },
         {
           pregunta: "¿Qué ve voteRanking de mi wallet?",
-          respuesta: "Tu dirección pública, los votos que firmas y lo que tú nos dices: tu apodo y un rango de edad. Nunca tus claves: la firma ocurre dentro de Xaman.",
+          respuesta: "Tu dirección pública, los votos que firmas y lo que tú nos dices: tu apodo y un rango de edad. Nunca tus claves: la firma ocurre dentro de tu wallet.",
         },
       ],
     },
@@ -2941,7 +2943,7 @@ export const ES = {
     descripcion: "Te invitamos a probar voteRanking desde temprano, mientras todavía es una alpha.",
     gracias: "¡Gracias por venir! Eres de los primeros fans aquí.",
     /** Los tres pasos para votar, en un renglón encima del teatro. El primero lleva a la guía de la wallet. */
-    pasos: ["Prepara Xaman", "Toca a tu favorito", "Fírmalo"],
+    pasos: ["Prepara tu wallet", "Toca a tu favorito", "Fírmalo"],
     entrada: "Todo corre en la Testnet de XRPL: tus votos son registros de verdad, pero el XRP es dinero de prueba sin valor.",
     probarTitulo: "Qué probar",
     probar: [
@@ -3996,7 +3998,7 @@ export const ES = {
     cadaVoto: "Cada voto mueve la lista.",
     /** La tira de candidatos que abre la hoja de votar. */
     elige: "Toca a tu favorito para votar",
-    eligeNota: "Votar es gratis. Lo firmas en tu celular, con Xaman.",
+    eligeNota: "Votar es gratis. Lo firmas con tu wallet.",
     /** Cuando el lector no contesta: no se enseña ningún voto. */
     sinDatos: {
       titulo: "Ahora mismo no podemos leer los votos",

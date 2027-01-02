@@ -860,7 +860,7 @@ export const DE: Textos = {
         practica:
           "Es gibt noch keine Verbindung zu Xaman, deshalb stimmst du mit einer Übungs-Wallet ab: "
           + "Nichts geht ins Ledger.",
-        xaman: "Verbinde zum Abstimmen deine Xaman-Wallet im Testnet.",
+        xaman: "Verbinde zum Abstimmen deine Wallet im Testnet.",
         conectando: "Wird verbunden…",
         usarPractica: "Übungs-Wallet nutzen",
         conectarXaman: "Wallet verbinden",
@@ -1015,6 +1015,7 @@ export const DE: Textos = {
     abrir: "Dein Konto",
     cerrar: "Schließen",
     estado: { dentro: "Verbunden", practica: "Übung", vencida: "Neu verbinden" },
+    conQue: "Mit {wallet} verbunden",
     vencida: "Xaman merkt sich deine Signatur 24 Stunden lang. Signiere noch einmal, um abzustimmen. Lesen und schreiben kannst du weiterhin.",
     salir: "Abmelden",
     saliendo: "Wird abgemeldet…",
@@ -1287,7 +1288,7 @@ export const DE: Textos = {
       offline: "Keine Verbindung. Prüf dein Internet und versuch es noch einmal.",
       bad_data: "Prüf die Angaben: Etwas hat nicht das erwartete Format.",
       no_sign: "Diese Wallet kann noch nicht signieren, um in den Jury-Raum zu kommen.",
-      practice_disabled: "Der Jury-Raum nimmt keine Übungs-Wallets an. Verbinde eine Xaman-Wallet, um zu schreiben. Lesen bleibt für alle offen.",
+      practice_disabled: "Der Jury-Raum nimmt keine Übungs-Wallets an. Verbinde eine XRPL-Wallet, um zu schreiben. Lesen bleibt für alle offen.",
       grouping_topic: "Dieses Thema zählt die Stimmen seiner Regionen zusammen: Runden werden im Thema jeder Region eröffnet.",
       translation_off: "Die Übersetzung ist gerade nicht verfügbar.",
       translation_limit: "Du hast heute schon viele Übersetzungen angefordert. Versuch es morgen wieder.",
@@ -2074,7 +2075,7 @@ export const DE: Textos = {
     tuyo: {
       titulo: "Was nur du tust",
       lista: [
-        "Deine Wallet verbinden und jede Stimme in Xaman bestätigen.",
+        "Deine Wallet verbinden und dort jede Stimme bestätigen.",
         "Im Jury-Raum schreiben, unter deinem Spitznamen.",
         "Entscheiden, ob du einen Schub nutzt.",
       ],
@@ -2092,7 +2093,7 @@ export const DE: Textos = {
       lista: [
         "voteRanking fragt dich nie nach deinem geheimen Schlüssel oder deinen geheimen Zahlen. Wenn jemand danach fragt, ist es eine Falle, auch wenn es angeblich wir sind.",
         "Keines unserer Werkzeuge signiert für dich.",
-        "Bestätige in Xaman nur, was du gerade selbst angefordert hast. Kommt eine Anfrage aus dem Nichts, lehn sie ab.",
+        "Bestätige in deiner Wallet nur, was du gerade selbst angefordert hast. Kommt eine Anfrage aus dem Nichts, lehn sie ab.",
         "Gib deinen geheimen Schlüssel keinem Assistenten und lass ihn keine Zahlungen für dich bestätigen.",
       ],
     },
@@ -2203,7 +2204,7 @@ export const DE: Textos = {
         {
           palabra: "Wallet",
           explicacion:
-            "Deine digitale Geldbörse. Sie bewahrt dein XRP auf und lässt dich signieren. {b:Xaman} ist eine kostenlose Wallet-App fürs Handy.",
+            "Deine digitale Geldbörse. Sie bewahrt dein XRP auf und lässt dich signieren. {b:Xaman} ist eine kostenlose Wallet-App fürs Handy, und mit ihr arbeitet diese Anleitung.",
         },
         {
           palabra: "Adresse",
@@ -2219,7 +2220,7 @@ export const DE: Textos = {
         {
           palabra: "Signieren",
           explicacion:
-            "Mit dem Handy sagen: „Ja, das war ich.“ Jede Stimme wird in Xaman signiert, und ohne deine Signatur kann niemand für dich abstimmen.",
+            "Mit deiner Wallet sagen: „Ja, das war ich.“ Jede Stimme wird dort signiert, und ohne deine Signatur kann niemand für dich abstimmen.",
         },
         {
           palabra: "Faucet",
@@ -2270,7 +2271,7 @@ export const DE: Textos = {
       lista: [
         "Dein geheimer Schlüssel gehört nur dir. Wenn jemand danach fragt, ist es eine Falle.",
         "voteRanking sieht nie deine Schlüssel: nur deine Adresse und die Stimmen, die du signierst.",
-        "Signier nur, was du verstehst. Zeigt Xaman ein anderes Netz oder einen anderen Betrag, brich ab.",
+        "Signier nur, was du verstehst. Zeigt deine Wallet ein anderes Netz oder einen anderen Betrag, brich ab.",
       ],
     },
     dudas: {
@@ -2284,7 +2285,7 @@ export const DE: Textos = {
             + "du stimmst: Deshalb kann jeder die Stimmen lesen. Es zählen nur die von Wallets mit Konto hier.",
         },
         {
-          pregunta: "Wenn meine Stimme keinen Preis hat, warum sagt Xaman, dass ich XRP sende?",
+          pregunta: "Wenn meine Stimme keinen Preis hat, warum sagt meine Wallet, dass ich XRP sende?",
           respuesta:
             "Damit die Stimme im Heft landet, muss sie als Zahlung mit ihrer Notiz reisen. "
             + "Deine Stimme sendet den kleinsten Betrag, den XRPL annimmt, 0.000001 Test-XRP, plus eine ebenso winzige Gebühr.",
@@ -2310,7 +2311,7 @@ export const DE: Textos = {
         },
         {
           pregunta: "Was sieht voteRanking von meiner Wallet?",
-          respuesta: "Deine öffentliche Adresse, die Stimmen, die du signierst, und was du uns sagst: deinen Spitznamen und eine Altersgruppe. Nie deine Schlüssel: Signiert wird in Xaman.",
+          respuesta: "Deine öffentliche Adresse, die Stimmen, die du signierst, und was du uns sagst: deinen Spitznamen und eine Altersgruppe. Nie deine Schlüssel: Signiert wird in deiner Wallet.",
         },
       ],
     },
@@ -2907,7 +2908,7 @@ export const DE: Textos = {
     titulo: "Willkommen in der voteRanking-Alpha",
     descripcion: "Du bist eingeladen, voteRanking früh auszuprobieren, solange es noch eine Alpha ist.",
     gracias: "Schön, dass du da bist! Du gehörst zu den ersten Fans hier.",
-    pasos: ["Xaman einrichten", "Favorit antippen", "Signieren"],
+    pasos: ["Wallet einrichten", "Favorit antippen", "Signieren"],
     entrada: "Alles läuft im XRPL-Testnet: Deine Stimmen sind echte Einträge, aber das XRP ist Testgeld ohne Wert.",
     probarTitulo: "Was du ausprobieren kannst",
     probar: [
@@ -3920,7 +3921,7 @@ export const DE: Textos = {
     cadaVoto: "Jede Stimme bewegt die Liste.",
     /** La tira de candidatos que abre la hoja de votar. */
     elige: "Tippe auf deinen Favoriten, um abzustimmen",
-    eligeNota: "Deine Stimme hat keinen Preis. Du signierst sie am Handy mit Xaman.",
+    eligeNota: "Deine Stimme hat keinen Preis. Du signierst sie mit deiner Wallet.",
     /** Cuando el lector no contesta: no se enseña ningún voto. */
     sinDatos: {
       titulo: "Wir können die Stimmen gerade nicht lesen",
