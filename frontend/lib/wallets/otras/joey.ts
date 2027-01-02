@@ -1,6 +1,7 @@
 // Joey, la extensión para la computadora. Se habla con ella por el objeto que pone en la
 // página, con los nombres y los códigos de su documentación (joeywallet.xyz/docs, leída el
 // 30 de diciembre de 2026). No se instala ningún paquete suyo.
+import { iconoDelEstandar } from "./icono.ts";
 import { NoFirmo, type Firmante, type Motivo, type Transaccion } from "./tipos.ts";
 
 /** La red de prueba de XRPL, como la nombra la extensión. */
@@ -44,6 +45,8 @@ export const joey: Firmante = {
   donde: "extension",
   avisaDeRed: true, // visto en la extensión el 1 de enero de 2027; su documentación no lo cuenta
 
+  // Se presenta con ese nombre en el Wallet Standard (su SDK, `JOEY_WALLET_NAME`).
+  logo: () => (proveedor() ? iconoDelEstandar("Joey") : undefined),
   esta: () => proveedor() !== null,
 
   async conectar() {

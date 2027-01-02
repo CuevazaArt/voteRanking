@@ -10,6 +10,11 @@
   color: var(--text); background: var(--panel-2); border: 2px solid var(--line-campo); border-radius: var(--radius); box-shadow: none;
 }
 button.wallets-una:hover { background: var(--bg-3); border-color: var(--gold); }
+.wallets-una .wallet-logo { grid-row: 1 / span 2; }
+.wallets-sheet h2 .wallet-logo { margin-right: 12px; vertical-align: middle; }
+/* En mantenimiento: se ve y no se puede elegir. */
+.wallets-una.en-pausa { background: transparent; border-style: dashed; }
+.wallets-una.en-pausa .wallets-dibujo, .wallets-una.en-pausa .wallets-lista { color: var(--text); background: var(--bg-3); }
 .wallets-dibujo {
   grid-row: 1 / span 2; box-sizing: border-box; width: 48px; height: 48px; padding: 9px; border-radius: 14px;
   color: var(--tinta); background: var(--gold);

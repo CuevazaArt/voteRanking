@@ -47,6 +47,12 @@ export type Firmante = {
   /** Con la Testnet pone un aviso grande, "You are not on Mainnet", y no deja firmar sin marcar su
    * casilla. Se dice antes, para que no asuste. */
   avisaDeRed?: true;
+  /** Después de firmar, su ventana enseña lo firmado como un código largo y puede quedarse en su logo. Se dice
+   * antes: la página ya tiene la respuesta, y esa ventana se puede cerrar. */
+  seQueda?: true;
+  /** De dónde sale su logo (docs/INDICATIVOS.md, "Wallets"): un archivo nuestro, si su marca lo deja, o el ícono
+   * que entrega ella misma si está instalada. Sin ninguno va su nombre. */
+  logo?(): string | undefined;
   /** ¿Se puede usar en este navegador? No le pregunta nada a la wallet ni abre nada. */
   esta(): boolean;
   /** Pide que comparta su cuenta. Devuelve la dirección. */

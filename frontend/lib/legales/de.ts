@@ -14,7 +14,7 @@ export const DE: TextosLegales = {
       + "stellt keine Rechtsberatung dar. Eine Anwältin oder ein Anwalt in der Rechtsordnung, in der das Projekt "
       + "betrieben wird, muss ihn prüfen, bevor er als endgültig veröffentlicht wird; er kann sich also noch ändern.",
     traduccion: "Dieser Text wurde aus dem Spanischen übersetzt, und auch die Übersetzung ist ein Entwurf.",
-    fecha: "Entwurf vom 30. Dezember 2026.",
+    fecha: "Entwurf vom 2. Januar 2027.",
   },
 
   soporte: {
@@ -155,6 +155,18 @@ export const DE: TextosLegales = {
         ],
       },
       {
+        titulo: "3a. Wallets von Dritten",
+        parrafos: [],
+        puntos: [
+          "Die Wallets, mit denen du dich verbinden kannst, auch Xaman, stammen von anderen Unternehmen und Teams. voteRanking {b:kontrolliert, prüft und garantiert sie nicht} und hat {b:keine Verbindung zu, kein Sponsoring durch und keine Billigung von} ihren Herstellern.",
+          "Das Verbindungsfenster zeigt, welche du heute nutzen kannst. Wir können {b:jederzeit} eine Wallet hinzufügen, in Wartung nehmen oder entfernen. „In Wartung“ meint unsere Verbindung zu dieser Wallet, nicht ihren Dienst.",
+          "Dein Passwort, dein geheimer Schlüssel, deine Wiederherstellungsphrase, deine Backups und alles, was du in deiner Wallet bestätigst, liegen in {b:deiner Verantwortung}. voteRanking wird dich {b:niemals} danach fragen, egal welche Wallet du nutzt.",
+          "Jede Wallet hat eigene Nutzungsbedingungen und eine eigene Datenschutzerklärung. Lies sie, bevor du sie nutzt.",
+          "Nutz ein Konto, das nur fürs Testnet angelegt ist. Prüf vor dem Signieren in deiner Wallet das Netzwerk und den Betrag.",
+          "Namen und Logos der Wallets gehören ihren Inhabern. Sie erscheinen nur, damit du jede Wallet erkennst, nicht als Teil der Rankings.",
+        ],
+      },
+      {
         titulo: "4. Deine Stimme, Schübe und Regeln",
         parrafos: [],
         puntos: [
@@ -221,7 +233,7 @@ export const DE: TextosLegales = {
       },
       {
         titulo: "9. Änderungen",
-        parrafos: ["Diese Bedingungen können aktualisiert werden. Die geltende Fassung und ihr Datum sind immer auf der Plattform veröffentlicht."],
+        parrafos: ["Diese Bedingungen können sich {b:jederzeit} ändern. Die geltende Fassung und ihr Datum sind immer auf der Plattform veröffentlicht."],
         puntos: [],
       },
       {

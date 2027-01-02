@@ -1,8 +1,8 @@
 # Voting with a wallet that isn't Xaman
 
-> Decision of the founder (December 30, 2026): **one base of our own, and each wallet behind it.** Joey went first, on the computer. On January 1, 2027 the founder asked for the rest, starting with the ones that remove a barrier. [Decided]
+> Decision of the founder (December 30, 2026): **one base of our own, and each wallet behind it.** Joey went first, on the computer. On January 1, 2027 the founder asked for the rest, starting with the ones that remove a barrier, and on January 2, to open them to everyone and announce it, with GHOSTSIG shown as under maintenance. [Decided]
 >
-> **Off.** Without `VR_WALLETS_ABIERTAS` or `VR_OTRAS_WALLETS` on the server, the site names no other wallet, downloads nothing new and works exactly as before.
+> **It opens from the server.** Without `VR_WALLETS_ABIERTAS` or `VR_OTRAS_WALLETS` on the server, the site names no other wallet, downloads nothing new and works exactly as before.
 
 | Wallet | Where it signs | What the fan installs | Phone |
 | --- | --- | --- | --- |
@@ -21,6 +21,11 @@ Xaman stays as it was, and it is still the first option on a phone.
 2. With **Xaman**, the window closes and everything goes on as always.
 3. With another wallet, the window stays open and says which step they are on. The first time there are **two approvals** in the wallet: sharing the account, and signing to come in. The second one is free and is never sent to the ledger.
 4. After that, **each vote is one approval**, with no code to scan and no other app.
+5. **The account says which wallet they are in with**: "Connected with Joey".
+
+While a wallet has the vote, the sheet shows which one to go to, and says that the page moves on by itself as soon as it is signed: if the page still waits, the wallet hasn't answered. With **Crossmark** it also says beforehand that its window may show a long code, which is the signature, and then stay on its logo, and that it can be closed once the page has moved on.
+
+Each wallet goes with its name, and with its logo where its rules allow it ([INDICATIVOS.md](INDICATIVOS.md), "Wallets").
 
 While the wallet waits for an answer, the site says where the request is: with Joey open in the side panel, its window may not come up, and the request waits behind the icon in the browser's toolbar. If the fan cancels on the page while connecting, the site also withdraws what was left waiting in Joey. If Joey stops taking requests, the site says to answer the one that is waiting, or to wait a couple of minutes.
 
@@ -91,7 +96,7 @@ If there is any doubt about whether the network took a payment, the server treat
 
 A wallet is one small file that knows how to say five things (`Firmante`, in `frontend/lib/wallets/otras/tipos.ts`): whether it can be used here, where to get it, share the account, whether it is on Testnet, and sign without sending. Everything else is the same for all of them (`conector.ts`, `VentanaDeWallets.tsx`).
 
-No package of theirs is installed: the page speaks to each one with the names and messages that its authors publish. The six together, with the code that is common to all, weigh about 5 KB compressed.
+No package of theirs is installed: the page speaks to each one with the names and messages that its authors publish. The six together, with the code that is common to all, weigh about 6 KB compressed.
 
 | Wallet | How the page speaks to it | How it is kept on Testnet |
 | --- | --- | --- |
@@ -117,14 +122,20 @@ There are two switches on the server. **Each wallet opens and closes on its own.
 | Variable | What it says |
 | --- | --- |
 | `VR_OTRAS_WALLETS` | Which accounts try the wallets that are not open yet, separated by commas. With `1`, anyone who comes in through the door of the trial |
-| `VR_WALLETS_ABIERTAS` | Which wallets anyone can use, by name and separated by commas: `joey`, `xyra`, `ghostsig`, `crossmark`, `otsu`, `metamask` |
+| `VR_WALLETS_ABIERTAS` | Which wallets anyone can use, by name and separated by commas: `joey`, `xyra`, `ghostsig`, `crossmark`, `otsu`, `metamask`. With `:paused` after the name, the site shows that wallet as under maintenance and nobody can pick it |
 
 1. `VR_OTRAS_WALLETS=<address>`, with one address for each wallet that is going to be tried.
 2. Open the site with `?wallets=try` at the end of the address. That browser remembers it and sees all the wallets. Nobody else sees them.
 3. With each one: connect, vote, cancel one vote in the wallet and another on the page, and look at the vote on the ledger.
 4. `VR_WALLETS_ABIERTAS=joey` opens that one to everyone, and the window appears by itself. The others are added as they pass: `joey,xyra`.
 
-To close one, take its name off the list. Whoever had connected with it keeps their account and their votes. To vote again they connect with another wallet, or wait until it is back on. A payment that was waiting for a signature is not sent. With both empty, everything is off. A name that the server doesn't know opens nothing and is noted in its log.
+**Under maintenance.** `VR_WALLETS_ABIERTAS=xyra,joey,ghostsig:paused` opens the first two and shows GHOSTSIG, with nothing to press. What is on hold is our connection with that wallet, not its service, and the site says it that way. The accounts on trial can still use it.
+
+**The announcement.** The home page, the guide and the footer say which wallets are open, where each one works and which one is on hold (`MasWallets.tsx`, `AnuncioDeWallets.tsx`). It comes from the server's answer, so the site never announces one that isn't open, and with everything closed it downloads and names nothing. It weighs about 4 KB compressed and arrives after the page. It doesn't appear for the accounts on trial.
+
+**To see it before opening.** While `VR_OTRAS_WALLETS` is set, open the site with `?wallets=fans` at the end of the address. That browser sees the site as everyone will see it, with the list in `otras/ensayo.ts`. `?wallets=try` goes back to the trial, and `?wallets=no` to the site as it is for the rest.
+
+To close one, take its name off the list. Whoever had connected with it keeps their account and their votes. To vote again they connect with another wallet, or wait until it is back on. A payment that was waiting for a signature is not sent. With both empty, everything is off. A name or a state that the server doesn't know opens nothing and is noted in its log.
 
 An account needs test XRP before it can connect this way. If it has none, the site says so before asking for a signature, and links to the guide.
 

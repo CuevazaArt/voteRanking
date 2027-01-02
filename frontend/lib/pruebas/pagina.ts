@@ -28,7 +28,7 @@ export function ponerPagina(contesta: Contesta, ruta = "/en") {
   const pedidos: string[] = [];
   const poner = (nombre: string, valor: unknown) => Object.defineProperty(globalThis, nombre, { value: valor, configurable: true, writable: true });
   poner("window", window);
-  for (const k of ["document", "location", "localStorage", "sessionStorage", "MessageEvent", "StorageEvent", "Event", "navigator",
+  for (const k of ["document", "location", "localStorage", "sessionStorage", "MessageEvent", "StorageEvent", "Event", "CustomEvent", "navigator",
     "HTMLElement", "HTMLDialogElement", "Node", "Element", "getComputedStyle", "requestAnimationFrame", "cancelAnimationFrame"]) poner(k, (window as never)[k]);
   poner("IS_REACT_ACT_ENVIRONMENT", true);
   // La hoja del voto es un <dialog>, que jsdom todavía no abre.

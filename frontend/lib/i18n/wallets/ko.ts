@@ -22,6 +22,8 @@ export const WALLETS_KO: TextosDeWallets = {
     enTestnet: (cuales) => `연결하기 전에 ${cuales}에서 Testnet을 선택하세요.`,
     soloComputadora: (cuales) => `컴퓨터에서는 ${cuales}도 쓸 수 있어요.`,
     otroNavegador: (w) => `여기서 ${w}는 Chrome이나 Edge에서 쓸 수 있어요.`,
+    mantenimiento: "점검 중",
+    enPausa: "이 지갑과의 연결을 저희 쪽에서 손보고 있어요. 지금은 다른 지갑을 골라 주세요.",
     prueba: "모두 XRPL 테스트넷에서 테스트용 돈으로 이루어져요.",
     cerrar: "닫기",
     cancelar: "취소",
@@ -51,6 +53,8 @@ export const WALLETS_KO: TextosDeWallets = {
     que: (w) => `${w}에 투표 창이 열렸어요. Testnet이라고 표시되는지 확인하고 서명하세요. XRPL에는 저희가 보내 드려요.`,
     avisoDeRed: (w, monto) => `${w}에 투표 창이 열리고 “You are not on Mainnet”라는 경고가 나와요. Testnet에서 투표하기 때문이에요. 결제가 ${monto}인지 확인하고, 체크한 뒤 서명하세요. 저희는 Testnet에만 보내요.`,
     enElAparato: (w) => `${w} 화면에서 투표를 확인하고 승인하세요. XRPL Testnet에는 저희가 보내 드려요.`,
+    sigueSola: (w) => `서명하면 이 페이지가 저절로 넘어가요. 이 안내가 보이는 동안은 ${w}에서 아직 답이 오지 않은 거예요.`,
+    seQueda: (w) => `서명하면 이 페이지가 저절로 넘어가요. ${w}에 내 서명인 긴 코드가 나온 뒤 로고 화면에서 멈출 수 있어요. 이 페이지가 이미 넘어갔다면 그 창은 ✕로 닫으세요.`,
     cancelar: "이 투표 취소",
   },
   errores: {

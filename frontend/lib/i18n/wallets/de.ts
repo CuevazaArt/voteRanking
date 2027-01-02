@@ -23,6 +23,8 @@ export const WALLETS_DE: TextosDeWallets = {
     enTestnet: (cuales) => `Wähle vor dem Verbinden das Testnet in ${cuales}.`,
     soloComputadora: (cuales) => `Am Computer kannst du auch ${cuales} nutzen.`,
     otroNavegador: (w) => `${w} funktioniert hier mit Chrome oder Edge.`,
+    mantenimiento: "In Wartung",
+    enPausa: "Wir arbeiten an unserer Verbindung zu ihr. Nimm vorerst eine andere.",
     prueba: "Alles läuft im XRPL Testnet, mit Testgeld.",
     cerrar: "Schließen",
     cancelar: "Abbrechen",
@@ -52,6 +54,8 @@ export const WALLETS_DE: TextosDeWallets = {
     que: (w) => `${w} hat ein Fenster mit deiner Stimme geöffnet. Prüfe, ob dort Testnet steht, und signiere. Wir schicken sie an XRPL.`,
     avisoDeRed: (w, monto) => `${w} hat ein Fenster mit deiner Stimme geöffnet und warnt dich: „You are not on Mainnet“, denn du stimmst im Testnet ab. Prüfe, dass die Zahlung ${monto} beträgt, setze das Häkchen und signiere. Wir schicken sie nur ins Testnet.`,
     enElAparato: (w) => `Prüfe deine Stimme auf dem Bildschirm von ${w} und bestätige sie. Wir schicken sie an das XRPL Testnet.`,
+    sigueSola: (w) => `Sobald du signierst, geht es auf dieser Seite von selbst weiter. Solange du das hier siehst, hat ${w} noch nicht geantwortet.`,
+    seQueda: (w) => `Sobald du signierst, geht es auf dieser Seite von selbst weiter. ${w} zeigt vielleicht einen langen Code, das ist deine Signatur, und bleibt dann beim Logo stehen: Wenn es hier weitergegangen ist, schließ das Fenster mit dem ✕.`,
     cancelar: "Diese Stimme abbrechen",
   },
   errores: {

@@ -2,6 +2,7 @@
 // ni aquí ni en el aparato de la persona. Las direcciones y los mensajes son los de la pieza que
 // publican sus autores (@xyrawallet/sdk 0.3.2, MIT) y los de su manual (xyra.now/developers), leídos
 // el 1 de enero de 2027.
+import { logoDe } from "./logos.ts";
 import { NoFirmo, type Firmante, type Transaccion } from "./tipos.ts";
 import { pedirEnVentana, soltarVentana } from "./ventanaWeb.ts";
 
@@ -30,6 +31,7 @@ export const xyra: Firmante = {
   conseguir: "https://www.xyra.now",
   donde: "ventana",
 
+  logo: () => logoDe("xyra"),
   esta: () => typeof window !== "undefined" && typeof window.open === "function",
 
   conectar: () => pedir("connect", "", (dicho) => {

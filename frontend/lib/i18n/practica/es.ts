@@ -11,7 +11,7 @@ export const PRACTICA_ES = {
   titulo: "Voto de práctica guardado",
   sello: "Práctica",
   quedo: (n: string) => `Tu voto de práctica en este tema está con ${n}. No cuenta y no mueve ningún lugar.`,
-  deVerdad: "Cuando votas de verdad, aquí Xaman te pide firmar y tu voto queda escrito en el ledger.",
+  deVerdad: "Cuando votas de verdad, aquí tu wallet te pide firmar y tu voto queda escrito en el ledger.",
   votar: "Votar de verdad",
   /** En la mesa del tema y en la hoja. `{nombre}` llega como pieza. */
   aqui: "Tu voto de práctica aquí está con {nombre}. No cuenta.",

@@ -14,7 +14,7 @@ export const PT: TextosLegales = {
       + "aconselhamento jurídico. Ele precisa ser revisado por um advogado da jurisdição onde o projeto operar antes "
       + "de ser publicado como definitivo, então pode mudar.",
     traduccion: "Este texto foi traduzido do espanhol, e a tradução também é um rascunho.",
-    fecha: "Rascunho de 30 de dezembro de 2026.",
+    fecha: "Rascunho de 2 de janeiro de 2027.",
   },
 
   soporte: {
@@ -155,6 +155,18 @@ export const PT: TextosLegales = {
         ],
       },
       {
+        titulo: "3-A. Carteiras de terceiros",
+        parrafos: [],
+        puntos: [
+          "As carteiras com as quais você pode se conectar, inclusive o Xaman, são feitas por outras empresas e equipes. O voteRanking {b:não as controla, não as audita nem as garante}, e {b:não tem afiliação, patrocínio nem aval} de quem as faz.",
+          "A janela de conexão mostra quais você pode usar hoje. Podemos adicionar uma carteira, colocá-la em manutenção ou retirá-la {b:a qualquer momento}. “Em manutenção” se refere à nossa conexão com essa carteira, não ao serviço dela.",
+          "Sua senha, sua chave secreta, sua frase de recuperação, seus backups e o que você aprova na sua carteira são {b:responsabilidade sua}. O voteRanking {b:nunca} vai pedi-los, seja qual for a carteira que você use.",
+          "Cada carteira tem os próprios termos e o próprio aviso de privacidade. Leia-os antes de usá-la.",
+          "Use uma conta criada só para a Testnet. Antes de assinar, confira na sua carteira a rede e o valor.",
+          "Os nomes e logos das carteiras pertencem aos seus donos. Aparecem só para você reconhecer cada uma, não como parte dos rankings.",
+        ],
+      },
+      {
         titulo: "4. Seu voto, Empurrões e regras",
         parrafos: [],
         puntos: [
@@ -221,7 +233,7 @@ export const PT: TextosLegales = {
       },
       {
         titulo: "9. Mudanças",
-        parrafos: ["Estes termos podem ser atualizados. A versão em vigor e a data dela estarão sempre publicadas na plataforma."],
+        parrafos: ["Estes termos podem mudar {b:a qualquer momento}. A versão em vigor e a data dela estarão sempre publicadas na plataforma."],
         puntos: [],
       },
       {
