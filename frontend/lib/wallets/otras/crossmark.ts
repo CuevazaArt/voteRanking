@@ -72,7 +72,7 @@ export const crossmark: Firmante = {
     // La pregunta directa puede volver vacía o con un error: entonces vale lo que guarda su pieza o lo que vino al entrar.
     const entro = alEntrar;
     alEntrar = null;
-    const directa = await Promise.race([pedir("network").then((d) => d.network, (e) => { if (!esta()) throw e; }), new Promise<undefined>((r) => setTimeout(r, ESPERA_DE_RED))]);
+    const directa = await Promise.race([pedir("network").then((d) => d.network, (e) => { if (!esta()) throw e; return undefined; }), new Promise<undefined>((r) => setTimeout(r, ESPERA_DE_RED))]);
     const red = dicha(directa) ?? dicha(suya()?.crossmark?.session?.network) ?? dicha(entro?.red);
     // Sin saberlo no se firma. Al votar, conectarla otra vez hace que la diga.
     if (!red) throw new NoFirmo(entro ? "otra_red" : "sin_permiso");
