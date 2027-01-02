@@ -301,9 +301,14 @@ for (const [que, prepara, dice, firmas] of [
     await conectar();
     prepara();
     await tocar(ventana()!, /^Joey/, 120);
-    assert.equal(ventana()!.querySelector("[role=alert]")!.textContent!.startsWith(dice), true, ventana()!.textContent!);
+    const aviso = ventana()!.querySelector("[role=alert]")!.textContent!;
+    assert.equal(aviso.startsWith(dice), true, aviso);
+    // Si el problema es de la cuenta, se enseña cuál llegó, entera: puede no ser la que la persona cree.
+    const deLaCuenta = ["no tiene XRP de prueba", "no está en la lista de la prueba"].includes(que);
+    assert.equal(aviso.includes("Joey shared this account. If you meant another one"), deLaCuenta, aviso);
+    assert.deepEqual([...ventana()!.querySelectorAll("code")].map((c) => c.textContent), deLaCuenta ? [ANA] : []);
     assert.equal(metodos().filter((m) => m === "signTransaction").length, firmas);
-    assert.equal(Boolean(ventana()!.querySelector("[role=alert] a[href$='/guide/wallet#pasos-titulo']")), que === "no tiene XRP de prueba");
+    assert.equal(Boolean(ventana()!.querySelector("a[href$='/guide/wallet#pasos-titulo']")), que === "no tiene XRP de prueba");
     assert.deepEqual([w.account, w.member, w.otra], [null, null, null]);
     Object.assign(joey, { falla: {}, red: "xrpl:1", cuentas: [ANA] }); // también puede darla como texto
     await tocar(ventana()!, /^Joey/, 150);
@@ -681,6 +686,85 @@ for (const [nombre, como] of Object.entries(WEB)) {
   });
 }
 
+/** Lo que contesta el navegador si se le pregunta por la huella, la cara o el PIN del equipo. */
+const conDesbloqueo = (contesta: (() => Promise<boolean>) | null) => {
+  (globalThis as { PublicKeyCredential?: unknown }).PublicKeyCredential = contesta && { isUserVerifyingPlatformAuthenticatorAvailable: contesta };
+};
+after(() => conDesbloqueo(null));
+
+test("cada una dice lo que pide antes de tocarla", async () => {
+  s.otras = { open: ["xyra", "ghostsig", "joey", "crossmark", "otsu", "metamask"], trial: false };
+  await abrirSitio();
+  await conectar();
+  const dice = (nombre: string) => [...ventana()!.querySelectorAll("button")].find((b) => b.textContent!.startsWith(nombre))!.textContent!;
+  assert.match(dice("Xyra"), /own window\. You can create one there/);
+  assert.match(dice("GHOSTSIG"), /own window.*fingerprint, face, or PIN/);
+  assert.match(dice("Joey"), /Installed.*on the Testnet/);
+  // A la que no está se le dice antes de instalarla; la del complemento no tiene esa red que elegir.
+  assert.match(ventana()!.textContent!, /With an extension: Crossmark, Otsu, and MetaMask.*Before you connect, choose the Testnet in Crossmark or Otsu\./s);
+  await tocar(ventana()!, /Close/);
+});
+
+test("GHOSTSIG: en una computadora sin huella, cara ni PIN se avisa antes de tocarla, y no se quita de la lista", async () => {
+  const avisa = () => {
+    const suyo = [...ventana()!.querySelectorAll("button")].find((b) => b.textContent!.startsWith("GHOSTSIG"))!;
+    const id = suyo.getAttribute("aria-describedby");
+    return id ? p.window.document.getElementById(id)!.textContent! : null;
+  };
+  s.otras = { open: ["xyra", "ghostsig"], trial: false };
+  for (const [contesta, computadora, si] of [
+    [async () => false, true, true],
+    [async () => true, true, false],
+    [async () => { throw new Error("SecurityError"); }, true, false],
+    [null, true, false], // un navegador que no sabe contestar
+    [async () => false, false, false], // en iPhone contestan que no aunque lo haya
+  ] as const) {
+    conDesbloqueo(contesta);
+    aparato.computadora = computadora;
+    await abrirSitio();
+    await conectar();
+    await espera();
+    if (si) assert.match(avisa()!, /doesn't seem to have.*GHOSTSIG may ask you for a USB key.*Set up a PIN.*on your phone/);
+    else assert.equal(avisa(), null);
+    await tocar(ventana()!, /Close/);
+  }
+  // Activó un PIN en otra ventana y volvió.
+  conDesbloqueo(async () => false);
+  aparato.computadora = true;
+  await abrirSitio();
+  await conectar();
+  await espera();
+  assert.ok(avisa());
+  conDesbloqueo(async () => true);
+  await act(async () => { p.window.dispatchEvent(new p.window.Event("focus")); await respiro(40); });
+  assert.equal(avisa(), null);
+  await tocar(ventana()!, /Close/);
+});
+
+test("a quien no se le ofrece GHOSTSIG no se le pregunta nada al navegador", async () => {
+  let veces = 0;
+  conDesbloqueo(async () => { veces += 1; return false; });
+  s.otras = { open: ["xyra", "joey"], trial: false };
+  await abrirSitio();
+  await conectar();
+  await espera();
+  assert.equal(veces, 0);
+  await tocar(ventana()!, /Close/);
+});
+
+test("GHOSTSIG: mientras conecta se dice qué va a pedir el aparato y quién lo ve", async () => {
+  s.otras = { open: ["xyra", "ghostsig"], trial: false };
+  await abrirSitio();
+  await conectar();
+  await tocar(ventana()!, /^GHOSTSIG/);
+  assert.match(ventana()!.textContent!, /Step 1 of 2.*fingerprint, face, or PIN you unlock it with.*neither GHOSTSIG nor we see it.*USB key.*cancel there: you can set up a PIN/s);
+  await tocar(ventana()!, /Cancel/);
+  await tocar(ventana()!, /^Xyra/);
+  assert.match(ventana()!.textContent!, /Step 1 of 2/);
+  assert.doesNotMatch(ventana()!.textContent!, /fingerprint/);
+  await tocar(ventana()!, /Cancel/);
+});
+
 test("crear la wallet ahí mismo puede tardar: el tope corto corre desde que comparte la cuenta", async () => {
   const { conectar: antes } = TOPES;
   TOPES.conectar = 90;
@@ -705,7 +789,7 @@ test("crear la wallet ahí mismo puede tardar: el tope corto corre desde que com
 // ================= Las demás extensiones =================
 
 /** Una extensión de mentira: lo que se le pidió, en qué red está y lo que va a contestar mal. */
-const ext = { pedidas: [] as { que: string; con?: unknown }[], red: "testnet", no: "" };
+const ext = { pedidas: [] as { que: string; con?: unknown }[], red: "testnet", no: "", error: "" };
 /** Cómo dice su red Crossmark: la que se ponga aquí, y si `callada`, solo al entrar. */
 const deCrossmark = { red: undefined as Record<string, string> | undefined, callada: false };
 const anota = (que: string, con?: unknown) => { ext.pedidas.push({ que, ...(con === undefined ? {} : { con }) }); };
@@ -732,8 +816,8 @@ const EXTENSIONES: Record<string, { id: string; poner(): () => void; firmadas():
         const entra = que.data?.tx.TransactionType === "SignIn";
         anota(entra ? "signin" : que.command, que.data?.tx);
         const red = deCrossmark.red ?? { type: ext.red, label: "XRPL", protocol: "XRPL", wss: "wss://x" };
-        const data = que.command === "network" ? (deCrossmark.callada ? {} : { network: red })
-          : ext.no && !entra ? { meta: { isRejected: true } } : { address: ANA, publicKey: "ED00", txBlob: HEX, ...(entra && { network: red }), meta: { isRejected: false } };
+        const data = que.command === "network" ? (deCrossmark.callada ? { errorMessage: "No active session", meta: { isError: true } } : { network: red })
+          : ext.error ? { errorMessage: ext.error, meta: { isError: true, isRejected: false, isSigned: false } } : ext.no && !entra ? { meta: { isRejected: true } } : { address: ANA, publicKey: "ED00", txBlob: HEX, ...(entra && { network: red }), meta: { isRejected: false } };
         const manda = (response: object, origin = p.window.location.origin) => p.window.dispatchEvent(Object.defineProperties(new p.window.Event("message"),
           { data: { value: { response } }, origin: { value: origin }, source: { value: p.window } }));
         setTimeout(() => {
@@ -839,6 +923,25 @@ test("Otsu: solo se le pide mirar y firmar, y cada código se dice con su frase"
   quitar();
 });
 
+test("Crossmark: si no carga la cuenta, se dice cómo abrirla y se puede empezar otra vez", async () => {
+  const quitar = EXTENSIONES.Crossmark.poner();
+  delete (globalThis as { joey?: unknown }).joey;
+  s.otras = { open: ["crossmark"], trial: false };
+  const alerta = () => ventana()!.querySelector("[role=alert]")!.textContent!;
+  Object.assign(ext, { pedidas: [], red: "testnet", no: "", error: "No users available. Try opening Crossmark and creating an account." });
+  await abrirSitio();
+  await conectar();
+  await tocar(ventana()!, /^Crossmark/, 200);
+  assert.match(alerta(), /Crossmark can't find an account\. Click its icon.*unlock it.*Then try again here\. If it keeps happening, pick another wallet/);
+  ext.error = "We could not determine the public key for this card. Please try again.";
+  await tocar(ventana()!, /^Crossmark/, 200);
+  assert.match(alerta(), /Crossmark couldn't sign\. Nothing was sent/);
+  ext.error = "";
+  await tocar(ventana()!, /^Crossmark/, 200);
+  assert.deepEqual([w.account, ventana()], [ANA, null]);
+  quitar();
+});
+
 // Los nodos que trae Crossmark (@crossmarkio/typings 0.0.6): «ripple» es el de la Testnet y también el de la Devnet.
 const ALTNET = "wss://s.altnet.rippletest.net:51233/";
 for (const [que, red, dice] of [
@@ -921,6 +1024,47 @@ test("MetaMask: agrega su complemento con la versión que se revisó", async () 
   assert.deepEqual(ext.pedidas.map((x) => x.que).slice(1, 6), ["xrpl_getAccount", "xrpl_getActiveNetwork", "xrpl_changeNetwork", "xrpl_getActiveNetwork", "xrpl_sign"]);
   assert.equal(w.account, ANA);
   quitar();
+});
+
+test("una MetaMask nueva no tiene XRP de prueba ni dice su dirección: el sitio la enseña entera y la copia", async () => {
+  const quitar = EXTENSIONES.MetaMask.poner();
+  s.otras = { open: ["metamask", "joey"], trial: false };
+  s.falla["sign-in/challenge"] = [[409, "no_test_xrp"]];
+  Object.assign(ext, { pedidas: [], red: "mainnet", no: "" });
+  const copiado: string[] = [];
+  let deja = true;
+  Object.defineProperty(p.window.navigator, "clipboard", { configurable: true, value: { writeText: async (que: string) => { if (!deja) throw new Error("no"); copiado.push(que); } } });
+  try {
+    await abrirSitio();
+    await conectar();
+    await tocar(ventana()!, /^MetaMask/, 200);
+    const aviso = ventana()!.querySelector("[role=alert]")!.textContent!;
+    assert.ok(aviso.startsWith(WALLETS_EN.errores.no_test_xrp as string), aviso);
+    // Tiene una sola cuenta de XRPL: no se le dice que se cambie a otra.
+    assert.match(aviso, /This is your XRPL account in MetaMask\./);
+    assert.doesNotMatch(aviso, /switch to it/);
+    assert.ok(!ext.pedidas.some((x) => x.que === "xrpl_sign"));
+    const boton = [...ventana()!.querySelectorAll("button")].find((b) => b.textContent === "Copy address")!;
+    assert.equal(boton.closest("[role=alert]"), null);
+    await tocar(ventana()!, "Copy address");
+    assert.deepEqual([ventana()!.querySelector("code")!.textContent, copiado], [ANA, [ANA]]);
+    assert.ok(ventana()!.textContent!.includes("Copied"));
+    deja = false;
+    await tocar(ventana()!, "Copy address");
+    assert.match(ventana()!.textContent!, /Select it and copy it by hand/);
+    // La cuenta se va con su frase: no se queda junto a lo que falle después.
+    joey.falla.connect = { code: 4300 };
+    await tocar(ventana()!, /^Joey/, 120);
+    assert.match(ventana()!.querySelector("[role=alert]")!.textContent!, /^Joey is locked/);
+    assert.equal(ventana()!.querySelector("code"), null);
+    // Con XRP de prueba ya entra.
+    s.falla = {};
+    await tocar(ventana()!, /^MetaMask/, 200);
+    assert.deepEqual([w.account, ventana()], [ANA, null]);
+  } finally {
+    Reflect.deleteProperty(p.window.navigator, "clipboard");
+    quitar();
+  }
 });
 
 test("Xyra en otra red no conecta", async () => {

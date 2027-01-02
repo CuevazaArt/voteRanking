@@ -10,7 +10,7 @@ import { ForumProblem, forumApi } from "../../forumApi.ts";
 import type { TextosDeWallets } from "../../i18n/wallets/es.ts";
 import type { Familia } from "../../lenguaje.ts";
 import { otraRecordada, recordarOtra } from "../cualWallet.ts";
-import { WalletProblem, type SignResult, type WalletConnector } from "../types.ts";
+import { WalletProblem, type Rechazada, type SignResult, type WalletConnector } from "../types.ts";
 import { NoFirmo, type Firmante, type Motivo, type Transaccion } from "./tipos.ts";
 
 /** Los topes. `cuenta` es largo porque ahí mismo se puede crear la wallet y apuntar su clave.
@@ -19,7 +19,7 @@ export const TOPES = { cuenta: 600_000, conectar: 170_000, firma: 300_000, reint
 
 type Codigo = keyof TextosDeWallets["errores"];
 /** Lo que se arregla con algo que le toca hacer a la persona. */
-const PIDE_ALGO = new Set<Codigo>(["bloqueada", "otra_red", "espera", "sin_ventana", "sin_aparato", "app_cerrada"]);
+const PIDE_ALGO = new Set<Codigo>(["bloqueada", "otra_red", "espera", "no_ve_cuenta", "sin_ventana", "sin_aparato", "app_cerrada"]);
 
 /** Lo que falló con otra wallet. Trae ya la frase para la persona, en su idioma. */
 export class ProblemaDeOtraWallet extends Error {
@@ -28,6 +28,8 @@ export class ProblemaDeOtraWallet extends Error {
   familia: Familia;
   /** Lo que habría contestado la red, para que la hoja del voto ofrezca la guía si falta XRP de prueba. */
   red?: string;
+  /** Al conectar: la cuenta que no sirvió. */
+  rechazada?: Rechazada;
   constructor(code: Codigo, frase: string) {
     super(frase);
     this.code = code;
@@ -49,6 +51,10 @@ export const enQueVa = {
 
 /** Los códigos del servidor que aquí tienen su propia frase (signed_votes.py). */
 const DEL_SERVIDOR = new Set<string>(["vote_changed", "bad_vote_signature", "vote_stale", "vote_expired", "no_test_xrp", "wallets_off"]);
+
+/** Los que hablan de la cuenta. Al conectar se enseña cuál llegó, entera: puede no ser la que la persona cree, y hay
+ * wallets que no la muestran en ninguna parte (metamask.ts). Sin ella no habría a dónde mandar el XRP de prueba. */
+const DE_LA_CUENTA = new Set<string>(["no_test_xrp", "wallets_off"]);
 
 type Entregado =
   | { tx: Transaccion; seal: string; vote_qr?: "letters" | "bits"; before?: undefined }
@@ -105,12 +111,13 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
       entrando?.abort();
       const { signal } = (entrando = new AbortController());
       let vence = Date.now() + TOPES.cuenta;
+      let cuenta = "";
       let enSuWallet = true; // tiene una solicitud nuestra sin contestar
       const espera = <T>(promesa: Promise<T>) => conTope(promesa, Math.max(0, vence - Date.now()), () => problema("tarda"), signal);
       try {
         avanzar({ paso: "cuenta" });
         alAbrir?.();
-        const cuenta = await espera(firmante.conectar());
+        cuenta = await espera(firmante.conectar());
         enSuWallet = false;
         vence = Date.now() + TOPES.conectar;
         await espera(soloEnTestnet());
@@ -128,7 +135,10 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
           firmante.soltar?.();
           if (enSuWallet) firmante.retirar?.();
         }
-        throw err instanceof Cancelada ? new WalletProblem("cancelada") : traducir(err);
+        if (err instanceof Cancelada) throw new WalletProblem("cancelada");
+        const dicho = traducir(err);
+        if (dicho instanceof ProblemaDeOtraWallet && DE_LA_CUENTA.has(dicho.code)) dicho.rechazada = { id, address: cuenta };
+        throw dicho;
       } finally {
         avanzar(null);
       }

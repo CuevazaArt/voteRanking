@@ -13,6 +13,7 @@ export type Motivo =
   | "sin_permiso" // ya no deja que este sitio le pida firmas
   | "espera" // dejó de aceptar solicitudes por un rato
   | "sin_cuenta" // no compartió ninguna cuenta
+  | "no_ve_cuenta" // dice que no tiene ninguna, aunque la persona ya la haya creado
   | "sin_ventana" // el navegador no la dejó abrir su ventana
   | "sin_aparato" // no se ve el aparato por USB
   | "app_cerrada" // el aparato no tiene abierta su app de XRP
@@ -38,8 +39,11 @@ export type Firmante = {
   /** Su página oficial para conseguirla. */
   conseguir: string;
   donde: Donde;
-  /** Todavía no sabe de XRPL: la primera vez le pide a la persona agregarlo. */
+  /** Todavía no sabe de XRPL: la primera vez le pide a la persona agregarlo. Su cuenta de XRPL es una
+   * sola, y la wallet no la muestra. */
   complemento?: true;
+  /** Firma con una passkey: el aparato pide la huella, la cara o el PIN con que se desbloquea. */
+  passkey?: true;
   /** Con la Testnet pone un aviso grande, "You are not on Mainnet", y no deja firmar sin marcar su
    * casilla. Se dice antes, para que no asuste. */
   avisaDeRed?: true;

@@ -32,6 +32,7 @@ export const ghostsig: Firmante = {
   label: "GHOSTSIG",
   conseguir: "https://ghostsig.dev",
   donde: "ventana",
+  passkey: true,
 
   esta: () => typeof window !== "undefined" && typeof window.open === "function",
 

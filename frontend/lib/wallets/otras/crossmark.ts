@@ -6,7 +6,7 @@ import { NoFirmo, type Firmante } from "./tipos.ts";
 /** Lo que dice de su red. Según lo que publican sus autores, Xahau también lleva `protocol: "XRPL"`, y un
  * nodo puede llamarse «ripple» en la Testnet y en la Devnet: lo que las distingue es `type` y el nodo. */
 type Red = { type?: unknown; label?: unknown; wss?: unknown };
-type Dato = Record<string, unknown> & { network?: Red; meta?: { isRejected?: boolean; isExpired?: boolean } };
+type Dato = Record<string, unknown> & { network?: Red; errorMessage?: unknown; meta?: { isRejected?: boolean; isExpired?: boolean; isError?: boolean } };
 
 /** Lo que la extensión pone en la página: su propia pieza, que guarda la red en la que está ahora. */
 const suya = () => (globalThis as { xrpl?: { isCrossmark?: boolean; crossmark?: { session?: { network?: Red } } } }).xrpl;
@@ -43,6 +43,9 @@ function pedir(command: string, data?: object): Promise<Dato> {
       window.removeEventListener("message", oir);
       const dato = dicho.data ?? {};
       if (dato.meta?.isRejected || dato.meta?.isExpired) reject(new NoFirmo("cancelada"));
+      // Un error suyo llega con su frase en inglés (crossmarkio/crosskit#1). "No users available" lo dice
+      // en su ventana cuando no carga la cuenta, aunque exista; es lo que salió al probarla de verdad.
+      else if (dato.meta?.isError) reject(new NoFirmo(/no users? available/i.test(String(dato.errorMessage)) ? "no_ve_cuenta" : "falla", String(dato.errorMessage)));
       else resolve(dato);
     };
     window.addEventListener("message", oir);
@@ -66,10 +69,10 @@ export const crossmark: Firmante = {
   },
 
   async enTestnet() {
-    // La pregunta directa puede volver vacía: entonces vale lo que guarda su pieza o lo que vino al entrar.
+    // La pregunta directa puede volver vacía o con un error: entonces vale lo que guarda su pieza o lo que vino al entrar.
     const entro = alEntrar;
     alEntrar = null;
-    const directa = await Promise.race([pedir("network").then((d) => d.network), new Promise<undefined>((r) => setTimeout(r, ESPERA_DE_RED))]);
+    const directa = await Promise.race([pedir("network").then((d) => d.network, (e) => { if (!esta()) throw e; return undefined; }), new Promise<undefined>((r) => setTimeout(r, ESPERA_DE_RED))]);
     const red = dicha(directa) ?? dicha(suya()?.crossmark?.session?.network) ?? dicha(entro?.red);
     // Sin saberlo no se firma. Al votar, conectarla otra vez hace que la diga.
     if (!red) throw new NoFirmo(entro ? "otra_red" : "sin_permiso");

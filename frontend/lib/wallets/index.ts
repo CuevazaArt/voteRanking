@@ -21,4 +21,4 @@ export function activeWallet(family: ChainFamily): WalletDelSitio {
 }
 
 export { WalletProblem } from "./types";
-export type { SignedIn, SignExtras, SignPrompt, SignResult, VotedIn, VoteRequest, WalletConnector, WalletProblemCode, VoteTarget } from "./types";
+export type { Rechazada, SignedIn, SignExtras, SignPrompt, SignResult, VotedIn, VoteRequest, WalletConnector, WalletProblemCode, VoteTarget } from "./types";

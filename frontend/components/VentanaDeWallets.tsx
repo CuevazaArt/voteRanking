@@ -4,8 +4,10 @@ import type { TextosDeWallets } from "@/lib/i18n/wallets/es";
 import { seOfrece } from "@/lib/wallets/cualWallet";
 import { FIRMANTES, textosDeWallets } from "@/lib/wallets/otras";
 import { enQueVa } from "@/lib/wallets/otras/conector";
+import { faltaDesbloqueo } from "@/lib/wallets/otras/passkey";
 import type { Donde, Firmante } from "@/lib/wallets/otras/tipos";
 import { alPintar, elBotonDelMenu, enfocarElPrimero } from "@/lib/foco";
+import Direccion from "./Direccion";
 import EnlaceAfuera from "./EnlaceAfuera";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import Rico from "./Rico";
@@ -42,7 +44,7 @@ function Dibujo({ de }: { de: "celular" | Donde }) {
 }
 
 export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | null): void }) {
-  const { busy, error, otra, ofrecidas, cancelConnect } = useWallet();
+  const { busy, error, rechazada, otra, ofrecidas, cancelConnect } = useWallet();
   const general = useTextos();
   const idioma = useIdioma();
   const computadora = useSyncExternalStore(alCambiar, () => window.matchMedia(EN_COMPUTADORA).matches, () => false);
@@ -75,6 +77,19 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
     window.addEventListener("focus", mira);
     return () => { clearInterval(reloj); window.removeEventListener("focus", mira); };
   }, []);
+
+  // Lo mismo al volver de activar un PIN. En el celular no se pregunta: ahí el propio aparato ofrece
+  // ponerle uno, y los navegadores de iPhone contestan que no aunque lo haya.
+  const conPasskey = computadora && FIRMANTES.some((f) => f.passkey && seOfrece(ofrecidas, f.id));
+  const [sinDesbloqueo, setSinDesbloqueo] = useState(false);
+  useEffect(() => {
+    if (!conPasskey) return;
+    let vivo = true;
+    const mira = () => void faltaDesbloqueo().then((falta) => { if (vivo) setSinDesbloqueo(falta); });
+    mira();
+    window.addEventListener("focus", mira);
+    return () => { vivo = false; window.removeEventListener("focus", mira); };
+  }, [conPasskey]);
 
   const conectando = busy && Boolean(otra);
   const lista = t !== null;
@@ -112,24 +127,34 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
   const v = t.ventana;
   const leToca = avance?.paso === "cuenta" || avance?.paso === "firma";
 
+  const deQuien = FIRMANTES.find((f) => f.id === rechazada?.id);
+
   const suyas = FIRMANTES.filter((f) => seOfrece(ofrecidas, f.id));
-  const juntas = (cuales: readonly Firmante[]) => new Intl.ListFormat(idioma, { type: "conjunction" }).format(cuales.map((f) => f.label));
+  const juntas = (cuales: readonly Firmante[], type: "conjunction" | "disjunction" = "conjunction") =>
+    new Intl.ListFormat(idioma, { type }).format(cuales.map((f) => f.label));
   const deVentana = suyas.filter((f) => f.donde === "ventana");
   const deComputadora = suyas.filter((f) => f.donde !== "ventana");
   const listas = deComputadora.filter((f) => estan.has(f.id));
   const faltan = deComputadora.filter((f) => !estan.has(f.id));
   const extensiones = faltan.filter((f) => f.donde === "extension");
+  // La del complemento no tiene dónde cambiar de red: la pide el sitio al conectar.
+  const conSuRed = extensiones.filter((f) => !f.complemento);
   const sinLector = faltan.filter((f) => f.donde === "usb");
 
-  const una = (f: Firmante) => (
-    <li key={f.id}>
-      <button type="button" className="wallets-una" onClick={() => alElegir(f.id)}>
-        <Dibujo de={f.donde} />
-        <span className="wallets-nombre">{f.label}{f.donde === "extension" && <> <span className="wallets-lista">{v.lista}</span></>}</span>
-        <span className="wallets-que">{f.donde === "ventana" ? v.web : f.donde === "usb" ? v.usb : f.complemento ? v.complemento : v.extension}</span>
-      </button>
-    </li>
-  );
+  const quePide = (f: Firmante) => (f.passkey ? v.passkey : f.donde === "ventana" ? v.web : f.donde === "usb" ? v.usb : f.complemento ? v.complemento : v.extension);
+  const una = (f: Firmante) => {
+    const aviso = f.passkey && conPasskey && sinDesbloqueo ? `${id}-${f.id}-aviso` : undefined;
+    return (
+      <li key={f.id}>
+        <button type="button" className="wallets-una" aria-describedby={aviso} onClick={() => alElegir(f.id)}>
+          <Dibujo de={f.donde} />
+          <span className="wallets-nombre">{f.label}{f.donde === "extension" && <> <span className="wallets-lista">{v.lista}</span></>}</span>
+          <span className="wallets-que">{quePide(f)}</span>
+        </button>
+        {aviso && <p id={aviso} className="note wallets-aviso">{v.sinDesbloqueo(f.label)}</p>}
+      </li>
+    );
+  };
   const enCelular = (
     <Grupo key="celular" titulo={v.celular} id={`${id}-celular`}>
       <ul>
@@ -154,6 +179,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
         <details className="wallets-faltan" open={extensiones.length < 3}>
           <summary>{v.conExtension(juntas(extensiones))}</summary>
           <ul>{extensiones.map((f) => <li key={f.id}><EnlaceAfuera href={f.conseguir}>{v.conseguir(f.label)}</EnlaceAfuera></li>)}</ul>
+          {conSuRed.length > 0 && <p className="note">{v.enTestnet(juntas(conSuRed, "disjunction"))}</p>}
           <p className="note">
             <Rico frase={v.recarga} con={{ recargar: (texto) => <button type="button" className="link-button" onClick={() => location.reload()}>{texto}</button> }} />
           </p>
@@ -182,6 +208,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
                   : avance?.paso === "abriendo" ? t.conectar.abriendo : t.conectar.preparando}
               </span>
             </p>
+            {leToca && FIRMANTES.some((f) => f.passkey && f.id === otra!.id) && <p>{t.conectar.passkey(otra!.label)}</p>}
             {leToca && otra!.avisaDeRed && <p>{t.conectar.avisoDeRed(otra!.label)}</p>}
             {abrir ? <button type="button" ref={abridor} onClick={abrir}>{t.conectar.abrir(otra!.label)}</button> : (
               <p className="note">{t.conectar[NO_SALE[otra!.donde]](otra!.label)}</p>
@@ -193,12 +220,14 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
             <p>{v.que}</p>
             <div role="alert" className="sheet-status">
               {error && <p className="sheet-error">{error}</p>}
-              {error === t.errores.no_test_xrp && (
-                <Enlace href="/guide/wallet#pasos-titulo" className="button-link secondary" onClick={() => alElegir(null)}>
-                  {general.voto.hoja.recorrido.conseguirXrp}
-                </Enlace>
-              )}
+              {deQuien && <p>{(deQuien.complemento ? t.conectar.suCuenta : t.conectar.compartio)(deQuien.label)}</p>}
             </div>
+            {rechazada && <div><Direccion de={rechazada.address} /></div>}
+            {error === t.errores.no_test_xrp && (
+              <Enlace href="/guide/wallet#pasos-titulo" className="button-link secondary" onClick={() => alElegir(null)}>
+                {general.voto.hoja.recorrido.conseguirXrp}
+              </Enlace>
+            )}
             {computadora ? [sinInstalar, enComputadora, enCelular] : [enCelular, sinInstalar, enComputadora]}
             <p className="note">{v.prueba}</p>
           </>

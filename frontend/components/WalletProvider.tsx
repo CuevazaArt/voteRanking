@@ -8,7 +8,7 @@ import type { Member } from "@/lib/forum";
 import { forumApi, ForumProblem } from "@/lib/forumApi";
 import { alVolver, conTope } from "@/lib/espera";
 import {
-  activeWallet, WalletProblem, type SignedIn, type SignExtras, type SignPrompt, type VotedIn, type VoteRequest, type WalletConnector,
+  activeWallet, WalletProblem, type Rechazada, type SignedIn, type SignExtras, type SignPrompt, type VotedIn, type VoteRequest, type WalletConnector,
 } from "@/lib/wallets";
 import { CLAVE_DE_OTRA_WALLET, elegirXaman, hayParaElCelular, lasQueSeOfrecen, otraRecordada, seOfrece, usoOtra, type Ofrecidas, type WalletDelSitio } from "@/lib/wallets/cualWallet";
 import { CLAVE_DE_LA_WALLET, SIN_CUENTA } from "@/lib/wallets/servidor";
@@ -47,6 +47,8 @@ type Wallet = {
   /** El enlace que la persona abre para aprobar la entrada en su wallet, si hace falta. */
   prompt: SignPrompt | null;
   error: string;
+  /** La cuenta de la que habla `error`, si es de una: la ventana la enseña entera, para copiarla. */
+  rechazada: Rechazada | null;
   chain: ChainInfo;
   connector: WalletConnector;
   /** Conecta la wallet y, si el servidor lo permite, abre la sesión con la
@@ -210,7 +212,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [paso, setPaso] = useState<PasoAlConectar | null>(null);
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
-  const [error, setError] = useState("");
+  const [{ error, rechazada }, setFallo] = useState<Pick<Wallet, "error" | "rechazada">>({ error: "", rechazada: null });
+  /** Lo que falló, dicho a la persona. La cuenta se va con su frase: nunca queda junto a otra. */
+  const setError = useCallback((frase: string, suya: Rechazada | null = null) => {
+    setFallo((antes) => (antes.error === frase && antes.rechazada === suya ? antes : { error: frase, rechazada: suya }));
+  }, []);
   const reto = useRef<Reto | null>(null);
   const pidiendo = useRef<Promise<Reto> | null>(null);
   const cuenta = useRef<string | null>(null);
@@ -494,7 +500,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         return address;
       } catch (err) {
         if (vigente()) {
-          setError(decir(err, sinConectar));
+          setError(decir(err, sinConectar), (err as { rechazada?: Rechazada } | null)?.rechazada);
           say(familiaDe(err));
           anotar("aprobar", `ended ${err instanceof WalletProblem || err instanceof ForumProblem ? err.code : "error"}`);
         }
@@ -667,11 +673,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const practiceAhead = practica && ready && !address && !connector.practice;
   const value = useMemo(
     () => ({
-      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, chain, connector, connect, otra, hayOtras, ofrecidas, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
+      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, rechazada, chain, connector, connect, otra, hayOtras, ofrecidas, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
       member, setMember, rules, available, setAvailable, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount,
       accountDeleted,
     }),
-    [account, address, state, busy, paso, prompt, error, chain, connector, connect, otra, hayOtras, ofrecidas, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
+    [account, address, state, busy, paso, prompt, error, rechazada, chain, connector, connect, otra, hayOtras, ofrecidas, elegirWallet, votesIn, voteIn, cancelConnect, dismissError, resync, disconnect, prepare,
      member, rules, available, ready, quickReport, assistant, draws, cleanCount, social, practiceVotes, practiceAhead, league, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
   return (
