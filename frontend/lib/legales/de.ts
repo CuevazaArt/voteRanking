@@ -388,7 +388,7 @@ export const DE: TextosLegales = {
 
   privacidad: {
     titulo: "Datenschutzhinweise",
-    fecha: "Entwurf vom 30. Dezember 2026.",
+    fecha: "Entwurf vom 2. Januar 2027.",
     descripcion:
       "Was voteRanking heute über dich speichert, was alle sehen können, wer sonst damit arbeitet und wie du es löschst. "
       + "Vorläufige Fassung.",
@@ -475,6 +475,7 @@ export const DE: TextosLegales = {
           "{b:Bis zu zwei Cookies}: Einer hält deine Sitzung offen, der andere merkt sich ein Jahr lang die Sprache, die du gewählt hast. Keiner folgt dir auf andere Seiten.",
           "{b:Notizen, die in diesem Browser bleiben}: deine Einstellungen für Ton und Aussehen, die Favoriten, die du ohne Wallet auswählst, was du schon gesehen hast, ob hier eine Wallet verbunden war, "
           + "und deine Antwort zur Messung. Wenn du Xaman verbindest, bleibt auch der Anmeldebeleg von Xaman hier.",
+          "{b:Wenn du eine andere Wallet als Xaman verbindest}: welche es ist und die Adresse deines Kontos, bis du dich abmeldest. Außerdem ein Vermerk, dass du zuletzt nicht mit Xaman hereingekommen bist, bis du es wieder tust.",
           "{b:Was du im Jury-Raum schreibst, bevor du es veröffentlichst}: der Text, der Titel und der gewählte Favorit, bis zu 7 Tage lang. Wir erhalten es erst, wenn du es veröffentlichst, und beim Veröffentlichen oder Verwerfen wird es gelöscht.",
           "{b:Eine Zahlung, die auf deine Signatur wartet}: deine Wallet-Adresse, der Betrag, die Uhrzeit, der Xaman-Link und bei einer Stimme das Ranking und der Kandidat. "
           + "So kannst du sie fortsetzen und zahlst nicht doppelt. Die Anfrage läuft in Xaman nach 10 Minuten ab. Die Notiz wird gelöscht, wenn die Zahlung bestätigt oder abgebrochen ist; "
@@ -498,6 +499,7 @@ export const DE: TextosLegales = {
           + "Was du löschst, bleibt in diesen und in den täglichen Kopien, bis die jeweilige Kopie gelöscht wird.",
           "{b:Xaman}. Wenn du dich verbindest oder signierst, spricht dein Browser direkt mit Xaman. Xaman erhält deine Internetadresse und das, was du signieren wirst, "
           + "mit dem Ranking und dem Kandidaten, und sagt uns, welche Wallet signiert hat.",
+          "{b:Die anderen Wallets}. Wenn du eine andere als Xaman verbindest, gibt dein Browser ihr direkt, was du signieren wirst, mit dem Ranking und dem Kandidaten. Öffnet diese Wallet ein Fenster auf ihrer eigenen Seite, erhält sie auch deine Internetadresse. Wir erhalten die Adresse deines Kontos und das, was du signiert hast, und wir sind es, die es an XRP Ledger senden.",
           "{b:Anthropic} übersetzt Beiträge im Jury-Raum, wenn jemand auf Übersetzen tippt, mit dem Modell Claude. Anthropic erhält nur den Text des Beitrags oder Titels, "
           + "nicht die Wallet der Person, die ihn geschrieben oder die Übersetzung angefordert hat. Wir speichern die Übersetzung, um sie der nächsten Person zu zeigen.",
           "{b:Soziale Netzwerke} erhalten nichts von dieser Seite, bis du zum Teilen auf ihren Knopf tippst.",

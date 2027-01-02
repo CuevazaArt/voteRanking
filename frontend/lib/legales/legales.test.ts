@@ -95,7 +95,7 @@ const PROVEEDORES = ["XRP Ledger", "Vercel", "Render", "Neon", "GitHub", "Xaman"
 for (const codigo of CODIGOS) {
   test(`${codigo}: el aviso de privacidad da los mismos plazos, edades y proveedores en cada apartado`, () => {
     const t = LEGALES[codigo].privacidad;
-    assert.ok(t.fecha.includes("2026"));
+    assert.ok(t.fecha.includes("2027"));
     t.secciones.forEach((s, i) => {
       const cifras = (texto: string) => [...texto.matchAll(/\d+/g)].map((m) => m[0]).filter((n) => Number(n) >= 13).sort();
       const [suyo, espanol] = [s, ES.privacidad.secciones[i]].map((x) => textosFijos(x).join(" "));

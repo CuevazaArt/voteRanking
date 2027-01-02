@@ -388,7 +388,7 @@ export const PT: TextosLegales = {
 
   privacidad: {
     titulo: "Aviso de privacidade",
-    fecha: "Rascunho de 30 de dezembro de 2026.",
+    fecha: "Rascunho de 2 de janeiro de 2027.",
     descripcion:
       "O que o voteRanking guarda hoje sobre você, o que todo mundo pode ver, quem mais lida com isso e como apagar. "
       + "Versão provisória.",
@@ -475,6 +475,7 @@ export const PT: TextosLegales = {
           "{b:Até dois cookies}: um mantém sua sessão aberta, e o outro lembra por um ano o idioma que você escolheu. Nenhum segue você em outros sites.",
           "{b:Notas que ficam neste navegador}: seus ajustes de som e aparência, os favoritos que você escolhe sem carteira, o que já viu, se uma carteira foi conectada aqui "
           + "e sua resposta sobre a medição. Se você conectar a Xaman, o comprovante de entrada dela também fica aqui.",
+          "{b:Se você conectar uma carteira que não é a Xaman}: qual é e o endereço da sua conta, até você sair. Também uma marca de que da última vez você não entrou com a Xaman, até entrar com ela de novo.",
           "{b:O que você escreve na Sala do júri antes de publicar}: o texto, o título e o favorito que você escolheu, por até 7 dias. Só recebemos quando você publica, e tudo é apagado ao publicar ou descartar.",
           "{b:Um pagamento que espera sua assinatura}: o endereço da sua carteira, o valor, a hora, o link da Xaman e, se for um voto, o ranking e o candidato. "
           + "Serve para retomá-lo e para você não pagar duas vezes. O pedido expira na Xaman depois de 10 minutos. A nota é apagada quando o pagamento é confirmado ou cancelado; "
@@ -498,6 +499,7 @@ export const PT: TextosLegales = {
           + "O que você apaga continua nessas cópias, e nas diárias, até cada cópia ser apagada.",
           "{b:Xaman}. Quando você conecta ou assina, seu navegador fala direto com a Xaman. Ela recebe seu endereço de internet e o que você vai assinar, "
           + "com o ranking e o candidato, e nos diz qual carteira assinou.",
+          "{b:As outras carteiras}. Se você conectar uma que não é a Xaman, seu navegador passa direto a ela o que você vai assinar, com o ranking e o candidato. Se essa carteira abrir uma janela do próprio site dela, ela também recebe seu endereço de internet. Nós recebemos o endereço da sua conta e o que você assinou, e somos nós que enviamos isso à XRP Ledger.",
           "{b:A Anthropic} traduz as mensagens da Sala do júri quando alguém toca em Traduzir, com o modelo Claude. Ela recebe só o texto da mensagem ou do título, "
           + "sem a carteira de quem escreveu nem de quem pediu. Guardamos a tradução para mostrá-la à próxima pessoa.",
           "{b:As redes sociais} não recebem nada deste site até você tocar no botão delas para compartilhar.",

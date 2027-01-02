@@ -2,7 +2,7 @@
 
 > **BORRADOR.** Este texto es un punto de partida preparado sin asesoría legal. No es un documento vigente ni constituye consejo legal. Debe revisarlo un abogado de la jurisdicción donde opere el proyecto antes de publicarse como definitivo.
 
-Borrador del 24 de diciembre de 2026. Es el mismo texto de la página `/es/privacy` (`frontend/lib/legales/es.ts`). Dice lo que el sitio hace hoy, según el código. Lo que está apagado no aparece; las líneas que hay que sumar al encenderlo están en [docs/LEGALES.md](../LEGALES.md).
+Borrador del 2 de enero de 2027. Es el mismo texto de la página `/es/privacy` (`frontend/lib/legales/es.ts`). Dice lo que el sitio hace hoy, según el código. Lo que está apagado no aparece; las líneas que hay que sumar al encenderlo están en [docs/LEGALES.md](../LEGALES.md).
 
 Esto es lo que el sitio guarda hoy, quién lo puede ver y cómo borrarlo.
 
@@ -58,6 +58,7 @@ Tu navegador elige un código al azar y guardamos solo una huella firmada de él
 
 - **Hasta dos cookies**: una mantiene abierta tu sesión y la otra recuerda por un año el idioma que elegiste. Ninguna te sigue a otros sitios.
 - **Notas que se quedan en este navegador**: tus ajustes de sonido y apariencia, los favoritos que eliges sin wallet, lo que ya viste y tu respuesta sobre la medición. Si conectas Xaman, su comprobante de entrada también se queda aquí.
+- **Si conectas una wallet que no es Xaman**: cuál es y la dirección de tu cuenta, hasta que cierras sesión. También una marca de que la última vez no entraste con Xaman, hasta que vuelves a entrar con ella.
 - **Lo que escribes en la Sala del jurado antes de publicarlo**: el texto, el título y el favorito que elegiste, hasta 7 días. No nos llega hasta que lo publicas, y se borra al publicarlo o descartarlo.
 - **Un pago que espera tu firma**: la dirección de tu wallet, el monto, la hora, el enlace de Xaman y, si es un voto, el ranking y el candidato. Sirve para retomarlo y que no pagues dos veces. La petición vence en Xaman a los 10 minutos. La nota se borra cuando el pago se confirma o se cancela; si cierras la página antes, se borra cuando vuelves a abrir el sitio con la petición ya vencida o, si llegaste a firmar, cuando tu voto ya cuenta o pasó una hora. Al cerrar sesión, borrar tu cuenta o entrar con otra wallet, tu dirección, el ranking y el candidato se borran enseguida; si la petición todavía se puede firmar, quedan solo su número, el monto y la hora hasta que venza.
 - **La hora en que abriste tu sesión por última vez**, para avisar a tus otras pestañas.
@@ -71,6 +72,7 @@ Tu navegador elige un código al azar y guardamos solo una huella firmada de él
 - **GitHub** guarda una copia cifrada de la base de datos que hacemos cada día. Cada copia se borra a los 14 días.
 - **Copias adicionales**. Antes de cambios grandes y de pruebas hacemos copias completas de la base de datos en Neon. Todavía no tienen fecha de borrado. Lo que borras sigue en esas copias, y en las diarias, hasta que se borra cada copia.
 - **Xaman**. Cuando conectas o firmas, tu navegador habla directo con Xaman. Xaman recibe tu dirección de internet y lo que vas a firmar, con el ranking y el candidato, y nos dice qué wallet firmó.
+- **Las demás wallets**. Si conectas una que no es Xaman, tu navegador le pasa directo lo que vas a firmar, con el ranking y el candidato. Si esa wallet abre una ventana de su propio sitio, también recibe tu dirección de internet. A nosotros nos llega la dirección de tu cuenta y lo que firmaste, y somos nosotros quienes lo mandamos a XRP Ledger.
 - **Anthropic** traduce los mensajes de la Sala del jurado cuando alguien toca Traducir, con su modelo Claude. Recibe solo el texto del mensaje o del título, sin la wallet de quien lo escribió ni de quien lo pide. Guardamos la traducción para mostrarla a la siguiente persona.
 - **Las redes sociales** no reciben nada de este sitio hasta que tocas su botón para compartir.
 - Cada uno de estos servicios, y los servidores de XRP Ledger, tiene su propia política de privacidad.

@@ -64,6 +64,15 @@ The seal is an HMAC of the exact bytes of the payment. When it comes back signed
 
 It also checks that the signature is valid, that it was made with the master key of the account, and that the account is the one connected here.
 
+**The one exception is Crossmark's deadline.** Crossmark replaces the last ledger it is given with its own and shows it to the person as a risk, with a box to tick. So it gets the payment without that field (`OWN_DEADLINE`), and puts its own. Everything else is checked the same way, and the deadline is checked apart:
+
+- It must be there. Without one, that signature would never expire and nothing would tie it to Testnet.
+- It can't be further than 200 ledgers after we handed out the payment, about 10 minutes. That limit travels inside the seal, in plain sight and signed, so nobody can stretch it.
+- If either fails, nothing is sent and nothing is paid, the site says so, and our log notes which deadline came.
+- A seal made for Crossmark doesn't work for another wallet, nor the other way around.
+
+What this gives up: before, the payment already had its deadline when it reached the wallet. Now that part depends on Crossmark, and we only check it when it comes back. If Crossmark signed without one, our server wouldn't send it, but that signed text would exist in the person's browser. It is worth 0.000001 XRP plus the fee.
+
 Nothing is stored in the database, so there is no migration.
 
 ### Only on Testnet
@@ -88,7 +97,8 @@ If all of that failed, the payment moves 0.000001 XRP plus the fee.
 - **One vote at a time per topic.** While a vote of that account in that topic is on its way, asking for another one answers which one it is, and the site waits for it instead of asking for a new signature.
 - **Sending again is safe.** If the connection drops after signing, the page hands over the same signed payment again. The server recognizes it and answers what happened the first time; if it was restarted in between, the network says it already has it. The database also keeps one row per chain and transaction, so the reader can never count it twice.
 - **Canceling here is final.** If the fan cancels on the page and then signs in the wallet, that signature is not sent.
-- **It expires.** The payment may enter within 100 ledgers, about 5 minutes. After that it never can.
+- **It expires.** The payment may enter within 100 ledgers, about 5 minutes. After that it never can. With Crossmark the deadline is its own, and never more than 200.
+- **Another deadline is another signature, not another vote.** If Crossmark signed the same payment twice with different deadlines, both would carry the same sequence number, so only one can go in. The other is answered with "your wallet made another payment", and the first one stays as the one on its way.
 
 If there is any doubt about whether the network took a payment, the server treats it as sent, and the reader says what happened. "You didn't pay anything" is only said when it is certain.
 
@@ -158,7 +168,7 @@ An account needs test XRP before it can connect this way. If it has none, the si
 
 **Crossmark voted for real on January 2, 2027** (UTC), on a computer, once the site learned to tell its Testnet (section 3). After signing, its window shows the signed text and can stay on its logo: it can be closed, because the page already has the answer. At first it said that it had no account: "No users available. Try opening Crossmark and creating an account", to someone who had already created one. It went away after opening Crossmark from its icon and reloading the page. Its authors don't publish the extension's code, so the cause isn't confirmed. The site now says what to do, both while it waits and if that error comes back, and to pick another wallet if it goes on. Crossmark sends its errors with a sentence and `isError` (seen in a public report, below). That same report, from October 2026 and still open, says that accounts imported from a seed can't sign at all, not even to sign in.
 
-**Two things about Crossmark are still open.** Its window stayed on its logo after both times of signing in. By then our site had nothing left to ask it, and the piece that its authors publish asks for the network on every page load, so our question about the network doesn't look like the cause. And on a second vote, which was canceled, it warned that it had replaced `LastLedgerSequence`. Its release notes say that its window asks for the ledger when it opens, but not when it replaces what it was given; in the first vote it kept ours. If it does replace it, the server turns the vote down (`vote_changed`) and nothing is paid. It stays closed to the public meanwhile.
+**Two things about Crossmark are still open.** Its window stayed on its logo after both times of signing in. By then our site had nothing left to ask it, and the piece that its authors publish asks for the network on every page load, so our question about the network doesn't look like the cause. And on a second vote, which was canceled, it warned that it had replaced `LastLedgerSequence`. Its release notes say that its window asks for the ledger when it opens, but not when it replaces what it was given; in the first vote it kept ours. Since January 2, 2027 we don't give it a deadline, and the server accepts the one it puts (section 2). **Not tried with the real extension yet:** we haven't seen whether it fills in a deadline when it gets none, nor how far. If it doesn't, the vote is turned down (`vote_changed`) and nothing is paid. It stays closed to the public until someone votes that way.
 
 Otsu and MetaMask haven't been tried. What we say about MetaMask's add-on comes from reading its published package, `xrpl-snap` 1.0.3 (January 2, 2027). The tests use fake ones that answer like their code or their documentation says. With each real one, still to be seen: how it shows the notes of the vote, whether it keeps the payment exactly as handed out, and what it says when it is locked or on another network. If it changed anything, the vote would not be sent and the server log would say which fields came back.
 
