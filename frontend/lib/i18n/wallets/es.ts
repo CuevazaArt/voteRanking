@@ -12,10 +12,15 @@ export const WALLETS_ES = {
     sinInstalar: "Sin instalar nada",
     /** Qué es cada una, en una línea. */
     xaman: { aqui: "Se abre en este teléfono.", codigo: "Escaneas un código con tu teléfono." },
-    extension: "Firmas aquí mismo, en tu navegador.",
+    /** Las extensiones guardan su propia red. */
+    extension: "Firmas aquí mismo, en tu navegador. Tiene que estar en la Testnet.",
     /** Una que todavía no sabe de XRPL y lo aprende al conectar. */
     complemento: "La primera vez te pide agregarle lo de XRPL.",
-    web: "Se abre en su propia ventana.",
+    web: "Se abre en su propia ventana. Ahí también puedes crear una.",
+    /** La que firma con una passkey. */
+    passkey: "Se abre en su propia ventana y te pide la huella, la cara o el PIN de tu aparato.",
+    /** En una computadora sin nada de eso activado. Es lo que contesta el navegador, y puede equivocarse. */
+    sinDesbloqueo: (w: string) => `Este equipo no parece tener activada la huella, la cara ni un PIN, y ${w} puede pedirte una llave USB. Pruébala en tu celular o elige otra.`,
     usb: "Conéctala por USB y abre su app de XRP.",
     lista: "Instalada",
     conseguir: (w: string) => `Consigue ${w}`,
@@ -23,6 +28,8 @@ export const WALLETS_ES = {
     recarga: "¿Ya la instalaste? {recargar:Recarga la página}",
     /** Las extensiones que no están en este navegador. `cuales`: sus nombres, ya unidos. */
     conExtension: (cuales: string) => `Con una extensión: ${cuales}`,
+    /** Dentro de esa lista. `cuales`: las que guardan su propia red, unidas con «o». */
+    enTestnet: (cuales: string) => `Antes de conectar, elige la Testnet en ${cuales}.`,
     /** En el celular: las que solo funcionan en la computadora. */
     soloComputadora: (cuales: string) => `Desde una computadora también puedes usar ${cuales}.`,
     /** Un aparato por USB, en un navegador que no lo sabe leer. */
@@ -46,6 +53,8 @@ export const WALLETS_ES = {
     abrir: (w: string) => `Abrir ${w}`,
     /** La wallet pone ese aviso en inglés y no deja firmar sin marcar su casilla. Aquí va solo lo que es cierto: a dónde lo mandamos nosotros. */
     avisoDeRed: (w: string) => `Al firmar, aquí y en cada voto, ${w} te avisa «You are not on Mainnet», porque todo pasa en la Testnet. Esta firma solo te deja entrar: no mueve dinero y no la mandamos a ningún ledger. Revisa que no diga ningún pago, marca la casilla y firma.`,
+    /** Con una passkey. El PIN y la huella no salen del aparato: a la página solo le llega la firma. */
+    passkey: (w: string) => `Tu aparato te va a pedir la huella, la cara o el PIN con que lo desbloqueas. Eso se revisa en tu aparato: ni ${w} ni nosotros lo vemos. Si te pide una llave USB y no tienes, cancela ahí y usa tu celular u otra wallet.`,
     /** La solicitud puede quedarse en su ícono sin abrir nada, por ejemplo con la wallet en el panel lateral. */
     noSale: (w: string) => `La solicitud ya está en ${w}. Si no se abrió su ventana, toca su ícono en la barra del navegador: ahí te espera.`,
     noSaleVentana: (w: string) => `¿No ves la ventana de ${w}? Puede estar detrás de esta. Si no se abrió nada, permite las ventanas emergentes en este sitio.`,

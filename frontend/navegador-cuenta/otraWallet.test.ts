@@ -70,14 +70,16 @@ const XYRA = `<!doctype html><html lang="en"><title>Xyra</title><h1>Xyra</h1><bu
   no.onclick = () => manda(entra ? { type: "CONNECT_RESPONSE", address: "" } : { type: "SIGN_RESPONSE", tx_blob: "" });
 </script></html>`;
 
-/** `otras`: lo que contesta el servidor. `instalada`: la extensión está en este navegador. */
-async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typeof TODAS | null, instalada = true, llega = "", ancho = 390 } = {}) {
+/** `otras`: lo que contesta el servidor. `instalada`: la extensión está en este navegador. `desbloqueo`:
+ * el equipo tiene activada la huella, la cara o un PIN. */
+async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typeof TODAS | null, instalada = true, desbloqueo = true, llega = "", ancho = 390 } = {}) {
   const m: Mundo = { dentro: false, contado: false, candidato: "", llamadas: [], codigo: [], dicho: [] };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
     ...(celular ? { viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
   });
   await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
+  await contexto.addInitScript((si) => { PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = async () => si; }, desbloqueo);
   // Una extensión de mentira: contesta cuando la prueba dice que la persona aprobó.
   if (instalada) {
     await contexto.addInitScript(({ ANA, HEX }) => {
@@ -321,7 +323,7 @@ for (const { codigo: idioma } of IDIOMAS) {
   test(`la ventana cabe y se entiende, en el celular y en la computadora (${idioma})`, async () => {
     const t = DICCIONARIOS[idioma];
     const w = TEXTOS[idioma];
-    for (const [nombre, como] of [["celular", { celular: true, instalada: false, ancho: 320 }], ["computadora", { instalada: false }]] as const) {
+    for (const [nombre, como] of [["celular", { celular: true, instalada: false, ancho: 320 }], ["computadora", { instalada: false, desbloqueo: false }]] as const) {
       const { contexto, pagina } = await visita({ idioma, otras: TODAS, ...como });
       try {
         await abrirHoja(pagina, t.voto.mesa.votar);
@@ -332,6 +334,10 @@ for (const { codigo: idioma } of IDIOMAS) {
         await otra.click();
         await ventana(pagina).getByRole("heading", { name: w.ventana.titulo }).waitFor();
         if (nombre === "computadora") await ventana(pagina).locator(".wallets-faltan > summary").click(); // de dónde se baja cada una
+        // Sin huella, cara ni PIN se avisa junto a la que los pide, y solo en la computadora.
+        const aviso = ventana(pagina).getByText(w.ventana.sinDesbloqueo("GHOSTSIG"));
+        if (nombre === "computadora") await aviso.waitFor();
+        else assert.equal(await aviso.count(), 0);
         await cumple(pagina, VENTANA, `${idioma} ${nombre}: la ventana`);
         await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-ventana-${nombre}-${idioma}.png` });
       } finally {

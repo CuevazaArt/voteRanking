@@ -40,6 +40,8 @@ export type Firmante = {
   donde: Donde;
   /** Todavía no sabe de XRPL: la primera vez le pide a la persona agregarlo. */
   complemento?: true;
+  /** Firma con una passkey: el aparato pide la huella, la cara o el PIN con que se desbloquea. */
+  passkey?: true;
   /** Con la Testnet pone un aviso grande, "You are not on Mainnet", y no deja firmar sin marcar su
    * casilla. Se dice antes, para que no asuste. */
   avisaDeRed?: true;

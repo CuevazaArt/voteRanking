@@ -681,6 +681,85 @@ for (const [nombre, como] of Object.entries(WEB)) {
   });
 }
 
+/** Lo que contesta el navegador si se le pregunta por la huella, la cara o el PIN del equipo. */
+const conDesbloqueo = (contesta: (() => Promise<boolean>) | null) => {
+  (globalThis as { PublicKeyCredential?: unknown }).PublicKeyCredential = contesta && { isUserVerifyingPlatformAuthenticatorAvailable: contesta };
+};
+after(() => conDesbloqueo(null));
+
+test("cada una dice lo que pide antes de tocarla", async () => {
+  s.otras = { open: ["xyra", "ghostsig", "joey", "crossmark", "otsu", "metamask"], trial: false };
+  await abrirSitio();
+  await conectar();
+  const dice = (nombre: string) => [...ventana()!.querySelectorAll("button")].find((b) => b.textContent!.startsWith(nombre))!.textContent!;
+  assert.match(dice("Xyra"), /own window\. You can create one there/);
+  assert.match(dice("GHOSTSIG"), /own window.*fingerprint, face, or PIN/);
+  assert.match(dice("Joey"), /Installed.*on the Testnet/);
+  // A la que no está se le dice antes de instalarla; la del complemento no tiene esa red que elegir.
+  assert.match(ventana()!.textContent!, /With an extension: Crossmark, Otsu, and MetaMask.*Before you connect, choose the Testnet in Crossmark or Otsu\./s);
+  await tocar(ventana()!, /Close/);
+});
+
+test("GHOSTSIG: en una computadora sin huella, cara ni PIN se avisa antes de tocarla, y no se quita de la lista", async () => {
+  const avisa = () => {
+    const suyo = [...ventana()!.querySelectorAll("button")].find((b) => b.textContent!.startsWith("GHOSTSIG"))!;
+    const id = suyo.getAttribute("aria-describedby");
+    return id ? p.window.document.getElementById(id)!.textContent! : null;
+  };
+  s.otras = { open: ["xyra", "ghostsig"], trial: false };
+  for (const [contesta, computadora, si] of [
+    [async () => false, true, true],
+    [async () => true, true, false],
+    [async () => { throw new Error("SecurityError"); }, true, false],
+    [null, true, false], // un navegador que no sabe contestar
+    [async () => false, false, false], // en iPhone contestan que no aunque lo haya
+  ] as const) {
+    conDesbloqueo(contesta);
+    aparato.computadora = computadora;
+    await abrirSitio();
+    await conectar();
+    await espera();
+    if (si) assert.match(avisa()!, /doesn't seem to have.*GHOSTSIG may ask you for a USB key.*on your phone/);
+    else assert.equal(avisa(), null);
+    await tocar(ventana()!, /Close/);
+  }
+  // Activó un PIN en otra ventana y volvió.
+  conDesbloqueo(async () => false);
+  aparato.computadora = true;
+  await abrirSitio();
+  await conectar();
+  await espera();
+  assert.ok(avisa());
+  conDesbloqueo(async () => true);
+  await act(async () => { p.window.dispatchEvent(new p.window.Event("focus")); await respiro(40); });
+  assert.equal(avisa(), null);
+  await tocar(ventana()!, /Close/);
+});
+
+test("a quien no se le ofrece GHOSTSIG no se le pregunta nada al navegador", async () => {
+  let veces = 0;
+  conDesbloqueo(async () => { veces += 1; return false; });
+  s.otras = { open: ["xyra", "joey"], trial: false };
+  await abrirSitio();
+  await conectar();
+  await espera();
+  assert.equal(veces, 0);
+  await tocar(ventana()!, /Close/);
+});
+
+test("GHOSTSIG: mientras conecta se dice qué va a pedir el aparato y quién lo ve", async () => {
+  s.otras = { open: ["xyra", "ghostsig"], trial: false };
+  await abrirSitio();
+  await conectar();
+  await tocar(ventana()!, /^GHOSTSIG/);
+  assert.match(ventana()!.textContent!, /Step 1 of 2.*fingerprint, face, or PIN you unlock it with.*neither GHOSTSIG nor we see it.*USB key.*cancel there/s);
+  await tocar(ventana()!, /Cancel/);
+  await tocar(ventana()!, /^Xyra/);
+  assert.match(ventana()!.textContent!, /Step 1 of 2/);
+  assert.doesNotMatch(ventana()!.textContent!, /fingerprint/);
+  await tocar(ventana()!, /Cancel/);
+});
+
 test("crear la wallet ahí mismo puede tardar: el tope corto corre desde que comparte la cuenta", async () => {
   const { conectar: antes } = TOPES;
   TOPES.conectar = 90;

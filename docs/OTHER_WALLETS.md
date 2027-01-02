@@ -17,7 +17,7 @@ Xaman stays as it was, and it is still the first option on a phone.
 
 ## 1. What the fan sees
 
-1. On a computer, **Connect wallet** opens a small window. It groups the wallets by what they ask for: nothing to install, on the computer, on the phone. It only shows the wallets that are open.
+1. On a computer, **Connect wallet** opens a small window. It groups the wallets by what they ask for: nothing to install, on the computer, on the phone. It only shows the wallets that are open, and next to each one, before tapping it, what it asks for: an extension set to the Testnet, a window of its own, or the device's fingerprint, face, or PIN.
 2. With **Xaman**, the window closes and everything goes on as always.
 3. With another wallet, the window stays open and says which step they are on. The first time there are **two approvals** in the wallet: sharing the account, and signing to come in. The second one is free and is never sent to the ledger.
 4. After that, **each vote is one approval**, with no code to scan and no other app.
@@ -28,7 +28,11 @@ On Testnet, **Joey shows a warning on every signature**, "You are not on Mainnet
 
 With **Xyra** and **GHOSTSIG** there is one more tap before each signature: **Open Xyra**. Browsers only let a page open a window right after a tap, and by the time the payment is ready the first tap is too old. GHOSTSIG keeps its window open for a moment after sharing the account, so signing to come in needs no extra tap if our server answers in time.
 
-Someone without a wallet can create one in Xyra's window right there, so the first step waits up to ten minutes. The account still needs test XRP before it can vote, and the site says so.
+**GHOSTSIG signs with a passkey**, so the device asks for the fingerprint, face, or PIN that unlocks it, when creating the account and again on every vote. A Windows computer without a PIN, a fingerprint, or a face set up asks for a USB key instead, and the fan is stuck there. The page can find out beforehand: the browser answers `isUserVerifyingPlatformAuthenticatorAvailable()` without showing anything to the person. If it says no, a line under GHOSTSIG warns about the USB key and suggests the phone or another wallet. The wallet stays in the list, because the answer can be wrong: a password manager or a USB key may do the job. The answer stays in the page. Phones aren't asked: Android offers to set up a screen lock by itself, and some iPhone browsers say no when it is there.
+
+What the page can't find out is whether that passkey can hold an account. GHOSTSIG needs an extra called PRF, and, by the table we read, Windows only gives it since an update of Windows 11 from February 2026. On an older Windows the account would fail after the PIN, and GHOSTSIG's page says so. We haven't seen that happen.
+
+Someone without a wallet can create one in Xyra's window or GHOSTSIG's right there, so the first step waits up to ten minutes. The account still needs test XRP before it can vote, and the site says so.
 
 On a phone, **Connect wallet** goes straight to Xaman for whoever already came in with it. If a wallet that works on phones is open, everyone else picks in the window first. The wallets that only work on a computer are named in one line.
 
@@ -133,10 +137,14 @@ An account needs test XRP before it can connect this way. If it has none, the si
 
 **Joey voted for real on January 1, 2027**, on Testnet: it connected, signed the payment exactly as handed out, and the vote was counted. Still to be tried with it: canceling in the wallet, canceling on the page and being on another network.
 
-None of the other five has been tried. The tests use fake ones that answer like their code or their documentation says. With each real one, still to be seen: how it shows the notes of the vote, whether it keeps the payment exactly as handed out, and what it says when it is locked or on another network. If it changed anything, the vote would not be sent and the server log would say which fields came back.
+**Xyra voted for real on January 2, 2027** (UTC), on a computer. Its phone side hasn't been tried.
+
+**GHOSTSIG couldn't create an account** on a Windows computer that asked for a USB key, probably because it had no PIN, fingerprint, or face set up. Its window does open, names our site and the Testnet, and saying no there comes back to the site well. It is still to be tried on a phone.
+
+Crossmark, Otsu and MetaMask haven't been tried. The tests use fake ones that answer like their code or their documentation says. With each real one, still to be seen: how it shows the notes of the vote, whether it keeps the payment exactly as handed out, and what it says when it is locked or on another network. If it changed anything, the vote would not be sent and the server log would say which fields came back.
 
 With Xyra and GHOSTSIG, also how the phone comes back to the site after signing, and whether their window can answer when the site was opened from its icon on the home screen. Before opening them to everyone, two facts that their own pages say today: Xyra's security audit is not done yet, and GHOSTSIG is beta software without an audit. Otsu isn't in any extension store: today it is installed by building its code.
 
 MetaMask, Otsu and GHOSTSIG add a `Flags` field with a zero, or may add it: the server already accepts it.
 
-Sources (read on January 1, 2027): the code of https://github.com/XRPL-Commons/xrpl-connect (1.1.0), https://github.com/RomThpt/otsu-wallet and https://github.com/Peersyst/xrpl-snap, the published packages `@xyrawallet/sdk` 0.3.2 and `@crossmarkio/sdk` 0.4.0, and the pages https://www.xyra.now/developers and https://ghostsig.dev. Read on December 30, 2026: https://joeywallet.xyz/docs/browser-extension/api-reference, https://joeywallet.xyz/docs/browser-extension/errors, https://joeywallet.xyz/docs/browser-extension/permissions (its limits: five requests waiting per site, and a pause after many rejections), https://xrpl.org/docs/references/protocol/transactions/common-fields (`NetworkID` and what a copied transaction needs to be valid on another network) and https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/server_info (a Mainnet ledger number)
+Sources (read on January 1, 2027): the code of https://github.com/XRPL-Commons/xrpl-connect (1.1.0), https://github.com/RomThpt/otsu-wallet and https://github.com/Peersyst/xrpl-snap, the published packages `@xyrawallet/sdk` 0.3.2 and `@crossmarkio/sdk` 0.4.0, and the pages https://www.xyra.now/developers and https://ghostsig.dev. Read on December 30, 2026: https://joeywallet.xyz/docs/browser-extension/api-reference, https://joeywallet.xyz/docs/browser-extension/errors, https://joeywallet.xyz/docs/browser-extension/permissions (its limits: five requests waiting per site, and a pause after many rejections), https://xrpl.org/docs/references/protocol/transactions/common-fields (`NetworkID` and what a copied transaction needs to be valid on another network) and https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/server_info (a Mainnet ledger number). Read on January 2, 2027, about passkeys: https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredential/isUserVerifyingPlatformAuthenticatorAvailable and https://www.corbado.com/blog/isUserVerifyingPlatformAuthenticatorAvailable (when it says no), and https://www.corbado.com/blog/passkeys-prf-webauthn (which systems give PRF; it is a company's own table, not checked against Microsoft)
