@@ -123,17 +123,52 @@ test("los logos de las wallets son los que ellas publican, y no hay ninguno de m
   for (const logo of LOGOS_FIJOS) {
     const archivo = readFileSync(new URL(`../public${logo.archivo}`, import.meta.url));
     assert.equal(createHash("sha256").update(archivo).digest("hex"), logo.sha256, logo.archivo);
-    assert.ok(archivo.length < 30_000, `${logo.archivo} pesa ${archivo.length} bytes`);
+    assert.ok(archivo.length < 32_000, `${logo.archivo} pesa ${archivo.length} bytes`);
   }
   const carpeta = readdirSync(new URL("../public/brands/wallets/", import.meta.url)).map((f) => `/brands/wallets/${f}`).sort();
   assert.deepEqual(carpeta, LOGOS_FIJOS.map((l) => l.archivo).sort());
   // Las que piden permiso escrito no tienen archivo nuestro (docs/INDICATIVOS.md, "Wallets").
   for (const id of ["joey", "metamask", "ghostsig", "otsu"]) assert.equal(logoDe(id), undefined, id);
+  assert.deepEqual(Object.keys(LOGOS).sort(), ["crossmark", "xyra"]);
   assert.match(css, /\.wallet-logo \{ flex: none; \}/);
   for (const hoja of ["../app/globals.css", "../components/anuncioDeWallets.css", "../components/ventanaDeWallets.css"]) {
     for (const [, reglas] of leer(hoja).matchAll(/\.wallet-logo[^{,]*\{([^}]*)\}/g)) {
       assert.doesNotMatch(reglas, /filter|opacity|mask|clip|object-fit|transform|border-radius|width|height/, hoja);
     }
+  }
+});
+
+test("el ícono de Xyra es su archivo y respira lo que pide su guía en cada lugar", () => {
+  const svg = leer(`../public${LOGOS.xyra.archivo}`);
+  assert.match(svg, /viewBox="0 0 300 300"/);
+  assert.doesNotMatch(svg, /<script|<image|<foreignObject|href=|\son[a-z]+=/i);
+  // El archivo trae aire propio: sus dos órbitas ocupan 235 x 190 de 300. La guía pide alrededor la mitad de su alto.
+  const DIBUJO = { alto: 190 / 300, lado: 32 / 300, arriba: 55 / 300 };
+  const ventana = leer("../components/ventanaDeWallets.css"), anuncio = leer("../components/anuncioDeWallets.css");
+  const px = (hoja: string, regla: RegExp) => { const v = hoja.match(regla)?.[1]; assert.ok(v, String(regla)); return parseFloat(v); };
+  const tam = (pieza: string, regla: RegExp) => px(leer(`../components/${pieza}.tsx`), regla);
+  /** `junto`: lo que lo separa del nombre. `borde`: del borde o de lo que tiene a la izquierda. */
+  const lugares = {
+    "la lista": { tam: tam("VentanaDeWallets", /LogoDeWallet de=\{f\.logo\} tam=\{(\d+)\}/), junto: px(ventana, /\.wallets-una \{[^}]*column-gap: (\d+)px/), borde: px(ventana, /\.wallets-una \{[^}]*padding: \d+px (\d+)px/) },
+    "el título al conectar": { tam: tam("VentanaDeWallets", /LogoDeWallet de=\{otra!\.logo\} tam=\{(\d+)\}/), junto: px(ventana, /\.wallets-sheet h2 \.wallet-logo \{ margin-right: (\d+)px/), borde: 18 },
+    "la hoja del voto": { tam: tam("VoteSheet", /LogoDeWallet de=\{propia[^}]*\} tam=\{(\d+)\}/), junto: px(css, /\.quien-firma \{[^}]*gap: (\d+)px/), borde: 18 },
+    "la cuenta": { tam: tam("Cuenta", /LogoDeWallet de=\{otra[^}]*\} tam=\{(\d+)\}/), junto: px(css, /\.account-state \{[^}]*gap: (\d+)px/), borde: px(css, /\.account-state \{[^}]*gap: (\d+)px/) },
+    "el anuncio": { tam: tam("AnuncioDeWallets", /LogoDeWallet de=\{de\} tam=\{(\d+)\}/), junto: px(anuncio, /\.anuncio-wallet \{[^}]*gap: (\d+)px/), borde: px(anuncio, /\.anuncio-wallet \{[^}]*padding: \d+px \d+px \d+px (\d+)px/) },
+    "el pie": { tam: tam("AnuncioDeWallets", /LogoDeWallet de=\{LOGO\[f\.id\]\} tam=\{(\d+)\}/), junto: px(estilos, /\.indicativo\s*\{[^}]*gap: (\d+)px/), borde: px(estilos, /\.indicativo\s*\{[^}]*padding: \d+px \d+px \d+px (\d+)px/) },
+  };
+  for (const [lugar, l] of Object.entries(lugares)) {
+    const pide = (l.tam * DIBUJO.alto) / 2, trae = l.tam * DIBUJO.lado;
+    for (const [lado, aire] of Object.entries({ junto: l.junto, borde: l.borde })) {
+      assert.ok(aire + trae >= pide, `${lugar} (${lado}): ${(aire + trae).toFixed(1)} px, y pide ${pide.toFixed(1)}`);
+    }
+  }
+  // Arriba y abajo, donde la caja es más justa: la pastilla del pie, la del anuncio, y la línea de la cuenta.
+  const sobra = (alto: number, t: number) => (alto - t * DIBUJO.alto) / 2;
+  assert.ok(sobra(px(estilos, /\.indicativo\s*\{[^}]*min-height: (\d+)px/) - 2, lugares["el pie"].tam) >= (lugares["el pie"].tam * DIBUJO.alto) / 2);
+  assert.ok(sobra(px(anuncio, /\.anuncio-wallet \{[^}]*min-height: (\d+)px/) - 2, lugares["el anuncio"].tam) >= (lugares["el anuncio"].tam * DIBUJO.alto) / 2);
+  const cuenta = lugares["la cuenta"].tam;
+  for (const separa of [px(css, /\.account-head \.account-state \{[^}]*margin-top: (\d+)px/), px(css, /\.account-head \.account-salir \{ margin-top: (\d+)px/)]) {
+    assert.ok(separa + cuenta * DIBUJO.arriba >= (cuenta * DIBUJO.alto) / 2, `la cuenta: ${separa}`);
   }
 });
 

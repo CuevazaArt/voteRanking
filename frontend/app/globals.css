@@ -877,7 +877,7 @@ body:has(.account-espera) main .xaman-espera { display: none; }
 .account-sheet h3 { margin: 0 0 6px; font-size: 1.05rem; }
 .account-head { display: flex; align-items: center; gap: 14px; }
 .account-head h2 { overflow-wrap: anywhere; }
-.account-head .account-state { display: flex; font-size: 0.95rem; }
+.account-head .account-state { display: flex; margin-top: 4px; font-size: 0.95rem; } /* el logo de la wallet, con su aire */
 .account-head .account-salir { margin-top: 8px; }
 .account-again { display: grid; gap: 10px; justify-items: start; border-left: 4px solid var(--gold); padding-left: 12px; }
 .account-nick { display: grid; gap: 6px; }
