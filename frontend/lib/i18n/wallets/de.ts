@@ -35,6 +35,7 @@ export const WALLETS_DE: TextosDeWallets = {
     eligeAparato: (w) => `Schritt 1 von 2: Wähle ${w} in dem Fenster aus, das dein Browser öffnet.`,
     firma: "Schritt 2 von 2: Signiere, um dich anzumelden. Das ist kostenlos, und nichts geht an das Netzwerk.",
     abriendo: "Fertig. Dein Konto wird geöffnet…",
+    compartio: (w, cuenta) => `${w} hat das Konto ${cuenta} geteilt. Wenn du ein anderes meintest, wechsle in ${w} dorthin und verbinde dich noch einmal.`,
     abrir: (w) => `${w} öffnen`,
     avisoDeRed: (w) => `Beim Signieren, hier und bei jeder Stimme, warnt dich ${w}: „You are not on Mainnet“, denn alles passiert im Testnet. Diese Signatur lässt dich nur rein: Sie bewegt kein Geld, und wir schicken sie an kein Ledger. Prüfe, dass keine Zahlung dasteht, setze das Häkchen und signiere.`,
     passkey: (w) => `Dein Gerät bittet dich um das, womit du es entsperrst: Fingerabdruck, Gesicht oder PIN. Geprüft wird das auf deinem Gerät: Weder ${w} noch wir sehen es. Fragt es nach einem USB-Schlüssel und du hast keinen, brich dort ab: Du kannst eine PIN einrichten oder dein Handy oder eine andere Wallet nutzen.`,

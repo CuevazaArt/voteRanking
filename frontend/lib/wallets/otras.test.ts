@@ -301,7 +301,10 @@ for (const [que, prepara, dice, firmas] of [
     await conectar();
     prepara();
     await tocar(ventana()!, /^Joey/, 120);
-    assert.equal(ventana()!.querySelector("[role=alert]")!.textContent!.startsWith(dice), true, ventana()!.textContent!);
+    const aviso = ventana()!.querySelector("[role=alert]")!.textContent!;
+    assert.equal(aviso.startsWith(dice), true, aviso);
+    // Si el problema es de la cuenta, se dice cuál llegó: puede no ser la que la persona cree.
+    assert.equal(aviso.includes(`Joey shared the account ${ANA.slice(0, 6)}…${ANA.slice(-4)}. If you meant another one`), ["no tiene XRP de prueba", "no está en la lista de la prueba"].includes(que), aviso);
     assert.equal(metodos().filter((m) => m === "signTransaction").length, firmas);
     assert.equal(Boolean(ventana()!.querySelector("[role=alert] a[href$='/guide/wallet#pasos-titulo']")), que === "no tiene XRP de prueba");
     assert.deepEqual([w.account, w.member, w.otra], [null, null, null]);

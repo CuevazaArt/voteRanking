@@ -3,6 +3,7 @@
 //
 // El pago lo arma el servidor entero, la wallet solo lo firma, y el servidor comprueba que es
 // exactamente el mismo antes de mandarlo (signed_votes.py). Aquí no se arma ni se manda nada.
+import { abreviar } from "../../comentarios.ts";
 import { Cancelada, conTope } from "../../espera.ts";
 import type { Member, XrplMemo } from "../../forum.ts";
 import { signInTransaction } from "../../forum.ts";
@@ -49,6 +50,9 @@ export const enQueVa = {
 
 /** Los códigos del servidor que aquí tienen su propia frase (signed_votes.py). */
 const DEL_SERVIDOR = new Set<string>(["vote_changed", "bad_vote_signature", "vote_stale", "vote_expired", "no_test_xrp", "wallets_off"]);
+
+/** Los que hablan de la cuenta: al conectar se dice cuál compartió, porque puede no ser la que la persona cree. */
+const DE_LA_CUENTA = new Set<string>(["no_test_xrp", "wallets_off"]);
 
 type Entregado =
   | { tx: Transaccion; seal: string; vote_qr?: "letters" | "bits"; before?: undefined }
@@ -99,12 +103,13 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
       entrando?.abort();
       const { signal } = (entrando = new AbortController());
       let vence = Date.now() + TOPES.cuenta;
+      let cuenta = "";
       let enSuWallet = true; // tiene una solicitud nuestra sin contestar
       const espera = <T>(promesa: Promise<T>) => conTope(promesa, Math.max(0, vence - Date.now()), () => problema("tarda"), signal);
       try {
         avanzar({ paso: "cuenta" });
         alAbrir?.();
-        const cuenta = await espera(firmante.conectar());
+        cuenta = await espera(firmante.conectar());
         enSuWallet = false;
         vence = Date.now() + TOPES.conectar;
         await espera(soloEnTestnet());
@@ -122,7 +127,10 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
           firmante.soltar?.();
           if (enSuWallet) firmante.retirar?.();
         }
-        throw err instanceof Cancelada ? new WalletProblem("cancelada") : traducir(err);
+        if (err instanceof Cancelada) throw new WalletProblem("cancelada");
+        const dicho = traducir(err);
+        if (dicho instanceof ProblemaDeOtraWallet && DE_LA_CUENTA.has(dicho.code)) dicho.message += ` ${t.conectar.compartio(label, abreviar(cuenta))}`;
+        throw dicho;
       } finally {
         avanzar(null);
       }

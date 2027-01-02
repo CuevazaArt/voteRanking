@@ -217,7 +217,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
             <p>{v.que}</p>
             <div role="alert" className="sheet-status">
               {error && <p className="sheet-error">{error}</p>}
-              {error === t.errores.no_test_xrp && (
+              {error.startsWith(t.errores.no_test_xrp) && (
                 <Enlace href="/guide/wallet#pasos-titulo" className="button-link secondary" onClick={() => alElegir(null)}>
                   {general.voto.hoja.recorrido.conseguirXrp}
                 </Enlace>

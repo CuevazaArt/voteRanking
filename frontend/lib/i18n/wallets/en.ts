@@ -35,6 +35,7 @@ export const WALLETS_EN: TextosDeWallets = {
     eligeAparato: (w) => `Step 1 of 2: pick your ${w} in the window your browser opens.`,
     firma: "Step 2 of 2: sign to come in. It's free, and nothing is sent to the ledger.",
     abriendo: "Done. Opening your account…",
+    compartio: (w, cuenta) => `${w} shared the account ${cuenta}. If you meant another one, switch to it in ${w} and connect again.`,
     abrir: (w) => `Open ${w}`,
     avisoDeRed: (w) => `When you sign, here and on every vote, ${w} warns you “You are not on Mainnet”, because everything happens on the Testnet. This signature only lets you in: it moves no money, and we don't send it to any ledger. Check that it shows no payment, tick the box and sign.`,
     passkey: (w) => `Your device will ask for the fingerprint, face, or PIN you unlock it with. That's checked on your device: neither ${w} nor we see it. If it asks for a USB key and you don't have one, cancel there: you can set up a PIN, or use your phone or another wallet.`,
