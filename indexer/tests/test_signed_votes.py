@@ -280,6 +280,99 @@ def test_the_seal_is_for_that_payment_only(votes, forum, node, reader):
     assert send(service(forum, node, reader), first, blob)["dispatched_result"] == "tesSUCCESS"
 
 
+# ================= Las wallets que ponen su propio plazo =================
+
+@pytest.fixture
+def crossmark(forum, node, reader):
+    return service(forum, node, reader, open="joey,crossmark")
+
+
+def deadline(asked: dict) -> int:
+    """Hasta qué ledger se acepta el plazo de la wallet: lo dice el sello."""
+    return int(asked["seal"].split(".")[0])
+
+
+def test_crossmark_gets_the_payment_without_a_deadline_and_puts_its_own(crossmark, node):
+    """Crossmark cambia el plazo que se le da y lo avisa como un riesgo: se le entrega sin él."""
+    asked = ask(crossmark, used="crossmark")
+    assert "LastLedgerSequence" not in asked["tx"]
+    assert {k: v for k, v in ask(crossmark)["tx"].items() if k != "LastLedgerSequence"} == asked["tx"]  # lo demás, igual
+    assert deadline(asked) == node.ledger + 200 < module.MAINNET_IS_PAST
+    blob = signed(asked["tx"], LastLedgerSequence=node.ledger + 20)
+    assert send(crossmark, asked, blob, used="crossmark")["dispatched_result"] == "tesSUCCESS"
+    assert node.sent == [blob]
+    assert crossmark._on_its_way(ANA.classic_address, TOPIC).last_ledger == node.ledger + 20
+
+
+def test_its_deadline_must_be_there_and_be_near(crossmark, node, caplog):
+    """Sin plazo, esa firma no vencería nunca y podría valer en otra red. Muy lejos, tampoco."""
+    asked = ask(crossmark, used="crossmark")
+    assert fails(send, crossmark, asked, signed(asked["tx"]), used="crossmark") == "vote_changed"
+    assert "se acepta hasta el 5200" in caplog.text
+    for last in (0, deadline(asked) + 1, module.MAINNET_IS_PAST, 4_294_967_295):
+        assert fails(send, crossmark, asked, signed(asked["tx"], LastLedgerSequence=last), used="crossmark") == "vote_changed", last
+    assert node.sent == []
+    assert send(crossmark, asked, signed(asked["tx"], LastLedgerSequence=deadline(asked)), used="crossmark")
+
+
+@pytest.mark.parametrize("change", [
+    {"Amount": "2"}, {"Fee": "13"}, {"Destination": LEO.classic_address}, {"Sequence": 41}, {"Memos": OTHER_NOTE}, {"SourceTag": 7},
+    {"NetworkID": 0}, {"NetworkID": 1}, {"NetworkID": 21337}, {"Flags": 131_072}, {"TicketSequence": 3},
+], ids=lambda c: f"{next(iter(c))} {next(iter(c.values()))}"[:24])
+def test_only_the_deadline_can_be_its_own(crossmark, node, change):
+    asked = ask(crossmark, used="crossmark")
+    assert fails(send, crossmark, asked, signed(asked["tx"], **{"LastLedgerSequence": node.ledger + 20, **change}), used="crossmark") == "vote_changed"
+    assert node.sent == []
+
+
+def test_each_seal_only_works_for_its_kind_of_wallet(crossmark, forum, node, reader):
+    """El plazo que pone la wallet solo se acepta de las que lo ponen, y nadie puede alargar el suyo."""
+    with_ours, with_its_own = ask(crossmark), ask(crossmark, used="crossmark")
+    last = {"LastLedgerSequence": node.ledger + 20}
+    assert fails(send, crossmark, with_ours, signed({**with_ours["tx"], **last})) == "vote_changed"
+    assert fails(send, crossmark, with_ours, signed(with_ours["tx"]), used="crossmark") == "vote_changed"
+    assert fails(send, crossmark, with_its_own, signed(with_its_own["tx"], **last)) == "vote_changed"
+    mark = with_its_own["seal"].split(".")[1]
+    for seal in (mark, f".{mark}", f"9999999.{mark}", f"05200.{mark}", f"٥٢٠٠.{mark}", f"-1.{mark}", f"5200.{'0' * 64}", "5200"):
+        blob = signed(with_its_own["tx"], **last)
+        assert fails(send, crossmark, {"seal": seal}, blob, used="crossmark") == "vote_changed", seal
+    # Ni el de otro servidor.
+    other = service(forum, node, reader, open="crossmark", secret="otro")
+    assert fails(send, other, with_its_own, signed(with_its_own["tx"], **last), used="crossmark") == "vote_changed"
+    assert node.sent == []
+
+
+def test_two_signatures_with_different_deadlines_never_both_go_in(crossmark, node):
+    """Cada plazo es otra firma del mismo turno: la red acepta una, y de la otra no se paga nada."""
+    asked = ask(crossmark, used="crossmark")
+    one, two = (signed(asked["tx"], LastLedgerSequence=node.ledger + n) for n in (20, 30))
+    first = send(crossmark, asked, one, used="crossmark")
+    assert fails(send, crossmark, asked, two, used="crossmark") == "vote_stale"
+    assert node.sequences[ANA.classic_address] == 41
+    # El que va en camino sigue siendo el primero, y repetirlo no lo manda otra vez.
+    assert ask(crossmark, used="crossmark")["before"]["txid"] == first["txid"]
+    assert send(crossmark, asked, one, used="crossmark") == first
+    assert node.sent == [one, two]
+
+
+def test_its_deadline_runs_out_like_ours(crossmark, node):
+    asked = ask(crossmark, used="crossmark")
+    blob = signed(asked["tx"], LastLedgerSequence=node.ledger + 20)
+    node.ledger += 21
+    assert fails(send, crossmark, asked, blob, used="crossmark") == "vote_expired"
+    assert crossmark._on_its_way(ANA.classic_address, TOPIC) is None
+    # Quien firma tarde, pero dentro del tope, sí entra.
+    late = ask(crossmark, used="crossmark")
+    node.ledger += 100
+    assert send(crossmark, late, signed(late["tx"], LastLedgerSequence=node.ledger + 20), used="crossmark")
+
+
+def test_its_own_deadline_can_never_reach_mainnet(crossmark, node):
+    node.ledger = module.MAINNET_IS_PAST - 200
+    assert ask(crossmark)["tx"]["LastLedgerSequence"] < module.MAINNET_IS_PAST  # con el nuestro todavía cabe
+    assert fails(ask, crossmark, used="crossmark") == "chain_unavailable"
+
+
 # ================= Nunca dos veces =================
 
 def test_the_same_vote_is_sent_once(votes, node):
@@ -527,6 +620,17 @@ def test_sign_in_vote_and_send_through_the_api(store, forum, node):
                           json={"wallet": "joey", "seal": asked["seal"], "signed_blob": signed(asked["tx"], Amount="9")})
     assert (changed.status_code, changed.json()["error"]) == (422, "vote_changed")
     assert client.post("/jury-room/signed-votes", json={"wallet": "joey", "topic": TOPIC, "candidate": MERLIN, "amount": 1}).status_code == 401
+
+
+def test_crossmark_votes_through_the_api_with_its_own_deadline(store, forum, node):
+    client = site(store, forum, node, open="crossmark,joey")
+    ana = enter(client, ANA)
+    asked = client.post("/jury-room/signed-votes", json={"wallet": "crossmark", "topic": TOPIC, "candidate": MERLIN, "amount": 1}, headers=ana).json()
+    body = {"wallet": "crossmark", "seal": asked["seal"]}
+    refused = client.post("/jury-room/signed-votes/send", json={**body, "signed_blob": signed(asked["tx"])}, headers=ana)
+    assert (refused.status_code, refused.json()["error"], node.sent) == (422, "vote_changed", [])
+    out = client.post("/jury-room/signed-votes/send", json={**body, "signed_blob": signed(asked["tx"], LastLedgerSequence=node.ledger + 20)}, headers=ana)
+    assert out.status_code == 200 and out.json()["dispatched_result"] == "tesSUCCESS" and len(node.sent) == 1
 
 
 def test_the_same_signed_payment_again_is_one_vote(store, forum, node, pool):
