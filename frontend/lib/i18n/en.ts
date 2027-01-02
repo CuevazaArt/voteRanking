@@ -849,7 +849,7 @@ export const EN: Textos = {
       conectar: {
         gratis: "Your vote has no price. It sends only XRPL's minimum payment and a tiny fee.",
         practica: "There's no connection to Xaman yet, so you vote with a practice wallet: nothing goes on the ledger.",
-        xaman: "To vote, connect your Xaman wallet on the Testnet.",
+        xaman: "To vote, connect your wallet on the Testnet.",
         conectando: "Connecting…",
         usarPractica: "Use the practice wallet",
         conectarXaman: "Connect wallet",
@@ -1281,7 +1281,7 @@ export const EN: Textos = {
       offline: "No connection. Check your internet and try again.",
       bad_data: "Check what you entered: something isn't in the expected format.",
       no_sign: "This wallet can't sign to enter the Jury Room yet.",
-      practice_disabled: "The Jury Room doesn't accept practice wallets. To write, connect a Xaman wallet. Reading stays open to everyone.",
+      practice_disabled: "The Jury Room doesn't accept practice wallets. To write, connect an XRPL wallet. Reading stays open to everyone.",
       grouping_topic: "This topic adds up the votes of its regions: rounds open in each region's topic.",
       translation_off: "Translation isn't available right now.",
       translation_limit: "You've asked for a lot of translations today. Try again tomorrow.",
@@ -2059,7 +2059,7 @@ export const EN: Textos = {
     tuyo: {
       titulo: "What only you do",
       lista: [
-        "Connect your wallet, and approve each vote in Xaman.",
+        "Connect your wallet, and approve each vote there.",
         "Post in the Jury Room, under your nickname.",
         "Decide whether to use a Boost.",
       ],
@@ -2077,7 +2077,7 @@ export const EN: Textos = {
       lista: [
         "voteRanking never asks for your secret key or your secret numbers. If someone asks, it's a trap, even if they say they're us.",
         "None of our tools signs for you.",
-        "In Xaman, approve only what you asked for a moment ago. If a request shows up out of nowhere, reject it.",
+        "In your wallet, approve only what you asked for a moment ago. If a request shows up out of nowhere, reject it.",
         "Don't give your secret key to an assistant, and don't let one approve payments for you.",
       ],
     },
@@ -2188,7 +2188,7 @@ export const EN: Textos = {
         {
           palabra: "Wallet",
           explicacion:
-            "Your digital wallet. It holds your XRP and lets you sign. {b:Xaman} is a free wallet app for your phone.",
+            "Your digital wallet. It holds your XRP and lets you sign. {b:Xaman} is a free wallet app for your phone, and the one this guide uses.",
         },
         {
           palabra: "Address",
@@ -2204,7 +2204,7 @@ export const EN: Textos = {
         {
           palabra: "Sign",
           explicacion:
-            "Saying “yes, it was me” from your phone. Every vote is signed in Xaman, and nobody can vote for you without your signature.",
+            "Saying “yes, it was me” from your wallet. Every vote is signed there, and nobody can vote for you without your signature.",
         },
         {
           palabra: "Faucet",
@@ -2228,6 +2228,10 @@ export const EN: Textos = {
       nota:
         "The menu names are in English because that's how they appear in Xaman. "
         + "If something doesn't match, follow {ayuda:Xaman's official help}.",
+    },
+    otras: {
+      titulo: "Already use another XRPL wallet?",
+      texto: "You may be able to vote with it. Tap {b:Connect wallet}: the window shows the ones that work here. Use an account on the Testnet, just for playing, never one that holds real XRP.",
     },
     mas: {
       titulo: "Good to know",
@@ -2255,7 +2259,7 @@ export const EN: Textos = {
       lista: [
         "Your secret key is yours alone. If someone asks for it, it's a trap.",
         "voteRanking never sees your keys: only your address and the votes you sign.",
-        "Only sign what you understand. If Xaman shows a different network or amount, cancel.",
+        "Only sign what you understand. If your wallet shows a different network or amount, cancel.",
       ],
     },
     dudas: {
@@ -2269,7 +2273,7 @@ export const EN: Textos = {
             + "who you're voting for: that's why anyone can read the votes. Only votes from wallets with an account here count.",
         },
         {
-          pregunta: "If my vote has no price, why does Xaman say I'm sending XRP?",
+          pregunta: "If my vote has no price, why does my wallet say I'm sending XRP?",
           respuesta:
             "To get written in the notebook, the vote has to travel as a payment with its note. "
             + "Your vote sends the smallest amount XRPL accepts, 0.000001 test XRP, plus an equally tiny fee.",
@@ -2295,7 +2299,7 @@ export const EN: Textos = {
         },
         {
           pregunta: "What does voteRanking see from my wallet?",
-          respuesta: "Your public address, the votes you sign, and what you tell us: your nickname and an age range. Never your keys: signing happens inside Xaman.",
+          respuesta: "Your public address, the votes you sign, and what you tell us: your nickname and an age range. Never your keys: signing happens inside your wallet.",
         },
       ],
     },
@@ -2881,7 +2885,7 @@ export const EN: Textos = {
     descripcion: "You're invited to try voteRanking early, while it's still an alpha.",
     gracias: "Thanks for coming! You're one of the first fans here.",
     /** Los tres pasos para votar, en un renglón encima del teatro. El primero lleva a la guía de la wallet. */
-    pasos: ["Get Xaman", "Tap a favorite", "Sign it"],
+    pasos: ["Get a wallet", "Tap a favorite", "Sign it"],
     entrada: "Everything runs on the XRPL Testnet: your votes are real records, but the XRP is test money with no value.",
     probarTitulo: "What to try",
     probar: [
@@ -3891,7 +3895,7 @@ export const EN: Textos = {
     cadaVoto: "Every vote moves the list.",
     /** La tira de candidatos que abre la hoja de votar. */
     elige: "Tap your favorite to vote",
-    eligeNota: "Your vote has no price. You sign it on your phone, with Xaman.",
+    eligeNota: "Your vote has no price. You sign it with your wallet.",
     /** Cuando el lector no contesta: no se enseña ningún voto. */
     sinDatos: {
       titulo: "We can't read the votes right now",
