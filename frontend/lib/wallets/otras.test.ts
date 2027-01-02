@@ -788,6 +788,8 @@ test("crear la wallet ahí mismo puede tardar: el tope corto corre desde que com
 
 /** Una extensión de mentira: lo que se le pidió, en qué red está y lo que va a contestar mal. */
 const ext = { pedidas: [] as { que: string; con?: unknown }[], red: "testnet", no: "", error: "" };
+/** Cómo dice su red Crossmark: la que se ponga aquí, y si `callada`, solo al entrar. */
+const deCrossmark = { red: undefined as Record<string, string> | undefined, callada: false };
 const anota = (que: string, con?: unknown) => { ext.pedidas.push({ que, ...(con === undefined ? {} : { con }) }); };
 const EXTENSIONES: Record<string, { id: string; poner(): () => void; firmadas(): unknown[]; codigoDeNo: string }> = {
   Otsu: {
@@ -811,8 +813,9 @@ const EXTENSIONES: Record<string, { id: string; poner(): () => void; firmadas():
         assert.deepEqual([que.app, que.type, para], ["crossmark", "request", p.window.location.origin]);
         const entra = que.data?.tx.TransactionType === "SignIn";
         anota(entra ? "signin" : que.command, que.data?.tx);
-        const data = que.command === "network" ? { network: { type: ext.red, label: "XRPL", protocol: "XRPL", wss: "wss://x" } }
-          : ext.error ? { errorMessage: ext.error, meta: { isError: true, isRejected: false, isSigned: false } } : ext.no && !entra ? { meta: { isRejected: true } } : { address: ANA, publicKey: "ED00", txBlob: HEX, meta: { isRejected: false } };
+        const red = deCrossmark.red ?? { type: ext.red, label: "XRPL", protocol: "XRPL", wss: "wss://x" };
+        const data = que.command === "network" ? (deCrossmark.callada ? { errorMessage: "No active session", meta: { isError: true } } : { network: red })
+          : ext.error ? { errorMessage: ext.error, meta: { isError: true, isRejected: false, isSigned: false } } : ext.no && !entra ? { meta: { isRejected: true } } : { address: ANA, publicKey: "ED00", txBlob: HEX, ...(entra && { network: red }), meta: { isRejected: false } };
         const manda = (response: object, origin = p.window.location.origin) => p.window.dispatchEvent(Object.defineProperties(new p.window.Event("message"),
           { data: { value: { response } }, origin: { value: origin }, source: { value: p.window } }));
         setTimeout(() => {
@@ -935,6 +938,77 @@ test("Crossmark: si no carga la cuenta, se dice cómo abrirla y se puede empezar
   await tocar(ventana()!, /^Crossmark/, 200);
   assert.deepEqual([w.account, ventana()], [ANA, null]);
   quitar();
+});
+
+// Los nodos que trae Crossmark (@crossmarkio/typings 0.0.6): «ripple» es el de la Testnet y también el de la Devnet.
+const ALTNET = "wss://s.altnet.rippletest.net:51233/";
+for (const [que, red, dice] of [
+  ["la Testnet, con el nombre de su nodo", { protocol: "XRPL", type: "testnet", label: "ripple", wss: ALTNET }, null],
+  ["la Testnet, sin nombre, como en su documentación", { protocol: "xrpl", type: "test", wss: ALTNET }, null],
+  ["la Testnet, con el nombre de la red", { protocol: "XRPL", type: "testnet", label: "xrp ledger", wss: "wss://testnet.xrpl-labs.com/" }, null],
+  ["la Testnet, en un nodo de la persona", { protocol: "XRPL", type: "testnet", label: "xrp ledger", wss: "wss://mi-nodo.example" }, null],
+  ["la Devnet, con el mismo nombre de nodo", { protocol: "XRPL", type: "devnet", label: "ripple", wss: "wss://s.devnet.rippletest.net:51233/" }, "ripple, devnet, s.devnet.rippletest.net"],
+  ["la red real", { protocol: "XRPL", type: "mainnet", label: "xrp ledger", wss: "wss://xrplcluster.com/" }, "xrp ledger, mainnet, xrplcluster.com"],
+  ["la red real, como en su documentación", { protocol: "xrpl", type: "main", wss: "wss://s1.ripple.com/" }, "main, s1.ripple.com"],
+  ["la Testnet de Xahau", { protocol: "XRPL", type: "testnet", label: "xahau", wss: "wss://hooks-testnet-v3.xrpl-labs.com" }, "xahau, testnet, hooks-testnet-v3.xrpl-labs.com"],
+  ["la Testnet de Xahau con otro nombre", { protocol: "XRPL", type: "testnet", label: "xrpl", wss: "wss://xahau-test.net" }, "xrpl, testnet, xahau-test.net"],
+  ["una red que no dice", {}, ""],
+  ["una Testnet que no se sabe de quién es", { protocol: "XRPL", type: "testnet", label: "xrpl-labs", wss: "wss://x.example" }, "xrpl-labs, testnet, x.example"],
+] as [string, Record<string, string>, string | null][]) {
+  for (const callada of [false, true]) {
+    test(`Crossmark en ${que}${callada ? ", dicha solo al entrar" : ""}: ${dice === null ? "conecta" : "no conecta, y se ve cuál es"}`, async () => {
+      const quitar = EXTENSIONES.Crossmark.poner();
+      delete (globalThis as { joey?: unknown }).joey;
+      s.otras = { open: ["crossmark"], trial: false };
+      Object.assign(ext, { pedidas: [], red: "testnet", no: "" });
+      Object.assign(deCrossmark, { red, callada });
+      try {
+        await abrirSitio();
+        await conectar();
+        await tocar(ventana()!, /^Crossmark/, 200);
+        if (dice !== null) {
+          assert.equal(ventana()!.querySelector("[role=alert]")!.textContent, `Crossmark is on another network. Switch it to XRPL Testnet and try again.${dice && ` (${dice})`}`);
+          assert.deepEqual([w.account, EXTENSIONES.Crossmark.firmadas()], [null, []]);
+          await tocar(ventana()!, /Close/);
+        } else {
+          assert.equal(ventana()?.querySelector("[role=alert]")?.textContent ?? null, null);
+          assert.equal(w.account, ANA);
+        }
+      } finally {
+        Object.assign(deCrossmark, { red: undefined, callada: false });
+        quitar();
+      }
+    });
+  }
+}
+
+test("Crossmark: si al votar ya no dice su red, se pide conectarla otra vez; si su pieza la sabe, se usa esa", async () => {
+  const quitar = EXTENSIONES.Crossmark.poner();
+  delete (globalThis as { joey?: unknown }).joey;
+  s.otras = { open: ["crossmark"], trial: false };
+  Object.assign(ext, { pedidas: [], red: "testnet", no: "" });
+  Object.assign(deCrossmark, { red: { type: "testnet", label: "ripple", wss: ALTNET }, callada: true });
+  const suya = (globalThis as unknown as { xrpl: { crossmark?: unknown } }).xrpl;
+  try {
+    await abrirSitio();
+    await conectar();
+    await tocar(ventana()!, /^Crossmark/, 200);
+    assert.equal(w.account, ANA);
+    await abrirHoja("mango");
+    await tocar(hoja(), /^Give my vote/, 200);
+    assert.match(hoja().textContent!, /Crossmark is no longer connected to this site/);
+    suya.crossmark = { session: { network: { type: "mainnet", label: "xrp ledger", wss: "wss://xrplcluster.com/" } } };
+    await tocar(hoja(), /^Give my vote/, 200);
+    assert.match(hoja().textContent!, /on another network.*\(xrp ledger, mainnet, xrplcluster\.com\)/);
+    assert.deepEqual(EXTENSIONES.Crossmark.firmadas(), [RETO]);
+    suya.crossmark = { session: { network: { type: "testnet", label: "ripple", wss: ALTNET } } };
+    await tocar(hoja(), /^Give my vote/, 250);
+    assert.deepEqual(EXTENSIONES.Crossmark.firmadas(), [RETO, PAGO]);
+    await abrirHoja(null);
+  } finally {
+    Object.assign(deCrossmark, { red: undefined, callada: false });
+    quitar();
+  }
 });
 
 test("MetaMask: agrega su complemento con la versión que se revisó", async () => {

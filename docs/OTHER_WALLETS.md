@@ -96,11 +96,13 @@ No package of theirs is installed: the page speaks to each one with the names an
 | Wallet | How the page speaks to it | How it is kept on Testnet |
 | --- | --- | --- |
 | Joey (`joey.ts`) | The object its extension puts on the page | We ask which network it is on, and each request names Testnet |
-| Crossmark (`crossmark.ts`) | Messages inside the same page, as in `@crossmarkio/sdk` 0.4.0 | We ask which network it is on |
+| Crossmark (`crossmark.ts`) | Messages inside the same page, as in `@crossmarkio/sdk` 0.4.0 | We ask which network it is on, and look at the type and the node, not the name (below) |
 | Otsu (`otsu.ts`) | The object its extension puts on the page. We ask for permission to look and sign, never to send | We ask which network it is on |
 | MetaMask (`metamask.ts`) | EIP-6963, and the Snap `npm:xrpl-snap` with its version fixed to `^1.0.3` | We ask its Snap. It starts on Mainnet and has no switch of its own, so the site requests the change and the person approves it |
 | Xyra (`xyra.ts`) | A window on `wallet.xyra.now` and messages between the two pages, as in `@xyrawallet/sdk` 0.3.2 and its manual. Each address carries a random number that its page repeats and ours answers, so it can show which site is asking even if the browser hides it | It keeps no network: each request names Testnet, and the answer repeats it when connecting |
 | GHOSTSIG (`ghostsig.ts`) | A window on `ghostsig.dev` and messages between the two pages, as in the client that `xrpl-connect` 1.1.0 publishes | It keeps no network: each request names Testnet |
+
+**How Crossmark says its network.** Its window shows the name of the node, not of the network: "ripple" is a Testnet node and also a Devnet one, and people can add nodes with any name. The protocol doesn't tell them apart either, because Xahau's nodes carry "XRPL" too. So a Testnet of the XRP Ledger is one whose type is Testnet and whose node is one of the three that Crossmark ships for it (`@crossmarkio/typings` 0.0.6), or, with a node the person added, one that names the XRP Ledger and doesn't look like Xahau or Devnet. If the direct question comes back empty, we use what its own piece keeps in the page, or what came with the account. When it is refused, the message shows what the wallet said, so a mistake of ours can be seen. Found on January 2, 2027 (UTC), when the real extension, on Testnet, was told that it was on another network.
 
 For the two that open a window (`ventanaWeb.ts`), only the messages of that window and that origin count, and the window gets a new name each time so that no other page can take it over. Canceling here also closes it.
 
