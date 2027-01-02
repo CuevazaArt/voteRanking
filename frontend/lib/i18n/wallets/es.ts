@@ -15,7 +15,9 @@ export const WALLETS_ES = {
     /** Las extensiones guardan su propia red. */
     extension: "Firmas aquí mismo, en tu navegador. Tiene que estar en la Testnet.",
     /** Una que todavía no sabe de XRPL y lo aprende al conectar. */
-    complemento: "La primera vez te pide agregarle lo de XRPL.",
+    complemento: "La primera vez te pide agregar un complemento llamado «XRP Ledger».",
+    /** Debajo de ella, antes de tocarla. El nombre y el aviso son los de su ventana, que traduce el suyo a cada idioma. */
+    avisoDelComplemento: (w: string) => `Lo confirmas dos veces. La segunda trae un aviso para que procedas con cuidado («Proceed with caution»), porque el complemento maneja las claves de tu cuenta de XRPL. ${w} no enseña la dirección de esa cuenta: te la damos aquí.`,
     web: "Se abre en su propia ventana. Ahí también puedes crear una.",
     /** La que firma con una passkey. */
     passkey: "Se abre en su propia ventana y te pide la huella, la cara o el PIN de tu aparato.",
@@ -50,6 +52,8 @@ export const WALLETS_ES = {
     cuenta: (w: string) => `Paso 1 de 2: ${w} te pregunta si compartes tu cuenta con voteRanking.`,
     /** Un aparato por USB no pregunta nada: lo elige la persona. */
     eligeAparato: (w: string) => `Paso 1 de 2: elige tu ${w} en la ventana que abre tu navegador.`,
+    /** La primera vez, con la que aprende XRPL al conectar: qué va saliendo en su ventana. */
+    complemento: (w: string) => `Si es la primera vez, ${w} te pide agregar «XRP Ledger». Confirma, marca la casilla en el aviso («Proceed with caution») y confirma otra vez. Luego te pide pasar a la Testnet.`,
     firma: "Paso 2 de 2: firma para entrar. No cuesta nada y no se manda nada a la red.",
     abriendo: "Listo. Abriendo tu cuenta…",
     /** Después de decir que con esa cuenta no se puede: cuál llegó. Debajo va la dirección entera, con su botón para copiarla. */

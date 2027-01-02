@@ -554,6 +554,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           setVentana(false);
           return await conectar();
         }
+        setError(""); // el de la que falló antes no se pasa a esta
         const nueva = await cargarOtra(id, idioma).catch(() => null);
         if (!nueva) {
           setError(decir(new ForumProblem("offline")));

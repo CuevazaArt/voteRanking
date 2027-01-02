@@ -791,7 +791,7 @@ test("crear la wallet ahí mismo puede tardar: el tope corto corre desde que com
 // ================= Las demás extensiones =================
 
 /** Una extensión de mentira: lo que se le pidió, en qué red está y lo que va a contestar mal. */
-const ext = { pedidas: [] as { que: string; con?: unknown }[], red: "testnet", no: "", error: "" };
+const ext = { pedidas: [] as { que: string; con?: unknown }[], red: "testnet", no: "", error: "", pausa: null as Promise<void> | null };
 /** Cómo dice su red Crossmark: la que se ponga aquí, y si `callada`, solo al entrar. */
 const deCrossmark = { red: undefined as Record<string, string> | undefined, callada: false };
 const anota = (que: string, con?: unknown) => { ext.pedidas.push({ que, ...(con === undefined ? {} : { con }) }); };
@@ -840,6 +840,7 @@ const EXTENSIONES: Record<string, { id: string; poner(): () => void; firmadas():
           const que = params?.request?.method ?? method;
           anota(que, params?.request ? params.request.params : params);
           switch (que) {
+            case "wallet_requestSnaps": await ext.pausa; return {};
             case "xrpl_getActiveNetwork": return { chainId: ext.red === "testnet" ? 1 : 0, name: "" };
             case "xrpl_changeNetwork": if (ext.no) throw { code: 4001, message: ext.no }; ext.red = "testnet"; return {};
             case "xrpl_getAccount": return { account: ANA, publicKey: "02" };
@@ -1102,6 +1103,66 @@ test("MetaMask: agrega su complemento con la versión que se revisó", async () 
   quitar();
 });
 
+test("MetaMask: antes de tocarla se dice qué va a pedir y cómo se llama; mientras conecta, qué confirmar", async () => {
+  const quitar = EXTENSIONES.MetaMask.poner();
+  s.otras = { open: ["metamask", "joey"], trial: false };
+  Object.assign(ext, { pedidas: [], red: "testnet", no: "" });
+  let ya!: () => void;
+  ext.pausa = new Promise((listo) => { ya = listo; });
+  try {
+    await abrirSitio();
+    await conectar();
+    const suyo = [...ventana()!.querySelectorAll("button")].find((b) => b.textContent!.startsWith("MetaMask"))!;
+    assert.match(suyo.textContent!, /install an add-on called “XRP Ledger”/);
+    const nota = p.window.document.getElementById(suyo.getAttribute("aria-describedby")!)!;
+    assert.match(nota.textContent!, /confirm it twice.*“Proceed with caution”.*keys of your XRPL account\. MetaMask doesn't show that account's address: we give it to you here\./);
+    assert.equal(ext.pedidas.length, 0); // avisar no le pregunta nada a la wallet
+    await tocar(ventana()!, /^MetaMask/);
+    assert.match(ventana()!.textContent!, /Step 1 of 2.*install “XRP Ledger”.*tick the box.*confirm again.*switch to the Testnet/s);
+    await tocar(ventana()!, /^Cancel$/);
+    await tocar(ventana()!, /^Joey/, 0);
+    assert.doesNotMatch(ventana()?.textContent ?? "", /tick the box in the warning/);
+  } finally {
+    ext.pausa = null;
+    ya();
+    await espera();
+    quitar();
+  }
+});
+
+test("lo que falla sale junto a la que se tocó, y la lista vuelve a donde iba", async () => {
+  s.otras = { open: ["xyra", "joey"], trial: false };
+  await abrirSitio();
+  await conectar();
+  const suBoton = (nombre: string) => [...ventana()!.querySelectorAll("button")].find((b) => b.textContent!.startsWith(nombre))!;
+  const avisos = () => [...ventana()!.querySelectorAll("[role=alert]")];
+  assert.deepEqual([avisos().length, avisos()[0].textContent, avisos()[0].closest("li")], [1, "", null]);
+  ventana()!.scrollTop = 240;
+  joey.falla.connect = { code: 4300 };
+  // Mientras conecta se ve otra cosa, más corta: el navegador la deja arriba.
+  const nativo = p.window.Element.prototype.scrollIntoView;
+  const llevados: Element[] = [];
+  p.window.Element.prototype.scrollIntoView = function (this: Element) { llevados.push(this); };
+  try {
+    await act(async () => { suBoton("Joey").click(); ventana()!.scrollTop = 0; await respiro(120); });
+    const [aviso] = avisos();
+    assert.equal(avisos().length, 1);
+    assert.match(aviso.textContent!, /^Joey is locked/);
+    assert.equal(aviso.closest("li"), suBoton("Joey").closest("li"));
+    assert.deepEqual([ventana()!.scrollTop, p.window.document.activeElement, llevados.at(-1)], [240, suBoton("Joey"), suBoton("Joey").closest("li")]);
+    assert.equal(p.window.document.getElementById(suBoton("Joey").getAttribute("aria-describedby")!), aviso);
+    // Con otra, el aviso de la primera se va.
+    await tocar(ventana()!, /^Xyra/);
+    await tocar(ventana()!, /^Cancel$/);
+    assert.deepEqual([avisos().length, avisos()[0].textContent, avisos()[0].closest("li")], [1, "", null]);
+    assert.equal(p.window.document.activeElement, suBoton("Xyra"));
+    assert.equal(suBoton("Joey").hasAttribute("aria-describedby"), false);
+  } finally {
+    p.window.Element.prototype.scrollIntoView = nativo;
+  }
+  await tocar(ventana()!, /Close/);
+});
+
 test("una MetaMask nueva no tiene XRP de prueba ni dice su dirección: el sitio la enseña entera y la copia", async () => {
   const quitar = EXTENSIONES.MetaMask.poner();
   s.otras = { open: ["metamask", "joey"], trial: false };
@@ -1118,6 +1179,8 @@ test("una MetaMask nueva no tiene XRP de prueba ni dice su dirección: el sitio 
     assert.ok(aviso.startsWith(WALLETS_EN.errores.no_test_xrp as string), aviso);
     // Tiene una sola cuenta de XRPL: no se le dice que se cambie a otra.
     assert.match(aviso, /This is your XRPL account in MetaMask\./);
+    // Su cuenta ya llegó, así que ya agregó el complemento: no se le explica otra vez cómo.
+    assert.doesNotMatch(ventana()!.textContent!, /Proceed with caution/);
     assert.doesNotMatch(aviso, /switch to it/);
     assert.ok(!ext.pedidas.some((x) => x.que === "xrpl_sign"));
     const boton = [...ventana()!.querySelectorAll("button")].find((b) => b.textContent === "Copy address")!;
