@@ -13,6 +13,7 @@ export type Motivo =
   | "sin_permiso" // ya no deja que este sitio le pida firmas
   | "espera" // dejó de aceptar solicitudes por un rato
   | "sin_cuenta" // no compartió ninguna cuenta
+  | "no_ve_cuenta" // dice que no tiene ninguna, aunque la persona ya la haya creado
   | "sin_ventana" // el navegador no la dejó abrir su ventana
   | "sin_aparato" // no se ve el aparato por USB
   | "app_cerrada" // el aparato no tiene abierta su app de XRP

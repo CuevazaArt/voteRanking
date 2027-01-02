@@ -20,7 +20,7 @@ export const TOPES = { cuenta: 600_000, conectar: 170_000, firma: 300_000, reint
 
 type Codigo = keyof TextosDeWallets["errores"];
 /** Lo que se arregla con algo que le toca hacer a la persona. */
-const PIDE_ALGO = new Set<Codigo>(["bloqueada", "otra_red", "espera", "sin_ventana", "sin_aparato", "app_cerrada"]);
+const PIDE_ALGO = new Set<Codigo>(["bloqueada", "otra_red", "espera", "no_ve_cuenta", "sin_ventana", "sin_aparato", "app_cerrada"]);
 
 /** Lo que falló con otra wallet. Trae ya la frase para la persona, en su idioma. */
 export class ProblemaDeOtraWallet extends Error {

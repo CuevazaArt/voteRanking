@@ -787,7 +787,7 @@ test("crear la wallet ahí mismo puede tardar: el tope corto corre desde que com
 // ================= Las demás extensiones =================
 
 /** Una extensión de mentira: lo que se le pidió, en qué red está y lo que va a contestar mal. */
-const ext = { pedidas: [] as { que: string; con?: unknown }[], red: "testnet", no: "" };
+const ext = { pedidas: [] as { que: string; con?: unknown }[], red: "testnet", no: "", error: "" };
 const anota = (que: string, con?: unknown) => { ext.pedidas.push({ que, ...(con === undefined ? {} : { con }) }); };
 const EXTENSIONES: Record<string, { id: string; poner(): () => void; firmadas(): unknown[]; codigoDeNo: string }> = {
   Otsu: {
@@ -812,7 +812,7 @@ const EXTENSIONES: Record<string, { id: string; poner(): () => void; firmadas():
         const entra = que.data?.tx.TransactionType === "SignIn";
         anota(entra ? "signin" : que.command, que.data?.tx);
         const data = que.command === "network" ? { network: { type: ext.red, label: "XRPL", protocol: "XRPL", wss: "wss://x" } }
-          : ext.no && !entra ? { meta: { isRejected: true } } : { address: ANA, publicKey: "ED00", txBlob: HEX, meta: { isRejected: false } };
+          : ext.error ? { errorMessage: ext.error, meta: { isError: true, isRejected: false, isSigned: false } } : ext.no && !entra ? { meta: { isRejected: true } } : { address: ANA, publicKey: "ED00", txBlob: HEX, meta: { isRejected: false } };
         const manda = (response: object, origin = p.window.location.origin) => p.window.dispatchEvent(Object.defineProperties(new p.window.Event("message"),
           { data: { value: { response } }, origin: { value: origin }, source: { value: p.window } }));
         setTimeout(() => {
@@ -915,6 +915,25 @@ test("Otsu: solo se le pide mirar y firmar, y cada código se dice con su frase"
   assert.deepEqual(ext.pedidas[0], { que: "connect", con: { scopes: ["read", "sign"] } });
   assert.match(ventana()!.querySelector("[role=alert]")!.textContent!, /Otsu is locked/);
   await tocar(ventana()!, /Close/);
+  quitar();
+});
+
+test("Crossmark: si no carga la cuenta, se dice cómo abrirla y se puede empezar otra vez", async () => {
+  const quitar = EXTENSIONES.Crossmark.poner();
+  delete (globalThis as { joey?: unknown }).joey;
+  s.otras = { open: ["crossmark"], trial: false };
+  const alerta = () => ventana()!.querySelector("[role=alert]")!.textContent!;
+  Object.assign(ext, { pedidas: [], red: "testnet", no: "", error: "No users available. Try opening Crossmark and creating an account." });
+  await abrirSitio();
+  await conectar();
+  await tocar(ventana()!, /^Crossmark/, 200);
+  assert.match(alerta(), /Crossmark can't find an account\. Click its icon.*unlock it.*Then try again here\. If it keeps happening, pick another wallet/);
+  ext.error = "We could not determine the public key for this card. Please try again.";
+  await tocar(ventana()!, /^Crossmark/, 200);
+  assert.match(alerta(), /Crossmark couldn't sign\. Nothing was sent/);
+  ext.error = "";
+  await tocar(ventana()!, /^Crossmark/, 200);
+  assert.deepEqual([w.account, ventana()], [ANA, null]);
   quitar();
 });
 

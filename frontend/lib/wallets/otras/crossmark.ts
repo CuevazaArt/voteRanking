@@ -3,7 +3,7 @@
 // 2027). No se instala ningún paquete suyo.
 import { NoFirmo, type Firmante } from "./tipos.ts";
 
-type Dato = Record<string, unknown> & { meta?: { isRejected?: boolean; isExpired?: boolean } };
+type Dato = Record<string, unknown> & { errorMessage?: unknown; meta?: { isRejected?: boolean; isExpired?: boolean; isError?: boolean } };
 
 const esta = () => (globalThis as { xrpl?: { isCrossmark?: boolean } }).xrpl?.isCrossmark === true;
 
@@ -19,6 +19,9 @@ function pedir(command: string, data?: object): Promise<Dato> {
       window.removeEventListener("message", oir);
       const dato = dicho.data ?? {};
       if (dato.meta?.isRejected || dato.meta?.isExpired) reject(new NoFirmo("cancelada"));
+      // Un error suyo llega con su frase en inglés (crossmarkio/crosskit#1). "No users available" lo dice
+      // en su ventana cuando no carga la cuenta, aunque exista; es lo que salió al probarla de verdad.
+      else if (dato.meta?.isError) reject(new NoFirmo(/no users? available/i.test(String(dato.errorMessage)) ? "no_ve_cuenta" : "falla", String(dato.errorMessage)));
       else resolve(dato);
     };
     window.addEventListener("message", oir);

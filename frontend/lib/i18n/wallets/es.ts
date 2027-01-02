@@ -58,7 +58,7 @@ export const WALLETS_ES = {
     /** Con una passkey. El PIN y la huella no salen del aparato: a la página solo le llega la firma. */
     passkey: (w: string) => `Tu aparato te va a pedir la huella, la cara o el PIN con que lo desbloqueas. Eso se revisa en tu aparato: ni ${w} ni nosotros lo vemos. Si te pide una llave USB y no tienes, cancela ahí: puedes activar un PIN, o usar tu celular u otra wallet.`,
     /** La solicitud puede quedarse en su ícono sin abrir nada, por ejemplo con la wallet en el panel lateral. */
-    noSale: (w: string) => `La solicitud ya está en ${w}. Si no se abrió su ventana, toca su ícono en la barra del navegador: ahí te espera.`,
+    noSale: (w: string) => `La solicitud ya está en ${w}. Si no se abrió su ventana, toca su ícono en la barra del navegador: ahí te espera. Si dice que no hay ninguna cuenta, ábrela ahí con tu contraseña, cancela aquí y empieza otra vez.`,
     noSaleVentana: (w: string) => `¿No ves la ventana de ${w}? Puede estar detrás de esta. Si no se abrió nada, permite las ventanas emergentes en este sitio.`,
     noSaleAparato: (w: string) => `Mira la pantalla de tu ${w}: tiene que estar desbloqueada y con su app de XRP abierta.`,
   },
@@ -83,6 +83,8 @@ export const WALLETS_ES = {
     /** Ya tiene demasiadas sin contestar, o la persona dijo que no varias veces seguidas. */
     espera: (w: string) => `${w} no recibe más solicitudes por ahora. Toca su ícono en la barra del navegador: si hay una esperando, contéstala ahí y vuelve aquí. Si no hay ninguna, espera un par de minutos e inténtalo otra vez.`,
     sin_cuenta: (w: string) => `${w} no compartió ninguna cuenta.`,
+    /** La wallet está, pero no carga su cuenta. */
+    no_ve_cuenta: (w: string) => `${w} no encuentra ninguna cuenta. Toca su ícono en la barra del navegador, ábrela con tu contraseña y revisa que salga tu cuenta. Luego vuelve a intentarlo aquí. Si sigue igual, elige otra wallet.`,
     sin_ventana: (w: string) => `Tu navegador no dejó que ${w} abriera su ventana. Permite las ventanas emergentes en este sitio y vuelve a intentarlo.`,
     sin_aparato: (w: string) => `No vemos tu ${w}. Conéctala, desbloquéala y vuelve a intentarlo.`,
     app_cerrada: (w: string) => `Abre la app de XRP en tu ${w} y vuelve a intentarlo.`,
