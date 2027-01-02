@@ -13,7 +13,7 @@ export const EN: TextosLegales = {
       + "A lawyer in the jurisdiction where the project operates must review it before it is published as final, "
       + "so it may change.",
     traduccion: "This text was translated from Spanish, and the translation is a draft too.",
-    fecha: "Draft of December 30, 2026.",
+    fecha: "Draft of January 2, 2027.",
   },
 
   soporte: {
@@ -150,6 +150,18 @@ export const EN: TextosLegales = {
         ],
       },
       {
+        titulo: "3a. Third-party wallets",
+        parrafos: [],
+        puntos: [
+          "The wallets you can connect with, Xaman included, are made by other companies and teams. voteRanking {b:does not control, audit, or guarantee them}, and has {b:no affiliation with, sponsorship from, or endorsement by} the people who make them.",
+          "The connect window shows which ones you can use today. We may add a wallet, put it under maintenance, or remove it {b:at any time}. “Under maintenance” refers to our connection with that wallet, not to its service.",
+          "Your password, your secret key, your recovery phrase, your backups, and whatever you approve in your wallet are {b:your responsibility}. voteRanking will {b:never} ask you for them, whichever wallet you use.",
+          "Each wallet has its own terms and its own privacy notice. Read them before you use it.",
+          "Use an account made only for the Testnet. Before you sign, check the network and the amount in your wallet.",
+          "Wallet names and logos belong to their owners. They appear only so you can recognize each wallet, not as part of the rankings.",
+        ],
+      },
+      {
         titulo: "4. Your vote, Boosts, and rules",
         parrafos: [],
         puntos: [
@@ -216,7 +228,7 @@ export const EN: TextosLegales = {
       },
       {
         titulo: "9. Changes",
-        parrafos: ["These terms may be updated. The version in force and its date will always be published on the platform."],
+        parrafos: ["These terms may change {b:at any time}. The version in force and its date will always be published on the platform."],
         puntos: [],
       },
       {

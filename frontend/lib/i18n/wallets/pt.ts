@@ -23,6 +23,8 @@ export const WALLETS_PT: TextosDeWallets = {
     enTestnet: (cuales) => `Antes de conectar, escolha a Testnet em ${cuales}.`,
     soloComputadora: (cuales) => `Pelo computador você também pode usar ${cuales}.`,
     otroNavegador: (w) => `${w} funciona aqui com Chrome ou Edge.`,
+    mantenimiento: "Em manutenção",
+    enPausa: "Estamos trabalhando na nossa conexão com ela. Por enquanto, escolha outra.",
     prueba: "Tudo acontece na rede de teste da XRPL, com dinheiro de teste.",
     cerrar: "Fechar",
     cancelar: "Cancelar",
@@ -52,6 +54,8 @@ export const WALLETS_PT: TextosDeWallets = {
     que: (w) => `${w} abriu uma janela com seu voto. Confira se diz Testnet e assine. Nós enviamos para a XRPL.`,
     avisoDeRed: (w, monto) => `${w} abriu uma janela com seu voto e avisa “You are not on Mainnet”, porque você vota na Testnet. Confira que o pagamento é de ${monto}, marque a caixa e assine. Nós só o enviamos para a Testnet.`,
     enElAparato: (w) => `Confira seu voto na tela da sua ${w} e aprove. Nós enviamos para a XRPL Testnet.`,
+    sigueSola: (w) => `Assim que você assinar, esta página avança sozinha. Enquanto você vê isto, ${w} ainda não respondeu.`,
+    seQueda: (w) => `Assim que você assinar, esta página avança sozinha. ${w} pode mostrar um código longo, que é a sua assinatura, e depois ficar parada no logotipo: quando esta página já tiver avançado, feche aquela janela no ✕.`,
     cancelar: "Cancelar este voto",
   },
   errores: {

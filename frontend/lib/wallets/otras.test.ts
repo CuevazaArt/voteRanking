@@ -909,6 +909,80 @@ for (const [nombre, como] of Object.entries(EXTENSIONES)) {
   });
 }
 
+test("el ícono que entrega la extensión se ve junto a su nombre; si no es una imagen, queda el dibujo", async () => {
+  const PNG = "data:image/png;base64,iVBORw0KGgo=";
+  let icon: unknown = PNG;
+  const provider = { request: async () => ({}) };
+  const metamask = () => p.window.dispatchEvent(Object.assign(new p.window.Event("eip6963:announceProvider"), { detail: { info: { rdns: "io.metamask", icon }, provider } }));
+  const suJoey = (e: Event) => (e as CustomEvent<{ register(w: object): void }>).detail.register({ name: "Joey", icon });
+  p.window.addEventListener("eip6963:requestProvider", metamask);
+  p.window.addEventListener("wallet-standard:app-ready", suJoey);
+  s.otras = { open: ["joey", "metamask"], trial: false };
+  const renglon = (nombre: string) => [...ventana()!.querySelectorAll("button.wallets-una")].find((b) => b.textContent!.startsWith(nombre))!;
+  try {
+    for (icon of [PNG, "https://ejemplo.com/logo.png", '"><script>alert(1)</script>']) {
+      await abrirSitio();
+      await conectar();
+      for (const nombre of ["Joey", "MetaMask"]) {
+        const img = renglon(nombre).querySelector("img");
+        assert.equal(img?.getAttribute("src") ?? null, icon === PNG ? PNG : null, `${nombre}: ${icon}`);
+        if (img) assert.equal(img.alt, ""); // su nombre ya va escrito al lado
+        else assert.ok(renglon(nombre).querySelector("svg.wallets-dibujo"), nombre);
+      }
+      // Xaman publica el suyo, y va con el sitio.
+      assert.match(renglon("Xaman").querySelector("img")!.src, /\/brands\/wallets\/xaman\.png$/);
+      await tocar(ventana()!, /Close/);
+    }
+    // Mientras firma también se ve a cuál ir, fuera de lo que anuncia el lector de pantalla.
+    icon = PNG;
+    await entrar();
+    joey.pausa = new Promise<void>(() => {});
+    await abrirHoja("mango");
+    await tocar(hoja(), /^Give my vote/, 150);
+    const quien = hoja().querySelector(".quien-firma")!;
+    assert.deepEqual([quien.textContent, quien.querySelector("img")!.getAttribute("src"), quien.closest("[aria-live]")], ["Joey", PNG, null]);
+    assert.ok(hoja().textContent!.includes(WALLETS_EN.voto.sigueSola("Joey")));
+    await tocar(hoja(), WALLETS_EN.voto.cancelar);
+    await abrirHoja(null);
+  } finally {
+    p.window.removeEventListener("eip6963:requestProvider", metamask);
+    p.window.removeEventListener("wallet-standard:app-ready", suJoey);
+  }
+});
+
+test("Crossmark: se dice antes que su ventana puede quedarse en el logo, al entrar y al votar", async () => {
+  const quitar = EXTENSIONES.Crossmark.poner();
+  delete (globalThis as { joey?: unknown }).joey;
+  s.otras = { open: ["crossmark"], trial: false };
+  Object.assign(ext, { pedidas: [], red: "testnet", no: "" });
+  const bien = p.window.postMessage;
+  const dicho = WALLETS_EN.voto.seQueda("Crossmark");
+  try {
+    await abrirSitio();
+    await conectar();
+    let suelta!: () => void;
+    const pausa = new Promise<void>((listo) => { suelta = listo; });
+    // La firma para entrar espera a la persona; lo demás contesta como siempre.
+    p.window.postMessage = ((que: { command: string; data?: { tx: { TransactionType: string } } }, para: string) => {
+      if (que.data && que.data.tx.TransactionType !== "SignIn") void pausa.then(() => bien.call(p.window, que, para));
+      else bien.call(p.window, que, para);
+    }) as never;
+    await tocar(ventana()!, /^Crossmark/, 200);
+    assert.ok(ventana()!.textContent!.includes(dicho), ventana()!.textContent!);
+    await act(async () => { suelta(); await respiro(150); });
+    assert.equal(w.account, ANA);
+    p.window.postMessage = ((que: { command: string }, para: string) => { if (que.command !== "sign") bien.call(p.window, que, para); }) as never;
+    await abrirHoja("mango");
+    await tocar(hoja(), /^Give my vote/, 150);
+    assert.ok(hoja().textContent!.includes(dicho), hoja().textContent!);
+    await tocar(hoja(), WALLETS_EN.voto.cancelar);
+    await abrirHoja(null);
+  } finally {
+    p.window.postMessage = bien;
+    quitar();
+  }
+});
+
 test("Otsu: solo se le pide mirar y firmar, y cada código se dice con su frase", async () => {
   const quitar = EXTENSIONES.Otsu.poner();
   delete (globalThis as { joey?: unknown }).joey;

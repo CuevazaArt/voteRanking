@@ -1015,6 +1015,7 @@ export const DE: Textos = {
     abrir: "Dein Konto",
     cerrar: "Schließen",
     estado: { dentro: "Verbunden", practica: "Übung", vencida: "Neu verbinden" },
+    conQue: "Mit {wallet} verbunden",
     vencida: "Xaman merkt sich deine Signatur 24 Stunden lang. Signiere noch einmal, um abzustimmen. Lesen und schreiben kannst du weiterhin.",
     salir: "Abmelden",
     saliendo: "Wird abgemeldet…",
@@ -2243,10 +2244,6 @@ export const DE: Textos = {
       nota:
         "Die Menünamen stehen auf Englisch, weil sie in Xaman so heißen. "
         + "Wenn etwas nicht passt, folge der {ayuda:offiziellen Hilfe von Xaman}.",
-    },
-    otras: {
-      titulo: "Nutzt du schon eine andere XRPL-Wallet?",
-      texto: "Vielleicht kannst du damit abstimmen. Tipp auf {b:Wallet verbinden}: Das Fenster zeigt dir, welche hier funktionieren. Nimm ein Konto im Testnet, nur zum Spielen, nie eines, das echtes XRP hält.",
     },
     mas: {
       titulo: "Gut zu wissen",

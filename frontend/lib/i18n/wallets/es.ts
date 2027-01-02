@@ -34,6 +34,9 @@ export const WALLETS_ES = {
     soloComputadora: (cuales: string) => `Desde una computadora también puedes usar ${cuales}.`,
     /** Un aparato por USB, en un navegador que no lo sabe leer. */
     otroNavegador: (w: string) => `${w} funciona aquí con Chrome o Edge.`,
+    /** La que se ve y no se puede elegir. Lo detenido es nuestra conexión, no su servicio. */
+    mantenimiento: "En mantenimiento",
+    enPausa: "Estamos trabajando en nuestra conexión con ella. Por ahora, elige otra.",
     prueba: "Todo pasa en la red de prueba de XRPL, con dinero de prueba.",
     cerrar: "Cerrar",
     cancelar: "Cancelar",
@@ -75,6 +78,10 @@ export const WALLETS_ES = {
     /** `monto` ya trae su moneda. */
     avisoDeRed: (w: string, monto: string) => `${w} abrió una ventana con tu voto y te avisa «You are not on Mainnet», porque votas en la Testnet. Revisa que el pago sea de ${monto}, marca la casilla y firma. Nosotros solo lo mandamos a la Testnet.`,
     enElAparato: (w: string) => `Revisa tu voto en la pantalla de tu ${w} y apruébalo. Nosotros lo mandamos a XRPL Testnet.`,
+    /** Para no dudar si ya se firmó o falta algo en la wallet. */
+    sigueSola: (w: string) => `En cuanto firmes, esta página avanza sola. Mientras veas esto, ${w} todavía no contesta.`,
+    /** Lo mismo, con la que después de firmar enseña lo firmado y se queda en su logo. También al entrar. */
+    seQueda: (w: string) => `En cuanto firmes, esta página avanza sola. ${w} puede enseñarte un código largo, que es tu firma, y luego quedarse en su logo: cuando esta página ya avanzó, cierra esa ventana con la ✕.`,
     cancelar: "Cancelar este voto",
   },
   errores: {

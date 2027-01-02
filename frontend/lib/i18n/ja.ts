@@ -973,6 +973,7 @@ export const JA: Textos = {
     abrir: "あなたのアカウント",
     cerrar: "閉じる",
     estado: { dentro: "接続中", practica: "練習", vencida: "もう一度接続する" },
+    conQue: "{wallet}で接続中",
     vencida: "Xamanが署名を覚えているのは24時間です。投票するには、もう一度署名してください。その間も、読んだり書いたりできます。",
     salir: "ログアウト",
     saliendo: "ログアウト中…",
@@ -2184,10 +2185,6 @@ export const JA: Textos = {
       nota:
         "メニューの名前が英語なのは、Xamanでそう表示されるからです。"
         + "違うところがあれば、{ayuda:Xamanの公式ヘルプ}に従ってください。",
-    },
-    otras: {
-      titulo: "XRPLの別のウォレットをお使いですか？",
-      texto: "そのウォレットで投票できるかもしれません。{b:ウォレットを接続する}をタップすると、ここで使えるものが表示されます。Testnetにある遊び専用のアカウントを使い、本物のXRPが入ったアカウントは使わないでください。",
     },
     mas: {
       titulo: "豆知識",

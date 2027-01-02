@@ -135,7 +135,8 @@ class Settings:
     only_connected: str = ""
     # Votar con una wallet que no es Xaman (signed_votes.py, docs/OTHER_WALLETS.md). Vacías las dos:
     # apagado, y la web no nombra ninguna. `open_wallets`: los nombres de las que ya puede usar
-    # cualquiera, separados por comas. `other_wallets`: las cuentas que prueban las demás.
+    # cualquiera, separados por comas; con `:paused` detrás, en mantenimiento. `other_wallets`: las
+    # cuentas que prueban las demás.
     open_wallets: str = ""
     other_wallets: str = ""
     # El sorteo de piezas únicas (draws.py, docs/SORTEO.md). APAGADO hasta que el

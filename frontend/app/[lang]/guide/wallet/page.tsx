@@ -4,6 +4,7 @@ import { DiagramaDeWallet, IconoDePalabra } from "@/components/Diagramas";
 import EnlaceAfuera from "@/components/EnlaceAfuera";
 import { Enlace } from "@/components/Idioma";
 import { AnuncioDePractica } from "@/components/Practica";
+import MasWallets from "@/components/MasWallets";
 import Rico from "@/components/Rico";
 import { DEFAULT_CHAIN } from "@/lib/chains";
 import { explorador, FUERA } from "@/lib/explorador";
@@ -102,8 +103,8 @@ export default async function WalletGuide({ params }: { params: Params }) {
           ))}
         </ol>
         <p className="note"><Rico frase={t.pasos.nota} con={PIEZAS} /></p>
-        <h3>{t.otras.titulo}</h3>
-        <p><Rico frase={t.otras.texto} con={PIEZAS} /></p>
+        {/* Con cuáles más se puede: solo si hay alguna abierta a todos (docs/OTHER_WALLETS.md). */}
+        <MasWallets donde="guia" />
       </section>
 
       <section className="card" aria-labelledby="primer-voto-titulo">

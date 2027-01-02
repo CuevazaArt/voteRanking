@@ -3,11 +3,17 @@
 // Xaman es la de siempre y no pasa por aquí. Las otras viven en su propio pedazo de
 // JavaScript (lib/wallets/otras/), que solo se descarga si alguien la elige o si este
 // navegador ya la usaba. Aquí queda lo mínimo para saberlo, porque esto sí viaja con el sitio.
+import type { TextosDeWallets } from "../i18n/wallets/es.ts";
+import type { Donde } from "./otras/tipos.ts";
 import type { WalletConnector } from "./types.ts";
+
+/** Lo que la página necesita saber de la que firma aquí mismo, además de que es una wallet (otras/tipos.ts). */
+export type LaQueFirmaAqui = { textos: TextosDeWallets; donde: Donde; avisaDeRed?: true; seQueda?: true; logo?(): string | undefined };
 
 /** Qué wallet eligió este navegador y de quién es. Solo si no es Xaman. */
 export const CLAVE_DE_OTRA_WALLET = "vr-otra-wallet";
-/** Este navegador abrió la puerta de la prueba. */
+/** Este navegador abrió la puerta de la prueba: "1", con todas las wallets; "fans", viendo el sitio como
+ * el día que se abran (otras/ensayo.ts). */
 const PUERTA = "vr-prueba-wallets";
 /** La última vez que se conectó aquí no fue con Xaman. Se queda al salir. */
 const USO_OTRA = "vr-uso-otra-wallet";
@@ -65,7 +71,7 @@ const NINGUNA: Ofrecidas = [];
  * abrió el sitio con `?wallets=try`, y a nadie más se le nombran. */
 export function lasQueSeOfrecen(dicho: unknown, direccion?: string): Ofrecidas {
   const { open, trial } = (typeof dicho === "object" && dicho !== null ? dicho : {}) as { open?: unknown; trial?: unknown };
-  if (trial === true && puertaAbierta(direccion)) return "todas";
+  if (trial === true && puertaAbierta(direccion) === "1") return "todas";
   return Array.isArray(open) && open.length ? open.filter((id) => typeof id === "string") : NINGUNA;
 }
 export const seOfrece = (ofrecidas: Ofrecidas, id: string): boolean => ofrecidas === "todas" || ofrecidas.includes(id);
@@ -74,13 +80,28 @@ export const seOfrece = (ofrecidas: Ofrecidas, id: string): boolean => ofrecidas
 const EN_EL_CELULAR = ["xyra", "ghostsig"];
 export const hayParaElCelular = (ofrecidas: Ofrecidas): boolean => EN_EL_CELULAR.some((id) => seOfrece(ofrecidas, id));
 
-/** ¿Este navegador abrió la puerta de la prueba? */
-function puertaAbierta(direccion = typeof location === "undefined" ? "" : location.search): boolean {
+/** Lo que el sitio le anuncia a cualquiera: las abiertas y las que están en mantenimiento. null si no hay
+ * ninguna abierta: entonces no se nombra otra wallet en ninguna parte. La puerta de la prueba no cuenta. */
+export type Anunciadas = { open: readonly string[]; paused: readonly string[] };
+export function lasQueSeAnuncian(dicho: unknown): Anunciadas | null {
+  const { open, paused } = (typeof dicho === "object" && dicho !== null ? dicho : {}) as { open?: unknown; paused?: unknown };
+  const nombres = (lista: unknown) => (Array.isArray(lista) ? lista.filter((id): id is string => typeof id === "string") : []);
+  return nombres(open).length ? { open: nombres(open), paused: nombres(paused) } : null;
+}
+
+/** ¿Hay que enseñarle el sitio a este navegador como el día que se abran? Solo mientras dura la prueba. */
+export const ensaya = (dicho: unknown, direccion?: string): boolean =>
+  (dicho as { trial?: unknown } | null | undefined)?.trial === true && puertaAbierta(direccion) === "fans";
+
+const PUERTAS: Record<string, string> = { try: "1", fans: "fans" };
+/** La puerta de la prueba que abrió este navegador, si abrió alguna. */
+function puertaAbierta(direccion = typeof location === "undefined" ? "" : location.search): string | null {
+  const toca = PUERTAS[new URLSearchParams(direccion).get("wallets") ?? ""] ?? null;
   try {
-    if (new URLSearchParams(direccion).get("wallets") === "try") localStorage.setItem(PUERTA, "1");
-    return localStorage.getItem(PUERTA) === "1";
+    if (toca) localStorage.setItem(PUERTA, toca);
+    return localStorage.getItem(PUERTA);
   } catch {
-    return new URLSearchParams(direccion).get("wallets") === "try";
+    return toca;
   }
 }
 

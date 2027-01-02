@@ -9,9 +9,13 @@ Request of December 15, 2026: to indicate that the project lives on XRP Ledger a
 | Indicator | Text | Written status | Logo |
 | --- | --- | --- | --- |
 | XRP Ledger | "Runs on XRP Ledger" | "On the test network (Testnet)" | Official symbol, white version |
-| Xaman, with signing connected | "Votes are signed with Xaman" | "On the test network (Testnet)" | No, text only |
-| Xaman, with no key configured | "Signing with Xaman" | "Coming soon" | No, text only |
+| Xaman, with signing connected | "Votes are signed with Xaman" | "On the test network (Testnet)" | Its own icon |
+| Xaman, with no key configured | "Signing with Xaman" | "Coming soon" | Its own icon |
+| Each other wallet that is open to everyone | "Also with" and its name | "From a computer, on the Testnet" | See "Wallets" |
+| Each wallet on hold | Its name | "Under maintenance" | See "Wallets" |
 | XRPL EVM Sidechain | "XRPL EVM Sidechain" | "Coming soon" | Official symbol, white version |
+
+The other wallets come from what the server answers, never from a list written in the site: while none is open, the footer names only Xaman ([OTHER_WALLETS.md](OTHER_WALLETS.md), section 4).
 
 Below goes the notice: "The names and logos belong to their respective projects and appear only to show where voteRanking runs. There is no sponsorship, partnership, or affiliation with them."
 
@@ -19,7 +23,7 @@ Below goes the notice: "The names and logos belong to their respective projects 
 
 1. **Do not say more than what is true.** Today everything happens on the Testnet, and that is why XRP Ledger says so. While `NEXT_PUBLIC_XAMAN_API_KEY` is missing the site votes in practice mode (nothing goes to the chain), so Xaman appears as "Coming soon"; as soon as the key is set, it changes by itself to "Votes are signed with Xaman". The EVM sidechain is not active (see `MULTICADENA.md`), so it appears as "Coming soon".
 2. **The status is written.** "Coming soon" is read; the dotted border and the empty dot only accompany it. Nothing depends on color.
-3. **A logo only goes in if its brand kit allows it**, with the official file untouched: no recoloring, cropping, distorting or dimming. That is why what comes later is not painted gray with a filter: the XRPL EVM guide asks not to use colors other than the ones in its files. Its official version is already a single color (white).
+3. **A logo goes in if its project publishes it and doesn't forbid using it**, with the official file untouched and the notice of no affiliation. If its rules forbid it, or ask for permission first, the name goes as text. Decision of January 2, 2027; until then, a logo also needed written usage rules. Untouched means no recoloring, cropping, distorting or dimming. That is why what comes later is not painted gray with a filter: the XRPL EVM guide asks not to use colors other than the ones in its files. Its official version is already a single color (white).
 4. **No sponsorship.** No text says "official", "partner" or "partnership". Each indicator links to its project's site.
 
 The tests in `frontend/lib/indicativos.test.ts` watch over all four.
@@ -34,9 +38,27 @@ The tests in `frontend/lib/indicativos.test.ts` watch over all four.
   - it is at least 20 px high, with a clear space of a quarter of its height on every side.
 
   The guide does not say who may use the symbol. That is why the notice of "no sponsorship" stays, and why the symbol goes only where it names the network.
-- **Xaman.** Its name goes as text: it publishes its logos, but no written usage rules.
+- **Xaman and the other wallets.** See the next section.
 
 All of this is a good-faith reading of what each project publishes. **A lawyer confirms it before Mainnet**, together with the rest of the legal framework (`docs/legal/`).
+
+## Wallets
+
+Read on January 2, 2027, on each project's own pages.
+
+| Wallet | What it publishes | What it says about using it | Here |
+| --- | --- | --- | --- |
+| Xaman | "Logos and Icons", linked from https://xaman.app/developers, and the repository https://github.com/XRPL-Labs/Xaman-Branding | Nothing for or against | Its icon |
+| Xyra | A partner kit: https://www.xyra.now/integrate and https://www.xyra.now/press | Yes, with rules: the files as they are, a clear space of half the icon's height, the light logo on dark backgrounds, the name as "Xyra" or "Xyra Wallet", and never suggest that it reviewed or endorsed the app | Allowed. Its name, until the official file is added |
+| Crossmark | A media pack: https://docs.crossmark.io/branding | The page sets no rules. Its terms (https://docs.crossmark.io/terms) ask for written permission for any commercial use of its marks | Allowed while the project has no income. Its name, until the official file is added. **Look at it again before Mainnet** |
+| Joey | Nothing to download | Its terms (https://joeywallet.xyz/terms-privacy, section 3) ask for written permission. Its docs say to use the name, "Joey Wallet" or "Joey", on buttons, and to write to them for logos | Its name |
+| MetaMask | Logos at https://metamask.com/assets | Its terms (https://metamask.com/terms-of-use, section 7.3) ask for written permission | Its name |
+| GHOSTSIG | No kit | Nothing | Its name |
+
+- **The icon that the extension itself hands over.** Joey (Wallet Standard) and MetaMask (EIP-6963) give the page their own icon so that it can show it in the list of wallets. Those standards exist for that. When the extension is installed, that icon goes in the window to connect, in the account and in the vote, and nowhere else: the announcement and the footer carry the name. It isn't a file of ours and it isn't stored. It is data from outside, so it only enters as an image (`<img>`), only if it is a `data:image/…` written right there, and up to 200,000 characters (`lib/wallets/otras/icono.ts`). If it doesn't arrive, the name stays.
+- **Xaman's file.** `frontend/public/brands/wallets/xaman.png` is the 512 px icon of its repository (commit `f6f8c581`), only made smaller, to 96 px. The test compares its SHA-256 fingerprint.
+- **Always next to the written name**, with an empty alternative text so that a screen reader doesn't say it twice. Without a logo, the window draws its own sketch of where the wallet lives, which is not a brand.
+- **To add a wallet's logo:** copy the official file to `frontend/public/brands/wallets/`, write its size and its fingerprint in `LOGOS` (`lib/wallets/otras/logos.ts`), and update the table.
 
 ## Where the XRP Ledger symbol goes
 

@@ -13,6 +13,7 @@ import { TROVE } from "@/lib/rutas";
 import { say } from "@/lib/sound";
 import { walletLabel } from "@/lib/vote";
 import { useVotoEnCurso } from "@/lib/votoEnCurso";
+import { logoDeXaman } from "@/lib/wallets/logos";
 import AvatarConFoto from "./AvatarConFoto";
 import Cofre from "./Cofre";
 import Direccion from "./Direccion";
@@ -22,8 +23,10 @@ import HojaDeConexion from "./HojaDeConexion";
 import Interruptor from "./Interruptor";
 import { cerrarMenu } from "./Menu";
 import MiPerfil from "./MiPerfil";
+import Rico from "./Rico";
 import { precargarIdioma } from "./idiomas/precargar";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
+import LogoDeWallet from "./LogoDeWallet";
 import { olvidarRetos } from "./useMisRetos";
 import { useToqueGuardado } from "./useToqueGuardado";
 import { olvidarToque } from "@/lib/toqueGuardado";
@@ -194,7 +197,7 @@ function useHoja(abierta: boolean): RefObject<HTMLDialogElement | null> {
 function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }: {
   abierta: boolean; address: string; nombre: string; estado: string; puedeVotar: boolean; onClose(): void;
 }) {
-  const { member, social, rules, connector, state, busy, error, connect } = useWallet();
+  const { member, social, rules, connector, otra, state, busy, error, connect } = useWallet();
   const todos = useTextos();
   const t = todos.cuenta;
   const acercarse = useAlAcercarse();
@@ -213,7 +216,11 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
             <AvatarConFoto address={address} foto={member?.photo?.url} size={88} />
             <div>
               <h2 id={`${id}-titulo`}>{nombre}</h2>
-              <p className="account-state" data-estado={state}><span className="account-dot" aria-hidden="true" />{estado}</p>
+              <p className="account-state" data-estado={state}><span className="account-dot" aria-hidden="true" />
+                {puedeVotar && !connector.practice
+                  ? <><LogoDeWallet de={otra ? otra.logo : logoDeXaman} tam={24} /><span><Rico frase={t.conQue} con={{ wallet: <strong lang="en">{otra?.label ?? "Xaman"}</strong> }} /></span></>
+                  : estado}
+              </p>
               <Salir nota={`${id}-salir`} />
             </div>
           </div>

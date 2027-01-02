@@ -11,12 +11,15 @@ import { chromium, type Browser, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { DICCIONARIOS, IDIOMAS } from "../lib/i18n/index.ts";
 import { EN } from "../lib/i18n/en.ts";
+import { ANUNCIO } from "../lib/i18n/wallets/anuncio.ts";
 import { WALLETS_DE } from "../lib/i18n/wallets/de.ts";
 import { WALLETS_EN } from "../lib/i18n/wallets/en.ts";
 import { WALLETS_ES } from "../lib/i18n/wallets/es.ts";
 import { WALLETS_JA } from "../lib/i18n/wallets/ja.ts";
 import { WALLETS_KO } from "../lib/i18n/wallets/ko.ts";
 import { WALLETS_PT } from "../lib/i18n/wallets/pt.ts";
+import { ENSAYO } from "../lib/wallets/otras/ensayo.ts";
+import { abrirMenu } from "../navegador/menu.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -56,9 +59,11 @@ after(async () => { await navegador?.close(); servidor?.kill(); });
 
 type Mundo = { sinXrp: boolean; dentro: boolean; contado: boolean; candidato: string; llamadas: string[]; codigo: string[]; dicho: Promise<unknown>[] };
 
-const TODAS = { open: ["xyra", "ghostsig", "joey", "crossmark", "otsu", "metamask"], trial: false };
-const EN_PRUEBA = { open: [], trial: true };
-const SOLO_JOEY = { open: ["joey"], trial: false };
+const TODAS = { open: ["xyra", "ghostsig", "joey", "crossmark", "otsu", "metamask"], paused: [] as string[], trial: false };
+const EN_PRUEBA = { open: [], paused: [], trial: true };
+const SOLO_JOEY = { open: ["joey"], paused: [], trial: false };
+/** El día que se abran: las de todos, y una en mantenimiento. */
+const ABIERTAS = { open: [...ENSAYO.open], paused: [...ENSAYO.paused], trial: false };
 
 /** La página de Xyra, de mentira: avisa que cargó y contesta cuando la persona aprueba. */
 const XYRA = `<!doctype html><html lang="en"><title>Xyra</title><h1>Xyra</h1><button id="si">Approve</button><button id="no">Reject</button><script>
@@ -72,7 +77,7 @@ const XYRA = `<!doctype html><html lang="en"><title>Xyra</title><h1>Xyra</h1><bu
 
 /** `otras`: lo que contesta el servidor. `instalada`: la extensión está en este navegador. `desbloqueo`:
  * el equipo tiene activada la huella, la cara o un PIN. */
-async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typeof TODAS | null, instalada = true, desbloqueo = true, llega = "", ancho = 390 } = {}) {
+async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typeof TODAS | null, instalada = true, desbloqueo = true, llega = "", en = "/topic/most-powerful", ancho = 390 } = {}) {
   const m: Mundo = { sinXrp: false, dentro: false, contado: false, candidato: "", llamadas: [], codigo: [], dicho: [] };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
@@ -145,9 +150,9 @@ async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typ
   const cerrar = contexto.close.bind(contexto);
   contexto.close = async (opciones) => { await contexto.unrouteAll({ behavior: "ignoreErrors" }); await cerrar(opciones); };
   const pagina = await contexto.newPage();
-  await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful${llega}`, { waitUntil: "networkidle" });
-  /** ¿Lo que descargó trae algo de otra wallet? */
-  const descargo = async () => { await Promise.all(m.dicho); return m.codigo.some((c) => /joey|wallet\.xyra|ghostsig\.dev|wallets-sheet/i.test(c)); };
+  await pagina.goto(`${SITIO}/${idioma}${en}${llega}`, { waitUntil: "networkidle" });
+  /** ¿Lo que descargó trae algo de otra wallet? `que`: qué buscar. */
+  const descargo = async (que = /joey|wallet\.xyra|ghostsig\.dev|wallets-sheet/i) => { await Promise.all(m.dicho); return m.codigo.some((c) => que.test(c)); };
   return { m, contexto, pagina, descargo };
 }
 
@@ -196,10 +201,11 @@ test("apagado, o en prueba sin la puerta, conectar va directo a Xaman y no se de
   }
 });
 
-test("encendido, quien no la abre tampoco descarga la ventana", async () => {
+test("encendido, quien no la abre solo descarga el anuncio: ni la ventana ni los conectores", async () => {
   const { contexto, pagina, descargo } = await visita();
   try {
-    assert.equal(await descargo(), false);
+    await pagina.locator("footer").getByText("Joey").first().waitFor({ state: "attached" });
+    assert.equal(await descargo(/wallets-sheet|wallet\.xyra|CONNECT_RESPONSE|signTransaction/), false);
   } finally {
     await contexto.close();
   }
@@ -355,6 +361,86 @@ for (const { codigo: idioma } of IDIOMAS) {
       } finally {
         await contexto.close();
       }
+    }
+  });
+}
+
+/** Cada parte donde se anuncian, en una página: accesible, sin salirse a lo ancho, y con su captura. */
+async function mira(p: Page, cual: string, nombre: string) {
+  const parte = p.locator(cual);
+  await parte.scrollIntoViewIfNeeded();
+  await cumple(p, cual, nombre);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, `${nombre}: la página se sale a lo ancho`);
+  await p.waitForFunction((que) => [...document.querySelectorAll<HTMLImageElement>(`${que} img`)].every((i) => i.complete && i.naturalWidth > 0), cual);
+  await parte.screenshot({ path: `${CAPTURAS}${nombre}.png` });
+}
+
+for (const celular of [true, false]) {
+  const aqui = celular ? "celular" : "computadora";
+  test(`el día que se abran: la portada, la guía y el pie las anuncian (${aqui})`, async () => {
+    for (const { codigo: idioma } of IDIOMAS) {
+      const t = ANUNCIO[idioma];
+      const { contexto, pagina } = await visita({ celular, idioma, otras: ABIERTAS, instalada: false, en: "", ancho: idioma === "en" ? 390 : 320 });
+      try {
+        const portada = pagina.locator(".anuncio-de-wallets");
+        await portada.getByRole("heading", { name: t.portada.titulo }).waitFor();
+        assert.deepEqual(await portada.locator("li strong").allInnerTexts(), ["Xaman", "Xyra", "Joey", "Crossmark", "MetaMask", "GHOSTSIG"]);
+        // Las demás no se ofrecen para el celular, y la que está en mantenimiento lo dice.
+        assert.deepEqual(await portada.locator(".anuncio-nota").allInnerTexts(),
+          [t.portada.donde.ambas, ...Array(4).fill(t.portada.donde.computadora), t.mantenimiento]);
+        await mira(pagina, ".anuncio-de-wallets", `abiertas-portada-${aqui}-${idioma}`);
+        await mira(pagina, ".indicativos", `abiertas-pie-${aqui}-${idioma}`);
+        if (idioma !== "en") continue;
+        await pagina.screenshot({ path: `${CAPTURAS}abiertas-portada-entera-${aqui}.png`, fullPage: true });
+        await pagina.goto(`${SITIO}/en/guide/wallet`, { waitUntil: "networkidle" });
+        await pagina.getByRole("heading", { name: t.guia.titulo }).waitFor();
+        await mira(pagina, ".anuncio-de-wallets", `abiertas-guia-${aqui}`);
+      } finally {
+        await contexto.close();
+      }
+    }
+  });
+
+  test(`el ensayo: conectar, la cuenta y el voto se ven como el día que se abran (${aqui})`, async () => {
+    const { contexto, pagina, m } = await visita({ celular, otras: EN_PRUEBA, instalada: !celular, llega: "?wallets=fans" });
+    try {
+      await abrirHoja(pagina);
+      await hoja(pagina).getByRole("button", { name: WALLETS_EN.otras }).click();
+      await ventana(pagina).getByRole("heading", { name: WALLETS_EN.ventana.titulo }).waitFor();
+      await ventana(pagina).getByText(WALLETS_EN.ventana.enPausa).waitFor();
+      assert.equal(await ventana(pagina).getByRole("button", { name: /GHOSTSIG/ }).count(), 0);
+      assert.equal(await ventana(pagina).getByText("Otsu").count(), 0);
+      await cumple(pagina, VENTANA, `la ventana el día que se abran: ${aqui}`);
+      await pagina.screenshot({ path: `${CAPTURAS}abiertas-ventana-${aqui}.png` });
+
+      if (celular) { // en el celular, lo de siempre: con Xaman
+        m.dentro = true;
+        await pagina.reload({ waitUntil: "networkidle" });
+      } else {
+        await ventana(pagina).getByRole("button", { name: /Joey/ }).click();
+        await ventana(pagina).getByText(WALLETS_EN.conectar.cuenta("Joey")).waitFor();
+        await aprueba(pagina);
+        await ventana(pagina).getByText(WALLETS_EN.conectar.firma).waitFor();
+        await aprueba(pagina);
+        await ventana(pagina).waitFor({ state: "detached" });
+        await hoja(pagina).locator(".choices button").first().click();
+        await hoja(pagina).locator(".quien-firma").getByText("Joey").waitFor();
+        await hoja(pagina).getByText(WALLETS_EN.voto.sigueSola("Joey")).waitFor();
+        await cumple(pagina, HOJA, "firmar el voto, el día que se abran");
+        await pagina.screenshot({ path: `${CAPTURAS}abiertas-voto-${aqui}.png` });
+        await aprueba(pagina);
+        await hoja(pagina).getByRole("heading", { name: EN.voto.hoja.titulo.confirmado }).waitFor();
+        await hoja(pagina).locator(".sheet-close").click();
+      }
+      // La cuenta dice con qué wallet estás.
+      await abrirMenu(pagina);
+      await pagina.locator(".account-chip").click();
+      const cuenta = pagina.locator("dialog.account-sheet[open]");
+      await cuenta.getByText(`Connected with ${celular ? "Xaman" : "Joey"}`).waitFor();
+      await cumple(pagina, "dialog.account-sheet[open]", `la cuenta: ${aqui}`);
+      await pagina.screenshot({ path: `${CAPTURAS}abiertas-cuenta-${aqui}.png` });
+    } finally {
+      await contexto.close();
     }
   });
 }

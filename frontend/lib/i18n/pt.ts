@@ -983,6 +983,7 @@ export const PT: Textos = {
     abrir: "Sua conta",
     cerrar: "Fechar",
     estado: { dentro: "Conectada", practica: "Treino", vencida: "Conectar de novo" },
+    conQue: "Conectada com {wallet}",
     vencida: "O Xaman lembra da sua assinatura por 24 horas. Assine mais uma vez para votar. Enquanto isso, você pode continuar lendo e escrevendo.",
     salir: "Sair",
     saliendo: "Saindo…",
@@ -2204,10 +2205,6 @@ export const PT: Textos = {
       nota:
         "Os nomes dos menus estão em inglês porque é assim que aparecem no Xaman. "
         + "Se algo não bater, siga a {ayuda:ajuda oficial do Xaman}.",
-    },
-    otras: {
-      titulo: "Já usa outra carteira da XRPL?",
-      texto: "Talvez você possa votar com ela. Toque em {b:Conectar carteira}: a janela mostra as que funcionam aqui. Use uma conta na Testnet, só para brincar, nunca uma que guarde XRP de verdade.",
     },
     mas: {
       titulo: "Bom saber",

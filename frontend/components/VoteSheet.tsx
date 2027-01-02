@@ -36,6 +36,7 @@ import EnlacesDeXaman from "./EnlacesDeXaman";
 import EscenaDelVoto from "./EscenaDelVoto";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
+import LogoDeWallet from "./LogoDeWallet";
 import { Invitacion } from "./PiezasDeCleanCount";
 import PostuladoImagen from "./PostuladoImagen";
 import { AnuncioDePractica, OfrecerPractica, PracticaGuardada } from "./Practica";
@@ -51,6 +52,7 @@ import { usePedirVotados } from "./useVotados";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { medir, MedicionTrasElVoto } from "./Medicion";
 import { conForma, type FormaDelQr } from "@/lib/qrDelVoto";
+import { logoDeXaman } from "@/lib/wallets/logos";
 import { rutaDelTema, rutaDelVoto, TROVE } from "@/lib/rutas";
 
 export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string;
@@ -580,6 +582,10 @@ export default function VoteSheet({
 
           {/* Uno solo para toda la hoja: así la papeleta viaja de un estado al otro. */}
           {escena && <EscenaDelVoto estado={escena} conFiesta wallet={propia?.label} causa={aviso ? aviso.familia : familiaDeLaFrase(wallet.error)} />}
+          {/* A cuál ir a firmar, con su logo: así se reconoce su ventana. Fuera de la región viva, que solo dice el estado. */}
+          {step === "sign" && !practice && prompt && (
+            <p className="quien-firma"><LogoDeWallet de={propia ? propia.logo : logoDeXaman} tam={36} /><strong lang="en">{propia?.label ?? "Xaman"}</strong></p>
+          )}
           <div role="status" aria-live="polite" className="sheet-status">
             {step === "sign" && (practice ? (
               <p>{t.firma.practica}</p>
@@ -589,6 +595,8 @@ export default function VoteSheet({
               <EstadoDelRecorrido estado="te_toca" texto={prompt.abrir ? propia.t.voto.listo : propia.t.voto.teToca(propia.label)}>
                 <p>{propia.avisaDeRed ? propia.t.voto.avisoDeRed(propia.label, formatXrp(prompt.monto ?? 0))
                   : (prompt.abrir ? propia.t.voto.abre : propia.donde === "usb" ? propia.t.voto.enElAparato : propia.t.voto.que)(propia.label)}</p>
+                {/* Si ya firmó o si falta algo allá, lo dice esta página: la ventana de la wallet no siempre. */}
+                {!prompt.abrir && <p>{(propia.seQueda ? propia.t.voto.seQueda : propia.t.voto.sigueSola)(propia.label)}</p>}
                 {propia.donde === "extension" && <p className="note">{propia.t.conectar.noSale(propia.label)}</p>}
               </EstadoDelRecorrido>
             ) : volvio ? <EstadoDelRecorrido estado="cargando" texto={t.recorrido.volviste} />

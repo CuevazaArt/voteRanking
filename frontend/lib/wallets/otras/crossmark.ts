@@ -1,6 +1,7 @@
 // Crossmark, una extensión para la computadora. Se le piden las cosas con mensajes en la misma
 // página, los de la pieza que publican sus autores (@crossmarkio/sdk 0.4.0, leída el 1 de enero de
 // 2027). No se instala ningún paquete suyo.
+import { logoDe } from "./logos.ts";
 import { NoFirmo, type Firmante } from "./tipos.ts";
 
 /** Lo que dice de su red. Según lo que publican sus autores, Xahau también lleva `protocol: "XRPL"`, y un
@@ -58,7 +59,9 @@ export const crossmark: Firmante = {
   label: "Crossmark",
   conseguir: "https://crossmark.io",
   donde: "extension",
+  seQueda: true, // visto en la extensión el 2 de enero de 2027
 
+  logo: () => logoDe("crossmark"),
   esta,
 
   async conectar() {

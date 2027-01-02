@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSy
 import type { TextosDeWallets } from "@/lib/i18n/wallets/es";
 import { seOfrece } from "@/lib/wallets/cualWallet";
 import { FIRMANTES, textosDeWallets } from "@/lib/wallets/otras";
+import { logoDeXaman } from "@/lib/wallets/logos";
 import { enQueVa } from "@/lib/wallets/otras/conector";
 import { faltaDesbloqueo } from "@/lib/wallets/otras/passkey";
 import type { Donde, Firmante } from "@/lib/wallets/otras/tipos";
@@ -10,6 +11,7 @@ import { alPintar, elBotonDelMenu, enfocarElPrimero } from "@/lib/foco";
 import Direccion from "./Direccion";
 import EnlaceAfuera from "./EnlaceAfuera";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
+import LogoDeWallet from "./LogoDeWallet";
 import Rico from "./Rico";
 import { useWallet } from "./WalletProvider";
 import "./ventanaDeWallets.css";
@@ -44,7 +46,7 @@ function Dibujo({ de }: { de: "celular" | Donde }) {
 }
 
 export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | null): void }) {
-  const { busy, error, rechazada, otra, ofrecidas, cancelConnect } = useWallet();
+  const { busy, error, rechazada, otra, ofrecidas, anunciadas, cancelConnect } = useWallet();
   const general = useTextos();
   const idioma = useIdioma();
   const computadora = useSyncExternalStore(alCambiar, () => window.matchMedia(EN_COMPUTADORA).matches, () => false);
@@ -132,6 +134,15 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
   const suyas = FIRMANTES.filter((f) => seOfrece(ofrecidas, f.id));
   const juntas = (cuales: readonly Firmante[], type: "conjunction" | "disjunction" = "conjunction") =>
     new Intl.ListFormat(idioma, { type }).format(cuales.map((f) => f.label));
+  // Se enseñan para que nadie las busque en vano. Lo detenido es nuestra conexión, y así se dice.
+  const enPausa = FIRMANTES.filter((f) => !seOfrece(ofrecidas, f.id) && anunciadas?.paused.includes(f.id));
+  const pausadas = (deVentana: boolean) => enPausa.filter((f) => (f.donde === "ventana") === deVentana).map((f) => (
+    <li key={f.id} className="wallets-una en-pausa">
+      <LogoDeWallet de={f.logo} tam={48}><Dibujo de={f.donde} /></LogoDeWallet>
+      <span className="wallets-nombre">{f.label} <span className="wallets-lista">{v.mantenimiento}</span></span>
+      <span className="wallets-que">{v.enPausa}</span>
+    </li>
+  ));
   const deVentana = suyas.filter((f) => f.donde === "ventana");
   const deComputadora = suyas.filter((f) => f.donde !== "ventana");
   const listas = deComputadora.filter((f) => estan.has(f.id));
@@ -147,7 +158,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
     return (
       <li key={f.id}>
         <button type="button" className="wallets-una" aria-describedby={aviso} onClick={() => alElegir(f.id)}>
-          <Dibujo de={f.donde} />
+          <LogoDeWallet de={f.logo} tam={48}><Dibujo de={f.donde} /></LogoDeWallet>
           <span className="wallets-nombre">{f.label}{f.donde === "extension" && <> <span className="wallets-lista">{v.lista}</span></>}</span>
           <span className="wallets-que">{quePide(f)}</span>
         </button>
@@ -160,7 +171,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
       <ul>
         <li>
           <button type="button" className="wallets-una" onClick={() => alElegir("xaman")}>
-            <Dibujo de="celular" />
+            <LogoDeWallet de={logoDeXaman} tam={48}><Dibujo de="celular" /></LogoDeWallet>
             <span className="wallets-nombre">Xaman</span>
             <span className="wallets-que">{computadora ? v.xaman.codigo : v.xaman.aqui}</span>
           </button>
@@ -168,12 +179,12 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
       </ul>
     </Grupo>
   );
-  const sinInstalar = deVentana.length > 0 && (
-    <Grupo key="ventana" titulo={v.sinInstalar} id={`${id}-ventana`}><ul>{deVentana.map(una)}</ul></Grupo>
+  const sinInstalar = (deVentana.length > 0 || enPausa.some((f) => f.donde === "ventana")) && (
+    <Grupo key="ventana" titulo={v.sinInstalar} id={`${id}-ventana`}><ul>{deVentana.map(una)}{pausadas(true)}</ul></Grupo>
   );
-  const enComputadora = deComputadora.length > 0 && (computadora ? (
+  const enComputadora = (deComputadora.length > 0 || (computadora && enPausa.some((f) => f.donde !== "ventana"))) && (computadora ? (
     <Grupo key="computadora" titulo={v.computadora} id={`${id}-computadora`}>
-      {listas.length > 0 && <ul>{listas.map(una)}</ul>}
+      {(listas.length > 0 || enPausa.some((f) => f.donde !== "ventana")) && <ul>{listas.map(una)}{pausadas(false)}</ul>}
       {extensiones.length > 0 && (
         // Con pocas se ven de una vez. Con varias, sus nombres; y al abrirla, de dónde se bajan.
         <details className="wallets-faltan" open={extensiones.length < 3}>
@@ -199,7 +210,9 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
         <button type="button" className="sheet-close" onClick={salir}>
           <span aria-hidden="true">✕</span><span className="sr-only">{conectando ? v.cancelar : v.cerrar}</span>
         </button>
-        <h2 id={`${id}-titulo`} ref={titulo} tabIndex={-1}>{conectando ? t.conectar.titulo(otra!.label) : v.titulo}</h2>
+        <h2 id={`${id}-titulo`} ref={titulo} tabIndex={-1}>
+          {conectando && <LogoDeWallet de={otra!.logo} tam={40} />}{conectando ? t.conectar.titulo(otra!.label) : v.titulo}
+        </h2>
         {conectando ? (
           <>
             <p role="status" className="recorrido" data-estado={leToca ? "te_toca" : "conectando"}>
@@ -210,6 +223,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
             </p>
             {leToca && FIRMANTES.some((f) => f.passkey && f.id === otra!.id) && <p>{t.conectar.passkey(otra!.label)}</p>}
             {leToca && otra!.avisaDeRed && <p>{t.conectar.avisoDeRed(otra!.label)}</p>}
+            {avance?.paso === "firma" && otra!.seQueda && <p>{t.voto.seQueda(otra!.label)}</p>}
             {abrir ? <button type="button" ref={abridor} onClick={abrir}>{t.conectar.abrir(otra!.label)}</button> : (
               <p className="note">{t.conectar[NO_SALE[otra!.donde]](otra!.label)}</p>
             )}

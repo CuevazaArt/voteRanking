@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { logoDeXaman } from "@/lib/wallets/logos";
 import { Enlace, useTextos } from "./Idioma";
+import LogoDeWallet from "./LogoDeWallet";
 import Rico from "./Rico";
 import { useWallet } from "./WalletProvider";
 
@@ -63,7 +65,7 @@ export default function HojaDeConexion() {
           <button type="button" className="sheet-close" onClick={cancelar}>
             <span aria-hidden="true">✕</span><span className="sr-only">{todos.cancelar}</span>
           </button>
-          <h2 id={`${id}-titulo`} ref={titulo} tabIndex={-1}>{t.titulo}</h2>
+          <h2 id={`${id}-titulo`} ref={titulo} tabIndex={-1}><LogoDeWallet de={logoDeXaman} tam={40} />{t.titulo}</h2>
           <div className="conexion-codigo">
             {sinCodigo ? (
               <div className="conexion-sin-codigo" role="alert">

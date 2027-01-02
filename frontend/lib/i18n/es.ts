@@ -1038,6 +1038,8 @@ export const ES = {
     abrir: "Tu cuenta",
     cerrar: "Cerrar",
     estado: { dentro: "Conectada", practica: "Práctica", vencida: "Conectar otra vez" },
+    /** En su hoja, con qué wallet: en {wallet} va el nombre, con su logo al lado. */
+    conQue: "Conectada con {wallet}",
     vencida: "Xaman recuerda tu firma por 24 horas. Firma una vez más para votar. Mientras, puedes seguir leyendo y escribiendo.",
     salir: "Salir",
     saliendo: "Saliendo…",
@@ -2274,11 +2276,6 @@ export const ES = {
         + "Si algo no coincide, sigue la {ayuda:ayuda oficial de Xaman}.",
     },
     /** El recuadro al lado de los seis pasos: para qué más sirve una wallet. Sin promesas de dinero. */
-    /** Para quien ya trae otra wallet. No nombra ninguna: la ventana enseña las que están abiertas (docs/OTHER_WALLETS.md). */
-    otras: {
-      titulo: "¿Ya usas otra wallet de XRPL?",
-      texto: "Quizá puedas votar con ella. Toca {b:Conectar wallet}: la ventana te muestra las que sirven aquí. Usa una cuenta en la Testnet, solo para jugar, nunca una donde tengas XRP de verdad.",
-    },
     mas: {
       titulo: "Para que lo sepas",
       texto: "Una wallet no es solo para voteRanking. También se usa para enviar pagos y entrar a otras apps de XRP Ledger. Se están construyendo identificaciones y diplomas digitales.",

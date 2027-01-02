@@ -769,6 +769,11 @@ th { font-weight: 700; color: var(--muted); }
 }
 /* El símbolo trae su propio espacio libre alrededor: se respeta, sin recortes. */
 .indicativo-logo { flex: none; width: auto; height: 44px; }
+/* Las wallets: el suyo viene sin espacio alrededor (components/LogoDeWallet.tsx). */
+.indicativo-logo[data-marca="xaman"] { height: 28px; }
+.wallet-logo { flex: none; }
+.indicativo[data-estado="pausa"] { border-style: dashed; background: transparent; }
+.indicativo[data-estado="pausa"] .indicativo-punto { background: transparent; border: 2px solid var(--muted); box-shadow: none; animation: none; }
 /* El símbolo de XRP Ledger viene sin espacio alrededor, y su guía pide a cada lado un cuarto de su
    alto (components/SimboloDeXrpl.tsx). Lo que ya separa cada lugar (gap, relleno) cuenta. */
 .simbolo-xrpl { flex: none; }
@@ -1168,6 +1173,7 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .recorrido { --estado: var(--jacaranda); display: grid; gap: 6px; border-left: 4px solid var(--estado); padding-left: 12px; }
 .recorrido > * { margin: 0; }
 .recorrido-texto { font-weight: 700; color: var(--text); }
+.quien-firma { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; font-family: var(--font-titulo); font-stretch: 75%; font-size: 1.3rem; }
 .recorrido-texto.sigue::after { content: "…"; animation: blink 1.2s ease-in-out infinite; }
 .recorrido[data-estado="te_toca"], .recorrido[data-estado="abierto"] { --estado: var(--gold); }
 .recorrido[data-estado="conectado"], .recorrido[data-estado="escribiendo"], .recorrido[data-estado="exito"] { --estado: var(--lima); }
@@ -1203,6 +1209,7 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 dialog.conexion-sheet { max-width: 760px; }
 .conexion-sheet .sheet-body { grid-template-columns: auto minmax(0, 1fr); gap: 16px 32px; padding: 24px 32px 28px; align-items: start; }
 .conexion-sheet h2 { grid-column: 1 / -1; font-size: 1.9rem; }
+.conexion-sheet h2 .wallet-logo { margin-right: 12px; vertical-align: middle; }
 .conexion-codigo { display: grid; justify-items: center; gap: 10px; width: 300px; }
 .conexion-codigo img { display: block; width: 300px; height: 300px; padding: 16px; border-radius: 20px; background: #fff; color: var(--tinta); }
 .conexion-sin-codigo {

@@ -981,6 +981,7 @@ export const KO: Textos = {
     abrir: "내 계정",
     cerrar: "닫기",
     estado: { dentro: "연결됨", practica: "연습", vencida: "다시 연결하기" },
+    conQue: "{wallet}(으)로 연결됨",
     vencida: "Xaman은 서명을 24시간 동안 기억해요. 투표하려면 한 번 더 서명해 주세요. 그동안에도 읽고 쓸 수 있어요.",
     salir: "로그아웃",
     saliendo: "로그아웃 중…",
@@ -2196,10 +2197,6 @@ export const KO: Textos = {
       nota:
         "메뉴 이름이 영어인 건 Xaman에서 그렇게 나오기 때문이에요. "
         + "다른 부분이 있으면 {ayuda:Xaman 공식 도움말}을 따라 주세요.",
-    },
-    otras: {
-      titulo: "다른 XRPL 지갑을 쓰고 있나요?",
-      texto: "그 지갑으로 투표할 수 있을지도 몰라요. {b:지갑 연결하기}를 누르면 여기서 쓸 수 있는 지갑이 보여요. Testnet에 있는 놀이 전용 계정을 쓰고, 진짜 XRP가 든 계정은 절대 쓰지 마세요.",
     },
     mas: {
       titulo: "알아 두면 좋아요",
