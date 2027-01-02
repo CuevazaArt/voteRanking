@@ -371,7 +371,7 @@ export const EN: TextosLegales = {
 
   privacidad: {
     titulo: "Privacy notice",
-    fecha: "Draft of December 30, 2026.",
+    fecha: "Draft of January 2, 2027.",
     descripcion:
       "What voteRanking keeps about you today, what everyone can see, who else handles it, and how to delete it. "
       + "Provisional version.",
@@ -458,6 +458,7 @@ export const EN: TextosLegales = {
           "{b:Up to two cookies}: one keeps your session open, and the other remembers the language you chose for a year. Neither follows you to other sites.",
           "{b:Notes that stay in this browser}: your sound and appearance settings, the favorites you pick without a wallet, what you've already seen, whether a wallet was connected here, "
           + "and your answer about measurement. If you connect Xaman, its sign-in receipt stays here too.",
+          "{b:If you connect a wallet that isn't Xaman}: which one it is and your account address, until you sign out. Also a mark that you didn't come in with Xaman last time, until you come in with it again.",
           "{b:What you write in the Jury Room before you post it}: the text, the title and the favorite you picked, for up to 7 days. We don't receive it until you post it, and it's erased when you post or discard it.",
           "{b:A payment waiting for your signature}: your wallet address, the amount, the time, the Xaman link and, for a vote, the ranking and the candidate. "
           + "It lets you pick it up again and keeps you from paying twice. The request expires in Xaman after 10 minutes. The note is erased when the payment is confirmed or canceled; "
@@ -481,6 +482,7 @@ export const EN: TextosLegales = {
           + "What you delete stays in these copies, and in the daily ones, until each copy is deleted.",
           "{b:Xaman}. When you connect or sign, your browser talks to Xaman directly. Xaman receives your internet address and what you're about to sign, "
           + "including the ranking and the candidate, and it tells us which wallet signed.",
+          "{b:The other wallets}. If you connect one that isn't Xaman, your browser hands it what you're about to sign directly, including the ranking and the candidate. If that wallet opens a window on its own site, it also receives your internet address. We receive your account address and what you signed, and we are the ones who send it to XRP Ledger.",
           "{b:Anthropic} translates Jury Room messages when someone taps Translate, using its Claude model. It receives only the text of the message or title, "
           + "not the wallet of whoever wrote it or asked for it. We keep the translation to show it to the next person.",
           "{b:Social networks} receive nothing from this site until you tap their button to share.",

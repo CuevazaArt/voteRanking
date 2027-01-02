@@ -380,7 +380,7 @@ export const ES: TextosLegales = {
 
   privacidad: {
     titulo: "Aviso de privacidad",
-    fecha: "Borrador del 30 de diciembre de 2026.",
+    fecha: "Borrador del 2 de enero de 2027.",
     descripcion:
       "Qué guarda hoy voteRanking sobre ti, qué puede ver todo el mundo, quién más lo maneja y cómo borrarlo. "
       + "Versión provisional.",
@@ -467,6 +467,7 @@ export const ES: TextosLegales = {
           "{b:Hasta dos cookies}: una mantiene abierta tu sesión y la otra recuerda por un año el idioma que elegiste. Ninguna te sigue a otros sitios.",
           "{b:Notas que se quedan en este navegador}: tus ajustes de sonido y apariencia, los favoritos que eliges sin wallet, lo que ya viste, si aquí se conectó una wallet "
           + "y tu respuesta sobre la medición. Si conectas Xaman, su comprobante de entrada también se queda aquí.",
+          "{b:Si conectas una wallet que no es Xaman}: cuál es y la dirección de tu cuenta, hasta que cierras sesión. También una marca de que la última vez no entraste con Xaman, hasta que vuelves a entrar con ella.",
           "{b:Lo que escribes en la Sala del jurado antes de publicarlo}: el texto, el título y el favorito que elegiste, hasta 7 días. No nos llega hasta que lo publicas, y se borra al publicarlo o descartarlo.",
           "{b:Un pago que espera tu firma}: la dirección de tu wallet, el monto, la hora, el enlace de Xaman y, si es un voto, el ranking y el candidato. "
           + "Sirve para retomarlo y que no pagues dos veces. La petición vence en Xaman a los 10 minutos. La nota se borra cuando el pago se confirma o se cancela; "
@@ -490,6 +491,7 @@ export const ES: TextosLegales = {
           + "Lo que borras sigue en esas copias, y en las diarias, hasta que se borra cada copia.",
           "{b:Xaman}. Cuando conectas o firmas, tu navegador habla directo con Xaman. Xaman recibe tu dirección de internet y lo que vas a firmar, "
           + "con el ranking y el candidato, y nos dice qué wallet firmó.",
+          "{b:Las demás wallets}. Si conectas una que no es Xaman, tu navegador le pasa directo lo que vas a firmar, con el ranking y el candidato. Si esa wallet abre una ventana de su propio sitio, también recibe tu dirección de internet. A nosotros nos llega la dirección de tu cuenta y lo que firmaste, y somos nosotros quienes lo mandamos a XRP Ledger.",
           "{b:Anthropic} traduce los mensajes de la Sala del jurado cuando alguien toca Traducir, con su modelo Claude. Recibe solo el texto del mensaje o del título, "
           + "sin la wallet de quien lo escribió ni de quien lo pide. Guardamos la traducción para mostrarla a la siguiente persona.",
           "{b:Las redes sociales} no reciben nada de este sitio hasta que tocas su botón para compartir.",
