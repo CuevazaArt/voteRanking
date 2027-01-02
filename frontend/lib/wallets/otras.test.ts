@@ -719,7 +719,7 @@ test("GHOSTSIG: en una computadora sin huella, cara ni PIN se avisa antes de toc
     await abrirSitio();
     await conectar();
     await espera();
-    if (si) assert.match(avisa()!, /doesn't seem to have.*GHOSTSIG may ask you for a USB key.*on your phone/);
+    if (si) assert.match(avisa()!, /doesn't seem to have.*GHOSTSIG may ask you for a USB key.*Set up a PIN.*on your phone/);
     else assert.equal(avisa(), null);
     await tocar(ventana()!, /Close/);
   }
@@ -752,7 +752,7 @@ test("GHOSTSIG: mientras conecta se dice qué va a pedir el aparato y quién lo 
   await abrirSitio();
   await conectar();
   await tocar(ventana()!, /^GHOSTSIG/);
-  assert.match(ventana()!.textContent!, /Step 1 of 2.*fingerprint, face, or PIN you unlock it with.*neither GHOSTSIG nor we see it.*USB key.*cancel there/s);
+  assert.match(ventana()!.textContent!, /Step 1 of 2.*fingerprint, face, or PIN you unlock it with.*neither GHOSTSIG nor we see it.*USB key.*cancel there: you can set up a PIN/s);
   await tocar(ventana()!, /Cancel/);
   await tocar(ventana()!, /^Xyra/);
   assert.match(ventana()!.textContent!, /Step 1 of 2/);
