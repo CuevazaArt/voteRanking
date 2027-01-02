@@ -73,26 +73,37 @@ export function leerEstado(almacen: Almacen | null, navegador?: Navegador): Esta
   return { permiso: "si", id, grupo: leer(almacen, CLAVE_GRUPO) === "alpha" ? "alpha" : "" };
 }
 
+/** Guarda la elección. Si el navegador no deja, vale solo para esta visita: la persona ya contestó. */
+function guardar(almacen: Almacen | null, cambio: (a: Almacen) => void) {
+  try {
+    if (almacen) cambio(almacen);
+  } catch { /* sin lugar, o con los datos del sitio bloqueados */ }
+}
+
 /** Un identificador al azar de 32 cifras hexadecimales. */
 export function nuevoId(llenar: (b: Uint8Array) => Uint8Array = (b) => crypto.getRandomValues(b)): string {
   return Array.from(llenar(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
 }
 
 /** La persona dice que sí. Conserva su identificador si ya tenía uno. */
-export function aceptar(almacen: Almacen, grupo: Grupo = "", llenar?: (b: Uint8Array) => Uint8Array): Estado {
+export function aceptar(almacen: Almacen | null, grupo: Grupo = "", llenar?: (b: Uint8Array) => Uint8Array): Estado {
   const antes = leerEstado(almacen);
   const id = antes.id ?? nuevoId(llenar);
-  almacen.setItem(CLAVE_PERMISO, `si:${id}`);
   const nuevoGrupo: Grupo = grupo || antes.grupo;
-  if (nuevoGrupo) almacen.setItem(CLAVE_GRUPO, nuevoGrupo);
+  guardar(almacen, (a) => {
+    a.setItem(CLAVE_PERMISO, `si:${id}`);
+    if (nuevoGrupo) a.setItem(CLAVE_GRUPO, nuevoGrupo);
+  });
   return { permiso: "si", id, grupo: nuevoGrupo };
 }
 
 /** La persona dice que no, o retira su permiso. Devuelve el identificador que tenía, para borrarlo. */
-export function rechazar(almacen: Almacen): string | null {
+export function rechazar(almacen: Almacen | null): string | null {
   const antes = leerEstado(almacen);
-  almacen.setItem(CLAVE_PERMISO, "no");
-  almacen.removeItem(CLAVE_GRUPO);
+  guardar(almacen, (a) => {
+    a.setItem(CLAVE_PERMISO, "no");
+    a.removeItem(CLAVE_GRUPO);
+  });
   return antes.id;
 }
 

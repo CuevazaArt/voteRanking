@@ -602,3 +602,54 @@ test("el aviso de medición no estorba al llegar, y se pregunta tras el primer v
     await contexto.close();
   }
 });
+
+// La barra va fuera de <main>, y su hoja también: el 2 de enero de 2027 ahí el "Yes" y el "No thanks" no hacían nada.
+for (const [donde, celular, contesta, guarda] of [
+  ["en el celular", true, EN.medicion.aviso.si, /^si:[0-9a-f]{32}$/],
+  ["en la computadora", false, EN.medicion.aviso.no, /^no$/],
+] as const) {
+  test(`tras votar desde la barra, lejos del tema, la pregunta de medición se contesta (${donde})`, async () => {
+    const { m, contexto, pagina } = await visita({ sinContestar: true, dentro: true, celular });
+    try {
+      const fila = (candidate: string, position: number, votes: number) => ({ position, rank: position, candidate, votes, fans: votes, first_vote: 1 });
+      const datos: Record<string, object> = {
+        "/topics/most-powerful": [fila("faust", 1, 9), fila("merlin", 2, 8)],
+        "/topics/most-powerful/info": {
+          galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", status: "consolidated", dimension: null, main: null,
+          dimensions: [], move_cooldown_seconds: 604_800, cost_unit: 1000, max_paid_votes: 10,
+          seasons: [{ number: 1, starts_at: "2020-01-01T00:00:00Z", ends_at: null, snapshot_hash: null, total_votes: null }],
+        },
+        "/config": { project_account: PROYECTO, cost_unit_drops: 1000, move_cooldown_seconds: 604_800, chains: ["xrpl-testnet"] },
+      };
+      await contexto.route("http://localhost:8000/**", (ruta) => {
+        const dato = datos[new URL(ruta.request().url()).pathname];
+        return dato ? ruta.fulfill({ headers: CORS, json: dato }) : ruta.fallback();
+      });
+      await contexto.route("**/api/forum/wallet-requests/check", (ruta) => (m.solicitudes[0]?.firmada ? ruta.fulfill({
+        json: { meta: { signed: true, resolved: true, cancelled: false, expired: false, app_opened: true }, response: { txid: "TX1", hex: null, dispatched_result: "tesSUCCESS", dispatched_to: null } },
+      }) : ruta.fallback()));
+      await contexto.addInitScript(() => localStorage.setItem("vr-ultimo", JSON.stringify({
+        galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", candidate: "merlin", name: "Merlin", lang: "en", at: Date.now(),
+      })));
+      await pagina.goto(`${SITIO}/en/fans`, { waitUntil: "networkidle" });
+      await pagina.locator("main .aviso-medicion").waitFor({ state: "attached" });
+      await pagina.locator('.barra-voto[data-ev="libre"]').click();
+      await hoja(pagina).getByRole("button", { name: T.opciones.gratis("Merlin") }).click();
+      await hoja(pagina).getByRole("link", { name: T.firma.abrir }).or(hoja(pagina).locator(".qr")).first().waitFor();
+      m.solicitudes[0].firmada = true;
+      m.contado = true;
+      await hoja(pagina).getByRole("heading", { name: T.titulo.confirmado }).waitFor();
+      const pregunta = hoja(pagina).locator(".aviso-medicion");
+      await pregunta.getByRole("button", { name: contesta }).click();
+      const queda = hoja(pagina).locator(".medicion-contestada");
+      await queda.waitFor({ timeout: 5_000 });
+      assert.equal(await queda.evaluate((e) => e === document.activeElement), true, "el foco va a la respuesta");
+      assert.equal(await pagina.locator(".aviso-medicion").count(), 0, "contestar en la hoja vale para la página");
+      assert.match((await pagina.evaluate(() => localStorage.getItem("vr_medicion")))!, guarda);
+      await cumple(pagina, "la respuesta");
+      await pagina.screenshot({ path: `${CAPTURAS}medicion-5-desde-la-barra-${celular ? "celular" : "computadora"}.png` });
+    } finally {
+      await contexto.close();
+    }
+  });
+}
