@@ -19,7 +19,7 @@ const React = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { PathnameContext } = await import("next/dist/shared/lib/hooks-client-context.shared-runtime.js");
 const { ProveedorDeTextos } = await import("../components/Idioma.tsx");
-const { MedicionProvider, MedicionTrasElVoto } = await import("../components/Medicion.tsx");
+const { AvisoDeMedicion, MedicionProvider, MedicionTrasElVoto } = await import("../components/Medicion.tsx");
 const { EN } = await import("./i18n/en.ts");
 const { act, createElement: h } = React;
 const T = EN.medicion.aviso;
@@ -31,7 +31,7 @@ async function cargar(hijos: unknown = null, ruta = "/en") {
     raiz?.unmount();
     raiz = createRoot(caja);
     raiz.render(h(PathnameContext.Provider, { value: ruta },
-      h(ProveedorDeTextos, { idioma: "en", t: EN, children: h(MedicionProvider, { children: hijos as never }) })));
+      h(ProveedorDeTextos, { idioma: "en", t: EN, children: h(MedicionProvider, null, hijos as never, h(AvisoDeMedicion)) })));
     await respiro();
   });
 }
@@ -116,6 +116,30 @@ test("en las páginas que traen la elección dentro no se repite", async () => {
     await cargar(null, ruta);
     assert.equal(boton(T.si), undefined, ruta);
   }
+});
+
+test("sin permiso del navegador para guardar, el sí y el no contestan igual, solo por esta visita", async () => {
+  const propio = Object.getOwnPropertyDescriptor(p.window, "localStorage")!;
+  Object.defineProperty(p.window, "localStorage", { configurable: true, get() { throw new Error("bloqueado"); } });
+  try {
+    await cargar();
+    await tocar(T.si);
+    assert.match(caja.querySelector(".medicion-contestada")?.textContent ?? "", new RegExp(EN.medicion.eleccion.si));
+    await cargar();
+    await tocar(T.no);
+    assert.match(caja.querySelector(".medicion-contestada")?.textContent ?? "", new RegExp(EN.medicion.eleccion.no));
+  } finally {
+    Object.defineProperty(p.window, "localStorage", propio);
+  }
+});
+
+test("fuera del proveedor no se pregunta: nadie oiría la respuesta", async () => {
+  await act(async () => {
+    raiz = createRoot(caja);
+    raiz.render(h(ProveedorDeTextos, { idioma: "en", t: EN, children: h(MedicionTrasElVoto) }));
+    await respiro();
+  });
+  assert.equal(caja.textContent, "");
 });
 
 // Va al final: la pregunta tras el voto sale una vez por visita.

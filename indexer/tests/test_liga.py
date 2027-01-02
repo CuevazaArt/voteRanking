@@ -540,6 +540,8 @@ def test_the_whole_path_by_the_api(store, temas, forum, pool):
     """Del botón de abrir la liga al primer voto contado, sin tocar ninguna red."""
     now = datetime.now(timezone.utc)
     with pool.connection() as conn:
+        # Sin la temporada que sigue: su fecha es fija, y al acercarse las dos se encimaban.
+        conn.execute("DELETE FROM seasons WHERE number > 1")
         conn.execute("UPDATE seasons SET starts_at = %s, ends_at = %s WHERE number = 1", (now - timedelta(days=9), now + timedelta(days=9)))
     league = League(pool, forum, enabled=True, recount=store.recount_league)
     client = TestClient(create_app(store, forum=forum, league=league))

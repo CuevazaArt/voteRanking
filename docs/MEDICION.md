@@ -21,6 +21,10 @@ until the person says yes.
   Practice votes do not bring it up.
 - On answering, the question is replaced by what was chosen, with a link to change it, and the
   focus moves there. Answering in one place counts for the other.
+- `MedicionProvider` wraps the whole site, not only `<main>`, because the vote sheet also opens from the quick
+  access bar, which sits outside it. Until January 2, 2027 that sheet was left out: its two buttons did nothing, and
+  it asked people who had already answered.
+- If the browser does not let the site store anything, the answer still counts, only for that visit.
 - The notice does not appear on `/privacy` or on `/alpha`: those pages have the
   choice inside (the "Your measurement choice" card), with the current state and a button
   to switch it on, or to stop counting and delete what was stored.

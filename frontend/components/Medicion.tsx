@@ -17,13 +17,19 @@ import { llegadaPorQr, sinMarcaDelQr } from "@/lib/qrDelVoto";
 
 type Contexto = {
   estado: Estado;
+  /** Ya se leyó lo que eligió en este navegador. */
+  listo: boolean;
   aceptar: (grupo?: Grupo) => void;
   /** Retira el permiso y pide borrar lo enviado. Dice si se pudo borrar. */
   rechazar: () => Promise<boolean>;
 };
 
 const INICIAL: Estado = { permiso: "nada", id: null, grupo: "" };
-const MedicionCtx = createContext<Contexto>({ estado: INICIAL, aceptar: () => {}, rechazar: async () => true });
+// Fuera del proveedor no se pregunta nada: el "Yes" y el "No thanks" de ahí no los oiría nadie. Así
+// quedaron hasta el 2 de enero de 2027 en la hoja que abre la barra, que vive fuera de <main>.
+const MedicionCtx = createContext<Contexto>({
+  estado: { ...INICIAL, permiso: "bloqueado" }, listo: false, aceptar: () => {}, rechazar: async () => true,
+});
 
 // La cola vive fuera de React para que cualquier componente pueda contar algo
 // con `medir()` sin necesitar el contexto. Sin permiso, `medir()` no hace nada.
@@ -67,6 +73,7 @@ function enviar() {
   }
 }
 
+/** Envuelve el sitio entero (app/[lang]/layout.tsx), no solo <main>: también se vota desde la barra. */
 export function MedicionProvider({ children }: { children: ReactNode }) {
   const lang = useIdioma();
   const ruta = usePathname();
@@ -122,17 +129,15 @@ export function MedicionProvider({ children }: { children: ReactNode }) {
   }, [estado.permiso]);
 
   const aceptar = useCallback((grupo: Grupo = "") => {
-    const a = almacen();
-    if (!a) return;
     ultima.current = null;
-    setEstado(aceptarEn(a, grupo));
+    setEstado(aceptarEn(almacen(), grupo));
   }, []);
 
   const rechazar = useCallback(async () => {
-    const a = almacen();
     cola = [];
+    // Sin lugar donde guardar, el identificador solo vivía en esta página.
+    const id = rechazarEn(almacen()) ?? activo?.id ?? null;
     activo = null;
-    const id = a ? rechazarEn(a) : null;
     setEstado({ permiso: "no", id: null, grupo: "" });
     if (!id) return true;
     try {
@@ -145,17 +150,19 @@ export function MedicionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const valor = useMemo(() => ({ estado, aceptar, rechazar }), [estado, aceptar, rechazar]);
-  // El aviso no sale en las páginas que ya traen la elección dentro.
-  const conEleccionPropia = /\/(privacy|alpha)$/.test(ruta ?? "");
-  return (
-    <MedicionCtx.Provider value={valor}>
-      {children}
-      {/* Al final de la página: lo primero que se ve es el tema (decidido el 27 de diciembre de 2026).
-          No tapa nada ni roba el foco. Con cada página empieza de nuevo: la respuesta de antes ya no se repite. */}
-      {listo && !conEleccionPropia && <PreguntaDeMedicion key={ruta} nivel="h2" />}
-    </MedicionCtx.Provider>
-  );
+  const valor = useMemo(() => ({ estado, listo, aceptar, rechazar }), [estado, listo, aceptar, rechazar]);
+  return <MedicionCtx.Provider value={valor}>{children}</MedicionCtx.Provider>;
+}
+
+/**
+ * El aviso, al final de la página: lo primero que se ve es el tema (decidido el 27 de diciembre de 2026).
+ * No tapa nada ni roba el foco. Con cada página empieza de nuevo: la respuesta de antes ya no se repite.
+ * No sale en las páginas que ya traen la elección dentro.
+ */
+export function AvisoDeMedicion() {
+  const { listo } = useMedicion();
+  const ruta = usePathname();
+  return listo && !/\/(privacy|alpha)$/.test(ruta ?? "") ? <PreguntaDeMedicion key={ruta} nivel="h2" /> : null;
 }
 
 export function useMedicion() {
@@ -225,7 +232,7 @@ let yaSePregunto = false;
 export function MedicionTrasElVoto() {
   const { estado } = useMedicion();
   const [toca] = useState(() => estado.permiso === "nada" && !yaSePregunto);
-  useEffect(() => { yaSePregunto = true; }, []);
+  useEffect(() => { if (toca) yaSePregunto = true; }, [toca]);
   return toca ? <PreguntaDeMedicion nivel="h3" /> : null;
 }
 
