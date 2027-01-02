@@ -117,6 +117,9 @@ test("el ensayo enseña el sitio como el día que se abran, solo mientras dura l
   assert.equal(ensaya(prueba, ""), true); // este navegador ya abrió esa puerta
   assert.equal(ensaya({ open: [], trial: false }, "?wallets=fans"), false);
   assert.equal(ensaya(prueba, "?wallets=try"), false);
+  assert.equal(ensaya(prueba, "?wallets=fans"), true);
+  assert.equal(ensaya(prueba, "?wallets=no"), false);
+  assert.equal(ensaya(prueba, ""), false); // quedó cerrada
   p.window.localStorage.setItem("vr-prueba-wallets", "fans");
   s.otras = prueba;
   await abrir();

@@ -93,12 +93,13 @@ export function lasQueSeAnuncian(dicho: unknown): Anunciadas | null {
 export const ensaya = (dicho: unknown, direccion?: string): boolean =>
   (dicho as { trial?: unknown } | null | undefined)?.trial === true && puertaAbierta(direccion) === "fans";
 
-const PUERTAS: Record<string, string> = { try: "1", fans: "fans" };
+const PUERTAS: Record<string, string> = { try: "1", fans: "fans", no: "" }; // con "no" se cierra
 /** La puerta de la prueba que abrió este navegador, si abrió alguna. */
 function puertaAbierta(direccion = typeof location === "undefined" ? "" : location.search): string | null {
   const toca = PUERTAS[new URLSearchParams(direccion).get("wallets") ?? ""] ?? null;
   try {
     if (toca) localStorage.setItem(PUERTA, toca);
+    else if (toca === "") localStorage.removeItem(PUERTA);
     return localStorage.getItem(PUERTA);
   } catch {
     return toca;

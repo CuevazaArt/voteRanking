@@ -172,6 +172,8 @@ test("en prueba, solo la ve quien abrió la puerta", () => {
   assert.deepEqual(lasQueSeOfrecen({ open: [], trial: true }, "?wallets=no"), []);
   assert.equal(lasQueSeOfrecen(prueba, "?a=1&wallets=try"), "todas");
   assert.equal(lasQueSeOfrecen({ open: [], trial: true }, ""), "todas"); // este navegador ya la abrió
+  assert.deepEqual(lasQueSeOfrecen({ open: [], trial: true }, "?wallets=no"), []); // y así se cierra
+  assert.deepEqual(lasQueSeOfrecen({ open: [], trial: true }, ""), []);
   // Apagado manda, y un servidor anterior no dice cuáles.
   for (const dicho of [undefined, false, true, "trial", null, {}, { open: "joey" }, { open: [], trial: false }]) assert.deepEqual(lasQueSeOfrecen(dicho, "?wallets=try"), []);
 });
