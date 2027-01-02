@@ -21,7 +21,8 @@ en ese tema va en camino, no se entrega otro: se dice cuál es (`before`).
 Solo en Testnet: el nodo es de prueba (config.py), y el último ledger que lleva cada pago ya
 pasó en Mainnet, así que ahí nunca puede entrar (MAINNET_IS_PAST).
 
-APAGADO sin VR_OTRAS_WALLETS. Con una lista de wallets, solo ellas; con "1", todas.
+APAGADO sin VR_WALLETS_ABIERTAS ni VR_OTRAS_WALLETS. La primera dice qué wallets puede usar
+cualquiera; la segunda, qué cuentas prueban las demás antes de abrirlas (Doors).
 Ver docs/OTHER_WALLETS.md.
 """
 
@@ -39,9 +40,14 @@ from typing import Any, Callable
 from . import auth
 from .forum import Forum, ForumError
 from .memo import is_slug
+from .profiles import Social
 from .xaman import FREE_DROPS, LEDGERS_TO_ENTER, MAX_DROPS, WalletRequests
 
 log = logging.getLogger(__name__)
+
+# Las wallets que el sitio sabe usar además de Xaman, con el nombre que les da la página
+# (frontend/lib/wallets/otras/index.ts).
+WALLETS = ("joey", "xyra", "ghostsig", "crossmark", "otsu", "metamask")
 
 # La comisión que se entrega: lo normal son 10 drops. Con la red cargada se ofrece lo que
 # pide, hasta un tope; si pide más, el pago espera en la fila de la red.
@@ -63,6 +69,26 @@ _HARMLESS_FLAGS = (0, auth.FULLY_CANONICAL)
 _SIGNATURE = ("TxnSignature", "SigningPubKey")
 # "TXN" y un cero: lo que XRPL pone delante de una transacción para sacar su identificador.
 _TX_PREFIX = bytes.fromhex("54584E00")
+
+
+class Doors:
+    """Qué wallets están abiertas, y para quién. Cada una se abre y se cierra sola.
+
+    `everyone` (VR_WALLETS_ABIERTAS): los nombres de las que ya puede usar cualquiera.
+    `trial` (VR_OTRAS_WALLETS): las cuentas que prueban todas las demás antes de abrirlas; "1", cualquiera
+    que entre al sitio por la puerta de la prueba. A nadie más se le nombran."""
+
+    def __init__(self, everyone: str = "", trial: str = "") -> None:
+        asked = {name.strip().lower() for name in everyone.split(",") if name.strip()}
+        unknown = asked.difference(WALLETS)
+        if unknown:
+            log.warning("VR_WALLETS_ABIERTAS nombra wallets que el sitio no conoce: %s", ", ".join(sorted(unknown)))
+        self.open = [name for name in WALLETS if name in asked]
+        self.trial = Social(trial)
+        self.enabled = bool(self.open) or self.trial.enabled
+
+    def wants(self, address: str | None, wallet: str) -> bool:
+        return wallet in self.open or (wallet in WALLETS and self.trial.wants(address))
 
 
 class XrplNode:
@@ -139,44 +165,42 @@ def tx_id(blob: str) -> str:
 class SignedVotes:
     """Entrega el pago de un voto a una wallet que firma en la página, y lo manda firmado."""
 
-    def __init__(self, forum: Forum, requests: WalletRequests, node: XrplNode | Any | None, *, who: Any, secret: str = "",
+    def __init__(self, forum: Forum, requests: WalletRequests, node: XrplNode | Any | None, *, doors: Doors, secret: str = "",
                  verdict: Callable[[str, str], dict | None] | None = None,
                  read_up_to: Callable[[str], int | None] | None = None) -> None:
         self.forum = forum
         # El pago se arma donde siempre: con las mismas notas, el mismo arte y el mismo QR.
         self.requests = requests
         self.node = node
-        self.who = who
+        self.doors = doors
         self._verdict = verdict
         self._read_up_to = read_up_to
         # Sin secreto, un sello que dura lo que el servidor encendido: después de un reinicio
         # el pago a medio firmar se pide otra vez, y no se pagó nada.
         self._key = hashlib.sha256(b"voteranking-signed-votes:" + (secret.encode() or secrets.token_bytes(32))).digest()
         # La página le pide a la wallet que firme en Testnet: en otra red de prueba no se ofrece.
-        self.enabled = bool(who.enabled and node is not None and forum.project_account and requests.network == "TESTNET")
+        self.enabled = bool(doors.enabled and node is not None and forum.project_account and requests.network == "TESTNET")
         self._sent: dict[tuple[str, str], Sent] = {}
         self._sending = [threading.Lock() for _ in range(32)]
 
     @property
-    def offered(self) -> bool | str:
-        """Lo que la web necesita saber antes de que nadie entre: False apagado, True para
-        todos, y "trial" cuando solo es para una lista (la web no lo anuncia)."""
-        if not self.enabled:
-            return False
-        return True if self.who.everyone else "trial"
+    def offered(self) -> dict | None:
+        """Lo que la web necesita saber antes de que nadie entre: cuáles están abiertas, y si hay
+        una prueba (la web no la anuncia). None, apagado."""
+        return {"open": self.doors.open, "trial": self.doors.trial.enabled} if self.enabled else None
 
-    def check(self, address: str | None) -> None:
-        """¿Está abierto para esta wallet? Se pregunta antes de pedirle nada."""
+    def check(self, address: str | None, wallet: str) -> None:
+        """¿Está abierta esa wallet para esta cuenta? Se pregunta antes de pedirle nada."""
         if not self.enabled:
             raise ForumError(404, "wallets_off", "Only Xaman can connect here for now")
-        if not self.who.wants(address):
-            raise ForumError(403, "wallets_off", "Only Xaman can connect here for now")
+        if not self.doors.wants(address, wallet):
+            raise ForumError(403, "wallets_off", "That wallet isn't open here yet")
 
-    def welcome(self, address: str) -> None:
+    def welcome(self, address: str, wallet: str) -> None:
         """Antes de pedirle la primera firma: que esté abierto para ella y que su cuenta ya
         exista en la red de prueba. Sin XRP de prueba la wallet no puede ni armar la firma,
         y solo diría que algo falló."""
-        self.check(address)
+        self.check(address, wallet)
         try:
             found = self.node.account(address)
         except Exception:
@@ -186,8 +210,8 @@ class SignedVotes:
 
     # ---- Entregar el pago ----
 
-    def ask(self, member: dict | None, *, topic: str, candidate: str, move: bool = False, amount: int = FREE_DROPS, now=None) -> dict:
-        address = self._voter(member)
+    def ask(self, member: dict | None, *, wallet: str, topic: str, candidate: str, move: bool = False, amount: int = FREE_DROPS, now=None) -> dict:
+        address = self._voter(member, wallet)
         if not FREE_DROPS <= amount <= MAX_DROPS:
             raise ForumError(422, "bad_amount", "That amount isn't valid")
         if not (is_slug(topic) and is_slug(candidate)) or self.requests._names(topic, candidate, None) is None:
@@ -215,11 +239,11 @@ class SignedVotes:
         tx = {**tx, "Account": address, "Fee": str(fee), "Sequence": account["sequence"], "LastLedgerSequence": last}
         return {"tx": tx, "seal": self._seal(tx), "network": self.requests.network, **({"vote_qr": form} if form else {})}
 
-    def _voter(self, member: dict | None) -> str:
+    def _voter(self, member: dict | None, wallet: str) -> str:
         member = self.forum._require(member)
         if member.get("method") == "practice":
             raise ForumError(403, "signature_required", "Practice accounts can't sign anything")
-        self.check(member["address"])
+        self.check(member["address"], wallet)
         return member["address"]
 
     def _seal(self, tx: dict) -> str:
@@ -246,8 +270,8 @@ class SignedVotes:
 
     # ---- Recibirlo firmado ----
 
-    def send(self, member: dict | None, *, seal: str, signed_blob: str) -> dict:
-        address = self._voter(member)
+    def send(self, member: dict | None, *, wallet: str, seal: str, signed_blob: str) -> dict:
+        address = self._voter(member, wallet)
         tx, blob = self._read(address, seal, signed_blob)
         txid = tx_id(blob)
         vote = self._vote_of(tx)

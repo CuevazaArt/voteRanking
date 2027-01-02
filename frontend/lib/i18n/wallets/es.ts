@@ -5,18 +5,28 @@ export const WALLETS_ES = {
   ventana: {
     titulo: "Conecta tu wallet",
     que: "Elige la que ya usas. Conectar es gratis, y tus llaves nunca salen de tu wallet.",
-    /** Los dos grupos. En cada aparato va primero el suyo. */
+    /** Los grupos. */
     celular: "En tu celular",
     computadora: "En tu computadora",
+    /** Las que abren su propia ventana web, en el celular y en la computadora. */
+    sinInstalar: "Sin instalar nada",
     /** Qué es cada una, en una línea. */
     xaman: { aqui: "Se abre en este teléfono.", codigo: "Escaneas un código con tu teléfono." },
     extension: "Firmas aquí mismo, en tu navegador.",
+    /** Una que todavía no sabe de XRPL y lo aprende al conectar. */
+    complemento: "La primera vez te pide agregarle lo de XRPL.",
+    web: "Se abre en su propia ventana.",
+    usb: "Conéctala por USB y abre su app de XRP.",
     lista: "Instalada",
     conseguir: (w: string) => `Consigue ${w}`,
     /** Al volver de instalarla: la página no la ve hasta recargar. */
     recarga: "¿Ya la instalaste? {recargar:Recarga la página}",
-    /** En el celular, junto a una que solo funciona en la computadora. */
-    soloComputadora: (w: string) => `${w} funciona aquí desde una computadora, con su extensión del navegador.`,
+    /** Las extensiones que no están en este navegador. `cuales`: sus nombres, ya unidos. */
+    conExtension: (cuales: string) => `Con una extensión: ${cuales}`,
+    /** En el celular: las que solo funcionan en la computadora. */
+    soloComputadora: (cuales: string) => `Desde una computadora también puedes usar ${cuales}.`,
+    /** Un aparato por USB, en un navegador que no lo sabe leer. */
+    otroNavegador: (w: string) => `${w} funciona aquí con Chrome o Edge.`,
     prueba: "Todo pasa en la red de prueba de XRPL, con dinero de prueba.",
     cerrar: "Cerrar",
     cancelar: "Cancelar",
@@ -28,16 +38,30 @@ export const WALLETS_ES = {
     titulo: (w: string) => `Sigue en ${w}`,
     preparando: "Un momento…",
     cuenta: (w: string) => `Paso 1 de 2: ${w} te pregunta si compartes tu cuenta con voteRanking.`,
+    /** Un aparato por USB no pregunta nada: lo elige la persona. */
+    eligeAparato: (w: string) => `Paso 1 de 2: elige tu ${w} en la ventana que abre tu navegador.`,
     firma: "Paso 2 de 2: firma para entrar. No cuesta nada y no se manda nada a la red.",
     abriendo: "Listo. Abriendo tu cuenta…",
-    /** Si su ventana quedó detrás. */
-    noSale: (w: string) => `¿No ves la ventana? Toca el ícono de ${w} en tu navegador.`,
+    /** El botón que abre la ventana de una wallet web. Sin un toque, el navegador la bloquea. */
+    abrir: (w: string) => `Abrir ${w}`,
+    /** La wallet pone ese aviso en inglés y no deja firmar sin marcar su casilla. Aquí va solo lo que es cierto: a dónde lo mandamos nosotros. */
+    avisoDeRed: (w: string) => `Al firmar, aquí y en cada voto, ${w} te avisa «You are not on Mainnet», porque todo pasa en la Testnet. Esta firma solo te deja entrar: no mueve dinero y no la mandamos a ningún ledger. Revisa que no diga ningún pago, marca la casilla y firma.`,
+    /** La solicitud puede quedarse en su ícono sin abrir nada, por ejemplo con la wallet en el panel lateral. */
+    noSale: (w: string) => `La solicitud ya está en ${w}. Si no se abrió su ventana, toca su ícono en la barra del navegador: ahí te espera.`,
+    noSaleVentana: (w: string) => `¿No ves la ventana de ${w}? Puede estar detrás de esta. Si no se abrió nada, permite las ventanas emergentes en este sitio.`,
+    noSaleAparato: (w: string) => `Mira la pantalla de tu ${w}: tiene que estar desbloqueada y con su app de XRP abierta.`,
   },
   /** Al firmar un voto. */
   voto: {
     preparando: "Preparando tu voto",
+    /** Antes de abrir la ventana de una wallet web. */
+    listo: "Tu voto está listo",
+    abre: (w: string) => `Abre ${w} para ver tu voto y firmarlo. Nosotros lo mandamos a XRPL.`,
     teToca: (w: string) => `Te toca: firma en ${w}`,
     que: (w: string) => `${w} abrió una ventana con tu voto. Revisa que diga Testnet y firma. Nosotros lo mandamos a XRPL.`,
+    /** `monto` ya trae su moneda. */
+    avisoDeRed: (w: string, monto: string) => `${w} abrió una ventana con tu voto y te avisa «You are not on Mainnet», porque votas en la Testnet. Revisa que el pago sea de ${monto}, marca la casilla y firma. Nosotros solo lo mandamos a la Testnet.`,
+    enElAparato: (w: string) => `Revisa tu voto en la pantalla de tu ${w} y apruébalo. Nosotros lo mandamos a XRPL Testnet.`,
     cancelar: "Cancelar este voto",
   },
   errores: {
@@ -45,8 +69,12 @@ export const WALLETS_ES = {
     bloqueada: (w: string) => `${w} está bloqueada. Ábrela con tu contraseña y vuelve a intentarlo.`,
     otra_red: (w: string) => `${w} está en otra red. Cámbiala a XRPL Testnet y vuelve a intentarlo.`,
     sin_permiso: (w: string) => `${w} ya no está conectada con este sitio. Sal de tu cuenta aquí y conéctala otra vez.`,
-    espera: (w: string) => `${w} dejó de recibir solicitudes por un momento. Espera un poco y vuelve a intentarlo.`,
+    /** Ya tiene demasiadas sin contestar, o la persona dijo que no varias veces seguidas. */
+    espera: (w: string) => `${w} no recibe más solicitudes por ahora. Toca su ícono en la barra del navegador: si hay una esperando, contéstala ahí y vuelve aquí. Si no hay ninguna, espera un par de minutos e inténtalo otra vez.`,
     sin_cuenta: (w: string) => `${w} no compartió ninguna cuenta.`,
+    sin_ventana: (w: string) => `Tu navegador no dejó que ${w} abriera su ventana. Permite las ventanas emergentes en este sitio y vuelve a intentarlo.`,
+    sin_aparato: (w: string) => `No vemos tu ${w}. Conéctala, desbloquéala y vuelve a intentarlo.`,
+    app_cerrada: (w: string) => `Abre la app de XRP en tu ${w} y vuelve a intentarlo.`,
     falla: (w: string) => `${w} no pudo firmar. No se envió nada. Vuelve a intentarlo.`,
     tarda: (w: string) => `${w} no contestó a tiempo. No se conectó nada. Vuelve a intentarlo.`,
     sin_mandar: "Firmaste, pero no pudimos confirmar que tu voto salió. Mira tus votos en unos minutos antes de votar otra vez.",

@@ -329,7 +329,7 @@ export default function VoteSheet({
       }
       const pedido = { chain: wallet.chain, projectAccount, galaxy, topic, candidate: row.candidate, amount, move };
       const alPedir = (p: SignPrompt) => {
-        anotar("pedir", "request ready"); anotar("firmar", "waiting for the fan");
+        anotar("pedir", "request ready"); anotar("firmar", p.abrir ? "waiting for the tap that opens the wallet" : "waiting for the fan");
         if (p.qrDelVoto && !forma) { forma = p.qrDelVoto; medir("vote_open", `qr-${forma}`); }
         if (live()) setPrompt(p);
       };
@@ -586,8 +586,10 @@ export default function VoteSheet({
             ) : !prompt ? (
               <EstadoDelRecorrido estado="cargando" texto={propia?.t.voto.preparando ?? t.recorrido.preparando} />
             ) : prompt.aqui && propia ? (
-              <EstadoDelRecorrido estado="te_toca" texto={propia.t.voto.teToca(propia.label)}>
-                <p>{propia.t.voto.que(propia.label)}</p>
+              <EstadoDelRecorrido estado="te_toca" texto={prompt.abrir ? propia.t.voto.listo : propia.t.voto.teToca(propia.label)}>
+                <p>{propia.avisaDeRed ? propia.t.voto.avisoDeRed(propia.label, formatXrp(prompt.monto ?? 0))
+                  : (prompt.abrir ? propia.t.voto.abre : propia.donde === "usb" ? propia.t.voto.enElAparato : propia.t.voto.que)(propia.label)}</p>
+                {propia.donde === "extension" && <p className="note">{propia.t.conectar.noSale(propia.label)}</p>}
               </EstadoDelRecorrido>
             ) : volvio ? <EstadoDelRecorrido estado="cargando" texto={t.recorrido.volviste} />
               : abierta ? <EstadoDelRecorrido estado="abierto" texto={t.recorrido.abierto} />
@@ -676,6 +678,7 @@ export default function VoteSheet({
                   )}
                 </>
               )}
+              {prompt?.abrir && propia && <button type="button" onClick={prompt.abrir}>{propia.t.conectar.abrir(propia.label)}</button>}
               <button type="button" className="secondary" disabled={cancelando}
                       onClick={() => { setCancelando(true); corte.current?.abort(); }}>
                 {cancelando ? todos.wallet.cancelando : propia?.t.voto.cancelar ?? t.firma.cancelar}

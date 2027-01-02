@@ -25,7 +25,7 @@
 | Configuration | `VR_CHAINS` in `.env` | Which chains to read; it rejects those that are not registered. Today there is a single node (`VR_XRPL_URL`), so the reader accepts a single chain and requires the node to belong to its network |
 | API | `/config` and `?chain=` in `/topics/.../wallet/...` | Says which chains there are and counts the votes of a wallet on its chain |
 | Chains on the site | `frontend/lib/chains.ts` | Name, family and smallest unit of each chain |
-| Wallets | `frontend/lib/wallets/` | One connector per family; today only Xaman for XRPL. The base for other XRPL wallets is built and off ([OTHER_WALLETS.md](OTHER_WALLETS.md)) |
+| Wallets | `frontend/lib/wallets/` | One connector per family; today only Xaman for XRPL. Six other XRPL wallets are built and off ([OTHER_WALLETS.md](OTHER_WALLETS.md)) |
 
 The [three rules for using the ledger](DATOS_EN_RED.md#1-bis-the-three-rules-for-using-the-ledger) also apply to any chain that is added.
 

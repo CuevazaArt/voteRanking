@@ -57,7 +57,7 @@ from .store import MY_VOTES_MAX, Store
 from .traduccion import Translations, clean_lang
 from .arte import VoteArt
 from .qr_del_voto import VoteQr, read_art_and_qr
-from .signed_votes import SignedVotes
+from .signed_votes import Doors, SignedVotes
 from .xaman import WalletRequests
 from .xaman_watch import MAX_NOTICE
 
@@ -88,8 +88,8 @@ Written = Literal["ai_assisted", "own_words"] | None
 
 class Address(BaseModel):
     address: str = Field(max_length=64)
-    # Quien entra con una wallet que no es Xaman: se comprueba que esté abierto para ella (signed_votes.py).
-    other_wallet: bool = False
+    # Con qué wallet entra, si no es Xaman: se comprueba que esté abierta para ella (signed_votes.py).
+    wallet: str = Field("", max_length=32)
 
 
 class SignedChallenge(BaseModel):
@@ -184,6 +184,7 @@ class SignatureRequest(BaseModel):
 
 class VoteToSign(BaseModel):
     """El voto que va a firmar una wallet que no es Xaman (signed_votes.py)."""
+    wallet: str = Field("", max_length=32)
     topic: str = Field(max_length=64)
     candidate: str = Field(max_length=64)
     move: bool = False
@@ -191,6 +192,7 @@ class VoteToSign(BaseModel):
 
 
 class SignedVote(BaseModel):
+    wallet: str = Field("", max_length=32)
     seal: str = Field(max_length=64)
     signed_blob: str = Field(max_length=8000)
 
@@ -531,8 +533,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                                          vote_sign_in=settings.vote_sign_in, art=VoteArt(settings.vote_art),
                                          qr=VoteQr(settings.vote_qr), only_connected=Social(settings.only_connected))
     if signed_votes is None:
-        # Votar con otras wallets. Apagado sin VR_OTRAS_WALLETS (docs/OTHER_WALLETS.md).
-        signed_votes = SignedVotes(forum, wallet_requests, settings.xrpl_node(), who=Social(settings.other_wallets),
+        # Votar con otras wallets. Apagado sin VR_WALLETS_ABIERTAS ni VR_OTRAS_WALLETS (docs/OTHER_WALLETS.md).
+        signed_votes = SignedVotes(forum, wallet_requests, settings.xrpl_node(), doors=Doors(settings.open_wallets, settings.other_wallets),
                                    secret=settings.xaman_api_secret, verdict=store.vote_verdict, read_up_to=store.last_block)
     if measure is None:
         measure = Measure(store.pool, secret=settings.contact_key())
@@ -999,8 +1001,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/jury-room/sign-in/challenge")
     def challenge(body: Address, site: str | None = Site) -> dict:
-        if body.other_wallet:
-            signed_votes.welcome(body.address)
+        if body.wallet:
+            signed_votes.welcome(body.address, body.wallet)
         return forum.challenge(body.address, host=site)
 
     @app.post("/jury-room/sign-in")
@@ -1052,11 +1054,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # Los votos que firma otra wallet: aquí se entregan armados y aquí vuelven firmados (signed_votes.py).
     @app.post("/jury-room/signed-votes")
     def ask_signed_vote(body: VoteToSign, authorization: str | None = Auth) -> dict:
-        return signed_votes.ask(viewer(authorization), topic=body.topic, candidate=body.candidate, move=body.move, amount=body.amount)
+        return signed_votes.ask(viewer(authorization), wallet=body.wallet, topic=body.topic, candidate=body.candidate, move=body.move, amount=body.amount)
 
     @app.post("/jury-room/signed-votes/send")
     def send_signed_vote(body: SignedVote, authorization: str | None = Auth) -> dict:
-        return signed_votes.send(viewer(authorization), seal=body.seal, signed_blob=body.signed_blob)
+        return signed_votes.send(viewer(authorization), wallet=body.wallet, seal=body.seal, signed_blob=body.signed_blob)
 
     @app.post("/xaman/notice")
     async def xaman_notice(request: Request) -> JSONResponse:

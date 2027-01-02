@@ -1,17 +1,36 @@
 # Voting with a wallet that isn't Xaman
 
-> Decision of the founder (December 30, 2026): **one base of our own, and each wallet behind it.** Joey goes first, on the computer. The others come later through a shared library, `xrpl-connect`, when fans ask for them. [Decided]
+> Decision of the founder (December 30, 2026): **one base of our own, and each wallet behind it.** Joey went first, on the computer. On January 1, 2027 the founder asked for the rest, starting with the ones that remove a barrier. [Decided]
 >
-> **Off.** Without `VR_OTRAS_WALLETS` on the server, the site names no other wallet, downloads nothing new and works exactly as before.
+> **Off.** Without `VR_WALLETS_ABIERTAS` or `VR_OTRAS_WALLETS` on the server, the site names no other wallet, downloads nothing new and works exactly as before.
+
+| Wallet | Where it signs | What the fan installs | Phone |
+| --- | --- | --- | --- |
+| Xyra | A web window of its own | Nothing | Yes |
+| GHOSTSIG | A web window of its own, with a passkey | Nothing | Yes |
+| Joey | Browser extension | The extension | No |
+| Crossmark | Browser extension | The extension | No |
+| Otsu | Browser extension | The extension | No |
+| MetaMask | Browser extension | The extension, and the XRPL Snap it offers the first time | No |
+
+Xaman stays as it was, and it is still the first option on a phone.
 
 ## 1. What the fan sees
 
-1. On a computer, **Connect wallet** opens a small window. It groups the wallets by the device where the fan signs, with their own device first.
+1. On a computer, **Connect wallet** opens a small window. It groups the wallets by what they ask for: nothing to install, on the computer, on the phone. It only shows the wallets that are open.
 2. With **Xaman**, the window closes and everything goes on as always.
 3. With another wallet, the window stays open and says which step they are on. The first time there are **two approvals** in the wallet: sharing the account, and signing to come in. The second one is free and is never sent to the ledger.
-4. After that, **each vote is one approval**, on the same page: no code to scan and no other app.
+4. After that, **each vote is one approval**, with no code to scan and no other app.
 
-On a phone nothing changes: **Connect wallet** goes straight to Xaman. The vote sheet has a small "Use another wallet" link, and the window says that the others work from a computer.
+While the wallet waits for an answer, the site says where the request is: with Joey open in the side panel, its window may not come up, and the request waits behind the icon in the browser's toolbar. If the fan cancels on the page while connecting, the site also withdraws what was left waiting in Joey. If Joey stops taking requests, the site says to answer the one that is waiting, or to wait a couple of minutes.
+
+On Testnet, **Joey shows a warning on every signature**, "You are not on Mainnet", with a box to tick before signing. It is right: a signature doesn't say which network it is for. The site tells the fan before they sign, and only says what we guarantee: signing to come in has no payment and we don't send it anywhere, and we only send the vote to Testnet. Why that vote can't enter Mainnet is in section 2.
+
+With **Xyra** and **GHOSTSIG** there is one more tap before each signature: **Open Xyra**. Browsers only let a page open a window right after a tap, and by the time the payment is ready the first tap is too old. GHOSTSIG keeps its window open for a moment after sharing the account, so signing to come in needs no extra tap if our server answers in time.
+
+Someone without a wallet can create one in Xyra's window right there, so the first step waits up to ten minutes. The account still needs test XRP before it can vote, and the site says so.
+
+On a phone, **Connect wallet** goes straight to Xaman for whoever already came in with it. If a wallet that works on phones is open, everyone else picks in the window first. The wallets that only work on a computer are named in one line.
 
 ## 2. How a vote travels
 
@@ -42,7 +61,7 @@ With Xaman, each request says its network and Xaman enforces it (`force_network`
 
 | Where | What prevents it |
 | --- | --- |
-| In the wallet | Before each signature, the page asks the wallet which network it is on. If it isn't Testnet, nothing is requested and the site says to switch. The request also names Testnet, so Joey refuses if the person switches at that moment |
+| In the wallet | Before each signature, the page asks the wallet which network it is on. If it isn't Testnet, nothing is requested and the site says to switch. Xyra and GHOSTSIG keep no network: each request names Testnet (section 3). Joey gets both, so it refuses if the person switches at that moment |
 | On our server | It is only offered with Testnet, and it only sends to a test node (`ensure_test_network`). A payment without its last ledger, or with a `NetworkID`, doesn't match the seal and is refused |
 | Mainnet (0) | The payment expires at a Testnet ledger that Mainnet passed long ago, so it can never enter there. If Testnet ever got near that number (`MAINNET_IS_PAST`), the server would stop handing out payments |
 | Xahau (21337) and every network above 1024 | They require `NetworkID`, and our payment doesn't have it |
@@ -64,34 +83,60 @@ If there is any doubt about whether the network took a payment, the server treat
 
 ## 3. What each wallet has to do
 
-A wallet is one small file that knows how to say five things (`Firmante`, in `frontend/lib/wallets/otras/tipos.ts`): whether it is installed, where to get it, share the account, whether it is on Testnet, and sign without sending. A wallet that can't say which network it is on can't be added. Everything else is the same for all of them (`conector.ts`, `VentanaDeWallets.tsx`).
+A wallet is one small file that knows how to say five things (`Firmante`, in `frontend/lib/wallets/otras/tipos.ts`): whether it can be used here, where to get it, share the account, whether it is on Testnet, and sign without sending. Everything else is the same for all of them (`conector.ts`, `VentanaDeWallets.tsx`).
 
-**Joey** (`joey.ts`) is spoken to through the object its extension puts on the page, with the method names and error codes of its public documentation. No package of theirs is installed.
+No package of theirs is installed: the page speaks to each one with the names and messages that its authors publish. The six together, with the code that is common to all, weigh about 5 KB compressed.
 
-**To add another one:** write its `Firmante`, add it to `FIRMANTES` in `otras/index.ts`, and add its case to `lib/wallets/otras.test.ts`. Wallets that come through `xrpl-connect` would use one `Firmante` that wraps the library. The server doesn't change.
+| Wallet | How the page speaks to it | How it is kept on Testnet |
+| --- | --- | --- |
+| Joey (`joey.ts`) | The object its extension puts on the page | We ask which network it is on, and each request names Testnet |
+| Crossmark (`crossmark.ts`) | Messages inside the same page, as in `@crossmarkio/sdk` 0.4.0 | We ask which network it is on |
+| Otsu (`otsu.ts`) | The object its extension puts on the page. We ask for permission to look and sign, never to send | We ask which network it is on |
+| MetaMask (`metamask.ts`) | EIP-6963, and the Snap `npm:xrpl-snap` with its version fixed to `^1.0.3` | We ask its Snap. It starts on Mainnet and has no switch of its own, so the site requests the change and the person approves it |
+| Xyra (`xyra.ts`) | A window on `wallet.xyra.now` and messages between the two pages, as in `@xyrawallet/sdk` 0.3.2 and its manual. Each address carries a random number that its page repeats and ours answers, so it can show which site is asking even if the browser hides it | It keeps no network: each request names Testnet, and the answer repeats it when connecting |
+| GHOSTSIG (`ghostsig.ts`) | A window on `ghostsig.dev` and messages between the two pages, as in the client that `xrpl-connect` 1.1.0 publishes | It keeps no network: each request names Testnet |
+
+For the two that open a window (`ventanaWeb.ts`), only the messages of that window and that origin count, and the window gets a new name each time so that no other page can take it over. Canceling here also closes it.
+
+**To add another one:** write its `Firmante`, add it to `FIRMANTES` in `otras/index.ts` and its name to `WALLETS` in `signed_votes.py`, and add its case to `lib/wallets/otras.test.ts`.
 
 **Loaded only when needed.** The window, the wallets and their texts travel in their own files. They are downloaded when the window opens, or if this browser was already using one of them. `lib/wallets/otras.test.ts` and `navegador-cuenta/otraWallet.test.ts` watch this.
 
 ## 4. How to switch it on
 
-1. On the server, `VR_OTRAS_WALLETS=<address>`: a trial for that account only. With several, separate them with commas.
-2. On a computer with the extension installed and set to **Testnet**, open the site with `?wallets=try` at the end of the address. That browser remembers it. Nobody else sees the window.
-3. Connect, vote, cancel one vote in the wallet and another on the page, and look at the vote on the ledger.
-4. `VR_OTRAS_WALLETS=1` opens it to everyone, and the window appears by itself.
+There are two switches on the server. **Each wallet opens and closes on its own.**
 
-Empty, it is off on restart. Whoever had connected with another wallet keeps their account and their votes. To vote again they connect with Xaman, or wait until it is back on. A payment that was waiting for a signature is not sent.
+| Variable | What it says |
+| --- | --- |
+| `VR_OTRAS_WALLETS` | Which accounts try the wallets that are not open yet, separated by commas. With `1`, anyone who comes in through the door of the trial |
+| `VR_WALLETS_ABIERTAS` | Which wallets anyone can use, by name and separated by commas: `joey`, `xyra`, `ghostsig`, `crossmark`, `otsu`, `metamask` |
+
+1. `VR_OTRAS_WALLETS=<address>`, with one address for each wallet that is going to be tried.
+2. Open the site with `?wallets=try` at the end of the address. That browser remembers it and sees all the wallets. Nobody else sees them.
+3. With each one: connect, vote, cancel one vote in the wallet and another on the page, and look at the vote on the ledger.
+4. `VR_WALLETS_ABIERTAS=joey` opens that one to everyone, and the window appears by itself. The others are added as they pass: `joey,xyra`.
+
+To close one, take its name off the list. Whoever had connected with it keeps their account and their votes. To vote again they connect with another wallet, or wait until it is back on. A payment that was waiting for a signature is not sent. With both empty, everything is off. A name that the server doesn't know opens nothing and is noted in its log.
 
 An account needs test XRP before it can connect this way. If it has none, the site says so before asking for a signature, and links to the guide.
 
 ## 5. What it doesn't cover yet
 
 - **Support payments, the Piece Draw and publishing a list's fingerprint:** still only with Xaman. The site says so when someone tries.
-- **Phones:** the other wallets reach a phone through WalletConnect, which is a separate decision. Nothing is prepared for it.
+- **Joey and other apps on a phone:** they are reached through WalletConnect, which is a separate decision. Nothing is prepared for it.
+- **GemWallet:** its extension and its library ask for a written permission for public use, so it isn't included.
+- **Ledger:** it can sign these votes, but it has no network to ask about and it needs its own code to talk over USB. It goes separately.
 - **Voting and connecting with a single approval:** only with Xaman, for now.
 - **Accounts that sign with a regular key or with several keys:** not accepted, the same as when connecting with Xaman's own signature.
 
 ## 6. Still to be verified
 
-The tests use a fake extension that answers like the documentation says. With the real one, still to be seen: how it shows the notes of the vote, whether it keeps the payment exactly as handed out, and what it says when it is locked or on another network. If it changed anything, the vote would not be sent and the server log would say which fields came back.
+**Joey voted for real on January 1, 2027**, on Testnet: it connected, signed the payment exactly as handed out, and the vote was counted. Still to be tried with it: canceling in the wallet, canceling on the page and being on another network.
 
-Sources (read on December 30, 2026): https://joeywallet.xyz/docs/browser-extension/api-reference, https://joeywallet.xyz/docs/browser-extension/errors, https://xrpl.org/docs/references/protocol/transactions/common-fields (`NetworkID` and what a copied transaction needs to be valid on another network) and https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/server_info (a Mainnet ledger number)
+None of the other five has been tried. The tests use fake ones that answer like their code or their documentation says. With each real one, still to be seen: how it shows the notes of the vote, whether it keeps the payment exactly as handed out, and what it says when it is locked or on another network. If it changed anything, the vote would not be sent and the server log would say which fields came back.
+
+With Xyra and GHOSTSIG, also how the phone comes back to the site after signing, and whether their window can answer when the site was opened from its icon on the home screen. Before opening them to everyone, two facts that their own pages say today: Xyra's security audit is not done yet, and GHOSTSIG is beta software without an audit. Otsu isn't in any extension store: today it is installed by building its code.
+
+MetaMask, Otsu and GHOSTSIG add a `Flags` field with a zero, or may add it: the server already accepts it.
+
+Sources (read on January 1, 2027): the code of https://github.com/XRPL-Commons/xrpl-connect (1.1.0), https://github.com/RomThpt/otsu-wallet and https://github.com/Peersyst/xrpl-snap, the published packages `@xyrawallet/sdk` 0.3.2 and `@crossmarkio/sdk` 0.4.0, and the pages https://www.xyra.now/developers and https://ghostsig.dev. Read on December 30, 2026: https://joeywallet.xyz/docs/browser-extension/api-reference, https://joeywallet.xyz/docs/browser-extension/errors, https://joeywallet.xyz/docs/browser-extension/permissions (its limits: five requests waiting per site, and a pause after many rejections), https://xrpl.org/docs/references/protocol/transactions/common-fields (`NetworkID` and what a copied transaction needs to be valid on another network) and https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/server_info (a Mainnet ledger number)

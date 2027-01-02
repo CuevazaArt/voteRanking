@@ -9,6 +9,8 @@ import type { WalletConnector } from "./types.ts";
 export const CLAVE_DE_OTRA_WALLET = "vr-otra-wallet";
 /** Este navegador abrió la puerta de la prueba. */
 const PUERTA = "vr-prueba-wallets";
+/** La última vez que se conectó aquí no fue con Xaman. Se queda al salir. */
+const USO_OTRA = "vr-uso-otra-wallet";
 
 export type OtraWallet = { id: string; address: string | null };
 
@@ -27,19 +29,53 @@ export function otraRecordada(): OtraWallet | null {
 export function recordarOtra(otra: OtraWallet | null): void {
   memoria = otra;
   try {
-    if (otra) localStorage.setItem(CLAVE_DE_OTRA_WALLET, JSON.stringify(otra));
-    else localStorage.removeItem(CLAVE_DE_OTRA_WALLET);
+    if (otra) {
+      localStorage.setItem(CLAVE_DE_OTRA_WALLET, JSON.stringify(otra));
+      localStorage.setItem(USO_OTRA, "1");
+    } else localStorage.removeItem(CLAVE_DE_OTRA_WALLET);
   } catch {
     // Queda en la memoria de la página.
   }
 }
 
-/** ¿Se ofrece elegir otra wallet aquí? `dicho` es lo que contestó el servidor: con "trial"
- * es solo para una lista de wallets, y la ventana sale únicamente a quien abrió el sitio
- * con `?wallets=try`. A nadie más se le nombra ninguna. */
-export function seOfrecenOtras(dicho: unknown, direccion = typeof location === "undefined" ? "" : location.search): boolean {
-  if (dicho === true) return true;
-  if (dicho !== "trial") return false;
+/** La persona eligió Xaman. */
+export function elegirXaman(): void {
+  recordarOtra(null);
+  try {
+    localStorage.removeItem(USO_OTRA);
+  } catch {
+    // Tampoco se había guardado.
+  }
+}
+/** ¿La última vez entró aquí con otra? */
+export function usoOtra(): boolean {
+  try {
+    return localStorage.getItem(USO_OTRA) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Las wallets que se ofrecen en este navegador además de Xaman. */
+export type Ofrecidas = "todas" | readonly string[];
+const NINGUNA: Ofrecidas = [];
+
+/** Cuáles se ofrecen aquí. `dicho` es lo que contestó el servidor (signed_votes.py): `open`, las
+ * que ya puede usar cualquiera; `trial`, que hay cuentas probando las demás. Esas solo salen a quien
+ * abrió el sitio con `?wallets=try`, y a nadie más se le nombran. */
+export function lasQueSeOfrecen(dicho: unknown, direccion?: string): Ofrecidas {
+  const { open, trial } = (typeof dicho === "object" && dicho !== null ? dicho : {}) as { open?: unknown; trial?: unknown };
+  if (trial === true && puertaAbierta(direccion)) return "todas";
+  return Array.isArray(open) && open.length ? open.filter((id) => typeof id === "string") : NINGUNA;
+}
+export const seOfrece = (ofrecidas: Ofrecidas, id: string): boolean => ofrecidas === "todas" || ofrecidas.includes(id);
+
+/** Las que también funcionan en el celular, porque abren su propia ventana web. */
+const EN_EL_CELULAR = ["xyra", "ghostsig"];
+export const hayParaElCelular = (ofrecidas: Ofrecidas): boolean => EN_EL_CELULAR.some((id) => seOfrece(ofrecidas, id));
+
+/** ¿Este navegador abrió la puerta de la prueba? */
+function puertaAbierta(direccion = typeof location === "undefined" ? "" : location.search): boolean {
   try {
     if (new URLSearchParams(direccion).get("wallets") === "try") localStorage.setItem(PUERTA, "1");
     return localStorage.getItem(PUERTA) === "1";

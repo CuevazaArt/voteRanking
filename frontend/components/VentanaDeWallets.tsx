@@ -1,8 +1,10 @@
 "use client";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { TextosDeWallets } from "@/lib/i18n/wallets/es";
+import { seOfrece } from "@/lib/wallets/cualWallet";
 import { FIRMANTES, textosDeWallets } from "@/lib/wallets/otras";
 import { enQueVa } from "@/lib/wallets/otras/conector";
+import type { Donde, Firmante } from "@/lib/wallets/otras/tipos";
 import { alPintar, elBotonDelMenu, enfocarElPrimero } from "@/lib/foco";
 import EnlaceAfuera from "./EnlaceAfuera";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
@@ -10,8 +12,8 @@ import Rico from "./Rico";
 import { useWallet } from "./WalletProvider";
 import "./ventanaDeWallets.css";
 
-// La ventana para elegir wallet (docs/OTHER_WALLETS.md). Separa las wallets por el aparato
-// donde se firma, con el de la persona primero. Con Xaman se cierra y sigue lo de siempre; con
+// La ventana para elegir wallet (docs/OTHER_WALLETS.md). Separa las wallets por lo que piden: las
+// que no instalan nada, las de la computadora y la del celular. Con Xaman se cierra y sigue lo de siempre; con
 // otra se queda abierta y dice en qué va, porque la firma ocurre en esta misma página.
 //
 // Se descarga solo al abrirse: quien conecta con Xaman desde su celular nunca la ve.
@@ -22,21 +24,25 @@ const alCambiar = (avisa: () => void) => {
   m.addEventListener("change", avisa);
   return () => m.removeEventListener("change", avisa);
 };
+/** Dónde buscar si no aparece nada. */
+const NO_SALE = { extension: "noSale", ventana: "noSaleVentana", usb: "noSaleAparato" } as const;
 /** Una extensión puede ponerse en la página un momento después de que esta cargue. */
 const MIRAR = { cada: 400, veces: 10 };
 
-function Dibujo({ de }: { de: "celular" | "extension" }) {
+function Dibujo({ de }: { de: "celular" | Donde }) {
   return (
     <svg className="wallets-dibujo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
       {de === "celular"
         ? <><rect x="9" y="3.5" width="14" height="25" rx="3.5" /><path d="M14 24h4" /></>
-        : <><rect x="3.5" y="5.5" width="25" height="21" rx="3.5" /><path d="M3.5 11.5h25M8 8.5h.01M12 8.5h.01M18 17h6v5h-6z" /></>}
+        : de === "usb" ? <><rect x="9" y="12" width="14" height="16.5" rx="3.5" /><path d="M12 12V4h8v8M14.5 7.5h.01M17.5 7.5h.01M13.5 18h5" /></>
+          : de === "ventana" ? <><rect x="3.5" y="9" width="18" height="18" rx="3.5" /><path d="M10 9V7.5A3.5 3.5 0 0 1 13.5 4H25a3.5 3.5 0 0 1 3.5 3.5V19a3.5 3.5 0 0 1-3.5 3.5h-3.5M3.5 14.5h18" /></>
+            : <><rect x="3.5" y="5.5" width="25" height="21" rx="3.5" /><path d="M3.5 11.5h25M8 8.5h.01M12 8.5h.01M18 17h6v5h-6z" /></>}
     </svg>
   );
 }
 
 export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | null): void }) {
-  const { busy, error, otra, cancelConnect } = useWallet();
+  const { busy, error, otra, ofrecidas, cancelConnect } = useWallet();
   const general = useTextos();
   const idioma = useIdioma();
   const computadora = useSyncExternalStore(alCambiar, () => window.matchMedia(EN_COMPUTADORA).matches, () => false);
@@ -92,6 +98,11 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
     enfocarElPrimero(origen.current, document.querySelector<HTMLElement>("dialog[open] h2"), document.querySelector<HTMLElement>(".wallet-chip"), elBotonDelMenu());
   }), []);
 
+  // El botón que abre la ventana de su wallet: aparece cuando ya se puede, y recibe el foco.
+  const abridor = useRef<HTMLButtonElement>(null);
+  const abrir = avance?.abrir;
+  useEffect(() => { if (abrir) abridor.current?.focus(); }, [abrir]);
+
   const salir = useCallback(() => {
     if (conectando) cancelConnect();
     else alElegir(null);
@@ -99,49 +110,58 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
 
   if (!t) return null;
   const v = t.ventana;
+  const leToca = avance?.paso === "cuenta" || avance?.paso === "firma";
 
+  const suyas = FIRMANTES.filter((f) => seOfrece(ofrecidas, f.id));
+  const juntas = (cuales: readonly Firmante[]) => new Intl.ListFormat(idioma, { type: "conjunction" }).format(cuales.map((f) => f.label));
+  const deVentana = suyas.filter((f) => f.donde === "ventana");
+  const deComputadora = suyas.filter((f) => f.donde !== "ventana");
+  const listas = deComputadora.filter((f) => estan.has(f.id));
+  const faltan = deComputadora.filter((f) => !estan.has(f.id));
+  const extensiones = faltan.filter((f) => f.donde === "extension");
+  const sinLector = faltan.filter((f) => f.donde === "usb");
+
+  const una = (f: Firmante) => (
+    <li key={f.id}>
+      <button type="button" className="wallets-una" onClick={() => alElegir(f.id)}>
+        <Dibujo de={f.donde} />
+        <span className="wallets-nombre">{f.label}{f.donde === "extension" && <> <span className="wallets-lista">{v.lista}</span></>}</span>
+        <span className="wallets-que">{f.donde === "ventana" ? v.web : f.donde === "usb" ? v.usb : f.complemento ? v.complemento : v.extension}</span>
+      </button>
+    </li>
+  );
   const enCelular = (
     <Grupo key="celular" titulo={v.celular} id={`${id}-celular`}>
-      <li>
-        <button type="button" className="wallets-una" onClick={() => alElegir("xaman")}>
-          <Dibujo de="celular" />
-          <span className="wallets-nombre">Xaman</span>
-          <span className="wallets-que">{computadora ? v.xaman.codigo : v.xaman.aqui}</span>
-        </button>
-      </li>
-    </Grupo>
-  );
-  const enComputadora = (
-    <Grupo key="computadora" titulo={v.computadora} id={`${id}-computadora`}>
-      {FIRMANTES.map((f) => (
-        <li key={f.id}>
-          {estan.has(f.id) ? (
-            <button type="button" className="wallets-una" onClick={() => alElegir(f.id)}>
-              <Dibujo de="extension" />
-              <span className="wallets-nombre">{f.label} <span className="wallets-lista">{v.lista}</span></span>
-              <span className="wallets-que">{v.extension}</span>
-            </button>
-          ) : (
-            <div className="wallets-una" data-falta>
-              <Dibujo de="extension" />
-              <span className="wallets-nombre">{f.label}</span>
-              {computadora ? (
-                <>
-                  <span className="wallets-que">{v.extension}</span>
-                  <span className="wallets-falta">
-                    <EnlaceAfuera href={f.conseguir}>{v.conseguir(f.label)}</EnlaceAfuera>
-                    <span className="note">
-                      <Rico frase={v.recarga} con={{ recargar: (texto) => <button type="button" className="link-button" onClick={() => location.reload()}>{texto}</button> }} />
-                    </span>
-                  </span>
-                </>
-              ) : <span className="wallets-que">{v.soloComputadora(f.label)}</span>}
-            </div>
-          )}
+      <ul>
+        <li>
+          <button type="button" className="wallets-una" onClick={() => alElegir("xaman")}>
+            <Dibujo de="celular" />
+            <span className="wallets-nombre">Xaman</span>
+            <span className="wallets-que">{computadora ? v.xaman.codigo : v.xaman.aqui}</span>
+          </button>
         </li>
-      ))}
+      </ul>
     </Grupo>
   );
+  const sinInstalar = deVentana.length > 0 && (
+    <Grupo key="ventana" titulo={v.sinInstalar} id={`${id}-ventana`}><ul>{deVentana.map(una)}</ul></Grupo>
+  );
+  const enComputadora = deComputadora.length > 0 && (computadora ? (
+    <Grupo key="computadora" titulo={v.computadora} id={`${id}-computadora`}>
+      {listas.length > 0 && <ul>{listas.map(una)}</ul>}
+      {extensiones.length > 0 && (
+        // Con pocas se ven de una vez. Con varias, sus nombres; y al abrirla, de dónde se bajan.
+        <details className="wallets-faltan" open={extensiones.length < 3}>
+          <summary>{v.conExtension(juntas(extensiones))}</summary>
+          <ul>{extensiones.map((f) => <li key={f.id}><EnlaceAfuera href={f.conseguir}>{v.conseguir(f.label)}</EnlaceAfuera></li>)}</ul>
+          <p className="note">
+            <Rico frase={v.recarga} con={{ recargar: (texto) => <button type="button" className="link-button" onClick={() => location.reload()}>{texto}</button> }} />
+          </p>
+        </details>
+      )}
+      {sinLector.map((f) => <p key={f.id} className="note">{v.otroNavegador(f.label)}</p>)}
+    </Grupo>
+  ) : <p key="computadora" className="note">{v.soloComputadora(juntas(deComputadora))}</p>);
 
   return (
     <dialog ref={hoja} className="sheet wallets-sheet" aria-labelledby={`${id}-titulo`}
@@ -156,13 +176,16 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
         <h2 id={`${id}-titulo`} ref={titulo} tabIndex={-1}>{conectando ? t.conectar.titulo(otra!.label) : v.titulo}</h2>
         {conectando ? (
           <>
-            <p role="status" className="recorrido" data-estado={avance === "cuenta" || avance === "firma" ? "te_toca" : "conectando"}>
-              <span className={avance === "cuenta" || avance === "firma" ? "recorrido-texto" : "recorrido-texto sigue"}>
-                {avance === "cuenta" ? t.conectar.cuenta(otra!.label) : avance === "firma" ? t.conectar.firma
-                  : avance === "abriendo" ? t.conectar.abriendo : t.conectar.preparando}
+            <p role="status" className="recorrido" data-estado={leToca ? "te_toca" : "conectando"}>
+              <span className={leToca ? "recorrido-texto" : "recorrido-texto sigue"}>
+                {avance?.paso === "cuenta" ? (otra!.donde === "usb" ? t.conectar.eligeAparato : t.conectar.cuenta)(otra!.label) : avance?.paso === "firma" ? t.conectar.firma
+                  : avance?.paso === "abriendo" ? t.conectar.abriendo : t.conectar.preparando}
               </span>
             </p>
-            <p className="note">{t.conectar.noSale(otra!.label)}</p>
+            {leToca && otra!.avisaDeRed && <p>{t.conectar.avisoDeRed(otra!.label)}</p>}
+            {abrir ? <button type="button" ref={abridor} onClick={abrir}>{t.conectar.abrir(otra!.label)}</button> : (
+              <p className="note">{t.conectar[NO_SALE[otra!.donde]](otra!.label)}</p>
+            )}
             <button type="button" className="secondary" onClick={salir}>{v.cancelar}</button>
           </>
         ) : (
@@ -176,7 +199,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
                 </Enlace>
               )}
             </div>
-            {computadora ? [enComputadora, enCelular] : [enCelular, enComputadora]}
+            {computadora ? [sinInstalar, enComputadora, enCelular] : [enCelular, sinInstalar, enComputadora]}
             <p className="note">{v.prueba}</p>
           </>
         )}
@@ -189,7 +212,7 @@ function Grupo({ titulo, id, children }: { titulo: string; id: string; children:
   return (
     <section className="wallets-grupo" aria-labelledby={id}>
       <h3 id={id}>{titulo}</h3>
-      <ul>{children}</ul>
+      {children}
     </section>
   );
 }
