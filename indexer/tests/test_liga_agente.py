@@ -78,6 +78,8 @@ def test_the_example_agent_plays_a_whole_league(store, temas, forum, pool, tmp_p
     monkeypatch.delenv("AGENT_SEED", raising=False)
     now = datetime.now(timezone.utc).replace(microsecond=0) - timedelta(days=2)
     with pool.connection() as conn:
+        # Sin la temporada que sigue: su fecha es fija, y al acercarse las dos se encimaban.
+        conn.execute("DELETE FROM seasons WHERE number > 1")
         conn.execute("UPDATE seasons SET starts_at = %s, ends_at = %s WHERE number = 1", (now - timedelta(days=9), now + timedelta(days=60)))
     league = League(pool, forum, enabled=True, recount=store.recount_league)
     boss, me = enter(forum, ADMIN, now), enter(forum, owner(0), now)
