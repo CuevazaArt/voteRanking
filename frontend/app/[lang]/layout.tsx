@@ -46,7 +46,7 @@ import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
 import InvitacionAInstalar from "@/components/Instalar";
 import Marca from "@/components/Marca";
-import { MedicionProvider } from "@/components/Medicion";
+import { AvisoDeMedicion, MedicionProvider } from "@/components/Medicion";
 import OtroNavegador from "@/components/OtroNavegador";
 import Menu from "@/components/Menu";
 import MotionRoot from "@/components/MotionRoot";
@@ -141,6 +141,8 @@ export default async function RootLayout({ children, params }: Props) {
       </head>
       <body>
         <IdiomaProvider idioma={lang}>
+        {/* Alrededor de todo: la hoja del voto también se abre desde la barra, que va fuera de <main>. */}
+        <MedicionProvider>
         <a href="#contenido" className="skip">{t.cabecera.saltar}</a>
         <Silueta texto={t.comun.cargando} />
         <WalletProvider>
@@ -178,7 +180,7 @@ export default async function RootLayout({ children, params }: Props) {
           <BotonDeAjustes className="ajustes-en-el-celular" />
           <Ajustes />
         </header>
-        <main id="contenido" tabIndex={-1}><OtroNavegador /><MedicionProvider><MotionRoot>{children}</MotionRoot></MedicionProvider></main>
+        <main id="contenido" tabIndex={-1}><OtroNavegador /><MotionRoot>{children}</MotionRoot><AvisoDeMedicion /></main>
         <footer className="footer">
           <Indicativos t={t.indicativos} />
           <p>
@@ -204,6 +206,7 @@ export default async function RootLayout({ children, params }: Props) {
         <FocoDeVuelta />
         </ForumSessionProvider>
         </WalletProvider>
+        </MedicionProvider>
         </IdiomaProvider>
       </body>
     </html>
