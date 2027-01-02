@@ -12,6 +12,8 @@ pasa. Por eso aquí el servidor hace las dos puntas:
 
 Nada se guarda en la base. El pago entregado va con un sello (HMAC de sus bytes), y al
 volver firmado se le quita la firma y se compara: un solo cambio y el sello no coincide.
+La única excepción es el plazo de las wallets que ponen el suyo (OWN_DEADLINE): a esas se
+les entrega el pago sin plazo, y el sello dice hasta qué ledger se acepta el que pongan.
 
 Por qué no se puede pagar dos veces: la secuencia va fija en lo que se entrega, y la red
 acepta cada secuencia de una cuenta una sola vez. Dos firmas del mismo pago nunca entran
@@ -63,6 +65,12 @@ SENT_KEPT = 15 * 60
 # (es el del ejemplo de `server_info` en la documentación de XRPL). Si Testnet llegara a
 # acercarse, no se entrega ningún pago más.
 MAINNET_IS_PAST = 82_521_701
+# Las que ponen su propio último ledger. Crossmark cambió el nuestro por el suyo y lo avisó como un riesgo, con
+# una casilla que marcar (2 de enero de 2027). A estas se les entrega el pago sin ese dato.
+OWN_DEADLINE = ("crossmark",)
+# Hasta cuántos ledgers después de pedir el pago puede llegar el plazo que pongan: los mismos de siempre
+# para firmar, y otros tantos para entrar. Unos 10 minutos: menos de lo que se recuerda un voto mandado.
+LEDGERS_FOR_ITS_OWN = 2 * LEDGERS_TO_ENTER
 # Lo que una wallet puede agregar sin cambiar nada del pago: ninguna bandera, o la de
 # siempre, que hoy no hace nada (auth.py).
 _HARMLESS_FLAGS = (0, auth.FULLY_CANONICAL)
@@ -232,12 +240,15 @@ class SignedVotes:
         if account is None:
             raise ForumError(409, "no_test_xrp", "This wallet has no test XRP yet. Nothing was sent.")
         # El plazo relativo de Xaman ("100") no lo entiende nadie más: va el ledger de verdad.
-        last = account["ledger"] + LEDGERS_TO_ENTER
+        its_own = wallet in OWN_DEADLINE
+        last = account["ledger"] + (LEDGERS_FOR_ITS_OWN if its_own else LEDGERS_TO_ENTER)
         if last >= MAINNET_IS_PAST:
             log.error("El ledger %s de la red de prueba ya podría valer en Mainnet: no se entrega ningún pago", last)
             raise ForumError(503, "chain_unavailable", "XRPL isn't answering right now. Nothing was sent. Try again in a moment.")
         tx = {**tx, "Account": address, "Fee": str(fee), "Sequence": account["sequence"], "LastLedgerSequence": last}
-        return {"tx": tx, "seal": self._seal(tx), "network": self.requests.network, **({"vote_qr": form} if form else {})}
+        if its_own:
+            del tx["LastLedgerSequence"]
+        return {"tx": tx, "seal": self._seal(tx, last if its_own else None), "network": self.requests.network, **({"vote_qr": form} if form else {})}
 
     def _voter(self, member: dict | None, wallet: str) -> str:
         member = self.forum._require(member)
@@ -246,10 +257,15 @@ class SignedVotes:
         self.check(member["address"], wallet)
         return member["address"]
 
-    def _seal(self, tx: dict) -> str:
+    def _seal(self, tx: dict, up_to: int | None = None) -> str:
+        """El sello de lo entregado. Con `up_to`, el pago va sin plazo y el sello dice, a la vista y
+        firmado, hasta qué ledger se acepta el que ponga la wallet. Uno no sirve donde va el otro."""
         from xrpl.core.binarycodec import encode
 
-        return hmac.new(self._key, bytes.fromhex(encode(tx)), hashlib.sha256).hexdigest()
+        given = bytes.fromhex(encode(tx))
+        if up_to is None:
+            return hmac.new(self._key, given, hashlib.sha256).hexdigest()
+        return f"{up_to}.{hmac.new(self._key, b'up-to:%d:' % up_to + given, hashlib.sha256).hexdigest()}"
 
     def _on_its_way(self, address: str, topic: str) -> Sent | None:
         """El voto de esta cuenta en ese tema que ya se mandó y todavía no se sabe en qué
@@ -272,7 +288,7 @@ class SignedVotes:
 
     def send(self, member: dict | None, *, wallet: str, seal: str, signed_blob: str) -> dict:
         address = self._voter(member, wallet)
-        tx, blob = self._read(address, seal, signed_blob)
+        tx, blob = self._read(address, seal, signed_blob, its_own=wallet in OWN_DEADLINE)
         txid = tx_id(blob)
         vote = self._vote_of(tx)
         with self._sending[hash(address) % len(self._sending)]:
@@ -297,8 +313,10 @@ class SignedVotes:
                 raise
         return sent.out()
 
-    def _read(self, address: str, seal: str, signed_blob: str) -> tuple[dict, str]:
-        """El pago firmado, solo si es exactamente el que se entregó y lo firmó esta wallet."""
+    def _read(self, address: str, seal: str, signed_blob: str, *, its_own: bool = False) -> tuple[dict, str]:
+        """El pago firmado, solo si es exactamente el que se entregó y lo firmó esta wallet. Con `its_own`,
+        además tiene que traer el plazo de la wallet, y no más lejos de lo que dice el sello: sin plazo,
+        esa firma no vencería nunca y nada la ataría a la Testnet (MAINNET_IS_PAST)."""
         from xrpl.core.binarycodec import decode, encode
 
         changed = ForumError(422, "vote_changed", "What your wallet signed isn't the vote we asked for, so we didn't send it. Nothing was paid.")
@@ -311,9 +329,16 @@ class SignedVotes:
         plain = {field: value for field, value in tx.items() if field not in _SIGNATURE}
         if plain.get("Flags") in _HARMLESS_FLAGS:
             plain.pop("Flags")
-        if not same or not hmac.compare_digest(self._seal(plain).encode(), seal.encode()):
+        fields, last, up_to, in_time = ", ".join(sorted(plain)), plain.get("LastLedgerSequence"), None, True
+        if its_own:
+            said = seal.partition(".")[0]
+            up_to = int(said) if said.isascii() and said.isdigit() else 0
+            plain.pop("LastLedgerSequence", None)
+            in_time = isinstance(last, int) and 0 < last <= up_to
+        if not same or not in_time or not hmac.compare_digest(self._seal(plain, up_to).encode(), seal.encode()):
             # Qué cambió no se puede saber: lo entregado no se guarda. Los nombres de los campos ayudan a verlo.
-            log.warning("Un voto volvió distinto de su wallet. Campos: %s", ", ".join(sorted(plain)))
+            log.warning("Un voto volvió distinto de su wallet. Campos: %s. Último ledger: %s%s", fields, last,
+                        f", y se acepta hasta el {up_to}" if its_own else "")
             raise changed
         if plain["Account"] != address:
             raise ForumError(409, "wrong_wallet", "You're signed in with another wallet. Sign out and connect this one.")

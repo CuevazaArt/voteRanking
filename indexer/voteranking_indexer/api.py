@@ -193,7 +193,7 @@ class VoteToSign(BaseModel):
 
 class SignedVote(BaseModel):
     wallet: str = Field("", max_length=32)
-    seal: str = Field(max_length=64)
+    seal: str = Field(max_length=80)  # 64, y delante el ledger de las wallets que ponen su plazo
     signed_blob: str = Field(max_length=8000)
 
 
