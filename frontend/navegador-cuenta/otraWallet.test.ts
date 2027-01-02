@@ -76,12 +76,12 @@ const XYRA = `<!doctype html><html lang="en"><title>Xyra</title><h1>Xyra</h1><bu
 </script></html>`;
 
 /** `otras`: lo que contesta el servidor. `instalada`: la extensión está en este navegador. `desbloqueo`:
- * el equipo tiene activada la huella, la cara o un PIN. */
-async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typeof TODAS | null, instalada = true, desbloqueo = true, llega = "", en = "/topic/most-powerful", ancho = 390 } = {}) {
+ * el equipo tiene activada la huella, la cara o un PIN. `zorro`: MetaMask está instalada, ya con su complemento. */
+async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typeof TODAS | null, instalada = true, desbloqueo = true, zorro = false, llega = "", en = "/topic/most-powerful", ancho = 390, alto = 0 } = {}) {
   const m: Mundo = { sinXrp: false, dentro: false, contado: false, candidato: "", llamadas: [], codigo: [], dicho: [] };
   const contexto = await navegador!.newContext({
     locale: idioma, reducedMotion: "reduce",
-    ...(celular ? { viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
+    ...(celular ? { viewport: { width: ancho, height: alto || 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: alto || 860 } }),
   });
   await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
   await contexto.addInitScript((si) => { PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = async () => si; }, desbloqueo);
@@ -103,6 +103,18 @@ async function visita({ celular = false, idioma = "en", otras = SOLO_JOEY as typ
         aprueba: (ok = true) => aprobar?.(ok),
       });
     }, { ANA, HEX });
+  }
+  // Con el complemento ya puesto no pregunta nada: contesta al momento.
+  if (zorro) {
+    await contexto.addInitScript((ANA) => {
+      const provider = {
+        request: async ({ method, params }: { method: string; params?: { request?: { method: string } } }) => {
+          if (method === "wallet_requestSnaps") return {};
+          return params?.request?.method === "xrpl_getActiveNetwork" ? { chainId: 1 } : { account: ANA };
+        },
+      };
+      window.addEventListener("eip6963:requestProvider", () => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail: { info: { rdns: "io.metamask" }, provider } })));
+    }, ANA);
   }
   const miembro = () => (m.dentro ? {
     address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult", age_due: false,
@@ -269,6 +281,40 @@ test("con el teclado: Escape cancela y cierra, y el foco vuelve a donde estaba",
     assert.equal(m.dentro, false);
   } finally {
     await contexto.close();
+  }
+});
+
+// Juan tenía la lista abajo, tocó MetaMask, falló por falta de XRP de prueba y escribió "No pasa nada" (2 de enero de 2027).
+test("si falla con la lista bajada, el aviso queda a la vista sin mover nada", async () => {
+  for (const celular of [false, true]) {
+    const { contexto, pagina, m } = await visita({ celular, otras: TODAS, instalada: !celular, zorro: !celular, alto: 600 });
+    const cual = celular ? "Xyra" : "MetaMask", aqui = celular ? "celular" : "computadora";
+    try {
+      m.sinXrp = true;
+      await abrirHoja(pagina);
+      await hoja(pagina).getByRole("button", { name: WALLETS_EN.otras }).click();
+      const boton = ventana(pagina).getByRole("button", { name: new RegExp(`^${cual}`) });
+      await boton.waitFor();
+      const donde = () => ventana(pagina).evaluate((d) => ({ bajada: Math.round(d.scrollTop), alto: d.clientHeight, todo: d.scrollHeight }));
+      await boton.evaluate((b) => b.scrollIntoView({ block: "start" }));
+      const antes = await donde();
+      assert.ok(antes.bajada > 0, `la lista cabe entera, y así no se prueba nada: ${JSON.stringify(antes)}`);
+      if (celular) {
+        const [suya] = await Promise.all([contexto.waitForEvent("page"), boton.click()]);
+        await suya.getByRole("button", { name: "Approve" }).click();
+      } else await boton.click();
+      const aviso = ventana(pagina).getByText(WALLETS_EN.errores.no_test_xrp);
+      await aviso.waitFor();
+      await pagina.waitForTimeout(300);
+      const visto = await aviso.evaluate((e) => {
+        const a = e.getBoundingClientRect(), d = e.closest("dialog")!.getBoundingClientRect();
+        return { entero: a.top >= d.top && a.bottom <= d.bottom, aviso: [Math.round(a.top), Math.round(a.bottom)], ventana: [Math.round(d.top), Math.round(d.bottom)] };
+      });
+      assert.ok(visto.entero, `${aqui}: no se ve el aviso. ${JSON.stringify({ visto, antes, despues: await donde() })}`);
+      await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-aviso-${aqui}.png` });
+    } finally {
+      await contexto.close();
+    }
   }
 });
 
