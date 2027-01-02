@@ -31,6 +31,9 @@ button.wallets-una:hover { background: var(--bg-3); border-color: var(--gold); }
 }
 .wallets-que { color: var(--muted); font-size: 0.95rem; }
 .wallets-aviso { margin: 8px 4px 4px; }
+/* Lo que falló, debajo de la que se tocó. Al volver a la lista se baja hasta ahí, con un poco de aire. */
+.wallets-grupo li { scroll-margin-block: 16px; }
+.wallets-fallo { display: grid; gap: 12px; margin: 12px 0 6px; }
 /* Las extensiones que no están: sus nombres, y al abrirla de dónde se bajan. */
 .wallets-faltan { margin: 0; padding: 4px 16px 10px; border: 2px dashed var(--line-campo); border-radius: var(--radius); }
 .wallets-faltan summary { display: list-item; padding: 10px 0; line-height: 1.4; }

@@ -284,8 +284,9 @@ test("con el teclado: Escape cancela y cierra, y el foco vuelve a donde estaba",
   }
 });
 
-// Juan tenía la lista abajo, tocó MetaMask, falló por falta de XRP de prueba y escribió "No pasa nada" (2 de enero de 2027).
-test("si falla con la lista bajada, el aviso queda a la vista sin mover nada", async () => {
+// En la primera prueba con MetaMask la lista estaba abajo, falló por falta de XRP de prueba, y lo que
+// nos llegó fue "No pasa nada": el aviso salía hasta arriba, lejos de la wallet que se había tocado.
+test("si falla con la lista bajada, el aviso sale junto a la que se tocó", async () => {
   for (const celular of [false, true]) {
     const { contexto, pagina, m } = await visita({ celular, otras: TODAS, instalada: !celular, zorro: !celular, alto: 600 });
     const cual = celular ? "Xyra" : "MetaMask", aqui = celular ? "celular" : "computadora";
@@ -299,18 +300,27 @@ test("si falla con la lista bajada, el aviso queda a la vista sin mover nada", a
       await boton.evaluate((b) => b.scrollIntoView({ block: "start" }));
       const antes = await donde();
       assert.ok(antes.bajada > 0, `la lista cabe entera, y así no se prueba nada: ${JSON.stringify(antes)}`);
-      if (celular) {
-        const [suya] = await Promise.all([contexto.waitForEvent("page"), boton.click()]);
-        await suya.getByRole("button", { name: "Approve" }).click();
-      } else await boton.click();
       const aviso = ventana(pagina).getByText(WALLETS_EN.errores.no_test_xrp);
-      await aviso.waitFor();
-      await pagina.waitForTimeout(300);
-      const visto = await aviso.evaluate((e) => {
-        const a = e.getBoundingClientRect(), d = e.closest("dialog")!.getBoundingClientRect();
-        return { entero: a.top >= d.top && a.bottom <= d.bottom, aviso: [Math.round(a.top), Math.round(a.bottom)], ventana: [Math.round(d.top), Math.round(d.bottom)] };
-      });
-      assert.ok(visto.entero, `${aqui}: no se ve el aviso. ${JSON.stringify({ visto, antes, despues: await donde() })}`);
+      // Dos veces: quien vuelve a tocarla también tiene que ver que volvió a fallar.
+      for (const vez of [1, 2]) {
+        if (celular) {
+          const [suya] = await Promise.all([contexto.waitForEvent("page"), boton.click()]);
+          await suya.getByRole("button", { name: "Approve" }).click();
+        } else await boton.click();
+        await ventana(pagina).getByRole("heading", { name: WALLETS_EN.ventana.titulo }).waitFor();
+        await aviso.waitFor();
+        await pagina.waitForTimeout(300);
+        const visto = await boton.evaluate((b, texto) => {
+          const d = b.closest("dialog")!.getBoundingClientRect(), e = [...b.closest("dialog")!.querySelectorAll("p")].find((p) => p.textContent === texto)!;
+          const ve = (x: Element) => { const r = x.getBoundingClientRect(); return { entero: r.top >= d.top && r.bottom <= d.bottom, de: Math.round(r.top), a: Math.round(r.bottom) }; };
+          return { boton: ve(b), aviso: ve(e), ventana: [Math.round(d.top), Math.round(d.bottom)], foco: document.activeElement === b };
+        }, WALLETS_EN.errores.no_test_xrp);
+        const dicho = `${aqui}, vez ${vez}: ${JSON.stringify({ visto, antes, despues: await donde() })}`;
+        assert.ok(visto.aviso.entero, `no se ve el aviso. ${dicho}`);
+        assert.ok(visto.boton.entero, `no se ve la wallet que se tocó. ${dicho}`);
+        assert.ok(visto.aviso.de >= visto.boton.a && visto.aviso.de - visto.boton.a < 40, `el aviso queda lejos de la que se tocó. ${dicho}`);
+        assert.ok(visto.foco, `el foco no regresa a la que se tocó. ${dicho}`);
+      }
       await pagina.screenshot({ path: `${CAPTURAS}otra-wallet-aviso-${aqui}.png` });
     } finally {
       await contexto.close();

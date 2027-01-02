@@ -58,6 +58,14 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
   const origen = useRef<HTMLElement | null>(null);
   const [t, setT] = useState<TextosDeWallets | null>(null);
   const [estan, setEstan] = useState<ReadonlySet<string>>(new Set());
+  /** La última que se tocó, y qué tan abajo iba la lista. Si no conecta, se vuelve justo ahí y el aviso sale junto a ella. */
+  const [tocada, setTocada] = useState<string | null>(null);
+  const bajada = useRef(0);
+  const elegir = (cual: string) => {
+    bajada.current = hoja.current?.scrollTop ?? 0;
+    setTocada(cual);
+    alElegir(cual);
+  };
 
   const cerrar = useRef(alElegir);
   cerrar.current = alElegir;
@@ -95,14 +103,21 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
 
   const conectando = busy && Boolean(otra);
   const lista = t !== null;
+  const fallo = !conectando && Boolean(error);
   useEffect(() => {
     if (!lista || !hoja.current) return;
     if (!hoja.current.open) {
       origen.current ??= document.activeElement as HTMLElement | null;
       hoja.current.showModal();
     }
-    titulo.current?.focus(); // al abrir, y cuando cambia lo que se está viendo
-  }, [lista, conectando]);
+    // Al abrir, y cuando cambia lo que se está viendo: al título, o de vuelta a la que se tocó.
+    const suya = conectando ? null : hoja.current.querySelector<HTMLElement>(`[data-wallet="${tocada}"]`);
+    if (!suya) return titulo.current?.focus();
+    hoja.current.scrollTop = bajada.current;
+    suya.focus({ preventScroll: true });
+    suya.closest("li")?.scrollIntoView({ block: "nearest" }); // con su aviso, que queda debajo del botón
+  // `tocada` no cuenta: al tocar otra todavía no cambió nada de lo que se ve.
+  }, [lista, conectando, fallo]);
 
   // Se cierra antes de salir del documento (como en Hoja.tsx), y el foco vuelve a donde estaba. El
   // navegador no siempre puede: el botón que la abrió está apagado mientras se conecta.
@@ -152,17 +167,38 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
   const conSuRed = extensiones.filter((f) => !f.complemento);
   const sinLector = faltan.filter((f) => f.donde === "usb");
 
+  // Lo que falló, con la cuenta que llegó y a dónde ir por XRP de prueba.
+  const aviso = (
+    <>
+      <div role="alert" className="sheet-status" id={`${id}-fallo`}>
+        {error && <p className="sheet-error">{error}</p>}
+        {deQuien && <p>{(deQuien.complemento ? t.conectar.suCuenta : t.conectar.compartio)(deQuien.label)}</p>}
+      </div>
+      {rechazada && <div><Direccion de={rechazada.address} /></div>}
+      {error === t.errores.no_test_xrp && (
+        <Enlace href="/guide/wallet#pasos-titulo" className="button-link secondary" onClick={() => alElegir(null)}>
+          {general.voto.hoja.recorrido.conseguirXrp}
+        </Enlace>
+      )}
+    </>
+  );
+  const juntoA = fallo && [...deVentana, ...(computadora ? listas : [])].find((f) => f.id === tocada)?.id;
+
   const quePide = (f: Firmante) => (f.passkey ? v.passkey : f.donde === "ventana" ? v.web : f.donde === "usb" ? v.usb : f.complemento ? v.complemento : v.extension);
   const una = (f: Firmante) => {
-    const aviso = f.passkey && conPasskey && sinDesbloqueo ? `${id}-${f.id}-aviso` : undefined;
+    const fallo = juntoA === f.id && `${id}-fallo`;
+    // La del complemento se calla cuando su cuenta ya llegó: entonces ya lo agregó.
+    const nota = f.passkey && conPasskey && sinDesbloqueo ? v.sinDesbloqueo(f.label) : f.complemento && rechazada?.id !== f.id ? v.avisoDelComplemento(f.label) : null;
     return (
       <li key={f.id}>
-        <button type="button" className="wallets-una" aria-describedby={aviso} onClick={() => alElegir(f.id)}>
+        <button type="button" className="wallets-una" data-wallet={f.id} onClick={() => elegir(f.id)}
+                aria-describedby={[fallo, nota && `${id}-${f.id}-nota`].filter(Boolean).join(" ") || undefined}>
           <LogoDeWallet de={f.logo} tam={48}><Dibujo de={f.donde} /></LogoDeWallet>
           <span className="wallets-nombre">{f.label}{f.donde === "extension" && <> <span className="wallets-lista">{v.lista}</span></>}</span>
           <span className="wallets-que">{quePide(f)}</span>
         </button>
-        {aviso && <p id={aviso} className="note wallets-aviso">{v.sinDesbloqueo(f.label)}</p>}
+        {fallo && <div className="wallets-fallo">{aviso}</div>}
+        {nota && <p id={`${id}-${f.id}-nota`} className="note wallets-aviso">{nota}</p>}
       </li>
     );
   };
@@ -221,6 +257,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
                   : avance?.paso === "abriendo" ? t.conectar.abriendo : t.conectar.preparando}
               </span>
             </p>
+            {avance?.paso === "cuenta" && FIRMANTES.some((f) => f.complemento && f.id === otra!.id) && <p>{t.conectar.complemento(otra!.label)}</p>}
             {leToca && FIRMANTES.some((f) => f.passkey && f.id === otra!.id) && <p>{t.conectar.passkey(otra!.label)}</p>}
             {leToca && otra!.avisaDeRed && <p>{t.conectar.avisoDeRed(otra!.label)}</p>}
             {avance?.paso === "firma" && otra!.seQueda && <p>{t.voto.seQueda(otra!.label)}</p>}
@@ -232,16 +269,7 @@ export default function VentanaDeWallets({ alElegir }: { alElegir(id: string | n
         ) : (
           <>
             <p>{v.que}</p>
-            <div role="alert" className="sheet-status">
-              {error && <p className="sheet-error">{error}</p>}
-              {deQuien && <p>{(deQuien.complemento ? t.conectar.suCuenta : t.conectar.compartio)(deQuien.label)}</p>}
-            </div>
-            {rechazada && <div><Direccion de={rechazada.address} /></div>}
-            {error === t.errores.no_test_xrp && (
-              <Enlace href="/guide/wallet#pasos-titulo" className="button-link secondary" onClick={() => alElegir(null)}>
-                {general.voto.hoja.recorrido.conseguirXrp}
-              </Enlace>
-            )}
+            {!juntoA && aviso}
             {computadora ? [sinInstalar, enComputadora, enCelular] : [enCelular, sinInstalar, enComputadora]}
             <p className="note">{v.prueba}</p>
           </>
