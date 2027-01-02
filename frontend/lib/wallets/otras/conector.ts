@@ -68,7 +68,13 @@ export function crearConector(firmante: Firmante, t: TextosDeWallets): WalletCon
   };
   /** La frase de lo que pasó: la de esta wallet, si la hay. */
   const traducir = (err: unknown): unknown => {
-    if (err instanceof NoFirmo) return err.motivo === "cancelada" ? new WalletProblem("cancelada") : problema(err.motivo satisfies Exclude<Motivo, "cancelada">);
+    if (err instanceof NoFirmo) {
+      if (err.motivo === "cancelada") return new WalletProblem("cancelada");
+      const dicho = problema(err.motivo satisfies Exclude<Motivo, "cancelada">);
+      // La red que dijo la wallet, tal cual: así se sabe de dónde hay que cambiarla.
+      if (err.motivo === "otra_red" && err.message !== err.motivo) dicho.message += ` (${err.message.slice(0, 90)})`;
+      return dicho;
+    }
     return err instanceof ForumProblem && DEL_SERVIDOR.has(err.code) ? problema(err.code as Codigo) : err;
   };
   /** En otra red no se le pide ninguna firma. */
